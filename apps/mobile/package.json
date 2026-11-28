@@ -78,6 +78,13 @@
     "react-test-renderer": "19.2.3",
     "typescript": "5.9.3"
   },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": ["expo-screen-capture"]
+      }
+    }
+  },
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
