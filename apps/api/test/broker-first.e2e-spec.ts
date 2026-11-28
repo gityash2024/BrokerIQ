@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { JobsService } from '../src/core/jobs/jobs.service';
-import { defaultModulePolicies } from '@brokeriq/shared';
+import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 
 /** Run separately with BROKER_FIRST=true and an isolated, migrated test database. */
 (process.env.BROKER_FIRST === 'true' ? describe : describe.skip)('Broker-first authorization and module control', () => {
@@ -49,6 +49,8 @@ import { defaultModulePolicies } from '@brokeriq/shared';
     await request(app.getHttpServer()).get('/api/health').expect(200);
     const cfg = await request(app.getHttpServer()).get('/api/public/config').expect(200);
     expect(cfg.body.modules.inventory.state).toBe('ACTIVE');
+    expect(cfg.body.modules[SCREEN_CAPTURE_PROTECTION]).toBeUndefined();
+    expect(cfg.body.flags[SCREEN_CAPTURE_PROTECTION]).toBe(true);
     await request(app.getHttpServer()).get('/api/public/screen-capture-protection').expect(200, { enabled: true });
     await request(app.getHttpServer()).get('/api/public/homepage').expect(200);
     await request(app.getHttpServer())

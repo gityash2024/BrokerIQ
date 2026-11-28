@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GROWTH_FEATURES } from './features';
+import { GROWTH_FEATURES, SCREEN_CAPTURE_PROTECTION } from './features';
 
 export const moduleStateSchema = z.enum(['ACTIVE', 'COMING_SOON', 'HIDDEN']);
 export const modulePolicySchema = z.object({
@@ -202,7 +202,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
   future('cobroking', 'Co-broking network', ['/broker/network', '/network'], ['/cobroking']),
   future('social_autopost', 'Social publishing', ['/social'], ['/social'], ['social.post']),
   future('legacy', 'Other future workflows', [], []),
-  ...GROWTH_FEATURES.filter((f) => !['campaigns', 'cobroking', 'social_autopost'].includes(f.key)).map((f): PlatformModule => ({
+  ...GROWTH_FEATURES.filter((f) => !['campaigns', 'cobroking', 'social_autopost', SCREEN_CAPTURE_PROTECTION].includes(f.key)).map((f): PlatformModule => ({
     key: f.key,
     name: f.name,
     description: f.description,
