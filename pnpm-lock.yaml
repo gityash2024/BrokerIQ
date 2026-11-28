@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  expo-screen-capture@57.0.4: 954460efa64b0655431cc95c1c64db10ac53cf554476ed3d739f32969671d154
+
 importers:
 
   .:
@@ -312,7 +315,7 @@ importers:
         version: 57.0.23(4a6bd8139bac23f6683a9ff9eca3c02c)
       expo-screen-capture:
         specifier: ~57.0.4
-        version: 57.0.4(expo@57.0.25)(react@19.2.3)
+        version: 57.0.4(patch_hash=954460efa64b0655431cc95c1c64db10ac53cf554476ed3d739f32969671d154)(expo@57.0.25)(react@19.2.3)
       expo-secure-store:
         specifier: ~57.0.4
         version: 57.0.4(expo@57.0.25)
@@ -14504,7 +14507,7 @@ snapshots:
       - react-native-worklets
       - supports-color
 
-  expo-screen-capture@57.0.4(expo@57.0.25)(react@19.2.3):
+  expo-screen-capture@57.0.4(patch_hash=954460efa64b0655431cc95c1c64db10ac53cf554476ed3d739f32969671d154)(expo@57.0.25)(react@19.2.3):
     dependencies:
       expo: 57.0.25(5f9833ebffa700478e30de10606852bc)
       react: 19.2.3

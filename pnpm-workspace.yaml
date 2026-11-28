@@ -12,3 +12,5 @@ allowBuilds:
   sharp: true
   '@nestjs/core': true
   tesseract.js: false
+patchedDependencies:
+  expo-screen-capture@57.0.4: patches/expo-screen-capture@57.0.4.patch
