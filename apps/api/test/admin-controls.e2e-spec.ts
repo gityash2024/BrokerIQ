@@ -8,6 +8,7 @@ import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { SettingsService } from '../src/core/settings/settings.service';
 import { AccessService } from '../src/core/access/access.service';
+import { SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 
 /** Super Admin / staff controls: block & unblock listings, users and firms, restrictions, blocklist, staff roles. */
 jest.setTimeout(90000);
@@ -90,6 +91,23 @@ describe('Admin controls (e2e)', () => {
   };
   const inSearch = async (id: string) =>
     (await http.get('/api/listings?localities=sector-65-gurgaon&sort=newest&pageSize=50').expect(200)).body.items.some((x: any) => x.id === id);
+
+  it('exposes one capture policy and only allows the Super Admin to change it', async () => {
+    const flag = `/api/admin/flags/${SCREEN_CAPTURE_PROTECTION}`;
+    const policy = '/api/public/screen-capture-protection';
+    await http.get(policy).expect('Cache-Control', 'no-store').expect(200, { enabled: true });
+    await http.patch(flag).send({ enabled: false }).expect(401);
+    await http.patch(flag).set(auth(broker.token)).send({ enabled: false }).expect(403);
+    try {
+      await http.patch(flag).set(auth(admin)).send({ enabled: false }).expect(200);
+      await http.get(policy).expect(200, { enabled: false });
+      const config = await http.get('/api/public/config').expect(200);
+      expect(config.body.flags[SCREEN_CAPTURE_PROTECTION]).toBe(false);
+    } finally {
+      await http.patch(flag).set(auth(admin)).send({ enabled: true }).expect(200);
+    }
+    await http.get(policy).expect(200, { enabled: true });
+  });
 
   it('blocks a live listing (gone from search/detail, owner told) and unblocks it back to live', async () => {
     const l = await createAndApprove(broker.token);

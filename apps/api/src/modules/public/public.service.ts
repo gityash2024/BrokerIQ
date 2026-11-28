@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { LISTING_CARD_SELECT } from '../listings/listings.service';
 import { FeaturesService } from '../../core/features/features.service';
+import { SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 import { ModulesService } from '../../core/features/modules.service';
 
 @Injectable()
@@ -16,6 +17,10 @@ export class PublicService {
     private readonly features: FeaturesService,
     private readonly modules: ModulesService,
   ) {}
+
+  async screenCaptureProtection() {
+    return { enabled: await this.features.isEnabled(SCREEN_CAPTURE_PROTECTION) };
+  }
 
   async config() {
     const [app, flags, integrations] = await Promise.all([this.settings.getAppConfig(), this.features.all(), this.settings.publicIntegrations()]);

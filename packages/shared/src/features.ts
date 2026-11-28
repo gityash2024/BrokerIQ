@@ -1,9 +1,17 @@
+export const SCREEN_CAPTURE_PROTECTION = 'screen_capture_protection';
+
 /**
  * Features Super Admin can switch on/off (Admin → Settings → Feature flags).
  * `defaultOn` is used until a flag row exists (so a new feature works before the seed runs, and
  * off-by-default features stay off). `name` is the label on the switch and in the "disabled" error.
  */
 export const GROWTH_FEATURES = [
+  {
+    key: SCREEN_CAPTURE_PROTECTION,
+    name: 'Screen capture protection',
+    description:
+      'Blocks screenshots and screen recording in supported app builds and page-initiated screen capture on web. Web changes apply when a document loads.',
+  },
   { key: 'cobroking', name: 'Co-broking network', description: 'Brokers share listings and split commission' },
   {
     key: 'tenant_requirements',

@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-const androidVersionCode = 110;
+const androidVersionCode = 111;
 
 /**
  * Only build-time identifiers live here. Everything the user sees (site name,
@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   name: process.env.APP_NAME ?? 'BrokerIQ',
   slug: 'brokeriq',
   scheme: 'brokeriq',
-  version: '2.3.69',
+  version: '2.3.70',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -44,7 +44,14 @@ const config: ExpoConfig = {
       'FOREGROUND_SERVICE',
       'FOREGROUND_SERVICE_LOCATION',
     ],
-    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.READ_CONTACTS', 'android.permission.WRITE_CONTACTS'],
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_CONTACTS',
+      'android.permission.WRITE_CONTACTS',
+      // Blocking capture needs no screenshot detection or media access permissions.
+      'android.permission.DETECT_SCREEN_CAPTURE',
+      'android.permission.READ_MEDIA_IMAGES',
+    ],
     intentFilters: [
       {
         action: 'VIEW',

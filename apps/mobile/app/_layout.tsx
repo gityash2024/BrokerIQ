@@ -4,6 +4,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import '@/lib/background-shift-tracking';
 import { useEffect } from 'react';
 import { AppState, Linking, View } from 'react-native';
+import { SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -36,6 +37,7 @@ import { loadLang } from '@/lib/lang';
 import { installGlobalErrorHandler } from '@/lib/report-error';
 import { AppErrorBoundary } from '@/components/error-boundary';
 import { NotificationNavigation } from '@/components/notification-navigation';
+import { useScreenCaptureProtection } from '@/lib/screen-capture-protection';
 
 /** A crashing screen shows a friendly retry screen and is reported to Admin → Health. */
 export { AppErrorBoundary as ErrorBoundary };
@@ -46,7 +48,8 @@ import { queryClient as qc } from '@/lib/query';
 
 function Gate({ children }: { children: React.ReactNode }) {
   const { c } = useTheme();
-  const { app, loaded } = useConfig();
+  const { app, flags, loaded, refetch } = useConfig();
+  useScreenCaptureProtection(flags[SCREEN_CAPTURE_PROTECTION] !== false, refetch);
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const blocked = loaded && app.mobile?.minVersion && cmpVersion(version, app.mobile.minVersion) < 0;
   if (loaded && app.maintenance?.enabled)

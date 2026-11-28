@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, NotFoundException, Param, Post, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
@@ -45,6 +45,12 @@ export class PublicController {
   @Get('config')
   config() {
     return this.pub.config();
+  }
+
+  @Get('screen-capture-protection')
+  @Header('Cache-Control', 'no-store')
+  screenCaptureProtection() {
+    return this.pub.screenCaptureProtection();
   }
 
   @Get('homepage')
