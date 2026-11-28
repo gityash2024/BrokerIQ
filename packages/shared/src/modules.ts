@@ -276,6 +276,7 @@ export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'we
       '/broker/webhook-key',
       '/public/photo-galleries',
       '/public/config',
+      '/public/screen-capture-protection',
       '/public/taxonomies',
       '/public/localities',
       '/public/client-errors',

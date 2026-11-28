@@ -49,6 +49,7 @@ import { defaultModulePolicies } from '@brokeriq/shared';
     await request(app.getHttpServer()).get('/api/health').expect(200);
     const cfg = await request(app.getHttpServer()).get('/api/public/config').expect(200);
     expect(cfg.body.modules.inventory.state).toBe('ACTIVE');
+    await request(app.getHttpServer()).get('/api/public/screen-capture-protection').expect(200, { enabled: true });
     await request(app.getHttpServer()).get('/api/public/homepage').expect(200);
     await request(app.getHttpServer())
       .post('/api/auth/register')
