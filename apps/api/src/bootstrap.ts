@@ -1,8 +1,9 @@
 import { INestApplication } from '@nestjs/common';
+import type { CorsOptionsDelegate } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import compression from 'compression';
-import { json, urlencoded } from 'express';
+import { json, urlencoded, type Request } from 'express';
 import { env } from './config/env';
 
 /** Shared app configuration for main.ts and e2e tests. */
@@ -20,10 +21,13 @@ export function configureApp(app: INestApplication) {
   const origins = e.CORS_ORIGINS.split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  app.enableCors({
-    origin: origins.includes('*') ? true : origins,
-    credentials: true,
-  });
+  const corsOptions: CorsOptionsDelegate<Request> = (request, callback) => {
+    if (/^\/api\/public\/personal-website-enquiries\/?$/.test(request.path)) {
+      return callback(null, { origin: e.PERSONAL_WEBSITE_INBOX_ORIGIN ?? false, methods: ['POST', 'OPTIONS'], credentials: false });
+    }
+    callback(null, { origin: origins.includes('*') ? true : origins, credentials: true });
+  };
+  app.enableCors(corsOptions);
   app.enableShutdownHooks();
   return app;
 }

@@ -128,6 +128,7 @@ export class ChatController {
 
   private async post(id: string, user: RequestUser, text: string) {
     const { c, isUser } = await this.access(id, user);
+    if (c.contactKey.startsWith('personal-website:')) throw new BadRequestException('Reply to website enquiries using the visitor’s contact details.');
     if (c.blockedAt) throw new ForbiddenException('यह chat BrokerIQ team ने बंद कर दी है');
     const msg = await this.prisma.message.create({
       data: {

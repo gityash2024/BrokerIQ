@@ -26,6 +26,8 @@ const envSchema = z.object({
     '0000000000000000000000000000000000000000000000000000000000000000',
   ),
   CORS_ORIGINS: z.string().default('*'),
+  PERSONAL_WEBSITE_INBOX_ORG_SLUG: z.string().min(1).optional(),
+  PERSONAL_WEBSITE_INBOX_ORIGIN: z.url().transform((value) => new URL(value).origin).optional(),
   PUBLIC_API_URL: z.string().default('http://localhost:3000'),
   PUBLIC_WEB_URL: z.string().default('http://localhost:3001'),
   /** Self-hosted media: when set, uploads are compressed + encrypted onto this directory (takes precedence over Cloudinary/S3). */

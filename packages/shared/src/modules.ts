@@ -277,6 +277,7 @@ export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'we
       '/public/photo-galleries',
       '/public/config',
       '/public/screen-capture-protection',
+      '/public/personal-website-enquiries',
       '/public/taxonomies',
       '/public/localities',
       '/public/client-errors',
