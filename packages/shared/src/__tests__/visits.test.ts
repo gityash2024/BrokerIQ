@@ -36,18 +36,25 @@ test('same house on separate floors has distinct selection labels', () => {
 });
 test('only the sharing picker labels accessible gallery photos', () => {
   const record: LedgerItem = {
-    id: 'property', organizationId: 'firm', revision: 1, sourceType: 'MANUAL', contacts: [],
-    createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z', purpose: 'RENT',
+    id: 'property',
+    organizationId: 'firm',
+    revision: 1,
+    sourceType: 'MANUAL',
+    contacts: [],
+    createdAt: '2026-11-01T00:00:00Z',
+    updatedAt: '2026-11-01T00:00:00Z',
+    purpose: 'RENT',
+    furnishing: 'SEMI_FURNISHED',
     photoUrls: ['https://example.test/media/property-photo/property/image.jpg'],
   };
-  const visit = visitInventoryDetails(record);
-  assert.equal(visitInventoryDetails(record, 'photos'), visit + ' · Photos');
-  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'APPROVED' }, 'photos'), visit + ' · Photos');
-  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'LOCKED' }, 'photos'), visit);
-  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'EXPIRED' }, 'photos'), visit);
-  assert.equal(visitInventoryDetails({ ...record, photoUrls: [] }, 'photos'), visit);
-  assert.equal(visitInventoryDetails({ ...record, photoUrls: ['https://example.test/media/private/scan.jpg'] }, 'photos'), visit);
-  assert.equal(visitInventoryDetails({ ...record, agentCoverPhotoUrl: record.photoUrls?.[0], photoUrls: [] }, 'photos'), visit);
+  const visit = visitInventoryDetails(record, 'photos');
+  assert.equal(visitInventoryDetails(record, 'photos'), visit);
+  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'APPROVED' }, 'photos'), visit);
+  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'LOCKED' }, 'photos'), visit.replace(' · Photos', ''));
+  assert.equal(visitInventoryDetails({ ...record, detailAccess: 'EXPIRED' }, 'photos'), visit.replace(' · Photos', ''));
+  assert.equal(visitInventoryDetails({ ...record, photoUrls: [] }, 'photos'), visit.replace(' · Photos', ''));
+  assert.equal(visitInventoryDetails({ ...record, photoUrls: ['https://example.test/media/private/scan.jpg'] }, 'photos'), visit.replace(' · Photos', ''));
+  assert.equal(visitInventoryDetails({ ...record, agentCoverPhotoUrl: record.photoUrls?.[0], photoUrls: [] }, 'photos'), visit.replace(' · Photos', ''));
 });
 
 test('directions links are private inventory fields preserved on single-stop and multiple-stop visits', () => {
@@ -83,4 +90,32 @@ test('survey device fixes become directions links only with valid coordinates an
   for (const accuracy of [null, -1, 55, Infinity]) assert.throws(() => surveyLocationLink({ ...location, accuracy }), /approximate/);
   assert.throws(() => surveyLocationLink({ ...location, latitude: 91 }), /valid location/);
   assert.throws(() => surveyLocationLink({ ...location, longitude: NaN }), /valid location/);
+});
+
+test('sharing picker shows compact rent and furnishing while visit and client prices stay exact', () => {
+  const item: LedgerItem = {
+    id: 'property',
+    organizationId: 'firm',
+    revision: 1,
+    sourceType: 'MANUAL',
+    contacts: [],
+    createdAt: '2026-11-01T00:00:00Z',
+    updatedAt: '2026-11-01T00:00:00Z',
+    purpose: 'RENT',
+    bhk: 3,
+    monthlyRent: 60000,
+    furnishing: 'SEMI_FURNISHED',
+  };
+  for (const rent of [60000, 48000, 55000, 48500]) {
+    assert.ok(visitInventoryDetails({ ...item, monthlyRent: rent }, 'photos').includes(`₹${rent / 1000}K · Semi Furnished`));
+  }
+  assert.ok(visitInventoryDetails(item).includes('₹60,000/month'));
+  assert.ok(visitInventoryDetails({ ...item, furnishing: 'FULLY_FURNISHED' }, 'photos').includes('Fully Furnished'));
+  assert.ok(visitInventoryDetails({ ...item, furnishing: 'UNFURNISHED' }, 'photos').includes('Unfurnished'));
+  assert.ok(visitInventoryDetails({ ...item, furnishing: null }, 'photos').includes('Furnishing not recorded'));
+  assert.ok(visitInventoryDetails({ ...item, purpose: 'SALE', totalSalePrice: 15000000 }, 'photos').includes('₹1.5 Cr'));
+  assert.ok(visitInventoryDetails({ ...item, monthlyRent: null, rent: 55000 }, 'photos').includes('₹55K'));
+  assert.ok(visitInventoryDetails({ ...item, purpose: 'SALE', ratePerArea: 12000, rateAreaUnit: 'SQ_FT' }, 'photos').includes('₹12,000/sq ft'));
+  assert.ok(visitInventoryDetails({ ...item, monthlyRent: null, rent: null }, 'photos').includes('Price not recorded'));
+  assert.ok(visitInventoryDetails({ ...item, monthlyRent: 0 }, 'photos').includes('₹0'));
 });

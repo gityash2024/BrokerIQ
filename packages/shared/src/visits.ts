@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { shareablePropertyPhotoUrls, type LedgerItem } from './inventory';
-import { inventoryPrice } from './inventory-presentation';
+import { inventoryPrice, readableValue } from './inventory-presentation';
+import { formatINR, formatPriceShort } from './utils';
 
 export const MAX_VISIT_PROPERTIES = 20;
 
@@ -72,7 +73,27 @@ export function visitInventoryTitle(item: Pick<LedgerItem, 'houseNo' | 'unitLabe
 }
 export function visitInventoryDetails(item: LedgerItem, purpose: 'visit' | 'photos' = 'visit'): string {
   const hasPhotos = purpose === 'photos' && ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN') && shareablePropertyPhotoUrls(item.photoUrls).length > 0;
-  return [item.bhk != null ? `${item.bhk} ${item.roomKind || 'BHK'}` : item.roomKind, item.purpose, inventoryPrice(item), item.availability, hasPhotos && 'Photos']
+  const compactPrice = (amount: number) =>
+    Number.isFinite(amount) && Math.abs(amount) >= 1_000 && Math.abs(amount) < 1_00_000 ? `₹${Number((amount / 1_000).toFixed(2))}K` : formatPriceShort(amount);
+  const rent = item.monthlyRent ?? item.rent;
+  const price =
+    purpose !== 'photos'
+      ? inventoryPrice(item)
+      : item.purpose === 'RENT' && rent != null
+        ? compactPrice(rent)
+        : item.totalSalePrice != null
+          ? compactPrice(item.totalSalePrice)
+          : item.ratePerArea != null
+            ? `${formatINR(item.ratePerArea)}${item.rateAreaUnit ? `/${item.rateAreaUnit.replace(/_/g, ' ').toLowerCase()}` : ' · Area unit not recorded'}`
+            : 'Price not recorded';
+  return [
+    item.bhk != null ? `${item.bhk} ${item.roomKind || 'BHK'}` : item.roomKind,
+    item.purpose,
+    price,
+    purpose === 'photos' && (item.furnishing ? readableValue(item.furnishing) : 'Furnishing not recorded'),
+    item.availability,
+    hasPhotos && 'Photos',
+  ]
     .filter(Boolean)
     .join(' · ');
 }
