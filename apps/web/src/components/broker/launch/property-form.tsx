@@ -135,6 +135,10 @@ export function PropertyForm({
     setError('');
     const form = event.currentTarget;
     let values: Record<string, any> = Object.fromEntries(new FormData(form));
+    if (values.purpose !== initial.purpose) {
+      if (values.purpose === 'SALE') Object.assign(values, { rent: null, monthlyRent: null, securityDeposit: null });
+      if (values.purpose === 'RENT') Object.assign(values, { totalSalePrice: null, ratePerArea: null, rateAreaUnit: null });
+    }
     const originalDate = initial.date ? new Date(new Date(initial.date).getTime() + 330 * 60000).toISOString().slice(0, 10) : '';
     if (values.date) values.date = values.date === originalDate ? initial.date : new Date(`${values.date}T00:00:00+05:30`).toISOString();
     for (const key of Object.keys(values))
@@ -215,7 +219,9 @@ export function PropertyForm({
           onChange={
             ['sector', 'houseNo', 'address'].includes(name) ? (event) => setLocation((current) => ({ ...current, [name]: event.target.value })) : undefined
           }
-          {...(name === 'sector' ? { value: location.sector ?? '' } : { defaultValue: (initial as any)[name] ?? (name === 'monthlyRent' ? (initial.rent ?? '') : '') })}
+          {...(name === 'sector'
+            ? { value: location.sector ?? '' }
+            : { defaultValue: (initial as any)[name] ?? (name === 'monthlyRent' ? (initial.rent ?? '') : '') })}
           className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
         />
       </label>
@@ -318,18 +324,30 @@ export function PropertyForm({
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-semibold text-muted">
             Custom folder
-            <select name="customFolderId" value={customFolderId} onChange={(event) => setCustomFolderId(event.target.value)}
-              className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5 text-sm text-fg">
+            <select
+              name="customFolderId"
+              value={customFolderId}
+              onChange={(event) => setCustomFolderId(event.target.value)}
+              className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5 text-sm text-fg"
+            >
               <option value="">None</option>
               {customFolderId && !folders.data?.some(({ id }) => id === customFolderId) && <option value={customFolderId}>Selected folder</option>}
-              {folders.data?.filter(({ kind }) => kind === 'CUSTOM').map((folder) => <option key={folder.id} value={folder.id}>{folder.label}</option>)}
+              {folders.data
+                ?.filter(({ kind }) => kind === 'CUSTOM')
+                .map((folder) => (
+                  <option key={folder.id} value={folder.id}>
+                    {folder.label}
+                  </option>
+                ))}
             </select>
           </label>
-          <InventoryFolderControls onCreated={(folder) => {
-            if (folder.kind === 'CUSTOM') setCustomFolderId(folder.id);
-            else setLocation((values) => ({ ...values, sector: folder.label }));
-            onDirty?.();
-          }} />
+          <InventoryFolderControls
+            onCreated={(folder) => {
+              if (folder.kind === 'CUSTOM') setCustomFolderId(folder.id);
+              else setLocation((values) => ({ ...values, sector: folder.label }));
+              onDirty?.();
+            }}
+          />
         </div>
       )}
       <label className="block text-xs font-semibold text-muted">
@@ -366,8 +384,9 @@ export function PropertyForm({
           </label>
           {field('houseNo')}
           {!ownerMode && (
-            <div className="col-span-full empty:hidden"><SurveyPropertyMatches sector={location.sector} houseNo={location.houseNo}
-              excludeId={'id' in initial ? initial.id : undefined} /></div>
+            <div className="col-span-full empty:hidden">
+              <SurveyPropertyMatches sector={location.sector} houseNo={location.houseNo} excludeId={'id' in initial ? initial.id : undefined} />
+            </div>
           )}
           {captureSurveyLocation && (
             <div className="col-span-full">
@@ -421,8 +440,9 @@ export function PropertyForm({
             )}
             {select('furnishing')}
             {field('floor')}
-            {purpose !== 'SALE' && field('monthlyRent')}
-            {purpose !== 'RENT' && field('totalSalePrice')}
+            {purpose === 'RENT' && field('monthlyRent')}
+            {purpose === 'SALE' && field('totalSalePrice')}
+            {!purpose && <p className="text-sm text-muted">Choose Rent or Sale to enter the price.</p>}
             <PropertyExtras initial={initial} quickFields />
             {!ownerMode && field('brokerage')}
             {field('directionsUrl')}
@@ -538,9 +558,9 @@ export function PropertyForm({
             {select('category')}
             {field('area')}
             {select('areaUnit')}
-            {field('securityDeposit')}
-            {purpose !== 'RENT' && field('ratePerArea')}
-            {select('rateAreaUnit')}
+            {purpose === 'RENT' && field('securityDeposit')}
+            {purpose === 'SALE' && field('ratePerArea')}
+            {purpose === 'SALE' && select('rateAreaUnit')}
             {!ownerMode && !activate && !markRented && select('availability')}
             {!ownerMode && !activate && !markRented && select('status')}
             {field('tenantPreference')}

@@ -396,6 +396,8 @@ export type OwnerSubmissionQueue = {
 
 export const inventoryFilterSchema = z.object({
   folderMode: inventoryFolderModeSchema.optional(),
+  availableView: z.literal('TRANSACTION_SECTOR').optional(),
+  availableGroup: z.enum(['RENT', 'SALE', 'COMMERCIAL']).optional(),
   surveyShelf: z.enum(['PENDING', 'NO_ANSWER']).optional(),
   currentInventory: z.literal('true').optional(),
   folderYear: z

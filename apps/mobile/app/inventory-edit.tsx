@@ -61,6 +61,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     survey,
     sector: surveySector,
     customFolderId,
+    purpose: requestedPurpose,
+    category: requestedCategory,
   } = useLocalSearchParams<{
     id?: string;
     draft?: string;
@@ -72,6 +74,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     survey?: string;
     sector?: string;
     customFolderId?: string;
+    purpose?: string;
+    category?: string;
   }>();
   const defaultFolder = inventoryMonthSchema.safeParse(directoryMonth);
   const selectedMonth = defaultFolder.success ? defaultFolder.data : inventoryMonth();
@@ -110,7 +114,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const owner = useRef(captureAccountContext());
   const baseline = useRef<Record<string, any> | null>(null);
   const kind = ownerMode ? (id ? 'OWNER_PROPERTY_EDIT' : 'OWNER_PROPERTY_CREATE') : id ? 'PROPERTY_EDIT' : 'PROPERTY_CREATE';
-  const key = id ?? ((createSurvey ? 'new-survey:' + (surveySector?.trim() ?? '') : 'new-property') + (customFolderId ? ':' + customFolderId : ''));
+  const key = id ?? (createSurvey ? 'new-survey:' + (surveySector?.trim() ?? '') : 'new-property') + (customFolderId ? ':' + customFolderId : '');
   const compactSurvey = !ownerMode && (createSurvey || Boolean(id && !availabilityReview && form.sourceType === 'SURVEY' && form.status === 'DRAFT'));
   const allowUnits = !ownerMode && !id && !compactSurvey;
   const units: InventoryUnitDraft[] = allowUnits ? (form._additionalUnits ?? []) : [];
@@ -154,7 +158,13 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 ...(createSurvey ? { survey: true, purpose: 'RENT' } : {}),
                 ...(!ownerMode && surveySector ? { sector: surveySector.trim() } : {}),
                 ...(!ownerMode && customFolderId ? { customFolderId } : {}),
-                ...(directoryEnabled || ownerMode ? { purpose: 'RENT', ...inventoryFolderDefaults(folderRoom, furnishing) } : {}),
+                ...(directoryEnabled || ownerMode
+                  ? {
+                      purpose: requestedPurpose === 'SALE' ? 'SALE' : 'RENT',
+                      ...(requestedCategory === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : {}),
+                      ...inventoryFolderDefaults(folderRoom, furnishing),
+                    }
+                  : {}),
               };
         if (id && initial.canEdit === false) throw new Error('This property is read-only. Open its details to request access.');
         if (active) {
@@ -219,7 +229,11 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     void writes.current.catch(() => undefined);
   }
   function change(name: string, value: any) {
-    applyChanges({ ...(name === 'purpose' && value === 'SALE' ? { rent: null, monthlyRent: null } : {}), [name]: value });
+    applyChanges({
+      ...(name === 'purpose' && value === 'SALE' ? { rent: null, monthlyRent: null, securityDeposit: null } : {}),
+      ...(name === 'purpose' && value === 'RENT' ? { totalSalePrice: null, ratePerArea: null, rateAreaUnit: null } : {}),
+      [name]: value,
+    });
   }
   function applyChanges(patch: Record<string, unknown>) {
     const next = { ...formRef.current, ...patch };
@@ -358,11 +372,21 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           <NativeCard>
             <PropertyDateField label="Possession date" value={form.details?.possessionDate} onChange={(date) => changeDetail('possessionDate', date)} />
           </NativeCard>
-          {!ownerMode && <NativeCard>
-            <ChoiceField label="Custom folder" value={form.customFolderId} choices={customFolders.map(({ id }) => id)}
-              labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))} emptyLabel="None" onChange={(value) => change('customFolderId', value)} />
-            <NativeInventoryFolderControls onCreated={(folder) => change(folder.kind === 'CUSTOM' ? 'customFolderId' : 'sector', folder.kind === 'CUSTOM' ? folder.id : folder.label)} />
-          </NativeCard>}
+          {!ownerMode && (
+            <NativeCard>
+              <ChoiceField
+                label="Custom folder"
+                value={form.customFolderId}
+                choices={customFolders.map(({ id }) => id)}
+                labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))}
+                emptyLabel="None"
+                onChange={(value) => change('customFolderId', value)}
+              />
+              <NativeInventoryFolderControls
+                onCreated={(folder) => change(folder.kind === 'CUSTOM' ? 'customFolderId' : 'sector', folder.kind === 'CUSTOM' ? folder.id : folder.label)}
+              />
+            </NativeCard>
+          )}
           {compactSurvey ? (
             <NativeCard style={{ gap: 10 }}>
               <Row align="flex-start">
@@ -570,11 +594,11 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 </Row>
               </NativeCard>
               <NativeCard style={{ gap: 10 }}>
-                <Txt v="h3">Price & rental terms</Txt>
+                <Txt v="h3">Price & transaction terms</Txt>
                 <ChoiceField label="Purpose" value={form.purpose} choices={['RENT', 'SALE']} onChange={(v) => change('purpose', v)} />
                 {form.purpose === 'RENT' ? (
                   field('monthlyRent', 'Monthly rent ₹')
-                ) : (
+                ) : form.purpose === 'SALE' ? (
                   <>
                     {field('totalSalePrice', 'Total sale price ₹')}
                     {field('ratePerArea', 'Rate per area ₹')}
@@ -585,6 +609,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                       onChange={(v) => change('rateAreaUnit', v)}
                     />
                   </>
+                ) : (
+                  <Txt color="muted">Choose Rent or Sale to enter the price.</Txt>
                 )}
                 <Row align="flex-start">
                   <ChoiceField

@@ -122,7 +122,9 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
 
   async function attachPropertyPhotos(propertyId: string, body: { url: string } | { urls: string[] }) {
     const updated = await api<LedgerItem>(`/inventory/${propertyId}/photos`, {
-      method: 'PATCH', ownerContext: captureAccountContext(), body,
+      method: 'PATCH',
+      ownerContext: captureAccountContext(),
+      body,
     });
     client.setQueryData(key, updated);
     await refresh();
@@ -193,7 +195,12 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                       : createSurvey
                         ? folderDefaults
                         : makeAvailable
-                          ? { purpose: 'RENT', ...defaults, ...folderDefaults }
+                          ? {
+                              purpose: search.get('purpose') === 'SALE' ? 'SALE' : 'RENT',
+                              ...(search.get('category') === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : {}),
+                              ...defaults,
+                              ...folderDefaults,
+                            }
                           : {})
                   }
                   activateInMonth={makeAvailable ? (item?.availability === 'AVAILABLE' ? (item.directoryMonth ?? folderMonth) : folderMonth) : undefined}

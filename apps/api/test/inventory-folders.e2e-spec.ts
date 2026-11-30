@@ -82,40 +82,142 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     await app?.close();
   });
 
+  it('browses non-overlapping transaction folders and commercial rent/sale by sector with firm isolation', async () => {
+    const make = async (houseNo: string, purpose: 'RENT' | 'SALE', category: 'RESIDENTIAL' | 'COMMERCIAL', token = admin) =>
+      (
+        await api()
+          .post('/api/inventory')
+          .set(headers(token))
+          .send({
+            ...unit,
+            houseNo,
+            purpose,
+            category,
+            propertyType: category === 'COMMERCIAL' ? 'OFFICE' : 'APARTMENT',
+            directoryMonth: inventoryMonth(),
+            ...(purpose === 'SALE' ? { monthlyRent: null, totalSalePrice: 10000000 } : {}),
+          })
+          .expect(201)
+      ).body;
+    const rent = await make('rent bucket', 'RENT', 'RESIDENTIAL');
+    const sale = await make('sale bucket', 'SALE', 'RESIDENTIAL');
+    const commercialRent = await make('commercial rent bucket', 'RENT', 'COMMERCIAL');
+    const commercialSale = await make('commercial sale bucket', 'SALE', 'COMMERCIAL');
+    const outsideRecord = await make('outside bucket', 'RENT', 'RESIDENTIAL', outsider);
+    const view = { folderMode: 'AVAILABLE', currentInventory: 'true', availableView: 'TRANSACTION_SECTOR' };
+    const root = (await api().get('/api/inventory/folders').set(headers()).query(view).expect(200)).body;
+    expect(root.folders.map((f: any) => [f.key, f.count])).toEqual([
+      ['RENT', 1],
+      ['SALE', 1],
+      ['COMMERCIAL', 2],
+    ]);
+    for (const [group, ids] of [
+      ['RENT', [rent.id]],
+      ['SALE', [sale.id]],
+      ['COMMERCIAL', [commercialRent.id, commercialSale.id]],
+    ] as const) {
+      const sectors = (
+        await api()
+          .get('/api/inventory/folders')
+          .set(headers())
+          .query({ ...view, availableGroup: group })
+          .expect(200)
+      ).body;
+      expect(sectors.folders).toEqual([{ key: 'Sector 45', label: 'Sector 45', count: ids.length }]);
+      const records = (
+        await api()
+          .get('/api/inventory')
+          .set(headers())
+          .query({ ...view, availableGroup: group, folderSector: 'Sector 45' })
+          .expect(200)
+      ).body;
+      expect(records.items.map((item: any) => item.id).sort()).toEqual([...ids].sort());
+      expect(records.total).toBe(ids.length);
+    }
+    const legacy = (await api().get('/api/inventory/folders').set(headers()).query({ folderMode: 'AVAILABLE', currentInventory: 'true' }).expect(200)).body;
+    expect(legacy.folders.some((folder: any) => folder.key === inventoryMonth())).toBe(true);
+    await api()
+      .get('/api/inventory/folders')
+      .set(headers())
+      .query({ ...view, availableGroup: 'INVALID' })
+      .expect(400);
+    await db.inventoryItem.deleteMany({where:{id:{in:[rent.id,sale.id,commercialRent.id,commercialSale.id,outsideRecord.id]}}});
+  });
+
   it('finds matching units in each inventory view and queues the same eligible record for a repeat Survey', async () => {
     const houseNo = 'Revisit 40';
     const address = { ...unit, houseNo, sector: 'Sector 64' };
     const photoUrls = ['https://inventory.example/revisit.jpg'];
-    const existing = (await api().post('/api/inventory').set(headers()).send({
-      ...address, floor: 'Ground', availability: 'UNAVAILABLE', status: 'INACTIVE', photoUrls, assignedToId: agentId,
-      date: '2020-01-01T00:00:00.000Z',
-    }).expect(201)).body;
-    const available = (await api().post('/api/inventory').set(headers()).send({
-      ...address, floor: 'First', directoryMonth: inventoryMonth(),
-    }).expect(201)).body;
-    const pending = (await api().post('/api/inventory').set(headers()).send({
-      ...address, floor: 'Second', survey: true, details: { possessionDate: inventoryDate() },
-    }).expect(201)).body;
+    const existing = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({
+          ...address,
+          floor: 'Ground',
+          availability: 'UNAVAILABLE',
+          status: 'INACTIVE',
+          photoUrls,
+          assignedToId: agentId,
+          date: '2020-01-01T00:00:00.000Z',
+        })
+        .expect(201)
+    ).body;
+    const available = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({
+          ...address,
+          floor: 'First',
+          directoryMonth: inventoryMonth(),
+        })
+        .expect(201)
+    ).body;
+    const pending = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({
+          ...address,
+          floor: 'Second',
+          survey: true,
+          details: { possessionDate: inventoryDate() },
+        })
+        .expect(201)
+    ).body;
     await api().post('/api/inventory').set(headers(outsider)).send(address).expect(201);
-    const lookup = (token = admin, number = houseNo) => api().get('/api/inventory/survey-property-matches')
-      .query({ sector: 'Sec-64', houseNo: number }).set(headers(token)).expect(200);
+    const lookup = (token = admin, number = houseNo) =>
+      api().get('/api/inventory/survey-property-matches').query({ sector: 'Sec-64', houseNo: number }).set(headers(token)).expect(200);
     expect((await lookup(admin, '# ' + houseNo)).body).toHaveLength(3);
-    expect((await lookup()).body).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: existing.id, view: 'ALL', canReturnToSurvey: true }),
-      expect.objectContaining({ id: available.id, view: 'AVAILABLE', canReturnToSurvey: false }),
-      expect.objectContaining({ id: pending.id, view: 'SURVEY', canReturnToSurvey: false }),
-    ]));
+    expect((await lookup()).body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: existing.id, view: 'ALL', canReturnToSurvey: true }),
+        expect.objectContaining({ id: available.id, view: 'AVAILABLE', canReturnToSurvey: false }),
+        expect.objectContaining({ id: pending.id, view: 'SURVEY', canReturnToSurvey: false }),
+      ]),
+    );
     expect((await lookup(otherAgent)).body).toEqual([]);
     expect((await lookup(agent)).body).toEqual([expect.objectContaining({ id: existing.id, canReturnToSurvey: true })]);
-    const notice = (token: string, excludeId?: string) => api().get('/api/inventory/survey-property-matches')
-      .query({ sector: 'Sec. 64', houseNo, includeRestrictedNotice: 'true', ...(excludeId ? { excludeId } : {}) }).set(headers(token)).expect(200);
+    const notice = (token: string, excludeId?: string) =>
+      api()
+        .get('/api/inventory/survey-property-matches')
+        .query({ sector: 'Sec. 64', houseNo, includeRestrictedNotice: 'true', ...(excludeId ? { excludeId } : {}) })
+        .set(headers(token))
+        .expect(200);
     expect((await notice(otherAgent)).body).toEqual({ items: [], hasRestrictedMatches: true });
     expect((await notice(admin, pending.id)).body.items.map(({ id }: { id: string }) => id).sort()).toEqual([existing.id, available.id].sort());
-    expect((await api().get('/api/inventory/survey-property-matches').set(headers(outsider))
-      .query({ sector: 'Sector 64', houseNo, excludeId: (await lookup(outsider)).body[0].id, includeRestrictedNotice: 'true' }).expect(200)).body)
-      .toEqual({ items: [], hasRestrictedMatches: false });
-    const reopen = (item: { id: string; revision: number }, token = admin) => api().patch(`/api/inventory/${item.id}/reopen-survey`)
-      .set(headers(token)).send({ expectedRevision: item.revision });
+    expect(
+      (
+        await api()
+          .get('/api/inventory/survey-property-matches')
+          .set(headers(outsider))
+          .query({ sector: 'Sector 64', houseNo, excludeId: (await lookup(outsider)).body[0].id, includeRestrictedNotice: 'true' })
+          .expect(200)
+      ).body,
+    ).toEqual({ items: [], hasRestrictedMatches: false });
+    const reopen = (item: { id: string; revision: number }, token = admin) =>
+      api().patch(`/api/inventory/${item.id}/reopen-survey`).set(headers(token)).send({ expectedRevision: item.revision });
     await reopen(available).expect(409);
     await reopen(existing, outsider).expect(404);
     await reopen(existing, otherAgent).expect(404);
@@ -124,14 +226,33 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     expect(await db.auditLog.count({ where: { entityId: existing.id, action: 'inventory.survey.reopen' } })).toBe(1);
     const queue = '/api/inventory?folderMode=SURVEY&folderSector=Sector%2064';
     const since = new Date(Date.now() - 30000).toISOString();
-    expect((await api().get(queue).query({ dateFrom: since }).set(headers()).expect(200)).body.items).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: existing.id, propertyCode: existing.propertyCode, sourceType: existing.sourceType,
-        status: 'INACTIVE', availability: 'UNAVAILABLE', photoUrls }),
-    ]));
-    const logged = (await api().patch(`/api/inventory/${existing.id}/survey-call`).set(headers()).send({ expectedRevision: existing.revision + 1 }).expect(200)).body;
-    await api().patch(`/api/inventory/${existing.id}`).set(headers()).send({
-      directoryMonth: inventoryMonth(), expectedRevision: logged.revision,
-    }).expect(200);
+    expect((await api().get(queue).query({ dateFrom: since }).set(headers()).expect(200)).body.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: existing.id,
+          propertyCode: existing.propertyCode,
+          sourceType: existing.sourceType,
+          status: 'INACTIVE',
+          availability: 'UNAVAILABLE',
+          photoUrls,
+        }),
+      ]),
+    );
+    const logged = (
+      await api()
+        .patch(`/api/inventory/${existing.id}/survey-call`)
+        .set(headers())
+        .send({ expectedRevision: existing.revision + 1 })
+        .expect(200)
+    ).body;
+    await api()
+      .patch(`/api/inventory/${existing.id}`)
+      .set(headers())
+      .send({
+        directoryMonth: inventoryMonth(),
+        expectedRevision: logged.revision,
+      })
+      .expect(200);
     expect((await lookup()).body.find(({ id }: { id: string }) => id === existing.id)).toMatchObject({ view: 'AVAILABLE', canReturnToSurvey: false });
     expect((await api().get(queue).set(headers()).expect(200)).body.items.some(({ id }: { id: string }) => id === existing.id)).toBe(false);
     expect(await db.inventoryItem.count({ where: { organizationId: firmId, houseNo } })).toBe(3);
@@ -139,45 +260,116 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
 
   it('matches formatted legacy house numbers without matching a different unit number', async () => {
     const address = { ...unit, sector: 'Sec-64' };
-    const stored = (await api().post('/api/inventory').set(headers()).send({ ...address, houseNo: 'House No. 764 / B' }).expect(201)).body;
-    await api().post('/api/inventory').set(headers()).send({ ...address, houseNo: '764/B2' }).expect(201);
+    const stored = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({ ...address, houseNo: 'House No. 764 / B' })
+        .expect(201)
+    ).body;
+    await api()
+      .post('/api/inventory')
+      .set(headers())
+      .send({ ...address, houseNo: '764/B2' })
+      .expect(201);
     const matches = await api().get('/api/inventory/survey-property-matches').set(headers()).query({ sector: 'Sector 64', houseNo: '#764/b' }).expect(200);
     expect(matches.body.map(({ id }: { id: string }) => id)).toEqual([stored.id]);
   });
 
   it('separates PDF property access from private contact and source text access', async () => {
     const batch = await db.importBatch.create({ data: { organizationId: firmId, sourceType: 'PDF', sourceHash: randomUUID(), status: 'COMPLETE' } });
-    const row = await db.pdfInventoryRow.create({ data: { organizationId: firmId, batchId: batch.id, pageNo: 4, rowNo: 1,
-      address: 'Sample property', rawText: 'Sample private contact text', ownerName: 'Private owner', contacts: ['+919700000112'],
-      notes: 'Private remarks', monthlyRent: 24000 } });
+    const row = await db.pdfInventoryRow.create({
+      data: {
+        organizationId: firmId,
+        batchId: batch.id,
+        pageNo: 4,
+        rowNo: 1,
+        address: 'Sample property',
+        rawText: 'Sample private contact text',
+        ownerName: 'Private owner',
+        contacts: ['+919700000112'],
+        notes: 'Private remarks',
+        monthlyRent: 24000,
+      },
+    });
     const scoped = '/api/inventory-pdf?batchId=' + batch.id;
-    await api().get(scoped).set(headers()).expect(200).expect(({ body }) => expect(body.items[0]).toMatchObject({
-      id: row.id, ownerName: row.ownerName, rawText: row.rawText, contacts: row.contacts,
-    }));
-    await api().get(scoped).set(headers(delegate)).expect(200).expect(({ body }) => expect(body.items[0]).toMatchObject({
-      id: row.id, ownerName: null, rawText: '', contacts: [], notes: null, monthlyRent: 24000,
-    }));
-    await api().get(scoped + '&search=9700000112').set(headers(delegate)).expect(200).expect(({ body }) => expect(body.total).toBe(0));
+    await api()
+      .get(scoped)
+      .set(headers())
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body.items[0]).toMatchObject({
+          id: row.id,
+          ownerName: row.ownerName,
+          rawText: row.rawText,
+          contacts: row.contacts,
+        }),
+      );
+    await api()
+      .get(scoped)
+      .set(headers(delegate))
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body.items[0]).toMatchObject({
+          id: row.id,
+          ownerName: null,
+          rawText: '',
+          contacts: [],
+          notes: null,
+          monthlyRent: 24000,
+        }),
+      );
+    await api()
+      .get(scoped + '&search=9700000112')
+      .set(headers(delegate))
+      .expect(200)
+      .expect(({ body }) => expect(body.total).toBe(0));
     const patch = '/api/inventory-pdf/' + row.id;
     await api().patch(patch).set(headers(delegate)).send({ ownerName: 'Changed owner', expectedUpdatedAt: row.updatedAt }).expect(403);
     await api().patch(patch).set(headers(delegate)).send({ monthlyRent: 25000, expectedUpdatedAt: row.updatedAt }).expect(200);
-    await api().get(scoped).set(headers(outsider)).expect(200).expect(({ body }) => expect(body.total).toBe(0));
+    await api()
+      .get(scoped)
+      .set(headers(outsider))
+      .expect(200)
+      .expect(({ body }) => expect(body.total).toBe(0));
   });
 
   it('previews a filtered PDF bulk update and resumes once without overwriting new edits or leaking the firm scope', async () => {
     const batch = await db.importBatch.create({ data: { organizationId: firmId, sourceType: 'PDF', sourceHash: randomUUID(), status: 'COMPLETE' } });
-    const row = (rowNo: number, availability: 'AVAILABLE' | 'UNKNOWN') => db.pdfInventoryRow.create({
-      data: { organizationId: firmId, batchId: batch.id, pageNo: 4, rowNo, address: 'Regression only', locality: 'Sector 30',
-        rawText: 'Preserved source evidence', availability },
-    });
+    const row = (rowNo: number, availability: 'AVAILABLE' | 'UNKNOWN') =>
+      db.pdfInventoryRow.create({
+        data: {
+          organizationId: firmId,
+          batchId: batch.id,
+          pageNo: 4,
+          rowNo,
+          address: 'Regression only',
+          locality: 'Sector 30',
+          rawText: 'Preserved source evidence',
+          availability,
+        },
+      });
     const [first, second, unchanged] = await Promise.all([row(1, 'UNKNOWN'), row(2, 'UNKNOWN'), row(3, 'AVAILABLE')]);
     const preview = '/api/inventory-pdf/bulk/preview';
     const apply = '/api/inventory-pdf/bulk/apply';
     const change = { field: 'availability', value: 'AVAILABLE' };
-    await api().post(preview).set(headers(outsider)).send({ selection: { mode: 'ids', ids: [first.id] }, change }).expect(404);
-    await api().post(preview).set(headers(delegate)).send({ selection: { mode: 'ids', ids: [first.id] }, change: { field: 'review', value: 'SAVED' } }).expect(403);
-    const result = (await api().post(preview).set(headers(delegate))
-      .send({ selection: { mode: 'filtered', filters: { batchId: batch.id } }, change }).expect(201)).body;
+    await api()
+      .post(preview)
+      .set(headers(outsider))
+      .send({ selection: { mode: 'ids', ids: [first.id] }, change })
+      .expect(404);
+    await api()
+      .post(preview)
+      .set(headers(delegate))
+      .send({ selection: { mode: 'ids', ids: [first.id] }, change: { field: 'review', value: 'SAVED' } })
+      .expect(403);
+    const result = (
+      await api()
+        .post(preview)
+        .set(headers(delegate))
+        .send({ selection: { mode: 'filtered', filters: { batchId: batch.id } }, change })
+        .expect(201)
+    ).body;
     expect(result).toMatchObject({ selected: 3, eligible: 2, skipped: 1 });
     await api().post(apply).set(headers(outsider)).send({ token: result.token }).expect(400);
     await db.pdfInventoryRow.update({ where: { id: second.id }, data: { monthlyRent: 32100, updatedAt: new Date(Date.now() + 1000) } });
@@ -188,13 +380,22 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     await api().post(retry).set(headers(delegate)).expect(409);
     await db.job.update({ where: { id: queued.id }, data: { status: 'FAILED', attempts: 5 } });
     await api().post(retry).set(headers(outsider)).expect(404);
-    await api().post(retry).set(headers(delegate)).expect(201)
+    await api()
+      .post(retry)
+      .set(headers(delegate))
+      .expect(201)
       .expect(({ body }) => expect(body).toMatchObject({ status: 'PENDING', processed: 0 }));
     const job = await db.job.update({ where: { id: queued.id }, data: { status: 'RUNNING', attempts: 1, lockedAt: new Date() } });
     await (app.get(JobsService) as any).execute(job);
-    await api().get('/api/inventory-pdf/bulk/' + queued.id).set(headers(delegate)).expect(200)
+    await api()
+      .get('/api/inventory-pdf/bulk/' + queued.id)
+      .set(headers(delegate))
+      .expect(200)
       .expect(({ body }) => expect(body).toMatchObject({ status: 'DONE', total: 2, updated: 1, skipped: 1, processed: 2 }));
-    await api().get('/api/inventory-pdf/bulk/' + queued.id).set(headers(outsider)).expect(404);
+    await api()
+      .get('/api/inventory-pdf/bulk/' + queued.id)
+      .set(headers(outsider))
+      .expect(404);
     expect(await db.pdfInventoryRow.findUnique({ where: { id: first.id } })).toMatchObject({ availability: 'AVAILABLE', rawText: 'Preserved source evidence' });
     expect(await db.pdfInventoryRow.findUnique({ where: { id: second.id } })).toMatchObject({ availability: 'UNKNOWN', monthlyRent: 32100 });
     expect(await db.pdfInventoryRow.findUnique({ where: { id: unchanged.id } })).toMatchObject({ availability: 'AVAILABLE', updatedAt: unchanged.updatedAt });
@@ -210,14 +411,30 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
 
     const folder = (await create('CUSTOM', 'Site captures')).body;
     const draft = { sector: 'Sec-30', photoUrl: 'https://inventory.example/survey-photo.jpg', customFolderId: folder.id };
-    await api().post('/api/inventory/survey-photo').set(headers(outsider)).send({ ...draft, clientMutationId: randomUUID() }).expect(400);
-    const saved = (await api().post('/api/inventory/survey-photo').set(headers(agent)).send({ ...draft, clientMutationId: randomUUID() }).expect(201)).body;
+    await api()
+      .post('/api/inventory/survey-photo')
+      .set(headers(outsider))
+      .send({ ...draft, clientMutationId: randomUUID() })
+      .expect(400);
+    const saved = (
+      await api()
+        .post('/api/inventory/survey-photo')
+        .set(headers(agent))
+        .send({ ...draft, clientMutationId: randomUUID() })
+        .expect(201)
+    ).body;
     expect(saved).toMatchObject({ sector: 'Sector 30', customFolderId: folder.id });
     const query = '/api/inventory?folderMode=SURVEY&customFolderId=' + folder.id;
     expect((await api().get(query).set(headers()).expect(200)).body.items.map(({ id }: { id: string }) => id)).toEqual([saved.id]);
     expect((await api().get(query).set(headers(outsider)).expect(200)).body.items).toEqual([]);
-    await api().delete('/api/inventory/' + saved.id).set(headers(delegate)).expect(403);
-    await api().delete('/api/inventory/' + saved.id).set(headers()).expect(200);
+    await api()
+      .delete('/api/inventory/' + saved.id)
+      .set(headers(delegate))
+      .expect(403);
+    await api()
+      .delete('/api/inventory/' + saved.id)
+      .set(headers())
+      .expect(200);
   });
 
   it('captures a photo-only Survey draft for office review and treats a retry as the same record', async () => {
@@ -481,27 +698,61 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
 
   it('previews eligible Survey transitions and preserves concurrent changes during bulk moves', async () => {
     const group = 'bulk-' + randomUUID();
-    const complete = (await api().post('/api/inventory').set(headers(agent))
-      .send({ ...unit, houseNo: group, survey: true, details: { possessionDate: '2027-01-01' } }).expect(201)).body;
-    const incomplete = (await api().post('/api/inventory').set(headers(agent))
-      .send({ sector: unit.sector, houseNo: group + '-incomplete', survey: true, details: { possessionDate: '2027-01-01' } }).expect(201)).body;
+    const complete = (
+      await api()
+        .post('/api/inventory')
+        .set(headers(agent))
+        .send({ ...unit, houseNo: group, survey: true, details: { possessionDate: '2027-01-01' } })
+        .expect(201)
+    ).body;
+    const incomplete = (
+      await api()
+        .post('/api/inventory')
+        .set(headers(agent))
+        .send({ sector: unit.sector, houseNo: group + '-incomplete', survey: true, details: { possessionDate: '2027-01-01' } })
+        .expect(201)
+    ).body;
     const preview = '/api/inventory/bulk/preview';
     const apply = '/api/inventory/bulk/apply';
-    const find = () => api().post(preview).set(headers(delegate)).send({
-      selection: { mode: 'filtered', filters: { folderMode: 'SURVEY', search: group } }, action: 'available',
-    }).expect(201);
+    const find = () =>
+      api()
+        .post(preview)
+        .set(headers(delegate))
+        .send({
+          selection: { mode: 'filtered', filters: { folderMode: 'SURVEY', search: group } },
+          action: 'available',
+        })
+        .expect(201);
     const before = (await find()).body;
     expect(before).toMatchObject({ selected: 2, skipped: 1, withdrawals: 0, rows: [{ id: complete.id, revision: complete.revision }] });
     await api().patch(apply).set(headers(outsider)).send({ action: 'available', rows: before.rows }).expect(403);
     await db.inventoryItem.update({ where: { id: complete.id }, data: { notes: 'Concurrent change', revision: { increment: 1 } } });
-    await api().patch(apply).set(headers(delegate)).send({ action: 'available', rows: before.rows }).expect(200)
+    await api()
+      .patch(apply)
+      .set(headers(delegate))
+      .send({ action: 'available', rows: before.rows })
+      .expect(200)
       .expect(({ body }) => expect(body).toEqual({ count: 0, skipped: 1 }));
-    await api().patch(apply).set(headers(delegate)).send({ action: 'available', rows: (await find()).body.rows }).expect(200)
+    await api()
+      .patch(apply)
+      .set(headers(delegate))
+      .send({ action: 'available', rows: (await find()).body.rows })
+      .expect(200)
       .expect(({ body }) => expect(body).toEqual({ count: 1, skipped: 0 }));
-    expect(await db.inventoryItem.findUnique({ where: { id: complete.id } })).toMatchObject({ status: 'ACTIVE', availability: 'AVAILABLE', notes: 'Concurrent change' });
+    expect(await db.inventoryItem.findUnique({ where: { id: complete.id } })).toMatchObject({
+      status: 'ACTIVE',
+      availability: 'AVAILABLE',
+      notes: 'Concurrent change',
+    });
     expect(await db.inventoryItem.findUnique({ where: { id: incomplete.id } })).toMatchObject({ status: 'DRAFT', availability: 'UNKNOWN' });
-    await api().delete('/api/inventory/' + complete.id).set(headers()).expect(200);
-    await api().delete('/api/inventory/' + incomplete.id).set(headers()).expect(200);
+    await api()
+      .delete('/api/inventory/' + complete.id)
+      .set(headers())
+      .expect(200);
+    await api()
+      .delete('/api/inventory/' + incomplete.id)
+      .set(headers())
+      .expect(200);
   });
 
   it('rejects partial capture approval atomically and saves one inventory record per reviewed unit across retries', async () => {

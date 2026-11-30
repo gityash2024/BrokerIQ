@@ -4,6 +4,7 @@ import { generateCsv } from '../../common/csv';
 import { Prisma, PropertyType } from '@prisma/client';
 import {
   inventoryInputSchema,
+  availableInventoryGroups,
   inventoryFilterSchema,
   INVENTORY_BULK_LIMIT,
   type InventoryBulkAction,
@@ -63,14 +64,25 @@ import type { InventoryFilterQuery } from './inventory.dto';
 const pendingSurvey: Prisma.InventoryItemWhereInput = { sourceType: 'SURVEY', status: 'DRAFT' };
 const surveyQueue: Prisma.InventoryItemWhereInput = { OR: [pendingSurvey, { surveyReopenedAt: { not: null } }] };
 const surveyCandidate = {
-  id: true, organizationId: true, propertyCode: true, revision: true, floor: true, unitLabel: true, houseNo: true, sector: true,
-  createdById: true, assignedToId: true, sourceType: true, status: true, surveyReopenedAt: true,
+  id: true,
+  organizationId: true,
+  propertyCode: true,
+  revision: true,
+  floor: true,
+  unitLabel: true,
+  houseNo: true,
+  sector: true,
+  createdById: true,
+  assignedToId: true,
+  sourceType: true,
+  status: true,
+  surveyReopenedAt: true,
   publishedListing: { select: { status: true, deletedAt: true } },
 } as const;
 type SurveyCandidate = Prisma.InventoryItemGetPayload<{ select: typeof surveyCandidate }>;
 const inSurveyQueue = (item: SurveyCandidate) => !!item.surveyReopenedAt || (item.sourceType === 'SURVEY' && item.status === 'DRAFT');
-const hasOpenListing = (item: Pick<SurveyCandidate, 'publishedListing'>) => !!item.publishedListing && !item.publishedListing.deletedAt &&
-  ['ACTIVE', 'PENDING_REVIEW'].includes(item.publishedListing.status);
+const hasOpenListing = (item: Pick<SurveyCandidate, 'publishedListing'>) =>
+  !!item.publishedListing && !item.publishedListing.deletedAt && ['ACTIVE', 'PENDING_REVIEW'].includes(item.publishedListing.status);
 const bulkListing = { publishedListing: { select: { status: true, deletedAt: true } } } as const;
 type BulkProperty = Prisma.InventoryItemGetPayload<{ include: typeof bulkListing }>;
 
@@ -81,7 +93,12 @@ function sectorSelection(label: string): Prisma.InventoryItemWhereInput {
   const normalized = canonicalInventorySector(label);
   const number = /^Sector (.+)$/.exec(normalized)?.[1];
   return number
-    ? { sector: { in: [label, normalized, number, 'Sec ' + number, 'Sec-' + number, 'Sec.' + number, 'Sec. ' + number, 'Sector-' + number], mode: 'insensitive' } }
+    ? {
+        sector: {
+          in: [label, normalized, number, 'Sec ' + number, 'Sec-' + number, 'Sec.' + number, 'Sec. ' + number, 'Sector-' + number],
+          mode: 'insensitive',
+        },
+      }
     : { sector: { equals: label, mode: 'insensitive' } };
 }
 
@@ -138,8 +155,7 @@ export class InventoryService {
     }
     if (q.dateFrom && q.dateTo && new Date(q.dateFrom) > new Date(q.dateTo)) throw new BadRequestException('From date must precede through date');
     const and: Prisma.InventoryItemWhereInput[] = [];
-    if (q.folderMode === 'SURVEY' && q.surveyShelf)
-      where.surveyNoAnswerAt = q.surveyShelf === 'NO_ANSWER' ? { not: null } : null;
+    if (q.folderMode === 'SURVEY' && q.surveyShelf) where.surveyNoAnswerAt = q.surveyShelf === 'NO_ANSWER' ? { not: null } : null;
     and.push(q.folderMode === 'SURVEY' ? surveyQueue : { NOT: pendingSurvey });
     if (q.review === 'publication')
       and.push({ publishedListing: { is: { status: 'PENDING_REVIEW', ...(user.role === 'BROKER_ADMIN' ? { reviewRequiredRole: 'BROKER_ADMIN' } : {}) } } });
@@ -290,6 +306,9 @@ export class InventoryService {
     const rented: Prisma.InventoryItemWhereInput = { OR: [{ availability: 'RENTED' }, { status: 'RENTED' }] };
     if (q.folderMode === 'AVAILABLE') {
       and.push(placed, complete);
+      if (q.availableView === 'TRANSACTION_SECTOR' && q.availableGroup) {
+        and.push(q.availableGroup === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : { purpose: q.availableGroup, category: { not: 'COMMERCIAL' } });
+      }
       if (q.currentInventory) {
         and.push({ directoryMonth: { lte: today.slice(0, 7) } });
       } else if (q.folderMonth) and.push({ directoryMonth: q.folderMonth });
@@ -332,21 +351,58 @@ export class InventoryService {
   async getFolders(q: InventoryFilterQuery, user: RequestUser): Promise<InventoryFolders> {
     const today = inventoryDate();
     const current = today.slice(0, 7);
+    if (q.folderMode === 'AVAILABLE' && q.availableView === 'TRANSACTION_SECTOR') {
+      const folders: InventoryFolder[] = [];
+      if (!q.availableGroup) {
+        folders.push(
+          ...(await Promise.all(
+            availableInventoryGroups.map(async (group) => {
+              const where = this.filterWhere(
+                { ...q, availableGroup: group, folderSector: undefined, folderMonth: undefined, folderRoom: undefined, folderFurnishing: undefined },
+                user,
+                today,
+              );
+              return { key: group, label: readableValue(group), count: await this.prisma.inventoryItem.count({ where }) };
+            }),
+          )),
+        );
+      } else if (!q.folderSector) {
+        const rows = await this.prisma.inventoryItem.groupBy({ by: ['sector'], where: this.filterWhere(q, user, today), _count: { _all: true } });
+        const sectors = new Map<string, number>();
+        for (const row of rows) {
+          const key = row.sector ? canonicalInventorySector(row.sector) : '__unset__';
+          sectors.set(key, (sectors.get(key) ?? 0) + row._count._all);
+        }
+        folders.push(
+          ...[...sectors]
+            .map(([key, count]) => ({ key, label: key === '__unset__' ? 'Sector not recorded' : key, count }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'en-IN', { numeric: true })),
+        );
+      }
+      return { folders, years: [current.slice(0, 4)], photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)) };
+    }
     const query = this.filterWhere(q, user, today);
     const root = this.filterWhere(
       { ...q, folderMode: 'AVAILABLE', folderYear: undefined, folderMonth: undefined, folderRoom: undefined, folderFurnishing: undefined },
       user,
       today,
     );
-    const surveyCounts = q.folderMode === 'SURVEY' ? await Promise.all(
-      (['PENDING', 'NO_ANSWER'] as const).map((surveyShelf) => this.prisma.inventoryItem.count({ where: this.filterWhere({ ...q, surveyShelf }, user, today) })),
-    ) : null;
+    const surveyCounts =
+      q.folderMode === 'SURVEY'
+        ? await Promise.all(
+            (['PENDING', 'NO_ANSWER'] as const).map((surveyShelf) =>
+              this.prisma.inventoryItem.count({ where: this.filterWhere({ ...q, surveyShelf }, user, today) }),
+            ),
+          )
+        : null;
     const orgId = this.orgId(user, q.organizationId, false);
     const rootView = !q.folderMonth && !q.folderSector && !q.customFolderId;
     const [months, photoCounts, definitions] = await Promise.all([
       this.prisma.inventoryItem.groupBy({ by: ['directoryMonth'], where: root, _count: { _all: true } }),
       this.countAvailablePhotos(q, user, query),
-      orgId && rootView ? this.prisma.inventoryFolderDefinition.findMany({ where: { organizationId: orgId }, select: folderDefinition, orderBy: { label: 'asc' } }) : [],
+      orgId && rootView
+        ? this.prisma.inventoryFolderDefinition.findMany({ where: { organizationId: orgId }, select: folderDefinition, orderBy: { label: 'asc' } })
+        : [],
     ]);
     const years = [...new Set([current.slice(0, 4), ...months.flatMap((row) => row.directoryMonth?.slice(0, 4) ?? [])])].sort().reverse();
     const folders: InventoryFolder[] = [];
@@ -361,9 +417,10 @@ export class InventoryService {
         const locations = await this.prisma.locality.findMany({ where: { isActive: true }, select: { name: true } });
         for (const name of surveySectors(locations.map((item) => item.name))) if (!sectors.has(name)) sectors.set(name, 0);
       }
-      if (q.folderMode === 'SURVEY') for (const definition of definitions.filter(({ kind }) => kind === 'SECTOR')) {
-        if (!sectors.has(definition.label)) sectors.set(definition.label, 0);
-      }
+      if (q.folderMode === 'SURVEY')
+        for (const definition of definitions.filter(({ kind }) => kind === 'SECTOR')) {
+          if (!sectors.has(definition.label)) sectors.set(definition.label, 0);
+        }
       folders.push(
         ...[...sectors]
           .map(([sector, count]) => ({ key: sector || '__unset__', label: sector || 'Sector not recorded', count }))
@@ -417,7 +474,11 @@ export class InventoryService {
     if (definitions.length) {
       const custom = definitions.filter(({ kind }) => kind === 'CUSTOM');
       const counts = custom.length
-        ? await this.prisma.inventoryItem.groupBy({ by: ['customFolderId'], where: { AND: [query, { customFolderId: { in: custom.map(({ id }) => id) } }] }, _count: { _all: true } })
+        ? await this.prisma.inventoryItem.groupBy({
+            by: ['customFolderId'],
+            where: { AND: [query, { customFolderId: { in: custom.map(({ id }) => id) } }] },
+            _count: { _all: true },
+          })
         : [];
       const byFolder = new Map(counts.map(({ customFolderId, _count }) => [customFolderId, _count._all]));
       for (const folder of custom) extraFolders.push({ key: folder.id, label: folder.label, count: byFolder.get(folder.id) ?? 0, kind: 'CUSTOM' });
@@ -430,7 +491,8 @@ export class InventoryService {
       }
     }
     return {
-      folders, years,
+      folders,
+      years,
       ...(extraFolders.length ? { extraFolders } : {}),
       ...(photoCounts && { photoCounts }),
       ...(surveyCounts && { surveyCounts: { pending: surveyCounts[0], noAnswer: surveyCounts[1] } }),
@@ -439,7 +501,11 @@ export class InventoryService {
 
   async folderDefinitions(user: RequestUser) {
     const organizationId = this.orgId(user);
-    return this.prisma.inventoryFolderDefinition.findMany({ where: { organizationId }, orderBy: [{ kind: 'asc' }, { label: 'asc' }], select: folderDefinition });
+    return this.prisma.inventoryFolderDefinition.findMany({
+      where: { organizationId },
+      orderBy: [{ kind: 'asc' }, { label: 'asc' }],
+      select: folderDefinition,
+    });
   }
 
   async createFolder(input: { kind: 'SECTOR' | 'CUSTOM'; label: string }, user: RequestUser) {
@@ -450,7 +516,10 @@ export class InventoryService {
     const folder = await this.prisma.$transaction(async (tx) => {
       const created = await tx.inventoryFolderDefinition.createMany({ data: [{ ...identity, label }], skipDuplicates: true });
       const saved = await tx.inventoryFolderDefinition.findUniqueOrThrow({ where: { organizationId_kind_key: identity }, select: folderDefinition });
-      if (created.count) await tx.auditLog.create({ data: { actorId: user.id, organizationId, action: 'inventory.folder.create', entity: 'InventoryFolderDefinition', entityId: saved.id } });
+      if (created.count)
+        await tx.auditLog.create({
+          data: { actorId: user.id, organizationId, action: 'inventory.folder.create', entity: 'InventoryFolderDefinition', entityId: saved.id },
+        });
       return saved;
     });
     return folder;
@@ -843,7 +912,14 @@ export class InventoryService {
   }
   createSurveyPhoto(input: SurveyPhotoInput, user: RequestUser) {
     return this.createRecord(
-      { sector: input.sector, customFolderId: input.customFolderId, photoUrls: [input.photoUrl], clientMutationId: input.clientMutationId, survey: true, purpose: 'RENT' },
+      {
+        sector: input.sector,
+        customFolderId: input.customFolderId,
+        photoUrls: [input.photoUrl],
+        clientMutationId: input.clientMutationId,
+        survey: true,
+        purpose: 'RENT',
+      },
       user,
       { quickSurvey: true },
     );
@@ -943,30 +1019,44 @@ export class InventoryService {
     `;
     if (!candidates.length) return { items: [], hasRestrictedMatches: false };
     const address: Prisma.InventoryItemWhereInput = {
-      organizationId, deletedAt: null,
+      organizationId,
+      deletedAt: null,
       id: { in: candidates.map(({ id }) => id), ...(input.excludeId ? { not: input.excludeId } : {}) },
       AND: [sectorSelection(input.sector)],
     };
-    const linked: Prisma.InventoryItemWhereInput = { OR: [
-      { createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } },
-    ] };
+    const linked: Prisma.InventoryItemWhereInput = {
+      OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }],
+    };
     const isAgent = user.role === 'BROKER_AGENT';
     const rows = await this.prisma.inventoryItem.findMany({
       where: { AND: [address, ...(isAgent ? [linked] : [])] },
-      select: surveyCandidate, orderBy: [{ floor: 'asc' }, { unitLabel: 'asc' }, { id: 'asc' }], take: 100,
+      select: surveyCandidate,
+      orderBy: [{ floor: 'asc' }, { unitLabel: 'asc' }, { id: 'asc' }],
+      take: 100,
     });
-    const hasRestrictedMatches = isAgent && input.includeRestrictedNotice === 'true' && !!(await this.prisma.inventoryItem.findFirst({
-      where: { AND: [address,
-        { OR: [{ createdById: null }, { createdById: { not: user.id } }] },
-        { OR: [{ assignedToId: null }, { assignedToId: { not: user.id } }] },
-        { detailAccess: { none: activeInventoryGrant(user.id) } },
-      ] }, select: { id: true },
-    }));
+    const hasRestrictedMatches =
+      isAgent &&
+      input.includeRestrictedNotice === 'true' &&
+      !!(await this.prisma.inventoryItem.findFirst({
+        where: {
+          AND: [
+            address,
+            { OR: [{ createdById: null }, { createdById: { not: user.id } }] },
+            { OR: [{ assignedToId: null }, { assignedToId: { not: user.id } }] },
+            { detailAccess: { none: activeInventoryGrant(user.id) } },
+          ],
+        },
+        select: { id: true },
+      }));
     if (!rows.length) return { items: [], hasRestrictedMatches };
-    const available = new Set((await this.prisma.inventoryItem.findMany({
-      where: { AND: [{ id: { in: rows.map(({ id }) => id) } }, this.availableSurveyPropertyScope(user)] },
-      select: { id: true },
-    })).map(({ id }) => id));
+    const available = new Set(
+      (
+        await this.prisma.inventoryItem.findMany({
+          where: { AND: [{ id: { in: rows.map(({ id }) => id) } }, this.availableSurveyPropertyScope(user)] },
+          select: { id: true },
+        })
+      ).map(({ id }) => id),
+    );
     const canEdit = !user.delegatedActor || Boolean(user.delegatedPermissions?.includes('inventory:edit'));
     const items = rows.map<SurveyPropertyMatchSummary['items'][number]>((row) => {
       const { id, propertyCode, revision, floor, unitLabel } = row;
@@ -992,9 +1082,15 @@ export class InventoryService {
       const available = await tx.inventoryItem.count({ where: { AND: [{ id }, this.availableSurveyPropertyScope(user)] } });
       if (available) throw new ConflictException('This property is already in Available Inventory.');
       if (hasOpenListing(item)) throw new ConflictException('A property with an open marketplace listing cannot be sent to Survey.');
-      const saved = await tx.inventoryItem.update({ where: { id }, data: {
-        surveyReopenedAt: new Date(), surveyNoAnswerAt: null, revision: { increment: 1 },
-      }, select: { id: true, revision: true } });
+      const saved = await tx.inventoryItem.update({
+        where: { id },
+        data: {
+          surveyReopenedAt: new Date(),
+          surveyNoAnswerAt: null,
+          revision: { increment: 1 },
+        },
+        select: { id: true, revision: true },
+      });
       await tx.auditLog.create({ data: { actorId: user.id, organizationId, action: 'inventory.survey.reopen', entity: 'InventoryItem', entityId: id } });
       return saved;
     });
@@ -1141,8 +1237,12 @@ export class InventoryService {
       const affectsPublicListing = Object.keys(input).some(
         (key) => !['expectedRevision', 'clientMutationId', 'directionsUrl', 'directoryMonth', 'availableSince'].includes(key),
       );
-      if (affectsPublicListing && (user.delegatedActor || user.rolePermissions) && current.publishedListingId &&
-          !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish')) {
+      if (
+        affectsPublicListing &&
+        (user.delegatedActor || user.rolePermissions) &&
+        current.publishedListingId &&
+        !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish')
+      ) {
         const listing = await tx.listing.findUnique({ where: { id: current.publishedListingId }, select: { status: true, deletedAt: true } });
         if (listing && !listing.deletedAt && ['ACTIVE', 'PENDING_REVIEW'].includes(listing.status)) {
           throw new ForbiddenException('Editing this property also requires permission to withdraw its listing');
@@ -1505,12 +1605,19 @@ export class InventoryService {
   }
   private bulkChange(item: BulkProperty, action: InventoryBulkAction, user: RequestUser): InventoryInput | null {
     const open = hasOpenListing(item);
-    if (open && (user.delegatedActor || user.rolePermissions) && !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish')) return null;
+    if (open && (user.delegatedActor || user.rolePermissions) && !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish'))
+      return null;
     if (action === 'available' || action === 'rented') {
       if (missingInventoryFolderFields(item).length) return null;
       if (action === 'available') {
-        if (item.directoryMonth && item.availability === 'AVAILABLE' && item.status === 'ACTIVE' &&
-            item.verificationStatus === 'VERIFIED' && !inSurveyQueue(item)) return null;
+        if (
+          item.directoryMonth &&
+          item.availability === 'AVAILABLE' &&
+          item.status === 'ACTIVE' &&
+          item.verificationStatus === 'VERIFIED' &&
+          !inSurveyQueue(item)
+        )
+          return null;
         return { directoryMonth: inventoryDate().slice(0, 7) };
       }
       if (item.status === 'RENTED' && item.availability === 'RENTED' && !inSurveyQueue(item)) return null;
@@ -1525,16 +1632,19 @@ export class InventoryService {
 
   async previewBulk({ selection, action }: InventoryBulkPreviewInput, user: RequestUser): Promise<InventoryBulkPreview> {
     const ids = selection.mode === 'ids' ? [...new Set(selection.ids)] : null;
-    const where = selection.mode === 'filtered'
-      ? { AND: [this.filterWhere(selection.filters, user), this.scope(user, selection.filters.organizationId)] }
-      : { ...this.scope(user), id: { in: ids! } };
+    const where =
+      selection.mode === 'filtered'
+        ? { AND: [this.filterWhere(selection.filters, user), this.scope(user, selection.filters.organizationId)] }
+        : { ...this.scope(user), id: { in: ids! } };
     const items = await this.prisma.inventoryItem.findMany({ where, include: bulkListing, take: INVENTORY_BULK_LIMIT + 1, orderBy: { id: 'asc' } });
     if (items.length > INVENTORY_BULK_LIMIT) throw new BadRequestException('Narrow the filters to 2,000 properties per update');
     if (items.length !== (ids?.length ?? items.length) || new Set(items.map(({ organizationId }) => organizationId)).size > 1)
       throw new ForbiddenException('Select properties from one authorized firm only');
     const eligible = items.filter((item) => this.bulkChange(item, action, user));
     return {
-      rows: eligible.map(({ id, revision }) => ({ id, revision })), selected: items.length, skipped: items.length - eligible.length,
+      rows: eligible.map(({ id, revision }) => ({ id, revision })),
+      selected: items.length,
+      skipped: items.length - eligible.length,
       withdrawals: new Set(eligible.filter(hasOpenListing).map(({ publishedListingId }) => publishedListingId)).size,
     };
   }
@@ -1542,27 +1652,38 @@ export class InventoryService {
   async applyBulk({ rows, action, confirmWithdrawal }: InventoryBulkApplyInput, user: RequestUser) {
     const expected = new Map(rows.map(({ id, revision }) => [id, revision]));
     const ids = [...expected.keys()];
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(Prisma.sql`SELECT id FROM "InventoryItem" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
-      const items = await tx.inventoryItem.findMany({ where: { ...this.scope(user), id: { in: ids } }, include: bulkListing, orderBy: { id: 'asc' } });
-      if (items.length !== ids.length || new Set(items.map(({ organizationId }) => organizationId)).size !== 1)
-        throw new ForbiddenException('Select properties from one authorized firm only');
-      let count = 0;
-      for (const item of items) {
-        if (item.revision !== expected.get(item.id)) continue;
-        const change = this.bulkChange(item, action, user);
-        if (!change) continue;
-        if (hasOpenListing(item) && !confirmWithdrawal) throw new ConflictException('Confirm withdrawal of the linked listings before applying');
-        await tx.inventoryItem.update({ where: { id: item.id }, data: { ...this.fields(change, item), revision: { increment: 1 } } });
-        if (hasOpenListing(item)) await this.withdrawLinked(tx, item);
-        count++;
-      }
-      if (count) await tx.auditLog.create({ data: {
-        actorId: user.id, actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role, organizationId: items[0].organizationId,
-        action: 'inventory.bulk_update', entity: 'InventoryItem', entityId: items[0].id, meta: { action, count, skipped: ids.length - count, ids },
-      } });
-      return { count, skipped: ids.length - count };
-    }, { timeout: 30_000 });
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw(Prisma.sql`SELECT id FROM "InventoryItem" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
+        const items = await tx.inventoryItem.findMany({ where: { ...this.scope(user), id: { in: ids } }, include: bulkListing, orderBy: { id: 'asc' } });
+        if (items.length !== ids.length || new Set(items.map(({ organizationId }) => organizationId)).size !== 1)
+          throw new ForbiddenException('Select properties from one authorized firm only');
+        let count = 0;
+        for (const item of items) {
+          if (item.revision !== expected.get(item.id)) continue;
+          const change = this.bulkChange(item, action, user);
+          if (!change) continue;
+          if (hasOpenListing(item) && !confirmWithdrawal) throw new ConflictException('Confirm withdrawal of the linked listings before applying');
+          await tx.inventoryItem.update({ where: { id: item.id }, data: { ...this.fields(change, item), revision: { increment: 1 } } });
+          if (hasOpenListing(item)) await this.withdrawLinked(tx, item);
+          count++;
+        }
+        if (count)
+          await tx.auditLog.create({
+            data: {
+              actorId: user.id,
+              actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+              organizationId: items[0].organizationId,
+              action: 'inventory.bulk_update',
+              entity: 'InventoryItem',
+              entityId: items[0].id,
+              meta: { action, count, skipped: ids.length - count, ids },
+            },
+          });
+        return { count, skipped: ids.length - count };
+      },
+      { timeout: 30_000 },
+    );
   }
 
   async bulkUpdate(ids: string[], input: Pick<InventoryInput, 'status' | 'availability'>, user: RequestUser) {
@@ -1575,7 +1696,11 @@ export class InventoryService {
       });
       if (items.length !== unique.length || new Set(items.map((i) => i.organizationId)).size !== 1)
         throw new ForbiddenException('Select properties from one authorized firm only');
-      if ((user.delegatedActor || user.rolePermissions) && !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish') && items.some(hasOpenListing))
+      if (
+        (user.delegatedActor || user.rolePermissions) &&
+        !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish') &&
+        items.some(hasOpenListing)
+      )
         throw new ForbiddenException('Editing these properties also requires permission to withdraw their listings');
       for (const item of items) await this.withdrawLinked(tx, item);
       return tx.inventoryItem.updateMany({

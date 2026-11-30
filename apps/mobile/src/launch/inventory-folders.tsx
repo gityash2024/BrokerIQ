@@ -4,9 +4,10 @@ import { Alert, BackHandler, FlatList, Linking, Switch, View } from 'react-nativ
 import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, ChevronRight, Folder, Search } from 'lucide-react-native';
+import { ChevronRight, Folder, Search } from 'lucide-react-native';
 import {
   hasDelegatedAccess,
+  isAvailableInventoryGroup,
   inventoryPossessionLabel,
   inventoryAvailabilityDate,
   inventoryAvailabilityLabel,
@@ -43,7 +44,6 @@ import { NativeInventoryFilterFields } from './inventory-filter-fields';
 
 const initialFilters = { sector: '', minBudget: '', maxBudget: '', dateFrom: '', dateTo: '' };
 
-
 export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialMode?: 'AVAILABLE' | 'SURVEY' } = {}) {
   const { user } = useAuth();
   const { c } = useTheme();
@@ -60,16 +60,19 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const [surveyShelf, setSurveyShelf] = useState<'PENDING' | 'NO_ANSWER'>('PENDING');
   const [selectedPath, setPath] = useState<InventoryFolder[]>([]);
   const kind = selectedPath[0]?.kind;
-  const path = mode === 'AVAILABLE' && !kind && selectedPath[0]?.key !== current ? [] : selectedPath;
-  useFocusEffect(useCallback(() => {
-    if (!path.length && mode === initialMode) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (path.length) setPath(path.slice(0, -1));
-      else setMode(initialMode);
-      return true;
-    });
-    return () => back.remove();
-  }, [initialMode, mode, path]));
+  const path = mode === 'AVAILABLE' && !kind && selectedPath.length && !isAvailableInventoryGroup(selectedPath[0]?.key) ? [] : selectedPath;
+  const availableGroup = mode === 'AVAILABLE' && !kind && isAvailableInventoryGroup(path[0]?.key) ? path[0].key : undefined;
+  useFocusEffect(
+    useCallback(() => {
+      if (!path.length && mode === initialMode) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (path.length) setPath(path.slice(0, -1));
+        else setMode(initialMode);
+        return true;
+      });
+      return () => back.remove();
+    }, [initialMode, mode, path]),
+  );
   const [search, setSearch] = useState('');
   const [openFilters, setOpenFilters] = useState(false);
   const [filters, setFilters] = useState<Record<string, string>>(initialFilters);
@@ -87,17 +90,22 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
     dateFrom: inventoryDateFilter(filters.dateFrom),
     dateTo: inventoryDateFilter(filters.dateTo, true),
     folderMode: mode,
+    ...(mode === 'AVAILABLE' ? { availableView: 'TRANSACTION_SECTOR', availableGroup } : {}),
     surveyShelf: survey ? surveyShelf : undefined,
     currentInventory: mode === 'AVAILABLE' ? 'true' : undefined,
-    ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : kind === 'SECTOR' ? { folderSector: path[0].key } : survey
-      ? { folderSector: path[0]?.key }
-      : term
-        ? {}
-        : mode === 'AVAILABLE'
-          ? { folderMonth: path[0]?.key, folderRoom: path[1]?.key, folderFurnishing: path[2]?.key }
-          : { folderSector: path[0]?.key }),
+    ...(kind === 'CUSTOM'
+      ? { customFolderId: path[0].key }
+      : kind === 'SECTOR'
+        ? { folderSector: path[0].key }
+        : survey
+          ? { folderSector: path[0]?.key }
+          : term
+            ? {}
+            : mode === 'AVAILABLE'
+              ? { folderSector: path[1]?.key }
+              : { folderSector: path[0]?.key }),
   };
-  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 3 : 1);
+  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 2 : 1);
   const notes = useQuery({
     queryKey: ['survey-whatsapp-notes', user?.id],
     queryFn: () => api<SurveyWhatsAppNote[]>('/inventory/survey-notes'),
@@ -127,7 +135,9 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const canEdit = hasDelegatedAccess(user, 'inventory', 'edit');
   const rows: (InventoryFolder | LedgerItem)[] = leaf
     ? (records.data?.pages.flatMap((page) => page.items) ?? [])
-    : [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])].filter((folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()));
+    : [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])].filter(
+        (folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()),
+      );
 
   const bulkScope = JSON.stringify([user?.id, user?.organization?.id, query]);
   const [bulkSelection, setBulkSelection] = useState<{ scope: string; ids: string[] }>({ scope: '', ids: [] });
@@ -194,263 +204,312 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   return (
     <BrokerScreen title={survey ? 'Survey' : 'Available Inventory'}>
       <View style={{ flex: 1 }}>
-      <FlatList
-        ref={list}
-        onScroll={scroll.measure}
-        scrollEventThrottle={64}
-        style={{ flex: 1 }}
-        data={rows}
-        keyExtractor={(row) => ('id' in row ? row.id : row.key)}
-        contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 28, gap: 10 }}
-        keyboardShouldPersistTaps="handled"
-        refreshing={active.isRefetching}
-        onRefresh={() => active.refetch()}
-        onEndReached={() => {
-          if (leaf && records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage();
-        }}
-        ListHeaderComponent={
-          <View style={{ gap: 10 }}>
-            <NativeInventoryEntryActions
-              survey={survey}
-              params={{
-                ...((kind === 'SECTOR' || (survey && !kind)) && path[0]?.key && path[0].key !== '__unset__' ? { sector: path[0].key } : {}),
-                ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : {}),
-                makeAvailable: '1',
-                directoryMonth: mode === 'AVAILABLE' && !kind ? (path[0]?.key ?? current) : current,
-                ...(mode === 'AVAILABLE' && path[1] ? { folderRoom: path[1].key } : {}),
-                ...(mode === 'AVAILABLE' && path[2] ? { furnishing: path[2].key } : {}),
-              }}
-            />
-            <NativeInventoryFolderControls onCreated={(folder) => setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])} />
-            <NativeInventoryTabs active="/broker/inventory" />
-            <Segmented
-              value={mode}
-              onChange={setShelf}
-              options={[
-                { value: 'AVAILABLE', label: 'Available' },
-                { value: 'RENTED', label: 'Rented out' },
-                { value: 'SURVEY', label: 'Survey' },
-              ]}
-            />
-            {survey && (
-              <Segmented
-                value={surveyShelf}
-                onChange={setSurveyShelf}
-                options={[
-                  { value: 'PENDING', label: `Pending ${folders.data?.surveyCounts?.pending ?? ''}`.trim() },
-                  { value: 'NO_ANSWER', label: `No answer ${folders.data?.surveyCounts?.noAnswer ?? ''}`.trim() },
-                ]}
-              />
-            )}
-            {survey && user?.role === 'BROKER_ADMIN' && (
-              <Button title={notesOpen ? 'Hide WhatsApp notes' : 'WhatsApp notes'} variant="secondary" onPress={() => setNotesOpen(!notesOpen)} />
-            )}
-            {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
-              <>
-                {notes.isLoading && <Txt v="caption">Loading notes…</Txt>}
-                {notes.isError && <Button title="Retry notes" variant="secondary" onPress={() => void notes.refetch()} />}
-                {notes.data?.length === 0 && <Txt v="caption">No WhatsApp notes to review.</Txt>}
-                {notes.data?.map((note) => (
-                  <Button key={note.id} variant="secondary"
-                    title={`${note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} · ${note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'} · ${note.body.slice(0, 80)}`}
-                    onPress={() => router.push(`/wa/${note.conversationId}`)}
-                  />
-                ))}
-              </>
-            )}
-            <Txt color="muted" v="caption">
-              Browse properties with complete details. Review older or incomplete records in All Inventory.
-            </Txt>
-            <Row gap={8}>
-              <Input
-                icon={<Search size={18} color={c.muted} />}
-                accessibilityLabel="Search inventory"
-                placeholder="Search Property ID, house, sector or contact"
-                value={search}
-                onChangeText={setSearch}
-                containerStyle={{ flex: 1 }}
-              />
-              <Button
-                title="Filters"
-                size="sm"
-                variant="secondary"
-                onPress={() => {
-                  setDraft(filters);
-                  setOpenFilters(true);
+        <FlatList
+          ref={list}
+          onScroll={scroll.measure}
+          scrollEventThrottle={64}
+          style={{ flex: 1 }}
+          data={rows}
+          keyExtractor={(row) => ('id' in row ? row.id : row.key)}
+          contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 28, gap: 10 }}
+          keyboardShouldPersistTaps="handled"
+          refreshing={active.isRefetching}
+          onRefresh={() => active.refetch()}
+          onEndReached={() => {
+            if (leaf && records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage();
+          }}
+          ListHeaderComponent={
+            <View style={{ gap: 10 }}>
+              <NativeInventoryEntryActions
+                survey={survey}
+                params={{
+                  ...(mode === 'AVAILABLE' && availableGroup && path[1]?.key !== '__unset__' && path[1]?.key
+                    ? { sector: path[1].key }
+                    : (kind === 'SECTOR' || (survey && !kind)) && path[0]?.key && path[0].key !== '__unset__'
+                      ? { sector: path[0].key }
+                      : {}),
+                  ...(availableGroup === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : availableGroup ? { purpose: availableGroup } : {}),
+                  ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : {}),
+                  makeAvailable: '1',
+                  directoryMonth: current,
                 }}
               />
-            </Row>
-            <Row gap={5} wrap>
-              <Chip label={mode === 'AVAILABLE' ? 'Current month' : readableValue(mode)} onPress={() => setPath([])} />
-              {path.map((folder, index) => (
-                <Chip key={folder.key} label={folder.label} onPress={() => setPath(path.slice(0, index + 1))} />
-              ))}
-            </Row>
-            {canEdit && leaf && <Button title={selecting ? 'Done selecting' : 'Select properties'} size="sm" variant="secondary"
-              onPress={() => { if (selecting) setBulkSelection({ scope: '', ids: [] }); else select([]); }} />}
-            {canEdit && leaf && selecting && <NativeInventoryBulkActions key={bulkScope} selected={selection} onSelect={select}
-              filters={query} count={records.data?.pages[0]?.total ?? 0}
-              pageIds={rows.flatMap((row) => 'id' in row && row.canEdit !== false ? [row.id] : [])} />}
-            {photoCounts && (
-              <Row gap={12} wrap>
-                <Txt v="caption">With photos: {photoCounts.withPhotos}</Txt>
-                <Txt v="caption">Without photos: {photoCounts.withoutPhotos}</Txt>
-              </Row>
-            )}
-          </View>
-        }
-        ListEmptyComponent={
-          active.isError ? (
-            <ErrorView error={active.error} onRetry={() => active.refetch()} />
-          ) : active.isPending ? (
-            <InlineLoader style={{ padding: 30 }} />
-          ) : (
-            <Txt color="muted" style={{ padding: 12 }}>
-              {leaf ? 'No properties match this view.' : 'No folders match this view.'}
-            </Txt>
-          )
-        }
-        ListFooterComponent={leaf && records.isFetchingNextPage ? <InlineLoader style={{ padding: 12 }} /> : null}
-        renderItem={({ item }) =>
-          'id' in item ? (
-            <NativeCard style={{ gap: 8 }}>
-              {selecting && canEdit && item.canEdit !== false && <Button size="sm" variant="secondary"
-                title={selection.includes(item.id) ? 'Deselect ' + item.propertyCode : 'Select ' + item.propertyCode}
-                onPress={() => select(selection.includes(item.id) ? selection.filter((id) => id !== item.id) : [...selection, item.id])} />}
-              {!!(item.agentCoverPhotoUrl || item.photoUrls?.[0]) && (
-                <Image source={item.agentCoverPhotoUrl || item.photoUrls?.[0]} contentFit="cover" style={{ height: 138, width: '100%', borderRadius: 12 }} />
+              <NativeInventoryFolderControls
+                onCreated={(folder) =>
+                  setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+                }
+              />
+              <NativeInventoryTabs active="/broker/inventory" />
+              <Segmented
+                value={mode}
+                onChange={setShelf}
+                options={[
+                  { value: 'AVAILABLE', label: 'Available' },
+                  { value: 'RENTED', label: 'Rented out' },
+                  { value: 'SURVEY', label: 'Survey' },
+                ]}
+              />
+              {survey && (
+                <Segmented
+                  value={surveyShelf}
+                  onChange={setSurveyShelf}
+                  options={[
+                    { value: 'PENDING', label: `Pending ${folders.data?.surveyCounts?.pending ?? ''}`.trim() },
+                    { value: 'NO_ANSWER', label: `No answer ${folders.data?.surveyCounts?.noAnswer ?? ''}`.trim() },
+                  ]}
+                />
               )}
-              {mode !== 'RENTED' && (
-                <Txt v="small" color="brand">
-                  {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today ? inventoryAvailabilityLabel(item) : inventoryPossessionLabel(item)}
-                </Txt>
+              {survey && user?.role === 'BROKER_ADMIN' && (
+                <Button title={notesOpen ? 'Hide WhatsApp notes' : 'WhatsApp notes'} variant="secondary" onPress={() => setNotesOpen(!notesOpen)} />
               )}
-              {!survey && <Txt v="h3">{inventoryPrice(item)}</Txt>}
-              <Txt color="brand" v="title" onPress={() => router.push(`/inventory/${item.id}`)}>
-                {inventoryCardTitle(item)}
+              {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
+                <>
+                  {notes.isLoading && <Txt v="caption">Loading notes…</Txt>}
+                  {notes.isError && <Button title="Retry notes" variant="secondary" onPress={() => void notes.refetch()} />}
+                  {notes.data?.length === 0 && <Txt v="caption">No WhatsApp notes to review.</Txt>}
+                  {notes.data?.map((note) => (
+                    <Button
+                      key={note.id}
+                      variant="secondary"
+                      title={`${note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} · ${note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'} · ${note.body.slice(0, 80)}`}
+                      onPress={() => router.push(`/wa/${note.conversationId}`)}
+                    />
+                  ))}
+                </>
+              )}
+              <Txt color="muted" v="caption">
+                Browse properties with complete details. Review older or incomplete records in All Inventory.
               </Txt>
-              <Row gap={8} wrap>
-                <Txt color="muted" style={{ flex: 1 }}>
-                  {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
-                </Txt>
-                {!survey && (
-                  <Switch
-                    accessibilityLabel={mode === 'AVAILABLE' ? 'Property is available' : 'Make property available'}
-                    value={mode === 'AVAILABLE'}
-                    disabled={!canEdit || item.canEdit === false || !!busy}
-                    onValueChange={() =>
-                      mode === 'AVAILABLE' ? moveToRent(item) : router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })
-                    }
+              <Row gap={8}>
+                <Input
+                  icon={<Search size={18} color={c.muted} />}
+                  accessibilityLabel="Search inventory"
+                  placeholder="Search Property ID, house, sector or contact"
+                  value={search}
+                  onChangeText={setSearch}
+                  containerStyle={{ flex: 1 }}
+                />
+                <Button
+                  title="Filters"
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => {
+                    setDraft(filters);
+                    setOpenFilters(true);
+                  }}
+                />
+              </Row>
+              <Row gap={5} wrap>
+                <Chip label={mode === 'AVAILABLE' ? 'Available' : readableValue(mode)} onPress={() => setPath([])} />
+                {path.map((folder, index) => (
+                  <Chip key={folder.key} label={folder.label} onPress={() => setPath(path.slice(0, index + 1))} />
+                ))}
+              </Row>
+              {canEdit && leaf && (
+                <Button
+                  title={selecting ? 'Done selecting' : 'Select properties'}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => {
+                    if (selecting) setBulkSelection({ scope: '', ids: [] });
+                    else select([]);
+                  }}
+                />
+              )}
+              {canEdit && leaf && selecting && (
+                <NativeInventoryBulkActions
+                  key={bulkScope}
+                  selected={selection}
+                  onSelect={select}
+                  filters={query}
+                  count={records.data?.pages[0]?.total ?? 0}
+                  pageIds={rows.flatMap((row) => ('id' in row && row.canEdit !== false ? [row.id] : []))}
+                />
+              )}
+              {photoCounts && (
+                <Row gap={12} wrap>
+                  <Txt v="caption">With photos: {photoCounts.withPhotos}</Txt>
+                  <Txt v="caption">Without photos: {photoCounts.withoutPhotos}</Txt>
+                </Row>
+              )}
+            </View>
+          }
+          ListEmptyComponent={
+            active.isError ? (
+              <ErrorView error={active.error} onRetry={() => active.refetch()} />
+            ) : active.isPending ? (
+              <InlineLoader style={{ padding: 30 }} />
+            ) : (
+              <Txt color="muted" style={{ padding: 12 }}>
+                {leaf ? 'No properties match this view.' : 'No folders match this view.'}
+              </Txt>
+            )
+          }
+          ListFooterComponent={leaf && records.isFetchingNextPage ? <InlineLoader style={{ padding: 12 }} /> : null}
+          renderItem={({ item }) =>
+            'id' in item ? (
+              <NativeCard style={{ gap: 8 }}>
+                {selecting && canEdit && item.canEdit !== false && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    title={selection.includes(item.id) ? 'Deselect ' + item.propertyCode : 'Select ' + item.propertyCode}
+                    onPress={() => select(selection.includes(item.id) ? selection.filter((id) => id !== item.id) : [...selection, item.id])}
                   />
                 )}
-              </Row>
-              {survey && lastSurveyNoAnswer(item.notes) && (
-                <Txt v="caption" color="muted">
-                  {lastSurveyNoAnswer(item.notes)}
+                {!!(item.agentCoverPhotoUrl || item.photoUrls?.[0]) && (
+                  <Image source={item.agentCoverPhotoUrl || item.photoUrls?.[0]} contentFit="cover" style={{ height: 138, width: '100%', borderRadius: 12 }} />
+                )}
+                {mode !== 'RENTED' && (
+                  <Txt v="small" color="brand">
+                    {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today
+                      ? inventoryAvailabilityLabel(item)
+                      : inventoryPossessionLabel(item)}
+                  </Txt>
+                )}
+                {!survey && <Txt v="h3">{inventoryPrice(item)}</Txt>}
+                <Txt color="brand" v="title" onPress={() => router.push(`/inventory/${item.id}`)}>
+                  {inventoryCardTitle(item)}
                 </Txt>
-              )}
-              {survey && (
-                <Row wrap gap={8}>
-                  <Button
-                    title="No answer"
-                    size="sm"
-                    variant="ghost"
-                    disabled={!canEdit || item.canEdit === false || !!busy}
-                    onPress={() => void markNoAnswer(item)}
-                  />
-                  {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
-                    <Button
-                      title="Call contact"
-                      size="sm"
-                      variant="ghost"
-                      onPress={() =>
-                        void Linking.openURL(`tel:${item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone}`).catch(() =>
-                          toast.error('Unable to open phone'),
-                        )
+                <Row gap={8} wrap>
+                  <Txt color="muted" style={{ flex: 1 }}>
+                    {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
+                  </Txt>
+                  {!survey && (
+                    <Switch
+                      accessibilityLabel={mode === 'AVAILABLE' ? 'Property is available' : 'Make property available'}
+                      value={mode === 'AVAILABLE'}
+                      disabled={!canEdit || item.canEdit === false || !!busy}
+                      onValueChange={() =>
+                        mode === 'AVAILABLE' ? moveToRent(item) : router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })
                       }
                     />
                   )}
-                  <Button
-                    title="Confirm availability"
-                    size="sm"
-                    variant="secondary"
-                    disabled={!canEdit || item.canEdit === false}
-                    onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
-                  />
-                  <Button
-                    title="Mark rented out"
-                    size="sm"
-                    variant="ghost"
-                    disabled={!canEdit || item.canEdit === false || !!busy}
-                    onPress={() => moveToRent(item)}
-                  />
                 </Row>
-              )}
-              {user?.role === 'BROKER_AGENT' && ['LOCKED', 'EXPIRED', 'REJECTED', 'REVOKED'].includes(item.detailAccess ?? '') && (
-                <Button title="Request full details" size="sm" variant="ghost" onPress={() => router.push(`/inventory/${item.id}`)} />
-              )}
-              <NativeInventoryRecordActions item={item} />
-            </NativeCard>
-          ) : (
-            <NativeCard
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 16,
-                borderRadius: 22,
-                shadowColor: '#231345',
-                shadowOpacity: 0.1,
-                shadowOffset: { width: 0, height: 4 },
-                shadowRadius: 8,
-                elevation: 3,
-              }}
-              onPress={() => setPath([...path, item])}
-            >
-              <Row gap={12}>
-                <View style={{ width: 48, height: 48, backgroundColor: c.brandSoft, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
-                  {mode === 'AVAILABLE' && !path.length ? <CalendarDays size={24} color={c.brand} /> : <Folder size={24} color={c.brand} />}
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Txt v="h3">{item.label}</Txt>
-                  <Txt v="small" color="muted">
-                    {item.count} {item.count === 1 ? 'property' : 'properties'}
+                {survey && lastSurveyNoAnswer(item.notes) && (
+                  <Txt v="caption" color="muted">
+                    {lastSurveyNoAnswer(item.notes)}
                   </Txt>
-                </View>
-                <ChevronRight size={21} color={c.fg} />
-              </Row>
-            </NativeCard>
-          )
-        }
-      />
-      {scroll.visible && leaf && records.data && <ListJumpControls onJump={(to) => {
-        const total = records.data!.pages[0]?.totalPages ?? 1;
-        const page = resultPage(to, Math.max(total, 1));
-        if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
-        else {
-          setAnchor({ scope: jumpScope, page });
-          scroll.reset();
-          list.current?.scrollToOffset({ offset: 0, animated: false });
-        }
-      }} />}
+                )}
+                {survey && (
+                  <Row wrap gap={8}>
+                    <Button
+                      title="No answer"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!canEdit || item.canEdit === false || !!busy}
+                      onPress={() => void markNoAnswer(item)}
+                    />
+                    {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
+                      <Button
+                        title="Call contact"
+                        size="sm"
+                        variant="ghost"
+                        onPress={() =>
+                          void Linking.openURL(`tel:${item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone}`).catch(() =>
+                            toast.error('Unable to open phone'),
+                          )
+                        }
+                      />
+                    )}
+                    <Button
+                      title="Confirm availability"
+                      size="sm"
+                      variant="secondary"
+                      disabled={!canEdit || item.canEdit === false}
+                      onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
+                    />
+                    <Button
+                      title="Mark rented out"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!canEdit || item.canEdit === false || !!busy}
+                      onPress={() => moveToRent(item)}
+                    />
+                  </Row>
+                )}
+                {user?.role === 'BROKER_AGENT' && ['LOCKED', 'EXPIRED', 'REJECTED', 'REVOKED'].includes(item.detailAccess ?? '') && (
+                  <Button title="Request full details" size="sm" variant="ghost" onPress={() => router.push(`/inventory/${item.id}`)} />
+                )}
+                <NativeInventoryRecordActions item={item} />
+              </NativeCard>
+            ) : (
+              <NativeCard
+                style={{
+                  paddingVertical: 10,
+                  paddingHorizontal: 16,
+                  borderRadius: 22,
+                  shadowColor: '#231345',
+                  shadowOpacity: 0.1,
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowRadius: 8,
+                  elevation: 3,
+                }}
+                onPress={() => setPath([...path, item])}
+              >
+                <Row gap={12}>
+                  <View style={{ width: 48, height: 48, backgroundColor: c.brandSoft, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+                    <Folder size={24} color={c.brand} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Txt v="h3">{item.label}</Txt>
+                    <Txt v="small" color="muted">
+                      {item.count} {item.count === 1 ? 'property' : 'properties'}
+                    </Txt>
+                  </View>
+                  <ChevronRight size={21} color={c.fg} />
+                </Row>
+              </NativeCard>
+            )
+          }
+        />
+        {scroll.visible && leaf && records.data && (
+          <ListJumpControls
+            onJump={(to) => {
+              const total = records.data!.pages[0]?.totalPages ?? 1;
+              const page = resultPage(to, Math.max(total, 1));
+              if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
+              else {
+                setAnchor({ scope: jumpScope, page });
+                scroll.reset();
+                list.current?.scrollToOffset({ offset: 0, animated: false });
+              }
+            }}
+          />
+        )}
       </View>
-      <Sheet open={openFilters} onClose={() => setOpenFilters(false)} title="Inventory filters"
+      <Sheet
+        open={openFilters}
+        onClose={() => setOpenFilters(false)}
+        title="Inventory filters"
         footer={
           <Row gap={10}>
             <Button title="Reset filters" variant="secondary" style={{ flex: 1 }} onPress={() => setDraft(initialFilters)} />
-            <Button title="Apply filters" style={{ flex: 1 }} onPress={() => {
-              const from = inventoryDateFilter(draft.dateFrom);
-              const to = inventoryDateFilter(draft.dateTo, true);
-              if ((draft.dateFrom && !from) || (draft.dateTo && !to) || (from && to && from > to)) {
-                toast.error('Enter a valid record date range');
-                return;
-              }
-              setFilters(draft);
-              setOpenFilters(false);
-            }} />
+            <Button
+              title="Apply filters"
+              style={{ flex: 1 }}
+              onPress={() => {
+                const from = inventoryDateFilter(draft.dateFrom);
+                const to = inventoryDateFilter(draft.dateTo, true);
+                if ((draft.dateFrom && !from) || (draft.dateTo && !to) || (from && to && from > to)) {
+                  toast.error('Enter a valid record date range');
+                  return;
+                }
+                setFilters(draft);
+                setOpenFilters(false);
+              }}
+            />
           </Row>
-        }>
-        <NativeInventoryFilterFields filters={draft} setFilters={setDraft} sectors={sectors.data?.map(({ sector }) => sector) ?? []}
-          canViewArchived={user?.role !== 'BROKER_AGENT'} dates={{ from: draft.dateFrom, to: draft.dateTo }}
-          setDates={({ from, to }) => setDraft({ ...draft, dateFrom: from, dateTo: to })} />
+        }
+      >
+        <NativeInventoryFilterFields
+          filters={draft}
+          setFilters={setDraft}
+          sectors={sectors.data?.map(({ sector }) => sector) ?? []}
+          canViewArchived={user?.role !== 'BROKER_AGENT'}
+          dates={{ from: draft.dateFrom, to: draft.dateTo }}
+          setDates={({ from, to }) => setDraft({ ...draft, dateFrom: from, dateTo: to })}
+        />
       </Sheet>
     </BrokerScreen>
   );

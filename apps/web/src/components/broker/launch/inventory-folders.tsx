@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, ChevronRight, Folder,
 import { toast } from 'sonner';
 import {
   hasDelegatedAccess,
+  isAvailableInventoryGroup,
   inventoryPossessionLabel,
   inventoryAvailabilityDate,
   inventoryAvailabilityLabel,
@@ -67,11 +68,13 @@ export function InventoryFoldersPage({
   const survey = mode === 'SURVEY';
   const [notesOpen, setNotesOpen] = useState(false);
   const [surveyShelf, setSurveyShelf] = useRouteState<'PENDING' | 'NO_ANSWER'>('inventory-folders.surveyShelf', 'PENDING');
-  const [selectedPath, setPath] = useRouteState<InventoryFolder[]>('inventory-folders.selectedPath',
+  const [selectedPath, setPath] = useRouteState<InventoryFolder[]>(
+    'inventory-folders.selectedPath',
     initialMode === 'SURVEY' && initialSector ? [{ key: initialSector, label: initialSector, count: 0 }] : [],
   );
   const kind = selectedPath[0]?.kind;
-  const path = mode === 'AVAILABLE' && !kind && selectedPath[0]?.key !== current ? [] : selectedPath;
+  const path = mode === 'AVAILABLE' && !kind && selectedPath.length && !isAvailableInventoryGroup(selectedPath[0]?.key) ? [] : selectedPath;
+  const availableGroup = mode === 'AVAILABLE' && !kind && isAvailableInventoryGroup(path[0]?.key) ? path[0].key : undefined;
   const [search, setSearch] = useRouteState('inventory-folders.search', '');
   const [filters, setFilters] = useRouteState<Record<string, string>>('inventory-folders.filters', initial);
   const [advancedDraft, setAdvancedDraft] = useState<Record<string, string> | null>(null);
@@ -82,15 +85,20 @@ export function InventoryFoldersPage({
   const term = useDebounced(search);
   const shelf = {
     folderMode: mode,
+    ...(mode === 'AVAILABLE' ? { availableView: 'TRANSACTION_SECTOR', availableGroup } : {}),
     surveyShelf: survey ? surveyShelf : undefined,
     currentInventory: mode === 'AVAILABLE' ? 'true' : undefined,
-    ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : kind === 'SECTOR' ? { folderSector: path[0].key } : survey
-      ? { folderSector: path[0]?.key }
-      : term
-        ? {}
-        : mode === 'AVAILABLE'
-          ? { folderMonth: path[0]?.key, folderRoom: path[1]?.key, folderFurnishing: path[2]?.key }
-          : { folderSector: path[0]?.key }),
+    ...(kind === 'CUSTOM'
+      ? { customFolderId: path[0].key }
+      : kind === 'SECTOR'
+        ? { folderSector: path[0].key }
+        : survey
+          ? { folderSector: path[0]?.key }
+          : term
+            ? {}
+            : mode === 'AVAILABLE'
+              ? { folderSector: path[1]?.key }
+              : { folderSector: path[0]?.key }),
   };
   const filter = {
     ...filters,
@@ -98,7 +106,7 @@ export function InventoryFoldersPage({
     dateTo: inventoryDateFilter(filters.dateTo, true),
     search: survey && !path.length && !normalizePropertyCode(term) ? '' : term,
   };
-  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 3 : 1);
+  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 2 : 1);
   const notes = useQuery({
     queryKey: ['survey-whatsapp-notes', user?.id],
     queryFn: () => api<SurveyWhatsAppNote[]>('/inventory/survey-notes'),
@@ -121,9 +129,10 @@ export function InventoryFoldersPage({
   const selection = bulkSelection.scope === bulkScope ? bulkSelection.ids : [];
   const select = (ids: string[]) => setBulkSelection({ scope: bulkScope, ids });
   const customFolderId = kind === 'CUSTOM' ? path[0].key : undefined;
-  const folderMonth = mode === 'AVAILABLE' && path[0] && !kind ? path[0].key : current;
-  const sector = kind === 'SECTOR' || (survey && !kind && path[0]?.key !== '__unset__') ? path[0]?.key : undefined;
-  const createUrl = `/broker/inventory/new${qs({ makeAvailable: '1', sector, customFolderId, directoryMonth: folderMonth, folderRoom: mode === 'AVAILABLE' ? path[1]?.key : undefined, furnishing: mode === 'AVAILABLE' ? path[2]?.key : undefined })}`;
+  const folderMonth = current;
+  const sector =
+    mode === 'AVAILABLE' && availableGroup ? path[1]?.key : kind === 'SECTOR' || (survey && !kind && path[0]?.key !== '__unset__') ? path[0]?.key : undefined;
+  const createUrl = `/broker/inventory/new${qs({ makeAvailable: '1', sector, customFolderId, directoryMonth: folderMonth, purpose: availableGroup !== 'COMMERCIAL' ? availableGroup : undefined, category: availableGroup === 'COMMERCIAL' ? 'COMMERCIAL' : undefined })}`;
   const activeQuery = leaf ? records : folders;
   const photoCounts = leaf ? records.data?.photoCounts : folders.data?.photoCounts;
   const folderRows = [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])];
@@ -209,9 +218,17 @@ export function InventoryFoldersPage({
         title={survey ? 'Survey' : 'Available Inventory'}
         actions={
           <>
-            <InventoryEntryActions createHref={survey ? '/broker/inventory/new' + qs({ survey: '1', sector, customFolderId }) : createUrl}
-              survey={survey} sector={sector} customFolderId={customFolderId} />
-            <InventoryFolderControls onCreated={(folder) => changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])} />
+            <InventoryEntryActions
+              createHref={survey ? '/broker/inventory/new' + qs({ survey: '1', sector, customFolderId }) : createUrl}
+              survey={survey}
+              sector={sector}
+              customFolderId={customFolderId}
+            />
+            <InventoryFolderControls
+              onCreated={(folder) =>
+                changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+              }
+            />
           </>
         }
       />
@@ -244,23 +261,48 @@ export function InventoryFoldersPage({
         </div>
         {survey && (
           <div className="mt-3 flex gap-2" role="group" aria-label="Survey status">
-            <Button size="sm" variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'} onClick={() => { setSurveyShelf('PENDING'); setPage(1); }}>
+            <Button
+              size="sm"
+              variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'}
+              onClick={() => {
+                setSurveyShelf('PENDING');
+                setPage(1);
+              }}
+            >
               Pending {folders.data?.surveyCounts?.pending ?? ''}
             </Button>
-            <Button size="sm" variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'} onClick={() => { setSurveyShelf('NO_ANSWER'); setPage(1); }}>
+            <Button
+              size="sm"
+              variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'}
+              onClick={() => {
+                setSurveyShelf('NO_ANSWER');
+                setPage(1);
+              }}
+            >
               No answer {folders.data?.surveyCounts?.noAnswer ?? ''}
             </Button>
-            {user?.role === 'BROKER_ADMIN' && <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>WhatsApp notes</Button>}
+            {user?.role === 'BROKER_ADMIN' && (
+              <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
+                WhatsApp notes
+              </Button>
+            )}
           </div>
         )}
         {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
           <div className="mt-3 space-y-2 rounded-xl border border-line p-3">
             {notes.isLoading && <p className="text-sm">Loading notes…</p>}
-            {notes.isError && <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>Retry notes</Button>}
+            {notes.isError && (
+              <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>
+                Retry notes
+              </Button>
+            )}
             {notes.data?.length === 0 && <p className="text-sm text-muted">No WhatsApp notes to review.</p>}
             {notes.data?.map((note) => (
               <Link key={note.id} href={`/broker/inbox?c=${note.conversationId}`} className="block rounded-lg bg-surface-2 p-2">
-                <strong className="text-sm">{note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} · {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}</strong>
+                <strong className="text-sm">
+                  {note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} ·{' '}
+                  {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}
+                </strong>
                 <p className="line-clamp-2 whitespace-pre-wrap text-sm text-muted">{note.body}</p>
               </Link>
             ))}
@@ -324,23 +366,42 @@ export function InventoryFoldersPage({
           >
             <CalendarDays className="size-4 shrink-0" /> {filters.dateFrom || filters.dateTo ? 'Record dates applied' : 'Record dates'}
           </button>
-          <button type="button" onClick={() => setAdvancedDraft({ ...filters, dateFrom: filter.dateFrom, dateTo: filter.dateTo })}
-            className="inline-flex items-center gap-2 col-span-2 py-1 text-sm font-semibold text-brand-600 xl:col-span-6">
+          <button
+            type="button"
+            onClick={() => setAdvancedDraft({ ...filters, dateFrom: filter.dateFrom, dateTo: filter.dateTo })}
+            className="inline-flex items-center gap-2 col-span-2 py-1 text-sm font-semibold text-brand-600 xl:col-span-6"
+          >
             <SlidersHorizontal className="size-4" /> Advanced filters
           </button>
         </div>
       </div>
-      <Dialog open={advancedDraft !== null} onOpenChange={(open) => { if (!open) setAdvancedDraft(null); }} title="Filter inventory">
-        {advancedDraft && <InventoryFilterFields filters={advancedDraft} setFilters={setAdvancedDraft}
-          sectors={sectors.data?.map(({ sector }) => sector) ?? []} canViewArchived={user?.role !== 'BROKER_AGENT'} />}
+      <Dialog
+        open={advancedDraft !== null}
+        onOpenChange={(open) => {
+          if (!open) setAdvancedDraft(null);
+        }}
+        title="Filter inventory"
+      >
+        {advancedDraft && (
+          <InventoryFilterFields
+            filters={advancedDraft}
+            setFilters={setAdvancedDraft}
+            sectors={sectors.data?.map(({ sector }) => sector) ?? []}
+            canViewArchived={user?.role !== 'BROKER_AGENT'}
+          />
+        )}
         <div className="mt-5 flex gap-2">
-          <Button type="button" variant="secondary" onClick={() => setAdvancedDraft(initial)}>Reset filters</Button>
-          <Button type="button" onClick={applyAdvancedFilters}>Show results</Button>
+          <Button type="button" variant="secondary" onClick={() => setAdvancedDraft(initial)}>
+            Reset filters
+          </Button>
+          <Button type="button" onClick={applyAdvancedFilters}>
+            Show results
+          </Button>
         </div>
       </Dialog>
       <nav aria-label="Inventory folder path" className="flex flex-wrap items-center gap-2 text-sm">
         <button className="font-semibold text-brand-600" onClick={() => changePath([])}>
-          {mode === 'AVAILABLE' ? 'Current month' : readableValue(mode)}
+          {mode === 'AVAILABLE' ? 'Available' : readableValue(mode)}
         </button>
         {path.map((folder, index) => (
           <button className="text-muted hover:text-fg" key={folder.key} onClick={() => changePath(path.slice(0, index + 1))}>
@@ -366,18 +427,30 @@ export function InventoryFoldersPage({
       ) : leaf ? (
         <>
           <ListJump page={page} totalPages={records.data?.totalPages ?? 1} onPage={setPage} />
-          {canEdit && <InventoryBulkActions key={bulkScope} selected={selection} onSelect={select}
-            pageIds={records.data?.items.filter((item) => item.canEdit !== false).map(({ id }) => id) ?? []}
-            filters={{ ...filter, ...shelf }} count={records.data?.total ?? 0} />}
+          {canEdit && (
+            <InventoryBulkActions
+              key={bulkScope}
+              selected={selection}
+              onSelect={select}
+              pageIds={records.data?.items.filter((item) => item.canEdit !== false).map(({ id }) => id) ?? []}
+              filters={{ ...filter, ...shelf }}
+              count={records.data?.total ?? 0}
+            />
+          )}
           {!records.data?.items.length && <p className="rounded-2xl border border-line p-6 text-muted">No properties match this view.</p>}
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {records.data?.items.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-                {!!selection.length && item.canEdit !== false && <label className="flex items-center gap-2 px-4 py-2 text-xs">
-                  <input type="checkbox" checked={selection.includes(item.id)} onChange={(event) =>
-                    select(event.target.checked ? [...selection, item.id] : selection.filter((id) => id !== item.id))} />
-                  Select {item.propertyCode}
-                </label>}
+                {!!selection.length && item.canEdit !== false && (
+                  <label className="flex items-center gap-2 px-4 py-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={selection.includes(item.id)}
+                      onChange={(event) => select(event.target.checked ? [...selection, item.id] : selection.filter((id) => id !== item.id))}
+                    />
+                    Select {item.propertyCode}
+                  </label>
+                )}
                 <Link className="block" href={`/broker/inventory/${encodeURIComponent(item.id)}`}>
                   {item.agentCoverPhotoUrl || item.photoUrls?.[0] ? (
                     // Real property media supplied by the firm.
@@ -485,7 +558,7 @@ export function InventoryFoldersPage({
                 <span
                   className={`grid size-10 shrink-0 place-items-center rounded-xl ${folder.count ? 'bg-brand-500/10 text-brand-600' : 'bg-surface-2 text-muted'}`}
                 >
-                  {mode === 'AVAILABLE' && !path.length ? <CalendarDays className="size-5" /> : <Folder className="size-5" />}
+                  <Folder className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="break-words text-sm font-semibold">{folder.label}</span>

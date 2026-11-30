@@ -5,6 +5,11 @@ import type { InventoryInput } from './inventory';
 export const inventoryMonthSchema = z.string().regex(/^(?:19|20|21)\d{2}-(?:0[1-9]|1[0-2])$/, 'Choose a year and month');
 export const inventoryDateSchema = z.iso.date();
 export const inventoryFolderModeSchema = z.enum(['AVAILABLE', 'RENTED', 'REVIEW', 'SURVEY']);
+export const availableInventoryGroups = ['RENT', 'SALE', 'COMMERCIAL'] as const;
+export function isAvailableInventoryGroup(key: string | undefined): key is (typeof availableInventoryGroups)[number] {
+  return availableInventoryGroups.some((group) => group === key);
+}
+
 export type InventoryFolderMode = z.infer<typeof inventoryFolderModeSchema>;
 export type InventoryFolder = { key: string; label: string; count: number; kind?: 'SECTOR' | 'CUSTOM' };
 export const createInventoryFolderSchema = z.object({ kind: z.enum(['SECTOR', 'CUSTOM']), label: z.string().trim().min(1).max(100) });
