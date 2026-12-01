@@ -21,6 +21,7 @@ import {
   type UnitConfiguration,
   type InventoryInput,
   type LedgerItem,
+  PROPERTY_FIELDS,
 } from '@brokeriq/shared';
 import { api, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess, firmRoleLabel } from '@brokeriq/shared';
@@ -105,6 +106,7 @@ export function PropertyForm({
   });
   const [activate, setActivate] = useState(Boolean(activateInMonth));
   const [purpose, setPurpose] = useState(initial.purpose ?? '');
+  const [category, setCategory] = useState(initial.category ?? '');
   const [location, setLocation] = useState({ sector: initial.sector, houseNo: initial.houseNo, address: initial.address });
   const folders = useInventoryFolderDefinitions(!ownerMode && !isSuper);
   const [customFolderId, setCustomFolderId] = useState(initial.customFolderId ?? '');
@@ -145,6 +147,7 @@ export function PropertyForm({
       if (key !== 'status' && key !== 'availability') values[key] = values[key] === '' ? null : numeric.includes(key) ? Number(values[key]) : values[key];
     for (const key of Object.keys(values)) if (key.startsWith('details.')) delete values[key];
     Object.assign(values, readPropertyExtras(form), { photoUrls: photos, videoUrls: videos });
+    values.details = { ...initial.details, ...values.details };
     if (allowUnits && !survey && configuration && configuration !== 'CUSTOM') Object.assign(values, inventoryUnitConfigurationFields(configuration));
     if (survey) {
       values.details = { ...initial.details, ...values.details };
@@ -248,6 +251,7 @@ export function PropertyForm({
           name={name}
           onChange={(event) => {
             if (name === 'purpose') setPurpose(event.target.value);
+            if (name === 'category') setCategory(event.target.value);
           }}
           defaultValue={(initial as any)[name] ?? (name === 'availability' ? 'UNKNOWN' : name === 'status' ? 'DRAFT' : '')}
           className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
@@ -413,7 +417,14 @@ export function PropertyForm({
           <p className="section-kicker">{units.length ? 'Property details · Unit 1' : 'Property details'}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {select('purpose')}
+            {select('category')}
             {select('propertyType')}
+            <div style={{ display: category === 'COMMERCIAL' ? 'contents' : 'none' }}>
+              <PropertyExtras
+                initial={initial}
+                fieldKeys={PROPERTY_FIELDS.filter((f) => f.categories?.length === 1 && f.categories.includes('COMMERCIAL')).map((f) => f.key)}
+              />
+            </div>
             {allowUnits && (
               <label className="text-xs font-semibold text-muted">
                 Property configuration
@@ -529,7 +540,12 @@ export function PropertyForm({
         </div>
       )}
       {!survey && (
-        <PropertyExtras initial={initial} category={initial.category} separatePossession>
+        <PropertyExtras
+          initial={initial}
+          category={category}
+          separatePossession
+          excludeFieldKeys={PROPERTY_FIELDS.filter((f) => f.categories?.length === 1 && f.categories.includes('COMMERCIAL')).map((f) => f.key)}
+        >
           {activateInMonth && (
             <div className="grid gap-3 rounded-xl border border-line bg-surface-2 p-4 sm:grid-cols-2">
               {!requireAvailability && (
@@ -555,7 +571,6 @@ export function PropertyForm({
           {activate && <p className="text-sm text-muted">Available inventory requires category, area and unit.</p>}
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {field('unitLabel')}
-            {select('category')}
             {field('area')}
             {select('areaUnit')}
             {purpose === 'RENT' && field('securityDeposit')}

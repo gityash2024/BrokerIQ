@@ -63,6 +63,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     customFolderId,
     purpose: requestedPurpose,
     category: requestedCategory,
+    move,
   } = useLocalSearchParams<{
     id?: string;
     draft?: string;
@@ -76,6 +77,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     customFolderId?: string;
     purpose?: string;
     category?: string;
+    move?: string;
   }>();
   const defaultFolder = inventoryMonthSchema.safeParse(directoryMonth);
   const selectedMonth = defaultFolder.success ? defaultFolder.data : inventoryMonth();
@@ -328,6 +330,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           'inventory-folders',
           'inventory-folder-items',
           'broker-today',
+          'firm-inventory-overview',
           'agent-assignments',
           'agent-assignment-records',
           'local-drafts',
@@ -357,7 +360,17 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const Shell = ownerMode ? OwnerEditorScreen : BrokerScreen;
   return (
     <Shell
-      title={availabilityReview ? 'Review property availability' : id ? 'Edit property' : createSurvey ? 'Add survey property' : 'Add property'}
+      title={
+        availabilityReview
+          ? 'Review property availability'
+          : id
+            ? move === '1'
+              ? 'Move property'
+              : 'Edit property'
+            : createSurvey
+              ? 'Add survey property'
+              : 'Add property'
+      }
       subtitle={availabilityReview ? 'Review the saved details before making this property available.' : 'Missing fields can stay unknown.'}
       back
     >
@@ -366,6 +379,12 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           {!!draftStatus && (
             <Txt v="caption" color="muted">
               {draftStatus}
+            </Txt>
+          )}
+          {move === '1' && (
+            <Txt color="muted">
+              Choose Rent or Sale and the category. Saving moves this same property to its matching folder; ID, photos and contacts stay attached. Enter the
+              correct price for the new transaction.
             </Txt>
           )}
           {markRented && <Txt color="muted">Check the property details. Saving as rented out withdraws its public listing.</Txt>}
@@ -553,7 +572,25 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
               </NativeCard>
               <NativeCard style={{ gap: 10 }}>
                 <Txt v="h3">{units.length ? 'Property details · Unit 1' : 'Property details'}</Txt>
+                <ChoiceField label="Transaction" value={form.purpose} choices={['RENT', 'SALE']} onChange={(v) => change('purpose', v)} />
+                <ChoiceField
+                  label="Category"
+                  value={form.category}
+                  choices={['RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
+                  onChange={(v) => change('category', v)}
+                />
                 <ChoiceField label="Property type" value={form.propertyType} choices={PROPERTY_TYPES} onChange={(v) => change('propertyType', v)} />
+                {form.category === 'COMMERCIAL' && (
+                  <NativePropertyExtras
+                    categoryFieldsOnly
+                    value={form}
+                    onChange={(next) => {
+                      formRef.current = next;
+                      setForm(next);
+                      persist(next);
+                    }}
+                  />
+                )}
                 {allowUnits && (
                   <ChoiceField
                     label="Property configuration"
@@ -595,7 +632,6 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
               </NativeCard>
               <NativeCard style={{ gap: 10 }}>
                 <Txt v="h3">Price & transaction terms</Txt>
-                <ChoiceField label="Purpose" value={form.purpose} choices={['RENT', 'SALE']} onChange={(v) => change('purpose', v)} />
                 {form.purpose === 'RENT' ? (
                   field('monthlyRent', 'Monthly rent ₹')
                 ) : form.purpose === 'SALE' ? (
@@ -652,6 +688,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 </Row>
               </NativeCard>
               <NativePropertyExtras
+                excludeCategoryFields
                 quickEntry={{ open: additionalOpen, onToggle: setAdditionalOpen }}
                 value={form}
                 disabled={!ready || saving || unitUploading !== null}
@@ -689,12 +726,6 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                   </NativeCard>
                 )}
                 {field('unitLabel', 'Unit')}
-                <ChoiceField
-                  label="Category"
-                  value={form.category}
-                  choices={['RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
-                  onChange={(v) => change('category', v)}
-                />
                 <Row align="flex-start">
                   {field('area', 'Area', false, true)}
                   <ChoiceField

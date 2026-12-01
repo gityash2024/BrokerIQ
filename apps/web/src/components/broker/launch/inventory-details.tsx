@@ -17,6 +17,7 @@ import { PropertyMedia } from './property-media';
 export function InventoryDetails({
   item,
   onEdit,
+  onMove,
   onPublish,
   sourceHref,
   onMessage,
@@ -35,6 +36,7 @@ export function InventoryDetails({
   onSetAgentCoverPhoto?: (url: string | null) => Promise<void>;
   item: LedgerItem;
   onEdit?: () => void;
+  onMove?: () => void;
   onPublish?: () => void;
 }) {
   const navigation = inventoryNavigation(item);
@@ -103,6 +105,11 @@ export function InventoryDetails({
               <Pencil className="size-4" /> Edit property
             </Button>
           }
+          {onMove && (
+            <Button variant="secondary" size="sm" onClick={onMove}>
+              Move property
+            </Button>
+          )}
           {
             <Button
               variant="secondary"

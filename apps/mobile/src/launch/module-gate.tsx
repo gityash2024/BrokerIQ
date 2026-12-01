@@ -1,3 +1,5 @@
+import { ScrollView } from '@/components/keyboard-scroll-view';
+import { NativeInventoryOverview } from './inventory-overview';
 import { Redirect, usePathname, router } from 'expo-router';
 import { Fragment } from 'react';
 import { View } from 'react-native';
@@ -89,13 +91,14 @@ export function NativeModuleGate({ children, path: explicitPath }: { children: R
     (consumer.test(path) || path === '/dashboard-records'
       ? !!user || guest.test(path)
       : nativePlatformMonitorAllowed(path, role) || (broker && !!user?.organization?.id));
-  if (delegated && path === '/dashboard' && !allowed)
+  if (broker && path === '/dashboard' && !allowed)
     return (
-      <BrokerScreen title="Sub-Broker Admin">
-        <View style={{ padding: 24, gap: 12 }}>
+      <BrokerScreen title="Today">
+        <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }}>
           <Txt>Open an assigned module.</Txt>
           <Button title="Product tools" onPress={() => router.push('/product-tools')} />
-        </View>
+          <NativeInventoryOverview />
+        </ScrollView>
       </BrokerScreen>
     );
   if (allowed) return <Fragment key={screenScope}>{children}</Fragment>;

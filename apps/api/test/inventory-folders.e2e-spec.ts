@@ -82,6 +82,61 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     await app?.close();
   });
 
+  it('exposes firm-only available aggregates even without inventory grants and preserves detail restrictions', async () => {
+    const body = { ...unit, houseNo: 'Overview fixture', directoryMonth: inventoryMonth(), photoUrls: ['https://media.example/overview.jpg'] };
+    const item = (await api().post('/api/inventory').set(headers()).send(body).expect(201)).body;
+    const limited = await db.user.create({
+      data: {
+        name: 'Limited overview member',
+        email: `overview.${stamp}@e2e.test`,
+        role: 'SUB_BROKER_ADMIN',
+        organizationId: firmId,
+        delegatedPermissions: [],
+      },
+      include: { organization: true },
+    });
+    const token = (await app.get(AuthService).issue(limited)).accessToken;
+    for (const actor of [admin, agent, token]) {
+      const response = await api().get('/api/broker/inventory-overview').set(headers(actor)).expect(200);
+      expect(response.body.cells.find((c: any) => c.sector === 'Sector 45').count).toBeGreaterThanOrEqual(1);
+      const encoded = JSON.stringify(response.body);
+      for (const field of ['houseNo', 'ownerPhone', 'photoUrls', 'assignedToId', 'address', 'contacts']) expect(encoded).not.toContain(field);
+      expect(encoded).not.toContain(item.id);
+      // A supplied organization parameter cannot select another firm's stock.
+      const ignored = await api().get('/api/broker/inventory-overview?organizationId=other-firm').set(headers(actor)).expect(200);
+      expect(ignored.body.cells).toEqual(response.body.cells);
+    }
+    await api()
+      .get('/api/inventory/' + item.id)
+      .set(headers(token))
+      .expect(403);
+    await api().get('/api/broker/inventory-overview').expect(401);
+    const external = await api().get('/api/broker/inventory-overview').set(headers(outsider)).expect(200);
+    expect(external.body.cells).toEqual([]);
+    await api()
+      .patch('/api/inventory/' + item.id)
+      .set(headers())
+      .send({ expectedRevision: item.revision, purpose: 'SALE', category: 'COMMERCIAL', totalSalePrice: 5000000, monthlyRent: null, rent: null })
+      .expect(200);
+    const moved = (
+      await api()
+        .get('/api/inventory/' + item.id)
+        .set(headers())
+        .expect(200)
+    ).body;
+    expect(moved.id).toBe(item.id);
+    expect(moved.photoUrls.length).toBe(1);
+    expect(moved.sector).toBe(item.sector);
+    expect(moved.purpose).toBe('SALE');
+    expect(moved.category).toBe('COMMERCIAL');
+    await api()
+      .patch('/api/inventory/' + item.id)
+      .set(headers())
+      .send({ expectedRevision: item.revision, purpose: 'RENT' })
+      .expect(409);
+    await db.inventoryItem.delete({ where: { id: item.id } });
+  });
+
   it('browses non-overlapping transaction folders and commercial rent/sale by sector with firm isolation', async () => {
     const make = async (houseNo: string, purpose: 'RENT' | 'SALE', category: 'RESIDENTIAL' | 'COMMERCIAL', token = admin) =>
       (
@@ -141,7 +196,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       .set(headers())
       .query({ ...view, availableGroup: 'INVALID' })
       .expect(400);
-    await db.inventoryItem.deleteMany({where:{id:{in:[rent.id,sale.id,commercialRent.id,commercialSale.id,outsideRecord.id]}}});
+    await db.inventoryItem.deleteMany({ where: { id: { in: [rent.id, sale.id, commercialRent.id, commercialSale.id, outsideRecord.id] } } });
   });
 
   it('finds matching units in each inventory view and queues the same eligible record for a repeat Survey', async () => {
@@ -651,6 +706,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
   });
 
   it('keeps unknowns in verification and moves complete property records between folders and sectors', async () => {
+    const houseNo = 'folder-scope-' + stamp;
     const draft = await api().post('/api/inventory').set(headers(agent)).send({ sector: unit.sector }).expect(201);
     const path = '/api/inventory/' + draft.body.id;
     const review = await api().get('/api/inventory?folderMode=REVIEW').set(headers(agent)).expect(200);
@@ -666,18 +722,24 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     const available = await api()
       .patch(path)
       .set(headers(agent))
-      .send({ ...unit, directoryMonth: '2026-12', expectedRevision: draft.body.revision })
+      .send({ ...unit, houseNo, directoryMonth: '2026-12', expectedRevision: draft.body.revision })
       .expect(200);
     expect(available.body).toMatchObject({ directoryMonth: '2026-12', availability: 'AVAILABLE', status: 'ACTIVE', verificationStatus: 'VERIFIED' });
 
     for (const token of [admin, agent, delegate]) {
-      const months = await api().get('/api/inventory/folders?folderMode=AVAILABLE&folderYear=2026').set(headers(token)).expect(200);
+      const months = await api()
+        .get('/api/inventory/folders?folderMode=AVAILABLE&folderYear=2026&search=' + houseNo)
+        .set(headers(token))
+        .expect(200);
       expect(months.body.folders).toHaveLength(12);
       expect(months.body.folders.at(-1)).toMatchObject({ key: '2026-12', count: 1 });
-      const room = await api().get('/api/inventory/folders?folderMode=AVAILABLE&folderMonth=2026-12').set(headers(token)).expect(200);
+      const room = await api()
+        .get('/api/inventory/folders?folderMode=AVAILABLE&folderMonth=2026-12&search=' + houseNo)
+        .set(headers(token))
+        .expect(200);
       expect(room.body.folders).toEqual([{ key: 'TYPE:APARTMENT', label: 'Flat / apartment', count: 1 }]);
       const leaf = await api()
-        .get('/api/inventory?folderMode=AVAILABLE&folderMonth=2026-12&folderRoom=BHK%3A2&folderFurnishing=SEMI_FURNISHED&minBudget=31000')
+        .get('/api/inventory?folderMode=AVAILABLE&folderMonth=2026-12&folderRoom=BHK%3A2&folderFurnishing=SEMI_FURNISHED&minBudget=31000&search=' + houseNo)
         .set(headers(token))
         .expect(200);
       expect(leaf.body.total).toBe(1);

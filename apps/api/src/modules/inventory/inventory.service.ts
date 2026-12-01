@@ -144,7 +144,7 @@ export class InventoryService {
     }
     return base;
   }
-  private filterWhere(q: InventoryFilterQuery, user: RequestUser, today = inventoryDate()): Prisma.InventoryItemWhereInput {
+  private filterWhere(q: InventoryFilterQuery, user: RequestUser, today = inventoryDate(), firmSummary = false): Prisma.InventoryItemWhereInput {
     const where: Prisma.InventoryItemWhereInput = {
       organizationId: this.orgId(user, q.organizationId, false),
       deletedAt: null,
@@ -159,7 +159,7 @@ export class InventoryService {
     and.push(q.folderMode === 'SURVEY' ? surveyQueue : { NOT: pendingSurvey });
     if (q.review === 'publication')
       and.push({ publishedListing: { is: { status: 'PENDING_REVIEW', ...(user.role === 'BROKER_ADMIN' ? { reviewRequiredRole: 'BROKER_ADMIN' } : {}) } } });
-    if (user.role === 'BROKER_AGENT') {
+    if (user.role === 'BROKER_AGENT' && !firmSummary) {
       and.push(q.onlyMine === 'true' ? { OR: [{ createdById: user.id }, { assignedToId: user.id }] } : this.access.readScope(user));
     } else {
       if (q.onlyMine === 'true') {
@@ -347,6 +347,60 @@ export class InventoryService {
     }
     if (and.length) where.AND = and;
     return where;
+  }
+  /** Dedicated aggregate projection. Assignment/detail grants do not restrict firm stock counts. */
+  async firmAvailableOverview(user: RequestUser) {
+    if (!user.orgId || !['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role)) throw new ForbiddenException('Firm team membership required');
+    const groups = await this.prisma.inventoryItem.groupBy({
+      by: ['sector', 'purpose', 'category', 'bhk', 'roomKind', 'monthlyRent'],
+      where: this.filterWhere({ folderMode: 'AVAILABLE' } as InventoryFilterQuery, user, inventoryDate(), true),
+      _count: { _all: true },
+      _min: { monthlyRent: true, rent: true, totalSalePrice: true },
+      _max: { monthlyRent: true, rent: true, totalSalePrice: true },
+    });
+    const locations = await this.prisma.locality.findMany({
+      where: { isActive: true, city: { in: ['Gurgaon', 'Gurugram'], mode: 'insensitive' } },
+      select: { name: true, latitude: true, longitude: true },
+    });
+    const knownLocalities = new Set(locations.map((p) => canonicalInventorySector(p.name).toLowerCase()));
+    const overviewSector = (value: string) => {
+      const label = canonicalInventorySector(value);
+      return /^Sector \d{1,3}[A-Z]?$/i.test(label) || knownLocalities.has(label.toLowerCase()) ? label : 'Other locality (not mapped)';
+    };
+    return {
+      generatedAt: new Date().toISOString(),
+      cells: groups
+        .filter((g) => g.sector && (g.purpose === 'RENT' || g.purpose === 'SALE'))
+        .map((g) => ({
+          sector: overviewSector(g.sector!),
+          purpose: g.purpose,
+          category: g.category ?? '',
+          bhk: g.bhk,
+          roomKind: g.roomKind,
+          count: g._count._all,
+          minPrice:
+            g.purpose === 'SALE'
+              ? g._min.totalSalePrice == null
+                ? null
+                : Number(g._min.totalSalePrice)
+              : g._min.monthlyRent != null
+                ? Number(g._min.monthlyRent)
+                : g._min.rent == null
+                  ? null
+                  : Number(g._min.rent),
+          maxPrice:
+            g.purpose === 'SALE'
+              ? g._max.totalSalePrice == null
+                ? null
+                : Number(g._max.totalSalePrice)
+              : g._max.monthlyRent != null
+                ? Number(g._max.monthlyRent)
+                : g._max.rent == null
+                  ? null
+                  : Number(g._max.rent),
+        })),
+      locations: locations.map((p) => ({ sector: canonicalInventorySector(p.name), latitude: p.latitude, longitude: p.longitude })),
+    };
   }
   async getFolders(q: InventoryFilterQuery, user: RequestUser): Promise<InventoryFolders> {
     const today = inventoryDate();

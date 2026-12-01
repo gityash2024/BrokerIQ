@@ -593,7 +593,13 @@ export default function PropertyDetail() {
             )}
 
             {!item.deletedAt && (item.photoUrls?.length ?? 0) < 50 && (
-              <Button title="Add property photo" disabled={!canEdit || savingCover || extractingPhotos} variant="secondary" loading={uploadingPhoto} onPress={addPropertyPhoto} />
+              <Button
+                title="Add property photo"
+                disabled={!canEdit || savingCover || extractingPhotos}
+                variant="secondary"
+                loading={uploadingPhoto}
+                onPress={addPropertyPhoto}
+              />
             )}
             {!item.deletedAt && canEdit && (
               <NativePropertyMedia
@@ -776,6 +782,7 @@ export default function PropertyDetail() {
           <Button title="Share" variant="secondary" style={{ flex: 1, height: 48, borderRadius: 16 }} onPress={() => setShareWithLead(true)} />
           <NativeInventoryRecordActions item={item} edit={false} onArchived={() => goBack('/(broker)/inventory')} />
 
+          {canEdit && <Button title="Move" variant="secondary" onPress={() => router.push({ pathname: '/inventory-edit', params: { id, move: '1' } })} />}
           <Button
             title="Edit"
             disabled={!canEdit}

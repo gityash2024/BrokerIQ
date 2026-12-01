@@ -1,3 +1,4 @@
+import { NativeInventoryOverview } from '@/launch/inventory-overview';
 import { OwnerSubmissions } from '@/launch/owner-submissions';
 import { AgentAssignments } from '@/launch/agent-assignments';
 import { NativeDashboard } from '@/launch/dashboard';
@@ -117,6 +118,7 @@ export default function Today() {
             </View>
           </NativeCard>
         )}
+        <NativeInventoryOverview />
         <OwnerSubmissions />
         <AgentAssignments />
         <NativeDashboard role="broker" />

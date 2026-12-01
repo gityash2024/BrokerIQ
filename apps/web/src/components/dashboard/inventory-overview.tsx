@@ -1,0 +1,187 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  inventoryOverviewSectors,
+  inventoryOverviewMapHtml,
+  inventoryCountColor,
+  formatPriceShort,
+  hasDelegatedAccess,
+  type InventoryOverview,
+  type InventoryOverviewFilters,
+} from '@brokeriq/shared';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { Button } from '@/components/ui/button';
+import { ApiErrorState } from '@/components/ui/api-error';
+
+export function InventoryOverviewPanel() {
+  const { user } = useAuth();
+  const [view, setView] = useState<'visual' | 'map'>('visual');
+  const [filters, setFilters] = useState<InventoryOverviewFilters>({});
+  const [selected, setSelected] = useState('');
+  const frame = useRef<HTMLIFrameElement>(null);
+  const query = useQuery({
+    queryKey: ['firm-inventory-overview', user?.organization?.id, user?.id],
+    queryFn: () => api<InventoryOverview>('/broker/inventory-overview'),
+    enabled: !!user?.organization?.id,
+    refetchInterval: 60_000,
+  });
+  const sectors = useMemo(() => (query.data ? inventoryOverviewSectors(query.data, filters) : []), [query.data, filters]);
+  const map = useMemo(() => (typeof window !== 'undefined' ? inventoryOverviewMapHtml(sectors, window.location.origin) : ''), [sectors]);
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || event.origin !== window.location.origin) return;
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === 'inventory-sector' && sectors.some((s) => s.sector === message.sector)) setSelected(message.sector);
+      } catch {
+        /* Ignore unrelated frame messages. */
+      }
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [sectors]);
+  const shown = view === 'map' && sectors.some((s) => s.sector === selected) ? sectors.filter((s) => s.sector === selected) : sectors;
+  const bhks = [
+    ...new Set(
+      query.data?.cells.map((c) => (c.roomKind === 'RK' || c.roomKind === 'STUDIO' ? c.roomKind : c.bhk != null ? `${c.bhk} BHK` : 'Not recorded')) ?? [],
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return (
+    <section className="card space-y-4 p-4 sm:p-5" aria-label="Firm available inventory">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-bold">Available inventory</h2>
+          <p className="text-xs text-muted">Your firm's confirmed available properties, sector by sector.</p>
+        </div>
+        <div className="flex gap-2" role="group" aria-label="Inventory overview view">
+          <Button size="sm" variant={view === 'visual' ? 'primary' : 'secondary'} onClick={() => setView('visual')} aria-pressed={view === 'visual'}>
+            Visual details
+          </Button>
+          <Button size="sm" variant={view === 'map' ? 'primary' : 'secondary'} onClick={() => setView('map')} aria-pressed={view === 'map'}>
+            Map
+          </Button>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <label className="text-xs">
+          Transaction
+          <select
+            aria-label="Overview transaction"
+            className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+            value={filters.purpose ?? ''}
+            onChange={(e) => setFilters({ ...filters, purpose: e.target.value })}
+          >
+            <option value="">Rent & Sale</option>
+            <option value="RENT">Rent</option>
+            <option value="SALE">Sale</option>
+          </select>
+        </label>
+        <label className="text-xs">
+          Category
+          <select
+            aria-label="Overview category"
+            className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+            value={filters.category ?? ''}
+            onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+          >
+            <option value="">All categories</option>
+            {['RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND'].map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs">
+          BHK / configuration
+          <select
+            aria-label="Overview BHK"
+            className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+            value={filters.bhk ?? ''}
+            onChange={(e) => setFilters({ ...filters, bhk: e.target.value })}
+          >
+            <option value="">All configurations</option>
+            {bhks.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs">
+          Sector
+          <input
+            className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+            value={filters.sector ?? ''}
+            onChange={(e) => setFilters({ ...filters, sector: e.target.value })}
+            placeholder="Find sector"
+          />
+        </label>
+      </div>
+      {query.error && <ApiErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.isPending && <p className="text-sm text-muted">Loading available inventory…</p>}
+      {query.data && (
+        <>
+          <p className="text-sm">
+            <strong>{sectors.reduce((n, s) => n + s.count, 0).toLocaleString('en-IN')}</strong> properties · {sectors.length} sectors
+          </p>
+          {view === 'map' && (
+            <>
+              <iframe
+                ref={frame}
+                title="Gurugram available inventory map"
+                srcDoc={map}
+                className="h-[460px] w-full rounded-2xl border border-line"
+                sandbox="allow-scripts allow-same-origin allow-popups"
+              />
+              <p className="text-xs text-muted">Select a coloured sector count for its summary. Pins mark approximate sector centres.</p>
+              {sectors.some((s) => s.latitude == null) && (
+                <p className="text-xs text-muted">
+                  {sectors.filter((s) => s.latitude == null).length} sectors have no recorded map centre; their counts remain in Visual details.
+                </p>
+              )}
+              {selected && (
+                <Button size="sm" variant="ghost" onClick={() => setSelected('')}>
+                  Show all sectors
+                </Button>
+              )}
+            </>
+          )}
+          {!sectors.length && <p className="rounded-xl bg-surface-2 p-4 text-sm text-muted">No available properties match these filters.</p>}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((s) => (
+              <article
+                key={s.sector}
+                className="rounded-2xl border border-line bg-surface p-4"
+                style={{ borderTopColor: inventoryCountColor(s.count), borderTopWidth: 4 }}
+              >
+                <div className="flex justify-between gap-3">
+                  <h3 className="font-semibold">{s.sector}</h3>
+                  <strong style={{ color: inventoryCountColor(s.count) }}>{s.count}</strong>
+                </div>
+                <p className="mt-2 text-xs text-muted">
+                  Rent {s.rentCount} · Sale {s.saleCount} · Commercial {s.commercialCount}
+                </p>
+                <p className="mt-2 text-xs">{s.configurations.map((c) => `${c.label}: ${c.count}`).join(' · ')}</p>
+                {s.prices.map((p) => (
+                  <p key={p.purpose} className="mt-1 text-xs">
+                    {p.purpose === 'RENT' ? 'Rent' : 'Sale'}: {formatPriceShort(p.min)} – {formatPriceShort(p.max)}
+                    {p.purpose === 'RENT' ? '/month' : ''}
+                  </p>
+                ))}
+                {hasDelegatedAccess(user, 'inventory', 'view') ? (
+                  <Button size="sm" variant="ghost" href={`/broker/inventory?sector=${encodeURIComponent(s.sector)}`}>
+                    Open inventory
+                  </Button>
+                ) : (
+                  <p className="mt-3 text-xs text-muted">Ask your Broker Admin for inventory access.</p>
+                )}
+              </article>
+            ))}
+          </div>
+          <p className="text-[10px] text-muted">Updated {new Date(query.data.generatedAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
+        </>
+      )}
+    </section>
+  );
+}

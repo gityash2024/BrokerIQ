@@ -42,6 +42,7 @@ export function PropertyExtras({
   quickFields,
   fieldKeys,
   separatePossession = false,
+  excludeFieldKeys = [],
 }: {
   initial: Record<string, any>;
   category?: string | null;
@@ -49,6 +50,7 @@ export function PropertyExtras({
   quickFields?: boolean;
   fieldKeys?: string[];
   separatePossession?: boolean;
+  excludeFieldKeys?: string[];
 }) {
   if (quickFields || fieldKeys)
     return (fieldKeys ?? quickKeys).map((key) => (
@@ -62,10 +64,12 @@ export function PropertyExtras({
       </p>
       {children}
       <div className="grid gap-3 sm:grid-cols-2">
-        {visiblePropertyFields(category)
-          .filter((field) => !quickKeys.includes(field.key) && (!separatePossession || field.key !== 'possessionDate'))
+        {visiblePropertyFields()
+          .filter((field) => !quickKeys.includes(field.key) && !excludeFieldKeys.includes(field.key) && (!separatePossession || field.key !== 'possessionDate'))
           .map((field) => (
-            <PropertyExtraField key={field.key} field={field} initial={initial} />
+            <div key={field.key} hidden={Boolean(category && field.categories && !field.categories.includes(category))}>
+              <PropertyExtraField field={field} initial={initial} />
+            </div>
           ))}
       </div>
       <fieldset className="mt-4">

@@ -49,6 +49,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
   const { user } = useAuth();
   const organizationId = search.get('organizationId') || '';
   const createSurvey = mode === 'new' && base === '/broker/inventory' && search.get('survey') === '1';
+  const moving = mode === 'edit' && search.get('move') === '1';
   const makeRented = mode === 'edit' && search.get('makeRented') === '1';
   const makeAvailable = !createSurvey && !makeRented && (search.get('makeAvailable') === '1' || (mode === 'new' && base === '/broker/inventory'));
   const requestedMonth = inventoryMonthSchema.safeParse(search.get('directoryMonth'));
@@ -88,7 +89,9 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
       : mode === 'edit'
         ? makeAvailable
           ? 'Review property availability'
-          : 'Edit property'
+          : moving
+            ? 'Move property'
+            : 'Edit property'
         : mode === 'publish'
           ? 'Publish / review property'
           : item
@@ -112,6 +115,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
         'inventory-folders',
         'inventory-folder-items',
         'broker-today',
+        'firm-inventory-overview',
         'agent-assignments',
         'agent-assignment-records',
         'broker-dashboard',
@@ -186,6 +190,12 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                     <p className="mt-2 whitespace-pre-wrap text-xs text-muted">{item.sourceEntry.rawText}</p>
                   </div>
                 )}
+                {moving && (
+                  <p className="mb-4 text-sm text-muted">
+                    Choose Rent or Sale and the property category below. Saving moves this same property to its matching folder; its ID, photos and contacts
+                    stay attached. Enter the correct price for the new transaction.
+                  </p>
+                )}
                 <PropertyForm
                   key={item?.id ?? organizationId}
                   initial={
@@ -210,7 +220,15 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                   captureSurveyLocation={compactSurvey}
                   requireAvailability={mode === 'edit' && makeAvailable}
                   label={
-                    makeRented ? 'Save as rented out' : compactSurvey ? 'Save to Survey' : mode === 'edit' && makeAvailable ? 'Confirm availability' : undefined
+                    moving
+                      ? 'Save property move'
+                      : makeRented
+                        ? 'Save as rented out'
+                        : compactSurvey
+                          ? 'Save to Survey'
+                          : mode === 'edit' && makeAvailable
+                            ? 'Confirm availability'
+                            : undefined
                   }
                   onDirty={() => setDirty(true)}
                   onSave={async (input, units) => {
@@ -246,6 +264,11 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                 sourceHref={superAdmin ? null : undefined}
                 onEdit={
                   item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit')) ? () => router.push(`${detail}/edit`) : undefined
+                }
+                onMove={
+                  item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
+                    ? () => router.push(`${detail}/edit?move=1`)
+                    : undefined
                 }
                 onPublish={
                   item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'publish') || hasDelegatedAccess(user, 'inventory', 'approve'))

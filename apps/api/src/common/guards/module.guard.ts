@@ -17,6 +17,8 @@ export class ModuleGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
+    // Authorized firm catalogue exposes only sector aggregates, independently of detail grants.
+    if (user?.orgId && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role) && req.method === 'GET' && /^\/broker\/inventory-overview\/?$/.test(requestPath)) return true;
     // APK delivery belongs to the signed-in profile, independently of Connect capture grants.
     if (user && req.method === 'GET' && /^\/connect\/profile\/?$/.test(requestPath)) return true;
     if (user?.role === 'BROKER_AGENT' && user.agentChatEnabled === false && /^\/(chat|whatsapp|messaging)(?:\/|$)/i.test(requestPath))

@@ -13,6 +13,8 @@ export function NativePropertyExtras({
   children,
   quickEntry,
   separatePossession = false,
+  categoryFieldsOnly = false,
+  excludeCategoryFields = false,
 }: {
   value: Record<string, any>;
   onChange: (value: Record<string, any>) => void;
@@ -21,6 +23,8 @@ export function NativePropertyExtras({
   children?: ReactNode;
   quickEntry?: { open: boolean; onToggle: (open: boolean) => void };
   separatePossession?: boolean;
+  categoryFieldsOnly?: boolean;
+  excludeCategoryFields?: boolean;
 }) {
   const latest = useRef(value);
   latest.current = value;
@@ -34,7 +38,10 @@ export function NativePropertyExtras({
   const setOpen = quickEntry?.onToggle ?? setExpanded;
   const fields = visiblePropertyFields(value.category).filter(
     (field) =>
-      (!quickEntry || !['tenantType', 'foodPreference'].includes(field.key)) && (!(quickEntry || separatePossession) || field.key !== 'possessionDate'),
+      (!categoryFieldsOnly || (field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
+      (!excludeCategoryFields || !(field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
+      (!quickEntry || !['tenantType', 'foodPreference'].includes(field.key)) &&
+      (!(quickEntry || separatePossession) || field.key !== 'possessionDate'),
   );
   const details = value.details ?? {};
   function change(key: string, v: any) {
@@ -52,13 +59,17 @@ export function NativePropertyExtras({
   );
   return (
     <View style={{ gap: 14 }}>
-      {media}
-      <Button title={open ? 'Hide additional details' : 'Additional property details'} variant="secondary" onPress={() => setOpen(!open)} />
-      {open && (
+      {!categoryFieldsOnly && media}
+      {!categoryFieldsOnly && (
+        <Button title={open ? 'Hide additional details' : 'Additional property details'} variant="secondary" onPress={() => setOpen(!open)} />
+      )}
+      {(open || categoryFieldsOnly) && (
         <>
-          <Txt v="caption" color="muted">
-            Only known facts. Missing values stay unknown.
-          </Txt>
+          {!categoryFieldsOnly && (
+            <Txt v="caption" color="muted">
+              Only known facts. Missing values stay unknown.
+            </Txt>
+          )}
           {children}
           {fields.map((f) => (
             <View key={f.key}>
@@ -81,22 +92,26 @@ export function NativePropertyExtras({
               )}
             </View>
           ))}
-          <Txt v="h3">Amenities & facilities</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
-            {PROPERTY_AMENITIES.map((a) => (
-              <Chip
-                key={a}
-                label={a.replace(/_/g, ' ')}
-                active={value.amenities?.includes(a)}
-                onPress={() =>
-                  onChange({
-                    ...value,
-                    amenities: value.amenities?.includes(a) ? value.amenities.filter((s: string) => s !== a) : [...(value.amenities ?? []), a],
-                  })
-                }
-              />
-            ))}
-          </View>
+          {!categoryFieldsOnly && (
+            <>
+              <Txt v="h3">Amenities & facilities</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                {PROPERTY_AMENITIES.map((a) => (
+                  <Chip
+                    key={a}
+                    label={a.replace(/_/g, ' ')}
+                    active={value.amenities?.includes(a)}
+                    onPress={() =>
+                      onChange({
+                        ...value,
+                        amenities: value.amenities?.includes(a) ? value.amenities.filter((s: string) => s !== a) : [...(value.amenities ?? []), a],
+                      })
+                    }
+                  />
+                ))}
+              </View>
+            </>
+          )}
         </>
       )}
     </View>

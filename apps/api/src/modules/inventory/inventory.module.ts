@@ -1,3 +1,4 @@
+import { InventoryOverviewController } from './inventory-overview.controller';
 import { Module } from '@nestjs/common';
 import { TodayController } from './today.controller';
 import { BrokerRequirementsController } from './requirements.controller';
@@ -13,6 +14,7 @@ import { PrismaModule } from '../../prisma/prisma.service';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    InventoryOverviewController,
     InventoryOwnerController,
     OwnerPropertiesController,
     InventoryController,
