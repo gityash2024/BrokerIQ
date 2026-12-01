@@ -531,7 +531,7 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
         <h1 className="break-words font-display text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-0.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}
+      {actions && <div className="workspace-page-actions flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}
     </div>
   );
 }

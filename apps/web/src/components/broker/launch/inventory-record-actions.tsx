@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import * as DM from '@radix-ui/react-dropdown-menu';
+import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { hasDelegatedAccess, type LedgerItem } from '@brokeriq/shared';
 import { toast } from 'sonner';
@@ -8,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
-export function InventoryRecordActions({ item }: { item: LedgerItem }) {
+export function InventoryRecordActions({ item, menu = false }: { item: LedgerItem; menu?: boolean }) {
   const { user } = useAuth();
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,10 @@ export function InventoryRecordActions({ item }: { item: LedgerItem }) {
   }
 
   if (!canDelete && !canEdit) return null;
+  if (menu) return <>
+    {canEdit && <DM.Item asChild className="inventory-menu-item"><Link href={`/broker/inventory/${id}/edit`}>Edit</Link></DM.Item>}
+    {canDelete && <DM.Item className="inventory-menu-item text-rose-600" disabled={busy} onSelect={() => void archive()}>Archive</DM.Item>}
+  </>;
   return (
     <span className="inline-flex gap-1">
       {canEdit && <Button size="sm" variant="ghost" href={`/broker/inventory/${id}/edit`}>Edit</Button>}

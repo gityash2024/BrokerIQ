@@ -47,7 +47,7 @@ export function InventoryBulkActions({ selected, pageIds, filters, count, onSele
   }
 
   if (!count && !selected.length) return null;
-  return <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+  return <div className="inventory-bulk-toolbar mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
     <Button size="sm" variant="secondary" disabled={busy || all || !pageIds.length} onClick={() => onSelect(entirePage
       ? selected.filter((id) => !pageIds.includes(id)) : [...new Set([...selected, ...pageIds])])}>
       {entirePage ? 'Clear this page' : 'Select this page'}

@@ -48,7 +48,7 @@ export function InventoryFolderControls({ onCreated, sectorsOnly = false }: {
     finally { setBusy(false); }
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="inventory-folder-actions flex flex-wrap gap-2">
       <Button type="button" size="sm" variant="secondary" onClick={() => open('SECTOR')}>Create sector folder</Button>
       {!sectorsOnly && <Button type="button" size="sm" variant="secondary" onClick={() => open('CUSTOM')}>Create folder</Button>}
       <Dialog open={!!kind} onOpenChange={(shown) => { if (!shown && !busy) setKind(null); }}

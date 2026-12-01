@@ -2,9 +2,8 @@
 import { ListJump } from '@/components/ui/list-jump';
 import { useRouteState } from '@/lib/navigation';
 
-import { InventoryStatusActions } from './inventory-status-actions';
+import { InventoryRowActions } from './inventory-row-actions';
 import { InventoryBulkActions } from './inventory-bulk-actions';
-import { InventoryRecordActions } from './inventory-record-actions';
 import { InventoryFolderControls, useInventoryFolderDefinitions } from './inventory-folder-controls';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { inventoryAvailabilityDate, inventoryDateLabel, inventoryTitle, inventoryPrice, readableValue, floorLabel } from '@brokeriq/shared';
@@ -242,7 +241,7 @@ function LedgerInner() {
           </p>
         </section>
       )}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="inventory-list-toolbar mb-3 flex flex-wrap items-center gap-2">
         {!isSuper && !!folders.data?.length && <select aria-label="Inventory folder" className="rounded-xl border border-line bg-surface p-2 text-sm"
           value={filters.customFolderId || filters.folderSector}
           onChange={(event) => {
@@ -347,7 +346,7 @@ function LedgerInner() {
           <button onClick={() => setSelected([])}>Clear</button>
         </div>
       )}
-      <div className="mb-4 flex justify-end gap-2" role="group" aria-label="Inventory layout">
+      <div className="inventory-layout-toggle mb-2 flex justify-end gap-2" role="group" aria-label="Inventory layout">
         {(['TABLE', 'CARDS'] as const).map((value) => (
           <button
             key={value}
@@ -472,10 +471,7 @@ function LedgerInner() {
                     >
                       Details →
                     </button>
-                    {!isSuper && !item.deletedAt && (
-                      <InventoryStatusActions disabled={item.canEdit === false || !hasDelegatedAccess(user, 'inventory', 'edit')} item={item} />
-                    )}
-                    {!isSuper && <InventoryRecordActions item={item} />}
+                    <InventoryRowActions item={item} basePath={basePath} isSuper={isSuper} canPublish={canPublish} canReviewPublication={canReviewPublication} />
                   </div>
                 </div>
               </article>
@@ -484,7 +480,7 @@ function LedgerInner() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-          <table className="w-full min-w-[950px] text-left text-xs">
+          <table className="inventory-list-table w-full min-w-[1050px] text-left text-xs">
             <thead className="border-b border-line bg-surface-2 text-muted">
               <tr>
                 <th className="py-2.5 px-3 w-8">
@@ -654,28 +650,7 @@ function LedgerInner() {
                       )}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      {
-                        <button
-                          disabled={!!item.deletedAt || !(canPublish || (canReviewPublication && item.publishedListing?.status === 'PENDING_REVIEW'))}
-                          title={!canPublish && !canReviewPublication ? 'Ask your Broker Admin for publication access.' : undefined}
-                          className="font-semibold text-brand-600 hover:underline disabled:text-muted"
-                          onClick={() => router.push(`${basePath}/${encodeURIComponent(item.id)}/publish`)}
-                        >
-                          {item.deletedAt
-                            ? 'Archived'
-                            : item.publishedListing?.status === 'ACTIVE'
-                              ? 'Live · update ↗'
-                              : item.publishedListing?.status === 'PENDING_REVIEW'
-                                ? 'Pending review'
-                                : item.publishedListing?.status === 'REJECTED'
-                                  ? 'Rejected · resubmit'
-                                  : 'Publish ↗'}
-                        </button>
-                      }
-                      {!isSuper && !item.deletedAt && (
-                        <InventoryStatusActions disabled={item.canEdit === false || !hasDelegatedAccess(user, 'inventory', 'edit')} item={item} />
-                      )}
-                      {!isSuper && <InventoryRecordActions item={item} />}
+                      <InventoryRowActions item={item} basePath={basePath} isSuper={isSuper} canPublish={canPublish} canReviewPublication={canReviewPublication} />
                     </td>
                   </tr>
                 );
