@@ -432,3 +432,19 @@ test('archives validation-rejected task input and allows a corrected submission'
   await submitTask('/visits', 'lead-rejected', { ...input, address: 'Corrected address' });
   assert.notEqual(sent[0].clientMutationId, sent[1].clientMutationId);
 });
+
+
+test('assistant network failures are not misreported as a confirmed internet outage', async () => {
+  login('assistant-network');
+  mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(api('/assistant/chat', { body: { messages: [] } }), error =>
+    error instanceof Error && error.message.includes('AI सेवा') && !error.message.includes('internet check'));
+  assert.equal(authStore.get()?.user.id, 'assistant-network');
+});
+test('assistant capacity response preserves the actionable API error and session', async () => {
+  login('assistant-capacity');
+  mock.method(globalThis, 'fetch', async () => response({ statusCode: 429, code: 'RATE_LIMITED', message: 'AI free capacity busy', details: { retryAfterSeconds: 30 } }, 429));
+  await assert.rejects(api('/assistant/chat', { body: { messages: [] } }), error =>
+    error instanceof Error && error.message === 'AI free capacity busy');
+  assert.equal(authStore.get()?.user.id, 'assistant-capacity');
+});
