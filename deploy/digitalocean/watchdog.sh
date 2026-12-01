@@ -14,11 +14,12 @@ touch "$STATE" "$INCIDENTS"
 if [ -e "$BASE/current" ]; then
   STALE="$(pm2 jlist | node -e '
     const fs=require("fs"),base="/opt/brokeriq",app=fs.realpathSync(base+"/current");
+    const web=require(base+"/ecosystem.config.js").apps.find(a=>a.name==="brokeriq-web").cwd;
     const settings=Object.fromEntries(fs.readFileSync(base+"/secrets/api.env","utf8").split("\n").map(l=>{const m=/^([A-Z_]+)=(.*)$/.exec(l);return m?[m[1],m[2].replace(/^([\x27\"])(.*)\1$/,"$2")]:[];}).filter(a=>a.length));
     let input="";process.stdin.on("data",x=>input+=x).on("end",()=>{
       const processes=JSON.parse(input);
       for(const suffix of ["api","web"]){const name="brokeriq-"+suffix,p=processes.find(p=>p.name===name);
-        if(!p||p.pm2_env.pm_cwd!==app+"/apps/"+suffix||(suffix==="api"&&p.pm2_env.DATABASE_URL!==settings.DATABASE_URL))console.log(name);
+        if(!p||p.pm2_env.pm_cwd!==(suffix==="web"?web:app+"/apps/api")||(suffix==="api"&&p.pm2_env.DATABASE_URL!==settings.DATABASE_URL))console.log(name);
       }
     });')"
   for name in $STALE; do

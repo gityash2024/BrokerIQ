@@ -3,6 +3,19 @@ const fs = require('fs');
 const BASE = '/opt/brokeriq';
 const APP = fs.existsSync(`${BASE}/current`) ? fs.realpathSync(`${BASE}/current`) : `${BASE}/app`;
 const NODE = `${BASE}/runtime/node/bin/node`;
+// A Web-only release is valid only while the API stays on its paired release.
+// A later full release automatically ignores this older override.
+function webApp() {
+  const file = `${BASE}/web-release.json`;
+  if (!fs.existsSync(file)) return APP;
+  const pin = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (pin.apiRelease !== APP) return APP;
+  if (!/^\/opt\/brokeriq\/releases\/rc-[a-f0-9]{12}$/.test(pin.webRelease)) throw new Error('Invalid Web release pin');
+  const root = fs.realpathSync(pin.webRelease);
+  if (root !== pin.webRelease || !fs.existsSync(`${root}/.web-build-complete`)) throw new Error('Verified Web release required');
+  return root;
+}
+const WEB_APP = webApp();
 
 function loadEnv(file) {
   const out = {};
@@ -39,7 +52,7 @@ module.exports = {
     {
       ...common,
       name: 'brokeriq-web',
-      cwd: `${APP}/apps/web`,
+      cwd: `${WEB_APP}/apps/web`,
       script: 'node_modules/next/dist/bin/next',
       args: `start -H 127.0.0.1 -p ${loadEnv(`${BASE}/secrets/web.env`).PORT || 3101}`,
       env: { NODE_ENV: 'production', ...loadEnv(`${BASE}/secrets/web.env`) },
