@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -21,7 +22,7 @@ export function NativeAdvancedFilters({ filters, onChange }: { filters: Record<s
     onChange({ ...filters, detailFilters: Object.keys(next).length ? JSON.stringify(next) : '' });
   }
   return (
-    <View style={{ gap: 14, marginTop: 16 }}>
+    <View style={{ gap: 10, marginTop: 10 }}>
       <Txt v="h3">More filters</Txt>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {groups.map((name) => (
@@ -37,7 +38,7 @@ export function NativeAdvancedFilters({ filters, onChange }: { filters: Record<s
         ))}
       </ScrollView>
       {group === 'Sort & source' ? (
-        <>
+        <CompactFilterGrid>
           <ChoiceField
             emptyLabel="Any"
             label="Sort by"
@@ -59,7 +60,7 @@ export function NativeAdvancedFilters({ filters, onChange }: { filters: Record<s
             <Input key={key} label={label} value={filters[key] ?? ''} keyboardType="decimal-pad" onChangeText={(v) => onChange({ ...filters, [key]: v })} />
           ))}
           <Input label="Floor" value={filters.floor ?? ''} onChangeText={(v) => onChange({ ...filters, floor: v })} />
-        </>
+        </CompactFilterGrid>
       ) : group === 'Amenities & media' ? (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>

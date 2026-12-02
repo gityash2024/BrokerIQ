@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -82,32 +83,87 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
             <Button size="sm" title="Map" variant={view === 'map' ? 'primary' : 'secondary'} onPress={() => setView('map')} />
           </View>
           <NativeCard style={{ gap: 10 }}>
-            <ChoiceField
-              label="Transaction"
-              value={filters.purpose || 'ALL'}
-              choices={['ALL', 'RENT', 'SALE']}
-              labels={{ ALL: 'Rent & Sale' }}
-              onChange={(v) => setFilters({ ...filters, purpose: v === 'ALL' ? '' : (v ?? '') })}
-            />
-            <ChoiceField
-              label="Category"
-              value={filters.category || 'ALL'}
-              choices={['ALL', 'RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
-              labels={{ ALL: 'All categories' }}
-              onChange={(v) => setFilters({ ...filters, category: v === 'ALL' ? '' : (v ?? '') })}
-            />
-            <ChoiceField
-              label="BHK / configuration"
-              value={filters.bhk || 'ALL'}
-              choices={['ALL', ...bhks]}
-              labels={{ ALL: 'All configurations' }}
-              onChange={(v) => setFilters({ ...filters, bhk: v === 'ALL' ? '' : (v ?? '') })}
-            />
-            <Button
-              title={filters.sectors?.length ? `${filters.sectors.length} sectors selected ▾` : 'All sectors ▾'}
-              variant="secondary"
-              onPress={() => setSectorOpen(true)}
-            />
+            <CompactFilterGrid>
+              <ChoiceField
+                label="Transaction"
+                value={filters.purpose || 'ALL'}
+                choices={['ALL', 'RENT', 'SALE']}
+                labels={{ ALL: 'Rent & Sale' }}
+                onChange={(v) => setFilters({ ...filters, purpose: v === 'ALL' ? '' : (v ?? '') })}
+              />
+              <ChoiceField
+                label="Category"
+                value={filters.category || 'ALL'}
+                choices={['ALL', 'RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
+                labels={{ ALL: 'All categories' }}
+                onChange={(v) => setFilters({ ...filters, category: v === 'ALL' ? '' : (v ?? '') })}
+              />
+              <ChoiceField
+                label="BHK / configuration"
+                value={filters.bhk || 'ALL'}
+                choices={['ALL', ...bhks]}
+                labels={{ ALL: 'All configurations' }}
+                onChange={(v) => setFilters({ ...filters, bhk: v === 'ALL' ? '' : (v ?? '') })}
+              />
+              <Button
+                title={filters.sectors?.length ? `${filters.sectors.length} sectors selected ▾` : 'All sectors ▾'}
+                variant="secondary"
+                onPress={() => setSectorOpen(true)}
+              />
+
+              <ChoiceField
+                label="Property type"
+                value={filters.propertyType || 'ALL'}
+                choices={['ALL', ...INVENTORY_PROPERTY_TYPES]}
+                labels={{ ALL: 'All property types', ...Object.fromEntries(INVENTORY_PROPERTY_TYPES.map((value) => [value, readableValue(value)])) }}
+                onChange={(value) => setFilters({ ...filters, propertyType: value === 'ALL' ? '' : (value ?? '') })}
+              />
+              <ChoiceField
+                label="Furnishing"
+                value={filters.furnishing || 'ALL'}
+                choices={['ALL', 'UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED']}
+                onChange={(value) => setFilters({ ...filters, furnishing: value === 'ALL' ? '' : (value ?? '') })}
+              />
+              <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
+              <Input
+                area
+                areaUnit={filters.areaUnit}
+                label="Minimum area"
+                keyboardType="numeric"
+                value={filters.minArea ?? ''}
+                onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
+              />
+              <Input
+                area
+                areaUnit={filters.areaUnit}
+                label="Maximum area"
+                keyboardType="numeric"
+                value={filters.maxArea ?? ''}
+                onChangeText={(value) => setFilters({ ...filters, maxArea: value.replace(/[^0-9.]/g, '') })}
+              />
+              <ChoiceField
+                label="Area unit"
+                value={filters.areaUnit || 'ALL'}
+                choices={['ALL', 'SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE']}
+                onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
+              />
+              <Input
+                budget
+                label="Minimum price ₹"
+                keyboardType="numeric"
+                budgetPurpose={filters.purpose}
+                value={filters.minBudget ?? ''}
+                onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
+              />
+              <Input
+                budget
+                label="Maximum price ₹"
+                keyboardType="numeric"
+                budgetPurpose={filters.purpose}
+                value={filters.maxBudget ?? ''}
+                onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
+              />
+            </CompactFilterGrid>
             <Sheet open={sectorOpen} title="Choose sectors" onClose={() => setSectorOpen(false)}>
               <Input label="Search sectors" value={sectorSearch} onChangeText={setSectorSearch} />
               <Button title="Select all sectors" variant="secondary" onPress={() => setFilters({ ...filters, sectors: sectorChoices })} />
@@ -119,58 +175,6 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
                 ))}
               <Button title="Done" onPress={() => setSectorOpen(false)} />
             </Sheet>
-            <ChoiceField
-              label="Property type"
-              value={filters.propertyType || 'ALL'}
-              choices={['ALL', ...INVENTORY_PROPERTY_TYPES]}
-              labels={{ ALL: 'All property types', ...Object.fromEntries(INVENTORY_PROPERTY_TYPES.map((value) => [value, readableValue(value)])) }}
-              onChange={(value) => setFilters({ ...filters, propertyType: value === 'ALL' ? '' : (value ?? '') })}
-            />
-            <ChoiceField
-              label="Furnishing"
-              value={filters.furnishing || 'ALL'}
-              choices={['ALL', 'UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED']}
-              onChange={(value) => setFilters({ ...filters, furnishing: value === 'ALL' ? '' : (value ?? '') })}
-            />
-            <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
-            <Input
-              area
-              areaUnit={filters.areaUnit}
-              label="Minimum area"
-              keyboardType="numeric"
-              value={filters.minArea ?? ''}
-              onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
-            />
-            <Input
-              area
-              areaUnit={filters.areaUnit}
-              label="Maximum area"
-              keyboardType="numeric"
-              value={filters.maxArea ?? ''}
-              onChangeText={(value) => setFilters({ ...filters, maxArea: value.replace(/[^0-9.]/g, '') })}
-            />
-            <ChoiceField
-              label="Area unit"
-              value={filters.areaUnit || 'ALL'}
-              choices={['ALL', 'SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE']}
-              onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
-            />
-            <Input
-              budget
-              label="Minimum price ₹"
-              keyboardType="numeric"
-              budgetPurpose={filters.purpose}
-              value={filters.minBudget ?? ''}
-              onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
-            />
-            <Input
-              budget
-              label="Maximum price ₹"
-              keyboardType="numeric"
-              budgetPurpose={filters.purpose}
-              value={filters.maxBudget ?? ''}
-              onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
-            />
             <Txt v="caption" color="muted">
               Rent uses monthly price; Sale uses total price.
             </Txt>

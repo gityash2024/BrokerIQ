@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
@@ -307,20 +308,22 @@ export default function SearchScreen() {
               />
             ))}
         </Row>
-        <Input
-          budget
-          budgetPurpose={f.purpose || 'RENT'}
-          label="Minimum budget ₹"
-          value={f.minPrice ?? ''}
-          onChangeText={(minPrice) => set({ minPrice: minPrice || undefined })}
-        />
-        <Input
-          budget
-          budgetPurpose={f.purpose || 'RENT'}
-          label="Maximum budget ₹"
-          value={f.maxPrice ?? ''}
-          onChangeText={(maxPrice) => set({ maxPrice: maxPrice || undefined })}
-        />
+        <CompactFilterGrid>
+          <Input
+            budget
+            budgetPurpose={f.purpose || 'RENT'}
+            label="Minimum budget ₹"
+            value={f.minPrice ?? ''}
+            onChangeText={(minPrice) => set({ minPrice: minPrice || undefined })}
+          />
+          <Input
+            budget
+            budgetPurpose={f.purpose || 'RENT'}
+            label="Maximum budget ₹"
+            value={f.maxPrice ?? ''}
+            onChangeText={(maxPrice) => set({ maxPrice: maxPrice || undefined })}
+          />
+        </CompactFilterGrid>
         <Txt v="label" color="subtle">
           Furnishing
         </Txt>

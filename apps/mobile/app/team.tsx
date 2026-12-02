@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
 import { DelegatedPermissions } from '@/components/delegated-permissions';
@@ -285,39 +286,41 @@ export default function Team() {
       )}
 
       <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Team filters / exports">
-        <ChoiceField
-          label="Role"
-          value={roleFilter === 'ALL' ? null : roleFilter}
-          choices={['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN', 'PROPERTY_OWNER']}
-          emptyLabel="All roles"
-          onChange={(value) => setRoleFilter((value || 'ALL') as any)}
-        />
-        <ChoiceField
-          label="Account status"
-          value={statusFilter === 'ALL' ? null : statusFilter}
-          choices={['ACTIVE', 'SUSPENDED']}
-          emptyLabel="All statuses"
-          onChange={(value) => setStatusFilter(value || 'ALL')}
-        />
-        <ChoiceField
-          label="KYC status"
-          value={kycFilter}
-          choices={['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED']}
-          emptyLabel="All KYC"
-          onChange={setKycFilter}
-        />
-        <ChoiceField
-          label="Member"
-          value={memberFilter}
-          choices={members.map((member) => member.id)}
-          labels={Object.fromEntries(members.map((member) => [member.id, member.name]))}
-          emptyLabel="All members"
-          onChange={setMemberFilter}
-        />
-        <Input dateMode="date" label="Joined from (IST)" placeholder="YYYY-MM-DD" value={from} onChangeText={setFrom} />
-        <Input dateMode="date" label="Joined to (IST)" placeholder="YYYY-MM-DD" value={to} onChangeText={setTo} />
-        <ChoiceField label="Sort by" value={sort} choices={['NAME', 'ROLE', 'KYC', 'JOINED', 'WON', 'LEADS']} onChange={setSort} />
-        <Button title={descending ? 'Descending ↓' : 'Ascending ↑'} variant="secondary" onPress={() => setDescending(!descending)} />
+        <CompactFilterGrid>
+          <ChoiceField
+            label="Role"
+            value={roleFilter === 'ALL' ? null : roleFilter}
+            choices={['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN', 'PROPERTY_OWNER']}
+            emptyLabel="All roles"
+            onChange={(value) => setRoleFilter((value || 'ALL') as any)}
+          />
+          <ChoiceField
+            label="Account status"
+            value={statusFilter === 'ALL' ? null : statusFilter}
+            choices={['ACTIVE', 'SUSPENDED']}
+            emptyLabel="All statuses"
+            onChange={(value) => setStatusFilter(value || 'ALL')}
+          />
+          <ChoiceField
+            label="KYC status"
+            value={kycFilter}
+            choices={['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED']}
+            emptyLabel="All KYC"
+            onChange={setKycFilter}
+          />
+          <ChoiceField
+            label="Member"
+            value={memberFilter}
+            choices={members.map((member) => member.id)}
+            labels={Object.fromEntries(members.map((member) => [member.id, member.name]))}
+            emptyLabel="All members"
+            onChange={setMemberFilter}
+          />
+          <Input dateMode="date" label="Joined from (IST)" placeholder="YYYY-MM-DD" value={from} onChangeText={setFrom} />
+          <Input dateMode="date" label="Joined to (IST)" placeholder="YYYY-MM-DD" value={to} onChangeText={setTo} />
+          <ChoiceField label="Sort by" value={sort} choices={['NAME', 'ROLE', 'KYC', 'JOINED', 'WON', 'LEADS']} onChange={setSort} />
+          <Button title={descending ? 'Descending ↓' : 'Ascending ↑'} variant="secondary" onPress={() => setDescending(!descending)} />
+        </CompactFilterGrid>
         {
           <ManagementExport
             access={hasDelegatedAccess(user, 'team', 'export')}

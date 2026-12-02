@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { formatUiDate } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
@@ -297,23 +298,25 @@ export default function Leads() {
         }
       />
       <Sheet open={filters} onClose={() => setFilters(false)} title="Lead filters">
-        <View style={{ gap: 14, paddingBottom: 20 }}>
-          <ChoiceField label="View" value={view} choices={['new', 'due', 'mine', 'stale']} onChange={(v) => setView(v ?? '')} emptyLabel="All views" />
-          <ChoiceField label="Stage" value={stage} choices={LEAD_STAGES} onChange={(v) => setStage(v ?? '')} emptyLabel="All stages" />
-          <ChoiceField
-            label="Source"
-            value={source}
-            choices={['HOUSING', 'ACRES99', 'MAGICBRICKS', 'NOBROKER', 'WHATSAPP', 'WALK_IN', 'REFERRAL', 'FACEBOOK', 'INSTAGRAM']}
-            onChange={(v) => setSource(v ?? '')}
-            emptyLabel="All sources"
-          />
-          <ChoiceField
-            label="Temperature"
-            value={temperature}
-            choices={['HOT', 'WARM', 'COLD']}
-            onChange={(v) => setTemperature(v ?? '')}
-            emptyLabel="All temperatures"
-          />
+        <View style={{ gap: 10, paddingBottom: 10 }}>
+          <CompactFilterGrid>
+            <ChoiceField label="View" value={view} choices={['new', 'due', 'mine', 'stale']} onChange={(v) => setView(v ?? '')} emptyLabel="All views" />
+            <ChoiceField label="Stage" value={stage} choices={LEAD_STAGES} onChange={(v) => setStage(v ?? '')} emptyLabel="All stages" />
+            <ChoiceField
+              label="Source"
+              value={source}
+              choices={['HOUSING', 'ACRES99', 'MAGICBRICKS', 'NOBROKER', 'WHATSAPP', 'WALK_IN', 'REFERRAL', 'FACEBOOK', 'INSTAGRAM']}
+              onChange={(v) => setSource(v ?? '')}
+              emptyLabel="All sources"
+            />
+            <ChoiceField
+              label="Temperature"
+              value={temperature}
+              choices={['HOT', 'WARM', 'COLD']}
+              onChange={(v) => setTemperature(v ?? '')}
+              emptyLabel="All temperatures"
+            />
+          </CompactFilterGrid>
           <NativeClientRequirementFilterFields value={clientDraft} onChange={setClientDraft} />
           {!clientValidation.success && (
             <Txt v="caption" color="danger">

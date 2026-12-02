@@ -1,9 +1,11 @@
+import { useCompactFilters } from '@/lib/filter-density';
 import { useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { areaScale, areaSliderAmount, formatAreaAmount } from '@brokeriq/shared';
 import { useTheme } from '@/lib/theme';
 export function AreaInput({ label, unit, value = '', onChangeText, editable, ...props }: TextInputProps & { label?: string; unit?: string }) {
   const { c } = useTheme();
+  const compact = useCompactFilters();
   const [manual, setManual] = useState(false);
   const scale = areaScale(unit);
   const track = useRef<View>(null),
@@ -33,10 +35,12 @@ export function AreaInput({ label, unit, value = '', onChangeText, editable, ...
   const color = { color: c.fg },
     small = { color: c.muted, fontSize: 12 };
   return (
-    <View style={{ gap: 7, paddingVertical: 6 }}>
+    <View style={{ gap: compact ? 4 : 7, paddingVertical: compact ? 2 : 6 }}>
       {!!label && <Text style={small}>{label}</Text>}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Text style={[color, { flex: 1, fontWeight: '600' }]}>{value === '' ? 'Not set' : formatAreaAmount(Number(value))}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'center', gap: compact ? 6 : 12 }}>
+        <Text style={[color, { flex: 1, minWidth: compact ? 55 : undefined, fontSize: compact ? 13 : undefined, fontWeight: '600' }]}>
+          {value === '' ? 'Not set' : formatAreaAmount(Number(value))}
+        </Text>
 
         <Pressable
           disabled={editable === false}

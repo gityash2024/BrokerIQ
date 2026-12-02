@@ -1,3 +1,4 @@
+import { FilterDensityContext, useCompactFilters } from '@/lib/filter-density';
 import { DateEntryInput } from '@/components/date-entry-input';
 import { BudgetInput } from '@/components/budget-input';
 import { AreaInput } from '@/components/area-input';
@@ -382,7 +383,7 @@ export function Button({
   accessibilityState,
   onPress,
   variant = 'primary',
-  size = 'md',
+  size: requestedSize,
   loading,
   disabled,
   icon,
@@ -418,6 +419,8 @@ export function Button({
     dark: '#0F172A',
   }[variant];
   const fg = color ?? (variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
+  const compact = useCompactFilters();
+  const size = requestedSize ?? (compact ? 'sm' : 'md');
   const h = { sm: 44, md: 48, lg: 56 }[size];
   const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? (size === 'lg' ? 16 : 14);
   return (
@@ -489,7 +492,7 @@ export function Input({
   ...p
 }: TextInputProps & {
   label?: string;
-  dateMode?: 'date' | 'month';
+  dateMode?: 'date' | 'month' | 'datetime-local';
   budget?: boolean;
   budgetPurpose?: string;
   area?: boolean;
@@ -501,6 +504,7 @@ export function Input({
   containerStyle?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
+  const compact = useCompactFilters();
   const [focus, setFocus] = useState(false);
   const t = useT();
   if (dateMode)
@@ -524,7 +528,7 @@ export function Input({
   return (
     <View style={containerStyle}>
       {!!label && (
-        <Txt v="caption" color="muted" style={{ marginBottom: 6, fontFamily: fonts.semibold, fontSize: 12.5 }}>
+        <Txt v="caption" color="muted" style={{ marginBottom: compact ? 4 : 6, fontFamily: fonts.semibold, fontSize: 12.5 }}>
           {label}
         </Txt>
       )}
@@ -537,7 +541,7 @@ export function Input({
           borderRadius: 14,
           backgroundColor: c.surface,
           paddingHorizontal: 14,
-          minHeight: 50,
+          minHeight: compact ? 44 : 50,
         }}
       >
         {icon && <View style={{ marginRight: 10, marginTop: p.multiline ? 14 : 0 }}>{icon}</View>}
@@ -548,7 +552,7 @@ export function Input({
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}
           style={[
-            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 15, paddingVertical: 12 },
+            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: compact ? 14 : 15, paddingVertical: compact ? 8 : 12 },
             p.multiline && { minHeight: 96, textAlignVertical: 'top' },
             style,
           ]}
@@ -821,6 +825,7 @@ export function Sheet({
   full,
   footer,
   inline = false,
+  compact: compactProp,
 }: {
   open: boolean;
   onClose: () => void;
@@ -829,9 +834,12 @@ export function Sheet({
   full?: boolean;
   footer?: React.ReactNode;
   inline?: boolean;
+  compact?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const inheritedCompact = useCompactFilters();
+  const compact = compactProp ?? (inheritedCompact || /filter|फिल्टर|फ़िल्टर/i.test(title ?? ''));
   // Use the available height so the footer stays above Android navigation.
   const content = (
     <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1 }}>
@@ -854,9 +862,11 @@ export function Sheet({
               {title}
             </Txt>
           )}
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
+          <FilterDensityContext.Provider value={compact}>
+            <ScrollView contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }} keyboardShouldPersistTaps="handled">
+              {children}
+            </ScrollView>
+          </FilterDensityContext.Provider>
           {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
         </View>
       )}

@@ -1,3 +1,4 @@
+import { FilterDensityContext } from '@/lib/filter-density';
 import { goBack } from '@/lib/navigation';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -90,102 +91,104 @@ function SegmentFilters({ seg, onChange }: { seg: CampaignSegment; onChange: (s:
     </Txt>
   );
   return (
-    <View style={{ gap: 8 }}>
-      {label('Stage')}
-      <Row wrap>
-        {LEAD_STAGES.map((s) => (
-          <Chip key={s} label={LEAD_STAGE_LABELS[s]} active={!!seg.stages?.includes(s)} onPress={() => onChange({ ...seg, stages: toggle(seg.stages, s) })} />
-        ))}
-      </Row>
-      {label('Temperature')}
-      <Row wrap>
-        {(['HOT', 'WARM', 'COLD'] as const).map((t) => (
-          <Chip
-            key={t}
-            label={t === 'HOT' ? '🔥 Hot' : t === 'WARM' ? 'Warm' : 'Cold'}
-            active={!!seg.temperatures?.includes(t)}
-            onPress={() => onChange({ ...seg, temperatures: toggle(seg.temperatures, t) })}
-          />
-        ))}
-      </Row>
-      {label('Source')}
-      <Row wrap>
-        {LEAD_SOURCES.map((s) => (
-          <Chip
-            key={s}
-            label={LEAD_SOURCE_LABELS[s]}
-            active={!!seg.sources?.includes(s)}
-            onPress={() => onChange({ ...seg, sources: toggle(seg.sources, s) })}
-          />
-        ))}
-      </Row>
-      {label('BHK')}
-      <Row wrap>
-        {[1, 2, 3, 4].map((b) => (
-          <Chip key={b} label={`${b} BHK`} active={!!seg.bedrooms?.includes(b)} onPress={() => onChange({ ...seg, bedrooms: toggle(seg.bedrooms, b) })} />
-        ))}
-      </Row>
-      {label('Locality (requirement)')}
-      <Row wrap>
-        {picked.map((l) => (
-          <Chip key={l.id} label={`${l.name} ✕`} active onPress={() => onChange({ ...seg, localityIds: toggle(seg.localityIds, l.id) })} />
-        ))}
-      </Row>
-      <Input placeholder="Locality खोजें…" value={locQ} onChangeText={setLocQ} />
-      {shown.length > 0 && (
+    <FilterDensityContext.Provider value={true}>
+      <View style={{ gap: 8 }}>
+        {label('Stage')}
         <Row wrap>
-          {shown.map((l) => (
-            <Chip key={l.id} label={l.name} onPress={() => (onChange({ ...seg, localityIds: toggle(seg.localityIds, l.id) }), setLocQ(''))} />
+          {LEAD_STAGES.map((s) => (
+            <Chip key={s} label={LEAD_STAGE_LABELS[s]} active={!!seg.stages?.includes(s)} onPress={() => onChange({ ...seg, stages: toggle(seg.stages, s) })} />
           ))}
         </Row>
-      )}
-      {label('Tags')}
-      <Row wrap>
-        {(seg.tags ?? []).map((t) => (
-          <Chip key={t} label={`${t} ✕`} active onPress={() => onChange({ ...seg, tags: toggle(seg.tags, t) })} />
-        ))}
-      </Row>
-      <Input
-        placeholder="Tag लिखकर done दबाएँ"
-        value={tag}
-        onChangeText={setTag}
-        returnKeyType="done"
-        onSubmitEditing={() => {
-          if (tag.trim()) onChange({ ...seg, tags: [...new Set([...(seg.tags ?? []), tag.trim()])] });
-          setTag('');
-        }}
-      />
-      {label('Budget (₹/month)')}
-      <Row>
+        {label('Temperature')}
+        <Row wrap>
+          {(['HOT', 'WARM', 'COLD'] as const).map((t) => (
+            <Chip
+              key={t}
+              label={t === 'HOT' ? '🔥 Hot' : t === 'WARM' ? 'Warm' : 'Cold'}
+              active={!!seg.temperatures?.includes(t)}
+              onPress={() => onChange({ ...seg, temperatures: toggle(seg.temperatures, t) })}
+            />
+          ))}
+        </Row>
+        {label('Source')}
+        <Row wrap>
+          {LEAD_SOURCES.map((s) => (
+            <Chip
+              key={s}
+              label={LEAD_SOURCE_LABELS[s]}
+              active={!!seg.sources?.includes(s)}
+              onPress={() => onChange({ ...seg, sources: toggle(seg.sources, s) })}
+            />
+          ))}
+        </Row>
+        {label('BHK')}
+        <Row wrap>
+          {[1, 2, 3, 4].map((b) => (
+            <Chip key={b} label={`${b} BHK`} active={!!seg.bedrooms?.includes(b)} onPress={() => onChange({ ...seg, bedrooms: toggle(seg.bedrooms, b) })} />
+          ))}
+        </Row>
+        {label('Locality (requirement)')}
+        <Row wrap>
+          {picked.map((l) => (
+            <Chip key={l.id} label={`${l.name} ✕`} active onPress={() => onChange({ ...seg, localityIds: toggle(seg.localityIds, l.id) })} />
+          ))}
+        </Row>
+        <Input placeholder="Locality खोजें…" value={locQ} onChangeText={setLocQ} />
+        {shown.length > 0 && (
+          <Row wrap>
+            {shown.map((l) => (
+              <Chip key={l.id} label={l.name} onPress={() => (onChange({ ...seg, localityIds: toggle(seg.localityIds, l.id) }), setLocQ(''))} />
+            ))}
+          </Row>
+        )}
+        {label('Tags')}
+        <Row wrap>
+          {(seg.tags ?? []).map((t) => (
+            <Chip key={t} label={`${t} ✕`} active onPress={() => onChange({ ...seg, tags: toggle(seg.tags, t) })} />
+          ))}
+        </Row>
         <Input
-          budget
-          placeholder="Min"
-          keyboardType="number-pad"
-          value={seg.minBudget != null ? String(seg.minBudget) : ''}
-          onChangeText={(v) => onChange({ ...seg, minBudget: num(v) })}
-          containerStyle={{ flex: 1 }}
+          placeholder="Tag लिखकर done दबाएँ"
+          value={tag}
+          onChangeText={setTag}
+          returnKeyType="done"
+          onSubmitEditing={() => {
+            if (tag.trim()) onChange({ ...seg, tags: [...new Set([...(seg.tags ?? []), tag.trim()])] });
+            setTag('');
+          }}
         />
-        <Input
-          budget
-          placeholder="Max"
-          keyboardType="number-pad"
-          value={seg.maxBudget != null ? String(seg.maxBudget) : ''}
-          onChangeText={(v) => onChange({ ...seg, maxBudget: num(v) })}
-          containerStyle={{ flex: 1 }}
-        />
-      </Row>
-      {label('पिछले कितने दिनों में active')}
-      <Row wrap>
-        {[null, 7, 30, 90].map((d) => (
-          <Chip
-            key={String(d)}
-            label={d ? `${d} दिन` : 'कोई भी'}
-            active={(seg.activeWithinDays ?? null) === d}
-            onPress={() => onChange({ ...seg, activeWithinDays: d })}
+        {label('Budget (₹/month)')}
+        <Row>
+          <Input
+            budget
+            placeholder="Min"
+            keyboardType="number-pad"
+            value={seg.minBudget != null ? String(seg.minBudget) : ''}
+            onChangeText={(v) => onChange({ ...seg, minBudget: num(v) })}
+            containerStyle={{ flex: 1 }}
           />
-        ))}
-      </Row>
-    </View>
+          <Input
+            budget
+            placeholder="Max"
+            keyboardType="number-pad"
+            value={seg.maxBudget != null ? String(seg.maxBudget) : ''}
+            onChangeText={(v) => onChange({ ...seg, maxBudget: num(v) })}
+            containerStyle={{ flex: 1 }}
+          />
+        </Row>
+        {label('पिछले कितने दिनों में active')}
+        <Row wrap>
+          {[null, 7, 30, 90].map((d) => (
+            <Chip
+              key={String(d)}
+              label={d ? `${d} दिन` : 'कोई भी'}
+              active={(seg.activeWithinDays ?? null) === d}
+              onPress={() => onChange({ ...seg, activeWithinDays: d })}
+            />
+          ))}
+        </Row>
+      </View>
+    </FilterDensityContext.Provider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { View } from 'react-native';
 import { INVENTORY_PROPERTY_TYPES as PROPERTY_TYPES, INVENTORY_FILTER_LABELS } from '@brokeriq/shared';
 import { Input } from '@/ui';
@@ -36,33 +37,34 @@ export function NativeInventoryFilterFields({
 
   return (
     <>
-      {Object.entries(choices).map(([name, options]) => (
-        <View key={name} style={{ marginBottom: 14 }}>
-          <ChoiceField
-            emptyLabel="Any"
+      <CompactFilterGrid>
+        {Object.entries(choices).map(([name, options]) => (
+          <View key={name}>
+            <ChoiceField
+              emptyLabel="Any"
+              label={INVENTORY_FILTER_LABELS[name] ?? name}
+              value={filters[name] || null}
+              choices={[...options]}
+              onChange={(value) => setFilters({ ...filters, [name]: value ?? '' })}
+            />
+          </View>
+        ))}
+        {['minBudget', 'maxBudget', 'minArea', 'maxArea'].map((name) => (
+          <Input
+            key={name}
+            budget={name.endsWith('Budget')}
+            area={name.endsWith('Area')}
+            areaUnit={filters.areaUnit}
+            budgetPurpose={filters.purpose}
             label={INVENTORY_FILTER_LABELS[name] ?? name}
-            value={filters[name] || null}
-            choices={[...options]}
-            onChange={(value) => setFilters({ ...filters, [name]: value ?? '' })}
+            keyboardType="decimal-pad"
+            value={filters[name] ?? ''}
+            onChangeText={(value) => setFilters({ ...filters, [name]: value })}
           />
-        </View>
-      ))}
-      {['minBudget', 'maxBudget', 'minArea', 'maxArea'].map((name) => (
-        <Input
-          key={name}
-          budget={name.endsWith('Budget')}
-          area={name.endsWith('Area')}
-          areaUnit={filters.areaUnit}
-          budgetPurpose={filters.purpose}
-          label={INVENTORY_FILTER_LABELS[name] ?? name}
-          keyboardType="decimal-pad"
-          value={filters[name] ?? ''}
-          onChangeText={(value) => setFilters({ ...filters, [name]: value })}
-          containerStyle={{ marginBottom: 12 }}
-        />
-      ))}
-      <Input dateMode="date" label="Record date from (DD/MM/YYYY)" value={dates.from} onChangeText={(from) => setDates({ ...dates, from })} />
-      <Input dateMode="date" label="Record date through (DD/MM/YYYY)" value={dates.to} onChangeText={(to) => setDates({ ...dates, to })} />
+        ))}
+        <Input dateMode="date" label="Record date from (DD/MM/YYYY)" value={dates.from} onChangeText={(from) => setDates({ ...dates, from })} />
+        <Input dateMode="date" label="Record date through (DD/MM/YYYY)" value={dates.to} onChangeText={(to) => setDates({ ...dates, to })} />
+      </CompactFilterGrid>
       <NativeAdvancedFilters filters={filters} onChange={setFilters} />
     </>
   );

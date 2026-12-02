@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { displayCalendarDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -29,22 +30,29 @@ export function PerformanceScreen() {
   return (
     <BrokerScreen title={user?.role === 'BROKER_AGENT' ? 'My performance' : 'Leaderboard'} subtitle="Actual records · selected period · IST" back>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
-        <ChoiceField
-          label="Reporting period"
-          value={range}
-          choices={['MONTH', 'QUARTER', 'YEAR', 'ALL', 'CUSTOM']}
-          labels={{ MONTH: 'This calendar month', QUARTER: 'Last 90 days', YEAR: 'Last 365 days', ALL: 'All time', CUSTOM: 'Custom dates' }}
-          onChange={(value) => value && setRange(value as PerformanceQuery['range'])}
-        />
+        <CompactFilterGrid>
+          <ChoiceField
+            label="Reporting period"
+            value={range}
+            choices={['MONTH', 'QUARTER', 'YEAR', 'ALL', 'CUSTOM']}
+            labels={{ MONTH: 'This calendar month', QUARTER: 'Last 90 days', YEAR: 'Last 365 days', ALL: 'All time', CUSTOM: 'Custom dates' }}
+            onChange={(value) => value && setRange(value as PerformanceQuery['range'])}
+          />
+          <Input accessibilityLabel="Search performance members" placeholder="Search members" value={search} onChangeText={setSearch} />
+        </CompactFilterGrid>
         {range === 'CUSTOM' && (
-          <View style={{ gap: 12 }}>
-            <Txt>From date</Txt>
-            <DateTimeField dateOnly value={from} onChange={setFrom} />
-            <Txt>To date</Txt>
-            <DateTimeField dateOnly value={to} onChange={setTo} />
-          </View>
+          <CompactFilterGrid>
+            <View>
+              <Txt>From date</Txt>
+              <DateTimeField dateOnly value={from} onChange={setFrom} />
+            </View>
+            <View>
+              <Txt>To date</Txt>
+              <DateTimeField dateOnly value={to} onChange={setTo} />
+            </View>
+          </CompactFilterGrid>
         )}
-        <Input accessibilityLabel="Search performance members" placeholder="Search members" value={search} onChangeText={setSearch} />
+
         {query.data && (
           <Txt v="caption" color="muted">
             {range === 'ALL' ? 'All time' : displayCalendarDate(query.data.period.from) + ' — ' + displayCalendarDate(query.data.period.to)} ·{' '}
@@ -69,7 +77,7 @@ export function PerformanceScreen() {
                 {item.wonLeads} Won leads · {item.receivedLeads} New leads · {item.activities} Activities
               </Txt>
               <Txt v="small" color="muted">
-                Monthly goal · {query.data?.targetMonth}:{' '}
+                Monthly goal · {query.data?.targetMonth?.replace(/^(\d{4})-(\d{2})$/, '$2/$1')}:{' '}
                 {item.targets.monthlyDeals ? `${item.monthlyWonLeads}/${item.targets.monthlyDeals} · ${item.monthlyFulfillment}%` : 'No monthly target'}
               </Txt>
             </Card>

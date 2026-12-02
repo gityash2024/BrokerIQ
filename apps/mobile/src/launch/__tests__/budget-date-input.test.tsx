@@ -57,3 +57,35 @@ it('area retains an above-range saved value and supports exact manual values plu
   expect(change).toHaveBeenLastCalledWith('0.3');
   act(() => tree.unmount());
 });
+it('date/time calendar requires both selections, preserves time and leaves cancellation unchanged', () => {
+  const { Platform } = require('react-native');
+  const { DateTimePickerAndroid } = require('@react-native-community/datetimepicker');
+  const prior = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+  const change = jest.fn();
+  let tree: any;
+  try {
+    (DateTimePickerAndroid.open as jest.Mock).mockClear();
+    act(() => {
+      tree = create(<DateEntryInput dateMode="datetime-local" value="2026-12-02T14:30" onChangeText={change} />);
+    });
+    const calendar = () => tree.root.findAll((n: any) => n.props.accessibilityLabel === 'Choose date' && n.props.onPress)[0];
+    act(() => calendar().props.onPress());
+    const dateOptions = (DateTimePickerAndroid.open as jest.Mock).mock.calls[0][0];
+    act(() => dateOptions.onChange({ type: 'set' }, new Date(2026, 11, 4)));
+    expect(change).not.toHaveBeenCalled();
+    const timeOptions = (DateTimePickerAndroid.open as jest.Mock).mock.calls[1][0];
+    expect(timeOptions.mode).toBe('time');
+    expect(timeOptions.value.getHours()).toBe(14);
+    act(() => timeOptions.onChange({ type: 'dismissed' }, new Date()));
+    expect(change).not.toHaveBeenCalled();
+    act(() => timeOptions.onChange({ type: 'set' }, new Date(2026, 11, 4, 16, 45)));
+    expect(change).toHaveBeenLastCalledWith('2026-12-04T16:45');
+    const input = tree.root.findAll((n: any) => n.props.placeholder === 'DD/MM/YYYY HH:mm' && n.props.onChangeText)[0];
+    act(() => input.props.onChangeText('05/12/2026 09:15'));
+    expect(change).toHaveBeenLastCalledWith('2026-12-05T09:15');
+  } finally {
+    act(() => tree?.unmount());
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: prior });
+  }
+});

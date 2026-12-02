@@ -1,3 +1,4 @@
+import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { View } from 'react-native';
 import { clientBedroomChoices, type ClientRequirementFilterDraft } from '@brokeriq/shared';
 import { ChoiceField } from './form';
@@ -11,7 +12,7 @@ export function NativeClientRequirementFilterFields({
   onChange: (filters: ClientRequirementFilterDraft) => void;
 }) {
   return (
-    <View style={{ gap: 10 }}>
+    <CompactFilterGrid>
       <ChoiceField
         label="BHK"
         value={value.bedrooms}
@@ -34,6 +35,6 @@ export function NativeClientRequirementFilterFields({
         keyboardType="decimal-pad"
         onChangeText={(maxBudget) => onChange({ ...value, maxBudget })}
       />
-    </View>
+    </CompactFilterGrid>
   );
 }

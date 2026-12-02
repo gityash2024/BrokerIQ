@@ -1,3 +1,4 @@
+import { useCompactFilters } from '@/lib/filter-density';
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Check, ChevronDown } from 'lucide-react-native';
@@ -24,10 +25,11 @@ export function ChoiceField({
   paired?: boolean;
 }) {
   const { c } = useTheme();
+  const compact = useCompactFilters();
   const [open, setOpen] = useState(false);
   const display = (option: string | null) => (option ? (labels?.[option] ?? option.replace(/_/g, ' ')) : emptyLabel);
   return (
-    <View style={{ gap: 6, flex: paired ? 1 : undefined }}>
+    <View style={{ gap: compact ? 4 : 6, flex: paired ? 1 : undefined }}>
       <Txt v="caption" color="muted">
         {label}
       </Txt>
@@ -35,17 +37,17 @@ export function ChoiceField({
         accessibilityLabel={label}
         onPress={() => (access ? setOpen(true) : toast.info('Ask your Broker Admin for permission to use this action.'))}
         style={{
-          minHeight: 50,
+          minHeight: compact ? 44 : 50,
           flexDirection: 'row',
           alignItems: 'center',
           borderWidth: 1.5,
           borderColor: c.line,
           borderRadius: 14,
-          paddingHorizontal: 14,
+          paddingHorizontal: compact ? 10 : 14,
           backgroundColor: c.surface,
         }}
       >
-        <Txt style={{ flex: 1 }} color={value ? 'fg' : 'muted'}>
+        <Txt style={{ flex: 1, fontSize: compact ? 13 : undefined }} color={value ? 'fg' : 'muted'}>
           {display(value ?? null)}
         </Txt>
         <ChevronDown size={16} color={c.muted} />
