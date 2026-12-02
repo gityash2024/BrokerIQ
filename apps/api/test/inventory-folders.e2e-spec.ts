@@ -147,7 +147,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
   });
 
   it('browses non-overlapping transaction folders and commercial rent/sale by sector with firm isolation', async () => {
-    const make = async (houseNo: string, purpose: 'RENT' | 'SALE', category: 'RESIDENTIAL' | 'COMMERCIAL', token = admin) =>
+    const make = async (houseNo: string, purpose: 'RENT' | 'SALE', category: 'RESIDENTIAL' | 'COMMERCIAL', token = admin, furnishing = unit.furnishing) =>
       (
         await api()
           .post('/api/inventory')
@@ -157,6 +157,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
             houseNo,
             purpose,
             category,
+            furnishing,
             propertyType: category === 'COMMERCIAL' ? 'OFFICE' : 'APARTMENT',
             directoryMonth: inventoryMonth(),
             ...(purpose === 'SALE' ? { monthlyRent: null, totalSalePrice: 10000000 } : {}),
@@ -164,6 +165,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
           .expect(201)
       ).body;
     const rent = await make('rent bucket', 'RENT', 'RESIDENTIAL');
+    const furnishedRent = await make('furnished rent bucket', 'RENT', 'RESIDENTIAL', admin, 'FULLY_FURNISHED');
     const sale = await make('sale bucket', 'SALE', 'RESIDENTIAL');
     const commercialRent = await make('commercial rent bucket', 'RENT', 'COMMERCIAL');
     const commercialSale = await make('commercial sale bucket', 'SALE', 'COMMERCIAL');
@@ -171,12 +173,12 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     const view = { folderMode: 'AVAILABLE', currentInventory: 'true', availableView: 'TRANSACTION_SECTOR' };
     const root = (await api().get('/api/inventory/folders').set(headers()).query(view).expect(200)).body;
     expect(root.folders.map((f: any) => [f.key, f.count])).toEqual([
-      ['RENT', 1],
+      ['RENT', 2],
       ['SALE', 1],
       ['COMMERCIAL', 2],
     ]);
     for (const [group, ids] of [
-      ['RENT', [rent.id]],
+      ['RENT', [rent.id, furnishedRent.id]],
       ['SALE', [sale.id]],
       ['COMMERCIAL', [commercialRent.id, commercialSale.id]],
     ] as const) {
@@ -188,6 +190,23 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
           .expect(200)
       ).body;
       expect(sectors.folders).toEqual([{ key: 'Sector 45', label: 'Sector 45', count: ids.length }]);
+      const sectorQuery = { ...view, availableGroup: group, folderSector: 'Sector 45' };
+      const furnishings = (await api().get('/api/inventory/folders').set(headers()).query(sectorQuery).expect(200)).body;
+      expect(furnishings.folders).toEqual(group === 'RENT'
+        ? [{ key: 'FULLY_FURNISHED', label: 'Fully Furnished', count: 1 }, { key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 }]
+        : [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: ids.length }]);
+      for (const folder of furnishings.folders) {
+        const selected = { ...sectorQuery, folderFurnishing: folder.key };
+        const leaf = (await api().get('/api/inventory').set(headers()).query(selected).expect(200)).body;
+        expect(leaf.total).toBe(folder.count);
+        expect(leaf.items.every((item: any) => item.furnishing === folder.key)).toBe(true);
+        expect(leaf.items.every((item: any) => ids.includes(item.id))).toBe(true);
+        expect((await api().get('/api/inventory/folders').set(headers()).query(selected).expect(200)).body.folders).toEqual([]);
+      }
+      const excluded = (await api().get('/api/inventory/folders').set(headers()).query({ ...sectorQuery, minBudget: 20000000 }).expect(200)).body;
+      expect(excluded.folders).toEqual([]);
+      expect((await api().get('/api/inventory/folders').set(headers(outsider)).query(sectorQuery).expect(200)).body.folders)
+        .toEqual(group === 'RENT' ? [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 }] : []);
       const records = (
         await api()
           .get('/api/inventory')
@@ -205,7 +224,7 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       .set(headers())
       .query({ ...view, availableGroup: 'INVALID' })
       .expect(400);
-    await db.inventoryItem.deleteMany({ where: { id: { in: [rent.id, sale.id, commercialRent.id, commercialSale.id, outsideRecord.id] } } });
+    await db.inventoryItem.deleteMany({ where: { id: { in: [rent.id, furnishedRent.id, sale.id, commercialRent.id, commercialSale.id, outsideRecord.id] } } });
   });
 
   it('finds matching units in each inventory view and queues the same eligible record for a repeat Survey', async () => {

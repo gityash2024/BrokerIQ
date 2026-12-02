@@ -462,6 +462,20 @@ export class InventoryService {
             .map(([key, count]) => ({ key, label: key === '__unset__' ? 'Sector not recorded' : key, count }))
             .sort((a, b) => a.label.localeCompare(b.label, 'en-IN', { numeric: true })),
         );
+      } else if (!q.folderFurnishing) {
+        const rows = await this.prisma.inventoryItem.groupBy({
+          by: ['furnishing'],
+          where: this.filterWhere(q, user, today),
+          _count: { _all: true },
+          orderBy: { furnishing: 'asc' },
+        });
+        folders.push(
+          ...rows.map(({ furnishing, _count }) => ({
+            key: furnishing || 'OTHER',
+            label: furnishing ? readableValue(furnishing) : 'Furnishing not recorded',
+            count: _count._all,
+          })),
+        );
       }
       return { folders, years: [current.slice(0, 4)], photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)) };
     }

@@ -102,10 +102,10 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           : term
             ? {}
             : mode === 'AVAILABLE'
-              ? { folderSector: path[1]?.key }
+              ? { folderSector: path[1]?.key, folderFurnishing: path[2]?.key }
               : { folderSector: path[0]?.key }),
   };
-  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 2 : 1);
+  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 3 : 1);
   const notes = useQuery({
     queryKey: ['survey-whatsapp-notes', user?.id],
     queryFn: () => api<SurveyWhatsAppNote[]>('/inventory/survey-notes'),
@@ -229,6 +229,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                       ? { sector: path[0].key }
                       : {}),
                   ...(availableGroup === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : availableGroup ? { purpose: availableGroup } : {}),
+                  ...(mode === 'AVAILABLE' && availableGroup && path[2]?.key ? { furnishing: path[2].key } : {}),
                   ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : {}),
                   makeAvailable: '1',
                   directoryMonth: current,

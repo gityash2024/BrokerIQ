@@ -100,7 +100,7 @@ export function InventoryFoldersPage({
           : term
             ? {}
             : mode === 'AVAILABLE'
-              ? { folderSector: path[1]?.key }
+              ? { folderSector: path[1]?.key, folderFurnishing: path[2]?.key }
               : { folderSector: path[0]?.key }),
   };
   const filter = {
@@ -109,7 +109,7 @@ export function InventoryFoldersPage({
     dateTo: inventoryDateFilter(filters.dateTo, true),
     search: survey && !path.length && !normalizePropertyCode(term) ? '' : term,
   };
-  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 2 : 1);
+  const leaf = !!kind || Boolean(normalizePropertyCode(term)) || (!survey && Boolean(term)) || path.length === (mode === 'AVAILABLE' ? 3 : 1);
   const notes = useQuery({
     queryKey: ['survey-whatsapp-notes', user?.id],
     queryFn: () => api<SurveyWhatsAppNote[]>('/inventory/survey-notes'),
@@ -135,7 +135,7 @@ export function InventoryFoldersPage({
   const folderMonth = current;
   const sector =
     mode === 'AVAILABLE' && availableGroup ? path[1]?.key : kind === 'SECTOR' || (survey && !kind && path[0]?.key !== '__unset__') ? path[0]?.key : undefined;
-  const createUrl = `/broker/inventory/new${qs({ makeAvailable: '1', sector, customFolderId, directoryMonth: folderMonth, purpose: availableGroup !== 'COMMERCIAL' ? availableGroup : undefined, category: availableGroup === 'COMMERCIAL' ? 'COMMERCIAL' : undefined })}`;
+  const createUrl = `/broker/inventory/new${qs({ makeAvailable: '1', sector, customFolderId, directoryMonth: folderMonth, furnishing: mode === 'AVAILABLE' && availableGroup ? path[2]?.key : undefined, purpose: availableGroup !== 'COMMERCIAL' ? availableGroup : undefined, category: availableGroup === 'COMMERCIAL' ? 'COMMERCIAL' : undefined })}`;
   const activeQuery = leaf ? records : folders;
   const photoCounts = leaf ? records.data?.photoCounts : folders.data?.photoCounts;
   const folderRows = [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])];
