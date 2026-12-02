@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AppState, Linking, View } from 'react-native';
@@ -110,7 +111,7 @@ export default function TimeLogging() {
                 {(query.data?.events ?? []).map((event: any) => (
                   <Card key={event.id} style={{ padding: 16, gap: 6 }}>
                     <Txt v="title">{event.label}</Txt>
-                    <Txt v="small">{new Date(event.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</Txt>
+                    <Txt v="small">{formatUiDateTime(new Date(event.timestamp), { timeZone: 'Asia/Kolkata' })} IST</Txt>
                     {event.address && <Txt>{event.address}</Txt>}
                     {event.coordinates && (
                       <View>

@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
@@ -290,7 +291,7 @@ export function InventoryDetails({
       <footer className="flex items-start gap-3 rounded-xl bg-brand-500/5 p-4 text-xs leading-5 text-muted">
         <ShieldCheck className="size-5 shrink-0 text-brand-600" />
         <p>
-          Revision {item.revision} · Updated {new Date(item.updatedAt).toLocaleString('en-IN')}. Private contacts, source images and notes stay within your
+          Revision {item.revision} · Updated {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}. Private contacts, source images and notes stay within your
           authorized workspace. Public publishing requires a separate reviewed preview.
         </p>
       </footer>

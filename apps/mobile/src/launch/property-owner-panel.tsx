@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { toast } from '@/lib/toast';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
@@ -174,7 +175,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </Txt>
           {info.data.report.note && <Txt>{info.data.report.note}</Txt>}
           <Txt v="caption" color="muted">
-            {info.data.report.owner?.name} · {new Date(info.data.report.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+            {info.data.report.owner?.name} · {formatUiDateTime(new Date(info.data.report.createdAt), { timeZone: 'Asia/Kolkata' })}
           </Txt>
         </View>
       )}

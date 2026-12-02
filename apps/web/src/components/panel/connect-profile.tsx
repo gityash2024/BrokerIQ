@@ -1,5 +1,6 @@
 'use client';
 
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -73,7 +74,7 @@ export function ConnectProfile() {
         {data.data.devices.map((device) => <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-2" key={device.id}>
           <div><p className="font-semibold">{device.label}</p><p className="text-xs text-muted">
             {device.consentAt ? 'Authorized' : 'Permissions required'}{device.version < data.data!.latestVersion ? ' · Update available' : ''}
-            {' · Last seen ' + new Date(device.lastSeenAt).toLocaleString('en-IN')}
+            {' · Last seen ' + formatUiDateTime(new Date(device.lastSeenAt), { hour: '2-digit', minute: '2-digit' })}
           </p></div>
           <Button size="sm" variant="secondary" onClick={() => void revoke(device.id)}>Revoke</Button>
         </div>)}
@@ -170,7 +171,7 @@ export function ConnectLeadActivity({ leadId, enabled, draftAction }: { leadId?:
     {data.error && <ApiErrorState error={data.error} onRetry={() => data.refetch()} />}
     {data.isSuccess && entries.length === 0 && <p className="text-sm text-muted">No captured activity yet.</p>}
     {entries.map((entry) => <button key={entry.id} className="block text-left text-sm text-brand-700 underline" onClick={() => { setAudio(null); setEvent(entry.id); }}>
-      {entry.kind === 'UNMATCHED_CALL' ? 'Unmatched call' : entry.kind} · {entry.status} · {new Date(entry.capturedAt).toLocaleString('en-IN')}
+      {entry.kind === 'UNMATCHED_CALL' ? 'Unmatched call' : entry.kind} · {entry.status} · {formatUiDateTime(new Date(entry.capturedAt), { hour: '2-digit', minute: '2-digit' })}
     </button>)}
     {data.hasNextPage && <Button size="sm" variant="secondary" loading={data.isFetchingNextPage} onClick={() => void data.fetchNextPage()}>Load older captures</Button>}
     <Dialog open={!!eventId} onOpenChange={(open) => { if (!open) { setEvent(null); setAudio(null); } }} title="Connect activity" size="lg" footer={detail.data && <>
@@ -202,7 +203,7 @@ export function ConnectLeadActivity({ leadId, enabled, draftAction }: { leadId?:
           {detail.data.status === 'REVIEW' && <p className="text-muted">AI suggestions await review.</p>}
         </section>
         {detail.data.recordings?.map((item) => <Button key={item.id} size="sm" variant="secondary" onClick={() => { setAudio(null); setEvent(item.id); }}>
-          Open related recording · {new Date(item.capturedAt).toLocaleString('en-IN')}
+          Open related recording · {formatUiDateTime(new Date(item.capturedAt), { hour: '2-digit', minute: '2-digit' })}
         </Button>)}
         {detail.data.lastError && <p>{detail.data.lastError}</p>}
         {detail.data.recording && (audio ? <audio controls src={audio} className="w-full" /> :

@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { displayCalendarDate } from '@brokeriq/shared';
 import { DateInput } from '@/components/ui/date-input';
 
@@ -349,7 +350,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
               </section>
             )}
             <p className="text-[10px] text-muted">
-              Updated {new Date(d.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST · Current snapshots and period activity are labelled
+              Updated {formatUiDateTime(new Date(d.generatedAt), { timeZone: 'Asia/Kolkata' })} IST · Current snapshots and period activity are labelled
               separately.
             </p>
           </>

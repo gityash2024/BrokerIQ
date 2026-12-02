@@ -1,5 +1,6 @@
 'use client';
 
+import { formatUiDate } from '@brokeriq/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -66,9 +67,9 @@ const reportNames: Record<string, string> = {
 };
 const stateName = (value: string) => value === 'PENDING' ? 'Queued' :
   value.toLowerCase().replaceAll('_', ' ').replace(/^./, (first) => first.toUpperCase());
-const when = (iso: string | null) => iso ? new Intl.DateTimeFormat('en-IN', {
+const when = (iso: string | null) => iso ? formatUiDate(new Date(iso), {
   day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata',
-}).format(new Date(iso)) + ' IST' : '—';
+}) + ' IST' : '—';
 
 function Status({ state }: { state: string }) {
   const color = ['FAILED', 'PARTIAL', 'NO_SOURCE'].includes(state) ? 'text-amber-700 dark:text-amber-300'

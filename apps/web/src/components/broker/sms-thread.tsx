@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorMessage } from '@/lib/api';
@@ -132,7 +133,7 @@ export function SmsThread({ id, onRead, channel = 'SMS' }: { id: string; onRead:
               </Button>
             )}
             <p className="mt-2 text-xs text-muted">
-              {new Date(message.createdAt).toLocaleString()} ·{' '}
+              {formatUiDateTime(new Date(message.createdAt), { hour: '2-digit', minute: '2-digit' })} ·{' '}
               {message.status === 'QUEUED'
                 ? message.meta?.dispatch === 'UNCERTAIN' || message.meta?.dispatch === 'ATTEMPTED'
                   ? 'स्थिति जाँचें · दोबारा न भेजें'

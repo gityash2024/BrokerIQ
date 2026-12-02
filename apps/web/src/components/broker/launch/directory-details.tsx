@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { formatUiDate } from '@brokeriq/shared';
 
 import { Building2, MapPin, ShieldCheck, ExternalLink, ImageOff } from 'lucide-react';
@@ -135,7 +136,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
           )}
         </div>
         <p className="text-xs leading-5 text-muted">
-          {record.provider} · {record.externalId} · Retrieved {new Date(record.sourceFetchedAt).toLocaleString('en-IN')}
+          {record.provider} · {record.externalId} · Retrieved {formatUiDateTime(new Date(record.sourceFetchedAt), { hour: '2-digit', minute: '2-digit' })}
           {profile.enrichedAt ? ` · Details fetched ${formatUiDate(new Date(profile.enrichedAt))}` : ''}
         </p>
         {profile.attribution && <p className="mt-2 text-xs text-muted">{profile.attribution}</p>}

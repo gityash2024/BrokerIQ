@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { formatUiDate } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { inventoryNavigation, googleDirections } from '@brokeriq/shared';
@@ -115,7 +116,7 @@ export default function Visits() {
                     <Badge label={VISIT_STATUS_LABELS[v.status as VisitStatus]} color={TONE[v.status]} />
                   </Row>
                   <Txt v="small" color="brand">
-                    {new Date(v.scheduledAt).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    {formatUiDateTime(new Date(v.scheduledAt), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                   </Txt>
                   {!!(v.propertySnapshot?.title || v.listing?.title || v.address) && (
                     <Row gap={4}>

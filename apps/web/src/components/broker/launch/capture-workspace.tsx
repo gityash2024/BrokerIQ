@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { DateInput } from '@/components/ui/date-input';
 
 import { useRouteState } from '@/lib/navigation';
@@ -590,7 +591,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
               <div className="w-full min-w-0 sm:flex-1">
                 <p className="truncate font-semibold">{item.fileName || item.groupName || `${item.sourceType} capture`}</p>
                 <p className="mt-2 break-words text-xs leading-5 text-muted">
-                  {new Date(item.createdAt).toLocaleString('en-IN')} · {item._count?.entries ?? 0} source entries
+                  {formatUiDateTime(new Date(item.createdAt), { hour: '2-digit', minute: '2-digit' })} · {item._count?.entries ?? 0} source entries
                 </p>
               </div>
               <span className="shrink-0 rounded-lg bg-surface-2 px-3 py-2 text-xs font-semibold">

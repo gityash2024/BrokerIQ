@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -38,7 +39,7 @@ export function KycHistory({ member }: { member?: string }) {
                 .map((d) => (
                   <View key={d.id} style={{ gap: 8 }}>
                     <Txt v="caption">
-                      {d.docType} · {d.docNumber?.startsWith('LIVELINESS_') ? d.docNumber : ''} · {d.status} · {new Date(d.createdAt).toLocaleString()}
+                      {d.docType} · {d.docNumber?.startsWith('LIVELINESS_') ? d.docNumber : ''} · {d.status} · {formatUiDateTime(new Date(d.createdAt), { hour: '2-digit', minute: '2-digit' })}
                     </Txt>
                     {!!d.reviewNote && <Txt>{d.reviewNote}</Txt>}
                     <KycMedia uri={d.fileUrl} style={{ height: 250 }} />

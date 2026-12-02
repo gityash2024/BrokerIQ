@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -113,7 +114,7 @@ export default function Drafts() {
             <Txt v="bodyStrong">{item.kind.replace(/_/g, ' ')}</Txt>
             <Txt color={item.state === 'SYNCED' ? 'success' : item.state === 'FAILED' ? 'danger' : 'muted'}>{item.state}</Txt>
             <Txt v="caption" color="muted">
-              {new Date(item.updated_at).toLocaleString()}
+              {formatUiDateTime(new Date(item.updated_at), { hour: '2-digit', minute: '2-digit' })}
             </Txt>
             {item.error && (
               <Txt v="small" color="danger">

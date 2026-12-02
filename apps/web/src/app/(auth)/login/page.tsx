@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -113,7 +114,7 @@ function LoginInner() {
             <div key={device.id} className="rounded-xl border border-line p-4">
               <p className="break-words font-medium">{device.userAgent || t('Unknown device')}</p>
               <p className="mt-1 text-sm text-muted">
-                {device.ip || '—'} · {t('Last active')}: {new Date(device.lastUsedAt).toLocaleString()}
+                {device.ip || '—'} · {t('Last active')}: {formatUiDateTime(new Date(device.lastUsedAt), { hour: '2-digit', minute: '2-digit' })}
               </p>
               <Button
                 className="mt-3"

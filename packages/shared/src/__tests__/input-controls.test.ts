@@ -1,6 +1,7 @@
+import { conversationMessageTime } from '../utils';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { displayCalendarDate, parseCalendarInput, budgetScale, budgetSliderAmount, areaScale, areaSliderAmount } from '../input-controls';
+import { displayCalendarDate, parseCalendarInput, budgetScale, budgetSliderAmount, areaScale, areaSliderAmount, formatUiDate, formatUiDateTime } from '../input-controls';
 import { shareInventoryFilterQuery } from '../share-inventory-filters';
 test('day/month/year entry roundtrips without timezone conversion and rejects invalid calendar days', () => {
   assert.equal(displayCalendarDate('2026-12-02'), '02/12/2026');
@@ -61,4 +62,15 @@ test('share filters preserve multiple selections and physical filters in server 
       areaUnit: 'SQ_FT',
     },
   );
+});
+
+test('all displayed dates use day/month/year with calendar month/year and IST rollover retained', () => {
+  assert.equal(formatUiDate('2026-12-02T08:15:00Z', { day: 'numeric', month: 'short' }), '02/12/2026');
+  assert.equal(formatUiDate('2026-12-02T08:15:00Z', { month: 'long', year: '2-digit' }), '12/2026');
+  assert.equal(formatUiDate('2026-12-02T08:15:00Z', { hour: '2-digit', minute: '2-digit' }), '02/12/2026, 13:45');
+  assert.equal(formatUiDateTime('2026-12-02T08:15:00Z'), '02/12/2026, 13:45');
+  const now = new Date('2026-12-02T01:00:00Z');
+  assert.match(conversationMessageTime('2026-12-01T09:00:00Z', now), /^01\/12\/2026 · /);
+  assert.doesNotMatch(conversationMessageTime('2026-12-01T20:00:00Z', now), /\//);
+  assert.equal(formatUiDate('invalid'), '—');
 });

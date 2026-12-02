@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -169,7 +170,7 @@ export default function Login() {
                 <View key={device.id} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, padding: 14, gap: 8 }}>
                   <Txt>{device.userAgent || 'Unknown device'}</Txt>
                   <Txt v="caption">
-                    {device.ip || '—'} · {new Date(device.lastUsedAt).toLocaleString()}
+                    {device.ip || '—'} · {formatUiDateTime(new Date(device.lastUsedAt), { hour: '2-digit', minute: '2-digit' })}
                   </Txt>
                   <Button
                     title="Sign out this device and continue"

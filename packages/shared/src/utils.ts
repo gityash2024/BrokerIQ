@@ -105,7 +105,7 @@ export function inventoryFilterDay(value: string): string {
 const MESSAGE_TIME_ZONE = 'Asia/Kolkata';
 const messageDay = new Intl.DateTimeFormat('en-CA', { timeZone: MESSAGE_TIME_ZONE, dateStyle: 'short' });
 const messageTime = new Intl.DateTimeFormat('en-IN', { timeZone: MESSAGE_TIME_ZONE, hour: 'numeric', minute: '2-digit' });
-const messageDate = new Intl.DateTimeFormat('en-IN', { timeZone: MESSAGE_TIME_ZONE, month: 'short', day: 'numeric' });
+const messageDate = new Intl.DateTimeFormat('en-GB', { timeZone: MESSAGE_TIME_ZONE, day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export function conversationMessageTime(value: string | Date | null | undefined, now = new Date()): string {
   if (!value) return '';

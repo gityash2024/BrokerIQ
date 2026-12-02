@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -199,7 +200,7 @@ export default function Connectors() {
               </Row>
               {cn.state && (
                 <Txt v="caption" color="muted">
-                  {cn.state.leadsImported} leads imported{cn.state.lastSyncAt ? ` · last sync ${new Date(cn.state.lastSyncAt).toLocaleString('en-IN')}` : ''}
+                  {cn.state.leadsImported} leads imported{cn.state.lastSyncAt ? ` · last sync ${formatUiDateTime(new Date(cn.state.lastSyncAt), { hour: '2-digit', minute: '2-digit' })}` : ''}
                 </Txt>
               )}
               {cn.state?.lastError && (

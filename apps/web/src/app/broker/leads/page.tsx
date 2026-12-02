@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { canUseBrokerChat } from '@brokeriq/shared';
@@ -326,7 +327,7 @@ function LeadsInner() {
                         {l.reference && `${l.reference} · `}
                         {l.phone} · {timeAgo(l.lastActivityAt ?? l.createdAt)}
                         {l.nextFollowUpAt
-                          ? ` · ⏰ ${new Date(l.nextFollowUpAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+                          ? ` · ⏰ ${formatUiDateTime(new Date(l.nextFollowUpAt), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
                           : ''}
                       </p>
                       <div className="mt-1 flex gap-1.5 lg:hidden">

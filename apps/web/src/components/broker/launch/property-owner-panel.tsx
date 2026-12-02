@@ -1,5 +1,6 @@
 'use client';
 
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -223,7 +224,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </p>
           {info.data.report.note && <p className="mt-1 break-words">{info.data.report.note}</p>}
           <p className="mt-1 text-xs text-muted">
-            {info.data.report.owner?.name} · {new Date(info.data.report.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+            {info.data.report.owner?.name} · {formatUiDateTime(new Date(info.data.report.createdAt), { timeZone: 'Asia/Kolkata' })}
           </p>
         </div>
       )}

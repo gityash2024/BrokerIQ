@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -69,7 +70,7 @@ export default function PropertyMaps() {
           <NativeCard style={{ gap: 8 }}>
             <Txt v="title">{item.lead.name}</Txt>
             <Txt color="muted">
-              {new Date(item.scheduledAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {item.status.replace(/_/g, ' ')}
+              {formatUiDateTime(new Date(item.scheduledAt), { timeZone: 'Asia/Kolkata' })} · {item.status.replace(/_/g, ' ')}
             </Txt>
             {item.address && <Button title="Search meeting point" variant="secondary" size="sm" onPress={() => openMap(googleDirections(item.address!))} />}
             <VisitItinerary snapshot={item.propertySnapshot} />

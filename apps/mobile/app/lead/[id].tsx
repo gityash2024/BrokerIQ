@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { NativeConnectLeadActivity } from '@/launch/connect-profile';
 import { useFlag, useConfig } from '@/lib/config';
@@ -594,7 +595,7 @@ function FollowUpSheet({
       </Row>
       {at && (
         <Txt v="small" color="brand">
-          {at.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+          {formatUiDateTime(at, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
         </Txt>
       )}
       <DateTimeField value={at} onChange={setAt} />
@@ -731,7 +732,7 @@ function Tasks({
           <AlarmClock size={18} color={f.status === 'PENDING' && new Date(f.dueAt) < new Date() ? c.danger : c.brand} />
           <View style={{ flex: 1 }}>
             <Txt v="bodyStrong">
-              {f.type} · {new Date(f.dueAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+              {f.type} · {formatUiDateTime(new Date(f.dueAt), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
             </Txt>
             {!!f.note && (
               <Txt v="caption" color="muted">
@@ -750,7 +751,7 @@ function Tasks({
       ))}
       {lead.visits.map((v: any) => (
         <Card key={v.id} style={{ padding: 12, gap: 2 }}>
-          <Txt v="bodyStrong">🏠 {new Date(v.scheduledAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Txt>
+          <Txt v="bodyStrong">🏠 {formatUiDateTime(new Date(v.scheduledAt), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Txt>
           <Txt v="caption" color="muted">
             {visitShortlistedIds(v.propertySnapshot).length ? v.status : (v.propertySnapshot?.title ?? v.listing?.title ?? v.address ?? '') + ' · ' + v.status}
           </Txt>

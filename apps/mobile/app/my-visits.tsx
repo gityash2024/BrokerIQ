@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ const TOKEN: Record<string, [string, string]> = {
   REFUNDED: ['Refund', '#0EA5E9'],
   CANCELLED: ['Cancelled', '#94A3B8'],
 };
-const when = (d: string) => new Date(d).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const when = (d: string) => formatUiDateTime(new Date(d), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** Tenant: booked site visits + token records. */
 export default function MyVisits() {

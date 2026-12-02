@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
@@ -152,7 +153,7 @@ export default function FollowUps() {
                   <Row gap={4}>
                     <Clock size={13} color={overdue ? c.danger : c.muted} />
                     <Txt v="caption" color={overdue ? 'danger' : 'muted'}>
-                      {new Date(f.dueAt).toLocaleString('en-IN', {
+                      {formatUiDateTime(new Date(f.dueAt), {
                         timeZone: 'Asia/Kolkata',
                         weekday: 'short',
                         day: 'numeric',

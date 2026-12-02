@@ -34,9 +34,14 @@ export function formatUiDate(value: Date | string, options: Intl.DateTimeFormatO
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     ...rest,
-    ...(monthOnly ? {} : { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    ...(monthOnly ? { month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: 'numeric' }),
     ...(timeStyle ? { hour: '2-digit', minute: '2-digit' } : {}),
   }).format(date);
+}
+
+/** Shared timestamp presentation; storage and timezone comparisons stay ISO-based. */
+export function formatUiDateTime(value: Date | string, options: Intl.DateTimeFormatOptions = {}): string {
+  return formatUiDate(value, { hour: '2-digit', minute: '2-digit', ...options });
 }
 
 export function areaScale(unit?: string | null) {

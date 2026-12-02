@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
@@ -166,7 +167,7 @@ export default function Automations() {
             <NativeCard key={run.id}>
               <WorkspaceTag label={readable(run.status)} />
               <Txt v="small" color="muted">
-                {run.error || run.message || new Date(run.createdAt).toLocaleString()}
+                {run.error || run.message || formatUiDateTime(new Date(run.createdAt), { hour: '2-digit', minute: '2-digit' })}
               </Txt>
             </NativeCard>
           ))

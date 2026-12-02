@@ -1,4 +1,5 @@
 'use client';
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useRouteState } from '@/lib/navigation';
 
 import { useState } from 'react';
@@ -62,7 +63,7 @@ export default function PropertyMapsPage() {
           <article key={visit.id} className="rounded-2xl border border-line bg-surface p-4">
             <h2 className="font-semibold">{visit.lead.name}</h2>
             <p className="my-1 text-sm text-muted">
-              {new Date(visit.scheduledAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {visit.status.replace(/_/g, ' ')}
+              {formatUiDateTime(new Date(visit.scheduledAt), { timeZone: 'Asia/Kolkata' })} · {visit.status.replace(/_/g, ' ')}
             </p>
             {visit.address && (
               <a href={googleDirections(visit.address)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand-600 underline">

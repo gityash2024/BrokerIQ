@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { formatUiDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -141,7 +142,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
         <Txt
           v="caption"
           color="muted"
-        >{`${record.provider} · ${record.externalId} · Retrieved ${new Date(record.sourceFetchedAt).toLocaleString('en-IN')}`}</Txt>
+        >{`${record.provider} · ${record.externalId} · Retrieved ${formatUiDateTime(new Date(record.sourceFetchedAt), { hour: '2-digit', minute: '2-digit' })}`}</Txt>
         {profile.enrichedAt && <Txt v="caption" color="muted">{`Details fetched ${formatUiDate(new Date(profile.enrichedAt))}`}</Txt>}
         {!!profile.attribution && (
           <Txt v="caption" color="muted">

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,7 +33,7 @@ type RecordRow = {
 type Preview = { ids: string[]; firms: (OrganicTarget & { selected: number; eligible: number; duplicates: number; newRecords: number })[] };
 
 const titles: Record<Kind, string> = { SUPPLY: 'Organic Property Supply', DEMAND: 'Organic Buyer & Tenant Leads' };
-const timeLabel = (value?: string | null) => value ? new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—';
+const timeLabel = (value?: string | null) => value ? formatUiDateTime(new Date(value), { timeZone: 'Asia/Kolkata' }) : '—';
 
 export default function OrganicPage() {
   const { view } = useParams<{ view: string }>();

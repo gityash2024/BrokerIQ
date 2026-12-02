@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { toast } from '@/lib/toast';
@@ -116,7 +117,7 @@ function ShortlistVisit({ visit, canEdit, onChange }: { visit: VisitPropertySele
   const changed = selected.length !== saved.length || selected.some((id) => !saved.includes(id));
   return (
     <Card style={{ gap: 8, padding: 12 }}>
-      <Txt v="bodyStrong">{new Date(visit.scheduledAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</Txt>
+      <Txt v="bodyStrong">{formatUiDateTime(new Date(visit.scheduledAt), { timeZone: 'Asia/Kolkata' })}</Txt>
       {visitShortlistStops(visit.propertySnapshot).map((stop) => {
         const checked = selected.includes(stop.id);
         return (

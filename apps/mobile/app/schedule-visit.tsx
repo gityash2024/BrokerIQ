@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useState } from 'react';
 
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -108,7 +109,7 @@ export default function ScheduleVisit() {
                 <Row gap={6} style={{ alignItems: 'center', marginBottom: 10 }}>
                   <CalendarPlus size={16} color={c.brand} />
                   <Txt v="small" color="brand" style={{ fontWeight: '600' }}>
-                    Scheduled for: {at.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    Scheduled for: {formatUiDateTime(at, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                   </Txt>
                 </Row>
               )}

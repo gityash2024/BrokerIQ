@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { PropertyOwnerPanel } from '@/launch/property-owner-panel';
 import { PropertyMediaPreview, type PropertyMediaPreviewItem } from '@/components/property-media-preview';
 import { NativePropertyMedia } from '@/launch/property-media';
@@ -691,7 +692,7 @@ export default function PropertyDetail() {
                 Source: {readableValue(item.sourceType)} · Revision {item.revision}
               </Txt>
               <Txt v="caption" color="muted">
-                Last modified: {new Date(item.updatedAt).toLocaleString('en-IN')}
+                Last modified: {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}
               </Txt>
             </NativeCard>
 

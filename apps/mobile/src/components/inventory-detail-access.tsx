@@ -1,3 +1,4 @@
+import { formatUiDateTime } from '@brokeriq/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,7 +58,7 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
     setSelected((current) => (current.includes(id) ? current.filter((agentId) => agentId !== id) : current.length < 30 ? [...current, id] : current));
   if (!canReview && !locked) {
     if (!item.detailAccessExpiresAt) return null;
-    const until = new Date(item.detailAccessExpiresAt).toLocaleString('en-IN');
+    const until = formatUiDateTime(new Date(item.detailAccessExpiresAt), { hour: '2-digit', minute: '2-digit' });
     return (
       <Txt v="caption" color="muted">
         Full details available until {until}
@@ -109,7 +110,7 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
           <View key={row.agentId} style={{ gap: 8 }}>
             <Txt>
               {row.agent.name} · {row.status.toLowerCase()}
-              {row.status === 'APPROVED' && row.expiresAt ? ' · until ' + new Date(row.expiresAt).toLocaleString('en-IN') : ''}
+              {row.status === 'APPROVED' && row.expiresAt ? ' · until ' + formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' }) : ''}
             </Txt>
             <Row wrap>
               {row.status === 'PENDING' && (
