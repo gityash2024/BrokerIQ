@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { inventoryDate, readableValue, realeGurugramSource, type OrganicDeliveryInput, type OrganicRecordInput, type OrganicSourceInput, type OrganicTarget } from '@brokeriq/shared';
 import { PageHeader } from '@/components/panel/shell';
+import { Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { Dialog } from '@/components/ui/dialog';
@@ -127,7 +128,7 @@ function RecordsPage({ kind }: { kind: Kind }) {
           {choices ? <select className={input} value={filters[key] ?? ''} onChange={(e) =>
             update({ ...filters, ...(key === 'ownership' || key === 'intent' ? { view: 'ALL' } : {}), [key]: e.target.value })}>
             <option value="">Any</option>{choices.map((choice) => <option key={choice} value={choice}>{readableValue(choice)}</option>)}
-          </select> : <input className={input} type={key === 'since' || key === 'until' ? 'date' : /^(min|max|bhk)/.test(key) ? 'number' : 'text'}
+          </select> : <Input className={input} type={key === 'since' || key === 'until' ? 'date' : /^(min|max|bhk)/.test(key) ? 'number' : 'text'}
             value={filters[key] ?? ''} onChange={(e) => update({ ...filters, [key]: e.target.value })} />}
         </label>)}
         <label className="text-sm">Source<select className={input} value={filters.sourceId ?? ''} onChange={(e) => update({ ...filters, sourceId: e.target.value })}>
