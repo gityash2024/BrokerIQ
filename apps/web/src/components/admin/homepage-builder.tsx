@@ -103,7 +103,7 @@ export function HomepageBuilder() {
               <Button size="icon-sm" variant="ghost" onClick={() => confirm('Section हटाएँ?') && remove.mutate(s.id)} aria-label="Delete">
                 <Trash2 className="size-4" />
               </Button>
-              <Switch checked={s.isActive} onCheckedChange={() => toggle.mutate(s)} />
+              <Switch aria-label={`Show homepage section ${s.title || s.type}`} checked={s.isActive} onCheckedChange={() => toggle.mutate(s)} />
             </Reorder.Item>
           ))}
         </Reorder.Group>

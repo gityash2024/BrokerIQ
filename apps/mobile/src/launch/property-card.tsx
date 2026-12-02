@@ -57,13 +57,13 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         borderColor: selected ? c.brand : `${c.line}90`,
         borderRadius: 14,
         backgroundColor: c.surface,
-        padding: 16,
-        gap: 12,
+        padding: 12,
+        gap: 8,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.12,
-        shadowRadius: 10,
-        elevation: 3,
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
+        elevation: 0,
       }}
     >
       {!!inventoryAvailabilityDate(item) && (
@@ -72,6 +72,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         </Txt>
       )}
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={`Property ${item.houseNo ?? item.id}`}
         onLongPress={onSelect}
         onPress={() => (onSelect && selected !== undefined ? onSelect() : router.push(`/inventory/${item.id}` as any))}

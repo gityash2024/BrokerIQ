@@ -8,9 +8,11 @@ import { KycWorkflowService } from './kyc-workflow.service';
 @Controller('broker/team/agent-kyc/workflow')
 export class KycWorkflowController {
   constructor(private readonly workflow: KycWorkflowService) {}
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT', 'SUPER_ADMIN')
   @Get('mine') mine(@CurrentUser() actor: RequestUser) {
     return this.workflow.mine(actor);
   }
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT', 'SUPER_ADMIN')
   @Get('history/:id') history(@CurrentUser() actor: RequestUser, @Param('id') id: string, @Query('cursor') cursor?: string) {
     return this.workflow.history(actor, id, cursor);
   }

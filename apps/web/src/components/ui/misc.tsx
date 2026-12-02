@@ -5,6 +5,7 @@ import { Inbox } from 'lucide-react';
 import { initials } from '@brokeriq/shared';
 import { LoadingArtwork } from './request-loader';
 import { cn, img } from '@/lib/utils';
+import { useFieldControl } from './field';
 
 const tones = {
   neutral: 'bg-surface-2 text-muted',
@@ -41,13 +42,18 @@ export function Dot({ color }: { color: string }) {
   return <span className="inline-block size-2 rounded-full" style={{ background: color }} />;
 }
 
-export function Switch({ checked, onCheckedChange, disabled }: { checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }) {
+export function Switch({ checked, onCheckedChange, disabled, className, ...props }: React.ComponentProps<typeof SwitchPrim.Root>) {
+  const field = useFieldControl();
   return (
     <SwitchPrim.Root
+      {...props}
+      id={props.id ?? field?.id}
+      aria-describedby={props['aria-describedby'] ?? field?.description}
+      aria-invalid={props['aria-invalid'] ?? field?.invalid}
       checked={checked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
-      className="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition data-[state=checked]:bg-brand-600 disabled:opacity-50 dark:bg-slate-700"
+      className={cn('relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 data-[state=checked]:bg-brand-600 disabled:opacity-50 dark:bg-slate-700', className)}
     >
       <SwitchPrim.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow transition data-[state=checked]:translate-x-[22px]" />
     </SwitchPrim.Root>

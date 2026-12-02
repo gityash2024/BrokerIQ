@@ -310,6 +310,7 @@ export function PressableScale({
   return (
     <Pressable
       {...p}
+      accessibilityRole={p.accessibilityRole ?? 'button'}
       style={outer}
       disabled={disabled}
       onPressIn={() => (s.value = withTiming(0.985, { duration: 100 }))}
@@ -548,6 +549,7 @@ export function Input({
         <TextInput
           placeholderTextColor={c.subtle}
           {...p}
+          accessibilityLabel={p.accessibilityLabel ?? (label ? t(label) : undefined)}
           placeholder={p.placeholder && t(p.placeholder)}
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}

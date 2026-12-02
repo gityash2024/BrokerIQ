@@ -144,6 +144,7 @@ function LeadsInner() {
             className="h-10 w-64"
             icon={<Search className="size-4" />}
             placeholder="Lead ID, name, phone…"
+            aria-label="Search leads"
             defaultValue={f.q}
             onKeyDown={(e) => e.key === 'Enter' && setF({ q: (e.target as HTMLInputElement).value || null })}
           />

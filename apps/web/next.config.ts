@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ['127.0.0.1'],
   transpilePackages: ['@brokeriq/shared', '@brokeriq/landing'],
   // Images are served from Cloudinary / S3 CDNs with on-the-fly transforms, so Next's
   // optimizer is disabled to keep hosting free (no Vercel image-optimization quota).

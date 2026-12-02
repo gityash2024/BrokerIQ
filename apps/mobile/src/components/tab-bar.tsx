@@ -37,7 +37,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
         backgroundColor: 'transparent',
         paddingBottom: Math.max(insets.bottom, 8),
         paddingTop: 4,
-        paddingHorizontal: 11,
+        paddingHorizontal: 8,
       }}
     >
       <View
@@ -52,10 +52,10 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           paddingVertical: 6,
           paddingHorizontal: 6,
           shadowColor: '#000',
-          shadowOpacity: isDark ? 0.35 : 0.15,
-          shadowRadius: 18,
+          shadowOpacity: isDark ? 0.18 : 0.06,
+          shadowRadius: 8,
           shadowOffset: { width: 0, height: 4 },
-          elevation: 10,
+          elevation: 3,
         }}
       >
         {state.routes
@@ -86,6 +86,8 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 }}
                 style={{
                   flex: 1,
+                  minHeight: 48,
+                  minWidth: 0,
                   alignItems: 'center',
                   justifyContent: 'center',
                   paddingVertical: 5,
@@ -96,7 +98,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 {/* Active Capsule Dock */}
                 <View
                   style={{
-                    paddingHorizontal: focused ? 14 : 10,
+                    paddingHorizontal: focused ? 10 : 8,
                     paddingVertical: 5,
                     borderRadius: 16,
                     backgroundColor: focused ? (isDark ? 'rgba(99, 102, 241, 0.22)' : 'rgba(99, 102, 241, 0.12)') : 'transparent',

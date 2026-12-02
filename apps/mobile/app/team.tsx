@@ -341,6 +341,8 @@ export default function Team() {
             setFrom('');
             setTo('');
             setSearch('');
+            setSort('NAME');
+            setDescending(false);
             setSelected(new Set());
           }}
         />

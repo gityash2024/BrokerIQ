@@ -7,6 +7,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const FieldContext = createContext<{ id: string; description?: string; invalid: boolean; required?: boolean } | null>(null);
+export const useFieldControl = () => useContext(FieldContext);
 const base =
   'ui-field-control w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm leading-5 text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15 disabled:opacity-60';
 
@@ -127,6 +128,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         'ui-chip inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-[background-color,border-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 active:scale-[0.98]',

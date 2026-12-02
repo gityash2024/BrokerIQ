@@ -313,7 +313,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
               <Button size="sm" variant="secondary" onClick={saveSearch}>
                 <BellPlus className="size-4" /> Save search
               </Button>
-              <Select value={f.sort ?? 'relevance'} onChange={(e) => setF({ sort: e.target.value })} className="h-9 w-44 text-sm">
+              <Select aria-label="Sort properties" value={f.sort ?? 'relevance'} onChange={(e) => setF({ sort: e.target.value })} className="h-9 w-44 text-sm">
                 <option value="relevance">Relevance</option>
                 <option value="newest">Newest first</option>
                 <option value="price_asc">Price: low to high</option>

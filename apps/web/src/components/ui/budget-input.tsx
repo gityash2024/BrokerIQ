@@ -18,9 +18,9 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
     onChange?.({ target: { value: next, name: props.name }, currentTarget: { value: next, name: props.name } } as any);
   };
   return (
-    <div className="min-w-0 space-y-2 rounded-xl border border-line bg-surface px-3 py-2">
+    <div className="min-w-0 space-y-1.5">
       <input type="hidden" name={props.name} value={current} disabled={props.disabled} />
-      <div className="flex items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold tabular-nums">{current === '' ? 'No limit' : formatINR(Number(current))}</span>
         <div className="flex items-center gap-2">
           {!purpose && (
@@ -40,7 +40,7 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
             aria-label="Enter budget manually"
             aria-expanded={manual}
             onClick={() => setManual(!manual)}
-            className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-base font-bold"
+            className="ui-button grid size-7 shrink-0 place-items-center rounded-lg border border-line text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             +
           </button>
@@ -51,7 +51,7 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
               update('');
               if (!onChange) props.onBlur?.({ target: { value: '', name: props.name } } as any);
             }}
-            className="text-muted"
+            className="ui-button rounded-md px-1 text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             Clear
           </button>

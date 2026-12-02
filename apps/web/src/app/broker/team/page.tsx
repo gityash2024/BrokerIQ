@@ -134,7 +134,7 @@ export default function TeamPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Enterprise Table Header Sorting State (3-State Sort)
-  const { sortColumn, sortDirection, handleSort } = useSortableTable<'name' | 'role' | 'location' | 'target' | 'kyc' | 'leads' | 'won'>();
+  const { sortColumn, sortDirection, handleSort, resetSort } = useSortableTable<'name' | 'role' | 'location' | 'target' | 'kyc' | 'leads' | 'won'>();
 
   if (q.isError) return <ApiErrorState error={q.error} onRetry={() => q.refetch()} />;
   const members = q.data?.members ?? [];
@@ -261,6 +261,7 @@ export default function TeamPage() {
     setAgentFilter('ALL');
     setDateRange({ preset: 'ALL' });
     setSortBy('PERFORMANCE');
+    resetSort();
     setSelectedIds(new Set());
   };
 
@@ -382,11 +383,12 @@ export default function TeamPage() {
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="मेंबर खोजें — नाम, ईमेल, फ़ोन..."
+                placeholder="मेंबर खोजें — नाम, ईमेल, फ़ोन…"
+                aria-label="Search team members"
                 className="pl-9 pr-7 h-9 text-xs"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
+                <button type="button" aria-label="Clear team search" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
                   <X className="size-3.5" />
                 </button>
               )}
@@ -394,7 +396,7 @@ export default function TeamPage() {
 
             {/* Role Filter */}
             <div className="w-32">
-              <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)} className="h-9 text-xs">
+              <Select aria-label="Filter team roles" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)} className="h-9 text-xs">
                 <option value="ALL">सभी रोल्स (Role)</option>
                 <option value="BROKER_ADMIN">Admin</option>
                 <option value="SUB_BROKER_ADMIN">Sub-Broker Admin</option>
@@ -405,7 +407,7 @@ export default function TeamPage() {
 
             {/* Account Status Filter */}
             <div className="w-32">
-              <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 text-xs">
+              <Select aria-label="Filter account status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 text-xs">
                 <option value="ALL">सभी स्थिति (Status)</option>
                 <option value="ACTIVE">सक्रिय (Active)</option>
                 <option value="SUSPENDED">निलंबित (Suspended)</option>
@@ -414,7 +416,7 @@ export default function TeamPage() {
 
             {/* Live Location Filter */}
             <div className="w-36">
-              <Select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value as any)} className="h-9 text-xs">
+              <Select aria-label="Filter location status" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value as any)} className="h-9 text-xs">
                 <option value="ALL">सभी लोकेशन (Location)</option>
                 <option value="LIVE">🟢 लाइव (Active Now)</option>
                 <option value="OFFLINE">ऑफलाइन (Offline)</option>
@@ -423,7 +425,7 @@ export default function TeamPage() {
 
             {/* KYC Status Filter */}
             <div className="w-36">
-              <Select value={kycFilter} onChange={(e) => setKycFilter(e.target.value as any)} className="h-9 text-xs">
+              <Select aria-label="Filter KYC status" value={kycFilter} onChange={(e) => setKycFilter(e.target.value as any)} className="h-9 text-xs">
                 <option value="ALL">सभी KYC स्थिति</option>
                 <option value="VERIFIED">✅ प्रमाणित (Verified)</option>
                 <option value="PENDING">⏳ समीक्षाधीन (Pending)</option>
@@ -433,7 +435,7 @@ export default function TeamPage() {
 
             {/* Agent Selector Dropdown */}
             <div className="w-40">
-              <Select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
+              <Select aria-label="Filter team member" value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
                 <option value="ALL">सभी सदस्य (All Agents)</option>
                 {members.map((m: any) => (
                   <option key={m.id} value={m.id}>
@@ -448,7 +450,7 @@ export default function TeamPage() {
 
             {/* Sort By */}
             <div className="w-36">
-              <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
+              <Select aria-label="Sort team members" value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
                 <option value="PERFORMANCE">डील्स परफ़ॉर्मेंस</option>
                 <option value="LEADS">ओपन लीड्स</option>
                 <option value="NAME">नाम (A से Z)</option>

@@ -132,7 +132,7 @@ export function AddLeadPage() {
         </div>
         <div className="mt-6 space-y-4 rounded-2xl bg-surface-2 p-4">
           <p className="text-sm font-bold">Requirement</p>
-          <Select value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
+          <Select aria-label="Requirement transaction" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
             <option value="RENT">Rent</option>
             <option value="SALE">Sale</option>
           </Select>
@@ -153,6 +153,7 @@ export function AddLeadPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               budget
+              budgetPurpose={f.purpose}
               inputMode="numeric"
               placeholder="Min budget (₹)"
               value={f.minBudget}
@@ -160,13 +161,14 @@ export function AddLeadPage() {
             />
             <Input
               budget
+              budgetPurpose={f.purpose}
               inputMode="numeric"
               placeholder="Max budget (₹)"
               value={f.maxBudget}
               onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })}
             />
           </div>
-          <Select value="" onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}>
+          <Select aria-label="Add preferred locality" value="" onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}>
             <option value="">+ Preferred locality जोड़ें</option>
             {locs?.map((l) => (
               <option key={l.id} value={l.id}>
@@ -183,7 +185,7 @@ export function AddLeadPage() {
               ))}
             </div>
           )}
-          <Textarea placeholder="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+          <Textarea aria-label="Lead notes" placeholder="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
         </div>
         <div className="flex justify-end">
           <Button onClick={() => m.mutate(undefined)} loading={m.isPending} disabled={!f.name || !f.phone}>

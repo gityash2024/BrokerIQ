@@ -54,7 +54,7 @@ export default function FlagsPage() {
                   {f.updatedAt ? ` · updated ${formatDateTime(f.updatedAt)}` : ' · default'}
                 </p>
               </div>
-              <Switch checked={f.enabled} onCheckedChange={() => toggle.mutate(f)} />
+              <Switch aria-label={`Enable ${f.label}`} checked={f.enabled} onCheckedChange={() => toggle.mutate(f)} />
             </motion.div>
           ))}
         </div>

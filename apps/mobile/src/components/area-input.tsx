@@ -2,7 +2,7 @@ import { useCompactFilters } from '@/lib/filter-density';
 import { useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { areaScale, areaSliderAmount, formatAreaAmount } from '@brokeriq/shared';
-import { useTheme } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
 export function AreaInput({ label, unit, value = '', onChangeText, editable, ...props }: TextInputProps & { label?: string; unit?: string }) {
   const { c } = useTheme();
   const compact = useCompactFilters();
@@ -33,12 +33,12 @@ export function AreaInput({ label, unit, value = '', onChangeText, editable, ...
     }),
   ).current;
   const color = { color: c.fg },
-    small = { color: c.muted, fontSize: 12 };
+    small = { color: c.muted, fontSize: 12, fontFamily: fonts.body };
   return (
     <View style={{ gap: compact ? 4 : 7, paddingVertical: compact ? 2 : 6 }}>
       {!!label && <Text style={small}>{label}</Text>}
       <View style={{ flexDirection: 'row', flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'center', gap: compact ? 6 : 12 }}>
-        <Text style={[color, { flex: 1, minWidth: compact ? 55 : undefined, fontSize: compact ? 13 : undefined, fontWeight: '600' }]}>
+        <Text style={[color, { flex: 1, minWidth: compact ? 55 : undefined, fontSize: compact ? 13 : undefined, fontFamily: fonts.semibold }]}>
           {value === '' ? 'Not set' : formatAreaAmount(Number(value))}
         </Text>
 
@@ -46,12 +46,14 @@ export function AreaInput({ label, unit, value = '', onChangeText, editable, ...
           disabled={editable === false}
           accessibilityRole="button"
           accessibilityLabel="Enter area manually"
+          accessibilityState={{ expanded: manual }}
+          hitSlop={4}
           onPress={() => setManual(!manual)}
-          style={{ minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 10 }}
+          style={{ minWidth: 36, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 10 }}
         >
           <Text style={[color, { fontSize: 22 }]}>+</Text>
         </Pressable>
-        <Pressable disabled={editable === false} accessibilityRole="button" accessibilityLabel="Clear area" onPress={() => onChangeText?.('')}>
+        <Pressable disabled={editable === false} accessibilityRole="button" accessibilityLabel="Clear area" hitSlop={4} style={{ minWidth: 40, minHeight: 40, justifyContent: 'center', alignItems: 'center' }} onPress={() => onChangeText?.('')}>
           <Text style={small}>Clear</Text>
         </Pressable>
       </View>

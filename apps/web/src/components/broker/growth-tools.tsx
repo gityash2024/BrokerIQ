@@ -62,7 +62,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
                 Upload होते ही हर listing photo पर आपकी firm का नाम — portals या WhatsApp पर कोई photo copy करे तो भी नाम आपका दिखे।
               </p>
             </div>
-            <Switch checked={b.watermark} disabled={!isAdmin} onCheckedChange={(v) => setB({ ...b, watermark: v })} />
+            <Switch aria-label="Photo watermark" checked={b.watermark} disabled={!isAdmin} onCheckedChange={(v) => setB({ ...b, watermark: v })} />
           </div>
           <div className={cn('mt-5 space-y-4', !b.watermark && 'pointer-events-none opacity-50')}>
             <Field label="Watermark text">
@@ -100,7 +100,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
               <p className="font-display font-bold">Auto-enhance</p>
               <p className="text-sm text-muted">अंधेरी या फीकी photos की brightness, रंग और sharpness अपने-आप ठीक।</p>
             </div>
-            <Switch checked={b.enhance} disabled={!isAdmin} onCheckedChange={(v) => setB({ ...b, enhance: v })} />
+            <Switch aria-label="Automatically enhance photos" checked={b.enhance} disabled={!isAdmin} onCheckedChange={(v) => setB({ ...b, enhance: v })} />
           </div>
         </div>
       )}
@@ -120,7 +120,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
                 में &ldquo;Facebook Page + Instagram&rdquo; जोड़ें।
               </p>
             </div>
-            <Switch checked={auto} disabled={!isAdmin} onCheckedChange={setAuto} />
+            <Switch aria-label="Automatically publish social posts" checked={auto} disabled={!isAdmin} onCheckedChange={setAuto} />
           </div>
           <p className="mt-5 mb-2 text-sm font-semibold">हाल के posts</p>
           {!posts.data?.length ? (

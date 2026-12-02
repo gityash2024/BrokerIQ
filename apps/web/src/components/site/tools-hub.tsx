@@ -98,7 +98,7 @@ function MoveIn() {
         {brokerage === 'FIXED' && <Slide label="Brokerage amount" v={fixed} set={setFixed} min={0} max={300000} step={1000} fmt={formatINR} />}
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted">Brokerage पर 18% GST</span>
-          <Switch checked={gst} onCheckedChange={setGst} />
+          <Switch aria-label="Include 18% GST on brokerage" checked={gst} onCheckedChange={setGst} />
         </div>
         <Slide label="Maintenance (monthly)" v={maintenance} set={setMaintenance} min={0} max={50000} step={500} fmt={formatINR} />
         <Slide label="Packers & shifting" v={shifting} set={setShifting} min={0} max={100000} step={1000} fmt={formatINR} />

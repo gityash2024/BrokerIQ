@@ -351,7 +351,7 @@ function Hours({ org }: { org: any }) {
             &ldquo;Business hours में भेजें&rdquo; वाली automations रात में message नहीं भेजेंगी — अगले working समय पर भेजेंगी।
           </p>
         </div>
-        <Switch checked={h.enabled} onCheckedChange={(v) => setH({ ...h, enabled: v })} />
+        <Switch aria-label="Business hours" checked={h.enabled} onCheckedChange={(v) => setH({ ...h, enabled: v })} />
       </div>
       <div className={cn('mt-6 space-y-5', !h.enabled && 'pointer-events-none opacity-50')}>
         <div>

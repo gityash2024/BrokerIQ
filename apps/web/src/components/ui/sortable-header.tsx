@@ -29,23 +29,25 @@ export function SortableTh<T extends string>({ column, sortColumn, sortDirection
     <th
       scope="col"
       aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-      onClick={() => onSort(column)}
       title={title || 'क्लिक करके सॉर्ट करें (Click to sort)'}
       className={cn(
-        'px-4 py-3 cursor-pointer select-none group transition-all duration-150',
+        'p-0 select-none group transition-colors duration-150',
         align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left',
         isActive ? 'text-brand font-black bg-brand/5' : 'hover:bg-surface-2/80 hover:text-fg',
         className,
       )}
     >
-      <div
+      <button
+        type="button"
+        onClick={() => onSort(column)}
         className={cn(
-          'inline-flex items-center gap-1.5 transition-colors',
+          'ui-button flex min-h-9 w-full items-center gap-1.5 px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500',
           align === 'center' ? 'justify-center mx-auto' : align === 'right' ? 'justify-end ml-auto' : 'justify-start',
         )}
       >
         <span>{children}</span>
         <span
+          aria-hidden="true"
           className={cn(
             'inline-flex items-center justify-center size-4 rounded transition-all',
             isActive ? 'text-brand bg-brand/10' : 'text-muted/40 group-hover:text-muted group-hover:scale-110',
@@ -61,7 +63,7 @@ export function SortableTh<T extends string>({ column, sortColumn, sortDirection
             <ChevronsUpDown className="size-3.5" />
           )}
         </span>
-      </div>
+      </button>
     </th>
   );
 }
@@ -91,5 +93,10 @@ export function useSortableTable<T extends string>(defaultCol: T | null = null, 
     [sortColumn, sortDirection],
   );
 
-  return { sortColumn, sortDirection, handleSort, setSortColumn, setSortDirection };
+  const resetSort = React.useCallback(() => {
+    setSortColumn(defaultCol);
+    setSortDirection(defaultDir);
+  }, [defaultCol, defaultDir]);
+
+  return { sortColumn, sortDirection, handleSort, setSortColumn, setSortDirection, resetSort };
 }

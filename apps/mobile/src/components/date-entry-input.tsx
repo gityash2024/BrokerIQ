@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { displayCalendarDate, parseCalendarInput } from '@brokeriq/shared';
-import { useTheme } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
+import { CalendarDays } from 'lucide-react-native';
 export function DateEntryInput({
   label,
   dateMode = 'date',
@@ -62,15 +63,16 @@ export function DateEntryInput({
       <View
         style={{
           flexDirection: 'row',
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: invalid ? c.danger : c.line,
-          borderRadius: 14,
+          borderRadius: 10,
           backgroundColor: c.surface,
           alignItems: 'center',
         }}
       >
         <TextInput
           {...p}
+          accessibilityLabel={p.accessibilityLabel ?? label ?? 'Date'}
           value={draft}
           onChangeText={(next) => {
             setDraft(next);
@@ -81,7 +83,7 @@ export function DateEntryInput({
           keyboardType="default"
           placeholder={dateMode === 'month' ? 'MM/YYYY' : dateMode === 'datetime-local' ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY'}
           placeholderTextColor={c.muted}
-          style={{ flex: 1, minWidth: 0, color: c.fg, padding: compact ? 8 : 12, fontSize: compact ? 13 : 15 }}
+          style={{ flex: 1, minWidth: 0, color: c.fg, padding: 10, fontSize: 14, fontFamily: fonts.body }}
         />
         <Pressable
           disabled={p.editable === false}
@@ -97,7 +99,7 @@ export function DateEntryInput({
             borderColor: c.line,
           }}
         >
-          <Text style={{ color: c.brand, fontSize: 20 }}>▦</Text>
+          <CalendarDays size={18} color={c.brand} />
         </Pressable>
       </View>
       {invalid && <Text style={{ color: c.danger, fontSize: 12 }}>Enter a valid {dateMode === 'month' ? 'MM/YYYY' : 'DD/MM/YYYY'} date.</Text>}

@@ -3,7 +3,8 @@ import { BudgetInput } from '@/components/budget-input';
 import { AreaInput } from '@/components/area-input';
 import { DateEntryInput } from '@/components/date-entry-input';
 const { act, create } = require('react-test-renderer');
-jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { fg: '#111', muted: '#777', line: '#ddd', brand: '#55f', surface: '#fff' } }) }));
+jest.mock('@/lib/theme', () => ({ fonts: { body: 'Inter', semibold: 'Inter-Semibold' }, useTheme: () => ({ c: { fg: '#111', muted: '#777', line: '#ddd', brand: '#55f', surface: '#fff' } }) }));
+jest.mock('lucide-react-native', () => ({ CalendarDays: () => null }));
 jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: () => null, DateTimePickerAndroid: { open: jest.fn() } }));
 it('budget keeps large saved amounts exact, offers manual entry, and adjusts Rent by 500', () => {
   let tree: any;

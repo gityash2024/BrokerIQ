@@ -231,7 +231,7 @@ export function AutomationsPage() {
                   <Button size="icon-sm" variant="ghost" onClick={() => confirm('ये automation delete करें?') && remove.mutate(r.id)} aria-label="Delete">
                     <Trash2 className="size-4" />
                   </Button>
-                  <Switch checked={r.isActive} onCheckedChange={() => toggle.mutate(r)} />
+                  <Switch aria-label={`Enable automation ${r.name}`} checked={r.isActive} onCheckedChange={() => toggle.mutate(r)} />
                 </div>
               </motion.div>
             );

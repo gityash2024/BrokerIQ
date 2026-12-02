@@ -177,7 +177,7 @@ export function PrivacySettings() {
             {T.location.what} {T.location.why}
           </p>
         </div>
-        <Switch checked={!!s?.location?.granted} disabled={busy || !s} onCheckedChange={setLocation} />
+        <Switch aria-label={T.location.title} checked={!!s?.location?.granted} disabled={busy || !s} onCheckedChange={setLocation} />
       </div>
       <div className="card flex items-start gap-4 p-5">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15">

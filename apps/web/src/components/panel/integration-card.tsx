@@ -223,7 +223,7 @@ export function IntegrationCard({
                             </Select>
                           ) : f.type === 'boolean' ? (
                             <div className="flex h-11 items-center">
-                              <Switch checked={v === true || v === 'true'} onCheckedChange={setV} disabled={readOnly} />
+                              <Switch aria-label={f.label} checked={v === true || v === 'true'} onCheckedChange={setV} disabled={readOnly} />
                             </div>
                           ) : f.type === 'textarea' ? (
                             <Textarea
