@@ -183,7 +183,7 @@ function RequirementsInner() {
         </p>
       )}
       {query.data?.total === 0 && (
-        <p className="rounded-xl border border-line p-8 text-center text-muted">Add a requirement or approve one from Inbox imports.</p>
+        <p className="rounded-xl border border-line p-6 text-center text-muted">Add a requirement or approve one from Inbox imports.</p>
       )}
       <div className="mt-5 flex justify-end gap-5 text-sm">
         <button disabled={page === 1} onClick={() => setPage(page - 1)}>

@@ -24,9 +24,10 @@ export function Segmented<T extends string>({
         <button
           key={o.value}
           type="button"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'relative rounded-lg font-semibold whitespace-nowrap transition',
+            'ui-chip relative rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
             size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm',
             value === o.value ? 'text-fg' : 'text-muted hover:text-fg',
           )}

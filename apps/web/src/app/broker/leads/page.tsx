@@ -444,7 +444,7 @@ function ImportDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
         </div>
       ) : (
         <div className="space-y-3">
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line p-6 font-semibold text-muted hover:border-brand-400">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line p-4 font-semibold text-muted hover:border-brand-400">
             <Upload className="size-5" /> CSV file चुनें
             <input type="file" accept=".csv,text/csv" hidden onChange={async (e) => setCsv((await e.target.files?.[0]?.text()) ?? '')} />
           </label>

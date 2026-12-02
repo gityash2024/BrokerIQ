@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 const FieldContext = createContext<{ id: string; description?: string; invalid: boolean; required?: boolean } | null>(null);
 const base =
-  'w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-fg placeholder:text-subtle transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60';
+  'ui-field-control w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm leading-5 text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15 disabled:opacity-60';
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -22,7 +22,7 @@ export const Input = forwardRef<
     required: p.required ?? field?.required,
   };
   if (['date', 'datetime-local', 'month'].includes(p.type || ''))
-    return <DateInput {...p} {...accessibility} ref={ref} className={cn(base, 'h-11', className)} />;
+    return <DateInput {...p} {...accessibility} ref={ref} className={cn(base, 'h-10', className)} />;
   if (budget || /budget/i.test(p.name || '')) return <BudgetInput {...p} {...accessibility} purpose={budgetPurpose} />;
   if (area || (p.type === 'number' && /^(min|max|plot|super|carpet|builtUp|land)?area$/i.test(p.name || '')))
     return <AreaInput {...p} {...accessibility} unit={areaUnit} />;
@@ -30,10 +30,10 @@ export const Input = forwardRef<
     return (
       <div className="relative">
         <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle">{icon}</span>
-        <input ref={ref} className={cn(base, 'h-11 pl-10', className)} {...p} {...accessibility} />
+        <input ref={ref} className={cn(base, 'h-10 pl-10', className)} {...p} {...accessibility} />
       </div>
     );
-  return <input ref={ref} className={cn(base, 'h-11', className)} {...p} {...accessibility} />;
+  return <input ref={ref} className={cn(base, 'h-10', className)} {...p} {...accessibility} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref) {
@@ -57,7 +57,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
     <div className="relative">
       <select
         ref={ref}
-        className={cn(base, 'h-11 appearance-none pr-9', className)}
+        className={cn(base, 'h-10 appearance-none pr-9', className)}
         {...p}
         id={p.id ?? field?.id}
         aria-describedby={p['aria-describedby'] ?? field?.description}
@@ -129,7 +129,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition active:scale-95',
+        'ui-chip inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-[background-color,border-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 active:scale-[0.98]',
         active
           ? 'border-brand-600 bg-brand-600 text-white shadow-sm shadow-brand-600/30'
           : 'border-line bg-surface text-muted hover:border-brand-300 hover:text-fg',

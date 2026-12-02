@@ -34,7 +34,7 @@ export default function Today() {
     <BrokerScreen title="Today" subtitle={user?.organization?.name ?? 'BrokerIQ'}>
       <ScrollView
         scrollEnabled={!mapInteracting}
-        contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 18, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12, paddingBottom: 30 }}
         refreshControl={
           <RefreshControl
             refreshing={q.isRefetching}

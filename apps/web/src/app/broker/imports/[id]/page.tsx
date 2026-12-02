@@ -287,7 +287,7 @@ function Entry({
       )}
       <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-xs text-muted">{entry.rawText}</p>
       {expanded && (
-        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <div>
             {(image || entry.pageNo) && (
               <PrivateSource path={`/imports/${batchId}/source${entry.pageNo ? `?pageNo=${entry.pageNo}&entryId=${entry.id}` : ''}`} />

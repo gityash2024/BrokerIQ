@@ -50,7 +50,7 @@ function Boost() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Header title="Listing boost करें" subtitle={title} />
-      <LinearGradient colors={['#F59E0B', '#EA580C']} style={{ borderRadius: 24, padding: 22, gap: 8, marginTop: 8 }}>
+      <LinearGradient colors={['#F59E0B', '#EA580C']} style={{ borderRadius: 16, padding: 22, gap: 8, marginTop: 8 }}>
         <Animated.View entering={ZoomIn.springify()}>
           <Rocket size={40} color="#fff" />
         </Animated.View>

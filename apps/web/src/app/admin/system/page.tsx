@@ -23,7 +23,7 @@ export default function SystemPage() {
     }))
     .filter((group) => group.tools.length);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="System workspace"
         subtitle="Every administrative tool, organized around the work. Core navigation stays focused; supporting controls remain discoverable here."

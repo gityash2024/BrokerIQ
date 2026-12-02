@@ -838,7 +838,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Profile Card */}
         <div className="flex items-center justify-between rounded-2xl bg-surface-2 p-4 border border-line">
           <div className="flex items-center gap-3">

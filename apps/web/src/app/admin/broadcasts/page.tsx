@@ -26,7 +26,7 @@ export default function Page() {
     <>
       <PageHeader title="Broadcasts" subtitle="Users या brokers को announcement, offer या update भेजें" />
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <div className="card p-6">
+        <div className="card p-4">
           <p className="mb-2 text-sm font-semibold">Audience</p>
           <div className="mb-4 grid grid-cols-3 gap-2">
             {[

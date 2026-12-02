@@ -11,7 +11,7 @@ export function WorkspaceHero({ label, title, description, children }: { label: 
         colors={['#1e1b4b', '#3730a3', '#4f46e5']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ padding: 20, borderRadius: 24, gap: 9, overflow: 'hidden' }}
+        style={{ padding: 16, borderRadius: 16, gap: 9, overflow: 'hidden' }}
       >
         <View
           pointerEvents="none"

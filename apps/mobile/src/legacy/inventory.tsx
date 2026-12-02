@@ -670,7 +670,7 @@ export default function Inventory() {
                   backgroundColor: c.surface,
                   borderTopLeftRadius: 24,
                   borderTopRightRadius: 24,
-                  padding: 20,
+                  padding: 16,
                   maxHeight: '80%',
                 }}
               >
@@ -793,7 +793,7 @@ export default function Inventory() {
                   backgroundColor: c.surface,
                   borderTopLeftRadius: 24,
                   borderTopRightRadius: 24,
-                  padding: 20,
+                  padding: 16,
                   maxHeight: '85%',
                 }}
               >

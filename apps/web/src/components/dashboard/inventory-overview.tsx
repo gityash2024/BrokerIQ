@@ -26,6 +26,7 @@ import { ApiErrorState } from '@/components/ui/api-error';
 export function InventoryOverviewPanel() {
   const { user } = useAuth();
   const [expanded, setExpanded] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setView] = useState<'visual' | 'map'>('visual');
   const [filters, setFilters] = useState<InventoryOverviewFilters>({});
   const [sectorSearch, setSectorSearch] = useState('');
@@ -80,14 +81,16 @@ export function InventoryOverviewPanel() {
       </div>
       {expanded && (
         <div id="firm-inventory-overview-details" className="space-y-4">
-          <div className="flex gap-2" role="group" aria-label="Inventory overview view">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Inventory overview view">
             <Button size="sm" variant={view === 'visual' ? 'primary' : 'secondary'} onClick={() => setView('visual')} aria-pressed={view === 'visual'}>
               Visual details
             </Button>
             <Button size="sm" variant={view === 'map' ? 'primary' : 'secondary'} onClick={() => setView('map')} aria-pressed={view === 'map'}>
               Map
             </Button>
+            <Button size="sm" variant="secondary" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Filters</Button>
           </div>
+          {filtersOpen && <>
           <div className="grid gap-3 sm:grid-cols-4">
             <label className="text-xs">
               Transaction
@@ -148,7 +151,11 @@ export function InventoryOverviewPanel() {
                   <button type="button" onClick={() => setFilters({ ...filters, sectors: sectorChoices })}>
                     Select all
                   </button>
-                  <button type="button" onClick={() => setFilters({ ...filters, sectors: [] })}>
+                  <button type="button" aria-label="Clear sector selection" onClick={() => {
+                    setFilters((previous) => ({ ...previous, sectors: [] }));
+                    setSectorSearch('');
+                    setSelected('');
+                  }}>
                     Clear
                   </button>
                 </div>
@@ -218,6 +225,7 @@ export function InventoryOverviewPanel() {
             ))}
             <p className="self-end pb-2 text-xs text-muted">Rent uses monthly price; Sale uses total price.</p>
           </div>
+          </>}
           {query.error && <ApiErrorState error={query.error} onRetry={() => query.refetch()} />}
           {query.isPending && <p className="text-sm text-muted">Loading available inventory…</p>}
           {query.data && (

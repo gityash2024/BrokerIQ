@@ -96,7 +96,7 @@ function VisitScheduleForm() {
       ) : fixedLead.error ? (
         <ApiErrorState error={fixedLead.error} onRetry={() => fixedLead.refetch()} />
       ) : (
-        <section className="card mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+        <section className="card mx-auto max-w-4xl space-y-4 p-4 sm:p-4">
           {leadId ? (
             <p className="font-semibold">{fixedLead.data?.name ?? 'Loading lead…'}</p>
           ) : (

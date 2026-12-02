@@ -288,7 +288,7 @@ export default function Leads() {
         }
         data={list.data?.pages.flatMap((p) => p.items) ?? []}
         keyExtractor={(l) => l.id}
-        contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 12, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12, paddingBottom: 30 }}
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && list.fetchNextPage()}

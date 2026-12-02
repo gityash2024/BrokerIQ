@@ -43,7 +43,7 @@ export default function PublicationQueue() {
         ))}
       </div>
       {query.isPending && <LoadingArtwork className="h-16" label="Loading publication reviews…" />}
-      {query.data?.total === 0 && <p className="card p-8 text-muted">No publications await your approval.</p>}
+      {query.data?.total === 0 && <p className="card p-6 text-muted">No publications await your approval.</p>}
       <div className="mt-5 flex justify-end gap-3">
         <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>
           Previous

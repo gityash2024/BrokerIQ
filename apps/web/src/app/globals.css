@@ -82,7 +82,7 @@
   --line: #e4e7f0;
   --fg: #0f172a;
   --muted: #475569;
-  --subtle: #94a3b8;
+  --subtle: #64748b;
   --action-gradient: linear-gradient(145deg, #6728ed, #3e10ba);
   --action-hover-gradient: linear-gradient(145deg, #5920d4, #32109c);
   --action-line: #dfe0ee;
@@ -102,7 +102,7 @@
   --line: #232b43;
   --fg: #e8ecf6;
   --muted: #a3adc4;
-  --subtle: #6b7591;
+  --subtle: #9aa8c0;
   --action-line: #37324e;
   --action-icon: #c4b5fd;
   --action-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
@@ -119,6 +119,20 @@ html {
 body {
   background: var(--bg);
   color: var(--fg);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand-500) 24%, transparent);
+}
+:is(input, textarea) { caret-color: var(--color-brand-600); }
+:is(h1, h2, h3) { text-wrap: balance; scroll-margin-top: 5rem; }
+.workspace-content :is(td, th, [data-numeric]) { font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .ui-button, .ui-chip { min-height: 44px; min-width: 44px; }
+  .ui-field-control { min-height: 44px; }
+}
+@media (max-width: 640px) and (pointer: coarse) {
+  input.ui-field-control, textarea.ui-field-control, select.ui-field-control { font-size: 16px; }
 }
 
 @layer components {
@@ -297,10 +311,10 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 @layer components {
   .workspace-hero {
-    @apply relative overflow-hidden rounded-3xl border border-brand-200/60 bg-gradient-to-br from-brand-50 via-surface to-saffron-50 p-6 dark:border-brand-800 dark:from-brand-950 dark:to-surface;
+    @apply relative overflow-hidden rounded-2xl border border-brand-200/60 bg-gradient-to-br from-brand-50 via-surface to-saffron-50 p-4 dark:border-brand-800 dark:from-brand-950 dark:to-surface sm:p-5;
   }
   .metric-card {
-    @apply rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)];
+    @apply rounded-xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] transition-colors hover:border-brand-200 dark:hover:border-brand-800;
   }
   .metric-label {
     @apply text-xs font-semibold tracking-wide text-muted;
@@ -399,8 +413,8 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   background: #0b0d17;
 }
 .broker-workspace .workspace-page-header {
-  min-height: 122px;
-  padding: 20px 24px;
+  min-height: 0;
+  padding: 14px 16px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -408,7 +422,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   box-shadow: 0 5px 14px #4b2acc0b;
 }
 .broker-workspace .workspace-page-header h1 {
-  font-size: 36px;
+  font-size: 26px;
   line-height: 1.25;
 }
 .broker-workspace .workspace-page-header > div {
@@ -420,49 +434,49 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   box-shadow: var(--action-primary-shadow);
 }
 .broker-workspace .inventory-filters {
-  padding: 14px 18px;
+  padding: 12px 14px;
   border-radius: var(--radius-2xl);
   box-shadow: 0 3px 5px #24135b0a;
 }
 .broker-workspace .inventory-filters p {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .broker-workspace .inventory-filters :is(input, button) {
-  font-size: 16px;
+  font-size: 14px;
 }
 .broker-workspace .inventory-filters input {
-  height: 46px;
-  border-radius: 15px;
+  height: 40px;
+  border-radius: 10px;
 }
 .broker-workspace .inventory-filters [aria-label='Availability'] button {
-  min-height: 48px;
-  font-size: 16px;
+  min-height: 36px;
+  font-size: 13px;
 }
 .broker-workspace .inventory-browser > nav {
   margin-top: -6px;
 }
 .broker-workspace .inventory-browser > nav :is(a, button) {
-  font-size: 17px;
-  padding: 14px 20px;
+  font-size: 14px;
+  padding: 10px 14px;
 }
 .broker-workspace .inventory-folder {
-  min-height: 76px;
+  min-height: 64px;
   border-radius: var(--radius-2xl);
-  padding: 12px 16px;
+  padding: 10px 12px;
   box-shadow: var(--shadow-card);
 }
 .broker-workspace .inventory-folder .font-semibold {
-  font-size: 17px;
+  font-size: 14px;
 }
 .broker-workspace .inventory-folder .text-xs {
-  font-size: 14px;
+  font-size: 12px;
 }
 .broker-workspace .inventory-folder > span:first-child {
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--surface), var(--action-icon) 10%);
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 .workspace-content:has(.inventory-record) {
   max-width: none;
@@ -472,19 +486,19 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 @media (min-width: 1024px) {
   .broker-workspace > aside {
-    width: 310px;
+    width: 264px;
   }
   .broker-workspace > div.lg\:pl-64 {
-    padding-left: 310px;
+    padding-left: 264px;
   }
   .broker-workspace > aside > div > div:first-child {
-    height: 80px;
+    height: 64px;
   }
   .broker-workspace > div.lg\:pl-64 > header {
-    height: 80px;
+    height: 64px;
   }
   .broker-workspace .workspace-content {
-    padding: 17px 26px;
+    padding: 16px 20px;
   }
   .broker-workspace nav[aria-label='Workspace navigation'] > div:first-child input {
     height: 46px;
@@ -516,10 +530,10 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   .broker-workspace .workspace-page-header {
     background-size: 220px 90px;
     background-position: right top;
-    padding: 18px 16px;
+    padding: 12px 14px;
   }
   .broker-workspace .workspace-page-header h1 {
-    font-size: 25px;
+    font-size: 22px;
   }
   .broker-workspace .inventory-filters {
     padding: 16px;
@@ -531,10 +545,10 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 
 .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button) {
-  min-height: 54px;
-  font-size: 16px;
-  padding-inline: 22px;
-  border-radius: 15px;
+  min-height: 40px;
+  font-size: 14px;
+  padding-inline: 14px;
+  border-radius: 10px;
 }
 
 .broker-workspace .workspace-page-header {
@@ -543,16 +557,16 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 .broker-workspace .workspace-page-header p {
   font-size: 14px;
-  letter-spacing: 0.03em;
+  letter-spacing: normal;
 }
 .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(1) {
-  min-width: 194px;
+  min-width: 0;
 }
 .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(2) {
-  min-width: 190px;
+  min-width: 0;
 }
 .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(3) {
-  min-width: 215px;
+  min-width: 0;
 }
 .broker-workspace .inventory-folder > span:first-child svg {
   width: 24px;
@@ -569,7 +583,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 @media (min-width: 1024px) {
   .broker-workspace > aside > div > div:first-child {
-    padding-inline: 32px 24px;
+    padding-inline: 20px;
   }
   .broker-workspace > aside > div > .flex-1 {
     padding-inline: 20px;
@@ -594,7 +608,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
 }
 @media (min-width: 1024px) {
   .broker-workspace > aside > div > div:first-child {
-    padding-inline: 32px 24px;
+    padding-inline: 20px;
   }
   .broker-workspace > aside > div > div:first-child svg {
     width: 44px;
@@ -657,6 +671,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   outline: none;
 }
 .inventory-menu-item[data-highlighted] { background: var(--surface-2); }
+.inventory-menu-item:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: -2px; }
 .inventory-menu-item[data-disabled] { opacity: .5; pointer-events: none; }
 
 @media (min-width: 1024px) {
@@ -705,4 +720,13 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
     box-shadow: none;
   }
   .inventory-bulk-toolbar { padding-block: 5px; font-size: 12px; }
+}
+
+@media (pointer: coarse) {
+  .workspace-content :is(button, a).ui-button,
+  .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(n),
+  .broker-workspace .inventory-filters :is(button, select, input:not([type='checkbox']):not([type='range'])) {
+    min-height: 44px;
+    height: auto;
+  }
 }

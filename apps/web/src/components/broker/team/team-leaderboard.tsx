@@ -106,7 +106,7 @@ export function TeamLeaderboardView({ currentUserId, organizationId }: TeamLeade
               ))}
             </tbody>
           </table>
-          {!rows.length && <p className="p-8 text-center text-sm text-muted">No matching performance records.</p>}
+          {!rows.length && <p className="p-6 text-center text-sm text-muted">No matching performance records.</p>}
         </div>
       )}
     </div>

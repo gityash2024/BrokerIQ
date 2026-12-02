@@ -32,7 +32,7 @@ export default function VisitingCard() {
         <Loader />
       ) : (
         <>
-          <Card style={{ padding: 20, alignItems: 'center', gap: 8, marginTop: 12 }}>
+          <Card style={{ padding: 16, alignItems: 'center', gap: 8, marginTop: 12 }}>
             <Avatar name={q.data.agent?.name ?? q.data.org.name} uri={q.data.agent?.avatarUrl ?? q.data.org.logoUrl} size={72} />
             <Txt v="h3">{q.data.agent?.name ?? q.data.org.name}</Txt>
             {q.data.agent && <Txt v="small" color="muted">{`${q.data.agent.title} · ${q.data.org.name}`}</Txt>}

@@ -76,7 +76,7 @@ export default function ImportReview() {
       }
       back
     >
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 76 }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 76 }}>
         {previewOfImportId ? (
           <NativeCard>
             <Txt>Review what the latest extraction found.</Txt>

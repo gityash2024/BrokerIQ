@@ -30,9 +30,9 @@ export default function InviteBrokersPage() {
       {!d.enabled || !d.link ? (
         <Empty icon={<UserPlus className="size-6" />} title="Broker referrals अभी बंद हैं" text="BrokerIQ team इसे जल्द चालू करेगी।" />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <div className="space-y-6">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 p-6 text-white">
+        <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-4">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 p-4 text-white">
               <div className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10 blur-3xl" />
               <Gift className="size-8" />
               <p className="mt-3 font-display text-2xl font-extrabold">आपका invite code</p>

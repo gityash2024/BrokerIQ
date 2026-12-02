@@ -1,0 +1,6758 @@
+{
+  "roles": [
+    "SUPER_ADMIN",
+    "MODERATOR",
+    "SUPPORT",
+    "BROKER_ADMIN",
+    "SUB_BROKER_ADMIN",
+    "BROKER_AGENT",
+    "PROPERTY_OWNER",
+    "USER"
+  ],
+  "routes": [
+    {
+      "platform": "web",
+      "route": "/forgot",
+      "file": "apps/web/src/app/(auth)/forgot/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/login",
+      "file": "apps/web/src/app/(auth)/login/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/signup",
+      "file": "apps/web/src/app/(auth)/signup/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account-deletion",
+      "file": "apps/web/src/app/(site)/account-deletion/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/blog/[slug]",
+      "file": "apps/web/src/app/(site)/blog/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/blog",
+      "file": "apps/web/src/app/(site)/blog/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/brokers/[slug]",
+      "file": "apps/web/src/app/(site)/brokers/[slug]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/brokers",
+      "file": "apps/web/src/app/(site)/brokers/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/buy",
+      "file": "apps/web/src/app/(site)/buy/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/commercial",
+      "file": "apps/web/src/app/(site)/commercial/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/compare",
+      "file": "apps/web/src/app/(site)/compare/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/contact",
+      "file": "apps/web/src/app/(site)/contact/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/feedback/[id]",
+      "file": "apps/web/src/app/(site)/feedback/[id]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/feedback",
+      "file": "apps/web/src/app/(site)/feedback/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/for-brokers",
+      "file": "apps/web/src/app/(site)/for-brokers/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/guides",
+      "file": "apps/web/src/app/(site)/guides/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/help",
+      "file": "apps/web/src/app/(site)/help/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/invite/[token]",
+      "file": "apps/web/src/app/(site)/invite/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/localities",
+      "file": "apps/web/src/app/(site)/localities/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/locality/[slug]",
+      "file": "apps/web/src/app/(site)/locality/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/notification",
+      "file": "apps/web/src/app/(site)/notification/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/p/[slug]",
+      "file": "apps/web/src/app/(site)/p/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/",
+      "file": "apps/web/src/app/(site)/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/pay/[token]",
+      "file": "apps/web/src/app/(site)/pay/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/plots",
+      "file": "apps/web/src/app/(site)/plots/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/post-property",
+      "file": "apps/web/src/app/(site)/post-property/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/projects/[slug]",
+      "file": "apps/web/src/app/(site)/projects/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/projects",
+      "file": "apps/web/src/app/(site)/projects/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/property/[slug]",
+      "file": "apps/web/src/app/(site)/property/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/rent/[slug]",
+      "file": "apps/web/src/app/(site)/rent/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/rent",
+      "file": "apps/web/src/app/(site)/rent/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/s/[code]",
+      "file": "apps/web/src/app/(site)/s/[code]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/shortlist/[token]",
+      "file": "apps/web/src/app/(site)/shortlist/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/tools/fair-rent",
+      "file": "apps/web/src/app/(site)/tools/fair-rent/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/tools",
+      "file": "apps/web/src/app/(site)/tools/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/agreements/new",
+      "file": "apps/web/src/app/account/agreements/new/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/agreements",
+      "file": "apps/web/src/app/account/agreements/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/enquiries",
+      "file": "apps/web/src/app/account/enquiries/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/feedback",
+      "file": "apps/web/src/app/account/feedback/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/flatmates",
+      "file": "apps/web/src/app/account/flatmates/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/invite",
+      "file": "apps/web/src/app/account/invite/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/listings/[id]/edit",
+      "file": "apps/web/src/app/account/listings/[id]/edit/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/listings/new",
+      "file": "apps/web/src/app/account/listings/new/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/listings",
+      "file": "apps/web/src/app/account/listings/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/messages",
+      "file": "apps/web/src/app/account/messages/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/notifications",
+      "file": "apps/web/src/app/account/notifications/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account",
+      "file": "apps/web/src/app/account/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/privacy",
+      "file": "apps/web/src/app/account/privacy/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/profile",
+      "file": "apps/web/src/app/account/profile/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/rent",
+      "file": "apps/web/src/app/account/rent/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/requirements",
+      "file": "apps/web/src/app/account/requirements/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/saved",
+      "file": "apps/web/src/app/account/saved/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/searches",
+      "file": "apps/web/src/app/account/searches/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/account/visits",
+      "file": "apps/web/src/app/account/visits/page.tsx",
+      "module": "account",
+      "roles": [
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/activity",
+      "file": "apps/web/src/app/admin/activity/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/amenities",
+      "file": "apps/web/src/app/admin/amenities/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/audit",
+      "file": "apps/web/src/app/admin/audit/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/blocklist",
+      "file": "apps/web/src/app/admin/blocklist/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/blog",
+      "file": "apps/web/src/app/admin/blog/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/broadcasts",
+      "file": "apps/web/src/app/admin/broadcasts/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/broker-invites",
+      "file": "apps/web/src/app/admin/broker-invites/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/brokers/[id]/connectors",
+      "file": "apps/web/src/app/admin/brokers/[id]/connectors/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/brokers",
+      "file": "apps/web/src/app/admin/brokers/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/builders",
+      "file": "apps/web/src/app/admin/builders/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/business/[resource]/[id]",
+      "file": "apps/web/src/app/admin/business/[resource]/[id]/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/business",
+      "file": "apps/web/src/app/admin/business/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/chat-reports",
+      "file": "apps/web/src/app/admin/chat-reports/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/content",
+      "file": "apps/web/src/app/admin/content/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/coupons",
+      "file": "apps/web/src/app/admin/coupons/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/enquiries",
+      "file": "apps/web/src/app/admin/enquiries/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/faqs",
+      "file": "apps/web/src/app/admin/faqs/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/feedback",
+      "file": "apps/web/src/app/admin/feedback/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/health",
+      "file": "apps/web/src/app/admin/health/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/homepage/[id]/edit",
+      "file": "apps/web/src/app/admin/homepage/[id]/edit/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/homepage",
+      "file": "apps/web/src/app/admin/homepage/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory/[id]/edit",
+      "file": "apps/web/src/app/admin/inventory/[id]/edit/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory/[id]",
+      "file": "apps/web/src/app/admin/inventory/[id]/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory/[id]/publish",
+      "file": "apps/web/src/app/admin/inventory/[id]/publish/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory/directory",
+      "file": "apps/web/src/app/admin/inventory/directory/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory/new",
+      "file": "apps/web/src/app/admin/inventory/new/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/inventory",
+      "file": "apps/web/src/app/admin/inventory/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/kyc",
+      "file": "apps/web/src/app/admin/kyc/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/listings",
+      "file": "apps/web/src/app/admin/listings/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/localities",
+      "file": "apps/web/src/app/admin/localities/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/locality-reviews",
+      "file": "apps/web/src/app/admin/locality-reviews/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/moderation",
+      "file": "apps/web/src/app/admin/moderation/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/modules",
+      "file": "apps/web/src/app/admin/modules/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/notifications",
+      "file": "apps/web/src/app/admin/notifications/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/organic/[view]",
+      "file": "apps/web/src/app/admin/organic/[view]/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/organic/workflows",
+      "file": "apps/web/src/app/admin/organic/workflows/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin",
+      "file": "apps/web/src/app/admin/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/pages",
+      "file": "apps/web/src/app/admin/pages/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/payments",
+      "file": "apps/web/src/app/admin/payments/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/plans",
+      "file": "apps/web/src/app/admin/plans/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/projects",
+      "file": "apps/web/src/app/admin/projects/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/reports",
+      "file": "apps/web/src/app/admin/reports/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/services",
+      "file": "apps/web/src/app/admin/services/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/settings/app",
+      "file": "apps/web/src/app/admin/settings/app/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/settings/flags",
+      "file": "apps/web/src/app/admin/settings/flags/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/settings/integrations",
+      "file": "apps/web/src/app/admin/settings/integrations/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/subscriptions",
+      "file": "apps/web/src/app/admin/subscriptions/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/support",
+      "file": "apps/web/src/app/admin/support/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/system",
+      "file": "apps/web/src/app/admin/system/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/team/[id]",
+      "file": "apps/web/src/app/admin/team/[id]/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/team/[id]/permissions",
+      "file": "apps/web/src/app/admin/team/[id]/permissions/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/team/leaderboard",
+      "file": "apps/web/src/app/admin/team/leaderboard/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/team",
+      "file": "apps/web/src/app/admin/team/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/team/time-logging",
+      "file": "apps/web/src/app/admin/team/time-logging/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/templates",
+      "file": "apps/web/src/app/admin/templates/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/user-data/[id]",
+      "file": "apps/web/src/app/admin/user-data/[id]/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/user-data",
+      "file": "apps/web/src/app/admin/user-data/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/users",
+      "file": "apps/web/src/app/admin/users/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/admin/visit-verification",
+      "file": "apps/web/src/app/admin/visit-verification/page.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/activity",
+      "file": "apps/web/src/app/broker/activity/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/agreements/new",
+      "file": "apps/web/src/app/broker/agreements/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/agreements",
+      "file": "apps/web/src/app/broker/agreements/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/analytics",
+      "file": "apps/web/src/app/broker/analytics/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/automations/[id]/edit",
+      "file": "apps/web/src/app/broker/automations/[id]/edit/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/automations/new",
+      "file": "apps/web/src/app/broker/automations/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/automations",
+      "file": "apps/web/src/app/broker/automations/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/billing",
+      "file": "apps/web/src/app/broker/billing/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/campaigns/[id]",
+      "file": "apps/web/src/app/broker/campaigns/[id]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/campaigns/new",
+      "file": "apps/web/src/app/broker/campaigns/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/campaigns",
+      "file": "apps/web/src/app/broker/campaigns/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/connectors",
+      "file": "apps/web/src/app/broker/connectors/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/deals/[id]/edit",
+      "file": "apps/web/src/app/broker/deals/[id]/edit/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/deals/new",
+      "file": "apps/web/src/app/broker/deals/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/deals",
+      "file": "apps/web/src/app/broker/deals/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/feedback",
+      "file": "apps/web/src/app/broker/feedback/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/follow-ups",
+      "file": "apps/web/src/app/broker/follow-ups/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/imports/[id]",
+      "file": "apps/web/src/app/broker/imports/[id]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/imports",
+      "file": "apps/web/src/app/broker/imports/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inbox",
+      "file": "apps/web/src/app/broker/inbox/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/[id]/edit",
+      "file": "apps/web/src/app/broker/inventory/[id]/edit/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/[id]",
+      "file": "apps/web/src/app/broker/inventory/[id]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/[id]/publish",
+      "file": "apps/web/src/app/broker/inventory/[id]/publish/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/data",
+      "file": "apps/web/src/app/broker/inventory/data/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/directory",
+      "file": "apps/web/src/app/broker/inventory/directory/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/new",
+      "file": "apps/web/src/app/broker/inventory/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory",
+      "file": "apps/web/src/app/broker/inventory/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/inventory/pdf",
+      "file": "apps/web/src/app/broker/inventory/pdf/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/invite-brokers",
+      "file": "apps/web/src/app/broker/invite-brokers/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/invoices/new",
+      "file": "apps/web/src/app/broker/invoices/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/invoices",
+      "file": "apps/web/src/app/broker/invoices/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/kyc",
+      "file": "apps/web/src/app/broker/kyc/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/[id]",
+      "file": "apps/web/src/app/broker/leads/[id]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/[id]/photos",
+      "file": "apps/web/src/app/broker/leads/[id]/photos/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/new",
+      "file": "apps/web/src/app/broker/leads/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads",
+      "file": "apps/web/src/app/broker/leads/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/requirements/[id]/convert",
+      "file": "apps/web/src/app/broker/leads/requirements/[id]/convert/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/requirements/[id]/edit",
+      "file": "apps/web/src/app/broker/leads/requirements/[id]/edit/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/requirements/new",
+      "file": "apps/web/src/app/broker/leads/requirements/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/leads/requirements",
+      "file": "apps/web/src/app/broker/leads/requirements/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/listings/[id]/edit",
+      "file": "apps/web/src/app/broker/listings/[id]/edit/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/listings/new",
+      "file": "apps/web/src/app/broker/listings/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/listings",
+      "file": "apps/web/src/app/broker/listings/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/network",
+      "file": "apps/web/src/app/broker/network/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/notifications",
+      "file": "apps/web/src/app/broker/notifications/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/onboarding",
+      "file": "apps/web/src/app/broker/onboarding/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/owners",
+      "file": "apps/web/src/app/broker/owners/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker",
+      "file": "apps/web/src/app/broker/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/performance",
+      "file": "apps/web/src/app/broker/performance/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/pipeline",
+      "file": "apps/web/src/app/broker/pipeline/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/privacy",
+      "file": "apps/web/src/app/broker/privacy/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/publications",
+      "file": "apps/web/src/app/broker/publications/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/reports",
+      "file": "apps/web/src/app/broker/reports/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/reviews",
+      "file": "apps/web/src/app/broker/reviews/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/scanner/listing-drafts",
+      "file": "apps/web/src/app/broker/scanner/listing-drafts/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/scanner",
+      "file": "apps/web/src/app/broker/scanner/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/settings",
+      "file": "apps/web/src/app/broker/settings/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team/[id]",
+      "file": "apps/web/src/app/broker/team/[id]/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team/[id]/permissions",
+      "file": "apps/web/src/app/broker/team/[id]/permissions/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team/invite",
+      "file": "apps/web/src/app/broker/team/invite/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team/leaderboard",
+      "file": "apps/web/src/app/broker/team/leaderboard/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team",
+      "file": "apps/web/src/app/broker/team/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/team/time-logging",
+      "file": "apps/web/src/app/broker/team/time-logging/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/tokens",
+      "file": "apps/web/src/app/broker/tokens/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/upcoming",
+      "file": "apps/web/src/app/broker/upcoming/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/visits/maps",
+      "file": "apps/web/src/app/broker/visits/maps/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/visits/new",
+      "file": "apps/web/src/app/broker/visits/new/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/visits",
+      "file": "apps/web/src/app/broker/visits/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/broker/whatsapp-broadcast",
+      "file": "apps/web/src/app/broker/whatsapp-broadcast/page.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/card/[slug]",
+      "file": "apps/web/src/app/card/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/i/[token]",
+      "file": "apps/web/src/app/i/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/o/[token]",
+      "file": "apps/web/src/app/o/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/owner",
+      "file": "apps/web/src/app/owner/page.tsx",
+      "module": "owner",
+      "roles": [
+        "PROPERTY_OWNER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/photos/[token]",
+      "file": "apps/web/src/app/photos/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/sign/[token]",
+      "file": "apps/web/src/app/sign/[token]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/activity",
+      "file": "apps/web/src/app/user/account/activity/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/enquiries",
+      "file": "apps/web/src/app/user/account/enquiries/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/feedback",
+      "file": "apps/web/src/app/user/account/feedback/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/listings/[id]/edit",
+      "file": "apps/web/src/app/user/account/listings/[id]/edit/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/listings/new",
+      "file": "apps/web/src/app/user/account/listings/new/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/listings",
+      "file": "apps/web/src/app/user/account/listings/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/messages",
+      "file": "apps/web/src/app/user/account/messages/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/notifications",
+      "file": "apps/web/src/app/user/account/notifications/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account",
+      "file": "apps/web/src/app/user/account/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/privacy",
+      "file": "apps/web/src/app/user/account/privacy/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/profile",
+      "file": "apps/web/src/app/user/account/profile/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/requirements",
+      "file": "apps/web/src/app/user/account/requirements/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/saved",
+      "file": "apps/web/src/app/user/account/saved/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/searches",
+      "file": "apps/web/src/app/user/account/searches/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/account/visits",
+      "file": "apps/web/src/app/user/account/visits/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/brokers/[slug]",
+      "file": "apps/web/src/app/user/brokers/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/brokers",
+      "file": "apps/web/src/app/user/brokers/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/commercial",
+      "file": "apps/web/src/app/user/commercial/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/localities",
+      "file": "apps/web/src/app/user/localities/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/locality/[slug]",
+      "file": "apps/web/src/app/user/locality/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user",
+      "file": "apps/web/src/app/user/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/post-property",
+      "file": "apps/web/src/app/user/post-property/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/property/[slug]",
+      "file": "apps/web/src/app/user/property/[slug]/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "web",
+      "route": "/user/search",
+      "file": "apps/web/src/app/user/search/page.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/automations",
+      "file": "apps/mobile/app/(broker)/automations.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/dashboard",
+      "file": "apps/mobile/app/(broker)/dashboard.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inbox",
+      "file": "apps/mobile/app/(broker)/inbox.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory-ledger",
+      "file": "apps/mobile/app/(broker)/inventory-ledger.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory-survey",
+      "file": "apps/mobile/app/(broker)/inventory-survey.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory",
+      "file": "apps/mobile/app/(broker)/inventory.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/kyc",
+      "file": "apps/mobile/app/(broker)/kyc.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/leads",
+      "file": "apps/mobile/app/(broker)/leads.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/more",
+      "file": "apps/mobile/app/(broker)/more.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/home",
+      "file": "apps/mobile/app/(user)/home.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/messages",
+      "file": "apps/mobile/app/(user)/messages.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/profile",
+      "file": "apps/mobile/app/(user)/profile.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/saved",
+      "file": "apps/mobile/app/(user)/saved.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/search",
+      "file": "apps/mobile/app/(user)/search.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/add-lead",
+      "file": "apps/mobile/app/add-lead.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/admin",
+      "file": "apps/mobile/app/admin.tsx",
+      "module": "admin",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/agent-assignments/[id]",
+      "file": "apps/mobile/app/agent-assignments/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/agent-kyc",
+      "file": "apps/mobile/app/agent-kyc.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/agreements/new",
+      "file": "apps/mobile/app/agreements/new.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/agreements",
+      "file": "apps/mobile/app/agreements.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/analytics",
+      "file": "apps/mobile/app/analytics.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/area-directory",
+      "file": "apps/mobile/app/area-directory.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/billing",
+      "file": "apps/mobile/app/billing.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/boost",
+      "file": "apps/mobile/app/boost.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/broker/[slug]",
+      "file": "apps/mobile/app/broker/[slug].tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/broker-onboarding",
+      "file": "apps/mobile/app/broker-onboarding.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/broker-settings",
+      "file": "apps/mobile/app/broker-settings.tsx",
+      "module": "broker",
+      "roles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/campaigns/[id]",
+      "file": "apps/mobile/app/campaigns/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/campaigns/new",
+      "file": "apps/mobile/app/campaigns/new.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/campaigns",
+      "file": "apps/mobile/app/campaigns.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/capture",
+      "file": "apps/mobile/app/capture.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/chat/[id]",
+      "file": "apps/mobile/app/chat/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/compare",
+      "file": "apps/mobile/app/compare.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/connect-approve",
+      "file": "apps/mobile/app/connect-approve.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/connectors",
+      "file": "apps/mobile/app/connectors.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/customer-overview",
+      "file": "apps/mobile/app/customer-overview.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/customer-requirements/new",
+      "file": "apps/mobile/app/customer-requirements/new.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/customer-requirements",
+      "file": "apps/mobile/app/customer-requirements.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/dashboard-records",
+      "file": "apps/mobile/app/dashboard-records.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/data-consent",
+      "file": "apps/mobile/app/data-consent.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/deals",
+      "file": "apps/mobile/app/deals.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/drafts",
+      "file": "apps/mobile/app/drafts.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/edit-profile",
+      "file": "apps/mobile/app/edit-profile.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/enquiries",
+      "file": "apps/mobile/app/enquiries.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/feedback",
+      "file": "apps/mobile/app/feedback.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/field-verify",
+      "file": "apps/mobile/app/field-verify.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/flatmates",
+      "file": "apps/mobile/app/flatmates.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/follow-ups",
+      "file": "apps/mobile/app/follow-ups.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/handle-share",
+      "file": "apps/mobile/app/handle-share.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/import-review/[id]",
+      "file": "apps/mobile/app/import-review/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/",
+      "file": "apps/mobile/app/index.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inspection/[tenancyId]",
+      "file": "apps/mobile/app/inspection/[tenancyId].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory/[id]",
+      "file": "apps/mobile/app/inventory/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory-edit",
+      "file": "apps/mobile/app/inventory-edit.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/inventory-listings",
+      "file": "apps/mobile/app/inventory-listings.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/invite-brokers",
+      "file": "apps/mobile/app/invite-brokers.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/invite",
+      "file": "apps/mobile/app/invite.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/invoices/new",
+      "file": "apps/mobile/app/invoices/new.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/invoices",
+      "file": "apps/mobile/app/invoices.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/lead/[id]",
+      "file": "apps/mobile/app/lead/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/lead-share-photos",
+      "file": "apps/mobile/app/lead-share-photos.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/leaderboard",
+      "file": "apps/mobile/app/leaderboard.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/listing-scanner",
+      "file": "apps/mobile/app/listing-scanner.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/locality/[slug]",
+      "file": "apps/mobile/app/locality/[slug].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/login",
+      "file": "apps/mobile/app/login.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/my-listings",
+      "file": "apps/mobile/app/my-listings.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/my-rent",
+      "file": "apps/mobile/app/my-rent.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/my-visits",
+      "file": "apps/mobile/app/my-visits.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/network",
+      "file": "apps/mobile/app/network.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/notifications",
+      "file": "apps/mobile/app/notifications.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/onboarding",
+      "file": "apps/mobile/app/onboarding.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/owner-properties",
+      "file": "apps/mobile/app/owner-properties.tsx",
+      "module": "owner",
+      "roles": [
+        "PROPERTY_OWNER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/owner-property-edit",
+      "file": "apps/mobile/app/owner-property-edit.tsx",
+      "module": "owner",
+      "roles": [
+        "PROPERTY_OWNER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/owners",
+      "file": "apps/mobile/app/owners.tsx",
+      "module": "owner",
+      "roles": [
+        "PROPERTY_OWNER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/pdf-inventory",
+      "file": "apps/mobile/app/pdf-inventory.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/performance",
+      "file": "apps/mobile/app/performance.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/photo-branding",
+      "file": "apps/mobile/app/photo-branding.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/photos/[token]",
+      "file": "apps/mobile/app/photos/[token].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/pipeline",
+      "file": "apps/mobile/app/pipeline.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/post-property",
+      "file": "apps/mobile/app/post-property.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/privacy",
+      "file": "apps/mobile/app/privacy.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/product-tools",
+      "file": "apps/mobile/app/product-tools.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/project/[slug]",
+      "file": "apps/mobile/app/project/[slug].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/property/[slug]",
+      "file": "apps/mobile/app/property/[slug].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/publication-reviews",
+      "file": "apps/mobile/app/publication-reviews.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/publish-rental",
+      "file": "apps/mobile/app/publish-rental.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/reports",
+      "file": "apps/mobile/app/reports.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/requirement-edit",
+      "file": "apps/mobile/app/requirement-edit.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/requirements",
+      "file": "apps/mobile/app/requirements.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/scanner",
+      "file": "apps/mobile/app/scanner.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/schedule-visit",
+      "file": "apps/mobile/app/schedule-visit.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/services",
+      "file": "apps/mobile/app/services.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/team-invite",
+      "file": "apps/mobile/app/team-invite.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/team-member/[id]/permissions",
+      "file": "apps/mobile/app/team-member/[id]/permissions.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/team-member/[id]",
+      "file": "apps/mobile/app/team-member/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/team",
+      "file": "apps/mobile/app/team.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/time-logging",
+      "file": "apps/mobile/app/time-logging.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/tokens",
+      "file": "apps/mobile/app/tokens.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/tools",
+      "file": "apps/mobile/app/tools.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/verify-tenant",
+      "file": "apps/mobile/app/verify-tenant.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/visiting-card",
+      "file": "apps/mobile/app/visiting-card.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/visits-maps",
+      "file": "apps/mobile/app/visits-maps.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/visits",
+      "file": "apps/mobile/app/visits.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/wa/[id]",
+      "file": "apps/mobile/app/wa/[id].tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": true,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/wa/compose",
+      "file": "apps/mobile/app/wa/compose.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    },
+    {
+      "platform": "mobile",
+      "route": "/whatsapp-broadcast",
+      "file": "apps/mobile/app/whatsapp-broadcast.tsx",
+      "module": "public/customer",
+      "roles": [
+        "SUPER_ADMIN",
+        "MODERATOR",
+        "SUPPORT",
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN",
+        "BROKER_AGENT",
+        "PROPERTY_OWNER",
+        "USER"
+      ],
+      "dynamic": false,
+      "sourceReview": "PENDING",
+      "visualVerification": "PENDING",
+      "functionalVerification": "PENDING"
+    }
+  ],
+  "components": [
+    {
+      "file": "apps/web/src/components/admin/business-workspace.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/admin/controls.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/admin/create-broker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/admin/crud.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/admin/homepage-builder.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/assistant/assistant.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/assistant/presentation.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/add-lead.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/agent-kyc-pipeline.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/agent-location-tracker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/automations.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/bits.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/campaigns.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/date-range-filter.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/deals.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/export-toolbar.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/growth-tools.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/inbox-folders.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/inbox-property-share.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/inventory-detail-access.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/inventory-whatsapp-dialog.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/invoices.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/kyc-history.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/kyc-media.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/kyc-workflow.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/advanced-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/capture-workspace.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/client-requirement-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/directory-details.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-bulk-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-details.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-entry-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-filter-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-folder-controls.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-folders.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-hierarchy-picker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-record-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-record-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-row-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-status-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-tabs.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-unit-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-workspace.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/lead-requirements.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/private-source.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/property-extras.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/property-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/property-media.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/property-owner-panel.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/public-publish.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/publication-review.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/requirement-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/requirement-record-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/requirement-record-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/survey-location-field.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/survey-phone-action.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/survey-photo-action.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/survey-property-matches.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/lead-picker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/lease-tools.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/legacy-listing-scanner.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/linked-message.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/portal-pack.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/quick-search.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/share-inventory-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/share-kit.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/share-photo-files-on-mobile.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/sms-thread.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/team/delegated-permissions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/team/permissions-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/team/team-leaderboard.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-itinerary.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-properties.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-property-picker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-schedule-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-shortlist.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-slots.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/agent-assignment-details.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/agent-assignments.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/dashboard.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/inventory-overview.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/owner-submissions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/recent.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/records.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/dashboard/today-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/feedback/feedback-widget.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/feedback/my-feedback.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/feedback/roadmap-board.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/home/sections.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/i18n/language-picker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/admin-dashboard-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/dashboard-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/inbox-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/inventory-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/marketplace-home-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/legacy/signup-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/motion/reveal.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/connect-profile.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/delete-account.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/email-delivery.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/integration-card.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/module-access.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/notifications-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/product-catalog.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/profile-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/panel/shell.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/privacy/privacy.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/agreements.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/auth-shell.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/broker-landing.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/cards.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/chat-view.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/compare-view.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/contact-card.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/emi.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/fair-rent.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/faq-list.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/footer.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/gallery.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/google-button.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/header.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/listing-card.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/listing-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/localities-explorer.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/login-otp-dialog.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/map-view.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/map.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/microsite-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/my-listings.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/otp-confirm.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/page-shell.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/photo-uploader.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/project-enquiry.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/property-extras.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/property-view.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/require-auth.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/requirement.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/save-button.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/search-box.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/search-page.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/search-route.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/services.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/tenant-verify.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/tools-hub.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/trend-chart.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/video-join.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/visit-token.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/site/web-push.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/api-error.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/area-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/back-button.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/budget-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/button.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/date-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/dialog.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/field.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/list-jump.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/misc.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/request-loader.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/sortable-header.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/tabs.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/web/src/components/ui/theme-toggle.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/area-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/assistant-presentation.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/assistant.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/budget-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/campaigns.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/cards.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/compact-filter-grid.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/crm.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/date-entry-input.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/date-time-field.native.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/date-time-field.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/delegated-permissions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/error-boundary.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/fair-rent.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/inbox-folders.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/inbox-property-share.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/inventory-detail-access.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/inventory-lead-share.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/keyboard-scroll-view.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/language.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/lead-contact-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/linked-message.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/list-jump.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/listing.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/listings-manager.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/login-otp-form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/login-prompt.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/management-export.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/map.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/notification-bell.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/notification-navigation.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/property-extras.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/property-media-preview.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/razorpay.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/request-loader.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/share-inventory-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/share-photo-files-button.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/tab-bar.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/time-logging-card.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/visit-properties.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/components/visit-property-picker.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/advanced-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/agent-assignment-details.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/agent-assignments.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/client-requirement-filters.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/connect-profile.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/connect-recording-player.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/dashboard.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/directory-details.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/draft-pump.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/entity-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/form.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-bulk-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-entry-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-filter-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-folder-controls.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-folders.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-ledger.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-overview.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-record-actions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-tabs.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-unit-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/kyc-history.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/kyc-media.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/kyc-workflow.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/legacy-draft-recovery.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/module-gate.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/owner-submissions.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/performance.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/property-card.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/property-date-field.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/property-extras.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/property-media.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/property-owner-panel.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/publication-review.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/screen.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/source-image.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/survey-contact-fields.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/survey-location-field.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/survey-phone-action.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/survey-photo-action.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/survey-property-matches.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/launch/workspace.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/ui/index.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/dashboard.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/inbox.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/inventory.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/leads.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/listing-scanner.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/onboarding.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    },
+    {
+      "file": "apps/mobile/src/legacy/requirements.tsx",
+      "sourceReview": "PENDING",
+      "verification": "PENDING"
+    }
+  ]
+}

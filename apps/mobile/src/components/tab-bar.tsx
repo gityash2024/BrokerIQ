@@ -48,7 +48,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           backgroundColor: isDark ? 'rgba(18, 22, 38, 0.96)' : 'rgba(255, 255, 255, 0.96)',
           borderWidth: 1,
           borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-          borderRadius: 24,
+          borderRadius: 16,
           paddingVertical: 6,
           paddingHorizontal: 6,
           shadowColor: '#000',

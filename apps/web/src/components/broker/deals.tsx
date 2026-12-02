@@ -297,7 +297,7 @@ function DealEditor({ deal }: { deal: any }) {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
+      <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           {isNew && (
             <Field label="Lead" required className="sm:col-span-2">

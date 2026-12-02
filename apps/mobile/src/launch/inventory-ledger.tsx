@@ -244,7 +244,7 @@ export function InventoryLedger() {
                     style={{
                       paddingHorizontal: 13,
                       paddingVertical: 7,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderWidth: 1,
                       borderColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : `${c.line}90`,
                       backgroundColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? `${c.brand}20` : c.surface,
@@ -271,7 +271,7 @@ export function InventoryLedger() {
                       gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderWidth: 1,
                       borderColor: filters.onlyMine === 'true' ? c.brand : `${c.line}90`,
                       backgroundColor: filters.onlyMine === 'true' ? `${c.brand}20` : c.surface,
@@ -301,7 +301,7 @@ export function InventoryLedger() {
                     style={{
                       paddingHorizontal: 13,
                       paddingVertical: 7,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderWidth: 1,
                       borderColor: filters.availability === 'AVAILABLE' ? c.success : `${c.line}90`,
                       backgroundColor: filters.availability === 'AVAILABLE' ? `${c.success}20` : c.surface,
@@ -325,7 +325,7 @@ export function InventoryLedger() {
                     style={{
                       paddingHorizontal: 13,
                       paddingVertical: 7,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderWidth: 1,
                       borderColor: filters.purpose === 'RENT' ? c.brand : `${c.line}90`,
                       backgroundColor: filters.purpose === 'RENT' ? `${c.brand}20` : c.surface,
@@ -349,7 +349,7 @@ export function InventoryLedger() {
                     style={{
                       paddingHorizontal: 13,
                       paddingVertical: 7,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderWidth: 1,
                       borderColor: filters.purpose === 'SALE' ? '#F59E0B' : `${c.line}90`,
                       backgroundColor: filters.purpose === 'SALE' ? '#F59E0B20' : c.surface,
@@ -375,7 +375,7 @@ export function InventoryLedger() {
                       style={{
                         paddingHorizontal: 13,
                         paddingVertical: 7,
-                        borderRadius: 20,
+                        borderRadius: 14,
                         borderWidth: 1,
                         borderColor: filters.sector === s.sector ? c.brand : `${c.line}90`,
                         backgroundColor: filters.sector === s.sector ? `${c.brand}20` : c.surface,
@@ -414,7 +414,7 @@ export function InventoryLedger() {
               </View>
 
               {query.error && (
-                <View style={{ padding: 20, gap: 12 }}>
+                <View style={{ padding: 16, gap: 12 }}>
                   <Txt color="danger">{errorMessage(query.error)}</Txt>
                   <Button title="Retry" variant="secondary" onPress={() => query.refetch()} />
                 </View>
@@ -423,7 +423,7 @@ export function InventoryLedger() {
           }
           data={rows}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 28 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: 28 }}
           renderItem={({ item }) => (
             <View style={{ gap: 6 }}>
               <PropertyCard
@@ -500,7 +500,7 @@ export function InventoryLedger() {
               </View>
             )
           }
-          ListFooterComponent={query.isFetchingNextPage ? <InlineLoader style={{ padding: 20 }} /> : null}
+          ListFooterComponent={query.isFetchingNextPage ? <InlineLoader style={{ padding: 16 }} /> : null}
         />
         {scroll.visible && query.data && (
           <ListJumpControls

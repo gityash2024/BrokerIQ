@@ -46,7 +46,7 @@ function RequirementsInner() {
           action={<RequirementButton variant="primary" />}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
           <div className="space-y-3">
             {list.data.map((r) => (
               <article key={r.id} className={`card p-4 transition ${active === r.id ? 'border-brand-500 ring-2 ring-brand-500/20' : 'hover:border-brand-300'}`}>

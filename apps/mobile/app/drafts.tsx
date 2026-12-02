@@ -62,7 +62,7 @@ export default function Drafts() {
   }
   const content = (
     <>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
         {error && <Txt color="danger">{error}</Txt>}
         {!!preserved.data?.legacy && (
           <Txt color="muted">
@@ -105,7 +105,7 @@ export default function Drafts() {
         }}
         ListFooterComponent={list.hasNextPage ? <Button title="Load more" onPress={() => list.fetchNextPage()} /> : null}
         keyExtractor={(r) => r.id}
-        contentContainerStyle={{ padding: 20, gap: 12 }}
+        contentContainerStyle={{ padding: 16, gap: 12 }}
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         ListEmptyComponent={list.error ? <ErrorView error={list.error} /> : <Txt color="muted">No saved drafts</Txt>}

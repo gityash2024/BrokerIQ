@@ -48,7 +48,7 @@ export default function HealthPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className={cn(
-              'flex items-center gap-4 rounded-3xl p-6 text-white',
+              'flex items-center gap-4 rounded-2xl p-4 text-white',
               d.status === 'ok' ? 'bg-gradient-to-r from-emerald-600 to-teal-600' : 'bg-gradient-to-r from-rose-600 to-orange-600',
             )}
           >

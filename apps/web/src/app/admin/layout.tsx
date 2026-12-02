@@ -112,7 +112,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const moderation = pathname === '/admin/moderation';
   return (
     <RequireAuth roles={moderation ? ['SUPER_ADMIN', 'MODERATOR'] : ['SUPER_ADMIN']} preserveSearch={moderation}>
-      {user?.role === 'MODERATOR' ? <main className="mx-auto max-w-5xl p-4 sm:p-6">{children}</main> : <Inner>{children}</Inner>}
+      {user?.role === 'MODERATOR' ? <main className="mx-auto max-w-5xl p-4 sm:p-4">{children}</main> : <Inner>{children}</Inner>}
     </RequireAuth>
   );
 }

@@ -184,7 +184,7 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
       back
     >
       <View style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 16, paddingBottom: 40 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16, paddingBottom: 40 }}>
           <WorkspaceHero
             label="CAPTURE → REVIEW → SAVE"
             title="Every source. One clear workflow."

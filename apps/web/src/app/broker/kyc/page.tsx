@@ -1566,9 +1566,9 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
           )}
 
           {/* KYC Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {/* Section 1: Aadhaar Card */}
-            <div className={cn('card p-6 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
+            <div className={cn('card p-4 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <CreditCard className="size-5 text-saffron-500" />
@@ -1652,7 +1652,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             </div>
 
             {/* Section 2: PAN Card */}
-            <div className={cn('card p-6 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
+            <div className={cn('card p-4 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <CreditCard className="size-5 text-blue-500" />
@@ -1730,7 +1730,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             </div>
 
             {/* Section 3: Face Liveliness Camera Pipeline */}
-            <div className={cn('card p-6 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
+            <div className={cn('card p-4 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div>
                   <h3 className="font-bold text-base">3. Face Liveliness • 3-स्टेप चेहरा सत्यापन</h3>

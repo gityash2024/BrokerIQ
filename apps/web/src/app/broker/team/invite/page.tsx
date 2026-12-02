@@ -49,7 +49,7 @@ export default function InvitePage() {
         }
       />
       {user?.role === 'BROKER_ADMIN' ? (
-        <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
+        <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-4">
           {result ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">

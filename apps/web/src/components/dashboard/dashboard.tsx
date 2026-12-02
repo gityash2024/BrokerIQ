@@ -184,13 +184,10 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
   const d = q.data;
   const name = user?.name.split(' ')[0] ?? '';
   return (
-    <div className="space-y-6">
-      <header className="workspace-hero flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+    <div className="space-y-4">
+      <header className="workspace-hero flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <p className="section-kicker">
-            {role === 'admin' ? 'PLATFORM INTELLIGENCE' : role === 'broker' ? 'YOUR BUSINESS, IN FOCUS' : 'YOUR PROPERTY JOURNEY'}
-          </p>
-          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
             {role === 'admin' ? (
               'A clearer view of BrokerIQ.'
             ) : (
@@ -200,7 +197,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
               </>
             )}
           </h1>
-          <p className="mt-2 max-w-lg text-sm text-muted">
+          <p className="mt-1 max-w-lg text-sm text-muted">
             {role === 'admin'
               ? 'People, properties and the work that needs your attention.'
               : role === 'broker'

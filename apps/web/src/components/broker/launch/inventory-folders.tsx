@@ -442,7 +442,7 @@ export function InventoryFoldersPage({
               count={records.data?.total ?? 0}
             />
           )}
-          {!records.data?.items.length && <p className="rounded-2xl border border-line p-6 text-muted">No properties match this view.</p>}
+          {!records.data?.items.length && <p className="rounded-2xl border border-line p-4 text-muted">No properties match this view.</p>}
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {records.data?.items.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">

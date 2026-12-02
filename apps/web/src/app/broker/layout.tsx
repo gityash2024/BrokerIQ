@@ -169,7 +169,7 @@ function Inner({ children }: { children: React.ReactNode }) {
       <AgentLocationTracker />
       <div className="protected-view">
         {blockChat ? null : delegated && pathname === '/broker' && !user.delegatedPermissions?.includes('today:view') ? (
-          <div className="card p-6">
+          <div className="card p-4">
             <h1 className="text-xl font-semibold">Sub-Broker Admin</h1>
             <p>Open an assigned module from the sidebar.</p>
             <InventoryOverviewPanel />

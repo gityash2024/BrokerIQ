@@ -53,7 +53,7 @@ export default function Onboarding() {
   return (
     <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8 }}>
           <Txt v="h3" color="white">
             {app.siteName}
           </Txt>
@@ -128,7 +128,7 @@ export default function Onboarding() {
             </View>
           )}
         />
-        <View style={{ padding: 24, gap: 18 }}>
+        <View style={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center' }}>
             {SLIDES.map((_, k) => (
               <Dot key={k} active={k === i} />

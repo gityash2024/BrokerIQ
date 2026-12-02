@@ -203,7 +203,7 @@ export default function AppConfigPage() {
           </Button>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
         <nav className="hidden space-y-1 lg:sticky lg:top-24 lg:block lg:h-fit">
           {SECTIONS.map((s) => (
             <a
@@ -222,7 +222,7 @@ export default function AppConfigPage() {
         </nav>
         <div className="space-y-5">
           {SECTIONS.map((s) => (
-            <section key={s.id} id={s.id} className="card scroll-mt-24 p-6">
+            <section key={s.id} id={s.id} className="card scroll-mt-24 p-4">
               <p className="font-display text-lg font-bold">{s.title}</p>
               <p className="mb-5 text-sm text-muted">{s.desc}</p>
               <div className="grid gap-4 sm:grid-cols-2">

@@ -46,7 +46,7 @@ function Hero({ s }: { s: any }) {
         />
       )}
       <View style={{ position: 'absolute', right: -60, top: -40, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(245,158,11,0.25)' }} />
-      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 20, paddingBottom: 28 }}>
+      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 16, paddingBottom: 28 }}>
         <Row style={{ justifyContent: 'space-between', paddingTop: 6 }}>
           <View>
             <Txt v="caption" color="rgba(255,255,255,0.7)">
@@ -259,7 +259,7 @@ function Section({ s }: { s: any }) {
     case 'CTA_BANNER':
       return (
         <View style={{ paddingHorizontal: 16, marginTop: 24 }}>
-          <LinearGradient colors={['#F59E0B', '#EA580C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 20, gap: 8 }}>
+          <LinearGradient colors={['#F59E0B', '#EA580C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 16, padding: 16, gap: 8 }}>
             <Building2 size={28} color="#fff" />
             <Txt v="h2" color="white">
               {s.title}

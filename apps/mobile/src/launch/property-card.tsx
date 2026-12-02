@@ -55,7 +55,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
     <NativeCard
       style={{
         borderColor: selected ? c.brand : `${c.line}90`,
-        borderRadius: 20,
+        borderRadius: 14,
         backgroundColor: c.surface,
         padding: 16,
         gap: 12,
@@ -124,7 +124,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
                     : `${c.line}60`,
               paddingHorizontal: 9,
               paddingVertical: 4,
-              borderRadius: 20,
+              borderRadius: 14,
             }}
           >
             <View
@@ -213,7 +213,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
                 borderColor: '#FF6B0035',
                 paddingHorizontal: 9,
                 paddingVertical: 4.5,
-                borderRadius: 20,
+                borderRadius: 14,
               }}
             >
               <Flame size={13} color="#FF6B00" />
@@ -236,7 +236,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
                 borderColor: '#F59E0B35',
                 paddingHorizontal: 9,
                 paddingVertical: 4.5,
-                borderRadius: 20,
+                borderRadius: 14,
               }}
             >
               <Clock size={12} color="#F59E0B" />

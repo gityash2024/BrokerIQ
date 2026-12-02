@@ -1,6 +1,7 @@
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -22,7 +23,7 @@ import { useDebounced } from '@/lib/hooks';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { useConfig } from '@/lib/config';
-import { Txt, Button, Input, ErrorView, Sheet, Chip } from '@/ui';
+import { Txt, Button, Input, ErrorView, Sheet } from '@/ui';
 import { ChoiceField } from './form';
 import { NativeCard } from './screen';
 export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInteractionChange?: (active: boolean) => void } = {}) {
@@ -38,6 +39,7 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
   const [filters, setFilters] = useState<InventoryOverviewFilters>({});
   const [sectorSearch, setSectorSearch] = useState('');
   const [sectorOpen, setSectorOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState('');
   const budget = useDebounced(JSON.stringify(inventoryOverviewQuery(filters)));
   const query = useQuery({
@@ -78,10 +80,12 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
       />
       {expanded && (
         <>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Button size="sm" title="Visual details" variant={view === 'visual' ? 'primary' : 'secondary'} onPress={() => setView('visual')} />
             <Button size="sm" title="Map" variant={view === 'map' ? 'primary' : 'secondary'} onPress={() => setView('map')} />
+            <Button size="sm" title="Filters" variant="secondary" accessibilityState={{ expanded: filtersOpen }} onPress={() => setFiltersOpen(!filtersOpen)} />
           </View>
+          {filtersOpen && (
           <NativeCard style={{ gap: 10 }}>
             <CompactFilterGrid>
               <ChoiceField
@@ -166,19 +170,49 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
             </CompactFilterGrid>
             <Sheet open={sectorOpen} title="Choose sectors" onClose={() => setSectorOpen(false)}>
               <Input label="Search sectors" value={sectorSearch} onChangeText={setSectorSearch} />
-              <Button title="Select all sectors" variant="secondary" onPress={() => setFilters({ ...filters, sectors: sectorChoices })} />
-              <Button title="Clear sector selection" variant="ghost" onPress={() => setFilters({ ...filters, sectors: [] })} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Button title="Select all sectors" size="sm" variant="secondary" onPress={() => setFilters((previous) => ({ ...previous, sectors: sectorChoices }))} />
+                <Button
+                  title="Clear sector selection"
+                  size="sm"
+                  variant="ghost"
+                  disabled={!filters.sectors?.length && !sectorSearch && !selected}
+                  onPress={() => {
+                    setFilters((previous) => ({ ...previous, sectors: [] }));
+                    setSectorSearch('');
+                    setSelected('');
+                  }}
+                />
+              </View>
+              <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
+                {filters.sectors?.length ? `${filters.sectors.length} sectors selected` : '0 selected · All sectors shown'}
+              </Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {sectorChoices
                 .filter((sector) => sector.toLowerCase().includes(sectorSearch.toLowerCase()))
                 .map((sector) => (
-                  <Chip key={sector} label={sector} active={!!filters.sectors?.includes(sector)} onPress={() => toggleSector(sector)} />
+                  <Pressable
+                    key={sector}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={sector}
+                    accessibilityState={{ checked: !!filters.sectors?.includes(sector) }}
+                    onPress={() => toggleSector(sector)}
+                    style={{ flexBasis: '47%', flexGrow: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: filters.sectors?.includes(sector) ? c.brand : c.line, borderRadius: 10, backgroundColor: filters.sectors?.includes(sector) ? c.brandSoft : c.surface }}
+                  >
+                    <View style={{ width: 18, height: 18, borderWidth: 1, borderColor: filters.sectors?.includes(sector) ? c.brand : c.muted, borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
+                      {filters.sectors?.includes(sector) && <Check size={14} color={c.brand} />}
+                    </View>
+                    <Txt v="small" style={{ flex: 1 }}>{sector}</Txt>
+                  </Pressable>
                 ))}
+              </View>
               <Button title="Done" onPress={() => setSectorOpen(false)} />
             </Sheet>
             <Txt v="caption" color="muted">
               Rent uses monthly price; Sale uses total price.
             </Txt>
           </NativeCard>
+          )}
           {query.error && <ErrorView error={query.error} onRetry={() => query.refetch()} />}
           {query.isPending && <Txt color="muted">Loading available inventory…</Txt>}
           {query.data && (

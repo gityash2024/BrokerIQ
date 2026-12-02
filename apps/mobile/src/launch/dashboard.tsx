@@ -193,7 +193,7 @@ function NativeMetric({ metric: m, index, compact = false }: { metric: Dashboard
       style={{
         ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: '46%' }),
         padding: 14,
-        borderRadius: 20,
+        borderRadius: 14,
         borderWidth: 1,
         borderColor: c.line,
         backgroundColor: c.surface,

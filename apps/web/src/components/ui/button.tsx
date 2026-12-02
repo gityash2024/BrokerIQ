@@ -17,12 +17,12 @@ const variants = {
   link: 'text-brand-600 hover:underline px-0 h-auto',
 } as const;
 const sizes = {
-  xs: 'h-7 px-2.5 text-xs gap-1 rounded-lg',
-  sm: 'h-9 px-3.5 text-sm gap-1.5 rounded-xl',
-  md: 'h-11 px-5 text-sm gap-2 rounded-xl',
-  lg: 'h-13 px-7 text-base gap-2 rounded-2xl',
-  icon: 'h-10 w-10 rounded-xl',
-  'icon-sm': 'h-8 w-8 rounded-lg',
+  xs: 'min-h-7 px-2.5 py-1 text-xs gap-1 rounded-lg',
+  sm: 'min-h-8 px-3 py-1.5 text-sm gap-1.5 rounded-lg',
+  md: 'min-h-9 px-3.5 py-2 text-sm gap-2 rounded-lg',
+  lg: 'min-h-11 px-5 py-2.5 text-base gap-2 rounded-xl',
+  icon: 'size-9 shrink-0 rounded-lg',
+  'icon-sm': 'size-8 shrink-0 rounded-lg',
 } as const;
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const cls = cn(
-    'inline-flex min-h-11 min-w-11 items-center justify-center font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 select-none',
+    'ui-button inline-flex min-w-0 items-center justify-center text-center font-semibold leading-snug transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 select-none touch-manipulation',
     variants[variant],
     sizes[size],
     className,

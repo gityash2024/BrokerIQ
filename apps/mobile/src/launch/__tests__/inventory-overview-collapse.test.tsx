@@ -1,6 +1,7 @@
 import React from 'react';
 import { NativeInventoryOverview } from '../inventory-overview';
 const { act, create } = require('react-test-renderer');
+jest.mock('lucide-react-native', () => ({ Check: () => null }));
 const mockQuery = jest.fn(() => ({
   data: {
     generatedAt: '2026-12-02T02:00:00Z',
@@ -82,4 +83,28 @@ it('locks only the parent page during map touches and releases it on end, cancel
   act(() => wrapper.props.onTouchStart());
   act(() => tree.unmount());
   expect(change).toHaveBeenLastCalledWith(false);
+});
+
+it('clears sector selection, its search and the selected map focus together', () => {
+  let tree: any;
+  act(() => { tree = create(<NativeInventoryOverview />); });
+  const button = (title: string) => tree.root.findAll((node: any) => node.props.title === title)[0];
+  try {
+    act(() => button('Show sectors & map ▾').props.onPress());
+    act(() => button('Map').props.onPress());
+    act(() => tree.root.findByType('WebView').props.onMessage({ nativeEvent: { data: JSON.stringify({ type: 'inventory-sector', sector: 'Sector 45' }) } }));
+    act(() => button('Filters').props.onPress());
+    act(() => button('All sectors ▾').props.onPress());
+    act(() => button('Select all sectors').props.onPress());
+    expect(button('1 sectors selected ▾')).toBeDefined();
+    const search = tree.root.findAll((node: any) => node.props.label === 'Search sectors' && node.props.onChangeText)[0];
+    act(() => search.props.onChangeText('no matching sector'));
+    act(() => button('Clear sector selection').props.onPress());
+    expect(button('All sectors ▾')).toBeDefined();
+    expect(button('Show all sectors')).toBeUndefined();
+    expect(tree.root.findAll((node: any) => node.props.label === 'Search sectors' && node.props.onChangeText)[0].props.value).toBe('');
+    const choices = tree.root.findAll((node: any) => node.props.accessibilityRole === 'checkbox' && node.props.onPress);
+    expect(choices.length).toBeGreaterThan(0);
+    expect(choices.every((node: any) => node.props.accessibilityState.checked === false)).toBe(true);
+  } finally { act(() => tree.unmount()); }
 });

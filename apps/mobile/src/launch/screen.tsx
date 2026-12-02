@@ -53,9 +53,9 @@ export function BrokerScreen({
       )}
       <View
         style={{
-          paddingHorizontal: 21,
-          paddingVertical: 14,
-          marginBottom: 8,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+          marginBottom: 4,
           flexDirection: 'row',
           flexWrap: 'nowrap',
           alignItems: 'center',
@@ -216,7 +216,7 @@ export function BrokerScreen({
 }
 export function NativeCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
   return (
-    <Card onPress={onPress} style={[{ padding: 14, gap: 8, borderRadius: 18 }, style]}>
+    <Card onPress={onPress} style={[{ padding: 12, gap: 8, borderRadius: 14 }, style]}>
       {children}
     </Card>
   );

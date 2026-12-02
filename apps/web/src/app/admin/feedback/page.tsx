@@ -151,7 +151,7 @@ function FeedbackSheet({ item, onClose }: { item: any; onClose: () => void }) {
     <Sheet open={!!item} onOpenChange={(o) => !o && onClose()} className="max-w-xl">
       {item && (
         <div className="flex h-full flex-col">
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4">
             <p className="font-display text-xl font-bold">{item.title}</p>
             <p className="mt-1 text-xs text-subtle">
               {item.user?.email ?? item.contactEmail ?? 'Guest'} · {item.platform}

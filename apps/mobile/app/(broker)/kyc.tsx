@@ -221,7 +221,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }}
           ListEmptyComponent={
-            <Card style={{ padding: 24, alignItems: 'center', gap: 6 }}>
+            <Card style={{ padding: 16, alignItems: 'center', gap: 6 }}>
               <Shield size={36} color={c.muted} />
               <Txt v="bodyStrong">कोई KYC रिकॉर्ड नहीं मिला</Txt>
               <Txt v="caption" color="muted">
@@ -566,7 +566,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
       {/* Photo Preview Modal */}
       <Modal visible={!!rejectingMember} transparent animationType="fade" onRequestClose={() => setRejectingMember(null)}>
-        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.75)', padding: 20 }}>
+        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.75)', padding: 16 }}>
           <Card style={{ padding: 16, gap: 12 }}>
             <Txt v="bodyStrong">{rejectingMember?.name}: अस्वीकृति का कारण</Txt>
             <ChoiceField
@@ -611,10 +611,10 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         </View>
       </Modal>
       <Modal visible={!!previewPhoto} transparent animationType="fade" onRequestClose={() => setPreviewPhoto(null)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <TouchableOpacity
             onPress={() => setPreviewPhoto(null)}
-            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)' }}
+            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)' }}
           >
             <X size={24} color="#fff" />
           </TouchableOpacity>

@@ -315,7 +315,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
             </div>
           )}
           {item && mode === 'publish' && !item.deletedAt && item.canEdit !== false && (
-            <section className="card mx-auto max-w-4xl p-4 sm:p-6">
+            <section className="card mx-auto max-w-4xl p-4 sm:p-4">
               <PublicPublish
                 item={item}
                 onDone={() => {

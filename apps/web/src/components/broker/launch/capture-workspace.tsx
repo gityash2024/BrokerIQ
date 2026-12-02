@@ -343,7 +343,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
           )
         }
       />
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-600 p-6 text-white sm:p-8">
+      <section className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-600 p-4 text-white sm:p-6">
         <ScanLine className="absolute -right-8 -top-6 size-56 rotate-12 text-white/5" aria-hidden />
         <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">Capture → Review → Save</p>
         <h2 className="mt-3 max-w-xl font-display text-3xl font-bold">Every source. One clear workflow.</h2>
@@ -352,10 +352,10 @@ function Workspace({ scanner }: { scanner: boolean }) {
           property and requirement stays in review until you approve it.
         </p>
       </section>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
         <div className="space-y-5">
           {!survey && (
-            <section className="card p-5 sm:p-6">
+            <section className="card p-5 sm:p-4">
               <h2 className="font-display text-lg font-bold">What are you adding?</h2>
               <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Review destination">
                 {(['AUTO', 'INVENTORY', 'REQUIREMENT'] as const)
@@ -397,7 +397,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
               </p>
             </section>
           )}
-          <section className="card p-5 sm:p-6">
+          <section className="card p-5 sm:p-4">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <Camera className="size-5 text-brand-600" /> Scan & upload
             </h2>
@@ -461,7 +461,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
             </p>
           </section>
           {!survey && (
-            <section className="card p-5 sm:p-6">
+            <section className="card p-5 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 font-bold">
                   <ClipboardPaste className="size-5 text-brand-600" /> Paste & fill
@@ -521,7 +521,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
           )}
         </div>
         <aside className="space-y-5">
-          <section className="card p-6">
+          <section className="card p-4">
             <ShieldCheck className="size-7 text-brand-600" />
             <h2 className="mt-3 text-lg font-bold">Private by default</h2>
             <ol className="mt-4 space-y-4 text-sm leading-6 text-muted">
@@ -538,12 +538,12 @@ function Workspace({ scanner }: { scanner: boolean }) {
           </section>
           {cutover ? (
             hasDelegatedAccess(user, 'inventory', 'view') && (
-              <Link href="/broker/inventory/pdf" className="card block p-6 font-bold">
+              <Link href="/broker/inventory/pdf" className="card block p-4 font-bold">
                 Import properties from PDF
               </Link>
             )
           ) : (
-            <section className="card p-6">
+            <section className="card p-4">
               <h2 className="font-bold">Export a WhatsApp chat</h2>
               <p className="mt-3 text-sm leading-6 text-muted">
                 Open a chat → More → Export chat. Choose TXT or ZIP, then upload here. On Android, share directly to BrokerIQ. This imports your export; it does
@@ -572,7 +572,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
       </div>
       <h2 className="mb-4 mt-9 font-display text-xl font-bold">Source history & review</h2>
       {query.error ? (
-        <div role="alert" className="card p-6">
+        <div role="alert" className="card p-4">
           {errorMessage(query.error)}
           <Button variant="ghost" onClick={() => query.refetch()}>
             Retry
@@ -601,7 +601,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
             </Link>
           ))}
           {query.data?.total === 0 && (
-            <p className="card col-span-full p-8 text-center text-muted">No sources captured yet. Scan, paste or import above to begin.</p>
+            <p className="card col-span-full p-6 text-center text-muted">No sources captured yet. Scan, paste or import above to begin.</p>
           )}
         </div>
       )}

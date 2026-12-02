@@ -158,7 +158,7 @@ function OwnerEditor({ id, onClose, onSaved }: { id: string | null; onClose: () 
     onSaved();
   }
   return (
-    <section className="card space-y-3 p-4 sm:p-6">
+    <section className="card space-y-3 p-4 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">{id ? 'Edit property details' : 'Add property'}</h2>
         <Button size="sm" variant="secondary" onClick={onClose}>

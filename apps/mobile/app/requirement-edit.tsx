@@ -98,7 +98,7 @@ export default function RequirementEditor() {
   return (
     <BrokerScreen title={recordId ? 'Review requirement' : 'Add requirement'} subtitle="Independent source records; conversion is a separate review." back>
       <View style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 15, paddingBottom: 40 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 15, paddingBottom: 40 }}>
           <Txt v="caption" color="muted">
             {status}
           </Txt>

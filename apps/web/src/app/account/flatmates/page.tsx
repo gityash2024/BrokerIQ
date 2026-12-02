@@ -108,7 +108,7 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
   const toggle = (id: string) =>
     setF({ ...f, localityIds: f.localityIds.includes(id) ? f.localityIds.filter((x: string) => x !== id) : [...f.localityIds, id] });
   return (
-    <div className="card max-w-3xl space-y-4 p-6">
+    <div className="card max-w-3xl space-y-4 p-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="मैं ढूँढ रहा/रही हूँ">
           <Select value={f.lookingFor} onChange={(e) => setF({ ...f, lookingFor: e.target.value })}>

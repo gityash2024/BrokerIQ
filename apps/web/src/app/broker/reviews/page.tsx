@@ -43,7 +43,7 @@ export default function ReviewsPage() {
         />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
-          <div className="card h-fit p-6 text-center">
+          <div className="card h-fit p-4 text-center">
             <p className="font-display text-5xl font-extrabold">{avg.toFixed(1)}</p>
             <div className="mt-2 flex justify-center">
               <Stars n={avg} size="size-5" />

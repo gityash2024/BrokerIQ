@@ -220,7 +220,7 @@ export default function ScannerPage() {
               {preview ? (
                 <img src={preview} alt="Scanned page" className="h-full w-full object-contain" />
               ) : (
-                <div className="grid h-full place-items-center p-6 text-center">
+                <div className="grid h-full place-items-center p-4 text-center">
                   <div>
                     <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-violet-600 text-white shadow-lg shadow-brand-600/30">
                       <ScanLine className="size-8" />
@@ -336,7 +336,7 @@ export default function ScannerPage() {
             </motion.div>
           )}
           {!rows.length ? (
-            <div className="card grid min-h-[420px] place-items-center p-8 text-center">
+            <div className="card grid min-h-[420px] place-items-center p-6 text-center">
               <div>
                 <FileImage className="mx-auto size-10 text-subtle" />
                 <p className="mt-3 font-semibold">Scan की गई rows यहाँ दिखेंगी</p>

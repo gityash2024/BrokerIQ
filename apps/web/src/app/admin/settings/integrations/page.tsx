@@ -45,7 +45,7 @@ function Inner() {
       />
       <EmailDeliverySelector />
       <div className="mb-6 grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-6 text-white">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-4 text-white">
           <div className="absolute -top-16 -right-10 size-56 rounded-full bg-brand-400/30 blur-3xl" />
           <p className="text-sm text-white/70">Setup progress</p>
           <p className="mt-1 font-display text-4xl font-extrabold">
@@ -77,7 +77,7 @@ function Inner() {
       <div className="mb-5 max-w-sm">
         <Input icon={<Search className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Integration खोजें…" className="h-10" />
       </div>
-      <div className="space-y-8">
+      <div className="space-y-6">
         {cats.map((c) => (
           <section key={c}>
             <p className="mb-3 text-xs font-bold tracking-wider text-subtle uppercase">{CATS[c]?.label ?? c}</p>

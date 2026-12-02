@@ -75,7 +75,7 @@ export default function Page() {
       ) : !beforeVisit ? (
         <p>Property photos can be shared here before the site visit is completed.</p>
       ) : (
-        <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
+        <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-4">
           <VisitPropertyPicker
             purpose="photos"
             value={property}

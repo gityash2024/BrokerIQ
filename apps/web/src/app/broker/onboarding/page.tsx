@@ -72,7 +72,7 @@ export default function Onboarding() {
     <div className="min-h-dvh bg-gradient-to-b from-brand-50 to-bg py-10 dark:from-brand-950/40">
       <div className="container-x max-w-3xl">
         <Logo />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card mt-8 p-6 sm:p-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card mt-8 p-4 sm:p-10">
           <span className="grid size-12 place-items-center rounded-2xl bg-brand-600 text-white">
             <Building2 className="size-6" />
           </span>

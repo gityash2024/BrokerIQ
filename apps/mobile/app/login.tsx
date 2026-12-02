@@ -161,8 +161,8 @@ export default function Login() {
           if (!busy) setSelection(null);
         }}
       >
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
-          <View style={{ maxHeight: '85%', backgroundColor: c.surface, borderRadius: 24, padding: 20, gap: 12 }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ maxHeight: '85%', backgroundColor: c.surface, borderRadius: 16, padding: 16, gap: 12 }}>
             <Txt v="h3">Choose a device to sign out</Txt>
             <Txt>Five devices are signed in. Choose one to continue on this device.</Txt>
             <ScrollView contentContainerStyle={{ gap: 16 }}>
@@ -194,7 +194,7 @@ export default function Login() {
         colors={['#1E1B4B', '#4F46E5']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ paddingHorizontal: 20, paddingTop: insets.top + 12, paddingBottom: 44, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}
+        style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 44, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}
       >
         <Row style={{ justifyContent: 'space-between' }}>
           <Txt v="h3" color="white">
@@ -213,12 +213,12 @@ export default function Login() {
           </Txt>
         </Animated.View>
       </LinearGradient>
-      <View style={{ padding: 20, marginTop: -28, gap: 16 }}>
+      <View style={{ padding: 16, marginTop: -28, gap: 16 }}>
         {(factor || modes.length > 0) && (
           <View
             style={{
               backgroundColor: c.surface,
-              borderRadius: 24,
+              borderRadius: 16,
               padding: 18,
               gap: 16,
               borderWidth: 1,

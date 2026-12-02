@@ -317,7 +317,7 @@ function TimeLoggingContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Time Logging & Location History"
         subtitle={`Monitor working hours, shift activity, and location history. Location history refreshes every ${refreshMinutes} minutes.`}
@@ -564,7 +564,7 @@ function TimeLoggingContent() {
           </div>
 
           {/* 2-Column Split Dashboard (Timeline + Leaflet Map) */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Column: Daily Chronological Timeline (5 of 12 cols) */}
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm lg:col-span-5 flex flex-col">
               <div className="flex items-center justify-between border-b border-line pb-3">
@@ -588,7 +588,7 @@ function TimeLoggingContent() {
                     className="my-8"
                   />
                 ) : (
-                  <div className="relative border-l-2 border-line/80 ml-4 space-y-6 py-2">
+                  <div className="relative border-l-2 border-line/80 ml-4 space-y-4 py-2">
                     {timelineData.events.map((evt) => {
                       const isCheckpoint = evt.type === 'CHECKPOINT';
                       const isPunchIn = evt.type === 'PUNCH_IN';
@@ -720,7 +720,7 @@ function TimeLoggingContent() {
                     </div>
                   </div>
                 ) : mapPoints.length === 0 ? (
-                  <div className="flex h-full w-full min-h-[500px] flex-col items-center justify-center bg-surface-2/60 p-6 text-center">
+                  <div className="flex h-full w-full min-h-[500px] flex-col items-center justify-center bg-surface-2/60 p-4 text-center">
                     <div className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 mb-3">
                       <Navigation className="size-6" />
                     </div>

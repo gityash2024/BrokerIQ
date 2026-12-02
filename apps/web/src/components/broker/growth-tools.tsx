@@ -51,7 +51,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="grid max-w-5xl gap-5 lg:grid-cols-2">
       {branding && (
-        <div className="card p-6">
+        <div className="card p-4">
           <div className="flex items-start gap-3">
             <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15">
               <Stamp className="size-5" />
@@ -105,7 +105,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
         </div>
       )}
       {social && (
-        <div className="card p-6">
+        <div className="card p-4">
           <div className="flex items-start gap-3">
             <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15">
               <Facebook className="size-5" />
@@ -181,7 +181,7 @@ export function VisitingCardPanel({ slug }: { slug: string }) {
   const apiBase = `${API_URL}/api/public/card/${slug}`;
   return (
     <div className="grid max-w-4xl gap-5 md:grid-cols-[1fr_240px]">
-      <div className="card space-y-4 p-6">
+      <div className="card space-y-4 p-4">
         <div>
           <p className="font-display font-bold">Digital visiting card</p>
           <p className="text-sm text-muted">

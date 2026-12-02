@@ -34,7 +34,7 @@ export function NativeInboxFolderBar({ state }: { state: NativeInboxFoldersState
             borderColor: hovered || active ? c.brand : c.line,
             backgroundColor: active || hovered ? c.surface2 : c.surface,
             paddingHorizontal: 11,
-            borderRadius: 20,
+            borderRadius: 14,
           }}
         >
           {!!color && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} />}
@@ -63,7 +63,7 @@ export function NativeInboxFolderBar({ state }: { state: NativeInboxFoldersState
           <Pressable
             accessibilityRole="button"
             onPress={() => setEditing(null)}
-            style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: 20, paddingHorizontal: 12, justifyContent: 'center' }}
+            style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: 14, paddingHorizontal: 12, justifyContent: 'center' }}
           >
             <Txt v="caption">+ Folder</Txt>
           </Pressable>
@@ -172,7 +172,7 @@ function FolderEditor({ folder, state, onDone }: { folder: PersonalInboxFolder |
             accessibilityLabel={`Folder colour ${value}`}
             accessibilityState={{ selected: color === value }}
             onPress={() => setColor(value)}
-            style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 4, borderColor: color === value ? c.fg : 'transparent', backgroundColor: value }}
+            style={{ width: 40, height: 40, borderRadius: 14, borderWidth: 4, borderColor: color === value ? c.fg : 'transparent', backgroundColor: value }}
           />
         ))}
       </Row>

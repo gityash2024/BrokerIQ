@@ -160,7 +160,7 @@ function OrgSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
       {!o ? (
         <LoadingArtwork className="m-5 h-96" />
       ) : (
-        <div className="h-full overflow-y-auto p-6">
+        <div className="h-full overflow-y-auto p-4">
           <div className="flex items-center gap-4">
             <Avatar name={o.name} src={o.logoUrl} size={60} />
             <div className="min-w-0 flex-1">

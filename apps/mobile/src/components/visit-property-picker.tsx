@@ -1,6 +1,7 @@
 import { ShareInventoryFilterFields } from './share-inventory-filters';
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -110,19 +111,22 @@ export function VisitPropertyPicker({
       )}
       {multiple && (
         <>
-          <Txt v="caption">{multiple.values.length} selected · Search and load more without losing your selection.</Txt>
-          <Button title="Select all matching properties" variant="secondary" loading={selectingAll} disabled={selectingAll} onPress={() => void selectAll()} />
-          {!!multiple.values.length && <Button title="Clear selection" variant="ghost" onPress={() => (selectionRun.current++, multiple.onChange([]))} />}
+          <Txt v="caption" color="muted">{multiple.values.length} selected · Search and load more without losing your selection.</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <Button size="sm" title="Select all matching properties" variant="secondary" loading={selectingAll} disabled={selectingAll} onPress={() => void selectAll()} style={{ flexGrow: 1, flexBasis: '60%' }} />
+            <Button
+              size="sm"
+              title={`Filters${Object.keys(filterQuery).length ? ` (${Object.keys(filterQuery).length})` : ''}`}
+              variant="secondary"
+              accessibilityState={{ expanded: filterOpen }}
+              onPress={() => setFilterOpen(!filterOpen)}
+            />
+            {!!multiple.values.length && <Button size="sm" title="Clear selection" variant="ghost" onPress={() => (selectionRun.current++, multiple.onChange([]))} />}
+          </View>
         </>
       )}
       {multiple && (
         <>
-          <Button
-            size="sm"
-            title={`Filters${Object.keys(filterQuery).length ? ` (${Object.keys(filterQuery).length})` : ''}`}
-            variant="secondary"
-            onPress={() => setFilterOpen(!filterOpen)}
-          />
           {filterOpen && <ShareInventoryFilterFields value={filters} onChange={setFilters} />}
         </>
       )}

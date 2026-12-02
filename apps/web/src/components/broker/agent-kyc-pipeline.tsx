@@ -433,7 +433,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
         <div className="relative mx-auto max-w-md overflow-hidden rounded-2xl border border-line bg-black">
           {allComplete && !isRetaking ? (
             /* All 3 Captured & Camera Turned OFF completely */
-            <div className="flex flex-col items-center justify-center p-8 text-center bg-surface border border-line rounded-2xl">
+            <div className="flex flex-col items-center justify-center p-6 text-center bg-surface border border-line rounded-2xl">
               <div className="grid size-14 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3 shadow-inner">
                 <CheckCircle2 className="size-8" />
               </div>
@@ -627,7 +627,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center p-8 text-center text-white/80">
+            <div className="flex flex-col items-center justify-center p-6 text-center text-white/80">
               <AlertCircle className="size-10 text-amber-400 mb-2" />
               <p className="text-xs max-w-xs mb-4">{cameraError || 'कैमरा लाइव व्यू उपलब्ध नहीं है'}</p>
               <div className="flex gap-2">

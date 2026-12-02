@@ -90,7 +90,7 @@ function FirmSettingsPage() {
       {tab === 'card' && <VisitingCardPanel slug={org.slug} />}
       {tab === 'verify' && (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
-          <div className="card p-6">
+          <div className="card p-4">
             <div className="flex items-center gap-3">
               <span
                 className={cn(
@@ -202,7 +202,7 @@ function FirmForm({ org, microsite, onSaved }: { org: any; microsite: string; on
           </span>
           <input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0], 'coverUrl')} />
         </label>
-        <div className="p-6 pt-0">
+        <div className="p-4 pt-0">
           <label className="group relative -mt-10 inline-block cursor-pointer rounded-full ring-4 ring-surface">
             <Avatar name={f.firmName} src={f.logoUrl} size={84} />
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40 text-white opacity-0 transition group-hover:opacity-100">
@@ -340,7 +340,7 @@ function Hours({ org }: { org: any }) {
   const [h, setH] = useState(bh);
   const save = useApiMutation(() => patch('/broker/business-hours', h), { success: 'Business hours saved', invalidate: [['broker-profile']] });
   return (
-    <div className="card max-w-2xl p-6">
+    <div className="card max-w-2xl p-4">
       <div className="flex items-start gap-3">
         <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15">
           <Clock className="size-5" />

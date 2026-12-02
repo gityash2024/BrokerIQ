@@ -70,7 +70,7 @@ export default function BrokerSettings() {
         {/* Profile Hero Card */}
         <View
           style={{
-            borderRadius: 24,
+            borderRadius: 16,
             padding: 18,
             backgroundColor: isDark ? '#13172C' : '#FFFFFF',
             borderWidth: 1,
@@ -88,7 +88,7 @@ export default function BrokerSettings() {
               style={{
                 width: 58,
                 height: 58,
-                borderRadius: 20,
+                borderRadius: 14,
                 backgroundColor: c.brand,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -164,7 +164,7 @@ export default function BrokerSettings() {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: 16,
-              borderRadius: 20,
+              borderRadius: 14,
               backgroundColor: isDark ? 'rgba(16,185,129,0.12)' : 'rgba(16,185,129,0.08)',
               borderWidth: 1,
               borderColor: 'rgba(16,185,129,0.3)',
@@ -202,7 +202,7 @@ export default function BrokerSettings() {
 
           <View
             style={{
-              borderRadius: 20,
+              borderRadius: 14,
               backgroundColor: isDark ? '#121524' : c.surface,
               borderWidth: 1,
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : c.line,
@@ -299,7 +299,7 @@ export default function BrokerSettings() {
 
           <View
             style={{
-              borderRadius: 20,
+              borderRadius: 14,
               backgroundColor: isDark ? '#121524' : c.surface,
               borderWidth: 1,
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : c.line,
@@ -425,7 +425,7 @@ export default function BrokerSettings() {
 
           <View
             style={{
-              borderRadius: 20,
+              borderRadius: 14,
               backgroundColor: isDark ? '#121524' : c.surface,
               borderWidth: 1,
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : c.line,

@@ -68,7 +68,7 @@ export default function Dashboard() {
           end={{ x: 1, y: 1 }}
           style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}
         >
-          <SafeAreaView edges={['top']} style={{ padding: 20, paddingBottom: 26 }}>
+          <SafeAreaView edges={['top']} style={{ padding: 16, paddingBottom: 26 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <View style={{ flex: 1 }}>
                 <Txt v="caption" color="rgba(255,255,255,0.7)">

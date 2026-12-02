@@ -106,7 +106,7 @@ export default function DataConsent() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
         <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
           <ShieldCheck size={28} color="#fff" />
         </View>

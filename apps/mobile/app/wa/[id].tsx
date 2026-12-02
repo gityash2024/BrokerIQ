@@ -291,7 +291,7 @@ export default function WaThread() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ padding: 14, gap: 6 }}
           ListEmptyComponent={!email && !sms ? (
-            <Txt v="small" color="muted" style={{ textAlign: 'center', paddingVertical: 24 }}>No messages yet</Txt>
+            <Txt v="small" color="muted" style={{ textAlign: 'center', paddingVertical: 16 }}>No messages yet</Txt>
           ) : undefined}
           renderItem={({ item: m }) => {
             const out = m.direction === 'OUTBOUND';
@@ -389,7 +389,7 @@ export default function WaThread() {
                     setText(next);
                     saveInboxDraft(id, next, owner).catch(showError);
                   }}
-                  style={{ paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: c.line, borderRadius: 20 }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: c.line, borderRadius: 14 }}
                 >
                   <Text style={{ color: c.fg, fontFamily: fonts.body, fontSize: 12 }}>{reply}</Text>
                 </PressableScale>

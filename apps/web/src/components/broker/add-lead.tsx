@@ -91,7 +91,7 @@ export function AddLeadPage() {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+      <section className="card mx-auto max-w-4xl space-y-4 p-4 sm:p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="नाम" required>
             <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus />

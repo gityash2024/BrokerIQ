@@ -257,7 +257,7 @@ export function AdminBusinessWorkspace({ initial }: { initial: Record<string, st
       {list.error ? (
         <ApiErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : list.isPending ? (
-        <div className="card p-8 text-muted">Loading business records…</div>
+        <div className="card p-6 text-muted">Loading business records…</div>
       ) : (
         <>
           <p className="mb-2 text-sm text-muted">
@@ -316,7 +316,7 @@ export function AdminBusinessWorkspace({ initial }: { initial: Record<string, st
                 ))}
               </tbody>
             </table>
-            {!list.data.items.length && <p className="p-8 text-center text-muted">No records match these filters.</p>}
+            {!list.data.items.length && <p className="p-6 text-center text-muted">No records match these filters.</p>}
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
             <Button variant="secondary" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
@@ -364,7 +364,7 @@ export function AdminBusinessDetail({ resource, id, back }: { resource: AdminBus
       {data.error ? (
         <ApiErrorState error={data.error} onRetry={() => data.refetch()} />
       ) : !data.data ? (
-        <div className="card p-8">Loading record…</div>
+        <div className="card p-6">Loading record…</div>
       ) : (
         <dl className="grid gap-3 md:grid-cols-2">
           {Object.entries(data.data).map(([key, value]) => (

@@ -19,8 +19,8 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
     ...profile.facts.map((fact) => [fact.label, fact.value]),
   ].filter(([, value]) => value != null && value !== '');
   return (
-    <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 to-brand-600 p-6 text-white">
+    <div className="space-y-4">
+      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 to-brand-600 p-4 text-white">
         <Building2 className="absolute -right-5 top-0 size-40 text-white/5" aria-hidden />
         <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">Project intelligence · {record.provider}</p>
         <h2 className="mt-3 font-display text-2xl font-bold">{record.name.trim()}</h2>

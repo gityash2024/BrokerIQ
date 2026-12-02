@@ -87,7 +87,7 @@ function RecordContent({ mode }: { mode: Mode }) {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+      <section className="card mx-auto max-w-5xl space-y-5 p-4 sm:p-4">
         {record.error || lead.error ? (
           <ApiErrorState error={record.error || lead.error} />
         ) : (id && !item) || (leadId && !lead.data) ? (

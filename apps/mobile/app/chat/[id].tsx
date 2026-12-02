@@ -119,7 +119,7 @@ export default function ChatScreen() {
                       maxWidth: '80%',
                       paddingHorizontal: 14,
                       paddingVertical: 10,
-                      borderRadius: 20,
+                      borderRadius: 14,
                       borderBottomRightRadius: me ? 6 : 20,
                       borderBottomLeftRadius: me ? 20 : 6,
                       backgroundColor: me ? c.brand : c.surface,

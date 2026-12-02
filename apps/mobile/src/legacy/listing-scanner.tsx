@@ -146,8 +146,8 @@ export default function Scanner() {
           {scanning || pages.length ? (
             <Image source={{ uri: (scanning ?? pages[pages.length - 1]).uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
           ) : (
-            <View style={{ alignItems: 'center', gap: 8, padding: 24 }}>
-              <View style={{ width: 70, height: 70, borderRadius: 24, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ alignItems: 'center', gap: 8, padding: 16 }}>
+              <View style={{ width: 70, height: 70, borderRadius: 16, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
                 <ScanLine size={34} color="#fff" />
               </View>
               <Txt v="h3">Register के पन्ने scan करें</Txt>

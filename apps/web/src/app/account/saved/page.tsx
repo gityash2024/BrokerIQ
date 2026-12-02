@@ -78,7 +78,7 @@ export default function SavedPage() {
                 aria-pressed={picking.includes(l.id)}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(l.id))}
                 onClickCapture={(e) => (e.preventDefault(), e.stopPropagation(), toggle(l.id))}
-                className={cn('rounded-3xl text-left transition', picking.includes(l.id) ? 'ring-4 ring-brand-500' : 'opacity-90 hover:opacity-100')}
+                className={cn('rounded-2xl text-left transition', picking.includes(l.id) ? 'ring-4 ring-brand-500' : 'opacity-90 hover:opacity-100')}
               >
                 <ListingCard l={l} />
               </div>

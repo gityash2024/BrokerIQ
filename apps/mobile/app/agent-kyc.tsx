@@ -438,7 +438,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             <View
               style={{
                 padding: 16,
-                borderRadius: 20,
+                borderRadius: 14,
                 backgroundColor: 'rgba(16,185,129,0.12)',
                 borderWidth: 1,
                 borderColor: 'rgba(16,185,129,0.3)',
@@ -457,7 +457,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             <View
               style={{
                 padding: 16,
-                borderRadius: 20,
+                borderRadius: 14,
                 backgroundColor: 'rgba(245,158,11,0.12)',
                 borderWidth: 1,
                 borderColor: 'rgba(245,158,11,0.3)',
@@ -476,7 +476,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             <View
               style={{
                 padding: 16,
-                borderRadius: 20,
+                borderRadius: 14,
                 backgroundColor: 'rgba(239,68,68,0.12)',
                 borderWidth: 1,
                 borderColor: 'rgba(239,68,68,0.3)',
@@ -498,7 +498,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             <View
               style={{
                 padding: 16,
-                borderRadius: 20,
+                borderRadius: 14,
                 backgroundColor: isDark ? '#13172C' : '#FFFFFF',
                 borderWidth: 1,
                 borderColor: c.line,
@@ -836,10 +836,10 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
 
       {/* Photo Preview Modal */}
       <Modal visible={!!previewPhoto} transparent animationType="fade" onRequestClose={() => setPreviewPhoto(null)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <TouchableOpacity
             onPress={() => setPreviewPhoto(null)}
-            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)' }}
+            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)' }}
           >
             <X size={24} color="#fff" />
           </TouchableOpacity>

@@ -17,7 +17,7 @@ export default function AccountHome() {
   const enq = useQuery({ queryKey: ['enquiries-sent'], queryFn: () => api<any[]>('/enquiries/sent') });
   const mine = useQuery({ queryKey: ['my-listings'], queryFn: () => api<any>('/listings/mine?pageSize=4') });
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader title={`नमस्ते, ${user?.name.split(' ')[0]} 👋`} subtitle="आपकी property journey एक नज़र में" />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Link href="/account/saved">
@@ -48,14 +48,14 @@ export default function AccountHome() {
         </section>
       )}
       <section className="grid gap-5 lg:grid-cols-2">
-        <div className="card p-6">
+        <div className="card p-4">
           <h3 className="font-display text-lg font-bold">Property खोज रहे हैं?</h3>
           <p className="mt-1 text-sm text-muted">अपनी requirement के हिसाब से search save करें — नई property आते ही alert मिलेगा।</p>
           <Button href="/rent" className="mt-4">
             Search properties <ArrowRight className="size-4" />
           </Button>
         </div>
-        <div className="card bg-gradient-to-br from-saffron-50 to-transparent p-6 dark:from-saffron-500/10">
+        <div className="card bg-gradient-to-br from-saffron-50 to-transparent p-4 dark:from-saffron-500/10">
           <h3 className="font-display text-lg font-bold">Property बेचनी या किराये पर देनी है?</h3>
           <p className="mt-1 text-sm text-muted">Free में post करें और सीधे buyers/tenants से enquiries पाएँ।</p>
           <Button href="/post-property" variant="accent" className="mt-4">

@@ -198,7 +198,7 @@ export default function PropertyDetail() {
             {/* Top Luxury Price & Header Hero */}
             <View
               style={{
-                borderRadius: 24,
+                borderRadius: 16,
                 padding: 14,
                 backgroundColor: isDark ? '#12162A' : '#FFFFFF',
                 borderWidth: 1,
@@ -631,7 +631,7 @@ export default function PropertyDetail() {
                   <Image
                     source={{ uri: item.agentCoverPhotoUrl }}
                     contentFit="contain"
-                    style={{ width: '100%', height: 230, borderRadius: 20 }}
+                    style={{ width: '100%', height: 230, borderRadius: 14 }}
                     accessibilityLabel="Property cover photo"
                   />
                 </Pressable>
@@ -644,7 +644,7 @@ export default function PropertyDetail() {
                   accessibilityLabel={`Preview property photo ${index + 1}`}
                   onPress={() => setMediaPreview({ url: uri, label: `Property photo ${index + 1}` })}
                 >
-                  <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 20 }} />
+                  <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 14 }} />
                 </Pressable>
                 {canSetAgentCover && shareablePropertyPhotoUrls([uri]).length > 0 && (
                   <>

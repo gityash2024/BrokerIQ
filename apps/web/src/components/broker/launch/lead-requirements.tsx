@@ -33,7 +33,7 @@ export function LeadRequirements({ lead }: { lead: { id: string; name: string; p
         </Button>
       </div>
       {query.error && <ApiErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.total === 0 && <p className="card p-6 text-muted">Add a requirement to match your inventory.</p>}
+      {query.data?.total === 0 && <p className="card p-4 text-muted">Add a requirement to match your inventory.</p>}
       {query.data?.items.map((item: any) => (
         <article key={item.id} className="card space-y-2 p-4">
           <div className="flex justify-between gap-3">

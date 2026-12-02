@@ -70,7 +70,7 @@ export default function HandleShare() {
   }, []);
   return (
     <BrokerScreen title="Shared content" back>
-      <View style={{ padding: 20, gap: 16 }}>
+      <View style={{ padding: 16, gap: 16 }}>
         <Txt>{message}</Txt>
         {error && (
           <>

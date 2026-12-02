@@ -32,7 +32,7 @@ export default function InviteBrokers() {
         <Empty title="Broker referrals अभी बंद हैं" text="BrokerIQ team इसे जल्द चालू करेगी।" />
       ) : (
         <>
-          <LinearGradient colors={['#4338CA', '#7C3AED']} style={{ borderRadius: 24, padding: 20, gap: 6 }}>
+          <LinearGradient colors={['#4338CA', '#7C3AED']} style={{ borderRadius: 16, padding: 16, gap: 6 }}>
             <Gift size={28} color="#fff" />
             <Txt v="title" color="white">
               आपका invite code

@@ -57,7 +57,7 @@ function Records({ role }: { role: 'admin' | 'broker' | 'user' }) {
                 </Link>
               ))
             ) : (
-              <p className="p-8 text-center text-sm text-muted">No records match this selection.</p>
+              <p className="p-6 text-center text-sm text-muted">No records match this selection.</p>
             )}
           </div>
           <div className="mt-4 flex gap-2">

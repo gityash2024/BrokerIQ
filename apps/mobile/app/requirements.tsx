@@ -72,7 +72,7 @@ export default function Requirements() {
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && list.fetchNextPage()}
-        contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
         ListEmptyComponent={
           list.error ? (
             <ErrorView error={list.error} onRetry={() => list.refetch()} />
@@ -87,7 +87,7 @@ export default function Requirements() {
             </NativeCard>
           )
         }
-        ListFooterComponent={list.isFetchingNextPage ? <InlineLoader style={{ padding: 20 }} /> : null}
+        ListFooterComponent={list.isFetchingNextPage ? <InlineLoader style={{ padding: 16 }} /> : null}
         renderItem={({ item }) => (
           <NativeCard>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>

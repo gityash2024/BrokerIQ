@@ -127,7 +127,7 @@ function PaidBilling() {
       )}
 
       <div className="mb-8 grid gap-5 lg:grid-cols-[1fr_1.4fr]">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-6 text-white">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-4 text-white">
           <div className="absolute -right-16 -bottom-16 size-56 rounded-full bg-saffron-400/20 blur-3xl" />
           <p className="text-sm text-white/70">Current plan</p>
           <p className="mt-1 flex items-center gap-2 font-display text-3xl font-extrabold">

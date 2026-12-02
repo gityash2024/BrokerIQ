@@ -30,7 +30,6 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,7 +37,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import * as Haptics from 'expo-haptics';
-import { AlertTriangle, ChevronLeft, CircleCheck, Info, Inbox, Settings2, XCircle } from 'lucide-react-native';
+import { AlertTriangle, ChevronLeft, CircleCheck, Info, Inbox, Settings2, X, XCircle } from 'lucide-react-native';
 import { initials } from '@brokeriq/shared';
 import { ApiError, errorMessage, img, useSession } from '../lib/api';
 import { fonts, palette, radius, useTheme } from '../lib/theme';
@@ -56,7 +55,7 @@ const V: Record<Variant, TextStyle> = {
   body: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21 },
   bodyStrong: { fontFamily: fonts.semibold, fontSize: 14.5, lineHeight: 21 },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 },
+  caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
   label: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textTransform: 'uppercase' },
 };
 export function Txt({
@@ -313,8 +312,8 @@ export function PressableScale({
       {...p}
       style={outer}
       disabled={disabled}
-      onPressIn={() => (s.value = withSpring(0.96, { damping: 20, stiffness: 400 }))}
-      onPressOut={() => (s.value = withSpring(1, { damping: 15, stiffness: 300 }))}
+      onPressIn={() => (s.value = withTiming(0.985, { duration: 100 }))}
+      onPressOut={() => (s.value = withTiming(1, { duration: 140 }))}
       onPress={(e) => {
         if (haptic) Haptics.selectionAsync().catch(() => undefined);
         onPress?.(e);
@@ -421,36 +420,37 @@ export function Button({
   const fg = color ?? (variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
   const compact = useCompactFilters();
   const size = requestedSize ?? (compact ? 'sm' : 'md');
-  const h = { sm: 44, md: 48, lg: 56 }[size];
-  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? (size === 'lg' ? 16 : 14);
+  const h = { sm: 40, md: 44, lg: 48 }[size];
+  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? (size === 'lg' ? 12 : 10);
   return (
     <PressableScale
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityHint={!access ? 'Broker Admin permission required' : undefined}
       accessibilityRole="button"
-      accessibilityState={accessibilityState}
-      accessibilityLabel={accessibilityLabel ? t(accessibilityLabel) : undefined}
+      accessibilityState={{ ...accessibilityState, disabled: !!disabled || !!loading, busy: !!loading }}
+      accessibilityLabel={accessibilityLabel || title ? t(accessibilityLabel || title!) : undefined}
+      hitSlop={size === 'sm' ? 4 : 2}
       disabled={disabled || loading}
       style={[
         {
           minHeight: h,
-          paddingVertical: size === 'sm' ? 10 : 12,
+          paddingVertical: size === 'sm' ? 8 : 10,
           borderRadius: buttonRadius,
           backgroundColor: bg,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          paddingHorizontal: size === 'sm' ? 14 : 20,
+          paddingHorizontal: size === 'sm' ? 12 : 16,
         },
         variant === 'secondary' && {
           borderWidth: 1,
           borderColor: c.line,
           shadowColor: '#211253',
-          shadowOpacity: 0.12,
-          shadowRadius: 4,
+          shadowOpacity: 0.04,
+          shadowRadius: 2,
           shadowOffset: { width: 0, height: 2 },
-          elevation: 1,
+          elevation: 0,
         },
         variant === 'primary' && { shadowColor: c.brand, shadowOpacity: 0.24, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
         !access && { opacity: 0.6 },
@@ -536,12 +536,12 @@ export function Input({
         style={{
           flexDirection: 'row',
           alignItems: p.multiline ? 'flex-start' : 'center',
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: error ? c.danger : focus ? c.brand : c.line,
-          borderRadius: 14,
+          borderRadius: 10,
           backgroundColor: c.surface,
-          paddingHorizontal: 14,
-          minHeight: compact ? 44 : 50,
+          paddingHorizontal: 12,
+          minHeight: 44,
         }}
       >
         {icon && <View style={{ marginRight: 10, marginTop: p.multiline ? 14 : 0 }}>{icon}</View>}
@@ -552,7 +552,7 @@ export function Input({
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}
           style={[
-            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: compact ? 14 : 15, paddingVertical: compact ? 8 : 12 },
+            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 14, paddingVertical: 9 },
             p.multiline && { minHeight: 96, textAlignVertical: 'top' },
             style,
           ]}
@@ -593,15 +593,20 @@ export function Chip({
   return (
     <PressableScale
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
+      accessibilityRole="button"
+      accessibilityLabel={t(label)}
+      accessibilityState={{ selected: !!active }}
+      hitSlop={4}
       style={[
         {
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
-          paddingHorizontal: 14,
-          height: 36,
+          paddingHorizontal: 12,
+          minHeight: 40,
+          paddingVertical: 6,
           borderRadius: 999,
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: active ? (color ?? c.brand) : c.line,
           backgroundColor: active ? (color ? `${color}22` : c.brandSoft) : c.surface,
         },
@@ -674,10 +679,10 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
       borderWidth: 1,
       borderColor: c.line,
       shadowColor: '#0F172A',
-      shadowOpacity: isDark ? 0 : 0.07,
-      shadowRadius: 7,
+      shadowOpacity: isDark ? 0 : 0.035,
+      shadowRadius: 4,
       shadowOffset: { width: 0, height: 2 },
-      elevation: isDark ? 0 : 1,
+      elevation: 0,
     },
     style,
   ];
@@ -838,8 +843,7 @@ export function Sheet({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const inheritedCompact = useCompactFilters();
-  const compact = compactProp ?? (inheritedCompact || /filter|फिल्टर|फ़िल्टर/i.test(title ?? ''));
+  const compact = compactProp ?? true;
   // Use the available height so the footer stays above Android navigation.
   const content = (
     <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1 }}>
@@ -848,8 +852,8 @@ export function Sheet({
         <View
           style={{
             backgroundColor: c.bg,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
             paddingBottom: insets.bottom + 12,
             maxHeight: full ? '94%' : '88%',
           }}
@@ -857,17 +861,16 @@ export function Sheet({
           <View style={{ alignItems: 'center', paddingTop: 10 }}>
             <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
           </View>
-          {!!title && (
-            <Txt v="h2" style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-              {title}
-            </Txt>
-          )}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 4, flexShrink: 0 }}>
+            <Txt v="h3" style={{ flex: 1 }}>{title}</Txt>
+            <IconBtn accessibilityLabel="Close" onPress={onClose}><X size={20} color={c.muted} /></IconBtn>
+          </View>
           <FilterDensityContext.Provider value={compact}>
-            <ScrollView contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }} keyboardShouldPersistTaps="handled">
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
           </FilterDensityContext.Provider>
-          {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
+          {footer && <View style={{ flexShrink: 0, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
         </View>
       )}
     </KeyboardAvoidingView>

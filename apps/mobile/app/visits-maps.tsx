@@ -37,7 +37,7 @@ export default function PropertyMaps() {
         keyExtractor={(visit) => visit.id}
         refreshing={query.isRefetching}
         onRefresh={() => query.refetch()}
-        contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12 }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: 8 }}>

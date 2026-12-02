@@ -245,7 +245,7 @@ export default function PipelinePage() {
                       ))}
                     </AnimatePresence>
                     {q.data && !col.items.length && (
-                      <div className="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-line p-6 text-center text-xs text-subtle">
+                      <div className="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-line p-4 text-center text-xs text-subtle">
                         <KanbanSquare className="mx-auto mb-1 size-5" /> यहाँ drop करें
                       </div>
                     )}

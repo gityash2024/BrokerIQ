@@ -113,7 +113,7 @@ export default function Profile() {
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient colors={['#1E1B4B', '#4F46E5']} style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}>
-          <SafeAreaView edges={['top']} style={{ padding: 20, paddingBottom: 30 }}>
+          <SafeAreaView edges={['top']} style={{ padding: 16, paddingBottom: 30 }}>
             {user ? (
               <Row gap={14}>
                 <Avatar name={user.name} uri={user.avatarUrl} size={64} />

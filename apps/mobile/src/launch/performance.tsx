@@ -29,7 +29,7 @@ export function PerformanceScreen() {
   const rows = query.data?.items.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())) ?? [];
   return (
     <BrokerScreen title={user?.role === 'BROKER_AGENT' ? 'My performance' : 'Leaderboard'} subtitle="Actual records · selected period · IST" back>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
         <CompactFilterGrid>
           <ChoiceField
             label="Reporting period"

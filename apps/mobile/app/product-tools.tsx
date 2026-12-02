@@ -30,7 +30,7 @@ export default function ProductTools() {
   if (broker)
     return (
       <BrokerScreen title="Product features" subtitle="Workspace modules and tools" back>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
           <Input accessibilityLabel="Find a module or tool" placeholder="Find a module or tool" value={search} onChangeText={setSearch} />
           {groups.map((group) => (
             <NativeCard key={group.key}>
@@ -95,7 +95,7 @@ export default function ProductTools() {
         : { consumer: '/home', tenant_requirements: '/customer-requirements', slot_booking: '/my-visits' };
   return (
     <BrokerScreen title="Product features" subtitle="Available tools and the complete upcoming roadmap." back>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 14, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: 40 }}>
         <WorkspaceHero
           label="YOUR BROKERIQ WORKSPACE"
           title="Everything, in its place."

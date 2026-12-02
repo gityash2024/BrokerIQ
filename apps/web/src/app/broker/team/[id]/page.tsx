@@ -101,7 +101,7 @@ function Editor({ member }: { member: Member }) {
         <ArrowLeft className="size-4" /> टीम सूची
       </BackLink>
       {removed ? (
-        <div className="card p-6">सदस्य की firm access समाप्त कर दी गई है।</div>
+        <div className="card p-4">सदस्य की firm access समाप्त कर दी गई है।</div>
       ) : (
         <>
           <div className="card flex flex-wrap items-center gap-4 p-5">

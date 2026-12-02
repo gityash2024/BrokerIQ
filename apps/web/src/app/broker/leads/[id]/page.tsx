@@ -176,7 +176,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
   const stageIdx = LEAD_STAGES.indexOf(l.stage);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BackLink href="/broker/leads" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
         <ArrowLeft className="size-4" /> Leads
       </BackLink>
@@ -208,7 +208,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
         </div>
       )}
       <div className="card overflow-hidden">
-        <div className="flex flex-col gap-5 p-6 xl:flex-row xl:items-center">
+        <div className="flex flex-col gap-5 p-4 xl:flex-row xl:items-center">
           <Avatar name={l.name} size={64} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -356,7 +356,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
           <Segmented
             value={tab}

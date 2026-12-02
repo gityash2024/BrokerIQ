@@ -9,7 +9,7 @@ export default function DisabledScreen() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 }}>
       <View>
         <View />
       </View>

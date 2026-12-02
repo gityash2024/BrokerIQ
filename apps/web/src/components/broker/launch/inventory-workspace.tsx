@@ -362,7 +362,7 @@ function LedgerInner() {
         ))}
       </div>
       {query.error ? (
-        <p role="alert" className="p-6 text-rose-600">
+        <p role="alert" className="p-4 text-rose-600">
           {errorMessage(query.error)} <button onClick={() => query.refetch()}>Retry</button>
         </p>
       ) : layout === 'CARDS' ? (

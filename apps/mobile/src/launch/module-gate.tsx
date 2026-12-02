@@ -45,7 +45,7 @@ export function NativeModuleGate({ children, path: explicitPath }: { children: R
   if (user?.role === 'PROPERTY_OWNER') {
     if (['/', '/login', '/owner-properties', '/owner-property-edit', '/drafts'].includes(path)) return <Fragment key={screenScope}>{children}</Fragment>;
     return (
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
         <Button title="My properties" onPress={() => router.replace('/owner-properties')} />
       </View>
     );
@@ -94,7 +94,7 @@ export function NativeModuleGate({ children, path: explicitPath }: { children: R
   if (broker && path === '/dashboard' && !allowed)
     return (
       <BrokerScreen title="Today">
-        <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }}>
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
           <Txt>Open an assigned module.</Txt>
           <Button title="Product tools" onPress={() => router.push('/product-tools')} />
           <NativeInventoryOverview />
@@ -123,7 +123,7 @@ export function NativeModuleGate({ children, path: explicitPath }: { children: R
                   : 'Access restricted'
       }
     >
-      <View style={{ padding: 24, gap: 16 }}>
+      <View style={{ padding: 16, gap: 16 }}>
         <Txt color="muted">
           {loading
             ? 'Loading your workspace permissions.'

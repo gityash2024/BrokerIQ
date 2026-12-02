@@ -204,7 +204,7 @@ export function TimeLoggingCard() {
     return (
       <View
         style={{
-          borderRadius: 24,
+          borderRadius: 16,
           padding: 18,
           backgroundColor: isDark ? '#13172C' : '#FFFFFF',
           borderWidth: 1,
@@ -254,7 +254,7 @@ export function TimeLoggingCard() {
   return (
     <View
       style={{
-        borderRadius: 24,
+        borderRadius: 16,
         padding: 18,
         backgroundColor: isDark ? '#13172C' : '#FFFFFF',
         borderWidth: 1,

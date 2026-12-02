@@ -263,7 +263,7 @@ function CreateInvoice() {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
+      <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-4">
         <div className="space-y-4">
           <Field label="Deal (optional)">
             <Select value={f.dealId} onChange={(e) => setF({ ...f, dealId: e.target.value })}>
