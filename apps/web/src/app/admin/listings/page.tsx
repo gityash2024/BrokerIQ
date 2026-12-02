@@ -54,7 +54,7 @@ export default function AdminListings() {
             onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
           />
         </div>
-        <Select className="h-10 w-44" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })}>
+        <Select aria-label="Listing status" className="h-10 w-44" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })}>
           <option value="">All status</option>
           {Object.entries(LISTING_STATUS_LABELS).map(([k, v]) => (
             <option key={k} value={k}>

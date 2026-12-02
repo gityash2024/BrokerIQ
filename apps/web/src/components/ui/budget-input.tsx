@@ -47,6 +47,8 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
           <button
             type="button"
             disabled={props.disabled || props.readOnly}
+            aria-label="Clear budget"
+            aria-describedby={props['aria-labelledby']}
             onClick={() => {
               update('');
               if (!onChange) props.onBlur?.({ target: { value: '', name: props.name } } as any);
@@ -60,6 +62,7 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
       <input
         ref={range}
         id={props.id}
+        aria-labelledby={props['aria-labelledby']}
         aria-label={props['aria-label'] || props.placeholder || 'Budget'}
         aria-valuetext={current === '' ? 'No limit' : formatINR(Number(current))}
         type="range"

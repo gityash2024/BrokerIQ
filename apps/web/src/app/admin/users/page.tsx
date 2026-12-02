@@ -41,7 +41,7 @@ export default function UsersPage() {
             onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
           />
         </div>
-        <Select className="h-10 w-44" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value, page: 1 })}>
+        <Select aria-label="User role" className="h-10 w-44" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value, page: 1 })}>
           <option value="">All roles</option>
           <option value="USER">User / Owner</option>
           <option value="BROKER_ADMIN">Broker admin</option>
@@ -50,7 +50,7 @@ export default function UsersPage() {
           <option value="MODERATOR">Moderator</option>
           <option value="SUPPORT">Support</option>
         </Select>
-        <Select className="h-10 w-36" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })}>
+        <Select aria-label="User account status" className="h-10 w-36" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })}>
           <option value="">All status</option>
           <option value="ACTIVE">Active</option>
           <option value="SUSPENDED">Blocked</option>

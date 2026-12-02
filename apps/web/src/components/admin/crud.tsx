@@ -197,6 +197,7 @@ export function FieldInput({
         <div className="flex gap-2">
           <input
             type="color"
+            aria-label={`${f.label} picker`}
             value={value || '#4f46e5'}
             onChange={(e) => onChange(e.target.value)}
             className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface"

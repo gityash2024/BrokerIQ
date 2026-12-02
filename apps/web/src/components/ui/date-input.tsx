@@ -28,6 +28,7 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
     <span className="relative block w-full min-w-0">
       <input
         {...p}
+        aria-label={p['aria-label'] ?? (p.id || p['aria-labelledby'] ? undefined : 'Date')}
         ref={(el) => {
           text.current = el;
           if (typeof ref === 'function') ref(el);

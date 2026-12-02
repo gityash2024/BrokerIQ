@@ -330,6 +330,7 @@ function TimeLoggingContent() {
           {isSuperAdmin && (
             <div className="w-56">
               <Select
+                aria-label="Time logging firm"
                 className="h-10 text-xs font-semibold"
                 value={selectedBrokerId}
                 onChange={(e) => {
@@ -355,7 +356,7 @@ function TimeLoggingContent() {
             </div>
           ) : (
             <div className="w-60">
-              <Select className="h-10 text-xs font-semibold" value={activeAgentId} onChange={(e) => setSelectedAgentId(e.target.value)}>
+              <Select aria-label="Time logging member" className="h-10 text-xs font-semibold" value={activeAgentId} onChange={(e) => setSelectedAgentId(e.target.value)}>
                 {isSuperAdmin && <option value="">Choose a member to inspect</option>}
                 {members.length === 0 ? (
                   <option value="">No agents found</option>

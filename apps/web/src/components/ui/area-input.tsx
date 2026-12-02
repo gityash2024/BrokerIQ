@@ -35,6 +35,8 @@ export function AreaInput({ unit, value, defaultValue, onChange, ...props }: Inp
           <button
             type="button"
             disabled={props.disabled || props.readOnly}
+            aria-label="Clear area"
+            aria-describedby={props['aria-labelledby']}
             onClick={() => {
               update('');
               if (!onChange) props.onBlur?.({ target: { value: '', name: props.name } } as any);
@@ -48,6 +50,7 @@ export function AreaInput({ unit, value, defaultValue, onChange, ...props }: Inp
       <input
         ref={range}
         id={props.id}
+        aria-labelledby={props['aria-labelledby']}
         aria-label={props['aria-label'] || props.placeholder || 'Area'}
         aria-valuetext={current === '' ? 'Not set' : formatAreaAmount(Number(current)) + label}
         type="range"

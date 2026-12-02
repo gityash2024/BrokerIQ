@@ -70,7 +70,7 @@ export default function FeedbackAdmin() {
             onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
           />
         </div>
-        <Select className="h-10 w-44" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value, page: 1 })}>
+        <Select aria-label="Feedback type" className="h-10 w-44" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value, page: 1 })}>
           <option value="">All types</option>
           {FEEDBACK_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -78,7 +78,7 @@ export default function FeedbackAdmin() {
             </option>
           ))}
         </Select>
-        <Select className="h-10 w-36" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}>
+        <Select aria-label="Sort feedback" className="h-10 w-36" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}>
           <option value="new">Newest</option>
           <option value="votes">Most voted</option>
         </Select>

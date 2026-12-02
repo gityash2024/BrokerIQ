@@ -6,7 +6,7 @@ import { AreaInput } from './area-input';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const FieldContext = createContext<{ id: string; description?: string; invalid: boolean; required?: boolean } | null>(null);
+const FieldContext = createContext<{ id: string; labelledby?: string; description?: string; invalid: boolean; required?: boolean } | null>(null);
 export const useFieldControl = () => useContext(FieldContext);
 const base =
   'ui-field-control w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm leading-5 text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15 disabled:opacity-60';
@@ -18,6 +18,8 @@ export const Input = forwardRef<
   const field = useContext(FieldContext);
   const accessibility = {
     id: p.id ?? field?.id,
+    'aria-label': p['aria-label'] ?? (field ? undefined : p.placeholder),
+    'aria-labelledby': p['aria-labelledby'] ?? (p['aria-label'] ? undefined : field?.labelledby),
     'aria-describedby': p['aria-describedby'] ?? field?.description,
     'aria-invalid': p['aria-invalid'] ?? field?.invalid,
     required: p.required ?? field?.required,
@@ -45,6 +47,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
       className={cn(base, 'min-h-24 py-3 leading-6', className)}
       {...p}
       id={p.id ?? field?.id}
+      aria-label={p['aria-label'] ?? (field ? undefined : p.placeholder)}
+      aria-labelledby={p['aria-labelledby'] ?? (p['aria-label'] ? undefined : field?.labelledby)}
       aria-describedby={p['aria-describedby'] ?? field?.description}
       aria-invalid={p['aria-invalid'] ?? field?.invalid}
       required={p.required ?? field?.required}
@@ -61,6 +65,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
         className={cn(base, 'h-10 appearance-none pr-9', className)}
         {...p}
         id={p.id ?? field?.id}
+        aria-labelledby={p['aria-labelledby'] ?? (p['aria-label'] ? undefined : field?.labelledby)}
         aria-describedby={p['aria-describedby'] ?? field?.description}
         aria-invalid={p['aria-invalid'] ?? field?.invalid}
         required={p.required ?? field?.required}
@@ -102,10 +107,10 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <FieldContext.Provider value={{ id, description: error || hint ? id + '-description' : undefined, invalid: !!error, required }}>
+    <FieldContext.Provider value={{ id, labelledby: label ? id + '-label' : undefined, description: error || hint ? id + '-description' : undefined, invalid: !!error, required }}>
       <div className={className}>
         {label && (
-          <Label htmlFor={id} required={required}>
+          <Label id={id + '-label'} htmlFor={id} required={required}>
             {label}
           </Label>
         )}

@@ -251,7 +251,7 @@ function InboxInner() {
   if (leadTarget && resolve.isError) return <ApiErrorState error={resolve.error} onRetry={() => resolve.refetch()} />;
   if (leadTarget) return <PageLoader />;
   return (
-    <div className="-mx-3.5 -my-3.5 flex h-[calc(100dvh-64px)] sm:-mx-6 sm:-my-4 lg:-mx-8 bg-surface overflow-hidden">
+    <div className="-mx-3.5 -my-3.5 flex h-[calc(100dvh-64px)] sm:-mx-6 sm:-my-4 lg:-mx-5 bg-surface overflow-hidden">
       {/* Left Conversations Sidebar */}
       <aside className={cn('flex w-full flex-col border-r border-line bg-surface md:w-[360px] lg:w-[380px] md:shrink-0', active && 'hidden md:flex')}>
         {/* Header Block */}

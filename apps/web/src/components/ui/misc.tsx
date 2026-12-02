@@ -48,6 +48,7 @@ export function Switch({ checked, onCheckedChange, disabled, className, ...props
     <SwitchPrim.Root
       {...props}
       id={props.id ?? field?.id}
+      aria-labelledby={props['aria-labelledby'] ?? (props['aria-label'] ? undefined : field?.labelledby)}
       aria-describedby={props['aria-describedby'] ?? field?.description}
       aria-invalid={props['aria-invalid'] ?? field?.invalid}
       checked={checked}

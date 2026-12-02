@@ -105,7 +105,7 @@ export default function PipelinePage() {
         <div className="w-full sm:w-72">
           <Input icon={<Search className="size-4" />} placeholder="नाम, phone या Lead ID…" value={search} onChange={(e) => setSearch(e.target.value)} className="h-10" />
         </div>
-        <Select value={source} onChange={(e) => setSource(e.target.value)} className="h-10 w-44">
+        <Select aria-label="Pipeline lead source" value={source} onChange={(e) => setSource(e.target.value)} className="h-10 w-44">
           <option value="">सभी sources</option>
           {LEAD_SOURCES.map((s) => (
             <option key={s} value={s}>
@@ -113,7 +113,7 @@ export default function PipelinePage() {
             </option>
           ))}
         </Select>
-        <Select disabled={!admin} value={agent} onChange={(e) => setAgent(e.target.value)} className="h-10 w-44">
+        <Select aria-label="Pipeline assignee" disabled={!admin} value={agent} onChange={(e) => setAgent(e.target.value)} className="h-10 w-44">
           <option value="">पूरी team</option>
           {(team.data?.members ?? []).map((m: any) => (
             <option key={m.id} value={m.id}>
@@ -126,7 +126,7 @@ export default function PipelinePage() {
       {q.isError ? (
         <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
-        <div data-route-scroll="pipeline-board" className="-mx-3.5 overflow-x-auto px-3.5 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div data-route-scroll="pipeline-board" className="-mx-3.5 overflow-x-auto px-3.5 pb-4 sm:-mx-6 sm:px-6 lg:-mx-5 lg:px-5">
           <div className="flex min-w-max gap-4">
             {(q.data ?? Array.from({ length: 7 }, (_, i) => ({ stage: String(i) as LeadStage, label: '', count: 0, items: [] }))).map((col) => {
               const c = LEAD_STAGE_COLORS[col.stage] ?? '#94a3b8';

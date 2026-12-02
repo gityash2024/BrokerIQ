@@ -129,6 +129,7 @@ export default function FollowUpsPage() {
           ]}
         />
         <Select
+          aria-label="Follow-up assignee"
           disabled={!admin}
           value={agent}
           onChange={(e) => {
@@ -332,6 +333,7 @@ export default function FollowUpsPage() {
                               </>
                             )}
                             <Select
+                              aria-label="Snooze follow-up"
                               className="h-8 w-28 rounded-lg text-xs"
                               value=""
                               onChange={(e) => e.target.value && snooze(f, e.target.value === 'tomorrow' ? 'tomorrow' : Number(e.target.value))}

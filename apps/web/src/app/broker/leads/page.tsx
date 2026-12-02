@@ -113,11 +113,11 @@ function LeadsInner() {
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="text-xs text-muted">
           From date
-          <Input type="date" value={f.from?.slice(0, 10) ?? ''} onChange={(e) => setF({ from: e.target.value || null })} />
+          <Input aria-label="From date" type="date" value={f.from?.slice(0, 10) ?? ''} onChange={(e) => setF({ from: e.target.value || null })} />
         </label>
         <label className="text-xs text-muted">
           To date
-          <Input type="date" value={f.to?.slice(0, 10) ?? ''} onChange={(e) => setF({ to: e.target.value || null })} />
+          <Input aria-label="To date" type="date" value={f.to?.slice(0, 10) ?? ''} onChange={(e) => setF({ to: e.target.value || null })} />
         </label>
         <label className="text-xs text-muted">
           Date field
@@ -148,7 +148,7 @@ function LeadsInner() {
             defaultValue={f.q}
             onKeyDown={(e) => e.key === 'Enter' && setF({ q: (e.target as HTMLInputElement).value || null })}
           />
-          <Select className="h-10 w-40 text-sm" value={f.source ?? ''} onChange={(e) => setF({ source: e.target.value || null })}>
+          <Select aria-label="Lead source" className="h-10 w-40 text-sm" value={f.source ?? ''} onChange={(e) => setF({ source: e.target.value || null })}>
             <option value="">All sources</option>
             {LEAD_SOURCES.map((s) => (
               <option key={s} value={s}>
@@ -156,7 +156,7 @@ function LeadsInner() {
               </option>
             ))}
           </Select>
-          <Select className="h-10 w-36 text-sm" value={f.stage ?? ''} onChange={(e) => setF({ stage: e.target.value || null })}>
+          <Select aria-label="Lead stage" className="h-10 w-36 text-sm" value={f.stage ?? ''} onChange={(e) => setF({ stage: e.target.value || null })}>
             <option value="">All stages</option>
             {LEAD_STAGES.map((s) => (
               <option key={s} value={s}>
@@ -164,13 +164,13 @@ function LeadsInner() {
               </option>
             ))}
           </Select>
-          <Select className="h-10 w-32 text-sm" value={f.temperature ?? ''} onChange={(e) => setF({ temperature: e.target.value || null })}>
+          <Select aria-label="Lead temperature" className="h-10 w-32 text-sm" value={f.temperature ?? ''} onChange={(e) => setF({ temperature: e.target.value || null })}>
             <option value="">Any temp</option>
             <option value="HOT">🔥 Hot</option>
             <option value="WARM">☀️ Warm</option>
             <option value="COLD">❄️ Cold</option>
           </Select>
-          <Select disabled={!admin} className="h-10 w-40 text-sm" value={f.assignedToId ?? ''} onChange={(e) => setF({ assignedToId: e.target.value || null })}>
+          <Select aria-label="Lead assignee" disabled={!admin} className="h-10 w-40 text-sm" value={f.assignedToId ?? ''} onChange={(e) => setF({ assignedToId: e.target.value || null })}>
             <option value="">Anyone</option>
             <option value="none">Unassigned</option>
             {team.data?.members.map((m: any) => (
@@ -179,7 +179,7 @@ function LeadsInner() {
               </option>
             ))}
           </Select>
-          <Select className="h-10 w-40 text-sm" value={f.sort ?? ''} onChange={(e) => setF({ sort: e.target.value || null })}>
+          <Select aria-label="Sort leads" className="h-10 w-40 text-sm" value={f.sort ?? ''} onChange={(e) => setF({ sort: e.target.value || null })}>
             <option value="">Recent activity</option>
             <option value="created">Newest</option>
             <option value="score">Score (hot पहले)</option>
@@ -201,6 +201,7 @@ function LeadsInner() {
         <div className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl">
           <span className="font-semibold">{sel.length} selected</span>
           <Select
+            aria-label="Assign selected leads"
             disabled={!admin}
             className="h-9 w-44 border-white/20 bg-white/10 text-sm text-white"
             value=""
@@ -216,6 +217,7 @@ function LeadsInner() {
           </Select>
           <>
             <Select
+              aria-label="Change selected leads stage"
               disabled={!canEdit}
               className="h-9 w-40 border-white/20 bg-white/10 text-sm text-white"
               value=""
