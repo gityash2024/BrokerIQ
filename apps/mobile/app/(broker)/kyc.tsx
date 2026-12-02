@@ -12,7 +12,7 @@ import { Txt, Button, Card, Badge, Avatar, Row } from '@/ui';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { api, patch } from '@/lib/api';
-import { moduleAllowed } from '@brokeriq/shared';
+import { canReviewPersonalKyc, moduleAllowed } from '@brokeriq/shared';
 import { useConfig } from '@/lib/config';
 import AgentKycScreen from '../agent-kyc';
 
@@ -344,54 +344,53 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
                 {(m.role === 'BROKER_AGENT' || (!delegated && m.role === 'SUB_BROKER_ADMIN') || m.id === user?.id) && <KycHistory member={m.id} />}
                 {/* Action Buttons */}
-                {(hasSubmission && m.role === 'BROKER_AGENT') ||
-                  (!delegated && m.role === 'SUB_BROKER_ADMIN' && m.id !== user?.id && m.kycStatus === 'PENDING' && (
-                    <Row gap={8} style={{ marginTop: 2 }}>
-                      {m.kycStatus === 'PENDING' && (
-                        <TouchableOpacity
-                          disabled={!canApprove}
-                          onPress={() => handleApprove(m)}
-                          style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 6,
-                            backgroundColor: '#10B981',
-                            paddingVertical: 9,
-                            borderRadius: 12,
-                          }}
-                        >
-                          <CheckCircle2 size={16} color="#fff" />
-                          <Txt v="small" style={{ color: '#fff', fontWeight: '800' }}>
-                            Approve KYC
-                          </Txt>
-                        </TouchableOpacity>
-                      )}
+                {user && canReviewPersonalKyc(user, m) && (
+                  <Row gap={8} style={{ marginTop: 2 }}>
+                    {m.kycStatus === 'PENDING' && (
+                      <TouchableOpacity
+                        disabled={!canApprove}
+                        onPress={() => handleApprove(m)}
+                        style={{
+                          flex: 1,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                          backgroundColor: '#10B981',
+                          paddingVertical: 9,
+                          borderRadius: 12,
+                        }}
+                      >
+                        <CheckCircle2 size={16} color="#fff" />
+                        <Txt v="small" style={{ color: '#fff', fontWeight: '800' }}>
+                          Approve KYC
+                        </Txt>
+                      </TouchableOpacity>
+                    )}
 
-                      {m.kycStatus === 'PENDING' && (
-                        <TouchableOpacity
-                          disabled={!canApprove}
-                          onPress={() => handleReject(m)}
-                          style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 6,
-                            backgroundColor: isDark ? '#3D1C24' : '#FEE2E2',
-                            paddingVertical: 9,
-                            borderRadius: 12,
-                          }}
-                        >
-                          <XCircle size={16} color="#EF4444" />
-                          <Txt v="small" style={{ color: '#EF4444', fontWeight: '800' }}>
-                            Reject KYC
-                          </Txt>
-                        </TouchableOpacity>
-                      )}
-                    </Row>
-                  ))}
+                    {m.kycStatus === 'PENDING' && (
+                      <TouchableOpacity
+                        disabled={!canApprove}
+                        onPress={() => handleReject(m)}
+                        style={{
+                          flex: 1,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                          backgroundColor: isDark ? '#3D1C24' : '#FEE2E2',
+                          paddingVertical: 9,
+                          borderRadius: 12,
+                        }}
+                      >
+                        <XCircle size={16} color="#EF4444" />
+                        <Txt v="small" style={{ color: '#EF4444', fontWeight: '800' }}>
+                          Reject KYC
+                        </Txt>
+                      </TouchableOpacity>
+                    )}
+                  </Row>
+                )}
               </Card>
             );
           }}

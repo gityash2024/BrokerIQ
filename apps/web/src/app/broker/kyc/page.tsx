@@ -31,7 +31,7 @@ import { toast } from 'sonner';
 import { KycHistory } from '@/components/broker/kyc-history';
 import { KycMedia, KycPreviewButton } from '@/components/broker/kyc-media';
 import { api, uploadFile } from '@/lib/api';
-import { moduleAllowed } from '@brokeriq/shared';
+import { canReviewPersonalKyc, moduleAllowed } from '@brokeriq/shared';
 import { useConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth';
 import { patch, post, useApiMutation } from '@/lib/hooks';
@@ -540,36 +540,32 @@ function AdminKycManagementView({ user }: { user: any }) {
                         user.role === 'SUPER_ADMIN') && <KycHistory member={member.id} />}
                       {/* Review Action Buttons */}
                       <div className="flex items-center gap-2 self-end md:self-start">
-                        {(member.id !== user.id && user.role === 'SUPER_ADMIN') ||
-                          member.role === 'BROKER_AGENT' ||
-                          (!delegated && member.role === 'SUB_BROKER_ADMIN' && member.kycStatus === 'PENDING' && hasSubmission && (
-                            <Button
-                              access={canApprove}
-                              size="sm"
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-                              loading={
-                                reviewMutation.isPending && reviewMutation.variables?.agentId === member.id && reviewMutation.variables?.status === 'VERIFIED'
-                              }
-                              onClick={() => reviewMutation.mutate({ agentId: member.id, status: 'VERIFIED' })}
-                            >
-                              <CheckCircle2 className="size-4" /> Approve KYC
-                            </Button>
-                          ))}
-                        {(member.id !== user.id && user.role === 'SUPER_ADMIN') ||
-                          member.role === 'BROKER_AGENT' ||
-                          (!delegated && member.role === 'SUB_BROKER_ADMIN' && member.kycStatus === 'PENDING' && hasSubmission && (
-                            <Button
-                              access={canApprove}
-                              size="sm"
-                              variant="danger"
-                              onClick={() => {
-                                setRejectingMember(member);
-                                setRejectNote('');
-                              }}
-                            >
-                              <XCircle className="size-4" /> Reject KYC
-                            </Button>
-                          ))}
+                        {canReviewPersonalKyc(user, member) && (
+                          <Button
+                            access={canApprove}
+                            size="sm"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                            loading={
+                              reviewMutation.isPending && reviewMutation.variables?.agentId === member.id && reviewMutation.variables?.status === 'VERIFIED'
+                            }
+                            onClick={() => reviewMutation.mutate({ agentId: member.id, status: 'VERIFIED' })}
+                          >
+                            <CheckCircle2 className="size-4" /> Approve KYC
+                          </Button>
+                        )}
+                        {canReviewPersonalKyc(user, member) && (
+                          <Button
+                            access={canApprove}
+                            size="sm"
+                            variant="danger"
+                            onClick={() => {
+                              setRejectingMember(member);
+                              setRejectNote('');
+                            }}
+                          >
+                            <XCircle className="size-4" /> Reject KYC
+                          </Button>
+                        )}
                       </div>
                     </div>
 
