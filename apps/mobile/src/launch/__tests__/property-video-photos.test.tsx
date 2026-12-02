@@ -5,6 +5,7 @@ import { NativePropertyMedia } from '../property-media';
 
 const { act, create } = require('react-test-renderer');
 const mockUploadAsync = jest.fn(async () => ({ status: 200 }));
+jest.mock('react-native-webview', () => ({ WebView: require('react-native').View }));
 
 jest.mock('@/lib/image-picker', () => ({ launchImageLibraryAsync: jest.fn(), VideoExportPreset: { Passthrough: 0 } }));
 jest.mock('expo-file-system', () => ({
@@ -19,6 +20,19 @@ jest.mock('@/lib/api', () => ({ api: jest.fn(), captureAccountContext: () => ({ 
 jest.mock('@/ui', () => {
   const { View, Text } = require('react-native');
   return { Button: View, Txt: Text };
+});
+
+it('opens editor photo and video previews without removing or changing inventory media', () => {
+  const onAdd = jest.fn(), onRemove = jest.fn(); let view: any;
+  act(() => { view = create(<NativePropertyMedia photos={['https://files.example.test/photo.jpg']} videos={['https://files.example.test/video.mp4']} onAdd={onAdd} onRemove={onRemove} />); });
+  const photo = view.root.findAll((node: any) => node.props.accessibilityLabel === 'Preview property photo 1' && typeof node.props.onPress === 'function')[0];
+  act(() => photo.props.onPress());
+  expect(view.root.findAll((node: any) => node.props.accessibilityLabel === 'Close media preview').length).toBeGreaterThan(0);
+  act(() => view.root.findAll((node: any) => node.props.accessibilityLabel === 'Close media preview' && node.props.onPress)[0].props.onPress());
+  act(() => view.root.findAll((node: any) => node.props.title === 'Preview video 1' && node.props.onPress)[0].props.onPress());
+  expect(view.root.findAll((node: any) => node.props.source?.html?.includes('<video controls')).length).toBeGreaterThan(0);
+  expect(onAdd).not.toHaveBeenCalled(); expect(onRemove).not.toHaveBeenCalled();
+  act(() => view.unmount());
 });
 
 it('keeps the usual photo picker in the editor and adds only approved frames from the property detail', async () => {

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Image, Linking, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { PropertyMediaPreview, type PropertyMediaPreviewItem } from '@/components/property-media-preview';
 import * as ImagePicker from '@/lib/image-picker';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { File } from 'expo-file-system';
@@ -46,6 +47,7 @@ export function NativePropertyMedia({
   const [extraction, setExtraction] = useState<{ id: string; result: PropertyVideoStatus; selected: number[] }>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [preview, setPreview] = useState<PropertyMediaPreviewItem | null>(null);
   const canExtract = Boolean(onAddExtracted || onAdd);
 
   async function add(video: boolean, useCamera = false) {
@@ -141,7 +143,10 @@ export function NativePropertyMedia({
     setError('');
     try {
       if (save) {
-        const { urls: generated } = await api<{ urls: string[] }>(`/media/property-video/${extraction.id}/save`, { body: { indices: extraction.selected }, ownerContext });
+        const { urls: generated } = await api<{ urls: string[] }>(`/media/property-video/${extraction.id}/save`, {
+          body: { indices: extraction.selected },
+          ownerContext,
+        });
         if (onAddExtracted) {
           assertAccountContext(ownerContext);
           await onAddExtracted(generated);
@@ -180,36 +185,66 @@ export function NativePropertyMedia({
         <Button title={pending ? 'Uploading…' : 'Upload photos'} variant="secondary" disabled={disabled || pending} onPress={() => void add(false)} />
       )}
       {canExtract && !extraction && photos.length < 50 && (
-        <Button title={pending ? 'Processing…' : 'Extract photos from video'} variant="secondary" disabled={disabled || pending} onPress={() => void extract()} />
+        <Button
+          title={pending ? 'Processing…' : 'Extract photos from video'}
+          variant="secondary"
+          disabled={disabled || pending}
+          onPress={() => void extract()}
+        />
       )}
       {extraction && (
         <View style={{ gap: 8 }}>
-          <Txt v="caption">{extraction.result.aiVerified ? 'AI reviewed these photos. Keep the ones you want.' : 'Review and select the photos you want to keep.'}</Txt>
+          <Txt v="caption">
+            {extraction.result.aiVerified ? 'AI reviewed these photos. Keep the ones you want.' : 'Review and select the photos you want to keep.'}
+          </Txt>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {extraction.result.frames.map((frame, index) => {
               const keep = extraction.selected.includes(index);
               return (
                 <View key={index} style={{ gap: 4 }}>
                   <Image source={{ uri: frame }} accessibilityLabel={`Extracted photo ${index + 1}`} style={{ width: 100, height: 76, borderRadius: 10 }} />
-                  <Button size="sm" variant={keep ? 'secondary' : 'ghost'} title={keep ? `Remove photo ${index + 1}` : `Keep photo ${index + 1}`} disabled={disabled || pending} onPress={() => setExtraction((current) => current && { ...current, selected: keep ? current.selected.filter((item) => item !== index) : [...current.selected, index] })} />
+                  <Button
+                    size="sm"
+                    variant={keep ? 'secondary' : 'ghost'}
+                    title={keep ? `Remove photo ${index + 1}` : `Keep photo ${index + 1}`}
+                    disabled={disabled || pending}
+                    onPress={() =>
+                      setExtraction(
+                        (current) =>
+                          current && { ...current, selected: keep ? current.selected.filter((item) => item !== index) : [...current.selected, index] },
+                      )
+                    }
+                  />
                 </View>
               );
             })}
           </View>
-          <Button title="Add selected photos" disabled={disabled || pending || !extraction.selected.length || extraction.selected.length > 50 - photos.length + attachedFrames.current.size} onPress={() => void finishExtraction(true)} />
+          <Button
+            title="Add selected photos"
+            disabled={disabled || pending || !extraction.selected.length || extraction.selected.length > 50 - photos.length + attachedFrames.current.size}
+            onPress={() => void finishExtraction(true)}
+          />
           <Button title="Discard" variant="ghost" disabled={disabled || pending} onPress={() => void finishExtraction(false)} />
         </View>
       )}
-      {!extractionOnly && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {photos.map((url, i) => (
-          <View key={`${url}-${i}`} style={{ gap: 4 }}>
-            <Image source={{ uri: img(url, 320) }} accessibilityLabel={`Property photo ${i + 1}`} style={{ width: 100, height: 76, borderRadius: 10 }} />
-            {onRemove && (
-              <Button size="sm" title={`Remove photo ${i + 1}`} variant="ghost" disabled={disabled || pending} onPress={() => onRemove('photoUrls', i)} />
-            )}
-          </View>
-        ))}
-      </View>}
+      {!extractionOnly && (
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {photos.map((url, i) => (
+            <View key={`${url}-${i}`} style={{ gap: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Preview property photo ${i + 1}`}
+                onPress={() => setPreview({ url: img(url, 2000)!, label: `Property photo ${i + 1}` })}
+              >
+                <Image source={{ uri: img(url, 320) }} accessibilityLabel={`Property photo ${i + 1}`} style={{ width: 100, height: 76, borderRadius: 10 }} />
+              </Pressable>
+              {onRemove && (
+                <Button size="sm" title={`Remove photo ${i + 1}`} variant="ghost" disabled={disabled || pending} onPress={() => onRemove('photoUrls', i)} />
+              )}
+            </View>
+          ))}
+        </View>
+      )}
       {!extractionOnly && !onlyPhotos && (
         <>
           <Txt v="h3">Property videos</Txt>
@@ -222,7 +257,7 @@ export function NativePropertyMedia({
                 size="sm"
                 title={`Preview video ${i + 1}`}
                 variant="secondary"
-                onPress={() => void Linking.openURL(url).catch((cause) => setError(errorMessage(cause)))}
+                onPress={() => setPreview({ url: img(url, 2000)!, video: true, label: `Property video ${i + 1}` })}
               />
               {onRemove && (
                 <Button size="sm" title={`Remove video ${i + 1}`} variant="ghost" disabled={disabled || pending} onPress={() => onRemove('videoUrls', i)} />
@@ -232,6 +267,7 @@ export function NativePropertyMedia({
         </>
       )}
       {!!error && <Txt color="danger">{error}</Txt>}
+      <PropertyMediaPreview media={preview} onClose={() => setPreview(null)} />
     </View>
   );
 }

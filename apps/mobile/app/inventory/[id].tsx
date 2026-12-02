@@ -1,4 +1,5 @@
 import { PropertyOwnerPanel } from '@/launch/property-owner-panel';
+import { PropertyMediaPreview, type PropertyMediaPreviewItem } from '@/components/property-media-preview';
 import { NativePropertyMedia } from '@/launch/property-media';
 import { NativeInventoryRecordActions } from '@/launch/inventory-record-actions';
 import { goBack } from '@/lib/navigation';
@@ -66,6 +67,7 @@ export default function PropertyDetail() {
   const qc = useQueryClient();
 
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [mediaPreview, setMediaPreview] = useState<PropertyMediaPreviewItem | null>(null);
   const [reassignOpen, setReassignOpen] = useState(false);
   const [matchLeadsOpen, setMatchLeadsOpen] = useState(false);
   const [shareExternally, setShareExternally] = useState(share === 'photos');
@@ -88,7 +90,11 @@ export default function PropertyDetail() {
   });
 
   const item = q.data;
-  const gallery = usePropertyGallery(item?.id, shareExternally && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length), true);
+  const gallery = usePropertyGallery(
+    item?.id,
+    shareExternally && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length),
+    true,
+  );
   const canEdit = itemEditable && item?.canEdit !== false;
   const canSetAgentCover =
     !!item && !item.deletedAt && (isAdmin || user?.role === 'SUPER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')));
@@ -626,7 +632,13 @@ export default function PropertyDetail() {
             )}
             {(item.photoUrls ?? []).map((uri, index) => (
               <View key={uri} style={{ gap: 6 }}>
-                <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 20 }} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Preview property photo ${index + 1}`}
+                  onPress={() => setMediaPreview({ url: uri, label: `Property photo ${index + 1}` })}
+                >
+                  <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 20 }} />
+                </Pressable>
                 {canSetAgentCover && shareablePropertyPhotoUrls([uri]).length > 0 && (
                   <>
                     {item.agentCoverPhotoUrl === uri && <Txt v="caption">Agent cover photo</Txt>}
@@ -646,7 +658,7 @@ export default function PropertyDetail() {
                 key={uri}
                 title="▶ Watch Property Video"
                 variant="secondary"
-                onPress={() => Linking.openURL(uri).catch((e) => toast.error(errorMessage(e)))}
+                onPress={() => setMediaPreview({ url: uri, video: true, label: 'Property video' })}
               />
             ))}
 
@@ -862,9 +874,9 @@ export default function PropertyDetail() {
                 disabled={!gallery.data}
                 onPress={() =>
                   gallery.data &&
-                  void Share.share({ message: propertyGalleryDraft(clientPropertyShare(item), gallery.data.url, !!shareablePropertyVideoUrls(item.videoUrls).length) }).catch((error) =>
-                    toast.error(errorMessage(error)),
-                  )
+                  void Share.share({
+                    message: propertyGalleryDraft(clientPropertyShare(item), gallery.data.url, !!shareablePropertyVideoUrls(item.videoUrls).length),
+                  }).catch((error) => toast.error(errorMessage(error)))
                 }
               />
             )}
@@ -877,7 +889,9 @@ export default function PropertyDetail() {
         )}
       </Sheet>
       <Sheet open={shareWithLead} onClose={() => setShareWithLead(false)} title="Share with CRM lead">
-        {shareWithLead && item && <InventoryLeadShare inventoryId={item.id} message={clientPropertyShare(item)} photoUrls={item.photoUrls} videoUrls={item.videoUrls} />}
+        {shareWithLead && item && (
+          <InventoryLeadShare inventoryId={item.id} message={clientPropertyShare(item)} photoUrls={item.photoUrls} videoUrls={item.videoUrls} />
+        )}
       </Sheet>
       <Sheet open={matchLeadsOpen} onClose={() => setMatchLeadsOpen(false)} title="Matching Buyer Leads">
         <View style={{ gap: 14, paddingBottom: 20 }}>
@@ -905,6 +919,7 @@ export default function PropertyDetail() {
           />
         </View>
       </Sheet>
+      <PropertyMediaPreview media={mediaPreview} onClose={() => setMediaPreview(null)} />
     </BrokerScreen>
   );
 }
