@@ -1,7 +1,11 @@
 import { moduleForPath, type DelegatedAction } from '@brokeriq/shared';
 
 /** Firm membership and authorization management always belong to the Broker Admin. */
-export function delegatedEndpoint(path: string, method: string, body?: { action?: string; status?: string }): { module: string; actions: DelegatedAction[] } | null {
+export function delegatedEndpoint(
+  path: string,
+  method: string,
+  body?: { action?: string; status?: string },
+): { module: string; actions: DelegatedAction[] } | null {
   if (/^\/(admin|webhooks|invites|broker-invites)(\/|$)/.test(path)) return null;
   if (/^\/broker\/(onboarding|webhook-key)(\/|$)/.test(path)) return null;
   if (/^\/broker\/team\/(invite|invites)(\/|$)/.test(path)) return null;
@@ -29,6 +33,7 @@ export function delegatedEndpoint(path: string, method: string, body?: { action?
   }
   if (path === '/chat/threads/:id/report' && method === 'POST') return { module: 'inbox', actions: ['edit'] };
   if (path === '/media/kyc/:id' && ['GET', 'HEAD'].includes(method)) return { module: 'kyc', actions: ['view'] };
+  if (path.startsWith('/broker/team/agent-kyc/workflow/')) return { module: 'kyc', actions: ['GET', 'HEAD'].includes(method) ? ['view'] : ['view', 'approve'] };
   if (method === 'GET' && ['/broker/dashboard/agent-assignments', '/broker/dashboard/agent-assignments/:agentid'].includes(path))
     return { module: 'team', actions: ['view'] };
   if (method === 'GET' && ['/broker/today', '/broker/dashboard/metrics', '/broker/dashboard/records'].includes(path))

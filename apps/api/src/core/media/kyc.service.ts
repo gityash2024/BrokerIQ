@@ -9,6 +9,7 @@ import type { RequestUser } from '../../common/decorators';
 import { requireOrg } from '../../common/utils';
 import { kycView } from '../../common/kyc-view';
 import { env } from '../../config/env';
+import { activeKycRequest } from './kyc-request';
 
 const hash = (body: Buffer) => createHash('sha256').update(body).digest('hex');
 const keyPattern = /^kyc\/([A-Za-z0-9_-]{1,64})\/\d{6}\/[A-Za-z0-9]{20}$/;
@@ -140,11 +141,19 @@ export class KycService {
       const current = await tx.kycDocument.findMany({ where: { userId: user.id, organizationId, supersededAt: null } });
       const hasVerified = current.some((doc) => doc.status === 'VERIFIED');
       if (hasVerified) {
+        const request = body.replaceVerified
+          ? await activeKycRequest(
+              tx,
+              user.id,
+              organizationId,
+              current.map((doc) => doc.id),
+            )
+          : null;
         const owner =
           body.replaceVerified && user.role === 'SUB_BROKER_ADMIN'
             ? await tx.user.findUnique({ where: { id: user.id }, select: { role: true, organizationId: true } })
             : null;
-        if (owner?.role !== 'SUB_BROKER_ADMIN' || owner.organizationId !== organizationId)
+        if (!request && (owner?.role !== 'SUB_BROKER_ADMIN' || owner.organizationId !== organizationId))
           throw new ConflictException('Verified KYC बदल नहीं सकती। Super Admin से संपर्क करें।');
         const verifiedHashes = new Set(current.map((doc) => doc.fileSha256));
         if (assets.every((asset) => verifiedHashes.has(asset.fileSha256)))
@@ -280,7 +289,7 @@ export class KycService {
           action: 'kyc.personal.review',
           entity: 'User',
           entityId: targetId,
-          meta: { status: body.status, documentIds: docs.map((d) => d.id) },
+          meta: { status: body.status, documentIds: docs.map((d) => d.id), ...(body.status === 'REJECTED' ? { reviewNote: body.reviewNote!.trim() } : {}) },
         },
       });
       return { ok: true, status: body.status, replayed: false };

@@ -48,6 +48,11 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
     queryFn: () => api<KycResponse>('/broker/team/agent-kyc/mine'),
   });
 
+  const workflowQuery = useQuery({
+    queryKey: ['native-kyc-workflow-mine', user?.id],
+    queryFn: () => api<{ request: { reason: string; requestedAt: string } | null }>('/broker/team/agent-kyc/workflow/mine'),
+  });
+
   const firmQuery = useQuery({
     queryKey: ['firm-kyc-agent-mobile'],
     queryFn: () => api<any>('/broker/firm-kyc'),
@@ -106,6 +111,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
       setReVerify(false);
       Alert.alert('KYC सबमिट हो गया ✅', 'आपका Agent KYC सफलतापूर्वक सबमिट हो चुका है। ब्रोकर एडमिन इसे जल्द वेरिफाई करेंगे।');
       queryClient.invalidateQueries({ queryKey: ['agent-kyc-mine-mobile'] });
+      queryClient.invalidateQueries({ queryKey: ['native-kyc-workflow-mine'] });
     },
     onError: (err: any) => {
       Alert.alert('त्रुटि', err?.message || 'KYC सबमिट नहीं हो सका');
@@ -509,7 +515,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             </View>
           )}
 
-          {verified && user?.role === 'SUB_BROKER_ADMIN' && (
+          {verified && (user?.role === 'SUB_BROKER_ADMIN' || workflowQuery.data?.request) && (
             <Card style={{ padding: 14, gap: 8 }}>
               <Txt v="small" color="muted">
                 {reVerify
@@ -523,6 +529,15 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                 disabled={submitMutation.isPending || uploadingAadhaar || uploadingPan || !!uploadingPose}
                 onPress={toggleReVerification}
               />
+            </Card>
+          )}
+          {workflowQuery.data?.request && (
+            <Card style={{ padding: 14, gap: 8 }}>
+              <Txt v="bodyStrong">Documents requested again</Txt>
+              <Txt v="small">{workflowQuery.data.request.reason}</Txt>
+              <Txt v="caption" color="muted">
+                Existing documents and history remain available. Update the requested documents and submit for a new review.
+              </Txt>
             </Card>
           )}
           {/* Section 1: Aadhaar Card */}

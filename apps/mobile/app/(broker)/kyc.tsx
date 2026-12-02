@@ -1,4 +1,5 @@
 import { JumpFlatList } from '@/components/list-jump';
+import { NativeKycWorkflowActions } from '@/launch/kyc-workflow';
 import { KycHistory } from '@/launch/kyc-history';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KycMedia } from '@/launch/kyc-media';
@@ -118,6 +119,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
     >
       {/* Header with Tab switcher */}
       <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, gap: 10 }}>
+        {activeTab === 'team' && <NativeKycWorkflowActions members={members} />}
         {/* Tab switch pills */}
         <Row gap={8}>
           <TouchableOpacity

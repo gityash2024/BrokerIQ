@@ -18,7 +18,13 @@ export class ModuleGuard implements CanActivate {
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
     // Authorized firm catalogue exposes only sector aggregates, independently of detail grants.
-    if (user?.orgId && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role) && req.method === 'GET' && /^\/broker\/inventory-overview\/?$/.test(requestPath)) return true;
+    if (
+      user?.orgId &&
+      ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role) &&
+      req.method === 'GET' &&
+      /^\/broker\/inventory-overview\/?$/.test(requestPath)
+    )
+      return true;
     // APK delivery belongs to the signed-in profile, independently of Connect capture grants.
     if (user && req.method === 'GET' && /^\/connect\/profile\/?$/.test(requestPath)) return true;
     if (user?.role === 'BROKER_AGENT' && user.agentChatEnabled === false && /^\/(chat|whatsapp|messaging)(?:\/|$)/i.test(requestPath))
@@ -37,7 +43,9 @@ export class ModuleGuard implements CanActivate {
       if (
         (path === '/broker/team/agent-kyc/mine' && req.method === 'GET') ||
         (path === '/broker/team/agent-kyc' && req.method === 'POST') ||
-        (path === '/broker/team/agent-kyc/history' && req.method === 'GET' && (!req.query?.member || req.query.member === user.id))
+        (path === '/broker/team/agent-kyc/history' && req.method === 'GET' && (!req.query?.member || req.query.member === user.id)) ||
+        (path === '/broker/team/agent-kyc/workflow/mine' && req.method === 'GET') ||
+        (path === '/broker/team/agent-kyc/workflow/history/:id' && req.method === 'GET' && req.params?.id === user.id)
       )
         return true;
       let permission = delegatedEndpoint(path, req.method, req.body);
@@ -58,8 +66,12 @@ export class ModuleGuard implements CanActivate {
         if (kind === 'avatar' || kind === 'kyc') return true;
         // Creating a property includes its media; signing an asset does not edit an existing record.
         const listingAction = (req.delegatedPermissions ?? []).includes('inventory:edit') ? 'edit' : 'create';
-        permission = kind === 'listing' ? { module: 'inventory', actions: [listingAction] }
-          : kind === 'whatsappattachment' ? { module: 'inbox', actions: ['view', 'send'] } : null;
+        permission =
+          kind === 'listing'
+            ? { module: 'inventory', actions: [listingAction] }
+            : kind === 'whatsappattachment'
+              ? { module: 'inbox', actions: ['view', 'send'] }
+              : null;
       }
       if (
         permission &&
@@ -145,7 +157,8 @@ export class ModuleGuard implements CanActivate {
     const path = requestPath;
     // The Connect handset routes enforce device, consent and CRM scope. Agents
     // can use those routes while firm automation settings remain admin-only.
-    const agentConnect = user?.role === 'BROKER_AGENT' &&
+    const agentConnect =
+      user?.role === 'BROKER_AGENT' &&
       /^\/connect\/(?:devices(?:\/[^/]+)?|settings|directory|calls|events(?:\/[^/]+(?:\/(?:recording|review))?)?|recordings)\/?$/.test(path);
     const key = moduleForPath(path, 'api');
     if (!user && path.startsWith('/webhooks/') && this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()])) return true;
@@ -159,14 +172,23 @@ export class ModuleGuard implements CanActivate {
     await this.modules.assertPath(path, agentConnect ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'));
     return true;
   }
-  private async requireFirmPermissions(user: Pick<RequestUser, 'role' | 'id'> & { rolePermissions: string[] }, request: any, path: string, context: ExecutionContext) {
+  private async requireFirmPermissions(
+    user: Pick<RequestUser, 'role' | 'id'> & { rolePermissions: string[] },
+    request: any,
+    path: string,
+    context: ExecutionContext,
+  ) {
     if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()])) return;
-    const route = String(request.route?.path ?? path).replace(/^\/api(?=\/|$)/i, '').replace(/\/+$/, '').toLowerCase();
+    const route = String(request.route?.path ?? path)
+      .replace(/^\/api(?=\/|$)/i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
     // Full firm admins alone can control who may log in or change the authorization ceiling.
-    if (!['GET', 'HEAD'].includes(request.method) && (
-      /^\/broker\/team\/(?:invite(?:s)?(?:\/|$)|members\/|:[^/]+$)/.test(route) ||
-      route === '/connect/firm-policy'
-    )) throw new ForbiddenException('Full Broker Admin access is required to manage authorization');
+    if (
+      !['GET', 'HEAD'].includes(request.method) &&
+      (/^\/broker\/team\/(?:invite(?:s)?(?:\/|$)|members\/|:[^/]+$)/.test(route) || route === '/connect/firm-policy')
+    )
+      throw new ForbiddenException('Full Broker Admin access is required to manage authorization');
     if (/^\/auth(?:\/|$)/.test(route) || /^\/me(?:$|\/(?:privacy|consent|push-tokens|notifications)(?:\/|$))/.test(route)) return;
 
     const has = (key: string, action: string) => user.rolePermissions.includes(key + ':' + action);
@@ -176,31 +198,36 @@ export class ModuleGuard implements CanActivate {
     }
     if (/^\/(leads|broker-requirements)\/:id\/matches$/.test(route) && !has('inventory', 'view'))
       throw new ForbiddenException('Inventory view permission is required for property matches');
-    if (route.endsWith('/resolve-lead') && !has('leads', 'view'))
-      throw new ForbiddenException('Leads view permission is required to open a lead conversation');
+    if (route.endsWith('/resolve-lead') && !has('leads', 'view')) throw new ForbiddenException('Leads view permission is required to open a lead conversation');
     if (route === '/broker-requirements/:id/convert' && (!has('inventory', 'create') || !has('inventory', 'view')))
       throw new ForbiddenException('Inventory create permission is also required');
-    if (route === '/me/uploads/sign' && request.body?.kind === 'listing' &&
-      (!has('inventory', 'view') || (!has('inventory', 'create') && !has('inventory', 'edit')))) {
+    if (
+      route === '/me/uploads/sign' &&
+      request.body?.kind === 'listing' &&
+      (!has('inventory', 'view') || (!has('inventory', 'create') && !has('inventory', 'edit')))
+    ) {
       throw new ForbiddenException('Inventory media requires create or edit permission');
     }
     const explicitlyMapped = delegatedEndpoint(route, request.method, request.body);
-    const key = explicitlyMapped?.module ?? (
-      /^\/chat(?:\/|$)/.test(route) ? 'inbox' : /^\/media\/property-video(?:\/|$)/.test(route) ? 'inventory' : moduleForPath(path, 'api')
-    );
+    const key =
+      explicitlyMapped?.module ??
+      (/^\/chat(?:\/|$)/.test(route) ? 'inbox' : /^\/media\/property-video(?:\/|$)/.test(route) ? 'inventory' : moduleForPath(path, 'api'));
     const catalog = key && roleModulePermissions(await this.modules.all(), user.role).find((module) => module.key === key);
     if (!catalog) return;
-    const actions = explicitlyMapped?.actions ?? (
-      request.method === 'DELETE' ? ['delete'] : request.method === 'POST' ? ['create'] :
-        ['PATCH', 'PUT'].includes(request.method) ? ['edit'] : ['view']
-    );
-    const assignment = request.body && Object.prototype.hasOwnProperty.call(request.body, 'assignedToId') &&
-      (key === 'inventory' || key === 'leads') && user.role === 'BROKER_ADMIN' ? ['assign'] : [];
+    const actions =
+      explicitlyMapped?.actions ??
+      (request.method === 'DELETE' ? ['delete'] : request.method === 'POST' ? ['create'] : ['PATCH', 'PUT'].includes(request.method) ? ['edit'] : ['view']);
+    const assignment =
+      request.body &&
+      Object.prototype.hasOwnProperty.call(request.body, 'assignedToId') &&
+      (key === 'inventory' || key === 'leads') &&
+      user.role === 'BROKER_ADMIN'
+        ? ['assign']
+        : [];
     const available: readonly string[] = catalog.actions;
     const required = [...new Set(['view', ...actions, ...assignment])].filter((action) => available.includes(action));
     if (!required.every((action) => user.rolePermissions.includes(key + ':' + action))) {
       throw new ForbiddenException('This action is not assigned to your account');
     }
   }
-
 }

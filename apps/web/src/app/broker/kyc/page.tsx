@@ -28,6 +28,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { KycWorkflowActions } from '@/components/broker/kyc-workflow';
 import { KycHistory } from '@/components/broker/kyc-history';
 import { KycMedia, KycPreviewButton } from '@/components/broker/kyc-media';
 import { api, uploadFile } from '@/lib/api';
@@ -253,6 +254,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
       {activeTab === 'team' ? (
         <div className="space-y-4">
+          <KycWorkflowActions members={members} selectedIds={[...selectedIds]} />
           {/* Status KPI summary */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             <div
@@ -1275,6 +1277,11 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
     queryFn: () => api<MyKycResponse>('/broker/team/agent-kyc/mine'),
   });
 
+  const workflowQuery = useQuery({
+    queryKey: ['kyc-workflow-mine', user?.id],
+    queryFn: () => api<{ request: { reason: string; requestedAt: string } | null }>('/broker/team/agent-kyc/workflow/mine'),
+  });
+
   const [aadhaarNumber, setAadhaarNumber] = useState('');
   const [aadhaarPhotoUrl, setAadhaarPhotoUrl] = useState<string | null>(null);
   const [panNumber, setPanNumber] = useState('');
@@ -1330,7 +1337,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
 
   const submitMutation = useApiMutation((body: any) => post('/broker/team/agent-kyc', body), {
     success: 'Agent KYC सफलतापूर्वक सबमिट हो गया है! Admin review करेंगे।',
-    invalidate: [['agent-kyc-mine'], ['agent-kyc-mine-status']],
+    invalidate: [['agent-kyc-mine'], ['agent-kyc-mine-status'], ['kyc-workflow-mine']],
     onSuccess: () => setReVerify(false),
   });
 
@@ -1446,7 +1453,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
         <FirmKycManagementView user={user} canEdit={false} />
       ) : (
         <>
-          {verified && user?.role === 'SUB_BROKER_ADMIN' && (
+          {verified && (user?.role === 'SUB_BROKER_ADMIN' || workflowQuery.data?.request) && (
             <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
               <p className="text-sm text-muted">
                 {reVerify
@@ -1456,6 +1463,15 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
               <Button variant="secondary" disabled={submitMutation.isPending || uploadingAadhaar || uploadingPan} onClick={toggleReVerification}>
                 {reVerify ? 'Cancel re-verification' : 'Re-verify KYC'}
               </Button>
+            </div>
+          )}
+          {workflowQuery.data?.request && (
+            <div className="card space-y-1 border-amber-400 p-4">
+              <p className="font-semibold">Documents requested again</p>
+              <p className="text-sm">{workflowQuery.data.request.reason}</p>
+              <p className="text-xs text-muted">
+                Your existing documents and review history remain available. Update the requested documents and submit for a new review.
+              </p>
             </div>
           )}
           {/* KYC Status banner */}

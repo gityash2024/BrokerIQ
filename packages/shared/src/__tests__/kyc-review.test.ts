@@ -18,6 +18,7 @@ test('review actions never permit self-review, missing submissions, reviewed rec
   assert.equal(canReviewPersonalKyc(admin, { ...agent, kycDocuments: [] }), false);
   for (const status of ['VERIFIED', 'REJECTED', 'UNVERIFIED']) assert.equal(canReviewPersonalKyc(admin, { ...agent, kycStatus: status }), false);
   assert.equal(canReviewPersonalKyc(admin, { ...agent, role: 'BROKER_ADMIN' }), false);
+  assert.equal(canReviewPersonalKyc({ ...admin, rolePermissions: ['kyc:view'] }, agent), false);
   assert.equal(canReviewPersonalKyc({ id: 'delegated', role: 'SUB_BROKER_ADMIN', delegatedPermissions: ['kyc:view'] }, agent), false);
   assert.equal(
     canReviewPersonalKyc({ id: 'delegated', role: 'SUB_BROKER_ADMIN', delegatedPermissions: ['kyc:approve'] }, { ...agent, role: 'SUB_BROKER_ADMIN' }),
