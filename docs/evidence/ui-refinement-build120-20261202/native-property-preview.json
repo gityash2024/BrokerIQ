@@ -1,0 +1,12 @@
+{
+  "expected": "2 properties \u00b7 2 messages \u00b7 0 accepted",
+  "matched": true,
+  "separateDraftActions": [
+    "Add message 1 to draft",
+    "Add message 1 to draft",
+    "Add message 2 to draft",
+    "Add message 2 to draft"
+  ],
+  "sent": 0,
+  "scope": "Isolated QA copy; no API or external message sent; Details only selected before preview"
+}

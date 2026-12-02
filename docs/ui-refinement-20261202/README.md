@@ -30,3 +30,11 @@ Visual results remain separate from source coverage. An empty, disabled, denied 
 - Profile & Settings reads version/build from the existing Expo release configuration. Small KYC document previews retain an accessible retry action without squeezing an error paragraph into a 50px thumbnail; full viewers retain their explanatory error. Two recovery tests passed.
 - Fresh encrypted backup verification restored all 127 tables and verified 3,210 current media files and 35 private KYC documents. The verifier supports a rotated base-archive identity and a loopback scratch PostgreSQL port. Only fresh-manifest media is counted; current checksums remain mandatory.
 - Native route captures distinguish confirmed screens, permission/feature gates, loading states and internal routes without public deep links. They are not reported as successful populated workflows merely because a capture exists.
+
+## Build 120 acceptance continuation
+
+Live source is now `a9ad84481f5233410fb950d8969296310dc3d98d` (2.3.79 / 120). Inventory detail/owner-summary dates and two attendance display gaps were corrected without changing ISO storage. Shared 122, native 195 and delivery/flow 55 tests passed, plus six new push delivery boundary tests. Workspace/API typechecks passed.
+
+The native continuation recorded 143 route/role states and reviewed contact sheets, real media, card actions and map gestures. Populated screens with an in-flight background request badge are distinguished from blank/loading-only screens. Owner access to a non-owner route displays its existing My properties gate. Disabled Agent Inbox redirects to the dashboard. No new master/product records were fabricated to populate unavailable public listings or disabled modules.
+
+Live WhatsApp reached READ for the authorized test recipient; email was accepted by Zoho. The user reserved real-phone testing. Exact evidence, scope and the complete request checklist are in [Build 120 verification](../evidence/ui-refinement-build120-20261202/README.md).

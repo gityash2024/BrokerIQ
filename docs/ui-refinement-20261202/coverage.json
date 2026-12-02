@@ -2944,7 +2944,7 @@
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
       "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
-      "sourceSha256": "aa8fceb455272ecb89496afdce8d95761fa057ecbeb18ef13bdaba3ef15d56a8"
+      "sourceSha256": "54033ef8611feff3db8011faa354da73352824cbba5971b5d36f6128e83a8d9c"
     },
     {
       "platform": "web",
@@ -3677,9 +3677,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "b82434c5b4c6b74020dbf5227c54551232547632c392dfa5a5684016d71f4808"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "b82434c5b4c6b74020dbf5227c54551232547632c392dfa5a5684016d71f4808",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3693,9 +3697,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "a7e6a101a376f9c6607df0ae2c9f65d5c32ef836d363ef0e5edc89d4255811e4"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "a7e6a101a376f9c6607df0ae2c9f65d5c32ef836d363ef0e5edc89d4255811e4",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 6
     },
     {
       "platform": "mobile",
@@ -3709,9 +3719,14 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f3e7301ad0eb04d475e7cb4f2fa8debbe0e58e9fb237a856a0aa2cac0ed7399c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f3e7301ad0eb04d475e7cb4f2fa8debbe0e58e9fb237a856a0aa2cac0ed7399c",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 4
     },
     {
       "platform": "mobile",
@@ -3725,9 +3740,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "c64d762641be3e69329f94be7b006cc28868d23363918349ad093dab75919403"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "c64d762641be3e69329f94be7b006cc28868d23363918349ad093dab75919403",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -3741,9 +3760,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "c819e9d6d35c8268a7fd71519a51b0b8ee6f01c4ce5ed2760649161ed1b07f58"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "c819e9d6d35c8268a7fd71519a51b0b8ee6f01c4ce5ed2760649161ed1b07f58",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3757,9 +3780,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "FURNISHING_FOLDERS_COUNTS_MATCHING_RECORDS_AND_BACK_VERIFIED",
-      "sourceSha256": "7f1b6e5550caf0b20425835ce4d3afeafb181aae3330b42227c0f54b6d07221e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7f1b6e5550caf0b20425835ce4d3afeafb181aae3330b42227c0f54b6d07221e",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 7
     },
     {
       "platform": "mobile",
@@ -3773,9 +3802,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0ac73009efa91e7d9cc13b43702a87ebbf2ee06bc62b8dab0a90005c17ab99e8"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0ac73009efa91e7d9cc13b43702a87ebbf2ee06bc62b8dab0a90005c17ab99e8",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 6
     },
     {
       "platform": "mobile",
@@ -3789,9 +3824,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "794c8c00ed8deb05853b7ba89e2caac3356e71ab8f53721ef961cad292b21349"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "794c8c00ed8deb05853b7ba89e2caac3356e71ab8f53721ef961cad292b21349",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 5
     },
     {
       "platform": "mobile",
@@ -3805,9 +3846,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "d66d0316d356b9f64707a0f287009120b31479f381d6c09556a9da3b64e86ffc"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "d66d0316d356b9f64707a0f287009120b31479f381d6c09556a9da3b64e86ffc",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3826,9 +3871,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "e358cff56b8b8347f9be585e08d2b68da9ff5e0308eface64f2edfffeb34afdf"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "e358cff56b8b8347f9be585e08d2b68da9ff5e0308eface64f2edfffeb34afdf",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3847,9 +3896,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "c1b895901b8b7ee9a66aa12865039ac1c18fcc41511541c85f419b1783dbe0da"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "c1b895901b8b7ee9a66aa12865039ac1c18fcc41511541c85f419b1783dbe0da",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3868,9 +3921,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "7a26b1810c576c02a327660c2c134c2a55d38b135aaede5676ac2140b6844a7f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7a26b1810c576c02a327660c2c134c2a55d38b135aaede5676ac2140b6844a7f",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3889,9 +3946,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0f55e7370890190d71adb12db34d4c910ad946eb690fdf680a00329c5d382850"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0f55e7370890190d71adb12db34d4c910ad946eb690fdf680a00329c5d382850",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3910,9 +3971,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "c0ff3105a567d249e83c79504bdf656d0ea39b691ca8c7aba279c56536563ce0"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "c0ff3105a567d249e83c79504bdf656d0ea39b691ca8c7aba279c56536563ce0",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -3931,9 +3996,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0c7ba1a1dcdd21684a4e59091dc42a44d024c8813e440c9402e163608493ed3a"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0c7ba1a1dcdd21684a4e59091dc42a44d024c8813e440c9402e163608493ed3a",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -3947,9 +4016,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4ab44bee1b5d2ff584a2cd55227595334cf749d9840b139c6b9c450cba801139"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "4ab44bee1b5d2ff584a2cd55227595334cf749d9840b139c6b9c450cba801139",
+      "observedRoles": [
+        "SUPER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -3968,9 +4041,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "81df9cd6af651b0e2a1802050f3d4d7c8dd20da0383977283e97c858e43abeb7"
+      "sourceSha256": "81df9cd6af651b0e2a1802050f3d4d7c8dd20da0383977283e97c858e43abeb7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -3989,9 +4066,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "7ac75e8a44b13a87af2b5194558bdfe8519711c30da315b6ef197d477ac798d4"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7ac75e8a44b13a87af2b5194558bdfe8519711c30da315b6ef197d477ac798d4",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4010,9 +4091,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "7ac1d0ff98363929bf01eb68cc1b6de7d81cb542225fc2bf8a0358835712c0f6"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7ac1d0ff98363929bf01eb68cc1b6de7d81cb542225fc2bf8a0358835712c0f6",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4031,9 +4116,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0c4eff15dc7a376bc9aa6461392c5a31f0bc5ef66f73bcfebada27dece55f6a4"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0c4eff15dc7a376bc9aa6461392c5a31f0bc5ef66f73bcfebada27dece55f6a4",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4052,9 +4141,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "c4d478dd42c93aa30b8d9c3b38469e5befded2f71ee938e3094eff2d2534ec76"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "c4d478dd42c93aa30b8d9c3b38469e5befded2f71ee938e3094eff2d2534ec76",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4094,9 +4187,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "a1e245b867a1201b374e30e88aea6184c3327b281240af9048c6ea27601e6c30"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "a1e245b867a1201b374e30e88aea6184c3327b281240af9048c6ea27601e6c30",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4115,9 +4212,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "b62dbc1cb419126b303ce51210d83ef704c6479c1e1f25a434b4b00523b14392"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "b62dbc1cb419126b303ce51210d83ef704c6479c1e1f25a434b4b00523b14392",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4131,9 +4232,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "21544b6eeccdbe3442ad34ef4fd90a0a7baae748d051dfa22c0a30647b01dea4"
+      "sourceSha256": "21544b6eeccdbe3442ad34ef4fd90a0a7baae748d051dfa22c0a30647b01dea4",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4147,9 +4252,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "12fd8eb65195b09e2c96f07b9452b0d6c97d32d76339aa950539181a8cf28dda"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "12fd8eb65195b09e2c96f07b9452b0d6c97d32d76339aa950539181a8cf28dda",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4163,9 +4272,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "df90aaf6f09549461b9ee759f1db74c1ece87f487bc4d2a442933036dd97a37f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "df90aaf6f09549461b9ee759f1db74c1ece87f487bc4d2a442933036dd97a37f",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -4184,9 +4299,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "c36e6ce7d5005978229391ab743b2cb2096e5387eef53ee11fe4842c111eb571"
+      "sourceSha256": "c36e6ce7d5005978229391ab743b2cb2096e5387eef53ee11fe4842c111eb571",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4205,9 +4324,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f3bdf64e59ac1e9eef9d08f61d3abce8dde95f9a2a318c924f1194d57fac1e70"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f3bdf64e59ac1e9eef9d08f61d3abce8dde95f9a2a318c924f1194d57fac1e70",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4226,9 +4349,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "3537b10748d4958db7e8b254b98df9121b4ebfc3441ec85176f5f89a4949f177"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "3537b10748d4958db7e8b254b98df9121b4ebfc3441ec85176f5f89a4949f177",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4247,9 +4374,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "5558ef5dcc43f5671188e8bdbb2a3a95cb2160de6f49b9b46f11683fd41ceaa8"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "5558ef5dcc43f5671188e8bdbb2a3a95cb2160de6f49b9b46f11683fd41ceaa8",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4289,9 +4420,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4310,9 +4445,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "97c8efc15f2eee267237ddec2adb90d52ec6ebfbd604349568c6a9641a604c70"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "97c8efc15f2eee267237ddec2adb90d52ec6ebfbd604349568c6a9641a604c70",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4331,9 +4470,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "7bf865f85da093fafd2028e97187b9fa64042200242932032f0aa9644fc85fc6"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7bf865f85da093fafd2028e97187b9fa64042200242932032f0aa9644fc85fc6",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4352,9 +4495,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "78f73af79ea4a9d807758919590ce2f90343f9b06698413d09fe90754beef922"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "78f73af79ea4a9d807758919590ce2f90343f9b06698413d09fe90754beef922",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4373,9 +4520,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "447a5a8cf4733ca216385321467f5925cdf4642e503830be6babc733e4903ce2"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "447a5a8cf4733ca216385321467f5925cdf4642e503830be6babc733e4903ce2",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4394,9 +4545,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "42429e0970b38fb7dc311306dbbba3891fc7ce3e584dcb88cb9619d5b192decf"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "42429e0970b38fb7dc311306dbbba3891fc7ce3e584dcb88cb9619d5b192decf",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4415,9 +4570,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "ab6ca2d595b270253f8157a53786c8bf773ca3a158a786de9fdbac985b5cff88"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "ab6ca2d595b270253f8157a53786c8bf773ca3a158a786de9fdbac985b5cff88",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4436,9 +4595,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "cab3691755ffacf24cfcf7dc85548469f8c9ee5e5397061236f4aff77071c1ae"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "cab3691755ffacf24cfcf7dc85548469f8c9ee5e5397061236f4aff77071c1ae",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4457,9 +4620,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "9eda6bc6bd4092fed213c543abe2cc768c341e3b06cee310c4666e0fc046630c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "9eda6bc6bd4092fed213c543abe2cc768c341e3b06cee310c4666e0fc046630c",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4478,9 +4645,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "46dba7253665eaa4f781ccab378620f15d4469bbb73f07bdc7911e47bb6f7629"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "46dba7253665eaa4f781ccab378620f15d4469bbb73f07bdc7911e47bb6f7629",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4499,9 +4670,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "e41fabc5852ad0e5f771b5191b44d5c41dd5f2f02ea876845c1e935a58ce3734"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "e41fabc5852ad0e5f771b5191b44d5c41dd5f2f02ea876845c1e935a58ce3734",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4520,9 +4695,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4d8b3b0e7cc3921ddf2b89d8bcf3c2c8daee0d6dd39d9687d828ece3a9ef77ef"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "4d8b3b0e7cc3921ddf2b89d8bcf3c2c8daee0d6dd39d9687d828ece3a9ef77ef",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4541,9 +4720,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "b6252d5e0eb31d72d66b2f89c97440a385f828575b76fca721bad79f8f4cd345"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "b6252d5e0eb31d72d66b2f89c97440a385f828575b76fca721bad79f8f4cd345",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4562,9 +4745,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4583,9 +4770,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4604,9 +4795,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "a2046b9fc0f1e128ac94c4a8aac61f94478688e313d9d8b0a90438e865ea4a49"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "a2046b9fc0f1e128ac94c4a8aac61f94478688e313d9d8b0a90438e865ea4a49",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4625,9 +4820,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "72ccc7724b11d0e15c54bc9796b53aafba95bb9ebdea029b3a5f3d0671ac7266"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "72ccc7724b11d0e15c54bc9796b53aafba95bb9ebdea029b3a5f3d0671ac7266",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4646,9 +4845,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "23a17925efc4544004349992187107eeceda412897eec846ca422552741f2c1d"
+      "sourceSha256": "23a17925efc4544004349992187107eeceda412897eec846ca422552741f2c1d",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4709,9 +4912,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "faf4c61d4607f2f627bcd8841820d5f8655abcbc966df57fcd4a2df782d88c6a"
+      "sourceSha256": "faf4c61d4607f2f627bcd8841820d5f8655abcbc966df57fcd4a2df782d88c6a",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4730,9 +4937,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "44628d6a5b3cfb8a9adbca6a293207929e81f370e7ec2a25a037b53ed42be4bf"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "44628d6a5b3cfb8a9adbca6a293207929e81f370e7ec2a25a037b53ed42be4bf",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -4751,9 +4962,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "1442578f53f5dd70dd1405a99270e862dfe0f42a4d8b2c634ebd15fa4bb20045"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "1442578f53f5dd70dd1405a99270e862dfe0f42a4d8b2c634ebd15fa4bb20045",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4772,9 +4987,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "8a7d659e6943ef73530a337fc86f7798e504b8e0fef28c23422119f266f3d6f3"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "8a7d659e6943ef73530a337fc86f7798e504b8e0fef28c23422119f266f3d6f3",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4793,9 +5012,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "ad7e0ee59242c4b82b23a661a16a2564a8f3bfd9db1965cb4e8065e698b590b9"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "ad7e0ee59242c4b82b23a661a16a2564a8f3bfd9db1965cb4e8065e698b590b9",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4814,9 +5037,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4cbb1f3fc7474066b3f29e22d9e4645fbe066620c07957f63d1f498e3dc132e7"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "4cbb1f3fc7474066b3f29e22d9e4645fbe066620c07957f63d1f498e3dc132e7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4835,9 +5062,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "cb586db56e531a5af38d4a75614c12d6c4ff673423245d902ea6309da832c36f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "cb586db56e531a5af38d4a75614c12d6c4ff673423245d902ea6309da832c36f",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4856,9 +5087,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "a5f178c582f5c9c81609907acf0bc1864bdd61c7e0c430d0735d77de6164aff1"
+      "sourceSha256": "a5f178c582f5c9c81609907acf0bc1864bdd61c7e0c430d0735d77de6164aff1",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4877,9 +5112,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "777d5e7dd92d1a004c71425d647972031ea0324b9a3ad2fa8a6f5ea165099ae6"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "777d5e7dd92d1a004c71425d647972031ea0324b9a3ad2fa8a6f5ea165099ae6",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4898,9 +5137,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4919,9 +5162,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "955f25249a799f3d76bfa022137f46ca4ac27a75f5e7c64d1067203cf6de481a"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "955f25249a799f3d76bfa022137f46ca4ac27a75f5e7c64d1067203cf6de481a",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4940,9 +5187,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "50066818c9f6dcfe374d936dddea573ee05142460a38bdc1d35576a265102cdd"
+      "sourceSha256": "50066818c9f6dcfe374d936dddea573ee05142460a38bdc1d35576a265102cdd",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4961,9 +5212,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f52f5085733ef4abb9afffb893dec5ba36fa6f535e19edda239c2e4cf25cb29f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f52f5085733ef4abb9afffb893dec5ba36fa6f535e19edda239c2e4cf25cb29f",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -4982,9 +5237,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "1f7023034b51cde2e40096e0e594fd2311827a1c8ba03959ebb94dac4297a38b"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "1f7023034b51cde2e40096e0e594fd2311827a1c8ba03959ebb94dac4297a38b",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5003,9 +5262,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5024,9 +5287,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f5be1259e0491ad0698323e47ae8b38018b86204f43ca1726b4c9663584c601c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f5be1259e0491ad0698323e47ae8b38018b86204f43ca1726b4c9663584c601c",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5045,9 +5312,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "03b62798a0b19d035579640912d9d508eb85ffcb3d84df64e59db100a8e6b10e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "03b62798a0b19d035579640912d9d508eb85ffcb3d84df64e59db100a8e6b10e",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5066,9 +5337,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4cf77a6b632479f2deffe3fe5cea5a516ee1dbf09f37922d0b4df5967b63353f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "4cf77a6b632479f2deffe3fe5cea5a516ee1dbf09f37922d0b4df5967b63353f",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -5087,9 +5364,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "ed34cc1c91728df98a86a55c2b046cdfb5e33a64dad094e8b7bb8216e28e330c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "ed34cc1c91728df98a86a55c2b046cdfb5e33a64dad094e8b7bb8216e28e330c",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5101,9 +5382,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "8ebbf91609e7e56bcfc913bc47d7bef876017db25bc2f5bb82b390d9974df95f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "8ebbf91609e7e56bcfc913bc47d7bef876017db25bc2f5bb82b390d9974df95f",
+      "observedRoles": [
+        "PROPERTY_OWNER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5115,9 +5400,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "a27d586179d82594a6289b39dc3428e274db32227026cd36a41ac22afca620a5"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "a27d586179d82594a6289b39dc3428e274db32227026cd36a41ac22afca620a5",
+      "observedRoles": [
+        "PROPERTY_OWNER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5129,9 +5418,14 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "a2bd25ff82f3610190c4f732526e9b0cf4e315fb61ac03de020466f27767880d"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "a2bd25ff82f3610190c4f732526e9b0cf4e315fb61ac03de020466f27767880d",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "PROPERTY_OWNER"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -5150,9 +5444,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "994ba1ea98184b78ac37733f2a6a0e297afe848b618f06632db0492c56384776"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "994ba1ea98184b78ac37733f2a6a0e297afe848b618f06632db0492c56384776",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5171,9 +5469,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5192,9 +5494,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "230332999c3a64b8703c97448b39358eaac47e43eadfe9b5a153b07ba71f9c5c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "230332999c3a64b8703c97448b39358eaac47e43eadfe9b5a153b07ba71f9c5c",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5234,9 +5540,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "24bbb5ea7a5dfc5bde8c9f1270fd894d755c37f7d47bcf38bb48f28971cd09b1"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "24bbb5ea7a5dfc5bde8c9f1270fd894d755c37f7d47bcf38bb48f28971cd09b1",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5255,9 +5565,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f14093781fb8082c8e5c9c301265cab9d161ea50eee76cc0f579de15cc2edd20"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f14093781fb8082c8e5c9c301265cab9d161ea50eee76cc0f579de15cc2edd20",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5276,9 +5590,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f02949d6fa3dcfa7486bb12080f2ad823d890c1c6da5a8c112125e3dbb93f8f6"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f02949d6fa3dcfa7486bb12080f2ad823d890c1c6da5a8c112125e3dbb93f8f6",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5297,9 +5615,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f47f395c35fbe6b152528569f89466e7eb70d2f1a13487bc2af6822f883688ec"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f47f395c35fbe6b152528569f89466e7eb70d2f1a13487bc2af6822f883688ec",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5339,9 +5661,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "1aa079032cf694f32c5f482fa0883d491b880a4016e2a5d5e31b6030d17789af"
+      "sourceSha256": "1aa079032cf694f32c5f482fa0883d491b880a4016e2a5d5e31b6030d17789af",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5360,9 +5686,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "37318073d7ccd8c763519f5264eff5f779fa9dcce5ea95a9a39df4f222d2e03f"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "37318073d7ccd8c763519f5264eff5f779fa9dcce5ea95a9a39df4f222d2e03f",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5381,9 +5711,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "db324b2ff6c9409456acd7e86836450f515e1a83d910b083f92a6b5fb66669ef"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "db324b2ff6c9409456acd7e86836450f515e1a83d910b083f92a6b5fb66669ef",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5402,9 +5736,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "07dce9d5b0622c128c0789a9f541c5ed4b2c38a734fce57d6788a314b7591899"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "07dce9d5b0622c128c0789a9f541c5ed4b2c38a734fce57d6788a314b7591899",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5423,9 +5761,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "f0b07bbb78d132e710ef2033a1a6104aa3820f1ff9591ca346072e78adfedf39"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "f0b07bbb78d132e710ef2033a1a6104aa3820f1ff9591ca346072e78adfedf39",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5444,9 +5786,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "1f3737fb67fcd50fb36d1beb9b6ec51c8aea3f54b8db61d2a8047bf31ed0c581"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "1f3737fb67fcd50fb36d1beb9b6ec51c8aea3f54b8db61d2a8047bf31ed0c581",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5465,9 +5811,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "87800c8b6faaf358c465f8b486ee0817f8b140e1d594c6497cd98680beab84c2"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "87800c8b6faaf358c465f8b486ee0817f8b140e1d594c6497cd98680beab84c2",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5486,9 +5836,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "aa94e4ee918737c366fc206942aff8fbc5056965234cff88ee44b0faf2b59fb3"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "aa94e4ee918737c366fc206942aff8fbc5056965234cff88ee44b0faf2b59fb3",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5507,9 +5861,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5528,9 +5886,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0afb37c130af336d2f3df652d9f0ed4d66f318111bacd1e1c9680e56822318d1"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0afb37c130af336d2f3df652d9f0ed4d66f318111bacd1e1c9680e56822318d1",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5549,9 +5911,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "a03c641678869cbdab228d33f8f20c8a88f062580288b78b249a8cb29a01228e"
+      "sourceSha256": "a03c641678869cbdab228d33f8f20c8a88f062580288b78b249a8cb29a01228e",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5570,9 +5936,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "0bb0e4db6655227dde9f93909de3506d0a8f535a28f7e8ff70cdcec8c0414e79"
+      "sourceSha256": "0bb0e4db6655227dde9f93909de3506d0a8f535a28f7e8ff70cdcec8c0414e79",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5591,9 +5961,15 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "71ac4ff07c03c9081eefa9071ec0985d61a64cb1840dc2abe1e192f34e48bc8d"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "71ac4ff07c03c9081eefa9071ec0985d61a64cb1840dc2abe1e192f34e48bc8d",
+      "observedRoles": [
+        "BROKER_ADMIN",
+        "BROKER_AGENT",
+        "SUB_BROKER_ADMIN"
+      ],
+      "renderObservations": 3
     },
     {
       "platform": "mobile",
@@ -5612,9 +5988,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "7b93d8ed0669308ecb0b3880955fb4ea38141b9fdad62c3aa2bf25fab796bf70"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "7b93d8ed0669308ecb0b3880955fb4ea38141b9fdad62c3aa2bf25fab796bf70",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -5633,9 +6013,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "56ae3d4c9becc545858f2f5de8aad12de83d22ff22033b39a30e5bc77a0c0288"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "56ae3d4c9becc545858f2f5de8aad12de83d22ff22033b39a30e5bc77a0c0288",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5654,9 +6038,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "USER"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5675,9 +6063,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5696,9 +6088,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "ca599371384c4ff0632247057eae6c82572b920aced602906ce02190670f385c"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "ca599371384c4ff0632247057eae6c82572b920aced602906ce02190670f385c",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5717,9 +6113,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "0ef431cbb0ef47ae6680d784f7c0ae4fb57cb37a88e08cddf8186477a0fdd5d7"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "0ef431cbb0ef47ae6680d784f7c0ae4fb57cb37a88e08cddf8186477a0fdd5d7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5738,9 +6138,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "3584df8b48664efd16569608d5a486b955e1c9f4b83aacffc4ffab1172ddc0d7"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "3584df8b48664efd16569608d5a486b955e1c9f4b83aacffc4ffab1172ddc0d7",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5759,9 +6163,13 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
+      "visualVerification": "QA_EMULATOR_REAL_RECORD_OR_EXPECTED_STATE_REVIEWED",
       "functionalVerification": "PENDING",
-      "sourceSha256": "42834ffdb5fbcad889857b47a121baf91d70d738f11435c07aa0d6506fc916b2"
+      "sourceSha256": "42834ffdb5fbcad889857b47a121baf91d70d738f11435c07aa0d6506fc916b2",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 2
     },
     {
       "platform": "mobile",
@@ -5780,9 +6188,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "d8bc66492a06232a03e30824b9f2533779a73416c44e4a1972166d35250d0ec0"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "d8bc66492a06232a03e30824b9f2533779a73416c44e4a1972166d35250d0ec0",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     },
     {
       "platform": "mobile",
@@ -5801,9 +6213,13 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "cf5758d262ddeb602d89ab89d875f8a7bf16b825b1b54b1e052434e2c82142dc"
+      "visualVerification": "QA_EMULATOR_RENDERED_STATE_REVIEWED_SEPARATE_FROM_ALL_ACTION_ACCEPTANCE",
+      "functionalVerification": "ROLE_GATES_AND_SHARED_FLOW_REGRESSION_PLUS_TARGETED_ACTION_CHECKS",
+      "sourceSha256": "cf5758d262ddeb602d89ab89d875f8a7bf16b825b1b54b1e052434e2c82142dc",
+      "observedRoles": [
+        "BROKER_ADMIN"
+      ],
+      "renderObservations": 1
     }
   ],
   "components": [
@@ -7325,5 +7741,11 @@
       "verification": "PENDING",
       "sourceSha256": "f27f15d711d445edd4b7d7bbc672defabb4e096e3508602c3c229e51162367a4"
     }
-  ]
+  ],
+  "verificationScope": {
+    "web": "Responsive route sweep and targeted interactions; no blanket populated-flow claim",
+    "native": "143 route/role observations; exact route, render state and targeted interactions; expected gates retained",
+    "physicalDevice": "User reserved for self-testing",
+    "releaseCommit": "a9ad84481f5233410fb950d8969296310dc3d98d"
+  }
 }

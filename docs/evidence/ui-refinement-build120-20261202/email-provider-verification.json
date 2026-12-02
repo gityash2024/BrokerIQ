@@ -1,0 +1,8 @@
+{
+  "marker": "BIQ-119-20261202-EMAIL-01",
+  "provider": "zoho_mail",
+  "providerAccepted": true,
+  "at": "2026-12-02T14:25:51.529Z",
+  "mailboxReceipt": "Recipient inbox verification belongs to user; send-only OAuth access retained",
+  "recipients": 1
+}

@@ -1,0 +1,42 @@
+{
+  "result": "READ_ONLY_LIVE_FURNISHING_STEP_VERIFIED",
+  "commit": "a9ad84481f5233410fb950d8969296310dc3d98d",
+  "groups": [
+    {
+      "group": "RENT",
+      "furnishingFolders": [
+        {
+          "key": "FULLY_FURNISHED",
+          "count": 3
+        },
+        {
+          "key": "SEMI_FURNISHED",
+          "count": 6
+        }
+      ],
+      "matchingProperties": true
+    },
+    {
+      "group": "SALE",
+      "furnishingFolders": [
+        {
+          "key": "SEMI_FURNISHED",
+          "count": 1
+        }
+      ],
+      "matchingProperties": true
+    },
+    {
+      "group": "COMMERCIAL",
+      "furnishingFolders": [
+        {
+          "key": "SEMI_FURNISHED",
+          "count": 1
+        }
+      ],
+      "matchingProperties": true
+    }
+  ],
+  "noRecordsChanged": true,
+  "noMessagesOrRemindersSent": true
+}

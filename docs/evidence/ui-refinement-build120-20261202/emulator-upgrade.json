@@ -1,0 +1,9 @@
+{
+  "package": "com.brokeriq.app",
+  "versionCode": 120,
+  "versionName": "2.3.79",
+  "firstInstallTimeRetained": "2026-11-28 21:02:09",
+  "upgradeMode": "install -r; no uninstall or data clear",
+  "coldLaunch": "Existing guest home rendered via UIAutomator",
+  "physicalPhoneAcceptance": "User reserved for self-testing"
+}

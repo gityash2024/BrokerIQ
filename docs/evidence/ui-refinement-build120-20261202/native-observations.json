@@ -1,0 +1,864 @@
+{
+  "runs": [
+    {
+      "route": "/automations",
+      "role": "BROKER_ADMIN",
+      "actual": "/automations",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/dashboard",
+      "role": "BROKER_ADMIN",
+      "actual": "/dashboard",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inbox",
+      "role": "BROKER_ADMIN",
+      "actual": "/inbox",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-ledger",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-ledger",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-survey",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-survey",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/kyc",
+      "role": "BROKER_ADMIN",
+      "actual": "/kyc",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/leads",
+      "role": "BROKER_ADMIN",
+      "actual": "/leads",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/more",
+      "role": "BROKER_ADMIN",
+      "actual": "/more",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/home",
+      "role": "USER",
+      "actual": "/home",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/messages",
+      "role": "USER",
+      "actual": "/messages",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/profile",
+      "role": "USER",
+      "actual": "/profile",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/saved",
+      "role": "USER",
+      "actual": "/saved",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/search",
+      "role": "USER",
+      "actual": "/search",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/add-lead",
+      "role": "BROKER_ADMIN",
+      "actual": "/add-lead",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/admin",
+      "role": "SUPER_ADMIN",
+      "actual": "/admin",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/agent-kyc",
+      "role": "BROKER_ADMIN",
+      "actual": "/agent-kyc",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/agreements/new",
+      "role": "BROKER_ADMIN",
+      "actual": "/agreements/new",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/agreements",
+      "role": "BROKER_ADMIN",
+      "actual": "/agreements",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/analytics",
+      "role": "BROKER_ADMIN",
+      "actual": "/analytics",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/area-directory",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory",
+      "observation": "REDIRECT_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/billing",
+      "role": "BROKER_ADMIN",
+      "actual": "/billing",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/boost",
+      "role": "USER",
+      "actual": "/boost",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/broker-onboarding",
+      "role": "BROKER_ADMIN",
+      "actual": "/broker-onboarding",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/broker-settings",
+      "role": "BROKER_ADMIN",
+      "actual": "/broker-settings",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/campaigns/new",
+      "role": "BROKER_ADMIN",
+      "actual": "/campaigns/new",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/campaigns",
+      "role": "BROKER_ADMIN",
+      "actual": "/campaigns",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/capture",
+      "role": "BROKER_ADMIN",
+      "actual": "/capture",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/compare",
+      "role": "USER",
+      "actual": "/compare",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/connect-approve",
+      "role": "BROKER_ADMIN",
+      "actual": "/connect-approve",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/connectors",
+      "role": "BROKER_ADMIN",
+      "actual": "/connectors",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/customer-overview",
+      "role": "USER",
+      "actual": "/customer-overview",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/customer-requirements/new",
+      "role": "USER",
+      "actual": "/customer-requirements/new",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/customer-requirements",
+      "role": "USER",
+      "actual": "/customer-requirements",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/dashboard-records",
+      "role": "BROKER_ADMIN",
+      "actual": "/dashboard-records",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/data-consent",
+      "role": "BROKER_ADMIN",
+      "actual": "/data-consent",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/deals",
+      "role": "BROKER_ADMIN",
+      "actual": "/deals",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/drafts",
+      "role": "BROKER_ADMIN",
+      "actual": "/drafts",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/edit-profile",
+      "role": "USER",
+      "actual": "/edit-profile",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/enquiries",
+      "role": "BROKER_ADMIN",
+      "actual": "/enquiries",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/feedback",
+      "role": "BROKER_ADMIN",
+      "actual": "/feedback",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/field-verify",
+      "role": "BROKER_ADMIN",
+      "actual": "/field-verify",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/flatmates",
+      "role": "USER",
+      "actual": "/flatmates",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/follow-ups",
+      "role": "BROKER_ADMIN",
+      "actual": "/follow-ups",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/handle-share",
+      "role": "BROKER_ADMIN",
+      "actual": "/handle-share",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/",
+      "role": "BROKER_ADMIN",
+      "actual": "/dashboard",
+      "observation": "REDIRECT_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/inventory-edit",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-edit",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-listings",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-listings",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/invite-brokers",
+      "role": "BROKER_ADMIN",
+      "actual": "/invite-brokers",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/invite",
+      "role": "BROKER_ADMIN",
+      "actual": "/invite",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/invoices/new",
+      "role": "BROKER_ADMIN",
+      "actual": "/invoices/new",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/invoices",
+      "role": "BROKER_ADMIN",
+      "actual": "/invoices",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/lead-share-photos",
+      "role": "BROKER_ADMIN",
+      "actual": "/lead-share-photos",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/leaderboard",
+      "role": "BROKER_ADMIN",
+      "actual": "/leaderboard",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/listing-scanner",
+      "role": "BROKER_ADMIN",
+      "actual": "/listing-scanner",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/login",
+      "role": "BROKER_ADMIN",
+      "actual": "/login",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/my-listings",
+      "role": "USER",
+      "actual": "/my-listings",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/my-rent",
+      "role": "USER",
+      "actual": "/my-rent",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/my-visits",
+      "role": "USER",
+      "actual": "/my-visits",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/network",
+      "role": "BROKER_ADMIN",
+      "actual": "/network",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/notifications",
+      "role": "BROKER_ADMIN",
+      "actual": "/notifications",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/onboarding",
+      "role": "BROKER_ADMIN",
+      "actual": "/onboarding",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/owner-properties",
+      "role": "PROPERTY_OWNER",
+      "actual": "/owner-properties",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/owner-property-edit",
+      "role": "PROPERTY_OWNER",
+      "actual": "/owner-property-edit",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/owners",
+      "role": "BROKER_ADMIN",
+      "actual": "/owners",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/pdf-inventory",
+      "role": "BROKER_ADMIN",
+      "actual": "/pdf-inventory",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/performance",
+      "role": "BROKER_ADMIN",
+      "actual": "/performance",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/photo-branding",
+      "role": "BROKER_ADMIN",
+      "actual": "/photo-branding",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/pipeline",
+      "role": "BROKER_ADMIN",
+      "actual": "/pipeline",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/post-property",
+      "role": "USER",
+      "actual": "/post-property",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/privacy",
+      "role": "BROKER_ADMIN",
+      "actual": "/privacy",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/product-tools",
+      "role": "BROKER_ADMIN",
+      "actual": "/product-tools",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/publication-reviews",
+      "role": "BROKER_ADMIN",
+      "actual": "/publication-reviews",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/publish-rental",
+      "role": "BROKER_ADMIN",
+      "actual": "/publish-rental",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/reports",
+      "role": "BROKER_ADMIN",
+      "actual": "/reports",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/requirement-edit",
+      "role": "BROKER_ADMIN",
+      "actual": "/requirement-edit",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/requirements",
+      "role": "BROKER_ADMIN",
+      "actual": "/requirements",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/scanner",
+      "role": "BROKER_ADMIN",
+      "actual": "/scanner",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/schedule-visit",
+      "role": "USER",
+      "actual": "/schedule-visit",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/services",
+      "role": "USER",
+      "actual": "/services",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/team-invite",
+      "role": "BROKER_ADMIN",
+      "actual": "/team-invite",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/team",
+      "role": "BROKER_ADMIN",
+      "actual": "/team",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/time-logging",
+      "role": "BROKER_ADMIN",
+      "actual": "/time-logging",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/tokens",
+      "role": "BROKER_ADMIN",
+      "actual": "/tokens",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/tools",
+      "role": "USER",
+      "actual": "/tools",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/verify-tenant",
+      "role": "BROKER_ADMIN",
+      "actual": "/verify-tenant",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/visiting-card",
+      "role": "BROKER_ADMIN",
+      "actual": "/visiting-card",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/visits-maps",
+      "role": "BROKER_ADMIN",
+      "actual": "/visits-maps",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/visits",
+      "role": "BROKER_ADMIN",
+      "actual": "/visits",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/wa/compose",
+      "role": "BROKER_ADMIN",
+      "actual": "/wa/compose",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/whatsapp-broadcast",
+      "role": "BROKER_ADMIN",
+      "actual": "/whatsapp-broadcast",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/dashboard",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/dashboard",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/inventory",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/kyc",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/kyc",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inbox",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/inbox",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/leads",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/leads",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/team",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/team",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/broker-settings",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/broker-settings",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/notifications",
+      "role": "SUB_BROKER_ADMIN",
+      "actual": "/notifications",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/dashboard",
+      "role": "BROKER_AGENT",
+      "actual": "/dashboard",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory",
+      "role": "BROKER_AGENT",
+      "actual": "/inventory",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/kyc",
+      "role": "BROKER_AGENT",
+      "actual": "/kyc",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inbox",
+      "role": "BROKER_AGENT",
+      "actual": "/dashboard",
+      "observation": "REDIRECT_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/leads",
+      "role": "BROKER_AGENT",
+      "actual": "/leads",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/team",
+      "role": "BROKER_AGENT",
+      "actual": "/team",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/broker-settings",
+      "role": "BROKER_AGENT",
+      "actual": "/broker-settings",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/notifications",
+      "role": "BROKER_AGENT",
+      "actual": "/notifications",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/automations",
+      "role": "BROKER_ADMIN",
+      "actual": "/automations",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/dashboard",
+      "role": "BROKER_ADMIN",
+      "actual": "/dashboard",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inbox",
+      "role": "BROKER_ADMIN",
+      "actual": "/inbox",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-ledger",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-ledger",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/inventory-survey",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-survey",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/kyc",
+      "role": "BROKER_ADMIN",
+      "actual": "/kyc",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/leads",
+      "role": "BROKER_ADMIN",
+      "actual": "/leads",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/more",
+      "role": "BROKER_ADMIN",
+      "actual": "/more",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/home",
+      "role": "USER",
+      "actual": "/home",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/messages",
+      "role": "USER",
+      "actual": "/messages",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/profile",
+      "role": "USER",
+      "actual": "/profile",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/saved",
+      "role": "USER",
+      "actual": "/saved",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/search",
+      "role": "USER",
+      "actual": "/search",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "role": "PROPERTY_OWNER",
+      "route": "/owners",
+      "actual": "/owners",
+      "observation": "NO_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/inbox",
+      "actual": "/inbox",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/inventory",
+      "actual": "/inventory",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/kyc",
+      "actual": "/kyc",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory/cmx5w66gj01r8j6xt06dfsvn3",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory/cmx5w66gj01r8j6xt06dfsvn3",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-edit?id=cmx5w66gj01r8j6xt06dfsvn3",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-edit",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/inventory-edit?id=cmx5wa7e001szj6xtp5z5ujrw",
+      "role": "BROKER_ADMIN",
+      "actual": "/inventory-edit",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/lead/cmx5740f809pzj6bh8vucdtgz",
+      "role": "BROKER_ADMIN",
+      "actual": "/lead/cmx5740f809pzj6bh8vucdtgz",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/wa/cmvwk8j6r00vuj6dvf5s6wlij",
+      "role": "BROKER_ADMIN",
+      "actual": "/wa/cmvwk8j6r00vuj6dvf5s6wlij",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/import-review/cmvava6rk0000j6xi2gcyxun5",
+      "role": "BROKER_ADMIN",
+      "actual": "/import-review/cmvava6rk0000j6xi2gcyxun5",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "route": "/locality/golf-course-road-gurgaon",
+      "role": "USER",
+      "actual": "/locality/golf-course-road-gurgaon",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/property/2bhk-semi-furnished-floor-uvq9b0",
+      "role": "USER",
+      "actual": "/property/2bhk-semi-furnished-floor-uvq9b0",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/broker/olive-state",
+      "role": "USER",
+      "actual": "/broker/olive-state",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/team-member/cmvrprgea075sj6gfwp43yj1s",
+      "role": "BROKER_ADMIN",
+      "actual": "/team-member/cmvrprgea075sj6gfwp43yj1s",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/team-member/cmvrprgea075sj6gfwp43yj1s/permissions",
+      "role": "BROKER_ADMIN",
+      "actual": "/team-member/cmvrprgea075sj6gfwp43yj1s/permissions",
+      "observation": "GATED_STATE_OBSERVED"
+    },
+    {
+      "route": "/agent-assignments/cmvrprgea075sj6gfwp43yj1s",
+      "role": "BROKER_ADMIN",
+      "actual": "/agent-assignments/cmvrprgea075sj6gfwp43yj1s",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "route": "/time-logging",
+      "role": "BROKER_ADMIN",
+      "actual": "/time-logging",
+      "observation": "RENDERED_IDENTITY_CONFIRMED_REQUIRES_ACTION_CHECKS"
+    },
+    {
+      "role": "PROPERTY_OWNER",
+      "route": "/owners",
+      "actual": "/owners",
+      "observation": "NO_CONTENT_NOT_VERIFIED"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/inventory-ledger",
+      "actual": "/inventory-ledger",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/inventory",
+      "actual": "/inventory",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/kyc",
+      "actual": "/kyc",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/leads",
+      "actual": "/leads",
+      "observation": "LOADING_REQUIRES_REVIEW"
+    }
+  ],
+  "count": 143,
+  "screenshots": "Private; rendered-state observations do not certify every action"
+}

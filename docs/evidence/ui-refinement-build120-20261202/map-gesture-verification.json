@@ -1,0 +1,22 @@
+{
+  "parentBefore": {
+    "Available inventory": "[42,589][1038,650]",
+    "345 properties \u00b7 15 sectors": "[42,1028][1038,1084]"
+  },
+  "parentAfter": {
+    "Available inventory": "[42,589][1038,650]",
+    "345 properties \u00b7 15 sectors": "[42,1028][1038,1084]"
+  },
+  "parentStayed": true,
+  "mapCenterChanged": true,
+  "nativePan": "ADB_GESTURE_WITHIN_WEBVIEW",
+  "webWheel": {
+    "zoomBefore": 13,
+    "zoomAfter": 14,
+    "defaultPrevented": true,
+    "documentScrollBefore": 0,
+    "documentScrollAfter": 0,
+    "mainScrollBefore": 0,
+    "mainScrollAfter": 0
+  }
+}

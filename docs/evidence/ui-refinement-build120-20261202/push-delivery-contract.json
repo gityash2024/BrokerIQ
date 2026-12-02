@@ -1,0 +1,15 @@
+{
+  "suite": "Mobile notification delivery boundaries",
+  "tests": 6,
+  "passed": 6,
+  "realDevicePush": "USER_RESERVED_FOR_SELF_TEST",
+  "checks": [
+    "Missing token fails before provider request",
+    "One send per unique device with durable notification identity",
+    "Expired tokens pruned and no-active-device reported as failure",
+    "Partial provider acceptance remains failure",
+    "Empty success response remains failure",
+    "No automatic resend after ambiguous timeout"
+  ],
+  "productionRecipientsContacted": 0
+}
