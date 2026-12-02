@@ -9,6 +9,8 @@ import {
   sendPropertyBatch,
   shareablePropertyPhotoUrls,
   shareablePropertyVideoUrls,
+  visitInventoryTitle,
+  visitInventoryDetails,
   type LedgerItem,
 } from '@brokeriq/shared';
 import { VisitPropertyPicker } from './visit-property-picker';
@@ -119,20 +121,30 @@ export function InboxPropertyShare({
   return (
     <div className="space-y-3">
       {!messages.length && <VisitPropertyPicker value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />}
-      {!messages.length && (
+      {!messages.length && !!items.length && (
         <>
+          <div className="max-h-52 space-y-3 overflow-y-auto">
+            {items.map((item) => <p key={item.id} className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm">{clientPropertyShare(item)}</p>)}
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={photos} disabled={busy} onChange={(e) => setPhotos(e.target.checked)} />
-            Include photo and video gallery links
+            Include all photos and videos in one gallery link per property
           </label>
           <Button loading={busy} disabled={busy || !items.length} onClick={() => void prepare()}>
-            Preview {items.length} properties
+            Preview {items.length} {items.length === 1 ? 'property' : 'properties'}
           </Button>
         </>
       )}
       {!!messages.length && (
         <>
-          <p role="status" className="text-sm font-semibold">
+          <div className="rounded-xl border border-brand-300 p-3">
+            {items.map((item) => <div key={item.id} className="mb-2 last:mb-0">
+              <p className="font-semibold">{visitInventoryTitle(item)}</p>
+              <p className="text-xs text-muted">{visitInventoryDetails(item, 'photos')}</p>
+            </div>)}
+            {!sent && !stopped && <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={reset}>Change properties</Button>}
+          </div>
+          <p role="status" className="text-xs text-muted">
             {items.length} properties · {messages.length} messages · {sent} accepted
           </p>
           {messages.map((message, index) => (
@@ -178,11 +190,7 @@ export function InboxPropertyShare({
               Sending stopped. Check the last message in Inbox before retrying; it may already have been accepted. Remaining messages were not sent.
             </p>
           )}
-          {!sent && !stopped && (
-            <Button variant="ghost" disabled={busy} onClick={reset}>
-              Change selection
-            </Button>
-          )}
+
         </>
       )}
     </div>

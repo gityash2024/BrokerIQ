@@ -70,7 +70,6 @@ export function VisitPropertyPicker({
               Clear selection
             </Button>
           )}
-          <p className="w-full text-muted">Search and load more without losing your selection.</p>
         </div>
       )}
       <Input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search properties" placeholder="House / floor / sector / address" />
