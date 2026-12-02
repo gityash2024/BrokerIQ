@@ -1,6 +1,6 @@
 import { inventoryDate, inventoryDateLabel, inventoryDateSchema } from './inventory-folders';
 import type { LedgerItem, OwnerEditableProperty } from './inventory';
-import { INVENTORY_PROPERTY_TYPES, PROPERTY_FIELDS } from './property-fields';
+import { INVENTORY_PROPERTY_TYPES, PROPERTY_FIELDS, propertyDateSchema } from './property-fields';
 import { floorLabel } from './design';
 import { formatINR } from './utils';
 import { formatConnectSurveyValue } from './connect-survey';
@@ -76,6 +76,14 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
 }
 
 export type InventoryFact = { label: string; value: string };
+/** Calendar facts keep their stored ISO value; both clients show day/month/year. */
+function propertyFactValue(key: string, value: unknown): string {
+  if (key === 'possessionDate' || key === 'availableFrom') {
+    const date = propertyDateSchema.safeParse(value);
+    if (date.success) return inventoryDateLabel(date.data);
+  }
+  return readableValue(value);
+}
 export function inventoryFactGroups(item: LedgerItem) {
   const groups: Record<string, InventoryFact[]> = {};
   const add = (group: string, label: string, value: unknown) => {
@@ -112,7 +120,7 @@ export function inventoryFactGroups(item: LedgerItem) {
   add('Price & terms', 'Tenant preference', item.tenantPreference);
   for (const field of PROPERTY_FIELDS) {
     const value = item.details?.[field.key];
-    if (value != null) add(field.group, field.label, readableValue(value));
+    if (value != null) add(field.group, field.label, propertyFactValue(field.key, value));
   }
   for (const field of Object.values(item.connectSurveyFields ?? {})) add('Custom Survey fields', field.label, formatConnectSurveyValue(field.value));
   return Object.entries(groups).map(([title, facts]) => ({ title, facts }));
@@ -192,7 +200,7 @@ export function ownerChangeSummary(changes: OwnerEditableProperty) {
           : 'No'
         : value == null || value === ''
           ? 'Cleared'
-          : String(value);
+          : propertyFactValue(key, value);
     return { key, label, display: typeof value === 'string' && /^[A-Z][A-Z_]+$/.test(value) ? readableValue(value) : display };
   });
 }

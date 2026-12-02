@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inventoryConfigurationLabel, inventoryFactGroups, inventoryPrice } from '../inventory-presentation';
+import { inventoryConfigurationLabel, inventoryFactGroups, inventoryPrice, ownerChangeSummary } from '../inventory-presentation';
 import { directoryProfile, type DirectoryRecord } from '../directory-profile';
 import type { LedgerItem } from '../inventory';
 
@@ -14,6 +14,20 @@ test('recorded zero and false facts survive; unknown values are not invented', (
   assert.ok(!facts.some((fact) => fact.value.includes('undefined')));
   assert.equal(inventoryPrice({ ratePerArea: 150 } as LedgerItem), '₹150 · Area unit not recorded');
   assert.equal(inventoryPrice({ purpose: 'RENT', rent: 12000 } as LedgerItem), '₹12,000/month');
+});
+
+test('calendar facts and owner review summaries use day/month/year without changing saved values', () => {
+  const details = { possessionDate: '2026-12-02', availableFrom: '2027/1/9' };
+  const facts = inventoryFactGroups({ details } as unknown as LedgerItem).flatMap((group) => group.facts);
+  assert.deepEqual(facts, [
+    { label: 'Possession date', value: '02/12/2026' },
+    { label: 'Available from', value: '09/01/2027' },
+  ]);
+  assert.deepEqual(ownerChangeSummary({ details }).map(({ display }) => display), ['02/12/2026', '09/01/2027']);
+  assert.equal(details.availableFrom, '2027/1/9');
+  const invalid = inventoryFactGroups({ details: { possessionDate: '2026-02-30' } } as unknown as LedgerItem);
+  assert.equal(invalid[0].facts[0].value, '2026-02-30');
+  assert.equal(ownerChangeSummary({ details: { possessionDate: null } })[0].display, 'Cleared');
 });
 
 const record: DirectoryRecord = {
