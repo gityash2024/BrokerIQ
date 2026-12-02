@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
+import { Dialog } from '@/components/ui/dialog';
 import { Building2, FileCheck2, MapPin, Phone, MessageCircle, Navigation, Pencil, Share2, Archive, ShieldCheck } from 'lucide-react';
 import {
   inventoryFactGroups,
@@ -39,10 +41,17 @@ export function InventoryDetails({
   onMove?: () => void;
   onPublish?: () => void;
 }) {
+  const [coverOpen, setCoverOpen] = useState(false);
   const navigation = inventoryNavigation(item);
   const survey = isPendingSurvey(item);
   return (
     <div className="space-y-4">
+      <Dialog open={coverOpen} onOpenChange={setCoverOpen} title="Property cover photo" size="xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {item.agentCoverPhotoUrl && (
+          <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="max-h-[75vh] w-full object-contain" />
+        )}
+      </Dialog>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="card relative overflow-hidden p-4">
           <Building2 className="absolute -right-5 -top-4 size-36 text-brand-500/5" aria-hidden />
@@ -220,8 +229,10 @@ export function InventoryDetails({
               {item.agentCoverPhotoUrl && !item.photoUrls?.length ? (
                 <section aria-label="Property cover photo" className="space-y-3">
                   <h3 className="font-semibold">Property cover photo</h3>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="w-full rounded-xl object-contain" />
+                  <button type="button" aria-label="Preview property cover photo" className="w-full" onClick={() => setCoverOpen(true)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="w-full rounded-xl object-contain" />
+                  </button>
                 </section>
               ) : (
                 (!item.deletedAt || !!item.photoUrls?.length) && (

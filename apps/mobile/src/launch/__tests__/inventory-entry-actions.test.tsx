@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { NativeInventoryEntryActions } from '../inventory-entry-actions';
 const { act, create } = require('react-test-renderer');
 let mockUser: any;
+jest.mock('@/components/property-media-preview', () => ({ PropertyMediaPreview: () => null }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/config', () => ({ useConfig: () => ({ modules: undefined }) }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#44f' } }) }));

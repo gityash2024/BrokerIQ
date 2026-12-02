@@ -6,6 +6,7 @@ import { NativePropertyMedia } from '../property-media';
 const { act, create } = require('react-test-renderer');
 const mockUploadAsync = jest.fn(async () => ({ status: 200 }));
 jest.mock('react-native-webview', () => ({ WebView: require('react-native').View }));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: require('react-native').View }));
 
 jest.mock('@/lib/image-picker', () => ({ launchImageLibraryAsync: jest.fn(), VideoExportPreset: { Passthrough: 0 } }));
 jest.mock('expo-file-system', () => ({

@@ -622,12 +622,18 @@ export default function PropertyDetail() {
             {!!item.agentCoverPhotoUrl && !item.photoUrls?.length && (
               <NativeCard style={{ gap: 8 }}>
                 <Txt v="h3">Property cover photo</Txt>
-                <Image
-                  source={{ uri: item.agentCoverPhotoUrl }}
-                  contentFit="contain"
-                  style={{ width: '100%', height: 230, borderRadius: 20 }}
-                  accessibilityLabel="Property cover photo"
-                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Preview property cover photo"
+                  onPress={() => setMediaPreview({ url: item.agentCoverPhotoUrl!, label: 'Property cover photo' })}
+                >
+                  <Image
+                    source={{ uri: item.agentCoverPhotoUrl }}
+                    contentFit="contain"
+                    style={{ width: '100%', height: 230, borderRadius: 20 }}
+                    accessibilityLabel="Property cover photo"
+                  />
+                </Pressable>
               </NativeCard>
             )}
             {(item.photoUrls ?? []).map((uri, index) => (

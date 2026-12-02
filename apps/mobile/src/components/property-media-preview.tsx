@@ -1,4 +1,5 @@
-import { Image, Modal, Pressable, SafeAreaView, Text, View } from 'react-native';
+import { Alert, Image, Linking, Modal, Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 export type PropertyMediaPreviewItem = { url: string; label: string; video?: boolean };
@@ -34,6 +35,16 @@ export function PropertyMediaPreview({ media, onClose }: { media: PropertyMediaP
           />
         ) : (
           <Image source={{ uri: media.url }} accessibilityLabel={media.label} resizeMode="contain" style={{ flex: 1, width: '100%' }} />
+        )}
+        {/^https?:\/\//i.test(media.url) && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open original media"
+            onPress={() => void Linking.openURL(media.url).catch(() => Alert.alert('Preview', 'Unable to open the original media.'))}
+            style={{ padding: 18, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#fff' }}>Open original</Text>
+          </Pressable>
         )}
       </SafeAreaView>
     </Modal>
