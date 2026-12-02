@@ -26,7 +26,7 @@ it('opens a real calendar contract and emits a date-only value without timezone 
     tree = create(<PropertyDateField label="Possession date" value="2026/12/1" onChange={change} />);
   });
   const button = tree.root.findAllByType('button')[0];
-  expect(button.props.title).toBe('2026-12-01');
+  expect(button.props.title).toBe('01/12/2026');
   act(() => button.props.onPress());
   const options = (DateTimePickerAndroid.open as jest.Mock).mock.calls[0][0];
   expect(options.mode).toBe('date');
@@ -45,4 +45,16 @@ it('does not erase a recorded date when a calendar is cancelled, and supports ex
   expect(change).not.toHaveBeenCalled();
   act(() => buttons[1].props.onPress());
   expect(change).toHaveBeenCalledWith(null);
+});
+
+it('manual entry uses day/month/year and does not replace saved values with invalid dates', () => {
+  const change = jest.fn();
+  act(() => {
+    tree = create(<PropertyDateField label="Available from" value="2026-12-01" onChange={change} />);
+  });
+  const input = tree.root.findAll((n: any) => n.props.accessibilityLabel === 'Enter Available from manually' && n.props.onChangeText)[0];
+  act(() => input.props.onChangeText('31/02/2026'));
+  expect(change).not.toHaveBeenCalled();
+  act(() => input.props.onChangeText('03/12/2026'));
+  expect(change).toHaveBeenLastCalledWith('2026-12-03');
 });

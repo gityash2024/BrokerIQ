@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { useGoBack } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { Suspense } from 'react';
@@ -51,7 +53,7 @@ function Records({ role }: { role: 'admin' | 'broker' | 'user' }) {
                     <p className="text-sm font-semibold">{r.label}</p>
                     <p className="mt-1 text-xs text-muted">{r.detail.replace(/_/g, ' ')}</p>
                   </div>
-                  <time className="shrink-0 text-[10px] text-muted">{new Date(r.at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} ↗</time>
+                  <time className="shrink-0 text-[10px] text-muted">{formatUiDate(new Date(r.at), { timeZone: 'Asia/Kolkata' })} ↗</time>
                 </Link>
               ))
             ) : (

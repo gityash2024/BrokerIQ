@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -12,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, Empty } from '@/components/ui/misc';
 import { ApiErrorState } from '@/components/ui/api-error';
 
-const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthLabel = (m: string) => formatUiDate(new Date(`${m}-01T00:00:00Z`), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** "मेरा किराया": the tenant's active lease(s) — due date, owner's UPI, rent receipts (for HRA). */
 export default function MyRentPage() {

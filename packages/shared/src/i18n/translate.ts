@@ -91,6 +91,18 @@ export function localizeDates(getLang: () => string | null | undefined) {
   for (const name of ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'] as const) {
     const orig = D[name];
     D[name] = function (this: Date, locales?: string | string[], opts?: Intl.DateTimeFormatOptions) {
+      if (locales === 'en-IN' && name !== 'toLocaleTimeString' && (!opts || opts.dateStyle || opts.day)) {
+        const { dateStyle, timeStyle, ...rest } = opts ?? {};
+        opts = {
+          ...rest,
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          ...(timeStyle || (name === 'toLocaleString' && !opts)
+            ? { hour: '2-digit', minute: '2-digit', ...(!opts ? { second: '2-digit' as const } : {}) }
+            : {}),
+        };
+      }
       const lang = getLang();
       if (lang && lang !== 'en' && locales === 'en-IN') {
         try {

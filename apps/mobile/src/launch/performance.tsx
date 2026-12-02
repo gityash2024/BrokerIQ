@@ -1,3 +1,4 @@
+import { displayCalendarDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -46,7 +47,8 @@ export function PerformanceScreen() {
         <Input accessibilityLabel="Search performance members" placeholder="Search members" value={search} onChangeText={setSearch} />
         {query.data && (
           <Txt v="caption" color="muted">
-            {range === 'ALL' ? 'All time' : query.data.period.from + ' — ' + query.data.period.to} · {query.data.definition}
+            {range === 'ALL' ? 'All time' : displayCalendarDate(query.data.period.from) + ' — ' + displayCalendarDate(query.data.period.to)} ·{' '}
+            {query.data.definition}
           </Txt>
         )}
         {query.error ? (

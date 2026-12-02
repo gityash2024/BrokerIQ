@@ -2659,6 +2659,7 @@ model InventoryItem {
   @@index([organizationId, directoryMonth])
   detailAccess InventoryDetailAccess[]
   photoGallery InventoryPhotoGallery?
+  mediaGalleries InventoryMediaGallery[]
   customFolder InventoryFolderDefinition? @relation(fields: [customFolderId], references: [id], onDelete: SetNull)
   @@index([organizationId, customFolderId])
 
@@ -3219,4 +3220,14 @@ model WhatsAppBroadcastRecipient {
   broadcast      WhatsAppBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
   @@unique([broadcastId, contactId])
   @@index([broadcastId, status])
+}
+
+model InventoryMediaGallery {
+  id String @id
+  inventoryId String
+  mediaMode String
+  createdById String
+  createdAt DateTime @default(now())
+  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  @@unique([inventoryId, mediaMode])
 }

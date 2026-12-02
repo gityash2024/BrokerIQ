@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
@@ -66,7 +67,7 @@ export default function Reports() {
               q.data.months.map((m: any, i: number) => (
                 <View key={m.month} style={{ padding: 14, borderTopWidth: i ? 1 : 0, borderColor: c.line, gap: 2 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <Txt v="bodyStrong">{new Date(`${m.month}-01`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</Txt>
+                    <Txt v="bodyStrong">{formatUiDate(new Date(`${m.month}-01`), { month: 'short', year: 'numeric' })}</Txt>
                     <Txt v="bodyStrong">{formatINR(m.commission)}</Txt>
                   </Row>
                   <Txt

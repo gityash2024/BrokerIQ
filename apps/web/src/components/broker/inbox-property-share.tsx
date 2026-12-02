@@ -42,7 +42,7 @@ export function InboxPropertyShare({
       mounted.current = false;
     };
   }, []);
-  const [photos, setPhotos] = useState(true);
+  const [mediaMode, setMediaMode] = useState<'BOTH' | 'PHOTOS' | 'VIDEOS' | 'DETAILS'>('BOTH');
   const [messages, setMessages] = useState<string[]>([]);
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -72,13 +72,21 @@ export function InboxPropertyShare({
         assertAccountContext(owner);
         if (!['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN')) throw new Error('Request property detail access before sharing.');
         let text = clientPropertyShare(item);
-        if (photos && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
+        if (mediaMode !== 'DETAILS' && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
+          const hasPhotos = mediaMode !== 'VIDEOS' && !!shareablePropertyPhotoUrls(item.photoUrls).length;
+          const hasVideos = mediaMode !== 'PHOTOS' && !!shareablePropertyVideoUrls(item.videoUrls).length;
+          if (!hasPhotos && !hasVideos)
+            throw new Error(`${item.propertyCode || 'Selected property'} has no selected media. Choose another media option or details only.`);
           const gallery = await api<{ url: string }>(`/inventory/${item.id}/photo-gallery`, {
             method: 'POST',
-            body: { includeVideos: true },
+            body: { mediaMode },
             ownerContext: owner,
           });
-          text = propertyGalleryDraft(text, gallery.url, !!shareablePropertyVideoUrls(item.videoUrls).length);
+          text = propertyGalleryDraft(
+            text,
+            gallery.url,
+            mediaMode === 'VIDEOS' ? 'VIDEOS' : mediaMode !== 'PHOTOS' && !!shareablePropertyVideoUrls(item.videoUrls).length,
+          );
         }
         descriptions.push(text);
       }
@@ -124,12 +132,28 @@ export function InboxPropertyShare({
       {!messages.length && !!items.length && (
         <>
           <div className="max-h-52 space-y-3 overflow-y-auto">
-            {items.map((item) => <p key={item.id} className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm">{clientPropertyShare(item)}</p>)}
+            {items.map((item) => (
+              <p key={item.id} className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm">
+                {clientPropertyShare(item)}
+              </p>
+            ))}
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={photos} disabled={busy} onChange={(e) => setPhotos(e.target.checked)} />
-            Include all photos and videos in one gallery link per property
-          </label>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-semibold">What would you like to share?</legend>
+            {(
+              [
+                ['BOTH', 'All photos + videos'],
+                ['PHOTOS', 'All photos only'],
+                ['VIDEOS', 'All videos only'],
+                ['DETAILS', 'Details only'],
+              ] as const
+            ).map(([mode, label]) => (
+              <label key={mode} className="flex items-center gap-2 text-sm">
+                <input type="radio" name="property-share-media" checked={mediaMode === mode} disabled={busy} onChange={() => setMediaMode(mode)} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
           <Button loading={busy} disabled={busy || !items.length} onClick={() => void prepare()}>
             Preview {items.length} {items.length === 1 ? 'property' : 'properties'}
           </Button>
@@ -138,11 +162,17 @@ export function InboxPropertyShare({
       {!!messages.length && (
         <>
           <div className="rounded-xl border border-brand-300 p-3">
-            {items.map((item) => <div key={item.id} className="mb-2 last:mb-0">
-              <p className="font-semibold">{visitInventoryTitle(item)}</p>
-              <p className="text-xs text-muted">{visitInventoryDetails(item, 'photos')}</p>
-            </div>)}
-            {!sent && !stopped && <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={reset}>Change properties</Button>}
+            {items.map((item) => (
+              <div key={item.id} className="mb-2 last:mb-0">
+                <p className="font-semibold">{visitInventoryTitle(item)}</p>
+                <p className="text-xs text-muted">{visitInventoryDetails(item, 'photos')}</p>
+              </div>
+            ))}
+            {!sent && !stopped && (
+              <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={reset}>
+                Change properties
+              </Button>
+            )}
           </div>
           <p role="status" className="text-xs text-muted">
             {items.length} properties · {messages.length} messages · {sent} accepted
@@ -190,7 +220,6 @@ export function InboxPropertyShare({
               Sending stopped. Check the last message in Inbox before retrying; it may already have been accepted. Remaining messages were not sent.
             </p>
           )}
-
         </>
       )}
     </div>

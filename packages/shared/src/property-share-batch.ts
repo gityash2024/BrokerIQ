@@ -5,9 +5,7 @@ export function propertyShareMessages(descriptions: readonly string[], limit = 4
     const text = description.trim();
     if (!text) continue;
     if (text.length > limit) throw new Error('One property description is too long. Shorten its details before sharing.');
-    const last = messages.at(-1);
-    if (last && last.length + 2 + text.length <= limit) messages[messages.length - 1] = last + '\n\n' + text;
-    else messages.push(text);
+    messages.push(text);
   }
   return messages;
 }

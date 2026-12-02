@@ -1,0 +1,40 @@
+import React from 'react';
+import { BudgetInput } from '@/components/budget-input';
+import { DateEntryInput } from '@/components/date-entry-input';
+const { act, create } = require('react-test-renderer');
+jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { fg: '#111', muted: '#777', line: '#ddd', brand: '#55f', surface: '#fff' } }) }));
+jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: () => null, DateTimePickerAndroid: { open: jest.fn() } }));
+it('budget keeps large saved amounts exact, offers manual entry, and adjusts Rent by 500', () => {
+  let tree: any;
+  const change = jest.fn();
+  act(() => {
+    tree = create(<BudgetInput purpose="RENT" value="700001" onChangeText={change} />);
+  });
+  expect(change).not.toHaveBeenCalled();
+  const manual = tree.root.findAll((n: any) => n.props.accessibilityLabel === 'Enter budget manually' && n.props.onPress)[0];
+  act(() => manual.props.onPress());
+  const input = tree.root.findAll((n: any) => n.props.placeholder === 'Enter exact amount ₹' && n.props.onChangeText)[0];
+  expect(input.props.value).toBe('700001');
+  act(() => input.props.onChangeText('900001'));
+  expect(change).toHaveBeenLastCalledWith('900001');
+  act(() => tree.update(<BudgetInput purpose="RENT" value="10000" onChangeText={change} />));
+  const slider = tree.root.findAll((n: any) => n.props.accessibilityRole === 'adjustable' && n.props.onAccessibilityAction)[0];
+  act(() => slider.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }));
+  expect(change).toHaveBeenLastCalledWith('10500');
+  act(() => tree.unmount());
+});
+it('manual date entry emits ISO only for valid day/month/year while calendar button stays available', () => {
+  let tree: any;
+  const change = jest.fn();
+  act(() => {
+    tree = create(<DateEntryInput label="From date" value="2026-12-02" onChangeText={change} />);
+  });
+  const input = tree.root.findAll((n: any) => n.props.placeholder === 'DD/MM/YYYY' && n.props.onChangeText)[0];
+  expect(input.props.value).toBe('02/12/2026');
+  act(() => input.props.onChangeText('31/02/2026'));
+  expect(change).not.toHaveBeenCalled();
+  act(() => input.props.onChangeText('03/12/2026'));
+  expect(change).toHaveBeenLastCalledWith('2026-12-03');
+  expect(tree.root.findAll((n: any) => n.props.accessibilityLabel === 'Choose From date' && n.props.onPress).length).toBeGreaterThan(0);
+  act(() => tree.unmount());
+});

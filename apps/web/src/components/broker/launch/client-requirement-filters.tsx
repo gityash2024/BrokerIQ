@@ -53,11 +53,25 @@ export function ClientRequirementFilters({
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm">
                 Minimum budget (₹)
-                <Input type="number" min={0} step="0.01" value={draft.minBudget} onChange={(event) => setDraft({ ...draft, minBudget: event.target.value })} />
+                <Input
+                  budget
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={draft.minBudget}
+                  onChange={(event) => setDraft({ ...draft, minBudget: event.target.value })}
+                />
               </label>
               <label className="text-sm">
                 Maximum budget (₹)
-                <Input type="number" min={0} step="0.01" value={draft.maxBudget} onChange={(event) => setDraft({ ...draft, maxBudget: event.target.value })} />
+                <Input
+                  budget
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={draft.maxBudget}
+                  onChange={(event) => setDraft({ ...draft, maxBudget: event.target.value })}
+                />
               </label>
             </div>
             {validation && !validation.success && (

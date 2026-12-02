@@ -307,32 +307,20 @@ export default function SearchScreen() {
               />
             ))}
         </Row>
-        <Txt v="label" color="subtle">
-          Budget (min)
-        </Txt>
-        <Row wrap>
-          {budgets.map((b) => (
-            <Chip
-              key={b}
-              label={formatPriceShort(b)}
-              active={f.minPrice === String(b)}
-              onPress={() => set({ minPrice: f.minPrice === String(b) ? undefined : String(b) })}
-            />
-          ))}
-        </Row>
-        <Txt v="label" color="subtle">
-          Budget (max)
-        </Txt>
-        <Row wrap>
-          {budgets.map((b) => (
-            <Chip
-              key={b}
-              label={formatPriceShort(b)}
-              active={f.maxPrice === String(b)}
-              onPress={() => set({ maxPrice: f.maxPrice === String(b) ? undefined : String(b) })}
-            />
-          ))}
-        </Row>
+        <Input
+          budget
+          budgetPurpose={f.purpose || 'RENT'}
+          label="Minimum budget ₹"
+          value={f.minPrice ?? ''}
+          onChangeText={(minPrice) => set({ minPrice: minPrice || undefined })}
+        />
+        <Input
+          budget
+          budgetPurpose={f.purpose || 'RENT'}
+          label="Maximum budget ₹"
+          value={f.maxPrice ?? ''}
+          onChangeText={(maxPrice) => set({ maxPrice: maxPrice || undefined })}
+        />
         <Txt v="label" color="subtle">
           Furnishing
         </Txt>

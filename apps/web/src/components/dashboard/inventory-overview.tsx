@@ -1,4 +1,5 @@
 'use client';
+import { BudgetInput } from '@/components/ui/budget-input';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -210,13 +211,7 @@ export function InventoryOverviewPanel() {
             {(['minBudget', 'maxBudget'] as const).map((key) => (
               <label key={key} className="text-xs">
                 {key === 'minBudget' ? 'Minimum price ₹' : 'Maximum price ₹'}
-                <input
-                  type="number"
-                  min={0}
-                  className="mt-1 block min-h-11 w-40 rounded-xl border border-line bg-surface p-2"
-                  value={filters[key] ?? ''}
-                  onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
-                />
+                <BudgetInput purpose={filters.purpose} value={filters[key] ?? ''} onChange={(e) => setFilters({ ...filters, [key]: e.target.value })} />
               </label>
             ))}
             <p className="self-end pb-2 text-xs text-muted">Rent uses monthly price; Sale uses total price.</p>

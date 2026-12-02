@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { canUseBrokerChat } from '@brokeriq/shared';
@@ -132,7 +133,7 @@ function LeadItem({ l }: { l: any }) {
             <Row gap={3}>
               <AlarmClock size={11} color={new Date(l.nextFollowUpAt) < new Date() ? c.danger : c.muted} />
               <Txt v="caption" color={new Date(l.nextFollowUpAt) < new Date() ? 'danger' : 'muted'}>
-                {new Date(l.nextFollowUpAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                {formatUiDate(new Date(l.nextFollowUpAt), { day: 'numeric', month: 'short' })}
               </Txt>
             </Row>
           )}
@@ -368,10 +369,10 @@ export default function Leads() {
             </View>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
               <View style={{ flex: 1 }}>
-                <Input label="From Date" value={from} onChangeText={setFrom} placeholder="YYYY-MM-DD" />
+                <Input dateMode="date" label="From Date" value={from} onChangeText={setFrom} placeholder="YYYY-MM-DD" />
               </View>
               <View style={{ flex: 1 }}>
-                <Input label="To Date" value={to} onChangeText={setTo} placeholder="YYYY-MM-DD" />
+                <Input dateMode="date" label="To Date" value={to} onChangeText={setTo} placeholder="YYYY-MM-DD" />
               </View>
             </View>
           </View>

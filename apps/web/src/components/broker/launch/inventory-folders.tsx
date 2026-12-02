@@ -1,4 +1,7 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
+
+import { BudgetInput } from '@/components/ui/budget-input';
 import { ListJump } from '@/components/ui/list-jump';
 import { InventoryBulkActions } from './inventory-bulk-actions';
 import { pushRouteView, useRouteState } from '@/lib/navigation';
@@ -332,7 +335,8 @@ export function InventoryFoldersPage({
               setPage(1);
             }}
           />
-          <input
+          <BudgetInput
+            purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
             aria-label="Minimum price"
             className={inputClass}
             type="number"
@@ -344,7 +348,8 @@ export function InventoryFoldersPage({
               setPage(1);
             }}
           />
-          <input
+          <BudgetInput
+            purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
             aria-label="Maximum price"
             className={inputClass}
             type="number"
@@ -584,7 +589,7 @@ export function InventoryFoldersPage({
         >
           <label className="block text-sm">
             From
-            <input
+            <DateInput
               type="date"
               max={dates.to || undefined}
               className={inputClass}
@@ -594,7 +599,7 @@ export function InventoryFoldersPage({
           </label>
           <label className="block text-sm">
             Through
-            <input
+            <DateInput
               type="date"
               min={dates.from || undefined}
               className={inputClass}

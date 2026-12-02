@@ -1,4 +1,7 @@
 'use client';
+import { displayCalendarDate } from '@brokeriq/shared';
+import { DateInput } from '@/components/ui/date-input';
+
 import { useRouteState } from '@/lib/navigation';
 import { InlineLoader } from '@/components/ui/request-loader';
 import { LoadingArtwork } from '@/components/ui/request-loader';
@@ -252,14 +255,14 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
           </select>
           {range === 'custom' && (
             <>
-              <input
+              <DateInput
                 aria-label="From date"
                 type="date"
                 value={dates.from}
                 onChange={(e) => setDates({ ...dates, from: e.target.value })}
                 className="min-h-11 rounded-xl border border-line bg-surface px-3 text-xs"
               />
-              <input
+              <DateInput
                 aria-label="To date"
                 type="date"
                 value={dates.to}
@@ -284,7 +287,9 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
             </>
           )}
         </div>
-        <p className="text-[10px] text-muted">{d ? `${d.period.from} — ${d.period.to} · IST` : 'Loading reporting period…'}</p>
+        <p className="text-[10px] text-muted">
+          {d ? `${displayCalendarDate(d.period.from)} — ${displayCalendarDate(d.period.to)} · IST` : 'Loading reporting period…'}
+        </p>
       </div>
       {validation && (
         <p role="alert" className="text-sm text-rose-600">

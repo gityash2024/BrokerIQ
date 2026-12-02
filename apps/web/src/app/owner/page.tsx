@@ -1,4 +1,6 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
+
 import { hasPreviousPage, pushRouteView, useRouteState } from '@/lib/navigation';
 import { ConnectProfile } from '@/components/panel/connect-profile';
 
@@ -66,7 +68,17 @@ function OwnerProperties() {
         </div>
       </header>
       {editor === null && (
-        <input className="h-10 w-full max-w-xs rounded-lg border border-line bg-surface px-3 text-sm" aria-label="Property ID" placeholder="Search Property ID" value={search} maxLength={32} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+        <input
+          className="h-10 w-full max-w-xs rounded-lg border border-line bg-surface px-3 text-sm"
+          aria-label="Property ID"
+          placeholder="Search Property ID"
+          value={search}
+          maxLength={32}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+        />
       )}
       {editor !== null ? (
         <OwnerEditor
@@ -85,7 +97,9 @@ function OwnerProperties() {
         <p role="status">Loading properties…</p>
       ) : (
         <>
-          {!list.data.items.length && <p className="card p-4">{search ? 'No matching property.' : 'Add a property or ask your broker to link an existing one.'}</p>}
+          {!list.data.items.length && (
+            <p className="card p-4">{search ? 'No matching property.' : 'Add a property or ask your broker to link an existing one.'}</p>
+          )}
           {list.data.items.map((property) => (
             <OwnerPropertyCard key={property.id} property={property} onEdit={() => openEditor(property.id)} refresh={() => void list.refetch()} />
           ))}
@@ -201,7 +215,8 @@ function OwnerPropertyCard({ property, refresh, onEdit }: { property: OwnerPrope
   return (
     <article className="card space-y-3 p-4">
       <h2 className="font-semibold">
-        {[property.houseNo && 'House ' + property.houseNo, property.unitLabel, property.sector, property.propertyCode].filter(Boolean).join(' · ') || 'Property'}
+        {[property.houseNo && 'House ' + property.houseNo, property.unitLabel, property.sector, property.propertyCode].filter(Boolean).join(' · ') ||
+          'Property'}
       </h2>
       <p className="text-sm text-muted">
         {[property.bhk && property.roomKind && property.bhk + ' ' + property.roomKind, property.floor].filter(Boolean).join(' · ')}
@@ -260,7 +275,7 @@ function OwnerPropertyCard({ property, refresh, onEdit }: { property: OwnerPrope
           {
             <label className="block text-sm">
               Available from
-              <input
+              <DateInput
                 type="date"
                 className="block min-h-10 rounded-lg border border-line bg-surface px-2"
                 required={status === 'UPCOMING'}

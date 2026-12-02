@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { router } from 'expo-router';
@@ -32,8 +33,15 @@ export default function Owners() {
   );
 }
 
-type OwnerDraft = { id: string; name: string; phone: string; email?: string | null; notes?: string | null;
-  _count: { listings: number }; tenancies: { id: string; endDate: string }[] };
+type OwnerDraft = {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  notes?: string | null;
+  _count: { listings: number };
+  tenancies: { id: string; endDate: string }[];
+};
 type LeaseDraft = { id: string; tenantName: string; tenantPhone?: string | null; rent: number; startDate: string; endDate: string };
 
 function OwnerList() {
@@ -41,9 +49,11 @@ function OwnerList() {
   const canEdit = hasDelegatedAccess(user, 'owners', 'view', 'edit');
   const canDelete = ['BROKER_ADMIN', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && hasDelegatedAccess(user, 'owners', 'view', 'delete');
   const [editing, setEditing] = useState<OwnerDraft | null>(null);
-  const remove = useApiMutation((input: { id: string; context: ReturnType<typeof captureAccountContext> }) =>
-    api('/broker/owners/' + input.id, { method: 'DELETE', ownerContext: input.context }),
-  { success: 'Owner deleted', invalidate: [['owners']] });
+  const remove = useApiMutation(
+    (input: { id: string; context: ReturnType<typeof captureAccountContext> }) =>
+      api('/broker/owners/' + input.id, { method: 'DELETE', ownerContext: input.context }),
+    { success: 'Owner deleted', invalidate: [['owners']] },
+  );
   const { c } = useTheme();
   const [q, setQ] = useState('');
   const list = useQuery({ queryKey: ['owners', q], queryFn: () => api<OwnerDraft[]>(`/broker/owners${q ? `?q=${encodeURIComponent(q)}` : ''}`) });
@@ -92,17 +102,26 @@ function OwnerList() {
                 <Button title="Report link" size="sm" variant="ghost" icon={<FileBarChart size={14} color={c.brand} />} onPress={() => report.mutate(o)} />
               )}
             </Row>
-            {(canEdit || canDelete) && <Row wrap>
-              {canEdit && <Button title="Edit owner" size="sm" variant="secondary" onPress={() => setEditing(o)} />}
-              {canDelete && !o._count.listings && !o.tenancies.length && <Button title="Delete owner" size="sm" variant="danger" loading={remove.isPending}
-                onPress={() => {
-                  const context = captureAccountContext();
-                  Alert.alert('Delete this owner contact?', undefined, [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id: o.id, context }) },
-                  ]);
-                }} />}
-            </Row>}
+            {(canEdit || canDelete) && (
+              <Row wrap>
+                {canEdit && <Button title="Edit owner" size="sm" variant="secondary" onPress={() => setEditing(o)} />}
+                {canDelete && !o._count.listings && !o.tenancies.length && (
+                  <Button
+                    title="Delete owner"
+                    size="sm"
+                    variant="danger"
+                    loading={remove.isPending}
+                    onPress={() => {
+                      const context = captureAccountContext();
+                      Alert.alert('Delete this owner contact?', undefined, [
+                        { text: 'Cancel', style: 'cancel' },
+                        { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id: o.id, context }) },
+                      ]);
+                    }}
+                  />
+                )}
+              </Row>
+            )}
           </Card>
         ))
       )}
@@ -113,15 +132,20 @@ function OwnerList() {
 
 function OwnerEditSheet({ owner, onClose }: { owner: OwnerDraft; onClose: () => void }) {
   const [form, setForm] = useState({ name: owner.name, phone: owner.phone, email: owner.email ?? '', notes: owner.notes ?? '' });
-  const save = useApiMutation(() => patch('/broker/owners/' + owner.id, { ...form, email: form.email || null, notes: form.notes || null }),
-    { success: 'Owner updated', invalidate: [['owners']], onSuccess: onClose });
-  return <Sheet open title="Edit owner" onClose={onClose}>
-    <Input label="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
-    <Input label="Mobile" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} />
-    <Input label="Email" keyboardType="email-address" autoCapitalize="none" value={form.email} onChangeText={(email) => setForm({ ...form, email })} />
-    <Input label="Notes" value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} />
-    <Button title="Save" loading={save.isPending} disabled={!form.name.trim() || !form.phone.trim()} onPress={() => save.mutate(undefined)} />
-  </Sheet>;
+  const save = useApiMutation(() => patch('/broker/owners/' + owner.id, { ...form, email: form.email || null, notes: form.notes || null }), {
+    success: 'Owner updated',
+    invalidate: [['owners']],
+    onSuccess: onClose,
+  });
+  return (
+    <Sheet open title="Edit owner" onClose={onClose}>
+      <Input label="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
+      <Input label="Mobile" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} />
+      <Input label="Email" keyboardType="email-address" autoCapitalize="none" value={form.email} onChangeText={(email) => setForm({ ...form, email })} />
+      <Input label="Notes" value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} />
+      <Button title="Save" loading={save.isPending} disabled={!form.name.trim() || !form.phone.trim()} onPress={() => save.mutate(undefined)} />
+    </Sheet>
+  );
 }
 
 function Leases() {
@@ -135,8 +159,11 @@ function Leases() {
     success: 'Lease renew हुआ',
     invalidate: [['tenancies']],
   });
-  const end = useApiMutation((input: { id: string; context: ReturnType<typeof captureAccountContext> }) =>
-    api('/broker/tenancies/' + input.id, { method: 'PATCH', body: { status: 'ENDED' }, ownerContext: input.context }), { success: 'Lease बंद', invalidate: [['tenancies']] });
+  const end = useApiMutation(
+    (input: { id: string; context: ReturnType<typeof captureAccountContext> }) =>
+      api('/broker/tenancies/' + input.id, { method: 'PATCH', body: { status: 'ENDED' }, ownerContext: input.context }),
+    { success: 'Lease बंद', invalidate: [['tenancies']] },
+  );
   const rentOn = useFlag('rent_tracker');
   const inspectOn = useFlag('inspections');
   const [payFor, setPayFor] = useState<any>(null);
@@ -159,22 +186,31 @@ function Leases() {
               />
             </Row>
             <Txt v="small" color="muted" numberOfLines={1}>{`${t.listing?.title ?? 'Property'} · ${formatINR(t.rent)}/month`}</Txt>
-            <Txt v="caption" color="subtle">{`${new Date(t.startDate).toLocaleDateString('en-IN')} → ${new Date(t.endDate).toLocaleDateString('en-IN')}`}</Txt>
+            <Txt v="caption" color="subtle">{`${formatUiDate(new Date(t.startDate))} → ${formatUiDate(new Date(t.endDate))}`}</Txt>
             {t.status === 'ACTIVE' && (
               <Row wrap>
                 {rentOn && <Button title="किराया मिला" size="sm" onPress={() => setPayFor(t)} />}
                 {inspectOn && <Button title="Checklist" size="sm" variant="secondary" onPress={() => router.push(`/inspection/${t.id}`)} />}
-                {canEdit && <>
-                  <Button title="Renew (11 महीने)" size="sm" variant="secondary" onPress={() => renew.mutate(t.id)} />
-                  <Button title="Edit lease" size="sm" variant="secondary" onPress={() => setEditing(t)} />
-                </>}
-                {canEnd && <Button title="बंद करें" size="sm" variant="ghost" onPress={() => {
-                  const context = captureAccountContext();
-                  Alert.alert('End this lease?', 'The lease history will be kept.', [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'End lease', style: 'destructive', onPress: () => end.mutate({ id: t.id, context }) },
-                  ]);
-                }} />}
+                {canEdit && (
+                  <>
+                    <Button title="Renew (11 महीने)" size="sm" variant="secondary" onPress={() => renew.mutate(t.id)} />
+                    <Button title="Edit lease" size="sm" variant="secondary" onPress={() => setEditing(t)} />
+                  </>
+                )}
+                {canEnd && (
+                  <Button
+                    title="बंद करें"
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => {
+                      const context = captureAccountContext();
+                      Alert.alert('End this lease?', 'The lease history will be kept.', [
+                        { text: 'Cancel', style: 'cancel' },
+                        { text: 'End lease', style: 'destructive', onPress: () => end.mutate({ id: t.id, context }) },
+                      ]);
+                    }}
+                  />
+                )}
               </Row>
             )}
           </Card>
@@ -187,20 +223,44 @@ function Leases() {
 }
 
 function LeaseEditSheet({ lease, onClose }: { lease: LeaseDraft; onClose: () => void }) {
-  const [form, setForm] = useState({ tenantName: lease.tenantName, tenantPhone: lease.tenantPhone ?? '', rent: String(lease.rent),
-    startDate: lease.startDate.slice(0, 10), endDate: lease.endDate.slice(0, 10) });
-  const save = useApiMutation(() => patch('/broker/tenancies/' + lease.id,
-    { ...form, rent: Number(form.rent), tenantPhone: form.tenantPhone || null }),
-  { success: 'Lease updated', invalidate: [['tenancies'], ['owners']], onSuccess: onClose });
-  return <Sheet open title="Edit lease" onClose={onClose}>
-    <Input label="Tenant name" value={form.tenantName} onChangeText={(tenantName) => setForm({ ...form, tenantName })} />
-    <Input label="Mobile" keyboardType="phone-pad" value={form.tenantPhone} onChangeText={(tenantPhone) => setForm({ ...form, tenantPhone })} />
-    <Input label="Monthly rent (₹)" keyboardType="numeric" value={form.rent} onChangeText={(rent) => setForm({ ...form, rent: rent.replace(/[^\d.]/g, '') })} />
-    <Input label="Start date (YYYY-MM-DD)" value={form.startDate} onChangeText={(startDate) => setForm({ ...form, startDate })} />
-    <Input label="End date (YYYY-MM-DD)" value={form.endDate} onChangeText={(endDate) => setForm({ ...form, endDate })} />
-    <Button title="Save" loading={save.isPending} disabled={!form.tenantName.trim() || !form.rent || !Number.isFinite(Number(form.rent)) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(form.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(form.endDate)} onPress={() => save.mutate(undefined)} />
-  </Sheet>;
+  const [form, setForm] = useState({
+    tenantName: lease.tenantName,
+    tenantPhone: lease.tenantPhone ?? '',
+    rent: String(lease.rent),
+    startDate: lease.startDate.slice(0, 10),
+    endDate: lease.endDate.slice(0, 10),
+  });
+  const save = useApiMutation(() => patch('/broker/tenancies/' + lease.id, { ...form, rent: Number(form.rent), tenantPhone: form.tenantPhone || null }), {
+    success: 'Lease updated',
+    invalidate: [['tenancies'], ['owners']],
+    onSuccess: onClose,
+  });
+  return (
+    <Sheet open title="Edit lease" onClose={onClose}>
+      <Input label="Tenant name" value={form.tenantName} onChangeText={(tenantName) => setForm({ ...form, tenantName })} />
+      <Input label="Mobile" keyboardType="phone-pad" value={form.tenantPhone} onChangeText={(tenantPhone) => setForm({ ...form, tenantPhone })} />
+      <Input
+        label="Monthly rent (₹)"
+        keyboardType="numeric"
+        value={form.rent}
+        onChangeText={(rent) => setForm({ ...form, rent: rent.replace(/[^\d.]/g, '') })}
+      />
+      <Input dateMode="date" label="Start date (DD/MM/YYYY)" value={form.startDate} onChangeText={(startDate) => setForm({ ...form, startDate })} />
+      <Input dateMode="date" label="End date (DD/MM/YYYY)" value={form.endDate} onChangeText={(endDate) => setForm({ ...form, endDate })} />
+      <Button
+        title="Save"
+        loading={save.isPending}
+        disabled={
+          !form.tenantName.trim() ||
+          !form.rent ||
+          !Number.isFinite(Number(form.rent)) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(form.startDate) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(form.endDate)
+        }
+        onPress={() => save.mutate(undefined)}
+      />
+    </Sheet>
+  );
 }
 
 const istMonth = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7);
@@ -226,7 +286,7 @@ function RentPaidSheet({ tenancy, onClose }: { tenancy: any | null; onClose: () 
     <Sheet
       open={!!tenancy}
       onClose={onClose}
-      title={`${new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })} का किराया`}
+      title={`${formatUiDate(new Date(`${month}-01T00:00:00Z`), { month: 'long', year: 'numeric', timeZone: 'UTC' })} का किराया`}
     >
       <Input
         label="Amount (₹)"

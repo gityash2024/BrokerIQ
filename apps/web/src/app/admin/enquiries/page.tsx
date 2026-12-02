@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/panel/shell';
@@ -18,7 +20,7 @@ export default function Enquiries() {
                 <p className="text-sm font-semibold">{r.listing?.title ?? r.name}</p>
                 <p className="mt-1 text-xs text-muted">{r.message || r.status}</p>
               </div>
-              <time className="text-xs text-muted">{new Date(r.createdAt).toLocaleDateString('en-IN')}</time>
+              <time className="text-xs text-muted">{formatUiDate(new Date(r.createdAt))}</time>
             </div>
           ))}
         </div>

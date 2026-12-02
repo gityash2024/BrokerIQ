@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useQuery } from '@tanstack/react-query';
@@ -24,12 +24,16 @@ import { useConfig } from '@/lib/config';
 import { Txt, Button, Input, ErrorView, Sheet, Chip } from '@/ui';
 import { ChoiceField } from './form';
 import { NativeCard } from './screen';
-export function NativeInventoryOverview() {
+export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInteractionChange?: (active: boolean) => void } = {}) {
+  useEffect(() => () => onMapInteractionChange?.(false), [onMapInteractionChange]);
   const { user } = useAuth();
   const { c, isDark } = useTheme();
   const config = useConfig();
   const [expanded, setExpanded] = useState(false);
   const [view, setView] = useState<'visual' | 'map'>('visual');
+  useEffect(() => {
+    if (!expanded || view !== 'map') onMapInteractionChange?.(false);
+  }, [expanded, view, onMapInteractionChange]);
   const [filters, setFilters] = useState<InventoryOverviewFilters>({});
   const [sectorSearch, setSectorSearch] = useState('');
   const [sectorOpen, setSectorOpen] = useState(false);
@@ -148,14 +152,18 @@ export function NativeInventoryOverview() {
               onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
             />
             <Input
+              budget
               label="Minimum price ₹"
               keyboardType="numeric"
+              budgetPurpose={filters.purpose}
               value={filters.minBudget ?? ''}
               onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
             />
             <Input
+              budget
               label="Maximum price ₹"
               keyboardType="numeric"
+              budgetPurpose={filters.purpose}
               value={filters.maxBudget ?? ''}
               onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
             />
@@ -170,7 +178,14 @@ export function NativeInventoryOverview() {
               <Txt v="bodyStrong">{`${sectors.reduce((n, s) => n + s.count, 0)} properties · ${sectors.length} sectors`}</Txt>
               {view === 'map' && (
                 <>
-                  <View style={{ height: 380, borderRadius: 18, overflow: 'hidden', backgroundColor: c.surface }}>
+                  <View
+                    onTouchStart={() => onMapInteractionChange?.(true)}
+                    onTouchEnd={(event) => {
+                      if (!event.nativeEvent.touches.length) onMapInteractionChange?.(false);
+                    }}
+                    onTouchCancel={() => onMapInteractionChange?.(false)}
+                    style={{ height: 380, borderRadius: 18, overflow: 'hidden', backgroundColor: c.surface }}
+                  >
                     <WebView
                       source={{ html, baseUrl: origin }}
                       originWhitelist={['*']}
@@ -183,6 +198,9 @@ export function NativeInventoryOverview() {
                           /* Ignore unrelated messages. */
                         }
                       }}
+                      nestedScrollEnabled
+                      bounces={false}
+                      overScrollMode="never"
                       scrollEnabled={false}
                     />
                   </View>

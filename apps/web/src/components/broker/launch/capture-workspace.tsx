@@ -1,4 +1,6 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
+
 import { useRouteState } from '@/lib/navigation';
 import { canUseBrokerChat, surveySectors } from '@brokeriq/shared';
 import { InventoryFolderControls, useInventoryFolderDefinitions } from './inventory-folder-controls';
@@ -32,8 +34,8 @@ function Workspace({ scanner }: { scanner: boolean }) {
   const survey = scanner && params.get('target') === 'SURVEY';
   const requestedSector = survey ? (params.get('sector')?.trim() ?? '') : '';
   const requestedFolder = scanner ? (params.get('customFolderId') ?? '') : '';
-  const composeKey = survey && requestedFolder ? 'survey-capture:' + requestedSector + ':' + requestedFolder
-    : survey ? 'survey-capture:' + requestedSector : 'capture';
+  const composeKey =
+    survey && requestedFolder ? 'survey-capture:' + requestedSector + ':' + requestedFolder : survey ? 'survey-capture:' + requestedSector : 'capture';
   const { user } = useAuth();
   const cutover = useConfig().flags.connect_whatsapp_cutover === true;
   const owner = useRef(captureAccountContext()).current;
@@ -187,16 +189,23 @@ function Workspace({ scanner }: { scanner: boolean }) {
         byte.toString(16).padStart(2, '0'),
       ).join('');
       const draftName = `capture-upload:${identityHash}`;
-      let upload = await readPrivateDraft<{ clientKey: string; registerSessionId?: string; registerPageNo?: number; registerSector?: string; registerFolderId?: string }>(
-        owner,
-        draftName,
-        startSeparate,
-      );
+      let upload = await readPrivateDraft<{
+        clientKey: string;
+        registerSessionId?: string;
+        registerPageNo?: number;
+        registerSector?: string;
+        registerFolderId?: string;
+      }>(owner, draftName, startSeparate);
       if (!upload) {
         upload = {
           clientKey: crypto.randomUUID(),
           ...(scanner && contentType.startsWith('image/')
-            ? { registerSessionId, registerPageNo: registerNextPage.current, registerSector: registerSector || undefined, registerFolderId: registerFolderId || undefined }
+            ? {
+                registerSessionId,
+                registerPageNo: registerNextPage.current,
+                registerSector: registerSector || undefined,
+                registerFolderId: registerFolderId || undefined,
+              }
             : {}),
         };
         await writePrivateDraft(owner, draftName, upload);
@@ -268,31 +277,45 @@ function Workspace({ scanner }: { scanner: boolean }) {
               className="ml-3 rounded-xl border border-line bg-surface p-2"
             >
               <option value="">{survey ? 'Choose sector first' : 'Read from page heading'}</option>
-              {surveySectors([...(registerSector ? [registerSector] : []), ...savedSectors, ...(localities.data ?? []).map((locality) => locality.name)]).map((name) => (
-                <option key={name} value={name}>
-                  {name}
+              {surveySectors([...(registerSector ? [registerSector] : []), ...savedSectors, ...(localities.data ?? []).map((locality) => locality.name)]).map(
+                (name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Save in custom folder
+            <select
+              className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2"
+              disabled={busy}
+              value={registerFolderId}
+              onChange={(event) => {
+                setRegisterFolderId(event.target.value);
+                setRegisterSessionId(crypto.randomUUID());
+                registerNextPage.current = 1;
+                setCompleted([]);
+              }}
+            >
+              <option value="">No custom folder</option>
+              {customFolders.map((folder) => (
+                <option key={folder.id} value={folder.id}>
+                  {folder.label}
                 </option>
               ))}
             </select>
           </label>
-          <label className="block text-sm font-semibold">Save in custom folder
-            <select className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2" disabled={busy} value={registerFolderId} onChange={(event) => {
-              setRegisterFolderId(event.target.value);
+          <InventoryFolderControls
+            onCreated={(folder) => {
+              if (folder.kind === 'SECTOR') setRegisterSector(folder.label);
+              else setRegisterFolderId(folder.id);
               setRegisterSessionId(crypto.randomUUID());
               registerNextPage.current = 1;
               setCompleted([]);
-            }}>
-              <option value="">No custom folder</option>
-              {customFolders.map((folder) => <option key={folder.id} value={folder.id}>{folder.label}</option>)}
-            </select>
-          </label>
-          <InventoryFolderControls onCreated={(folder) => {
-            if (folder.kind === 'SECTOR') setRegisterSector(folder.label);
-            else setRegisterFolderId(folder.id);
-            setRegisterSessionId(crypto.randomUUID());
-            registerNextPage.current = 1;
-            setCompleted([]);
-          }} />
+            }}
+          />
           <p className="text-sm text-muted">The selected sector applies until a new register heading is found.</p>
           <Button
             variant="secondary"
@@ -312,9 +335,11 @@ function Workspace({ scanner }: { scanner: boolean }) {
         title={survey ? 'Scan survey register' : scanner ? 'Scanner & import' : 'Capture workspace'}
         subtitle="Original sources, clear review and accurate Inventory / Requirements."
         actions={
-          canUseBrokerChat(user) && <Link href="/broker/inbox" className="text-sm font-semibold text-brand-600">
-            Open Inbox →
-          </Link>
+          canUseBrokerChat(user) && (
+            <Link href="/broker/inbox" className="text-sm font-semibold text-brand-600">
+              Open Inbox →
+            </Link>
+          )
         }
       />
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-600 p-6 text-white sm:p-8">
@@ -322,8 +347,8 @@ function Workspace({ scanner }: { scanner: boolean }) {
         <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">Capture → Review → Save</p>
         <h2 className="mt-3 max-w-xl font-display text-3xl font-bold">Every source. One clear workflow.</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">
-          {cutover ? 'Scan register pages or paste a message.' : 'Scan register pages, import a complete WhatsApp chat or paste a message.'}{' '}
-          Every extracted property and requirement stays in review until you approve it.
+          {cutover ? 'Scan register pages or paste a message.' : 'Scan register pages, import a complete WhatsApp chat or paste a message.'} Every extracted
+          property and requirement stays in review until you approve it.
         </p>
       </section>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
@@ -348,7 +373,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
               {target === 'INVENTORY' && (
                 <label className="mb-3 block text-xs font-semibold text-muted">
                   Inventory year and month
-                  <input
+                  <DateInput
                     type="month"
                     value={directoryMonth}
                     onChange={(event) => setDirectoryMonth(event.target.value)}
@@ -412,18 +437,20 @@ function Workspace({ scanner }: { scanner: boolean }) {
                 e.target.value = '';
               }}
             />
-            {!cutover && <input
-              ref={files}
-              aria-label="WhatsApp chat export files"
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,.txt,.zip"
-              hidden
-              onChange={(e) => {
-                select(e.target.files);
-                e.target.value = '';
-              }}
-            />}
+            {!cutover && (
+              <input
+                ref={files}
+                aria-label="WhatsApp chat export files"
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,.txt,.zip"
+                hidden
+                onChange={(e) => {
+                  select(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+            )}
             <p className="mt-4 text-xs leading-5 text-muted">
               Up to 300 MB per source. Resumable encrypted uploads. Use the{' '}
               <Link href="/broker/scanner/listing-drafts" className="font-semibold text-brand-600 underline">
@@ -509,14 +536,20 @@ function Workspace({ scanner }: { scanner: boolean }) {
             </ol>
           </section>
           {cutover ? (
-            hasDelegatedAccess(user, 'inventory', 'view') && <Link href="/broker/inventory/pdf" className="card block p-6 font-bold">Import properties from PDF</Link>
-          ) : <section className="card p-6">
-            <h2 className="font-bold">Export a WhatsApp chat</h2>
-            <p className="mt-3 text-sm leading-6 text-muted">
-              Open a chat → More → Export chat. Choose TXT or ZIP, then upload here. On Android, share directly to BrokerIQ. This imports your export; it does
-              not send messages.
-            </p>
-          </section>}
+            hasDelegatedAccess(user, 'inventory', 'view') && (
+              <Link href="/broker/inventory/pdf" className="card block p-6 font-bold">
+                Import properties from PDF
+              </Link>
+            )
+          ) : (
+            <section className="card p-6">
+              <h2 className="font-bold">Export a WhatsApp chat</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Open a chat → More → Export chat. Choose TXT or ZIP, then upload here. On Android, share directly to BrokerIQ. This imports your export; it does
+                not send messages.
+              </p>
+            </section>
+          )}
           {!!completed.length && (
             <section className="card p-5">
               <h2 className="flex items-center gap-2 font-bold">

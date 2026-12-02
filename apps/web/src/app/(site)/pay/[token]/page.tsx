@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatINR } from '@brokeriq/shared';
@@ -26,7 +27,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
               {inv.org.name}
             </p>
             <p className="mt-4 font-display text-4xl font-black">{formatINR(inv.total)}</p>
-            {inv.dueDate && !paid && <p className="mt-1 text-sm text-white/80">Due {new Date(inv.dueDate).toLocaleDateString('en-IN')}</p>}
+            {inv.dueDate && !paid && <p className="mt-1 text-sm text-white/80">Due {formatUiDate(new Date(inv.dueDate))}</p>}
           </div>
           <div className="space-y-4 p-6">
             <p className="text-sm">
@@ -48,7 +49,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
             </div>
             {paid ? (
               <p className="rounded-xl bg-emerald-50 p-4 text-center font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                ✓ Paid{inv.paidAt ? ` on ${new Date(inv.paidAt).toLocaleDateString('en-IN')}` : ''}
+                ✓ Paid{inv.paidAt ? ` on ${formatUiDate(new Date(inv.paidAt))}` : ''}
               </p>
             ) : inv.upi ? (
               <div className="space-y-3 text-center">

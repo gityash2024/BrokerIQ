@@ -40,7 +40,8 @@ export default function Invoices() {
     invalidate: [['invoices']],
   });
   const cancel = useApiMutation((id: string) => patch(`/broker/invoices/${id}`, { status: 'CANCELLED' }), {
-    success: 'Invoice cancelled', invalidate: [['invoices']],
+    success: 'Invoice cancelled',
+    invalidate: [['invoices']],
   });
   const send = async (id: string) => {
     try {
@@ -113,20 +114,31 @@ export default function Invoices() {
                 />
               </Row>
             )}
-            {(i.status === 'SENT' || i.status === 'DRAFT') && (canEdit || canCancel) && <Row style={{ flexWrap: 'wrap' }}>
-              {canEdit && <Button title="Edit" size="sm" variant="secondary" onPress={() => setEditingId(i.id)} />}
-              {canCancel && <Button title="Cancel invoice" size="sm" variant="secondary" disabled={cancel.isPending} onPress={() => {
-                Alert.alert(`Cancel invoice ${i.number}?`, 'The invoice will remain in your history.', [
-                  { text: 'Keep invoice', style: 'cancel' }, { text: 'Cancel invoice', style: 'destructive', onPress: () => cancel.mutate(i.id) },
-                ]);
-              }} />}
-            </Row>}
+            {(i.status === 'SENT' || i.status === 'DRAFT') && (canEdit || canCancel) && (
+              <Row style={{ flexWrap: 'wrap' }}>
+                {canEdit && <Button title="Edit" size="sm" variant="secondary" onPress={() => setEditingId(i.id)} />}
+                {canCancel && (
+                  <Button
+                    title="Cancel invoice"
+                    size="sm"
+                    variant="secondary"
+                    disabled={cancel.isPending}
+                    onPress={() => {
+                      Alert.alert(`Cancel invoice ${i.number}?`, 'The invoice will remain in your history.', [
+                        { text: 'Keep invoice', style: 'cancel' },
+                        { text: 'Cancel invoice', style: 'destructive', onPress: () => cancel.mutate(i.id) },
+                      ]);
+                    }}
+                  />
+                )}
+              </Row>
+            )}
           </Card>
         ))
       )}
       {list.hasNextPage && <Button title="Load more" loading={list.isFetchingNextPage} onPress={() => list.fetchNextPage()} />}
       <UpiSheet open={upi} data={settings.data} onClose={() => setUpi(false)} />
-      {editing && <EditInvoiceSheet key={editing.id} invoice={editing} close={() => setEditingId((id) => id === editing.id ? null : id)} />}
+      {editing && <EditInvoiceSheet key={editing.id} invoice={editing} close={() => setEditingId((id) => (id === editing.id ? null : id))} />}
     </Screen>
   );
 }
@@ -136,15 +148,19 @@ function EditInvoiceSheet({ invoice, close }: { invoice: { id: string; number: s
   const [notes, setNotes] = useState(invoice.notes ?? '');
   const validDueDate = !dueDate || (Number.isFinite(Date.parse(dueDate)) && new Date(dueDate).toISOString().slice(0, 10) === dueDate);
   const save = useApiMutation(() => patch(`/broker/invoices/${invoice.id}`, { dueDate: dueDate || null, notes: notes || null }), {
-    success: 'Invoice updated', invalidate: [['invoices']], onSuccess: close,
+    success: 'Invoice updated',
+    invalidate: [['invoices']],
+    onSuccess: close,
   });
-  return <Sheet open onClose={close} title={`Edit invoice ${invoice.number}`}>
-    <View style={{ gap: 10 }}>
-      <Input label="Due date" placeholder="YYYY-MM-DD" value={dueDate} onChangeText={setDueDate} maxLength={10} />
-      <Input label="Notes" value={notes} onChangeText={setNotes} maxLength={1000} multiline />
-      <Button title="Save" loading={save.isPending} disabled={!validDueDate} onPress={() => save.mutate(undefined)} />
-    </View>
-  </Sheet>;
+  return (
+    <Sheet open onClose={close} title={`Edit invoice ${invoice.number}`}>
+      <View style={{ gap: 10 }}>
+        <Input dateMode="date" label="Due date" placeholder="YYYY-MM-DD" value={dueDate} onChangeText={setDueDate} maxLength={10} />
+        <Input label="Notes" value={notes} onChangeText={setNotes} maxLength={1000} multiline />
+        <Button title="Save" loading={save.isPending} disabled={!validDueDate} onPress={() => save.mutate(undefined)} />
+      </View>
+    </Sheet>
+  );
 }
 
 function UpiSheet({ open, data, onClose }: { open: boolean; data: any; onClose: () => void }) {

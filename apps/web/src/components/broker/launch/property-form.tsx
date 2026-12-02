@@ -1,4 +1,6 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
+
 import { useState, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -356,7 +358,7 @@ export function PropertyForm({
       )}
       <label className="block text-xs font-semibold text-muted">
         Possession date
-        <input
+        <DateInput
           type="date"
           name="details.possessionDate"
           required={survey && !markRented && initial.availability !== 'RENTED'}
@@ -557,7 +559,7 @@ export function PropertyForm({
               {activate && (
                 <label className="text-xs font-semibold">
                   Inventory year and month
-                  <input
+                  <DateInput
                     name="directoryMonth"
                     type="month"
                     required
@@ -583,7 +585,7 @@ export function PropertyForm({
               <>
                 <label className="text-xs font-semibold text-muted">
                   Record date · IST
-                  <input
+                  <DateInput
                     type="date"
                     name="date"
                     defaultValue={initial.date ? new Date(new Date(initial.date).getTime() + 330 * 60000).toISOString().slice(0, 10) : ''}

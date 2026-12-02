@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -31,13 +32,13 @@ export function qs(params: Record<string, unknown>): string {
   return s ? `?${s}` : '';
 }
 
-export function formatDate(d: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }) {
+export function formatDate(d: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }) {
   if (!d) return '—';
-  return new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...opts });
+  return formatUiDate(d, opts);
 }
 
 export function formatDateTime(d: string | Date | null | undefined) {
-  return formatDate(d, { dateStyle: 'medium', timeStyle: 'short' });
+  return formatDate(d, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export function toLocalInput(d: Date) {

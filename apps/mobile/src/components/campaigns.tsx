@@ -158,6 +158,7 @@ function SegmentFilters({ seg, onChange }: { seg: CampaignSegment; onChange: (s:
       {label('Budget (₹/month)')}
       <Row>
         <Input
+          budget
           placeholder="Min"
           keyboardType="number-pad"
           value={seg.minBudget != null ? String(seg.minBudget) : ''}
@@ -165,6 +166,7 @@ function SegmentFilters({ seg, onChange }: { seg: CampaignSegment; onChange: (s:
           containerStyle={{ flex: 1 }}
         />
         <Input
+          budget
           placeholder="Max"
           keyboardType="number-pad"
           value={seg.maxBudget != null ? String(seg.maxBudget) : ''}

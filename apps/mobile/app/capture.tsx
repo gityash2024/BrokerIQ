@@ -188,7 +188,11 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
           <WorkspaceHero
             label="CAPTURE → REVIEW → SAVE"
             title="Every source. One clear workflow."
-            description={cutover ? "Scan a register or paste a message. Review every extracted property or requirement." : "Scan a register, paste a message or import a WhatsApp chat export. Review every extracted property or requirement."}
+            description={
+              cutover
+                ? 'Scan a register or paste a message. Review every extracted property or requirement.'
+                : 'Scan a register, paste a message or import a WhatsApp chat export. Review every extracted property or requirement.'
+            }
           />
           {scanner && (
             <NativeCard>
@@ -197,7 +201,11 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
                 access={ready && !busy}
                 label="Register sector"
                 value={registerSector}
-                choices={surveySectors([...(registerSector ? [registerSector] : []), ...savedSectors, ...(localities.data ?? []).map((locality) => locality.name)])}
+                choices={surveySectors([
+                  ...(registerSector ? [registerSector] : []),
+                  ...savedSectors,
+                  ...(localities.data ?? []).map((locality) => locality.name),
+                ])}
                 emptyLabel={survey ? 'Choose sector first' : 'Read from page heading'}
                 onChange={(value) => {
                   setRegisterSector(value);
@@ -205,19 +213,27 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
                   setSources([]);
                 }}
               />
-              <ChoiceField access={ready && !busy} label="Save in custom folder" value={registerFolderId}
-                choices={customFolders.map(({ id }) => id)} labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))}
-                emptyLabel="No custom folder" onChange={(folderId) => {
+              <ChoiceField
+                access={ready && !busy}
+                label="Save in custom folder"
+                value={registerFolderId}
+                choices={customFolders.map(({ id }) => id)}
+                labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))}
+                emptyLabel="No custom folder"
+                onChange={(folderId) => {
                   setRegisterFolderId(folderId);
                   setRegisterSessionId(Crypto.randomUUID());
                   setSources([]);
-                }} />
-              <NativeInventoryFolderControls onCreated={(folder) => {
-                if (folder.kind === 'SECTOR') setRegisterSector(folder.label);
-                else setRegisterFolderId(folder.id);
-                setRegisterSessionId(Crypto.randomUUID());
-                setSources([]);
-              }} />
+                }}
+              />
+              <NativeInventoryFolderControls
+                onCreated={(folder) => {
+                  if (folder.kind === 'SECTOR') setRegisterSector(folder.label);
+                  else setRegisterFolderId(folder.id);
+                  setRegisterSessionId(Crypto.randomUUID());
+                  setSources([]);
+                }}
+              />
               {localities.error && <Button title="Retry sectors" variant="secondary" onPress={() => localities.refetch()} />}
 
               <Button
@@ -250,6 +266,7 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
               </Txt>
               {target === 'INVENTORY' && (
                 <Input
+                  dateMode="month"
                   label="Inventory year and month (YYYY-MM)"
                   value={directoryMonth}
                   onChangeText={setDirectoryMonth}

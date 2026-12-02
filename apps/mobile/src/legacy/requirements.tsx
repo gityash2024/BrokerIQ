@@ -151,7 +151,13 @@ function RequirementSheet({ open, onClose, onSaved }: { open: boolean; onClose: 
             />
           ))}
         </Row>
-        <Input label="Max rent (₹/month)" value={f.maxBudget} onChangeText={(v) => setF({ ...f, maxBudget: v.replace(/\D/g, '') })} keyboardType="number-pad" />
+        <Input
+          budget
+          label="Max rent (₹/month)"
+          value={f.maxBudget}
+          onChangeText={(v) => setF({ ...f, maxBudget: v.replace(/\D/g, '') })}
+          keyboardType="number-pad"
+        />
         <Input
           label="Sector / इलाका खोजें"
           value={locQ}

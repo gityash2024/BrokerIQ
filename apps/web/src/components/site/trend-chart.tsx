@@ -1,9 +1,11 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatINR, formatPriceShort } from '@brokeriq/shared';
 
 export function PriceTrendChart({ data }: { data: { month: string; avgPsf: number }[] }) {
-  const rows = data.map((d) => ({ ...d, label: new Date(d.month).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }) }));
+  const rows = data.map((d) => ({ ...d, label: formatUiDate(new Date(d.month), { month: 'short', year: '2-digit' }) }));
   return (
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={rows} margin={{ left: 0, right: 8, top: 10 }}>

@@ -106,7 +106,8 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
   const q = useQuery({ queryKey: ['lead', id], queryFn: () => api<any>(`/leads/${id}`) });
   const query = useSearchParams();
   const entryTab = query.get('tab');
-  const [tab, setTab] = useRouteState<'timeline' | 'shortlist' | 'matches' | 'tasks' | 'requirement'>('detail.tab',
+  const [tab, setTab] = useRouteState<'timeline' | 'shortlist' | 'matches' | 'tasks' | 'requirement'>(
+    'detail.tab',
     entryTab === 'shortlist' || entryTab === 'tasks' || entryTab === 'requirement' ? entryTab : 'timeline',
   );
   const [editingContact, setEditingContact] = useRouteState('detail.editContact', false);
@@ -229,9 +230,14 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
               <span className="text-xs">· {timeAgo(l.createdAt)}</span>
             </p>
             {canEditContact && (
-              <Button variant="ghost" size="sm" className="mt-1" onClick={() => {
-                if (!pushRouteView({ 'detail.editContact': true })) setEditingContact(true);
-              }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-1"
+                onClick={() => {
+                  if (!pushRouteView({ 'detail.editContact': true })) setEditingContact(true);
+                }}
+              >
                 <Pencil className="size-4" /> Edit lead
               </Button>
             )}
@@ -371,8 +377,16 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
           {tab === 'matches' && (!delegated || allowed('inventory')) && <LeadRequirements lead={l} />}
           {tab === 'tasks' && (
             <section id="lead-tasks" aria-label="Lead follow-ups and visits">
-              <Tasks key={connectDraft?.revision ?? 0} lead={l} onChange={refresh} canCreate={canCreateTask} canEdit={canEdit}
-                advanceStage={advanceFollowUpStage} connectDraft={connectDraft} clearConnectDraft={() => setConnectDraft(null)} />
+              <Tasks
+                key={connectDraft?.revision ?? 0}
+                lead={l}
+                onChange={refresh}
+                canCreate={canCreateTask}
+                canEdit={canEdit}
+                advanceStage={advanceFollowUpStage}
+                connectDraft={connectDraft}
+                clearConnectDraft={() => setConnectDraft(null)}
+              />
             </section>
           )}
           {tab === 'requirement' && <LeadRequirements lead={l} />}
@@ -380,7 +394,9 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
         <div className="space-y-4">
           {allowed('assistant') && <AiCard lead={l} onChange={refresh} />}
           {allowed('legacy') && <CallsCard leadId={l.id} />}
-          {config.flags.connect_enabled && allowed('automation') && <ConnectLeadActivity leadId={l.id} enabled draftAction={canCreateTask ? draftConnectAction : undefined} />}
+          {config.flags.connect_enabled && allowed('automation') && (
+            <ConnectLeadActivity leadId={l.id} enabled draftAction={canCreateTask ? draftConnectAction : undefined} />
+          )}
           {allowed('deals') && <DealsCard lead={l} onChange={refresh} />}
           <div className="card space-y-3 p-5 text-sm">
             <h3 className="font-display font-bold">Details</h3>
@@ -412,9 +428,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
 
-      {canEditContact && editingContact && (
-        <EditLeadContact lead={l} onClose={closeContactEditor} onSave={refresh} />
-      )}
+      {canEditContact && editingContact && <EditLeadContact lead={l} onClose={closeContactEditor} onSave={refresh} />}
       <Dialog
         open={lostOpen}
         onOpenChange={setLostOpen}
@@ -668,7 +682,8 @@ function Tasks({
   connectDraft: { note: string; at: Date | null } | null;
   clearConnectDraft: () => void;
 }) {
-  const [fu, setFu] = useState(() => ({ type: 'CALL',
+  const [fu, setFu] = useState(() => ({
+    type: 'CALL',
     dueAt: connectDraft ? (connectDraft.at ? toLocalInput(connectDraft.at) : '') : toLocalInput(new Date(Date.now() + 2 * 3600_000)),
     note: connectDraft?.note ?? '',
   }));
@@ -806,29 +821,53 @@ function Tasks({
   );
 }
 
-function EditLeadContact({ lead, onClose, onSave }: {
-  lead: LeadContactInput & { id: string }; onClose: () => void; onSave: () => void;
-}) {
+function EditLeadContact({ lead, onClose, onSave }: { lead: LeadContactInput & { id: string }; onClose: () => void; onSave: () => void }) {
   const [original] = useState(() => leadContactDraft(lead));
   const [draft, setDraft] = useState(original);
   const changes = leadContactChanges(original, draft);
   const changed = changes.success && Object.keys(changes.data).length > 0;
   const save = useApiMutation((value: LeadContactInput) => patch(`/leads/${lead.id}`, value), {
-    success: 'Lead updated', onSuccess: onSave,
+    success: 'Lead updated',
+    onSuccess: onSave,
   });
   return (
-    <Dialog open title="Edit lead" onOpenChange={(open) => { if (!open && !save.isPending) onClose(); }}>
-      <form className="space-y-4" onSubmit={(event) => {
-        event.preventDefault();
-        if (changed) save.mutate(changes.data, { onSuccess: onClose });
-      }}>
-        <Field label="Name"><Input maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></Field>
-        <Field label="Phone"><Input type="tel" value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} /></Field>
-        <Field label="Alternate phone"><Input type="tel" value={draft.alternatePhone} onChange={(event) => setDraft({ ...draft, alternatePhone: event.target.value })} /></Field>
-        <Field label="Email"><Input value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></Field>
-        <Field label="Notes"><Textarea maxLength={4000} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} /></Field>
-        {!changes.success && <p className="text-sm text-rose-600" role="status">{changes.error.issues[0]?.message}</p>}
-        <Button type="submit" loading={save.isPending} disabled={!changed}>Save changes</Button>
+    <Dialog
+      open
+      title="Edit lead"
+      onOpenChange={(open) => {
+        if (!open && !save.isPending) onClose();
+      }}
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (changed) save.mutate(changes.data, { onSuccess: onClose });
+        }}
+      >
+        <Field label="Name">
+          <Input maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+        </Field>
+        <Field label="Phone">
+          <Input type="tel" value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
+        </Field>
+        <Field label="Alternate phone">
+          <Input type="tel" value={draft.alternatePhone} onChange={(event) => setDraft({ ...draft, alternatePhone: event.target.value })} />
+        </Field>
+        <Field label="Email">
+          <Input value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+        </Field>
+        <Field label="Notes">
+          <Textarea maxLength={4000} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
+        </Field>
+        {!changes.success && (
+          <p className="text-sm text-rose-600" role="status">
+            {changes.error.issues[0]?.message}
+          </p>
+        )}
+        <Button type="submit" loading={save.isPending} disabled={!changed}>
+          Save changes
+        </Button>
       </form>
     </Dialog>
   );
@@ -885,10 +924,10 @@ function Requirement({ lead, onChange }: { lead: any; onChange: () => void }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Min budget" hint={f.minBudget ? formatPriceShort(Number(f.minBudget)) : undefined}>
-          <Input inputMode="numeric" value={f.minBudget} onChange={(e) => setF({ ...f, minBudget: e.target.value.replace(/\D/g, '') })} />
+          <Input budget inputMode="numeric" value={f.minBudget} onChange={(e) => setF({ ...f, minBudget: e.target.value.replace(/\D/g, '') })} />
         </Field>
         <Field label="Max budget" hint={f.maxBudget ? formatPriceShort(Number(f.maxBudget)) : undefined}>
-          <Input inputMode="numeric" value={f.maxBudget} onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })} />
+          <Input budget inputMode="numeric" value={f.maxBudget} onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })} />
         </Field>
       </div>
       <Select value={f.furnishing} onChange={(e) => setF({ ...f, furnishing: e.target.value })}>
@@ -956,7 +995,9 @@ function AiCard({ lead, onChange }: { lead: any; onChange: () => void }) {
         ) : err ? (
           <p className="text-rose-600">{err.body.message}</p>
         ) : null}
-        {data?.mode === 'workspace' && <p className="text-xs text-muted">Workspace summary · मौजूदा CRM records पर आधारित। विस्तृत AI analysis के लिए बाद में Refresh करें।</p>}
+        {data?.mode === 'workspace' && (
+          <p className="text-xs text-muted">Workspace summary · मौजूदा CRM records पर आधारित। विस्तृत AI analysis के लिए बाद में Refresh करें।</p>
+        )}
         {summary ? (
           <p className="whitespace-pre-line">{summary}</p>
         ) : (

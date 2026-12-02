@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { goBack } from '@/lib/navigation';
 import { FlatList, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -113,7 +114,7 @@ export default function Locality() {
                       }}
                     />
                     <Txt v="caption" color="subtle" style={{ fontSize: 9 }}>
-                      {new Date(t.month).toLocaleDateString('en-IN', { month: 'short' })}
+                      {formatUiDate(new Date(t.month), { month: 'short' })}
                     </Txt>
                   </Animated.View>
                 ))}

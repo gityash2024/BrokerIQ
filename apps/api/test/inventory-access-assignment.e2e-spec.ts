@@ -6,6 +6,7 @@ import { inventoryDate, inventoryMonth } from '@brokeriq/shared';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { InventoryService } from '../src/modules/inventory/inventory.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { JobsService } from '../src/core/jobs/jobs.service';
 import { LeadsService } from '../src/modules/leads/leads.service';
@@ -525,23 +526,126 @@ describe('Agent catalogue privacy, shared galleries and lead acceptance', () => 
     }
   });
   it('includes public video only after explicit opt-in, preserves old tokens and permits video-only galleries', async () => {
-    const media = await db.inventoryItem.update({ where: { id: propertyId }, data: { videoUrls: ['https://res.cloudinary.com/brokeriq/video/upload/v1/property.mp4', 'https://brokeriq.example/api/media/f/propertyvideo/private/202612/privatecapture'] } });
-    const old = (await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('admin')).send({}).expect(201)).body;
+    const media = await db.inventoryItem.update({
+      where: { id: propertyId },
+      data: {
+        videoUrls: [
+          'https://res.cloudinary.com/brokeriq/video/upload/v1/property.mp4',
+          'https://brokeriq.example/api/media/f/propertyvideo/private/202612/privatecapture',
+        ],
+      },
+    });
+    const old = (
+      await api()
+        .post('/api/inventory/' + propertyId + '/photo-gallery')
+        .set(h('admin'))
+        .send({})
+        .expect(201)
+    ).body;
     const token = new URL(old.url).pathname.split('/').pop();
     await db.inventoryPhotoGallery.update({ where: { inventoryId: propertyId }, data: { includeVideos: false } });
-    const previous = (await api().get('/api/public/photo-galleries/' + token).expect(200)).body;
+    const previous = (
+      await api()
+        .get('/api/public/photo-galleries/' + token)
+        .expect(200)
+    ).body;
     expect(previous.videos).toEqual([]);
-    const enabled = (await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('admin')).send({ includeVideos: true }).expect(201)).body;
+    const enabled = (
+      await api()
+        .post('/api/inventory/' + propertyId + '/photo-gallery')
+        .set(h('admin'))
+        .send({ includeVideos: true })
+        .expect(201)
+    ).body;
     expect(enabled.url).toBe(old.url);
-    const gallery = (await api().get('/api/public/photo-galleries/' + token).expect(200)).body;
+    const gallery = (
+      await api()
+        .get('/api/public/photo-galleries/' + token)
+        .expect(200)
+    ).body;
     expect(gallery.videos).toEqual([media.videoUrls[0]]);
     expect(JSON.stringify(gallery)).not.toMatch(/PRIVATE-HOUSE|9876543210|privatecapture|ownerPhone/);
-    await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('outside')).send({ includeVideos: true }).expect(404);
-    const videoOnly = await db.inventoryItem.create({ data: { organizationId: orgId, createdById: actors.admin.id, purpose: 'RENT', videoUrls: [media.videoUrls[0]] } });
-    await api().post('/api/inventory/' + videoOnly.id + '/photo-gallery').set(h('admin')).send({}).expect(400);
-    const created = (await api().post('/api/inventory/' + videoOnly.id + '/photo-gallery').set(h('admin')).send({ includeVideos: true }).expect(201)).body;
-    const only = (await api().get('/api/public/photo-galleries/' + new URL(created.url).pathname.split('/').pop()).expect(200)).body;
-    expect(only.photos).toEqual([]); expect(only.videos).toEqual([media.videoUrls[0]]);
+    await api()
+      .post('/api/inventory/' + propertyId + '/photo-gallery')
+      .set(h('outside'))
+      .send({ includeVideos: true })
+      .expect(404);
+    const videoOnly = await db.inventoryItem.create({
+      data: { organizationId: orgId, createdById: actors.admin.id, purpose: 'RENT', videoUrls: [media.videoUrls[0]] },
+    });
+    await api()
+      .post('/api/inventory/' + videoOnly.id + '/photo-gallery')
+      .set(h('admin'))
+      .send({})
+      .expect(400);
+    const created = (
+      await api()
+        .post('/api/inventory/' + videoOnly.id + '/photo-gallery')
+        .set(h('admin'))
+        .send({ includeVideos: true })
+        .expect(201)
+    ).body;
+    const only = (
+      await api()
+        .get('/api/public/photo-galleries/' + new URL(created.url).pathname.split('/').pop())
+        .expect(200)
+    ).body;
+    expect(only.photos).toEqual([]);
+    expect(only.videos).toEqual([media.videoUrls[0]]);
   });
 
+  it('media selections use separate immutable tokens and never broaden a photos-only link', async () => {
+    const before = await db.inventoryItem.update({
+      where: { id: propertyId },
+      data: { photoUrls: ['https://example.test/property.jpg'], videoUrls: ['https://res.cloudinary.com/brokeriq/video/upload/v1/property.mp4'] },
+    });
+    const make = async (mediaMode: string) =>
+      (
+        await api()
+          .post('/api/inventory/' + propertyId + '/photo-gallery')
+          .set(h('admin'))
+          .send({ mediaMode })
+          .expect(201)
+      ).body.url;
+    const read = async (url: string) =>
+      (
+        await api()
+          .get('/api/public/photo-galleries/' + new URL(url).pathname.split('/').pop())
+          .expect(200)
+      ).body;
+    const photo = await make('PHOTOS'),
+      video = await make('VIDEOS'),
+      both = await make('BOTH');
+    expect(new Set([photo, video, both]).size).toBe(3);
+    expect((await read(photo)).videos).toEqual([]);
+    expect((await read(video)).photos).toEqual([]);
+    expect((await read(video)).videos).toEqual(before.videoUrls);
+    expect((await read(both)).videos).toEqual(before.videoUrls);
+    expect((await read(photo)).videos).toEqual([]);
+    expect(await make('PHOTOS')).toBe(photo);
+    await api()
+      .post('/api/inventory/' + propertyId + '/photo-gallery')
+      .set(h('outside'))
+      .send({ mediaMode: 'BOTH' })
+      .expect(404);
+  });
+  it('multi-sector and configuration filters compose with all existing firm and availability boundaries', async () => {
+    const query = {
+      selectedSectors: 'Sector 27,Sector 28',
+      purposes: 'RENT,SALE',
+      configurations: '2,3',
+      furnishings: 'FULLY_FURNISHED,SEMI_FURNISHED',
+      folderMode: 'AVAILABLE',
+    };
+    const result = (await api().get('/api/inventory').set(h('admin')).query(query).expect(200)).body;
+    for (const item of result.items) {
+      expect(['Sector 27', 'Sector 28', '27', '28']).toContain(item.sector);
+      expect([2, 3]).toContain(item.bhk);
+      expect(item.organizationId).toBe(orgId);
+    }
+    const raw = (app.get(InventoryService) as any).filterWhere(query, { id: actors.admin.id, role: 'BROKER_ADMIN', orgId });
+    expect(JSON.stringify(raw)).toContain('Sector 27');
+    expect(JSON.stringify(raw)).toContain('Sector 28');
+    expect(JSON.stringify(raw)).toContain('FULLY_FURNISHED');
+  });
 });

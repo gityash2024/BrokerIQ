@@ -20,8 +20,20 @@ export function NativeClientRequirementFilterFields({
         onChange={(bedrooms) => onChange({ ...value, bedrooms: bedrooms ?? '' })}
         emptyLabel="Any BHK"
       />
-      <Input label="Minimum budget (₹)" value={value.minBudget} keyboardType="decimal-pad" onChangeText={(minBudget) => onChange({ ...value, minBudget })} />
-      <Input label="Maximum budget (₹)" value={value.maxBudget} keyboardType="decimal-pad" onChangeText={(maxBudget) => onChange({ ...value, maxBudget })} />
+      <Input
+        budget
+        label="Minimum budget (₹)"
+        value={value.minBudget}
+        keyboardType="decimal-pad"
+        onChangeText={(minBudget) => onChange({ ...value, minBudget })}
+      />
+      <Input
+        budget
+        label="Maximum budget (₹)"
+        value={value.maxBudget}
+        keyboardType="decimal-pad"
+        onChangeText={(maxBudget) => onChange({ ...value, maxBudget })}
+      />
     </View>
   );
 }

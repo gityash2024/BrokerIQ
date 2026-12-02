@@ -716,6 +716,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                     )}
                     {form._activateInDirectory && (
                       <Input
+                        dateMode="month"
                         label="Inventory year and month (YYYY-MM)"
                         value={form.directoryMonth ?? selectedMonth}
                         editable={ready && !saving}

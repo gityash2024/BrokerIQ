@@ -1,3 +1,5 @@
+import { DateEntryInput } from '@/components/date-entry-input';
+import { BudgetInput } from '@/components/budget-input';
 import { LinearGradient } from 'expo-linear-gradient';
 import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -131,8 +133,18 @@ export function Screen({
   );
 }
 
-export function Header({ title, subtitle, right, back = true, backFallback }: {
-  title?: string; subtitle?: string; right?: React.ReactNode; back?: boolean; backFallback?: import('expo-router').Href;
+export function Header({
+  title,
+  subtitle,
+  right,
+  back = true,
+  backFallback,
+}: {
+  title?: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+  back?: boolean;
+  backFallback?: import('expo-router').Href;
 }) {
   const { c } = useTheme();
   return (
@@ -461,6 +473,9 @@ export function Button({
 
 // ------------------------------------------------------------------ Inputs
 export function Input({
+  dateMode,
+  budget,
+  budgetPurpose,
   label,
   icon,
   trailing,
@@ -471,6 +486,9 @@ export function Input({
   ...p
 }: TextInputProps & {
   label?: string;
+  dateMode?: 'date' | 'month';
+  budget?: boolean;
+  budgetPurpose?: string;
   icon?: React.ReactNode;
   trailing?: React.ReactNode;
   error?: string | null;
@@ -480,6 +498,18 @@ export function Input({
   const { c } = useTheme();
   const [focus, setFocus] = useState(false);
   const t = useT();
+  if (dateMode)
+    return (
+      <View style={containerStyle}>
+        <DateEntryInput {...p} label={label} dateMode={dateMode} />
+      </View>
+    );
+  if (budget)
+    return (
+      <View style={containerStyle}>
+        <BudgetInput {...p} label={label} purpose={budgetPurpose} />
+      </View>
+    );
   return (
     <View style={containerStyle}>
       {!!label && (
@@ -793,35 +823,40 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   // Use the available height so the footer stays above Android navigation.
   const content = (
-      <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: c.overlay }} onPress={onClose} />
-        {open && (
-          <View
-            style={{
-              backgroundColor: c.bg,
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
-              paddingBottom: insets.bottom + 12,
-              maxHeight: full ? '94%' : '88%',
-            }}
-          >
-            <View style={{ alignItems: 'center', paddingTop: 10 }}>
-              <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
-            </View>
-            {!!title && (
-              <Txt v="h2" style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-                {title}
-              </Txt>
-            )}
-            <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
-              {children}
-            </ScrollView>
-            {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
+    <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1 }}>
+      <Pressable style={{ flex: 1, backgroundColor: c.overlay }} onPress={onClose} />
+      {open && (
+        <View
+          style={{
+            backgroundColor: c.bg,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            paddingBottom: insets.bottom + 12,
+            maxHeight: full ? '94%' : '88%',
+          }}
+        >
+          <View style={{ alignItems: 'center', paddingTop: 10 }}>
+            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
           </View>
-        )}
-      </KeyboardAvoidingView>
+          {!!title && (
+            <Txt v="h2" style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+              {title}
+            </Txt>
+          )}
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+          {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
+        </View>
+      )}
+    </KeyboardAvoidingView>
   );
-  if (inline) return open ? <View accessibilityViewIsModal style={{ flex: 1 }}>{content}</View> : null;
+  if (inline)
+    return open ? (
+      <View accessibilityViewIsModal style={{ flex: 1 }}>
+        {content}
+      </View>
+    ) : null;
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       {content}

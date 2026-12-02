@@ -40,7 +40,7 @@ export function InboxPropertyShare({
       mounted.current = false;
     };
   }, []);
-  const [photos, setPhotos] = useState(true);
+  const [mediaMode, setMediaMode] = useState<'BOTH' | 'PHOTOS' | 'VIDEOS' | 'DETAILS'>('BOTH');
   const [messages, setMessages] = useState<string[]>([]);
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -70,13 +70,21 @@ export function InboxPropertyShare({
         assertAccountContext(owner);
         if (!['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN')) throw new Error('Request property detail access before sharing.');
         let text = clientPropertyShare(item);
-        if (photos && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
+        if (mediaMode !== 'DETAILS' && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
+          const hasPhotos = mediaMode !== 'VIDEOS' && !!shareablePropertyPhotoUrls(item.photoUrls).length;
+          const hasVideos = mediaMode !== 'PHOTOS' && !!shareablePropertyVideoUrls(item.videoUrls).length;
+          if (!hasPhotos && !hasVideos)
+            throw new Error(`${item.propertyCode || 'Selected property'} has no selected media. Choose another media option or details only.`);
           const gallery = await api<{ url: string }>(`/inventory/${item.id}/photo-gallery`, {
             method: 'POST',
-            body: { includeVideos: true },
+            body: { mediaMode },
             ownerContext: owner,
           });
-          text = propertyGalleryDraft(text, gallery.url, !!shareablePropertyVideoUrls(item.videoUrls).length);
+          text = propertyGalleryDraft(
+            text,
+            gallery.url,
+            mediaMode === 'VIDEOS' ? 'VIDEOS' : mediaMode !== 'PHOTOS' && !!shareablePropertyVideoUrls(item.videoUrls).length,
+          );
         }
         descriptions.push(text);
       }
@@ -121,13 +129,26 @@ export function InboxPropertyShare({
       {!messages.length && <VisitPropertyPicker open value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />}
       {!messages.length && (
         <>
-          <Chip
-            label="Include photo and video gallery links"
-            active={photos}
-            onPress={() => {
-              if (!lock.current) setPhotos(!photos);
-            }}
-          />
+          <Txt v="bodyStrong">What would you like to share?</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {(
+              [
+                ['BOTH', 'All photos + videos'],
+                ['PHOTOS', 'All photos only'],
+                ['VIDEOS', 'All videos only'],
+                ['DETAILS', 'Details only'],
+              ] as const
+            ).map(([mode, label]) => (
+              <Chip
+                key={mode}
+                label={label}
+                active={mediaMode === mode}
+                onPress={() => {
+                  if (!lock.current) setMediaMode(mode);
+                }}
+              />
+            ))}
+          </View>
           <Button title={`Preview ${items.length} properties`} loading={busy} disabled={!items.length} onPress={() => void prepare()} />
         </>
       )}

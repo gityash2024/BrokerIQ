@@ -59,6 +59,8 @@ export function EntityFields({
   const field = (name: string, label: string, multiline = false) => (
     <Input
       key={name}
+      budget={['minBudget', 'maxBudget'].includes(name)}
+      budgetPurpose={value.purpose}
       label={label}
       value={value[name] == null ? '' : String(value[name])}
       onChangeText={(v) => change(name, v)}
@@ -203,6 +205,7 @@ export function EntityFields({
           {folderMonth && (
             <>
               <Input
+                dateMode="month"
                 label="Inventory year and month (YYYY-MM)"
                 value={value.directoryMonth ?? folderMonth}
                 maxLength={7}

@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/request-loader';
 import { openLeadInbox } from '@/lib/inbox-composer';
 import { useRef, useState } from 'react';
@@ -109,7 +110,7 @@ function LeadItem({ l }: { l: any }) {
             <Row gap={3}>
               <AlarmClock size={11} color={new Date(l.nextFollowUpAt) < new Date() ? c.danger : c.muted} />
               <Txt v="caption" color={new Date(l.nextFollowUpAt) < new Date() ? 'danger' : 'muted'}>
-                {new Date(l.nextFollowUpAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                {formatUiDate(new Date(l.nextFollowUpAt), { day: 'numeric', month: 'short' })}
               </Txt>
             </Row>
           )}

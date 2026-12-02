@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { goBack } from '@/lib/navigation';
 import { useState } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -15,23 +16,22 @@ export default function Records() {
   const [page, setPage] = useState(1);
   const role = params.view !== 'user' && user && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role) ? 'broker' : 'user';
   const chart = params.chart || (role === 'broker' ? 'leads' : 'enquiries');
-  const module = ['availability', 'localities'].includes(chart) ? 'inventory'
-    : ['leads', 'sources', 'pipeline'].includes(chart) ? 'leads' : null;
+  const module = ['availability', 'localities'].includes(chart) ? 'inventory' : ['leads', 'sources', 'pipeline'].includes(chart) ? 'leads' : null;
   const allowed = user?.role !== 'SUB_BROKER_ADMIN' || (!!module && role === 'broker' && hasDelegatedAccess(user, module, 'view'));
   const q = useQuery({
     enabled: allowed,
     queryKey: ['native-records', user?.id, params, page],
     queryFn: () =>
       api<any>(
-        (role === 'broker' ? '/broker/dashboard/records' : '/me/dashboard/records') +
-          '?' +
-          new URLSearchParams({ ...params, chart, page: String(page) }),
+        (role === 'broker' ? '/broker/dashboard/records' : '/me/dashboard/records') + '?' + new URLSearchParams({ ...params, chart, page: String(page) }),
       ),
   });
   return (
     <Screen edges={['top', 'bottom']}>
       <Header title="Activity details" subtitle={params.value} />
-      {!allowed ? <Txt color="muted">This report is not available to your account.</Txt> : q.error ? (
+      {!allowed ? (
+        <Txt color="muted">This report is not available to your account.</Txt>
+      ) : q.error ? (
         <ErrorView error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data ? (
         <Txt color="muted">Loading records…</Txt>
@@ -56,7 +56,7 @@ export default function Records() {
                 {r.detail?.replace(/_/g, ' ')}
               </Txt>
               <Txt v="caption" color="subtle">
-                {new Date(r.at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                {formatUiDate(new Date(r.at), { timeZone: 'Asia/Kolkata' })}
               </Txt>
             </Pressable>
           ))}

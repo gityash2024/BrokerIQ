@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -18,7 +20,7 @@ import { PhotoUploader } from '../site/photo-uploader';
 
 const put = <T = any,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', body });
 const istMonth = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7);
-const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthLabel = (m: string) => formatUiDate(new Date(`${m}-01T00:00:00Z`), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 // ------------------------------------------------------------------ rent
 /** Rent due day + tenant contact (for reminders), month-wise "paid" records and receipts. */

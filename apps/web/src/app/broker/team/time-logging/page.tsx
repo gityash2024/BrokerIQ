@@ -1,4 +1,6 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
+
 import { useRouteState } from '@/lib/navigation';
 import { InlineLoader } from '@/components/ui/request-loader';
 import { LoadingArtwork } from '@/components/ui/request-loader';
@@ -371,7 +373,7 @@ function TimeLoggingContent() {
 
           {/* Date Picker Input */}
           <div className="flex items-center gap-1.5">
-            <input
+            <DateInput
               type="date"
               className="h-10 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-fg outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
               value={selectedDate}

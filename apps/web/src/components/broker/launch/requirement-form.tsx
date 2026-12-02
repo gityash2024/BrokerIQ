@@ -16,6 +16,7 @@ export function RequirementForm({
   label?: string;
   onDirty?: () => void;
 }) {
+  const [budgetPurpose, setBudgetPurpose] = useState(initial.purpose ?? 'RENT');
   const mutationId = useRef(initial.clientMutationId ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined));
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -49,7 +50,7 @@ export function RequirementForm({
   }
   const number = (name: 'minBudget' | 'maxBudget' | 'minArea' | 'maxArea', title: string) => (
     <Field label={title}>
-      <Input name={name} type="number" min={0} step="any" defaultValue={initial[name] ?? ''} />
+      <Input budget={name.endsWith('Budget')} budgetPurpose={budgetPurpose} name={name} type="number" min={0} step="any" defaultValue={initial[name] ?? ''} />
     </Field>
   );
   return (
@@ -79,7 +80,7 @@ export function RequirementForm({
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Transaction" required>
-              <Select name="purpose" defaultValue={initial.purpose ?? ''}>
+              <Select name="purpose" defaultValue={initial.purpose ?? ''} onChange={(e) => setBudgetPurpose(e.target.value as 'RENT' | 'SALE')}>
                 <option value="">Choose transaction</option>
                 <option value="RENT">Rent</option>
                 <option value="SALE">Sale</option>

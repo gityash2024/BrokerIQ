@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -61,7 +62,7 @@ export function AgentAssignmentDetails({
               <Txt v="bodyStrong">{title}</Txt>
               <Txt v="caption" color="muted">
                 {readableValue(status)}
-                {at ? ` · ${new Date(at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}` : ''}
+                {at ? ` · ${formatUiDate(new Date(at), { timeZone: 'Asia/Kolkata' })}` : ''}
               </Txt>
               {summary && <Txt v="caption">{summary}</Txt>}
               <Button title="Open record" accessibilityLabel={`Open ${title}`} variant="secondary" size="sm" onPress={() => open(recordId)} />

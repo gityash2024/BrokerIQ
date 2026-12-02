@@ -1,6 +1,8 @@
 'use client';
+import { DateInput } from '@/components/ui/date-input';
 
 import { INVENTORY_PROPERTY_TYPES as PROPERTY_TYPES, INVENTORY_FILTER_LABELS, inventoryDateFilter, inventoryFilterDay } from '@brokeriq/shared';
+import { BudgetInput } from '@/components/ui/budget-input';
 import { AdvancedFilters } from './advanced-filters';
 
 export function InventoryFilterFields({
@@ -51,13 +53,17 @@ export function InventoryFilterFields({
         {['minBudget', 'maxBudget', 'minArea', 'maxArea'].map((name) => (
           <label key={name} className="text-xs font-semibold">
             {INVENTORY_FILTER_LABELS[name] ?? name}
-            <input
-              type="number"
-              min={0}
-              value={filters[name] ?? ''}
-              onChange={(e) => setFilters({ ...filters, [name]: e.target.value })}
-              className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5"
-            />
+            {name.endsWith('Budget') ? (
+              <BudgetInput purpose={filters.purpose} value={filters[name] ?? ''} onChange={(e) => setFilters({ ...filters, [name]: e.target.value })} />
+            ) : (
+              <input
+                type="number"
+                min={0}
+                value={filters[name] ?? ''}
+                onChange={(e) => setFilters({ ...filters, [name]: e.target.value })}
+                className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5"
+              />
+            )}
           </label>
         ))}
       </div>
@@ -65,7 +71,7 @@ export function InventoryFilterFields({
         {(['dateFrom', 'dateTo'] as const).map((name) => (
           <label key={name} className="text-xs font-semibold">
             {name === 'dateFrom' ? 'From date · IST' : 'Through date · IST'}
-            <input
+            <DateInput
               type="date"
               value={inventoryFilterDay(filters[name])}
               onChange={(e) =>

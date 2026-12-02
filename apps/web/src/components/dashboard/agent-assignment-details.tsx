@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { useRouteState } from '@/lib/navigation';
 
 import { useQuery } from '@tanstack/react-query';
@@ -81,7 +83,7 @@ export function AgentAssignmentDetails({
                     <p className="font-semibold">{title}</p>
                     <p className="text-sm text-muted">
                       {readableValue(status)}
-                      {at ? ` · ${new Date(at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}` : ''}
+                      {at ? ` · ${formatUiDate(new Date(at), { timeZone: 'Asia/Kolkata' })}` : ''}
                     </p>
                     {summary && <p className="mt-1 whitespace-pre-line text-sm text-fg">{summary}</p>}
                   </div>

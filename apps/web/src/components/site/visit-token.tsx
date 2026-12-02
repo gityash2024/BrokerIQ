@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -23,8 +25,7 @@ export function SafetyNote({ className }: { className?: string }) {
   );
 }
 
-const dayLabel = (d: string) =>
-  new Date(`${d}T00:00:00+05:30`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+const dayLabel = (d: string) => formatUiDate(new Date(`${d}T00:00:00+05:30`), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 const timeLabel = (at: string) => new Date(at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
 /** Pick one of the broker's free visit slots (next 7 days) and book it. */

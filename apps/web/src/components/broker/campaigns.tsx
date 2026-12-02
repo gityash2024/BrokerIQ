@@ -243,12 +243,14 @@ export function CampaignEditor() {
               <Field label="Budget (₹/month)">
                 <div className="flex gap-2">
                   <Input
+                    budget
                     type="number"
                     placeholder="Min"
                     value={seg.minBudget ?? ''}
                     onChange={(e) => setSeg({ ...seg, minBudget: e.target.value ? Number(e.target.value) : null })}
                   />
                   <Input
+                    budget
                     type="number"
                     placeholder="Max"
                     value={seg.maxBudget ?? ''}

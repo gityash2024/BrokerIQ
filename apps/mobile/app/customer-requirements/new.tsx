@@ -74,6 +74,7 @@ export default function NewRequirement() {
               ))}
             </Row>
             <Input
+              budget
               label="Max rent (₹/month)"
               value={f.maxBudget}
               onChangeText={(v) => setF({ ...f, maxBudget: v.replace(/\D/g, '') })}

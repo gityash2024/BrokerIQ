@@ -112,7 +112,7 @@ export default function Team() {
                   onPress={() => setSelected(selected.size ? new Set() : new Set(filteredMembers.map((member) => member.id)))}
                 />
               </Row>
-              {invalidDates && <Txt color="danger">सही date range भरें: YYYY-MM-DD</Txt>}
+              {invalidDates && <Txt color="danger">सही date range भरें: DD/MM/YYYY</Txt>}
             </View>
           }
           data={filteredMembers}
@@ -314,8 +314,8 @@ export default function Team() {
           emptyLabel="All members"
           onChange={setMemberFilter}
         />
-        <Input label="Joined from (IST)" placeholder="YYYY-MM-DD" value={from} onChangeText={setFrom} />
-        <Input label="Joined to (IST)" placeholder="YYYY-MM-DD" value={to} onChangeText={setTo} />
+        <Input dateMode="date" label="Joined from (IST)" placeholder="YYYY-MM-DD" value={from} onChangeText={setFrom} />
+        <Input dateMode="date" label="Joined to (IST)" placeholder="YYYY-MM-DD" value={to} onChangeText={setTo} />
         <ChoiceField label="Sort by" value={sort} choices={['NAME', 'ROLE', 'KYC', 'JOINED', 'WON', 'LEADS']} onChange={setSort} />
         <Button title={descending ? 'Descending ↓' : 'Ascending ↑'} variant="secondary" onPress={() => setDescending(!descending)} />
         {

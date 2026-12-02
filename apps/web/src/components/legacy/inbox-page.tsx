@@ -21,6 +21,7 @@ import {
   Globe,
   Image as ImageIcon,
   MessageCircle,
+  Megaphone,
   MessagesSquare,
   MessageSquare,
   Paperclip,
@@ -247,32 +248,48 @@ function InboxInner() {
       <aside className={cn('flex w-full flex-col border-r border-line bg-surface md:w-[360px] lg:w-[380px] md:shrink-0', active && 'hidden md:flex')}>
         {/* Header Block */}
         <div className="space-y-3.5 border-b border-line p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-xl font-extrabold tracking-tight text-fg">Inbox</h1>
-              {totalUnreadCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-bold">
-                  {totalUnreadCount} unread
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              {channel === 'WHATSAPP' && user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'inbox', 'view') && (
-                <Link href="/broker/whatsapp-broadcast" className="text-xs font-semibold text-primary">Broadcast</Link>
-              )}
-              <Button size="icon" variant="ghost" className="size-8 text-muted hover:text-fg" onClick={refreshAll} title="रिफ्रेश करें">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <h1 className="font-display text-xl font-extrabold tracking-tight text-fg">Inbox</h1>
+                {totalUnreadCount > 0 && (
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-bold">
+                    {totalUnreadCount} unread
+                  </span>
+                )}
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8 shrink-0 text-muted hover:text-fg"
+                onClick={refreshAll}
+                title="रिफ्रेश करें"
+                aria-label="Refresh Inbox"
+              >
                 <RefreshCw className="size-3.5" />
               </Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {channel === 'WHATSAPP' && user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'inbox', 'view') && (
+                <Link
+                  href="/broker/whatsapp-broadcast"
+                  className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-600"
+                >
+                  <Megaphone className="size-3.5 shrink-0" />
+                  Broadcast
+                </Link>
+              )}
+
               {channel === 'WHATSAPP' && status.data && (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border shadow-2xs',
+                    'inline-flex min-h-8 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold tabular-nums border shadow-2xs',
                     status.data.connected
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40'
                       : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40',
                   )}
                 >
-                  <span className={cn('size-1.5 rounded-full', status.data.connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')} />
+                  <span className={cn('size-1.5 shrink-0 rounded-full', status.data.connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')} />
                   {status.data.connected ? (status.data.displayPhone ?? 'Connected') : 'Not connected'}
                 </span>
               )}
@@ -491,7 +508,7 @@ function InboxInner() {
             <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3 shadow-2xs z-10">
               <button
                 className="md:hidden rounded-lg p-1.5 -ml-1 text-muted hover:text-fg hover:bg-surface-2"
-                onClick={() => hasPreviousPage({ samePath: true }) ? router.back() : setParam({ c: null })}
+                onClick={() => (hasPreviousPage({ samePath: true }) ? router.back() : setParam({ c: null }))}
                 aria-label="Back"
               >
                 <ArrowLeft className="size-5" />
@@ -626,8 +643,16 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   const [attachment, setAttachment] = useState<File | null>(null);
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   const [mediaPreview, setMediaPreview] = useState<{ url: string; mime: string } | null>(null);
-  useEffect(() => () => { if (mediaPreview) URL.revokeObjectURL(mediaPreview.url); }, [mediaPreview]);
-  useEffect(() => { setAttachment(null); setMediaPreview(null); }, [id]);
+  useEffect(
+    () => () => {
+      if (mediaPreview) URL.revokeObjectURL(mediaPreview.url);
+    },
+    [mediaPreview],
+  );
+  useEffect(() => {
+    setAttachment(null);
+    setMediaPreview(null);
+  }, [id]);
   const [sending, setSending] = useState(false);
   const [tplOpen, setTplOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -638,8 +663,13 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   const connectionReady = q.data?.connected ?? connected;
   const canSend = !!user && hasDelegatedAccess(user, 'inbox', 'view', 'send');
   const mode = whatsappComposerMode({
-    canSend, blocked: !!conversation?.blockedAt, phone: conversation?.contactPhone, leadPhone: conversation?.lead?.phone,
-    connected: connectionReady, windowOpen: !!q.data?.windowOpen, preferDraft: draftInbound === lastInbound,
+    canSend,
+    blocked: !!conversation?.blockedAt,
+    phone: conversation?.contactPhone,
+    leadPhone: conversation?.lead?.phone,
+    connected: connectionReady,
+    windowOpen: !!q.data?.windowOpen,
+    preferDraft: draftInbound === lastInbound,
   });
   const end = useRef<HTMLDivElement>(null);
   const onReadRef = useRef(onRead);
@@ -672,12 +702,16 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
     } catch (e) {
       if (e instanceof ApiError) {
         if (e.isNotConfigured) setNotConfigured(e);
-        if (!body.mediaType && typeof body.text === 'string' && ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)) {
+        if (
+          !body.mediaType &&
+          typeof body.text === 'string' &&
+          ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)
+        ) {
           setDraftInbound(lastInbound);
           toast.info('Your draft is ready to open in WhatsApp.');
           return false;
         }
-        const { draftUrl } = e.body.code === 'MESSAGING_FREE_ONLY' ? (e.body.details ?? {}) as { draftUrl?: string } : {};
+        const { draftUrl } = e.body.code === 'MESSAGING_FREE_ONLY' ? ((e.body.details ?? {}) as { draftUrl?: string }) : {};
         if (draftUrl?.startsWith('https://wa.me/')) {
           toast.error(errorMessage(e), { action: { label: 'Open WhatsApp', onClick: () => window.open(draftUrl, '_blank', 'noopener,noreferrer') } });
         } else if (!e.isNotConfigured) toast.error(errorMessage(e));
@@ -753,7 +787,10 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   }
   function submitText() {
     if (!ready || !canCompose || attachmentBusy || (!attachment && !text.trim())) return;
-    if (attachment && mode === 'send') { void sendAttachment(); return; }
+    if (attachment && mode === 'send') {
+      void sendAttachment();
+      return;
+    }
     if (!draftUrl) {
       void send({ text });
       return;
@@ -795,10 +832,14 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                           : 'rounded-tl-xs bg-surface border border-line text-fg shadow-2xs',
                       )}
                     >
-                      {m.mediaUrl && (m.type === 'IMAGE' && !/\/media\/f\/(chat|whatsappattachment)\//.test(m.mediaUrl) ?
-                        <img src={m.mediaUrl} alt="Attachment" className="mb-2 max-h-72 rounded-xl object-cover shadow-2xs" /> :
-                        <button type="button" className="mb-1 inline-flex items-center gap-1 text-sm underline"
-                          onClick={() => void openMedia(m.mediaUrl)}><Paperclip className="size-4" /> Open attachment</button>)}
+                      {m.mediaUrl &&
+                        (m.type === 'IMAGE' && !/\/media\/f\/(chat|whatsappattachment)\//.test(m.mediaUrl) ? (
+                          <img src={m.mediaUrl} alt="Attachment" className="mb-2 max-h-72 rounded-xl object-cover shadow-2xs" />
+                        ) : (
+                          <button type="button" className="mb-1 inline-flex items-center gap-1 text-sm underline" onClick={() => void openMedia(m.mediaUrl)}>
+                            <Paperclip className="size-4" /> Open attachment
+                          </button>
+                        ))}
                       {m.templateName && (
                         <p
                           className={cn(
@@ -840,11 +881,19 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         {mode !== 'send' && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3.5 py-2 text-xs text-muted">
             <span className="flex-1 leading-normal">
-              {manualDraft ? 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.' :
-                conversation?.blockedAt ? 'This conversation is blocked.' :
-                mode === 'read-only' ? 'You can view this conversation.' : 'Review the contact’s phone number to continue in WhatsApp.'}
+              {manualDraft
+                ? 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.'
+                : conversation?.blockedAt
+                  ? 'This conversation is blocked.'
+                  : mode === 'read-only'
+                    ? 'You can view this conversation.'
+                    : 'Review the contact’s phone number to continue in WhatsApp.'}
             </span>
-            {draftUrl && <Button size="xs" variant="whatsapp" href={draftUrl} external disabled={!ready || sending} onClick={checkDraftAccount}>Open WhatsApp</Button>}
+            {draftUrl && (
+              <Button size="xs" variant="whatsapp" href={draftUrl} external disabled={!ready || sending} onClick={checkDraftAccount}>
+                Open WhatsApp
+              </Button>
+            )}
           </div>
         )}
 
@@ -867,10 +916,14 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           </div>
         )}
 
-        {attachment && <div className="mb-2 flex items-center gap-2 text-sm text-muted">
-          <span className="min-w-0 truncate">{attachment.name}</span>
-          <button type="button" className="text-primary" onClick={() => setAttachment(null)} disabled={attachmentBusy}>Remove</button>
-        </div>}
+        {attachment && (
+          <div className="mb-2 flex items-center gap-2 text-sm text-muted">
+            <span className="min-w-0 truncate">{attachment.name}</span>
+            <button type="button" className="text-primary" onClick={() => setAttachment(null)} disabled={attachmentBusy}>
+              Remove
+            </button>
+          </div>
+        )}
         {/* Modern Rounded Input Box */}
         <form
           onSubmit={(e) => {
@@ -880,12 +933,22 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           className="flex items-end gap-2 bg-surface-2 border border-line rounded-2xl p-1.5 focus-within:bg-surface focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition shadow-inner"
         >
           <div className="flex items-center gap-0.5 pb-1 pl-1">
-            {mode === 'send' && <label className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-surface">
-              <Paperclip aria-hidden className="size-4" />
-              <input type="file" className="sr-only" aria-label="Attach file" disabled={!canSend || attachmentBusy || sending}
-                accept="image/*,video/mp4,audio/*,.pdf,.txt,.docx,.xlsx,.pptx"
-                onChange={(event) => { setAttachment(event.target.files?.[0] ?? null); event.target.value = ''; }} />
-            </label>}
+            {mode === 'send' && (
+              <label className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-surface">
+                <Paperclip aria-hidden className="size-4" />
+                <input
+                  type="file"
+                  className="sr-only"
+                  aria-label="Attach file"
+                  disabled={!canSend || attachmentBusy || sending}
+                  accept="image/*,video/mp4,audio/*,.pdf,.txt,.docx,.xlsx,.pptx"
+                  onChange={(event) => {
+                    setAttachment(event.target.files?.[0] ?? null);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -926,9 +989,13 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
               }
             }}
             placeholder={
-              manualDraft ? 'Write a message…' :
-                canCompose ? 'Write a message… (Enter to send, Shift+Enter for a new line)' :
-                canTemplate ? 'Choose an approved template' : 'Message unavailable'
+              manualDraft
+                ? 'Write a message…'
+                : canCompose
+                  ? 'Write a message… (Enter to send, Shift+Enter for a new line)'
+                  : canTemplate
+                    ? 'Choose an approved template'
+                    : 'Message unavailable'
             }
             className="border-0 bg-transparent py-2 text-sm text-fg placeholder:text-muted focus:ring-0 focus:outline-none resize-none max-h-36 min-h-[38px] leading-normal min-w-0 flex-1"
           />
@@ -952,11 +1019,25 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         name={q.data?.conversation?.contactName || q.data?.conversation?.lead?.name}
         onSend={async (b) => (await send(b)) && setTplOpen(false)}
       />
-      <Dialog open={!!mediaPreview} title="WhatsApp attachment" onOpenChange={(open) => { if (!open) setMediaPreview(null); }}>
-        {mediaPreview && (mediaPreview.mime.startsWith('image/') ? <img src={mediaPreview.url} alt="WhatsApp attachment" className="max-h-[65dvh] w-full object-contain" />
-          : mediaPreview.mime.startsWith('audio/') ? <audio src={mediaPreview.url} controls className="w-full" />
-          : mediaPreview.mime.startsWith('video/') ? <video src={mediaPreview.url} controls className="max-h-[65dvh] w-full" />
-          : <a href={mediaPreview.url} download="whatsapp-attachment" className="text-sm font-semibold text-primary">Download attachment</a>)}
+      <Dialog
+        open={!!mediaPreview}
+        title="WhatsApp attachment"
+        onOpenChange={(open) => {
+          if (!open) setMediaPreview(null);
+        }}
+      >
+        {mediaPreview &&
+          (mediaPreview.mime.startsWith('image/') ? (
+            <img src={mediaPreview.url} alt="WhatsApp attachment" className="max-h-[65dvh] w-full object-contain" />
+          ) : mediaPreview.mime.startsWith('audio/') ? (
+            <audio src={mediaPreview.url} controls className="w-full" />
+          ) : mediaPreview.mime.startsWith('video/') ? (
+            <video src={mediaPreview.url} controls className="max-h-[65dvh] w-full" />
+          ) : (
+            <a href={mediaPreview.url} download="whatsapp-attachment" className="text-sm font-semibold text-primary">
+              Download attachment
+            </a>
+          ))}
       </Dialog>
       <Dialog
         open={shareOpen && canCompose}
@@ -991,30 +1072,72 @@ function ShareListing({ onSend, disabled }: { onSend: (id: string) => Promise<bo
   const [stopped, setStopped] = useState(false);
   const lock = useRef(false);
   const active = useRef(true);
-  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   async function sendAll() {
     if (lock.current || sent || stopped || disabled) return;
-    lock.current = true; setBusy(true);
+    lock.current = true;
+    setBusy(true);
     try {
       for (let index = 0; index < items.length; index++) {
-        if (!active.current || !(await onSend(items[index].id))) { setStopped(true); return; }
+        if (!active.current || !(await onSend(items[index].id))) {
+          setStopped(true);
+          return;
+        }
         setSent(index + 1);
       }
-    } catch (error) { setStopped(true); toast.error(errorMessage(error)); }
-    finally { lock.current = false; setBusy(false); }
+    } catch (error) {
+      setStopped(true);
+      toast.error(errorMessage(error));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
-  return <div className="mt-3 space-y-3">
-    <MultipleListingPicker values={items} onChange={(next) => { if (lock.current) return; setItems(next); setPreview(false); }} disabled={busy || preview} />
-    {disabled && <p className="text-xs text-muted">Use the inventory drafts above to share through WhatsApp.</p>}
-    {!preview && <Button disabled={!items.length || disabled} onClick={() => setPreview(true)}>Preview {items.length} listings</Button>}
-    {preview && <>
-      <p className="text-sm">{items.map((item) => item.title).join(' · ')}</p>
-      <p role="status" className="text-xs text-muted">{sent} / {items.length} accepted</p>
-      <Button loading={busy} disabled={busy || !!sent || stopped || disabled} onClick={() => void sendAll()}>Send all {items.length} listings</Button>
-      {!sent && !stopped && <Button variant="ghost" disabled={busy} onClick={() => setPreview(false)}>Change selection</Button>}
-      {stopped && <p role="alert" className="text-sm">Sending stopped. Check the last attempt in Inbox before retrying. Remaining listings were not sent.</p>}
-    </>}
-  </div>;
+  return (
+    <div className="mt-3 space-y-3">
+      <MultipleListingPicker
+        values={items}
+        onChange={(next) => {
+          if (lock.current) return;
+          setItems(next);
+          setPreview(false);
+        }}
+        disabled={busy || preview}
+      />
+      {disabled && <p className="text-xs text-muted">Use the inventory drafts above to share through WhatsApp.</p>}
+      {!preview && (
+        <Button disabled={!items.length || disabled} onClick={() => setPreview(true)}>
+          Preview {items.length} listings
+        </Button>
+      )}
+      {preview && (
+        <>
+          <p className="text-sm">{items.map((item) => item.title).join(' · ')}</p>
+          <p role="status" className="text-xs text-muted">
+            {sent} / {items.length} accepted
+          </p>
+          <Button loading={busy} disabled={busy || !!sent || stopped || disabled} onClick={() => void sendAll()}>
+            Send all {items.length} listings
+          </Button>
+          {!sent && !stopped && (
+            <Button variant="ghost" disabled={busy} onClick={() => setPreview(false)}>
+              Change selection
+            </Button>
+          )}
+          {stopped && (
+            <p role="alert" className="text-sm">
+              Sending stopped. Check the last attempt in Inbox before retrying. Remaining listings were not sent.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
 
 function TemplateDialog({

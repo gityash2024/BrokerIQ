@@ -10,8 +10,15 @@ const mockItems: LedgerItem[] = [
 ];
 
 jest.mock('@tanstack/react-query', () => ({ useInfiniteQuery: () => ({ data: { pages: [{ items: mockItems, total: 2 }] } }) }));
+jest.mock('@/components/share-inventory-filters', () => ({ ShareInventoryFilterFields: () => null }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'broker' } }) }));
-jest.mock('@/lib/api', () => ({ api: jest.fn(), qs: jest.fn() }));
+jest.mock('@/lib/api', () => ({
+  api: jest.fn(),
+  qs: jest.fn(),
+  captureAccountContext: () => ({ userId: 'broker', scope: 'firm' }),
+  assertAccountContext: jest.fn(),
+  errorMessage: (e: Error) => e.message,
+}));
 jest.mock('@/lib/hooks', () => ({ useDebounced: (value: string) => value }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { line: '#ddd' } }) }));
 jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null }));
@@ -26,7 +33,9 @@ it('marks photos in sharing results and the selected preview while leaving visit
   let tree: any;
   const labels = () => tree.root.findAll((node: any) => typeof node.props.children === 'string' && node.props.children.endsWith('· Photos'));
   try {
-    act(() => { tree = create(<VisitPropertyPicker open value={null} onChange={onChange} purpose="photos" />); });
+    act(() => {
+      tree = create(<VisitPropertyPicker open value={null} onChange={onChange} purpose="photos" />);
+    });
     expect(new Set(labels().map((node: any) => node.props.children)).size).toBe(1);
     let eligible = labels()[0].parent;
     while (eligible && typeof eligible.props.onPress !== 'function') eligible = eligible.parent;
@@ -45,10 +54,27 @@ it('supports multiple properties across search changes without changing the sing
   let tree: any;
   let values: LedgerItem[] = [];
   const singleChange = jest.fn();
-  const render = () => <VisitPropertyPicker open value={null} onChange={singleChange} purpose="photos" multiple={{ values, onChange: (next) => { values = next; tree.update(render()); } }} />;
+  const render = () => (
+    <VisitPropertyPicker
+      open
+      value={null}
+      onChange={singleChange}
+      purpose="photos"
+      multiple={{
+        values,
+        onChange: (next) => {
+          values = next;
+          tree.update(render());
+        },
+      }}
+    />
+  );
   try {
-    act(() => { tree = create(render()); });
-    const choose = (index: number) => tree.root.findAll((node: any) => node.props.accessibilityRole === 'checkbox' && typeof node.props.onPress === 'function')[index];
+    act(() => {
+      tree = create(render());
+    });
+    const choose = (index: number) =>
+      tree.root.findAll((node: any) => node.props.accessibilityRole === 'checkbox' && typeof node.props.onPress === 'function')[index];
     act(() => choose(0).props.onPress());
     expect(values.map((item) => item.id)).toEqual(['has-photos']);
     const input = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Search properties' && node.props.onChangeText)[0];
@@ -58,5 +84,40 @@ it('supports multiple properties across search changes without changing the sing
     act(() => choose(0).props.onPress());
     expect(values.map((item) => item.id)).toEqual(['no-photos']);
     expect(singleChange).not.toHaveBeenCalled();
-  } finally { act(() => tree?.unmount()); }
+  } finally {
+    act(() => tree?.unmount());
+  }
+});
+
+it('select all loads every filtered page while retaining prior selection and skipping restricted items', async () => {
+  const { api } = require('@/lib/api');
+  api
+    .mockResolvedValueOnce({ items: [mockItems[0]], totalPages: 2 })
+    .mockResolvedValueOnce({ items: [mockItems[1], { ...mockItems[0], id: 'locked', detailAccess: 'RESTRICTED' }], totalPages: 2 });
+  let tree: any;
+  let values: LedgerItem[] = [];
+  const render = () => (
+    <VisitPropertyPicker
+      open
+      value={null}
+      onChange={jest.fn()}
+      purpose="photos"
+      multiple={{
+        values,
+        onChange: (next) => {
+          values = next;
+          tree.update(render());
+        },
+      }}
+    />
+  );
+  act(() => {
+    tree = create(render());
+  });
+  const button = tree.root.findAll((n: any) => n.props.title === 'Select all matching properties' && n.props.onPress)[0];
+  await act(async () => button.props.onPress());
+  expect(api).toHaveBeenCalledTimes(2);
+  expect(values.map((x) => x.id)).toEqual(['has-photos', 'no-photos']);
+  act(() => tree.unmount());
+  api.mockReset();
 });

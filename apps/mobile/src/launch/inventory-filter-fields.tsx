@@ -50,6 +50,8 @@ export function NativeInventoryFilterFields({
       {['minBudget', 'maxBudget', 'minArea', 'maxArea'].map((name) => (
         <Input
           key={name}
+          budget={name.endsWith('Budget')}
+          budgetPurpose={filters.purpose}
           label={INVENTORY_FILTER_LABELS[name] ?? name}
           keyboardType="decimal-pad"
           value={filters[name] ?? ''}
@@ -57,8 +59,8 @@ export function NativeInventoryFilterFields({
           containerStyle={{ marginBottom: 12 }}
         />
       ))}
-      <Input label="Record date from (YYYY-MM-DD)" value={dates.from} onChangeText={(from) => setDates({ ...dates, from })} />
-      <Input label="Record date through (YYYY-MM-DD)" value={dates.to} onChangeText={(to) => setDates({ ...dates, to })} />
+      <Input dateMode="date" label="Record date from (DD/MM/YYYY)" value={dates.from} onChangeText={(from) => setDates({ ...dates, from })} />
+      <Input dateMode="date" label="Record date through (DD/MM/YYYY)" value={dates.to} onChangeText={(to) => setDates({ ...dates, to })} />
       <NativeAdvancedFilters filters={filters} onChange={setFilters} />
     </>
   );

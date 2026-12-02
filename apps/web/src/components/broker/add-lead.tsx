@@ -152,12 +152,14 @@ export function AddLeadPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
+              budget
               inputMode="numeric"
               placeholder="Min budget (₹)"
               value={f.minBudget}
               onChange={(e) => setF({ ...f, minBudget: e.target.value.replace(/\D/g, '') })}
             />
             <Input
+              budget
               inputMode="numeric"
               placeholder="Max budget (₹)"
               value={f.maxBudget}

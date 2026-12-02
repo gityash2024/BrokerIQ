@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -135,9 +137,7 @@ export default function ReportsPage() {
                 {sortedMonths.length ? (
                   sortedMonths.map((m: any) => (
                     <tr key={m.month} className="border-t border-line">
-                      <td className="px-4 py-2.5 font-semibold">
-                        {new Date(`${m.month}-01`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
-                      </td>
+                      <td className="px-4 py-2.5 font-semibold">{formatUiDate(new Date(`${m.month}-01`), { month: 'short', year: 'numeric' })}</td>
                       <td className="px-4 py-2.5">{m.deals}</td>
                       <td className="px-4 py-2.5">{formatINR(m.dealValue)}</td>
                       <td className="px-4 py-2.5">{formatINR(m.commission)}</td>

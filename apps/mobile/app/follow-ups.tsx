@@ -70,7 +70,9 @@ export default function FollowUps() {
   });
   const remove = useApiMutation((id: string) => del(`/follow-ups/${id}`), {
     invalidate: [['follow-ups'], ['broker-dashboard']],
-    onSuccess: () => { void reconcileLocalReminders().catch(() => undefined); },
+    onSuccess: () => {
+      void reconcileLocalReminders().catch(() => undefined);
+    },
   });
   const snooze = (id: string, ms: number) => upd.mutate({ id, dueAt: new Date(Date.now() + ms).toISOString() });
   return (
@@ -92,7 +94,7 @@ export default function FollowUps() {
       </View>
       {view === 'future' && (
         <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 6 }}>
-          <Input label="Follow-up month (YYYY-MM)" value={month} onChangeText={setMonth} placeholder="2026-12" maxLength={7} />
+          <Input dateMode="month" label="Follow-up month (YYYY-MM)" value={month} onChangeText={setMonth} placeholder="2026-12" maxLength={7} />
           <Txt v="caption" color="muted">
             Selected month के pending follow-ups यहाँ दिखेंगे। Lead details से future date schedule करें।
           </Txt>
@@ -177,11 +179,20 @@ export default function FollowUps() {
                     </Row>
                   )}
                   <Row wrap gap={6}>
-                    {canEdit && <Chip label="Edit follow-up" onPress={() => setEdit({ id: f.id, date: new Date(f.dueAt), note: f.note ?? '', updatedAt: f.updatedAt })} />}
-                    {canDelete && <Chip label="Delete follow-up" onPress={() => Alert.alert('Delete this follow-up?', undefined, [
-                      { text: 'Keep', style: 'cancel' },
-                      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(f.id) },
-                    ])} />}
+                    {canEdit && (
+                      <Chip label="Edit follow-up" onPress={() => setEdit({ id: f.id, date: new Date(f.dueAt), note: f.note ?? '', updatedAt: f.updatedAt })} />
+                    )}
+                    {canDelete && (
+                      <Chip
+                        label="Delete follow-up"
+                        onPress={() =>
+                          Alert.alert('Delete this follow-up?', undefined, [
+                            { text: 'Keep', style: 'cancel' },
+                            { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(f.id) },
+                          ])
+                        }
+                      />
+                    )}
                   </Row>
                 </Card>
               </Animated.View>
@@ -190,14 +201,24 @@ export default function FollowUps() {
         />
       )}
       <Sheet open={!!edit} onClose={() => setEdit(null)} title="Edit follow-up">
-        {edit && <>
-          <DateTimeField value={edit.date} onChange={(date) => setEdit({ ...edit, date })} />
-          <Input label="Note" value={edit.note} maxLength={1000} onChangeText={(note) => setEdit({ ...edit, note })} />
-          <Button title="Save" disabled={!edit.date} loading={upd.isPending} onPress={() => {
-            if (edit.date) upd.mutate({ id: edit.id, dueAt: edit.date.toISOString(), note: edit.note || null, expectedUpdatedAt: edit.updatedAt },
-              { onSuccess: () => setEdit(null) });
-          }} />
-        </>}
+        {edit && (
+          <>
+            <DateTimeField value={edit.date} onChange={(date) => setEdit({ ...edit, date })} />
+            <Input label="Note" value={edit.note} maxLength={1000} onChangeText={(note) => setEdit({ ...edit, note })} />
+            <Button
+              title="Save"
+              disabled={!edit.date}
+              loading={upd.isPending}
+              onPress={() => {
+                if (edit.date)
+                  upd.mutate(
+                    { id: edit.id, dueAt: edit.date.toISOString(), note: edit.note || null, expectedUpdatedAt: edit.updatedAt },
+                    { onSuccess: () => setEdit(null) },
+                  );
+              }}
+            />
+          </>
+        )}
       </Sheet>
       <Sheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Follow-up filters">
         <View style={{ gap: 12 }}>

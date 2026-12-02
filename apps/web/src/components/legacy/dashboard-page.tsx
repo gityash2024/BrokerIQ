@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -101,7 +103,7 @@ export default function BrokerDashboard() {
     <div className="space-y-6">
       <PageHeader
         title={`${greet}, ${user?.name.split(' ')[0]} 👋`}
-        subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+        subtitle={formatUiDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
         actions={
           <Button href="/broker/leads" variant="secondary">
             Lead inbox <ArrowRight className="size-4" />

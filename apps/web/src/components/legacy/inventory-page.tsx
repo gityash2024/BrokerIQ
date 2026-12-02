@@ -1,4 +1,8 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
+import { DateInput } from '@/components/ui/date-input';
+
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -209,7 +213,7 @@ export default function BrokerInventoryPage() {
     ];
     const rows = data.items.map((i) => [
       i.pageNo ? `P.${i.pageNo}` : '',
-      i.date ? new Date(i.date).toLocaleDateString('en-IN') : '',
+      i.date ? formatUiDate(new Date(i.date)) : '',
       `"${i.sector}"`,
       `"${i.houseNo}"`,
       i.bhk ?? '',
@@ -477,7 +481,7 @@ export default function BrokerInventoryPage() {
             <Calendar className="size-3.5" /> Date Added / Ledger Date:
           </span>
           <div className="flex items-center gap-2">
-            <input
+            <DateInput
               type="date"
               aria-label="Date From"
               className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-fg"
@@ -485,7 +489,7 @@ export default function BrokerInventoryPage() {
               onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value, page: 1 }))}
             />
             <span>to</span>
-            <input
+            <DateInput
               type="date"
               aria-label="Date To"
               className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-fg"

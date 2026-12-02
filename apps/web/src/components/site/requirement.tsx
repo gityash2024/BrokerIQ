@@ -120,7 +120,13 @@ export function RequirementDialog({ open, onClose, prefill }: { open: boolean; o
         </Field>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Max rent (₹/month)">
-            <Input inputMode="numeric" value={f.maxBudget} onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })} placeholder="40000" />
+            <Input
+              budget
+              inputMode="numeric"
+              value={f.maxBudget}
+              onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })}
+              placeholder="40000"
+            />
           </Field>
           <Field label="Furnishing">
             <Select value={f.furnishing} onChange={(e) => setF({ ...f, furnishing: e.target.value })}>

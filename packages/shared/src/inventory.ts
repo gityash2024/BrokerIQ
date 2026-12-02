@@ -421,6 +421,12 @@ export const inventoryFilterSchema = z.object({
   verificationStatus: z.enum(['VERIFIED', 'NEEDS_REVIEW']).optional(),
   localities: z.string().max(4000).optional(),
   propertyTypes: z.string().max(2000).optional(),
+  selectedSectors: z.string().max(4000).optional(),
+  purposes: z.string().max(100).optional(),
+  categories: z.string().max(1000).optional(),
+  configurations: z.string().max(1000).optional(),
+  furnishings: z.string().max(1000).optional(),
+  floors: z.string().max(1000).optional(),
   floor: z.string().max(200).optional(),
   roomKinds: z.string().max(100).optional(),
   minRate: z.coerce.number().nonnegative().optional(),
@@ -745,12 +751,12 @@ export function propertyPhotoDraft(message: string, urls: readonly string[] = []
 }
 
 /** One readable gallery link is used for new messages across every property-sharing entry point. */
-export function propertyGalleryDraft(message: string, url: string, includesVideo = false): string {
+export function propertyGalleryDraft(message: string, url: string, includesVideo: boolean | 'VIDEOS' = false): string {
   const link = new URL(url);
   if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password || !/^\/photos\/[a-f0-9]{48}$/.test(link.pathname))
     throw new Error('Invalid property gallery link');
   const reference = link.pathname.slice(-8).toUpperCase();
-  return `${message}\n\nView all property ${includesVideo ? 'photos and videos' : 'photos'} · Ref ${reference}:\n${link.href}`;
+  return `${message}\n\nView all property ${includesVideo === 'VIDEOS' ? 'videos' : includesVideo ? 'photos and videos' : 'photos'} · Ref ${reference}:\n${link.href}`;
 }
 
 export const INVENTORY_BULK_LIMIT = 2000;

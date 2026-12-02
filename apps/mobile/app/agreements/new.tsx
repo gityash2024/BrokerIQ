@@ -44,7 +44,13 @@ export default function NewAgreement() {
           <Input label="Property का पूरा पता" value={f.propertyAddress} onChangeText={(v) => setF({ ...f, propertyAddress: v })} multiline />
           <Input label="Rent (₹/month)" value={f.rent} onChangeText={(v) => setF({ ...f, rent: v.replace(/\D/g, '') })} keyboardType="number-pad" />
           <Input label="Security deposit (₹)" value={f.deposit} onChangeText={(v) => setF({ ...f, deposit: v.replace(/\D/g, '') })} keyboardType="number-pad" />
-          <Input label="Start date (YYYY-MM-DD)" value={f.startDate} onChangeText={(v) => setF({ ...f, startDate: v })} placeholder="2026-11-01" />
+          <Input
+            dateMode="date"
+            label="Start date (DD/MM/YYYY)"
+            value={f.startDate}
+            onChangeText={(v) => setF({ ...f, startDate: v })}
+            placeholder="2026-11-01"
+          />
           <Button
             title="PDF बनाएँ"
             size="lg"

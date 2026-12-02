@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useQuery } from '@tanstack/react-query';
@@ -72,7 +73,7 @@ export default function InviteBrokers() {
                       {o.name}
                     </Txt>
                     <Txt v="caption" color="muted">
-                      {new Date(o.createdAt).toLocaleDateString('en-IN')}
+                      {formatUiDate(new Date(o.createdAt))}
                     </Txt>
                   </View>
                   {o.verification === 'VERIFIED' && <Badge label="Verified" color={c.success} />}

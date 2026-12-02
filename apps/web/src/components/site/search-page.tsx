@@ -1,4 +1,5 @@
 'use client';
+import { BudgetInput } from '@/components/ui/budget-input';
 import { useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useMemo, useState } from 'react';
@@ -190,22 +191,14 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
                 <Pop.Content sideOffset={8} align="start" className="z-50 w-72 rounded-2xl border border-line bg-surface p-4 shadow-xl">
                   <p className="mb-2 text-sm font-semibold">Budget</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <Select value={f.minPrice ?? ''} onChange={(e) => setF({ minPrice: e.target.value })}>
-                      <option value="">Min</option>
-                      {budgets.map((b) => (
-                        <option key={b} value={b}>
-                          {formatPriceShort(b)}
-                        </option>
-                      ))}
-                    </Select>
-                    <Select value={f.maxPrice ?? ''} onChange={(e) => setF({ maxPrice: e.target.value })}>
-                      <option value="">Max</option>
-                      {budgets.map((b) => (
-                        <option key={b} value={b}>
-                          {formatPriceShort(b)}
-                        </option>
-                      ))}
-                    </Select>
+                    <div>
+                      <p className="mb-1 text-xs">Minimum</p>
+                      <BudgetInput purpose={f.purpose || 'RENT'} value={f.minPrice ?? ''} onChange={(e) => setF({ minPrice: e.target.value })} />
+                    </div>
+                    <div>
+                      <p className="mb-1 text-xs">Maximum</p>
+                      <BudgetInput purpose={f.purpose || 'RENT'} value={f.maxPrice ?? ''} onChange={(e) => setF({ maxPrice: e.target.value })} />
+                    </div>
                   </div>
                 </Pop.Content>
               </Pop.Portal>

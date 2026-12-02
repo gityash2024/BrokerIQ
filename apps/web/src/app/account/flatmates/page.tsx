@@ -131,7 +131,7 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
           </Select>
         </Field>
         <Field label="अपना हिस्सा (₹/month)">
-          <Input inputMode="numeric" value={f.budgetMax} onChange={(e) => setF({ ...f, budgetMax: e.target.value.replace(/\D/g, '') })} />
+          <Input budget inputMode="numeric" value={f.budgetMax} onChange={(e) => setF({ ...f, budgetMax: e.target.value.replace(/\D/g, '') })} />
         </Field>
         <Field label="Office">
           <Select value={f.officeHub} onChange={(e) => setF({ ...f, officeHub: e.target.value })}>

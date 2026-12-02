@@ -1,4 +1,5 @@
 'use client';
+import { displayCalendarDate } from '@brokeriq/shared';
 import { useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useState } from 'react';
@@ -61,7 +62,8 @@ export function TeamLeaderboardView({ currentUserId, organizationId }: TeamLeade
       )}
       {query.data && (
         <p className="text-xs text-muted">
-          {range === 'ALL' ? 'All time' : `${query.data.period.from} — ${query.data.period.to}`} · {query.data.definition}
+          {range === 'ALL' ? 'All time' : `${displayCalendarDate(query.data.period.from)} — ${displayCalendarDate(query.data.period.to)}`} ·{' '}
+          {query.data.definition}
         </p>
       )}
       <Input aria-label="Search performance members" placeholder="Search members or firms" value={search} onChange={(e) => setSearch(e.target.value)} />

@@ -1,3 +1,4 @@
+import { formatUiDate } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { inventoryNavigation, googleDirections } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/request-loader';
@@ -50,7 +51,9 @@ export default function Visits() {
   });
   const cancel = useApiMutation((id: string) => del('/visits/' + id), {
     invalidate: [['visits'], ['broker-dashboard']],
-    onSuccess: () => { void reconcileLocalReminders().catch(() => undefined); },
+    onSuccess: () => {
+      void reconcileLocalReminders().catch(() => undefined);
+    },
   });
   const [done, setDone] = useState<any>(null);
   const [reschedule, setReschedule] = useState<any>(null);
@@ -72,7 +75,7 @@ export default function Visits() {
     <Screen scroll={false} padded={false} edges={['top', 'bottom']}>
       <Header
         title="Site visits"
-        subtitle={`${start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – ${new Date(end.getTime() - 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
+        subtitle={`${formatUiDate(start, { day: 'numeric', month: 'short' })} – ${formatUiDate(new Date(end.getTime() - 1), { day: 'numeric', month: 'short' })}`}
       />
       <Row style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <Chip label="← पिछले 7 दिन" onPress={() => setDays(days - 7)} />
@@ -160,10 +163,15 @@ export default function Visits() {
                     {open && <Chip label="✓ Done" color={c.success} active onPress={() => (setDone(v), setFb({ feedback: '', rating: 0 }))} />}
                     {open && new Date(v.scheduledAt) < new Date() && <Chip label="No-show" onPress={() => upd.mutate({ id: v.id, status: 'NO_SHOW' })} />}
                     {open && canCancel && (
-                      <IconBtn accessibilityLabel="Cancel visit" onPress={() => Alert.alert('Cancel this site visit?', undefined, [
-                        { text: 'Keep', style: 'cancel' },
-                        { text: 'Cancel visit', style: 'destructive', onPress: () => cancel.mutate(v.id) },
-                      ])}>
+                      <IconBtn
+                        accessibilityLabel="Cancel visit"
+                        onPress={() =>
+                          Alert.alert('Cancel this site visit?', undefined, [
+                            { text: 'Keep', style: 'cancel' },
+                            { text: 'Cancel visit', style: 'destructive', onPress: () => cancel.mutate(v.id) },
+                          ])
+                        }
+                      >
                         <X size={17} color={c.muted} />
                       </IconBtn>
                     )}

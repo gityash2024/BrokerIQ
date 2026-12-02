@@ -91,7 +91,7 @@ export function InventoryLedger() {
     const dateFrom = inventoryDateFilter(dates.from);
     const dateTo = inventoryDateFilter(dates.to, true);
     if ((dates.from && !dateFrom) || (dates.to && !dateTo)) {
-      toast.error('Use a valid date in YYYY-MM-DD format');
+      toast.error('Use a valid date in DD/MM/YYYY format');
       return;
     }
     setFilters({ ...filters, dateFrom, dateTo });
@@ -128,235 +128,126 @@ export function InventoryLedger() {
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
   const count = Object.values(filters).filter(Boolean).length;
 
-
   return (
     <BrokerScreen title="All Inventory" subtitle={stats.data ? `${stats.data.total} records · ${stats.data.available} available` : 'Property ledger'}>
       <View style={{ flex: 1 }}>
-      <FlatList
-        ref={list}
-        onScroll={scroll.measure}
-        scrollEventThrottle={64}
-        style={{ flex: 1 }}
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          <>
-            <View style={{ gap: 12 }}>
-              <NativeInventoryEntryActions params={{ ...(filters.folderSector ? { sector: filters.folderSector } : {}), ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}) }} />
-              <NativeInventoryFolderControls onCreated={(folder) => setFilters({ ...filters, folderSector: folder.kind === 'SECTOR' ? folder.label : '', customFolderId: folder.kind === 'CUSTOM' ? folder.id : '' })} />
-              {!!folders.data?.length && <ChoiceField label="Inventory folder" value={filters.customFolderId || filters.folderSector}
-                choices={folders.data.map(({ id, kind, label }) => kind === 'CUSTOM' ? id : label)}
-                labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))} emptyLabel="All folders"
-                onChange={(value) => {
-                  const folder = folders.data.find(({ id, label }) => id === value || label === value);
-                  setFilters({ ...filters, folderSector: folder?.kind === 'SECTOR' ? folder.label : '', customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '' });
-                }} />}
-              <NativeInventoryTabs active="/broker/inventory/data" />
-              <Txt v="caption" color="muted">
-                Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
-              </Txt>
-
-              {/* CRED Luxury Metrics Cards */}
-              {stats.data && (
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {[
-                    { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
-                    { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
-                    { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
-                  ].map((stat, i) => (
-                    <View
-                      key={i}
-                      style={{
-                        flex: 1,
-                        backgroundColor: c.surface,
-                        borderWidth: 1,
-                        borderColor: `${c.line}90`,
-                        borderRadius: 14,
-                        paddingVertical: 10,
-                        paddingHorizontal: 12,
-                      }}
-                    >
-                      <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '700', letterSpacing: 0.4 }}>
-                        {stat.label}
-                      </Txt>
-                      <Txt v="h3" style={{ fontSize: 18, fontWeight: '800', marginTop: 2, color: stat.tone }}>
-                        {Number(stat.value).toLocaleString('en-IN')}
-                      </Txt>
-                    </View>
-                  ))}
-                </View>
-              )}
-
-              {/* Search Bar & Filter Button */}
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Input
-                  accessibilityLabel="Search inventory"
-                  placeholder="Property ID, house, locality, contact…"
-                  value={search}
-                  onChangeText={setSearch}
-                  icon={<Search size={18} color={c.muted} />}
-                  containerStyle={{ flex: 1 }}
+        <FlatList
+          ref={list}
+          onScroll={scroll.measure}
+          scrollEventThrottle={64}
+          style={{ flex: 1 }}
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={
+            <>
+              <View style={{ gap: 12 }}>
+                <NativeInventoryEntryActions
+                  params={{
+                    ...(filters.folderSector ? { sector: filters.folderSector } : {}),
+                    ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}),
+                  }}
                 />
-                <Pressable
-                  accessibilityLabel="Filter inventory"
-                  onPress={() => setFilterOpen(true)}
-                  style={{
-                    width: 50,
-                    height: 50,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 14,
-                    borderWidth: 1,
-                    borderColor: count ? c.brand : c.line,
-                    backgroundColor: count ? `${c.brand}18` : c.surface,
-                  }}
-                >
-                  <SlidersHorizontal size={20} color={count ? c.brand : c.fg} />
-                </Pressable>
-              </View>
-
-              {/* CRED-Style Horizontal Quick Filter Carousel */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
-                {/* All */}
-                <Pressable
-                  onPress={() => setFilters(resetFilters)}
-                  style={{
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : `${c.line}90`,
-                    backgroundColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? `${c.brand}20` : c.surface,
-                  }}
-                >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : c.fg,
-                    }}
-                  >
-                    All
-                  </Txt>
-                </Pressable>
-
-                {/* My Properties */}
-                <Pressable
-                  onPress={() => setFilters({ ...filters, onlyMine: filters.onlyMine === 'true' ? '' : 'true' })}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: filters.onlyMine === 'true' ? c.brand : `${c.line}90`,
-                    backgroundColor: filters.onlyMine === 'true' ? `${c.brand}20` : c.surface,
-                  }}
-                >
-                  <User size={13} color={filters.onlyMine === 'true' ? c.brand : c.muted} />
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: filters.onlyMine === 'true' ? c.brand : c.fg,
-                    }}
-                  >
-                    My Properties
-                  </Txt>
-                </Pressable>
-
-                {/* Available */}
-                <Pressable
-                  onPress={() =>
+                <NativeInventoryFolderControls
+                  onCreated={(folder) =>
                     setFilters({
                       ...filters,
-                      availability: filters.availability === 'AVAILABLE' ? '' : 'AVAILABLE',
+                      folderSector: folder.kind === 'SECTOR' ? folder.label : '',
+                      customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
                     })
                   }
-                  style={{
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: filters.availability === 'AVAILABLE' ? c.success : `${c.line}90`,
-                    backgroundColor: filters.availability === 'AVAILABLE' ? `${c.success}20` : c.surface,
-                  }}
-                >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: filters.availability === 'AVAILABLE' ? c.success : c.fg,
+                />
+                {!!folders.data?.length && (
+                  <ChoiceField
+                    label="Inventory folder"
+                    value={filters.customFolderId || filters.folderSector}
+                    choices={folders.data.map(({ id, kind, label }) => (kind === 'CUSTOM' ? id : label))}
+                    labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))}
+                    emptyLabel="All folders"
+                    onChange={(value) => {
+                      const folder = folders.data.find(({ id, label }) => id === value || label === value);
+                      setFilters({
+                        ...filters,
+                        folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
+                        customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
+                      });
                     }}
-                  >
-                    🟢 Available
-                  </Txt>
-                </Pressable>
+                  />
+                )}
+                <NativeInventoryTabs active="/broker/inventory/data" />
+                <Txt v="caption" color="muted">
+                  Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
+                </Txt>
 
-                {/* Rent */}
-                <Pressable
-                  onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'RENT' ? '' : 'RENT' })}
-                  style={{
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: filters.purpose === 'RENT' ? c.brand : `${c.line}90`,
-                    backgroundColor: filters.purpose === 'RENT' ? `${c.brand}20` : c.surface,
-                  }}
-                >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: filters.purpose === 'RENT' ? c.brand : c.fg,
-                    }}
-                  >
-                    🔑 Rent
-                  </Txt>
-                </Pressable>
+                {/* CRED Luxury Metrics Cards */}
+                {stats.data && (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    {[
+                      { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
+                      { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
+                      { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
+                    ].map((stat, i) => (
+                      <View
+                        key={i}
+                        style={{
+                          flex: 1,
+                          backgroundColor: c.surface,
+                          borderWidth: 1,
+                          borderColor: `${c.line}90`,
+                          borderRadius: 14,
+                          paddingVertical: 10,
+                          paddingHorizontal: 12,
+                        }}
+                      >
+                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '700', letterSpacing: 0.4 }}>
+                          {stat.label}
+                        </Txt>
+                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '800', marginTop: 2, color: stat.tone }}>
+                          {Number(stat.value).toLocaleString('en-IN')}
+                        </Txt>
+                      </View>
+                    ))}
+                  </View>
+                )}
 
-                {/* Sale */}
-                <Pressable
-                  onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'SALE' ? '' : 'SALE' })}
-                  style={{
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: filters.purpose === 'SALE' ? '#F59E0B' : `${c.line}90`,
-                    backgroundColor: filters.purpose === 'SALE' ? '#F59E0B20' : c.surface,
-                  }}
-                >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: filters.purpose === 'SALE' ? '#F59E0B' : c.fg,
-                    }}
-                  >
-                    🏷️ Sale
-                  </Txt>
-                </Pressable>
-
-                {/* Top 4 Sectors */}
-                {sectors.data?.slice(0, 4).map((s) => (
+                {/* Search Bar & Filter Button */}
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Input
+                    accessibilityLabel="Search inventory"
+                    placeholder="Property ID, house, locality, contact…"
+                    value={search}
+                    onChangeText={setSearch}
+                    icon={<Search size={18} color={c.muted} />}
+                    containerStyle={{ flex: 1 }}
+                  />
                   <Pressable
-                    key={s.sector}
-                    onPress={() => setFilters({ ...filters, sector: filters.sector === s.sector ? '' : s.sector })}
+                    accessibilityLabel="Filter inventory"
+                    onPress={() => setFilterOpen(true)}
+                    style={{
+                      width: 50,
+                      height: 50,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 14,
+                      borderWidth: 1,
+                      borderColor: count ? c.brand : c.line,
+                      backgroundColor: count ? `${c.brand}18` : c.surface,
+                    }}
+                  >
+                    <SlidersHorizontal size={20} color={count ? c.brand : c.fg} />
+                  </Pressable>
+                </View>
+
+                {/* CRED-Style Horizontal Quick Filter Carousel */}
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+                  {/* All */}
+                  <Pressable
+                    onPress={() => setFilters(resetFilters)}
                     style={{
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderRadius: 20,
                       borderWidth: 1,
-                      borderColor: filters.sector === s.sector ? c.brand : `${c.line}90`,
-                      backgroundColor: filters.sector === s.sector ? `${c.brand}20` : c.surface,
+                      borderColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : `${c.line}90`,
+                      backgroundColor: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? `${c.brand}20` : c.surface,
                     }}
                   >
                     <Txt
@@ -364,139 +255,281 @@ export function InventoryLedger() {
                       style={{
                         fontSize: 12,
                         fontWeight: '700',
-                        color: filters.sector === s.sector ? c.brand : c.fg,
+                        color: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : c.fg,
                       }}
                     >
-                      {s.sector} ({s.count})
+                      All
                     </Txt>
                   </Pressable>
-                ))}
-              </ScrollView>
 
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Txt v="caption" color="muted">
-                  {count ? `${count} filters applied` : 'All properties'}
-                </Txt>
-                <Pressable
-                  onPress={() => {
-                    setSelecting(!selecting);
-                    setSelected([]);
-                  }}
-                >
-                  <Txt v="caption" color="brand">
-                    {selecting ? 'Cancel selection' : 'Select'}
-                  </Txt>
-                </Pressable>
-              </View>
-              {count > 0 && <Button title="Reset filters" size="sm" variant="ghost" onPress={() => setFilters(resetFilters)} />}
-            </View>
+                  {/* My Properties */}
+                  <Pressable
+                    onPress={() => setFilters({ ...filters, onlyMine: filters.onlyMine === 'true' ? '' : 'true' })}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      paddingHorizontal: 13,
+                      paddingVertical: 7,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: filters.onlyMine === 'true' ? c.brand : `${c.line}90`,
+                      backgroundColor: filters.onlyMine === 'true' ? `${c.brand}20` : c.surface,
+                    }}
+                  >
+                    <User size={13} color={filters.onlyMine === 'true' ? c.brand : c.muted} />
+                    <Txt
+                      v="caption"
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: filters.onlyMine === 'true' ? c.brand : c.fg,
+                      }}
+                    >
+                      My Properties
+                    </Txt>
+                  </Pressable>
 
-            {query.error && (
-              <View style={{ padding: 20, gap: 12 }}>
-                <Txt color="danger">{errorMessage(query.error)}</Txt>
-                <Button title="Retry" variant="secondary" onPress={() => query.refetch()} />
-              </View>
-            )}
-          </>
-        }
-        data={rows}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 28 }}
-        renderItem={({ item }) => (
-          <View style={{ gap: 6 }}>
-            <PropertyCard
-              item={item}
-              selected={selecting ? selected.includes(item.id) : undefined}
-              onSelect={() => {
-                if (!selecting) setSelecting(true);
-                setSelected(selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id]);
-              }}
-            />
-            {!selecting && (
-              <Row wrap gap={8}>
-                <Row gap={5}>
-                  <Txt v="caption" color="muted">
-                    {item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}
-                  </Txt>
-                  <Switch
-                    accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
-                    value={item.availability === 'AVAILABLE'}
-                    disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
-                    onValueChange={() =>
-                      router.push({
-                        pathname: '/inventory-edit',
-                        params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
+                  {/* Available */}
+                  <Pressable
+                    onPress={() =>
+                      setFilters({
+                        ...filters,
+                        availability: filters.availability === 'AVAILABLE' ? '' : 'AVAILABLE',
                       })
                     }
-                  />
-                </Row>
-                <Button
-                  title="Make available"
-                  disabled={!canEdit || item.canEdit === false}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
-                />
-                <Button
-                  title="Mark rented out"
-                  disabled={!canEdit || item.canEdit === false}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } })}
-                />
-                <NativeInventoryRecordActions item={item} />
-              </Row>
-            )}
-          </View>
-        )}
-        refreshing={query.isRefetching}
-        onRefresh={() => {
-          query.refetch();
-          stats.refetch();
-        }}
-        onEndReached={() => {
-          if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
-        }}
-        onEndReachedThreshold={0.4}
-        ListEmptyComponent={
-          query.isLoading ? (
-            <InlineLoader style={{ padding: 40 }} />
-          ) : (
-            <View style={{ paddingVertical: 40, gap: 10 }}>
-              <Txt v="h3" style={{ textAlign: 'center' }}>
-                No properties match
-              </Txt>
-              <Txt color="muted" style={{ textAlign: 'center' }}>
-                Change filters, capture a source or add a property.
-              </Txt>
-              <Button
-                access={hasDelegatedAccess(user, 'inbox', 'view', 'create')}
-                title="Capture source"
-                variant="secondary"
-                onPress={() => router.push('/capture')}
+                    style={{
+                      paddingHorizontal: 13,
+                      paddingVertical: 7,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: filters.availability === 'AVAILABLE' ? c.success : `${c.line}90`,
+                      backgroundColor: filters.availability === 'AVAILABLE' ? `${c.success}20` : c.surface,
+                    }}
+                  >
+                    <Txt
+                      v="caption"
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: filters.availability === 'AVAILABLE' ? c.success : c.fg,
+                      }}
+                    >
+                      🟢 Available
+                    </Txt>
+                  </Pressable>
+
+                  {/* Rent */}
+                  <Pressable
+                    onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'RENT' ? '' : 'RENT' })}
+                    style={{
+                      paddingHorizontal: 13,
+                      paddingVertical: 7,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: filters.purpose === 'RENT' ? c.brand : `${c.line}90`,
+                      backgroundColor: filters.purpose === 'RENT' ? `${c.brand}20` : c.surface,
+                    }}
+                  >
+                    <Txt
+                      v="caption"
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: filters.purpose === 'RENT' ? c.brand : c.fg,
+                      }}
+                    >
+                      🔑 Rent
+                    </Txt>
+                  </Pressable>
+
+                  {/* Sale */}
+                  <Pressable
+                    onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'SALE' ? '' : 'SALE' })}
+                    style={{
+                      paddingHorizontal: 13,
+                      paddingVertical: 7,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: filters.purpose === 'SALE' ? '#F59E0B' : `${c.line}90`,
+                      backgroundColor: filters.purpose === 'SALE' ? '#F59E0B20' : c.surface,
+                    }}
+                  >
+                    <Txt
+                      v="caption"
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: filters.purpose === 'SALE' ? '#F59E0B' : c.fg,
+                      }}
+                    >
+                      🏷️ Sale
+                    </Txt>
+                  </Pressable>
+
+                  {/* Top 4 Sectors */}
+                  {sectors.data?.slice(0, 4).map((s) => (
+                    <Pressable
+                      key={s.sector}
+                      onPress={() => setFilters({ ...filters, sector: filters.sector === s.sector ? '' : s.sector })}
+                      style={{
+                        paddingHorizontal: 13,
+                        paddingVertical: 7,
+                        borderRadius: 20,
+                        borderWidth: 1,
+                        borderColor: filters.sector === s.sector ? c.brand : `${c.line}90`,
+                        backgroundColor: filters.sector === s.sector ? `${c.brand}20` : c.surface,
+                      }}
+                    >
+                      <Txt
+                        v="caption"
+                        style={{
+                          fontSize: 12,
+                          fontWeight: '700',
+                          color: filters.sector === s.sector ? c.brand : c.fg,
+                        }}
+                      >
+                        {s.sector} ({s.count})
+                      </Txt>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Txt v="caption" color="muted">
+                    {count ? `${count} filters applied` : 'All properties'}
+                  </Txt>
+                  <Pressable
+                    onPress={() => {
+                      setSelecting(!selecting);
+                      setSelected([]);
+                    }}
+                  >
+                    <Txt v="caption" color="brand">
+                      {selecting ? 'Cancel selection' : 'Select'}
+                    </Txt>
+                  </Pressable>
+                </View>
+                {count > 0 && <Button title="Reset filters" size="sm" variant="ghost" onPress={() => setFilters(resetFilters)} />}
+              </View>
+
+              {query.error && (
+                <View style={{ padding: 20, gap: 12 }}>
+                  <Txt color="danger">{errorMessage(query.error)}</Txt>
+                  <Button title="Retry" variant="secondary" onPress={() => query.refetch()} />
+                </View>
+              )}
+            </>
+          }
+          data={rows}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 28 }}
+          renderItem={({ item }) => (
+            <View style={{ gap: 6 }}>
+              <PropertyCard
+                item={item}
+                selected={selecting ? selected.includes(item.id) : undefined}
+                onSelect={() => {
+                  if (!selecting) setSelecting(true);
+                  setSelected(selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id]);
+                }}
               />
+              {!selecting && (
+                <Row wrap gap={8}>
+                  <Row gap={5}>
+                    <Txt v="caption" color="muted">
+                      {item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}
+                    </Txt>
+                    <Switch
+                      accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
+                      value={item.availability === 'AVAILABLE'}
+                      disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
+                      onValueChange={() =>
+                        router.push({
+                          pathname: '/inventory-edit',
+                          params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
+                        })
+                      }
+                    />
+                  </Row>
+                  <Button
+                    title="Make available"
+                    disabled={!canEdit || item.canEdit === false}
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
+                  />
+                  <Button
+                    title="Mark rented out"
+                    disabled={!canEdit || item.canEdit === false}
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } })}
+                  />
+                  <NativeInventoryRecordActions item={item} />
+                </Row>
+              )}
             </View>
-          )
-        }
-        ListFooterComponent={query.isFetchingNextPage ? <InlineLoader style={{ padding: 20 }} /> : null}
-      />
-      {scroll.visible && query.data && <ListJumpControls onJump={(to) => {
-        const total = query.data!.pages[0]?.totalPages ?? 1;
-        const page = resultPage(to, Math.max(total, 1));
-        if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
-        else {
-          setAnchor({ scope: jumpScope, page });
-          scroll.reset();
-          list.current?.scrollToOffset({ offset: 0, animated: false });
-        }
-      }} />}
+          )}
+          refreshing={query.isRefetching}
+          onRefresh={() => {
+            query.refetch();
+            stats.refetch();
+          }}
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+          }}
+          onEndReachedThreshold={0.4}
+          ListEmptyComponent={
+            query.isLoading ? (
+              <InlineLoader style={{ padding: 40 }} />
+            ) : (
+              <View style={{ paddingVertical: 40, gap: 10 }}>
+                <Txt v="h3" style={{ textAlign: 'center' }}>
+                  No properties match
+                </Txt>
+                <Txt color="muted" style={{ textAlign: 'center' }}>
+                  Change filters, capture a source or add a property.
+                </Txt>
+                <Button
+                  access={hasDelegatedAccess(user, 'inbox', 'view', 'create')}
+                  title="Capture source"
+                  variant="secondary"
+                  onPress={() => router.push('/capture')}
+                />
+              </View>
+            )
+          }
+          ListFooterComponent={query.isFetchingNextPage ? <InlineLoader style={{ padding: 20 }} /> : null}
+        />
+        {scroll.visible && query.data && (
+          <ListJumpControls
+            onJump={(to) => {
+              const total = query.data!.pages[0]?.totalPages ?? 1;
+              const page = resultPage(to, Math.max(total, 1));
+              if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
+              else {
+                setAnchor({ scope: jumpScope, page });
+                scroll.reset();
+                list.current?.scrollToOffset({ offset: 0, animated: false });
+              }
+            }}
+          />
+        )}
       </View>
 
-      {selecting && <View style={{ padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
-        <NativeInventoryBulkActions key={JSON.stringify([term, filters, user?.id, user?.organization?.id])}
-          selected={selected} pageIds={rows.filter((item) => item.canEdit !== false).map(({ id }) => id)}
-          filters={{ search: term, ...filters }} count={query.data?.pages[0]?.total ?? 0} onSelect={setSelected} />
-      </View>}
+      {selecting && (
+        <View style={{ padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
+          <NativeInventoryBulkActions
+            key={JSON.stringify([term, filters, user?.id, user?.organization?.id])}
+            selected={selected}
+            pageIds={rows.filter((item) => item.canEdit !== false).map(({ id }) => id)}
+            filters={{ search: term, ...filters }}
+            count={query.data?.pages[0]?.total ?? 0}
+            onSelect={setSelected}
+          />
+        </View>
+      )}
 
       <Sheet
         open={filterOpen}
@@ -507,16 +540,27 @@ export function InventoryLedger() {
         title="Filter inventory"
         footer={
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title="Reset filters" variant="secondary" style={{ flex: 1 }} onPress={() => {
-              setDates({ from: '', to: '' });
-              setFilters(resetFilters);
-            }} />
+            <Button
+              title="Reset filters"
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => {
+                setDates({ from: '', to: '' });
+                setFilters(resetFilters);
+              }}
+            />
             <Button title="Show properties" style={{ flex: 1 }} onPress={applyFilters} />
           </View>
         }
       >
-        <NativeInventoryFilterFields filters={filters} setFilters={setFilters} sectors={sectors.data?.map(({ sector }) => sector) ?? []}
-          canViewArchived={user?.role !== 'BROKER_AGENT'} dates={dates} setDates={setDates} />
+        <NativeInventoryFilterFields
+          filters={filters}
+          setFilters={setFilters}
+          sectors={sectors.data?.map(({ sector }) => sector) ?? []}
+          canViewArchived={user?.role !== 'BROKER_AGENT'}
+          dates={dates}
+          setDates={setDates}
+        />
       </Sheet>
     </BrokerScreen>
   );

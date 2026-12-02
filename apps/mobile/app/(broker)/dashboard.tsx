@@ -2,6 +2,7 @@ import { NativeInventoryOverview } from '@/launch/inventory-overview';
 import { OwnerSubmissions } from '@/launch/owner-submissions';
 import { AgentAssignments } from '@/launch/agent-assignments';
 import { NativeDashboard } from '@/launch/dashboard';
+import { useState } from 'react';
 import { View, RefreshControl } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
@@ -15,6 +16,7 @@ import { Txt, Button } from '@/ui';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 
 export default function Today() {
+  const [mapInteracting, setMapInteracting] = useState(false);
   const { user } = useAuth();
   const { c, isDark } = useTheme();
   const q = useQuery({ queryKey: ['broker-today'], queryFn: () => api<any>('/broker/today'), refetchInterval: 60000 });
@@ -31,6 +33,7 @@ export default function Today() {
   return (
     <BrokerScreen title="Today" subtitle={user?.organization?.name ?? 'BrokerIQ'}>
       <ScrollView
+        scrollEnabled={!mapInteracting}
         contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 18, paddingBottom: 30 }}
         refreshControl={
           <RefreshControl
@@ -118,7 +121,7 @@ export default function Today() {
             </View>
           </NativeCard>
         )}
-        <NativeInventoryOverview />
+        <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
         <OwnerSubmissions />
         <AgentAssignments />
         <NativeDashboard role="broker" />

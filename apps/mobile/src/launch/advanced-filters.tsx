@@ -137,6 +137,7 @@ export function NativeAdvancedFilters({ filters, onChange }: { filters: Record<s
                 />
               ) : (
                 <Input
+                  dateMode={f.key.endsWith('Date') || f.key === 'availableFrom' ? 'date' : undefined}
                   value={details[f.key] ?? ''}
                   onChangeText={(v) => set(f.key, v)}
                   placeholder={f.key.endsWith('Date') || f.key === 'availableFrom' ? 'YYYY-MM-DD' : f.label}

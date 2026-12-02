@@ -1,3 +1,4 @@
+import { displayCalendarDate } from '@brokeriq/shared';
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -253,8 +254,8 @@ export function NativeDashboard({ role }: { role: 'broker' | 'user' }) {
       </View>
       {showCustom && (
         <View style={{ gap: 10 }}>
-          <Input label="From (YYYY-MM-DD)" value={custom.from} onChangeText={(from) => setCustom({ ...custom, from })} />
-          <Input label="To (YYYY-MM-DD)" value={custom.to} onChangeText={(to) => setCustom({ ...custom, to })} />
+          <Input dateMode="date" label="From (DD/MM/YYYY)" value={custom.from} onChangeText={(from) => setCustom({ ...custom, from })} />
+          <Input dateMode="date" label="To (DD/MM/YYYY)" value={custom.to} onChangeText={(to) => setCustom({ ...custom, to })} />
           <Button
             size="sm"
             title="Apply dates"
@@ -293,7 +294,7 @@ export function NativeDashboard({ role }: { role: 'broker' | 'user' }) {
             </>
           )}
           <Txt v="caption" color="muted">
-            {q.data.period.from + ' — ' + q.data.period.to + ' · IST'}
+            {displayCalendarDate(q.data.period.from) + ' — ' + displayCalendarDate(q.data.period.to) + ' · IST'}
           </Txt>
           {q.data.charts
             .filter((chart) => chart !== currentChart)

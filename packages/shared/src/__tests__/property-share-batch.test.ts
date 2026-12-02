@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { propertyShareMessages, sendPropertyBatch } from '../property-share-batch';
-test('packs whole descriptions in order without truncating or losing gallery URLs', () => {
+test('keeps every property in a separate message in order with intact gallery URLs', () => {
   const input = ['A'.repeat(3000), 'B'.repeat(1800) + '\nhttps://example.test/photos/a', 'C'.repeat(500)];
   const messages = propertyShareMessages(input);
-  assert.equal(messages.length, 2);
+  assert.equal(messages.length, 3);
   assert.equal(messages.join('\n\n'), input.join('\n\n'));
   assert.ok(messages.every((message) => message.length <= 4096));
-  assert.deepEqual(propertyShareMessages([' ', 'one', 'two']), ['one\n\ntwo']);
+  assert.deepEqual(propertyShareMessages([' ', 'one', 'two']), ['one', 'two']);
   assert.throws(() => propertyShareMessages(['x'.repeat(4097)]));
 });
 test('stops on failure without sending later messages or replaying accepted ones', async () => {

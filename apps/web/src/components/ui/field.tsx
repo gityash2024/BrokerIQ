@@ -1,5 +1,7 @@
 'use client';
 import { createContext, useContext, useId, forwardRef } from 'react';
+import { DateInput } from './date-input';
+import { BudgetInput } from './budget-input';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -7,10 +9,10 @@ const FieldContext = createContext<{ id: string; description?: string; invalid: 
 const base =
   'w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-fg placeholder:text-subtle transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60';
 
-export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode }>(function Input(
-  { className, icon, ...p },
-  ref,
-) {
+export const Input = forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode; budget?: boolean; budgetPurpose?: string }
+>(function Input({ className, icon, budget, budgetPurpose, ...p }, ref) {
   const field = useContext(FieldContext);
   const accessibility = {
     id: p.id ?? field?.id,
@@ -18,6 +20,9 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
     'aria-invalid': p['aria-invalid'] ?? field?.invalid,
     required: p.required ?? field?.required,
   };
+  if (['date', 'datetime-local', 'month'].includes(p.type || ''))
+    return <DateInput {...p} {...accessibility} ref={ref} className={cn(base, 'h-11', className)} />;
+  if (budget || /budget/i.test(p.name || '')) return <BudgetInput {...p} {...accessibility} purpose={budgetPurpose} />;
   if (icon)
     return (
       <div className="relative">

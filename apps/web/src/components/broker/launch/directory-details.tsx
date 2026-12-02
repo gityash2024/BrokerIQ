@@ -1,4 +1,6 @@
 'use client';
+import { formatUiDate } from '@brokeriq/shared';
+
 import { Building2, MapPin, ShieldCheck, ExternalLink, ImageOff } from 'lucide-react';
 import { directoryProfile, type DirectoryRecord } from '@brokeriq/shared';
 export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
@@ -134,7 +136,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
         </div>
         <p className="text-xs leading-5 text-muted">
           {record.provider} · {record.externalId} · Retrieved {new Date(record.sourceFetchedAt).toLocaleString('en-IN')}
-          {profile.enrichedAt ? ` · Details fetched ${new Date(profile.enrichedAt).toLocaleDateString('en-IN')}` : ''}
+          {profile.enrichedAt ? ` · Details fetched ${formatUiDate(new Date(profile.enrichedAt))}` : ''}
         </p>
         {profile.attribution && <p className="mt-2 text-xs text-muted">{profile.attribution}</p>}
         <p className="mt-3 text-xs font-semibold">Directory information does not add a property to your firm’s private inventory.</p>
