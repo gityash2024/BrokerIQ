@@ -165,14 +165,17 @@ function LedgerInner() {
     }
   }
   const count = Object.values(filters).filter(Boolean).length;
+  const availableView = !isSuper && filters.folderMode === 'AVAILABLE';
   return (
     <>
       <PageHeader
-        title={isSuper ? 'All firms · Inventory' : 'All Inventory'}
+        title={isSuper ? 'All firms · Inventory' : availableView ? 'Available Inventory' : 'All Inventory'}
         subtitle={
           isSuper
             ? undefined
-            : 'Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.'
+            : availableView
+              ? 'Confirmed available properties matching your selected sector and filters.'
+              : 'Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.'
         }
         actions={
           <>
@@ -198,7 +201,7 @@ function LedgerInner() {
           </>
         }
       />
-      {!isSuper && <InventoryTabs active="/broker/inventory/data" />}
+      {!isSuper && <InventoryTabs active={availableView ? "/broker/inventory" : "/broker/inventory/data"} />}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/80 px-4 py-2 text-xs shadow-sm">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="font-semibold text-fg">
