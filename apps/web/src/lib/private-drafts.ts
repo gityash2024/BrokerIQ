@@ -159,6 +159,20 @@ async function transactDraft<T>(owner: AccountContext, path: string, update: (st
   return result;
 }
 
+/** Add a prepared message only if the stored value has not changed since it was read. */
+export async function preparePrivateTextDraft(owner: AccountContext, name: string, text: string) {
+  const path = storageKey(owner, name);
+  const before = await get<SealedDraft>('drafts', path);
+  const existing = before ? await openPrivateDraft<string>(owner, path, before) : '';
+  if (existing) return existing === text;
+  const sealed = await sealPrivateDraft(owner, name, text);
+  return transactDraft(owner, path, (store, current) => {
+    if (!sameSealed(before, current)) return false;
+    store.put(sealed, path);
+    return true;
+  });
+}
+
 /** Returns the first submission saved by any tab and clears only that exact submission. */
 export async function claimPrivateDraft<T>(owner: AccountContext, name: string, candidate?: T) {
   assertOwner(owner);

@@ -524,4 +524,24 @@ describe('Agent catalogue privacy, shared galleries and lead acceptance', () => 
       push.mockRestore();
     }
   });
+  it('includes public video only after explicit opt-in, preserves old tokens and permits video-only galleries', async () => {
+    const media = await db.inventoryItem.update({ where: { id: propertyId }, data: { videoUrls: ['https://res.cloudinary.com/brokeriq/video/upload/v1/property.mp4', 'https://brokeriq.example/api/media/f/propertyvideo/private/202612/privatecapture'] } });
+    const old = (await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('admin')).send({}).expect(201)).body;
+    const token = new URL(old.url).pathname.split('/').pop();
+    await db.inventoryPhotoGallery.update({ where: { inventoryId: propertyId }, data: { includeVideos: false } });
+    const previous = (await api().get('/api/public/photo-galleries/' + token).expect(200)).body;
+    expect(previous.videos).toEqual([]);
+    const enabled = (await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('admin')).send({ includeVideos: true }).expect(201)).body;
+    expect(enabled.url).toBe(old.url);
+    const gallery = (await api().get('/api/public/photo-galleries/' + token).expect(200)).body;
+    expect(gallery.videos).toEqual([media.videoUrls[0]]);
+    expect(JSON.stringify(gallery)).not.toMatch(/PRIVATE-HOUSE|9876543210|privatecapture|ownerPhone/);
+    await api().post('/api/inventory/' + propertyId + '/photo-gallery').set(h('outside')).send({ includeVideos: true }).expect(404);
+    const videoOnly = await db.inventoryItem.create({ data: { organizationId: orgId, createdById: actors.admin.id, purpose: 'RENT', videoUrls: [media.videoUrls[0]] } });
+    await api().post('/api/inventory/' + videoOnly.id + '/photo-gallery').set(h('admin')).send({}).expect(400);
+    const created = (await api().post('/api/inventory/' + videoOnly.id + '/photo-gallery').set(h('admin')).send({ includeVideos: true }).expect(201)).body;
+    const only = (await api().get('/api/public/photo-galleries/' + new URL(created.url).pathname.split('/').pop()).expect(200)).body;
+    expect(only.photos).toEqual([]); expect(only.videos).toEqual([media.videoUrls[0]]);
+  });
+
 });

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { FlatList, View, useWindowDimensions } from 'react-native';
+import { FlatList, View, Linking, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ export default function PropertyPhotoGallery() {
   const list = useRef<FlatList<string>>(null);
   const gallery = useQuery({
     queryKey: ['public-photo-gallery', token],
-    queryFn: () => api<{ caption: string; photos: string[] }>(`/public/photo-galleries/${token}`),
+    queryFn: () => api<{ caption: string; photos: string[]; videos?: string[] }>(`/public/photo-galleries/${token}`),
     enabled: /^[a-f0-9]{48}$/.test(token ?? ''),
   });
   const select = (position: number) => {
@@ -22,7 +22,7 @@ export default function PropertyPhotoGallery() {
     list.current?.scrollToIndex({ index: position, animated: true });
   };
   return (
-    <BrokerScreen title="Property photos" back>
+    <BrokerScreen title="Property photos & videos" back>
       {!/^[a-f0-9]{48}$/.test(token ?? '') ? (
         <Txt>Photo gallery not found.</Txt>
       ) : gallery.error ? (
@@ -36,26 +36,45 @@ export default function PropertyPhotoGallery() {
           contentContainerStyle={{ gap: 16, paddingBottom: 30 }}
           ListHeaderComponent={
             <>
-              <FlatList
-                ref={list}
-                horizontal
-                pagingEnabled
-                data={gallery.data.photos}
-                keyExtractor={(url) => url}
-                showsHorizontalScrollIndicator={false}
-                getItemLayout={(_, position) => ({ length: width, offset: width * position, index: position })}
-                onMomentumScrollEnd={(event) => setIndex(Math.round(event.nativeEvent.contentOffset.x / width))}
-                renderItem={({ item, index: position }) => (
-                  <Image source={item} accessibilityLabel={`Property photo ${position + 1}`} contentFit="contain" style={{ width, height: 360 }} />
-                )}
-              />
-              <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18 }}>
-                <Button title="Previous" variant="secondary" disabled={index === 0} onPress={() => select(index - 1)} />
-                <Txt>
-                  {index + 1} / {gallery.data.photos.length}
-                </Txt>
-                <Button title="Next" variant="secondary" disabled={index === gallery.data.photos.length - 1} onPress={() => select(index + 1)} />
-              </Row>
+              {!!gallery.data.photos.length && (
+                <>
+                  <FlatList
+                    ref={list}
+                    horizontal
+                    pagingEnabled
+                    data={gallery.data.photos}
+                    keyExtractor={(url) => url}
+                    showsHorizontalScrollIndicator={false}
+                    getItemLayout={(_, position) => ({ length: width, offset: width * position, index: position })}
+                    onMomentumScrollEnd={(event) => setIndex(Math.round(event.nativeEvent.contentOffset.x / width))}
+                    renderItem={({ item, index: position }) => (
+                      <Image source={item} accessibilityLabel={`Property photo ${position + 1}`} contentFit="contain" style={{ width, height: 360 }} />
+                    )}
+                  />
+                  <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18 }}>
+                    <Button title="Previous" variant="secondary" disabled={index === 0} onPress={() => select(index - 1)} />
+                    <Txt>
+                      {index + 1} / {gallery.data.photos.length}
+                    </Txt>
+                    <Button title="Next" variant="secondary" disabled={index === gallery.data.photos.length - 1} onPress={() => select(index + 1)} />
+                  </Row>
+                </>
+              )}
+              {!!gallery.data.videos?.length && (
+                <View style={{ padding: 18, gap: 10 }}>
+                  <Txt v="h3">Property videos</Txt>
+                  {gallery.data.videos.map((url, position) => (
+                    <Button
+                      key={url}
+                      title={`▶ Watch property video ${position + 1}`}
+                      variant="secondary"
+                      onPress={() => {
+                        void Linking.openURL(url);
+                      }}
+                    />
+                  ))}
+                </View>
+              )}
             </>
           }
           renderItem={({ item }) => (

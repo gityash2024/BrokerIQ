@@ -46,7 +46,7 @@ import { API_URL, cn, formatDate, qs } from '@/lib/utils';
 import { StageBadge } from '@/components/broker/bits';
 import { InboxPropertyShare } from '@/components/broker/inbox-property-share';
 import { LinkedMessage } from '@/components/broker/linked-message';
-import { ListingPicker } from '@/components/broker/lead-picker';
+import { MultipleListingPicker } from '@/components/broker/lead-picker';
 import { ChatThread } from '@/components/site/chat-view';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/field';
@@ -652,7 +652,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
     end.current?.scrollIntoView({ behavior: 'smooth' });
   }, [q.data?.items?.length]);
 
-  const send = async (body: Record<string, unknown>) => {
+  const send = async (body: Record<string, unknown>, preserveDraft = false) => {
     if (!ready || !canSend || conversation?.blockedAt || sendLock.current) return false;
     sendLock.current = true;
     setSending(true);
@@ -665,7 +665,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         void qc.invalidateQueries({ queryKey: ['leads'] });
         void qc.invalidateQueries({ queryKey: ['kanban'] });
       }
-      await draft.clear();
+      if (!preserveDraft) await draft.clear();
       q.refetch();
       onReadRef.current();
       return true;
@@ -966,6 +966,8 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         size="sm"
       >
         <InboxPropertyShare
+          draftPrefix={text}
+          onSend={mode === 'send' ? (text) => send({ text }, true) : undefined}
           onDraft={(draft) => {
             setText(draft);
             setShareOpen(false);
@@ -974,24 +976,45 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         />
         <details className="mt-4 rounded-xl border border-line p-3">
           <summary className="cursor-pointer text-sm">Share a published listing</summary>
-          <ShareListing disabled={mode !== 'send'} onSend={async (listingId) => (await send({ listingId })) && setShareOpen(false)} />
+          <ShareListing disabled={mode !== 'send'} onSend={(listingId) => send({ listingId }, true)} />
         </details>
       </Dialog>
     </>
   );
 }
 
-function ShareListing({ onSend, disabled }: { onSend: (id: string) => void; disabled?: boolean }) {
-  const [id, setId] = useState('');
-  return (
-    <div className="space-y-3">
-      <ListingPicker value={id} onChange={setId} placeholder="प्रॉपर्टी चुनें" />
-      {disabled && <p className="text-xs text-amber-600">Use the property draft above to share through WhatsApp.</p>}
-      <Button className="w-full" variant="whatsapp" disabled={!id || disabled} onClick={() => onSend(id)}>
-        <ImageIcon className="size-4" /> शेयर करें
-      </Button>
-    </div>
-  );
+function ShareListing({ onSend, disabled }: { onSend: (id: string) => Promise<boolean>; disabled?: boolean }) {
+  const [items, setItems] = useState<{ id: string; title: string }[]>([]);
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const lock = useRef(false);
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  async function sendAll() {
+    if (lock.current || sent || stopped || disabled) return;
+    lock.current = true; setBusy(true);
+    try {
+      for (let index = 0; index < items.length; index++) {
+        if (!active.current || !(await onSend(items[index].id))) { setStopped(true); return; }
+        setSent(index + 1);
+      }
+    } catch (error) { setStopped(true); toast.error(errorMessage(error)); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  return <div className="mt-3 space-y-3">
+    <MultipleListingPicker values={items} onChange={(next) => { if (lock.current) return; setItems(next); setPreview(false); }} disabled={busy || preview} />
+    {disabled && <p className="text-xs text-muted">Use the inventory drafts above to share through WhatsApp.</p>}
+    {!preview && <Button disabled={!items.length || disabled} onClick={() => setPreview(true)}>Preview {items.length} listings</Button>}
+    {preview && <>
+      <p className="text-sm">{items.map((item) => item.title).join(' · ')}</p>
+      <p role="status" className="text-xs text-muted">{sent} / {items.length} accepted</p>
+      <Button loading={busy} disabled={busy || !!sent || stopped || disabled} onClick={() => void sendAll()}>Send all {items.length} listings</Button>
+      {!sent && !stopped && <Button variant="ghost" disabled={busy} onClick={() => setPreview(false)}>Change selection</Button>}
+      {stopped && <p role="alert" className="text-sm">Sending stopped. Check the last attempt in Inbox before retrying. Remaining listings were not sent.</p>}
+    </>}
+  </div>;
 }
 
 function TemplateDialog({

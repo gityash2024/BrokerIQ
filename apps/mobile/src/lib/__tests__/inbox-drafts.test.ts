@@ -122,3 +122,13 @@ it('preserves the source when membership changes after copying and avoids connec
   expect(await moveInboxDraft('destination', 'destination')).toBe('MOVED');
   expect(await readInboxDraft('destination')).toBe('Recoverable private message');
 });
+it('multi-recipient preparation cannot overwrite a different pending draft', async () => {
+  const { prepareInboxDraft } = require('@/lib/inbox-drafts');
+  await login('safe-multi-share');
+  await saveInboxDraft('prepared', 'Existing message');
+  expect(await prepareInboxDraft('prepared', 'New property')).toBe(false);
+  expect(await readInboxDraft('prepared')).toBe('Existing message');
+  expect(await prepareInboxDraft('empty', 'Property')).toBe(true);
+  expect(await prepareInboxDraft('empty', 'Property')).toBe(true);
+  expect(await readInboxDraft('empty')).toBe('Property');
+});

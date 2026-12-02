@@ -87,7 +87,7 @@ export default function WaThread() {
         .catch(() => undefined);
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 120);
   }, [thread, id, qc, canRead]);
-  const send = async (body: Record<string, unknown>) => {
+  const send = async (body: Record<string, unknown>, preserveDraft = false) => {
     if (!canSend || sending || (thread?.conversation?.channel === 'WHATSAPP' && thread.conversation.blockedAt)) return false;
     setSending(true);
     try {
@@ -131,8 +131,10 @@ export default function WaThread() {
           void qc.invalidateQueries({ queryKey: ['kanban'] });
         }
       }
-      await saveInboxDraft(id, '', owner);
-      setText('');
+      if (!preserveDraft) {
+        await saveInboxDraft(id, '', owner);
+        setText('');
+      }
       q.refetch();
       return true;
     } catch (e) {
@@ -454,6 +456,8 @@ export default function WaThread() {
         <Sheet open={propertyOpen && canSend && canCompose} onClose={() => setPropertyOpen(false)} title="Share property">
           {propertyOpen && (
             <InboxPropertyShare
+              draftPrefix={text}
+              onSend={mode === 'send' ? (text) => send({ text }, true) : undefined}
               onDraft={(draft) => {
                 edited.current = true;
                 setText(draft);

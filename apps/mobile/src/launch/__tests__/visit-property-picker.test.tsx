@@ -41,3 +41,22 @@ it('marks photos in sharing results and the selected preview while leaving visit
     act(() => tree?.unmount());
   }
 });
+it('supports multiple properties across search changes without changing the single-value visit flow', () => {
+  let tree: any;
+  let values: LedgerItem[] = [];
+  const singleChange = jest.fn();
+  const render = () => <VisitPropertyPicker open value={null} onChange={singleChange} purpose="photos" multiple={{ values, onChange: (next) => { values = next; tree.update(render()); } }} />;
+  try {
+    act(() => { tree = create(render()); });
+    const choose = (index: number) => tree.root.findAll((node: any) => node.props.accessibilityRole === 'checkbox' && typeof node.props.onPress === 'function')[index];
+    act(() => choose(0).props.onPress());
+    expect(values.map((item) => item.id)).toEqual(['has-photos']);
+    const input = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Search properties' && node.props.onChangeText)[0];
+    act(() => input.props.onChangeText('31'));
+    act(() => choose(1).props.onPress());
+    expect(values.map((item) => item.id)).toEqual(['has-photos', 'no-photos']);
+    act(() => choose(0).props.onPress());
+    expect(values.map((item) => item.id)).toEqual(['no-photos']);
+    expect(singleChange).not.toHaveBeenCalled();
+  } finally { act(() => tree?.unmount()); }
+});

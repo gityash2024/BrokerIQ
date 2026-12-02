@@ -125,3 +125,35 @@ export async function hasLegacyInboxDraft(target: string, owner = captureAccount
   assertOwner(owner);
   return !!row?.count;
 }
+
+/** Never replace a pending draft, even if an editor saves while a multi-share is preparing. */
+export function prepareInboxDraft(target: string, body: string, owner = captureAccountContext()) {
+  const next = writes
+    .catch(() => undefined)
+    .then(async () => {
+      assertOwner(owner);
+      const db = await database();
+      assertOwner(owner);
+      await db.runAsync(
+        `INSERT INTO inbox_drafts_scoped(owner_id,owner_scope,target,body) VALUES(?,?,?,?)
+      ON CONFLICT(owner_id,owner_scope,target) DO UPDATE SET body=excluded.body WHERE inbox_drafts_scoped.body=''`,
+        owner.userId!,
+        owner.scope,
+        target,
+        body,
+      );
+      const saved = await db.getFirstAsync<{ body: string }>(
+        'SELECT body FROM inbox_drafts_scoped WHERE owner_id=? AND owner_scope=? AND target=?',
+        owner.userId!,
+        owner.scope,
+        target,
+      );
+      assertOwner(owner);
+      return saved?.body === body;
+    });
+  writes = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
+}

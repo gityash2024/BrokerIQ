@@ -7,11 +7,9 @@ type Props = { params: Promise<{ token: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
-  const title = 'Property photos | BrokerIQ';
-  const description = 'View the photos shared by your broker.';
-  const gallery = /^[a-f0-9]{48}$/.test(token)
-    ? await sget<{ photos: string[] }>(`/public/photo-galleries/${token}`, 0)
-    : null;
+  const title = 'Property media | BrokerIQ';
+  const description = 'View the property photos and videos shared by your broker.';
+  const gallery = /^[a-f0-9]{48}$/.test(token) ? await sget<{ photos: string[] }>(`/public/photo-galleries/${token}`, 0) : null;
   const [photo] = shareablePropertyPhotoUrls(gallery?.photos);
   return {
     title,

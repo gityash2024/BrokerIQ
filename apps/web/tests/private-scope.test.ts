@@ -448,3 +448,13 @@ test('assistant capacity response preserves the actionable API error and session
     error instanceof Error && error.message === 'AI free capacity busy');
   assert.equal(authStore.get()?.user.id, 'assistant-capacity');
 });
+test('multi-recipient property drafts preserve a different existing message atomically', async () => {
+  const { prepareInboxDraft } = await import('../src/lib/inbox-drafts');
+  login('multi-share-safe');
+  await saveInboxDraft('prepared', 'Existing message');
+  assert.equal(await prepareInboxDraft('prepared', 'New property'), false);
+  assert.equal(await readInboxDraft('prepared'), 'Existing message');
+  await saveInboxDraft('empty-prepared', '');
+  assert.equal(await prepareInboxDraft('empty-prepared', 'Property'), true);
+  assert.equal(await readInboxDraft('empty-prepared'), 'Property');
+});

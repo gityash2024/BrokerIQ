@@ -17,6 +17,7 @@ import {
   propertyGalleryDraft,
   clientPropertyShare,
   shareablePropertyPhotoUrls,
+  shareablePropertyVideoUrls,
   type LedgerItem,
   floorLabel,
   inventoryFactGroups,
@@ -87,7 +88,7 @@ export default function PropertyDetail() {
   });
 
   const item = q.data;
-  const gallery = usePropertyGallery(item?.id, shareExternally && !!shareablePropertyPhotoUrls(item?.photoUrls).length);
+  const gallery = usePropertyGallery(item?.id, shareExternally && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length), true);
   const canEdit = itemEditable && item?.canEdit !== false;
   const canSetAgentCover =
     !!item && !item.deletedAt && (isAdmin || user?.role === 'SUPER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')));
@@ -654,7 +655,7 @@ export default function PropertyDetail() {
               title="Share using another app"
               variant="secondary"
               onPress={() => {
-                if (shareablePropertyPhotoUrls(item.photoUrls).length) setShareExternally(true);
+                if (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length) setShareExternally(true);
                 else void Share.share({ message: clientPropertyShare(item) }).catch((e) => toast.error(errorMessage(e)));
               }}
             />
@@ -853,7 +854,7 @@ export default function PropertyDetail() {
         {item && shareExternally && (
           <>
             {!!shareablePropertyPhotoUrls(item.photoUrls).length && <SharePhotoFilesButton urls={item.photoUrls ?? []} caption={clientPropertyShare(item)} />}
-            {!!item.photoUrls?.length && (
+            {!!(item.photoUrls?.length || shareablePropertyVideoUrls(item.videoUrls).length) && (
               <Button
                 title="Share details and gallery link"
                 variant="secondary"
@@ -861,7 +862,7 @@ export default function PropertyDetail() {
                 disabled={!gallery.data}
                 onPress={() =>
                   gallery.data &&
-                  void Share.share({ message: propertyGalleryDraft(clientPropertyShare(item), gallery.data.url) }).catch((error) =>
+                  void Share.share({ message: propertyGalleryDraft(clientPropertyShare(item), gallery.data.url, !!shareablePropertyVideoUrls(item.videoUrls).length) }).catch((error) =>
                     toast.error(errorMessage(error)),
                   )
                 }
@@ -876,7 +877,7 @@ export default function PropertyDetail() {
         )}
       </Sheet>
       <Sheet open={shareWithLead} onClose={() => setShareWithLead(false)} title="Share with CRM lead">
-        {shareWithLead && item && <InventoryLeadShare inventoryId={item.id} message={clientPropertyShare(item)} photoUrls={item.photoUrls} />}
+        {shareWithLead && item && <InventoryLeadShare inventoryId={item.id} message={clientPropertyShare(item)} photoUrls={item.photoUrls} videoUrls={item.videoUrls} />}
       </Sheet>
       <Sheet open={matchLeadsOpen} onClose={() => setMatchLeadsOpen(false)} title="Matching Buyer Leads">
         <View style={{ gap: 14, paddingBottom: 20 }}>

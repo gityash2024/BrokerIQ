@@ -723,6 +723,18 @@ export function shareablePropertyPhotoUrls(urls: readonly string[] = []): string
   return [...links];
 }
 
+/** Accept only already-public video sources; private capture/scan paths never become share links. */
+export function shareablePropertyVideoUrls(urls: readonly string[] = []): string[] {
+  return shareablePropertyPhotoUrls(urls).filter((value) => {
+    const url = new URL(value);
+    return (
+      /\.(?:mp4|mov|webm|m4v|3gp)$/i.test(url.pathname) ||
+      (url.hostname === 'res.cloudinary.com' && /^\/[\w-]+\/video\/upload\//.test(url.pathname)) ||
+      /\/api\/media\/f\/listing\/[A-Za-z0-9_-]{1,64}\/\d{6}\/[A-Za-z0-9]{20}$/.test(url.pathname)
+    );
+  });
+}
+
 export function propertyPhotoDraft(message: string, urls: readonly string[] = [], maxLength = 2000): string {
   const links: string[] = [];
   for (const url of shareablePropertyPhotoUrls(urls)) {
@@ -733,12 +745,12 @@ export function propertyPhotoDraft(message: string, urls: readonly string[] = []
 }
 
 /** One readable gallery link is used for new messages across every property-sharing entry point. */
-export function propertyGalleryDraft(message: string, url: string): string {
+export function propertyGalleryDraft(message: string, url: string, includesVideo = false): string {
   const link = new URL(url);
   if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password || !/^\/photos\/[a-f0-9]{48}$/.test(link.pathname))
     throw new Error('Invalid property gallery link');
   const reference = link.pathname.slice(-8).toUpperCase();
-  return `${message}\n\nView all property photos · Ref ${reference}:\n${link.href}`;
+  return `${message}\n\nView all property ${includesVideo ? 'photos and videos' : 'photos'} · Ref ${reference}:\n${link.href}`;
 }
 
 export const INVENTORY_BULK_LIMIT = 2000;

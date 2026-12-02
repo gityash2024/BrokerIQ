@@ -17,12 +17,14 @@ export function VisitPropertyPicker({
   onChange,
   purpose = 'visit',
   excluded = [],
+  multiple,
 }: {
   open: boolean;
   value: LedgerItem | null;
   onChange: (item: LedgerItem | null) => void;
   purpose?: 'visit' | 'photos';
   excluded?: readonly string[];
+  multiple?: { values: LedgerItem[]; onChange: (items: LedgerItem[]) => void };
 }) {
   const { c } = useTheme();
   const { user } = useAuth();
@@ -38,7 +40,16 @@ export function VisitPropertyPicker({
       ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
   });
-  if (value)
+  const chosen = new Set(multiple?.values.map((item) => item.id));
+  const eligible = (item: LedgerItem) => ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
+  const toggle = (item: LedgerItem) => {
+    if (!multiple) return onChange(item);
+    if (!eligible(item)) return;
+    multiple.onChange(chosen.has(item.id) ? multiple.values.filter((entry) => entry.id !== item.id) : [...multiple.values, item]);
+  };
+  const loaded = list.data?.pages.flatMap((page) => page.items).filter((item) => !excluded.includes(item.id) && eligible(item)) ?? [];
+  const selectLoaded = () => multiple?.onChange([...multiple.values, ...loaded.filter((item) => !chosen.has(item.id))]);
+  if (value && !multiple)
     return (
       <>
         <Txt v="bodyStrong">{visitInventoryTitle(value)}</Txt>
@@ -55,6 +66,13 @@ export function VisitPropertyPicker({
           Available properties · Rent & Sale
         </Txt>
       )}
+      {multiple && (
+        <>
+          <Txt v="caption">{multiple.values.length} selected · Search and load more without losing your selection.</Txt>
+          <Button title="Select loaded properties" variant="secondary" onPress={selectLoaded} />
+          {!!multiple.values.length && <Button title="Clear selection" variant="ghost" onPress={() => multiple.onChange([])} />}
+        </>
+      )}
       <Input value={search} onChangeText={setSearch} accessibilityLabel="Search properties" placeholder="House / floor / sector / address" />
       {list.isError ? (
         <ErrorView error={list.error} />
@@ -64,8 +82,22 @@ export function VisitPropertyPicker({
             .flatMap((page) => page.items)
             .filter((item) => !excluded.includes(item.id))
             .map((item) => (
-              <PressableScale key={item.id} onPress={() => onChange(item)} style={{ padding: 12, borderBottomWidth: 1, borderColor: c.line }}>
-                <Txt v="bodyStrong">{visitInventoryTitle(item)}</Txt>
+              <PressableScale
+                key={item.id}
+                accessibilityRole={multiple ? 'checkbox' : 'button'}
+                accessibilityState={multiple ? { checked: chosen.has(item.id), disabled: !eligible(item) } : undefined}
+                onPress={() => toggle(item)}
+                style={{ padding: 12, borderBottomWidth: 1, borderColor: c.line }}
+              >
+                <Txt v="bodyStrong">
+                  {multiple ? (chosen.has(item.id) ? '☑ ' : '☐ ') : ''}
+                  {visitInventoryTitle(item)}
+                </Txt>
+                {multiple && !eligible(item) && (
+                  <Txt v="caption" color="muted">
+                    Request property detail access before sharing.
+                  </Txt>
+                )}
                 <Txt v="caption" color="muted">
                   {visitInventoryDetails(item, purpose)}
                 </Txt>

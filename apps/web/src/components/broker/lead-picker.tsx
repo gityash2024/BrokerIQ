@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
@@ -97,5 +97,125 @@ export function ListingPicker({
         </option>
       ))}
     </select>
+  );
+}
+
+/** Bulk sharing keeps selections while paging/searching; appointment/listing fields stay single-value. */
+export function MultipleListingPicker({
+  values,
+  onChange,
+  disabled,
+}: {
+  values: { id: string; title: string }[];
+  onChange: (values: { id: string; title: string }[]) => void;
+  disabled?: boolean;
+}) {
+  const [search, setSearch] = useState('');
+  const term = useDebounced(search);
+  const list = useInfiniteQuery({
+    queryKey: ['share-published-listings', term],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => api<Paged<any>>(`/listings/mine${qs({ page: pageParam, pageSize: 25, status: 'ACTIVE', search: term })}`),
+    getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
+  });
+  const selected = new Set(values.map((item) => item.id));
+  return (
+    <div className="space-y-2">
+      <Input
+        aria-label="Search published listings"
+        placeholder="Search published listings"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        disabled={disabled}
+      />
+      <p className="text-xs text-muted">{values.length} selected</p>
+      <div className="max-h-52 overflow-y-auto rounded-xl border border-line">
+        {list.data?.pages
+          .flatMap((page) => page.items)
+          .map((item) => (
+            <label key={item.id} className="flex items-center gap-2 border-b border-line p-3 text-sm">
+              <input
+                type="checkbox"
+                disabled={disabled}
+                checked={selected.has(item.id)}
+                onChange={() => onChange(selected.has(item.id) ? values.filter((v) => v.id !== item.id) : [...values, { id: item.id, title: item.title }])}
+              />
+              {item.title}
+            </label>
+          ))}
+        {list.isPending && <p className="p-3 text-sm">Loading…</p>}
+        {list.error && (
+          <p role="alert" className="p-3 text-sm">
+            Listings could not be loaded.{' '}
+            <button type="button" onClick={() => list.refetch()}>
+              Retry
+            </button>
+          </p>
+        )}
+        {list.hasNextPage && (
+          <button type="button" className="p-3 text-sm" disabled={list.isFetchingNextPage || disabled} onClick={() => list.fetchNextPage()}>
+            Load more listings
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Bulk sharing keeps selections while paging/searching; appointment/listing fields stay single-value. */
+export function MultipleLeadPicker({
+  values,
+  onChange,
+  disabled,
+}: {
+  values: { id: string; name?: string | null; phone: string }[];
+  onChange: (values: { id: string; name?: string | null; phone: string }[]) => void;
+  disabled?: boolean;
+}) {
+  const [search, setSearch] = useState('');
+  const term = useDebounced(search);
+  const list = useInfiniteQuery({
+    queryKey: ['share-multiple-leads', term],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => api<Paged<any>>(`/leads${qs({ page: pageParam, pageSize: 25, q: term })}`),
+    getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
+  });
+  const selected = new Set(values.map((item) => item.id));
+  return (
+    <div className="space-y-2">
+      <Input aria-label="Search CRM leads" placeholder="Search CRM leads" value={search} onChange={(e) => setSearch(e.target.value)} disabled={disabled} />
+      <p className="text-xs text-muted">{values.length} selected</p>
+      <div className="max-h-52 overflow-y-auto rounded-xl border border-line">
+        {list.data?.pages
+          .flatMap((page) => page.items)
+          .map((item) => (
+            <label key={item.id} className="flex items-center gap-2 border-b border-line p-3 text-sm">
+              <input
+                type="checkbox"
+                disabled={disabled}
+                checked={selected.has(item.id)}
+                onChange={() =>
+                  onChange(selected.has(item.id) ? values.filter((v) => v.id !== item.id) : [...values, { id: item.id, name: item.name, phone: item.phone }])
+                }
+              />
+              {item.name || 'Lead'} · {item.phone}
+            </label>
+          ))}
+        {list.isPending && <p className="p-3 text-sm">Loading…</p>}
+        {list.error && (
+          <p role="alert" className="p-3 text-sm">
+            Leads could not be loaded.{' '}
+            <button type="button" onClick={() => list.refetch()}>
+              Retry
+            </button>
+          </p>
+        )}
+        {list.hasNextPage && (
+          <button type="button" className="p-3 text-sm" disabled={list.isFetchingNextPage || disabled} onClick={() => list.fetchNextPage()}>
+            Load more leads
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

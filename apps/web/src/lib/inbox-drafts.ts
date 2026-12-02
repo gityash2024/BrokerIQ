@@ -1,6 +1,6 @@
 'use client';
 import { captureAccountContext, assertAccountContext, type AccountContext } from './api';
-import { readPrivateDraft, writePrivateDraft, movePrivateDraft, preserveLegacyInbox, hasPreservedLegacyInbox } from './private-drafts';
+import { readPrivateDraft, writePrivateDraft, preparePrivateTextDraft, movePrivateDraft, preserveLegacyInbox, hasPreservedLegacyInbox } from './private-drafts';
 const writes = new Map<string, Promise<unknown>>();
 const chainKey = (owner: AccountContext) => `${owner.scope}:${owner.revision}`;
 function remember(owner: AccountContext, next: Promise<unknown>) {
@@ -55,4 +55,16 @@ export function moveInboxDraft(source: string, target: string, owner = captureAc
 export async function hasLegacyInboxDraft(target: string, owner = captureAccountContext()) {
   await quarantine(target, owner);
   return hasPreservedLegacyInbox(owner, target);
+}
+
+/** Serialise with existing editors and use an IndexedDB compare-and-swap across tabs. */
+export function prepareInboxDraft(target: string, body: string, owner = captureAccountContext()) {
+  const next = (writes.get(chainKey(owner)) ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(async () => {
+      await quarantine(target, owner);
+      return preparePrivateTextDraft(owner, name(target), body);
+    });
+  remember(owner, next);
+  return next;
 }

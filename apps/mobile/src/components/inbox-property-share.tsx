@@ -1,53 +1,180 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
-import { router } from 'expo-router';
-import { hasDelegatedAccess, clientPropertyShare, propertyGalleryDraft, shareablePropertyPhotoUrls, type LedgerItem } from '@brokeriq/shared';
-import { api, errorMessage } from '@/lib/api';
-import { toast } from '@/lib/toast';
-import { Button, Chip, Txt } from '@/ui';
+import {
+  hasDelegatedAccess,
+  clientPropertyShare,
+  propertyGalleryDraft,
+  propertyShareMessages,
+  sendPropertyBatch,
+  shareablePropertyPhotoUrls,
+  shareablePropertyVideoUrls,
+  type LedgerItem,
+} from '@brokeriq/shared';
 import { VisitPropertyPicker } from './visit-property-picker';
+import { api, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
+import { Button, Chip, Txt } from '@/ui';
+import { View } from 'react-native';
+import { toast } from '@/lib/toast';
 
-export function InboxPropertyShare({ onDraft }: { onDraft: (draft: string) => void }) {
+export function InboxPropertyShare({
+  onDraft,
+  onSend,
+  draftPrefix = '',
+}: {
+  draftPrefix?: string;
+  onDraft: (draft: string) => void;
+  onSend?: (text: string) => Promise<boolean>;
+}) {
   const { user } = useAuth();
+  const owner = useRef(captureAccountContext()).current;
   const canBrowse = hasDelegatedAccess(user, 'inventory', 'view');
-  const [item, setItem] = useState<LedgerItem | null>(null);
-  const [photos, setPhotos] = useState(true);
+  const [items, setItems] = useState<LedgerItem[]>([]);
   const [busy, setBusy] = useState(false);
-  const locked = !!item && !['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
+  const lock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [photos, setPhotos] = useState(true);
+  const [messages, setMessages] = useState<string[]>([]);
+  const [sent, setSent] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= 4096;
+  const addDraft = (message: string) => {
+    assertAccountContext(owner);
+    if (!draftFits(message)) return toast.error('Your existing draft is preserved. Send these property messages separately.');
+    onDraft(draftPrefix ? draftPrefix + '\n\n' + message : message);
+  };
+  const reset = () => {
+    setMessages([]);
+    setSent(0);
+    setStopped(false);
+  };
+  const change = (next: LedgerItem[]) => {
+    if (lock.current) return;
+    setItems(next);
+    reset();
+  };
   async function prepare() {
-    if (!item || busy || locked) return;
+    if (!items.length || lock.current) return;
+    lock.current = true;
     setBusy(true);
     try {
-      let text = clientPropertyShare(item);
-      if (photos && shareablePropertyPhotoUrls(item.photoUrls).length) {
-        const gallery = await api<{ url: string }>(`/inventory/${item.id}/photo-gallery`, { method: 'POST' });
-        text = propertyGalleryDraft(text, gallery.url);
+      const descriptions: string[] = [];
+      for (const item of items) {
+        assertAccountContext(owner);
+        if (!['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN')) throw new Error('Request property detail access before sharing.');
+        let text = clientPropertyShare(item);
+        if (photos && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
+          const gallery = await api<{ url: string }>(`/inventory/${item.id}/photo-gallery`, {
+            method: 'POST',
+            body: { includeVideos: true },
+            ownerContext: owner,
+          });
+          text = propertyGalleryDraft(text, gallery.url, !!shareablePropertyVideoUrls(item.videoUrls).length);
+        }
+        descriptions.push(text);
       }
-      onDraft(text);
+      assertAccountContext(owner);
+      setMessages(propertyShareMessages(descriptions));
+      setSent(0);
+      setStopped(false);
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   }
-  if (!canBrowse) return <Txt color="muted">Inventory access is required to choose a property. Ask your Broker Admin to enable Inventory view permission.</Txt>;
+  async function sendAll() {
+    if (!onSend || lock.current || stopped || !messages.length || sent) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const result = await sendPropertyBatch(
+        messages,
+        async (text) => {
+          assertAccountContext(owner);
+          if (!mounted.current) return false;
+          return onSend(text);
+        },
+        setSent,
+      );
+      setStopped(!result.complete);
+      if (result.complete) toast.success('All property messages accepted for sending. Delivery status is shown in Inbox.');
+    } catch (error) {
+      setStopped(true);
+      toast.error(errorMessage(error));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  if (!canBrowse) return <Txt color="muted">Ask your Broker Admin for Inventory view access to choose properties.</Txt>;
   return (
-    <>
-      <VisitPropertyPicker open value={item} onChange={setItem} purpose="photos" />
-      {item && (
+    <View style={{ gap: 12 }}>
+      {!messages.length && <VisitPropertyPicker open value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />}
+      {!messages.length && (
         <>
-          <Txt>{clientPropertyShare(item)}</Txt>
-          {locked ? (
-            <Button title="Request access from property page" variant="secondary" onPress={() => router.push(`/inventory/${item.id}`)} />
-          ) : (
-            <>
-              <Chip label="Include photo gallery link" active={photos} onPress={() => setPhotos(!photos)} />
-              {!item.photoUrls?.length && <Txt color="muted">No photos recorded. Property details can still be shared.</Txt>}
-              <Button title="Add property to message" loading={busy} onPress={() => void prepare()} />
-            </>
-          )}
+          <Chip
+            label="Include photo and video gallery links"
+            active={photos}
+            onPress={() => {
+              if (!lock.current) setPhotos(!photos);
+            }}
+          />
+          <Button title={`Preview ${items.length} properties`} loading={busy} disabled={!items.length} onPress={() => void prepare()} />
         </>
       )}
-    </>
+      {!!messages.length && (
+        <>
+          <Txt v="bodyStrong">
+            {items.length} properties · {messages.length} messages · {sent} accepted
+          </Txt>
+          {messages.map((message, index) => (
+            <View key={index} style={{ gap: 8 }}>
+              <Txt v="caption">
+                Message {index + 1}
+                {index < sent ? ' · accepted' : ''}
+              </Txt>
+              <Txt>{message}</Txt>
+              {!onSend && (
+                <Button
+                  title={`Add message ${index + 1} to draft`}
+                  variant="secondary"
+                  onPress={() => {
+                    assertAccountContext(owner);
+                    addDraft(message);
+                  }}
+                />
+              )}
+            </View>
+          ))}
+          {onSend && (
+            <Button title={`Send all ${messages.length} messages`} loading={busy} disabled={busy || !!sent || stopped} onPress={() => void sendAll()} />
+          )}
+          {messages.length === 1 && !sent && !stopped && (
+            <Button
+              title="Add properties to editable draft"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => {
+                assertAccountContext(owner);
+                addDraft(messages[0]);
+              }}
+            />
+          )}
+          {stopped && (
+            <Txt color="muted">
+              Sending stopped. Check the last message in Inbox before retrying; it may already have been accepted. Remaining messages were not sent.
+            </Txt>
+          )}
+          {!sent && !stopped && <Button title="Change selection" variant="ghost" disabled={busy} onPress={reset} />}
+        </>
+      )}
+    </View>
   );
 }

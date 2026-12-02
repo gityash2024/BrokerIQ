@@ -3116,6 +3116,7 @@ model InventoryDetailAccess {
 
 model InventoryPhotoGallery {
   id String @id
+  includeVideos Boolean @default(false)
   inventoryId String @unique
   createdById String
   createdAt DateTime @default(now())

@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
+  prepareShareDrafts,
+  leadInboxDraftTarget,
   clientPropertyShare,
   formatINR,
   hasDelegatedAccess,
@@ -12,12 +14,14 @@ import {
   floorLabel,
   propertyGalleryDraft,
   shareablePropertyPhotoUrls,
+  shareablePropertyVideoUrls,
 } from '@brokeriq/shared';
 import { cn } from '@/lib/utils';
 import { captureAccountContext, assertAccountContext, errorMessage } from '@/lib/api';
+import { readInboxDraft, prepareInboxDraft } from '@/lib/inbox-drafts';
 import { openLeadInbox } from '@/lib/inbox-composer';
 import { SharePhotoFilesOnMobile } from './share-photo-files-on-mobile';
-import { LeadPicker } from './lead-picker';
+import { MultipleLeadPicker } from './lead-picker';
 import { usePropertyGallery } from '@/lib/property-gallery';
 import { useAuth } from '@/lib/auth';
 import type { LeadInboxChannel, LedgerItem } from '@brokeriq/shared';
@@ -27,6 +31,7 @@ export interface InventoryItemForWhatsApp {
   propertyType?: LedgerItem['propertyType'];
   availability?: LedgerItem['availability'];
   photoUrls?: string[];
+  videoUrls?: string[];
   sector?: string | null;
   houseNo?: string | null;
   ownerName?: string | null;
@@ -62,7 +67,9 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
   const [customText, setCustomText] = useState('');
   const [includePhotos, setIncludePhotos] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [client, setClient] = useState<{ id: string; name?: string | null; phone: string } | null>(null);
+  const [client, setClient] = useState<{ id: string; name?: string | null; phone: string }[]>([]);
+  const [prepared, setPrepared] = useState<{ prepared: string[]; conflicts: string[] } | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [channel, setChannel] = useState<LeadInboxChannel>('WHATSAPP');
   useEffect(() => {
     if (open) owner.current = captureAccountContext();
@@ -91,20 +98,38 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
       setCustomText(generateMessage(templateType));
       setCopied(false);
       setIncludePhotos(true);
-      setClient(null);
+      setClient([]);
+      setPrepared(null);
     }
   }, [item, templateType, generateMessage]);
 
-  const gallery = usePropertyGallery(item?.id, open && !!shareablePropertyPhotoUrls(item?.photoUrls).length);
+  const gallery = usePropertyGallery(
+    item?.id,
+    open && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length),
+    true,
+  );
   if (!item) return null;
   const photos = shareablePropertyPhotoUrls(item.photoUrls);
+  const videos = shareablePropertyVideoUrls(item.videoUrls);
+  const hasMedia = !!(photos.length || videos.length);
 
   const handleSend = async () => {
     try {
       assertAccountContext(owner.current);
       if (templateType === 'client') {
-        if (!crmAllowed || !client) return toast.error('Choose an authorized CRM lead first.');
-        await openLeadInbox(client.id, includePhotos && gallery.data ? propertyGalleryDraft(customText, gallery.data.url) : customText, channel);
+        if (!crmAllowed || !client.length || preparing) return toast.error('Choose authorized CRM leads first.');
+        const message = includePhotos && gallery.data ? propertyGalleryDraft(customText, gallery.data.url, !!videos.length) : customText;
+        if (client.length === 1) return await openLeadInbox(client[0].id, message, channel);
+        setPreparing(true);
+        setPrepared(
+          await prepareShareDrafts(
+            client.map((lead) => lead.id),
+            message,
+            (leadId) => readInboxDraft(leadInboxDraftTarget(leadId, channel), owner.current),
+            (leadId, text) => prepareInboxDraft(leadInboxDraftTarget(leadId, channel), text, owner.current),
+          ),
+        );
+
         return;
       }
       const text = encodeURIComponent(customText);
@@ -124,6 +149,8 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
       onOpenChange(false);
     } catch (error) {
       toast.error(errorMessage(error));
+    } finally {
+      setPreparing(false);
     }
   };
 
@@ -131,7 +158,7 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
     try {
       assertAccountContext(owner.current);
       await navigator.clipboard.writeText(
-        templateType === 'client' && includePhotos && gallery.data ? propertyGalleryDraft(customText, gallery.data.url) : customText,
+        templateType === 'client' && includePhotos && gallery.data ? propertyGalleryDraft(customText, gallery.data.url, !!videos.length) : customText,
       );
       assertAccountContext(owner.current);
       setCopied(true);
@@ -158,10 +185,15 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
           <Button
             variant="whatsapp"
             size="sm"
-            disabled={templateType === 'client' && (!crmAllowed || !client || (includePhotos && !!photos.length && !gallery.data))}
+            disabled={templateType === 'client' && (!crmAllowed || !client.length || preparing || (includePhotos && hasMedia && !gallery.data))}
             onClick={handleSend}
           >
-            <Send className="size-4" /> {templateType === 'client' ? `Open ${channel === 'EMAIL' ? 'Email' : channel} Inbox` : 'Open owner WhatsApp'}
+            <Send className="size-4" />{' '}
+            {templateType === 'client'
+              ? client.length > 1
+                ? `Prepare ${client.length} drafts`
+                : `Open ${channel === 'EMAIL' ? 'Email' : channel} Inbox`
+              : 'Open owner WhatsApp'}
           </Button>
         </div>
       }
@@ -197,23 +229,60 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
             {crmAllowed ? (
               <>
                 <p className="text-xs text-muted">Choose a CRM lead. Review the message in Inbox before sending.</p>
-                <LeadPicker value={client} onChange={setClient} />
+                <MultipleLeadPicker
+                  values={client}
+                  onChange={(next) => {
+                    setPrepared(null);
+                    setClient(next);
+                  }}
+                  disabled={preparing}
+                />
+                {prepared && (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted">
+                      {prepared.prepared.length} drafts prepared · {prepared.conflicts.length} existing drafts preserved. Review each Inbox before sending.
+                    </p>
+                    {client.map((lead) => (
+                      <Button key={lead.id} size="sm" variant="secondary" onClick={() => void openLeadInbox(lead.id, undefined, channel)}>
+                        Open {lead.name || lead.phone}
+                        {prepared.conflicts.includes(lead.id) ? ' · existing draft' : ''}
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-xs text-muted">Inbox sharing requires lead and message access. You can copy the property message or share the photos.</p>
             )}
-            {!!photos.length && (
+            {hasMedia && (
               <div className="space-y-2">
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={includePhotos} onChange={(event) => setIncludePhotos(event.target.checked)} />
-                  Include photo gallery link
+                  <input
+                    type="checkbox"
+                    checked={includePhotos}
+                    onChange={(event) => {
+                      setPrepared(null);
+                      setIncludePhotos(event.target.checked);
+                    }}
+                  />
+                  Include photo and video gallery link
                 </label>
-                <SharePhotoFilesOnMobile appUrl={`brokeriq://inventory/${encodeURIComponent(item.id)}?share=photos`} count={photos.length} />
+                {!!photos.length && (
+                  <SharePhotoFilesOnMobile appUrl={`brokeriq://inventory/${encodeURIComponent(item.id)}?share=photos`} count={photos.length} />
+                )}
               </div>
             )}
             <div className="flex gap-2">
               {(['WHATSAPP', 'SMS', 'EMAIL'] as const).map((value) => (
-                <Button key={value} size="sm" variant={channel === value ? 'primary' : 'secondary'} onClick={() => setChannel(value)}>
+                <Button
+                  key={value}
+                  size="sm"
+                  variant={channel === value ? 'primary' : 'secondary'}
+                  onClick={() => {
+                    setPrepared(null);
+                    setChannel(value);
+                  }}
+                >
                   {value === 'EMAIL' ? 'Email' : value}
                 </Button>
               ))}
@@ -239,7 +308,10 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
           <textarea
             rows={6}
             value={customText}
-            onChange={(e) => setCustomText(e.target.value)}
+            onChange={(e) => {
+              setPrepared(null);
+              setCustomText(e.target.value);
+            }}
             className="w-full resize-none rounded-2xl border border-line bg-surface p-3 text-sm leading-relaxed outline-none focus:border-brand-500 font-mono text-xs"
           />
         </div>
