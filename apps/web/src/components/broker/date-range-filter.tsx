@@ -116,6 +116,7 @@ export function DateRangeFilter({ value, onChange, className, size = 'sm', disab
     <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
       <div className="relative min-w-[145px]">
         <Select
+          aria-label="Date range"
           value={normalizedPreset}
           disabled={disabled}
           onChange={(e) => handlePresetChange(e.target.value as DatePreset)}

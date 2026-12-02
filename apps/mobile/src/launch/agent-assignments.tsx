@@ -35,7 +35,7 @@ export function AgentAssignments() {
   const rows = query.data?.agents.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase())) ?? [];
 
   return (
-    <NativeCard>
+    <NativeCard style={open ? undefined : { padding: 0, borderWidth: 0, backgroundColor: 'transparent' }}>
       <Button
         title={open ? 'Hide agent assignments' : 'Agent assignments'}
         variant="secondary"

@@ -11,7 +11,7 @@ export function WorkspaceHero({ label, title, description, children }: { label: 
         colors={['#1e1b4b', '#3730a3', '#4f46e5']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ padding: 16, borderRadius: 16, gap: 9, overflow: 'hidden' }}
+        style={{ padding: 14, borderRadius: 16, gap: 6, overflow: 'hidden' }}
       >
         <View
           pointerEvents="none"
@@ -24,7 +24,7 @@ export function WorkspaceHero({ label, title, description, children }: { label: 
             {label}
           </Txt>
         </View>
-        <Txt v="h2" color="white">
+        <Txt v="h2" color="white" style={{ fontSize: 20, lineHeight: 26 }}>
           {title}
         </Txt>
         {!!description && (

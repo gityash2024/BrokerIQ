@@ -323,13 +323,14 @@ function AdminKycManagementView({ user }: { user: any }) {
                 <div className="relative flex-1 min-w-[180px] max-w-xs">
                   <Search className="size-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
+                    aria-label="Search team KYC"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="खोजें — नाम, फ़ोन या ईमेल..."
                     className="pl-9 pr-7 h-9 text-xs"
                   />
                   {searchQuery && (
-                    <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
+                    <button type="button" aria-label="Clear KYC search" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
                       <X className="size-3.5" />
                     </button>
                   )}
@@ -337,7 +338,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                 {/* Status filter dropdown */}
                 <div className="w-36">
-                  <Select value={filter} onChange={(e) => setFilter(e.target.value as any)} className="h-9 text-xs">
+                  <Select aria-label="KYC status" value={filter} onChange={(e) => setFilter(e.target.value as any)} className="h-9 text-xs">
                     <option value="ALL">सभी स्टेटस (All)</option>
                     <option value="PENDING">लंबित (Pending)</option>
                     <option value="VERIFIED">प्रमाणित (Verified)</option>
@@ -348,7 +349,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                 {/* Role filter */}
                 <div className="w-36">
-                  <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)} className="h-9 text-xs">
+                  <Select aria-label="KYC team role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)} className="h-9 text-xs">
                     <option value="ALL">सभी रोल्स (All Roles)</option>
                     <option value="SUB_BROKER_ADMIN">Sub-Broker Admin</option>
                     <option value="BROKER_AGENT">केवल एजेंट्स (Agents)</option>
@@ -358,7 +359,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                 {/* Agent dropdown filter */}
                 <div className="w-44">
-                  <Select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
+                  <Select aria-label="KYC team member" value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
                     <option value="ALL">सभी एजेंट्स (All Agents)</option>
                     {members.map((m: any) => (
                       <option key={m.id} value={m.id}>
@@ -373,7 +374,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                 {/* Sort by */}
                 <div className="w-36">
-                  <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
+                  <Select aria-label="Sort KYC submissions" value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
                     <option value="PENDING_FIRST">समीक्षा लंबित पहले</option>
                     <option value="RECENT">हालिया सबमिशन पहले</option>
                     <option value="NAME_ASC">नाम (A से Z)</option>
