@@ -39,3 +39,8 @@ test('a transport failure cannot trigger a second send', async () => {
   );
   assert.equal(attempts, 1);
 });
+test('uses the current channel limit rather than applying the WhatsApp limit to SMS', () => {
+  const messages = propertyShareMessages(['a'.repeat(900), 'b'.repeat(900)], 1600);
+  assert.equal(messages.length, 2);
+  assert.ok(messages.every((text) => text.length <= 1600));
+});

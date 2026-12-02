@@ -20,8 +20,10 @@ export function InboxPropertyShare({
   onDraft,
   onSend,
   draftPrefix = '',
+  messageLimit = 4096,
 }: {
   draftPrefix?: string;
+  messageLimit?: number;
   onDraft: (draft: string) => void;
   onSend?: (text: string) => Promise<boolean>;
 }) {
@@ -42,7 +44,7 @@ export function InboxPropertyShare({
   const [messages, setMessages] = useState<string[]>([]);
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= 4096;
+  const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= messageLimit;
   const addDraft = (message: string) => {
     assertAccountContext(owner);
     if (!draftFits(message)) return toast.error('Your existing draft is preserved. Send these property messages separately.');
@@ -79,7 +81,7 @@ export function InboxPropertyShare({
         descriptions.push(text);
       }
       assertAccountContext(owner);
-      setMessages(propertyShareMessages(descriptions));
+      setMessages(propertyShareMessages(descriptions, messageLimit));
       setSent(0);
       setStopped(false);
     } catch (error) {

@@ -457,6 +457,7 @@ export default function WaThread() {
           {propertyOpen && (
             <InboxPropertyShare
               draftPrefix={text}
+              messageLimit={sms ? 1600 : email ? 20000 : 4096}
               onSend={mode === 'send' ? (text) => send({ text }, true) : undefined}
               onDraft={(draft) => {
                 edited.current = true;
