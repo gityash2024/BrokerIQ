@@ -1,15 +1,18 @@
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useState } from 'react';
-import { View, type StyleProp, type ImageStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ImageStyle } from 'react-native';
+import { RefreshCw } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import { privateMediaPath } from '@brokeriq/shared';
 import { api, API_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useTheme } from '@/lib/theme';
 import { Button, Row, Txt } from '@/ui';
 
 type Preview = { data: string; contentType: string; pages: number; page: number; scope: string; src: string };
-export function KycMedia({ uri, style }: { uri: string; style?: StyleProp<ImageStyle> }) {
+export function KycMedia({ uri, style, thumbnail = false }: { uri: string; style?: StyleProp<ImageStyle>; thumbnail?: boolean }) {
   const { user } = useAuth();
+  const { c } = useTheme();
   const scope = `${user?.id}:${user?.role}:${user?.organization?.id}`;
   const [page, setPage] = useState(1),
     [attempt, setAttempt] = useState(0);
@@ -40,7 +43,17 @@ export function KycMedia({ uri, style }: { uri: string; style?: StyleProp<ImageS
   const current = preview?.scope === scope && preview.src === uri && preview.page === page ? preview : null;
   return (
     <View style={[{ flexShrink: 1, width: '100%' }, style]}>
-      {error ? (
+      {error && thumbnail ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry KYC document preview"
+          accessibilityHint={error}
+          onPress={() => setAttempt(attempt + 1)}
+          style={{ flex: 1, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <RefreshCw size={20} color={c.danger} />
+        </Pressable>
+      ) : error ? (
         <View>
           <Txt v="caption">{error}</Txt>
           <Button title="Retry" size="sm" variant="secondary" onPress={() => setAttempt(attempt + 1)} />

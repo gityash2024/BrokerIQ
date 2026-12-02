@@ -19,13 +19,17 @@ parser.add_argument('archive', type=Path)
 parser.add_argument('--identity', type=Path, required=True)
 parser.add_argument('--database', required=True)
 parser.add_argument('--base-archive', type=Path, help='Previously verified encrypted base; fresh manifest/dump always come from the main archive')
+parser.add_argument('--base-identity', type=Path, help='Identity for a base archive encrypted before key rotation')
+parser.add_argument('--pg-port', type=int, default=5432, help='Local scratch PostgreSQL port')
 args = parser.parse_args()
+if not 1024 <= args.pg_port <= 65535:
+    raise SystemExit('Invalid local scratch PostgreSQL port')
 if not re.fullmatch(r'brokeriq_restore_[a-z0-9_]+', args.database):
     raise SystemExit('Only a new BrokerIQ scratch database is permitted')
 archive = args.archive.resolve()
 if not archive.is_file() or not archive.name.endswith('.tar.age'):
     raise SystemExit('An existing encrypted backup is required')
-env = {**os.environ, 'PGHOST': 'localhost', 'PGPORT': '5432', 'PGUSER': getpass.getuser(), 'PGDATABASE': args.database}
+env = {**os.environ, 'PGHOST': '127.0.0.1', 'PGPORT': str(args.pg_port), 'PGUSER': getpass.getuser(), 'PGDATABASE': args.database}
 for key in ('PGPASSWORD', 'PGSERVICE', 'PGSERVICEFILE', 'PGOPTIONS'):
     env.pop(key, None)
 
@@ -34,6 +38,7 @@ with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent)
     dump = Path(temporary) / 'database.dump'
     manifest = None
     media = {}
+    fresh_media = set()
     archives = ([args.base_archive.resolve()] if args.base_archive else []) + [archive]
     archive_hashes = []
     for source_archive in archives:
@@ -42,7 +47,8 @@ with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent)
         with source_archive.open('rb') as stream:
             archive_hashes.append({'archive': source_archive.name, 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()})
         current = source_archive == archive
-        decrypt = subprocess.Popen(['age', '--decrypt', '-i', str(args.identity), str(source_archive)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        identity = args.base_identity if not current and args.base_identity else args.identity
+        decrypt = subprocess.Popen(['age', '--decrypt', '-i', str(identity), str(source_archive)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             with tarfile.open(fileobj=decrypt.stdout, mode='r|') as tar:
                 for item in tar:
@@ -71,6 +77,8 @@ with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent)
                         if '..' in Path(item.name).parts:
                             raise RuntimeError('Unsafe media path')
                         media[item.name] = {'sha256': digest.hexdigest(), 'bytes': item.size}
+                        if current:
+                            fresh_media.add(item.name)
                     elif data is not None:
                         manifest = json.loads(data)
             # Drain every age stream so its authenticated final chunk is checked.
@@ -90,8 +98,10 @@ with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent)
     if actual_dump_hash != manifest['dumpSha256']:
         raise RuntimeError('Database dump checksum mismatch')
     expected = {f['path']: {'sha256': f['sha256'], 'bytes': f['bytes']} for f in manifest['files']}
-    if expected != media:
+    if any(media.get(name) != value for name, value in expected.items()) or fresh_media - expected.keys():
         raise RuntimeError('Media checksum/count mismatch; no restore acceptance')
+    # A retained base may contain files deleted since its snapshot; the fresh manifest defines current media.
+    media = {name: media[name] for name in expected}
     existing = subprocess.run(['psql', '-XAt', '-d', 'postgres', '-c', "SELECT 1 FROM pg_database WHERE datname='" + args.database + "'"], env=env, capture_output=True, text=True, check=True)
     if existing.stdout.strip():
         raise RuntimeError('Scratch database already exists; refusing overwrite')

@@ -1,4 +1,5 @@
 import { NativeConnectProfile } from '@/launch/connect-profile';
+import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Alert, View, Linking, TouchableOpacity, Share } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -543,7 +544,8 @@ export default function BrokerSettings() {
         {/* App Version Info Footer */}
         <View style={{ alignItems: 'center', paddingVertical: 10, gap: 2 }}>
           <Txt v="caption" color="muted" style={{ fontSize: 11 }}>
-            BrokerIQ Mobile Enterprise v2.2.1 (Build 37)
+            BrokerIQ Mobile Enterprise v{Constants.expoConfig?.version ?? '—'}
+            {Constants.expoConfig?.extra?.release?.versionCode != null ? ` (Build ${Constants.expoConfig.extra.release.versionCode})` : ''}
           </Txt>
           <Txt v="caption" color="muted" style={{ fontSize: 10 }}>
             Automated Real Estate Operating System

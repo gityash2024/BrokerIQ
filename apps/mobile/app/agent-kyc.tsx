@@ -594,7 +594,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
               </Txt>
               {currentAadhaarDoc ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 8 }}>
-                  <KycMedia uri={currentAadhaarDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
+                  <KycMedia thumbnail uri={currentAadhaarDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
                   <View style={{ flex: 1 }}>
                     <Txt style={{ fontSize: 12, fontWeight: '700', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
                     <Txt v="caption" color="muted" numberOfLines={1}>
@@ -682,7 +682,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
               </Txt>
               {currentPanDoc ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 8 }}>
-                  <KycMedia uri={currentPanDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
+                  <KycMedia thumbnail uri={currentPanDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
                   <View style={{ flex: 1 }}>
                     <Txt style={{ fontSize: 12, fontWeight: '700', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
                     <Txt v="caption" color="muted" numberOfLines={1}>

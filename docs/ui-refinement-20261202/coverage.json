@@ -27,8 +27,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fa63ac30ed79da227a0f94402497fb2cd107b482abb8e009eef2d36f17afeb8e"
     },
     {
@@ -48,8 +48,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "52ff0eb12889cce2bfd7015f518592a146b5cfb1ef27febb719611d9e9fb1a9f"
     },
     {
@@ -69,8 +69,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "065fdcf7361a7f01f251d93b4bdf9258d52975f5d2aeead4d3576c4d224d6e9c"
     },
     {
@@ -83,8 +83,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3d25326822b3b1c9b6a2bb11fcd3ebd499a8cc3f92ca9a8a3f98f869c40257ee"
     },
     {
@@ -104,8 +104,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "77a0dcc9a6177fde5abbbc00c1f4555c75758290b6c74e3b06c0be6e9fbfe7ac"
     },
     {
@@ -125,8 +125,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "bf4a4593891a82b4f703a4e44121756f607f6ebaf17c45c43692f11e0ed4a9e3"
     },
     {
@@ -141,8 +141,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "06246ca242c79ab93d55947fc12d0859ee783afa52d3ee49c0caf662223c59cc"
     },
     {
@@ -157,8 +157,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "bdd97b9ac050d27dd9210e236f3f2dd5df0a9d3e0a23b4642020a464ebac40d7"
     },
     {
@@ -178,8 +178,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "bc96feba46ebbbd52e21f24c94e570b53bc20b6b9e42037b23b731d12ff52910"
     },
     {
@@ -199,8 +199,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "13b3f82fc9958a483d0a7a4e0d9ae085aae26413fadf5ab96437fd9f3b566045"
     },
     {
@@ -220,8 +220,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "aac74bade9ef2c67a4a5eb39d529363e4fedcea84ac943892cba88f476736900"
     },
     {
@@ -241,8 +241,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "62688a990da61a15b316443d1a74e9468810aeea1ab5135d9f0501912859541e"
     },
     {
@@ -262,8 +262,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "19003f1a648a8fdd712a2d838855c3be9e83e15bbce1b6e1b4b06426ceec913c"
     },
     {
@@ -283,8 +283,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1e57a845750599da50e20fd5504dc9cd74cec37701e5eb90e4a6a623521e64a9"
     },
     {
@@ -304,8 +304,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e44b6ecd68bce3aaec6d0b2b0ea8da3beec48b4e667034c10865ee0e8efe7142"
     },
     {
@@ -325,8 +325,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2dde68aa9a1900975d2bacad9915521f404eba727b04c17e4d0b5646b256d4fa"
     },
     {
@@ -346,8 +346,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f8dbaebf6bfc592be08f47d524eb984557d994d27bfcd2b6e397ca42c038289f"
     },
     {
@@ -367,8 +367,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f1378fa6b63f6601da11ee66d7fa6407e0b08ad10a1fe09b81f352687dc2802e"
     },
     {
@@ -388,8 +388,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "664243a759ef6ab12deb1cf303c6274fd899cb1665ffda400cbc63214e297f86"
     },
     {
@@ -409,8 +409,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f46cc8fc41588ba534ab37db39b14d4e1342039fdd9a4103f2aac50c898dee20"
     },
     {
@@ -430,8 +430,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "883a8707fda8180173d42a710357b485943b8b95880ce26c276f6ef9c010f3d2"
     },
     {
@@ -451,8 +451,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "073d6919b705f405dfe3ff96c5993f65f7be811a72957b0b8eb0de572555e304"
     },
     {
@@ -472,8 +472,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5be3761ede2d09f9dad0a9df25fe87703d08b73788fb7dde4599755044524f1d"
     },
     {
@@ -493,8 +493,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "45671a9054777b5f278ff178323cb85715a19885992e1f46df40260ccc834db9"
     },
     {
@@ -514,8 +514,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "745f614d278ea09c8d22234944d8ca96b69c23dd21295b3db1e5dc6752d019d4"
     },
     {
@@ -535,8 +535,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "780087639f1612756a4b6fb099d0963e06f1740e3c813115dad9d85ff4bfd72c"
     },
     {
@@ -556,8 +556,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8e2ed5ed49eddb2c0bd355b6dbff9e472225a1a3cb92eb854b9ce6d5344e5dce"
     },
     {
@@ -577,8 +577,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "366c8f260d05dfe7d78e11db6270f124a48160fea8826991efa5dbc73eec4189"
     },
     {
@@ -598,8 +598,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "c2d4d93510265492f1da3e350f95efc20ea91a4f01f1a824db01c8638b5a3208"
     },
     {
@@ -619,8 +619,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "28693104b38bf3cc1561c032563b91e7ab31251a8ec218e8a0020551b79abc04"
     },
     {
@@ -640,8 +640,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fc5550c14d0ad2e0aaafacfae882f81234e44edf6b7eca0c9b794f05d4d3bbc2"
     },
     {
@@ -661,8 +661,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2d42ab83f7b08070765a0a200dee17bd60ceff0b12aa1aad2f096c99214ac8d5"
     },
     {
@@ -682,8 +682,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "77fabdb73129a684e51e483c217ca0fa9de561a21ed479af800dcb6a62d761f2"
     },
     {
@@ -703,8 +703,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "67079f928632b6261693268c7aca2e2af6eed2db7823e0f115dbf13dec3e3b0b"
     },
     {
@@ -724,8 +724,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5998b239cca5e26fa31491ada71f57cc8919025c0fc6e85228c1488b3115a400"
     },
     {
@@ -738,8 +738,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "43e116475f86ff9840e945f6cd3739737e7a341a5d1e1071ef7f9832d6eefcc1"
     },
     {
@@ -752,8 +752,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "09528ad3b212ab1df6ff8f8cdee8c30301f8000faf0c45aff88b30c4cce26651"
     },
     {
@@ -766,8 +766,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1dde0bf8145ec61dcd7144f3d903d696a1dfb32a34ee27ae8beeff0d737f086b"
     },
     {
@@ -780,8 +780,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b91888a6f103f7b8771478b1b09740a3ba3d9e50d5698bb64abdbefb3b7a81b3"
     },
     {
@@ -794,8 +794,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "76ba2729f34e50bfb47a24b54f927c384bac9bd727ead100c232d9e9b5dc62a1"
     },
     {
@@ -808,8 +808,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1287184e60006e4a0a189500fc7ca180988bba0023804e16d34384e6f8db2702"
     },
     {
@@ -822,8 +822,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2f3b393278fd31584b88b7a254f96b187959866553a3ac0c4a326a39303fbf9d"
     },
     {
@@ -836,8 +836,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "52fb01a10ede4ebaa493834dd5d5e1368f8dc26f9d79663308671203fc0bdf82"
     },
     {
@@ -850,8 +850,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "478e4c6c492a74c6ba2c36304d6e7c6b55084abf7b88a9aec8f962d29bc4fdc8"
     },
     {
@@ -864,8 +864,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "302f13d5f5a1cf3b98f9211951345853ba05a685bf7edb176aee4f17ee116b4a"
     },
     {
@@ -878,8 +878,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb124cf6b2f3a657e73c5a675d48c797e8b38d01fb8d7002b54dbaf8e28d4f1a"
     },
     {
@@ -892,8 +892,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0dbca3a00f954368cd7ca92ea5738a41361563d9d92f6987051466d5424c51b7"
     },
     {
@@ -906,8 +906,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7247e3a2977c4c4cdc234fe48570ad6d0154ecbf9a746ab79e215fbe786afc47"
     },
     {
@@ -920,8 +920,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "653f47317c15095e8c6177a6328b1b27c14b7d9029c954b1101b3a18924f08ac"
     },
     {
@@ -934,8 +934,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "d162e62135663f9d2592d773782f5a2da2f1ea3deefa13366e15609acd95935e"
     },
     {
@@ -948,8 +948,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "a63a633979daafa76b065906402e619039880953ba963d6448994469fd8145a4"
     },
     {
@@ -962,8 +962,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3a986a082b3b1bc1936fb9de123270509caf9bde8865ce01a25a6918e9aef599"
     },
     {
@@ -976,8 +976,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8920d5e80b96208a1348799c9a6c31eddc03fdf18b0f1d05d8d56cb2af3ea6aa"
     },
     {
@@ -990,8 +990,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "18264280bfaafbb1836a54b5909beb9083b6e1d4a2a6e93e9cb2c925432635fe"
     },
     {
@@ -1006,8 +1006,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "4384d989526ce647081d50e91213d85cae2d94895dd54152a2742faec2ab6291"
     },
     {
@@ -1022,8 +1022,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0acfc5af547ee84455a15deed13c699dc88c61a50b5afd1dfc0fe37d71c897e9"
     },
     {
@@ -1038,8 +1038,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3279eebd8b4527d44fc353c8b37ba251148e0cd1054fa00dae0b0eefa4deafcf"
     },
     {
@@ -1054,8 +1054,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "add46ac0db8de18d9035f09f11e926514c50ed77779628867d32cea7c18e8bd3"
     },
     {
@@ -1070,8 +1070,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "55fca76c3cf58d0c2f4c0781256d659a88e914173491f5e08f76be9c55cf0dae"
     },
     {
@@ -1086,8 +1086,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "00f362209dad8101308470332e517101db320f1458f697e3e0b32e0cccde09ce"
     },
     {
@@ -1102,8 +1102,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fa0af004f1b0f9e8b298fb5c889599d2589fa49324a3750c0d20b62d82cae01a"
     },
     {
@@ -1118,8 +1118,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb5fbabb7f132357f6ac58d9128302960a13c3458a97d137d43b3f3ba5f65d0e"
     },
     {
@@ -1134,9 +1134,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "70727dad651abf7bad26cd3fe9e1d66aa47049ecafa4112c7048babf6ce1b262"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "e46bf737a616a4f65f3e2c6c0e3f2b7a977ce80dc9facad2ada9157e20bd59f0"
     },
     {
       "platform": "web",
@@ -1150,8 +1150,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1912fcb937665d5363662bee6a5377230e14051e3d2a415a107597bd7a2ad7a6"
     },
     {
@@ -1166,8 +1166,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0a2c560940dec0651b67c367af5cfa86605c72efabe6d93110cd0f3f73c30c7d"
     },
     {
@@ -1182,8 +1182,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb6aeac63bc45e86d295f1b4b54cecd25fc484d705131f77b1bdc316d6204864"
     },
     {
@@ -1198,8 +1198,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5c2ed4bbef945940da10b629cbf37d444eafea05370e033546e90498454b0de8"
     },
     {
@@ -1214,8 +1214,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "381e6d3062fcac00a2f7b49ba497f30e14ef75858c5aebc1258c18a8385416d8"
     },
     {
@@ -1230,8 +1230,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "c8e9253529e5372755dd06892e02a234fc9db38744856a736ca078ca3fc39c7a"
     },
     {
@@ -1246,8 +1246,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "9d4b3ca39c7750b774ad0d09d2b9e8053d0be508c7e804119adb915a20f92216"
     },
     {
@@ -1262,8 +1262,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0f57fa2502c7218009c70c898b38798c7cd65b6956477ddca77ae375855ee6f2"
     },
     {
@@ -1278,9 +1278,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "d7f277ba417afe3a1a1125ba5071e18c585b170bf5a55ba9de74b6979e5e18fc"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "a3feb2c87a675dd144f4f55f08ed8a8928611881476e8a71c31919d81f647c63"
     },
     {
       "platform": "web",
@@ -1294,8 +1294,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "cbc7d5cfd12cb130cceba0d02447ed159194507b264077ce8b287f4e6b1b70b5"
     },
     {
@@ -1310,8 +1310,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "ddeb86ffa1f1edfecd126bad4451b0047aca0ecbab9d728b75de6f89746d3b54"
     },
     {
@@ -1326,8 +1326,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "087efa8a198a1649c1bb3b99ced1739eaac31b7f3f1ca764a21a8bbbce5c0516"
     },
     {
@@ -1342,8 +1342,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b98e9335ad053ffc3ffa52c141f4366ae5935b4568c58d80330753bd3eab0b18"
     },
     {
@@ -1358,8 +1358,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b601ada09beac5e5cc37d099b0d21fa0e792d9e2a131e77a98aa095a28a7d8ee"
     },
     {
@@ -1374,8 +1374,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e5051a9c701614f8f8e9c048514f026719a4fb90256867686c9248d98ecc82c9"
     },
     {
@@ -1390,8 +1390,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "65e2b4a536779673843a996bd25a1481c2e4d61a6d158a7c4c2b1627578d9c85"
     },
     {
@@ -1406,8 +1406,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5fd92e38b133d3f756f3a6b2d32baccd40e971ba8a5e12c260b40b876f571bf5"
     },
     {
@@ -1422,8 +1422,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "bbc58ad1f86bf8ecfb151cc8e323bbc2046cd5db7fee647b5ab334513f13d8f9"
     },
     {
@@ -1438,8 +1438,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "805a4dbe056d5f5ca1d313bd8bd9d5fea30593c9a0798d15447ab667e4cbd0ea"
     },
     {
@@ -1454,9 +1454,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "5bbdb63db35a1096911d9f26d3727bae2286e4858bcc40cee5cceb742cc08846"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "b0152ac05523d78d766f43f64ecd52a77830b0280d345304fff0c4cc8a29d7d5"
     },
     {
       "platform": "web",
@@ -1470,8 +1470,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3aa23de569a30deb8fd8696e83d871fc241737e20c67d5858cad51aa6c223551"
     },
     {
@@ -1486,8 +1486,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2fd2c847b859a1b75e48d8621e58e8ffdf777ef3a309223422eec83410af38f9"
     },
     {
@@ -1502,8 +1502,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "556d1e2bbf63c64a63da64fac4ec37c98e24cd3b834bb65a725b9703a1a256b4"
     },
     {
@@ -1518,8 +1518,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "56a03e70ffbafa8c8614b5fcca5dc102a668dceef3e9d95d2079a3716be3d576"
     },
     {
@@ -1534,8 +1534,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb124cf6b2f3a657e73c5a675d48c797e8b38d01fb8d7002b54dbaf8e28d4f1a"
     },
     {
@@ -1550,8 +1550,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0e87c273557288f3194cdb7f8ed9ce606ba9802ee4056c2bb6b4b57ab554224b"
     },
     {
@@ -1566,8 +1566,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0c583048cd2a69ad92cb4b32d4f97342b627b85728be08bc14856b43f59c38d6"
     },
     {
@@ -1582,8 +1582,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "c6d38a5aa25d389c368642ea64ee1463db35014e04011629aec1019fc7b5057a"
     },
     {
@@ -1598,8 +1598,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7c2ea25261c20e29c2d56b98d68f5b4ef05aa84fb0d81786adf4094f8a0e24df"
     },
     {
@@ -1614,8 +1614,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "a803f08a161443c57711836e60180bca4dfbfea1339be80bb63007f77f15206b"
     },
     {
@@ -1630,8 +1630,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eae0c6f7725bf1fa51f547bbae6c64bf4d3f8463b3819d0780ab80325c08a296"
     },
     {
@@ -1646,8 +1646,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "a10f0591a5253d5253ae351e595896f4029a2cd7a1c4b066d7df6a7ef6495bb3"
     },
     {
@@ -1662,8 +1662,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8cdc623b350f400ad372559cd1fe5b302d409d2ec953d11ccdc27afbc0febe02"
     },
     {
@@ -1678,8 +1678,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "9237457bf95daa9d1ed38fb6448187f48cb141a791807e7dd316012d150f8241"
     },
     {
@@ -1694,8 +1694,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5d4859bfa33cc9e1549359ba4827253bb21d95d9eba1efaf9bcc0de8886d27fb"
     },
     {
@@ -1710,9 +1710,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "613e9d3a54940007a7d08326b2dfbd8c5e2ed44e45a358b28d545fc38abe6101"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "cf1c2f3b5456c8a25101d83cb9859cc7d0f3f5fb4bb4fe79287211d6303c69c9"
     },
     {
       "platform": "web",
@@ -1726,8 +1726,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "03537ca9313ad6b60f819e46b86d08562502aa1623f9102cf9bd0488caa7f352"
     },
     {
@@ -1742,8 +1742,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "88bcbe2a8adbd8c87c02700210140ba5b8b6fa042d8ae997aa6efe86114c662b"
     },
     {
@@ -1758,8 +1758,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1a34219042856869c458d3b57371cbbaf1a1756c6a70fd06fad798342b00eae5"
     },
     {
@@ -1774,8 +1774,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5b7039467fe9b87dfaf77b14e549261ada0f57f215c89721e5a7961c445d90ad"
     },
     {
@@ -1790,8 +1790,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3c3f2eeb7eb96c4a6beb665f62217ed3838de538214ec7564b85eb420a7eb78b"
     },
     {
@@ -1806,8 +1806,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "41f95124347fe84d8073e70b364f47ace0f6507ab53b83b21ef0e3cabc8473a5"
     },
     {
@@ -1822,8 +1822,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e1711198ea7fd9b3c596e6786ee65702cfa6a2946b4ede7b20a67238a9da1a0f"
     },
     {
@@ -1838,8 +1838,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "840b5385e3879e798ad83c69594074d4831f2676e9cb86021c278f2f00057c6e"
     },
     {
@@ -1854,8 +1854,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "86fc4cd9553bfc80c5fdbb1e210e13f24dc5345a308c49d20cb55fc5ddac95ea"
     },
     {
@@ -1870,8 +1870,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b0cd36eedb7d1ba93007bbbcca5a0ee500b2e47152953497f5c9889af6d8e041"
     },
     {
@@ -1886,8 +1886,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "32837261e701a2fdc958d2e676ab96a453b21e3204747a08dfe09bdddbc1572a"
     },
     {
@@ -1902,8 +1902,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "6b62548cd80cbf178ead8737117b9295b75a2dceeed4f97f6e67e6910a8405cc"
     },
     {
@@ -1918,9 +1918,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "12097800774d8adfae7c3ecf7f26c21f660f0ff320614c0d3b3c953578bc0a58"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "b40ea4201843688f3cfba6e4f595703e9b2d02861390cf9669bd4020928df0cb"
     },
     {
       "platform": "web",
@@ -1934,8 +1934,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "6825030fd06ec4597d38512e48c8136355455d6a3f77af008c56142c6d7bb814"
     },
     {
@@ -1950,8 +1950,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "dd155f9a2cd49724c432ae7dbf348e5b3a69c1c2eca2763563ee9fe7893478b6"
     },
     {
@@ -1966,8 +1966,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "43e116475f86ff9840e945f6cd3739737e7a341a5d1e1071ef7f9832d6eefcc1"
     },
     {
@@ -1982,8 +1982,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "09528ad3b212ab1df6ff8f8cdee8c30301f8000faf0c45aff88b30c4cce26651"
     },
     {
@@ -1998,8 +1998,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "ecb29b374845e3dba853ad58945825569befeb4ea689044b259baa9b0a9d4d85"
     },
     {
@@ -2014,8 +2014,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "40c7513b2f8a83b227a766dee5fe868fbd7c79b6332a4b55cac63bb2c969be65"
     },
     {
@@ -2030,8 +2030,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "40c7513b2f8a83b227a766dee5fe868fbd7c79b6332a4b55cac63bb2c969be65"
     },
     {
@@ -2046,8 +2046,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "ab861c9842e253e7088a1d192846754f1449fa4b1a6e14059b7f975f0d28764c"
     },
     {
@@ -2062,8 +2062,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8b94a4e2abfddd896921119143b137f5c6c0ee29f3dd446a2782470e27cafc67"
     },
     {
@@ -2078,8 +2078,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2304cb27520cd7c7fab5d88bcd2f0cf336382951c3050e901dda8b9a5715ebea"
     },
     {
@@ -2094,8 +2094,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "497def19d7e7fcc9ef7831eed32cfd9a5688241c89dd086bdbab92c98552b693"
     },
     {
@@ -2110,8 +2110,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f9327afc7f3783b5ca607903e25c951552a9f9c9120d427e14ee114749c80c87"
     },
     {
@@ -2126,8 +2126,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b6a26e3cf2fd7555f079d33d2b04863668366dfa0165234b85f5b01d7d2c06f7"
     },
     {
@@ -2142,8 +2142,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "04e01d908da4f2b17ee0c4101263b4c7a253f315ef4a651c94d0e2a245cb4d90"
     },
     {
@@ -2158,8 +2158,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "04e01d908da4f2b17ee0c4101263b4c7a253f315ef4a651c94d0e2a245cb4d90"
     },
     {
@@ -2174,8 +2174,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "027ec59ca3de8f185951fe8d4904b62d33b2763d65f9af361755751509d4eea4"
     },
     {
@@ -2190,8 +2190,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b91888a6f103f7b8771478b1b09740a3ba3d9e50d5698bb64abdbefb3b7a81b3"
     },
     {
@@ -2206,9 +2206,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "e98bd178aa752d853032abd478160cd74b62480892ef58704ce3a5de0044f170"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "da212b6cd83920eb5df6f70a69ddf6a4124053caf59802791fb236f8d334fdf8"
     },
     {
       "platform": "web",
@@ -2222,8 +2222,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "cff47aa3f58f880ecce0604a28239af45ef87c52edef987853b39894576b8586"
     },
     {
@@ -2238,8 +2238,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "88192b6327c2adb028ead61e343cd1a5e3a94a3ac7dd08572ac456d0fe149dc0"
     },
     {
@@ -2254,8 +2254,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "82f559a866ebe7d148d36b1afba1add5e3bdc28d800754cb89f845a900ec7f05"
     },
     {
@@ -2270,8 +2270,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "d427419575317799e282b61afdacce03c259f25d601adbe4a1a376e369a9faf0"
     },
     {
@@ -2286,8 +2286,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3a98c95e1aac37c2b8496879af553917feea0bdc4d5b788774e03675560011e4"
     },
     {
@@ -2302,8 +2302,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "ee79b1ff3c685bbdb306e28b1d48b26a45e08cfc13e16ee96e7be22913f592f5"
     },
     {
@@ -2318,8 +2318,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "01f2600aa3dbba17a63828813abaaa905851996b54f0fd33cbcefd603dcd4583"
     },
     {
@@ -2334,8 +2334,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b3b6aa05047cbb5507ee0834e22eb55d6f41c81a02b1f2b2474412c10b71b0be"
     },
     {
@@ -2350,8 +2350,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "9d840ad60eb2b16e432ca73843ad7ac2a3492b8888d1081bf52e16417aa98813"
     },
     {
@@ -2366,8 +2366,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "FURNISHING_FOLDERS_COUNTS_MATCHING_RECORDS_AND_BACK_VERIFIED",
       "sourceSha256": "d204c599ffbe390992ab5f103dac39653688b7befc831ab79d2e2748a36cda2a"
     },
     {
@@ -2382,8 +2382,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "69135365a52d2a765e8c2cdbbfee6b03b7f1fb537ab50ae898ca9816d4d9d292"
     },
     {
@@ -2398,8 +2398,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "10c9e891697ece74b355634bb87df5f4571a7a894488ef20e4292494406c3483"
     },
     {
@@ -2414,8 +2414,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "09c12dd9ebc389bedc2e84fa7abccebceee2a4012edc19593be0273c9e8505b9"
     },
     {
@@ -2430,8 +2430,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e176fe9b312060de904b45afed9f871eeebb6f4e5cb39c4873305aedcea6ca38"
     },
     {
@@ -2446,9 +2446,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "e91a71652328c256b470f4a918d17c6f9d5be9c7f0b3b078fa425794c66d51ac"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "097e46211111472dd1f0787bb99450f6a11a7efbe74075111ea34d94c6ed6885"
     },
     {
       "platform": "web",
@@ -2462,8 +2462,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fd91644067729dd5db224f5d38b44a72b864f16c970191e5776cf7d711d48671"
     },
     {
@@ -2478,8 +2478,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "352399bad581bae8390e156072b7123dbe4955fcf40b3f782b576fcb1987501f"
     },
     {
@@ -2494,8 +2494,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e68cc336822fe87e9b6b9ad77721641ae40709c7da05eb51f9c8fb55f7c43feb"
     },
     {
@@ -2510,9 +2510,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4a53d8e1692099aa7565cc7ea352207146ee5dfd5e1fd3ca129ce2cc92bca4bf"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "3824232b63fd3bba47ff66ad1330dca68f702fd5b0cdd1453f2aa39f43919c5f"
     },
     {
       "platform": "web",
@@ -2526,8 +2526,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5e3f5a40e8cfb3fd8a0fd696e284d39e9a4f27cfce27fd325bc1ab942deb3a11"
     },
     {
@@ -2542,8 +2542,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f03c1af059d222748aa919992c587e29e73ded14a9856d64ddd3bc2c5bed9fe2"
     },
     {
@@ -2558,8 +2558,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "9b20d2297adbe142c5c27f3b66a83138982262824ee46e8a39802f6b1ba3aded"
     },
     {
@@ -2574,8 +2574,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7ec53262b7050cacf2af54bf015ff07bf40912ba47a59e8ef89d4fc5337244e7"
     },
     {
@@ -2590,8 +2590,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "d89527a5da7dcc325b0230c014feaa4ad26dcaaee73898eceded78ec90f269d2"
     },
     {
@@ -2606,8 +2606,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "2ecf66fcc9f5a5cf9d16a45cb20b9dbcbdae000538a877c83bcebbfd2a1107ff"
     },
     {
@@ -2622,8 +2622,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "6a1c8fd590a22c8128bb36298e775ff04e9b5222e4adca6cb966c701e9411fe6"
     },
     {
@@ -2638,8 +2638,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "d5c9739485ff740208e5b89e16df1343af06b7de3f212df9f5140d19cb538bd1"
     },
     {
@@ -2654,8 +2654,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb124cf6b2f3a657e73c5a675d48c797e8b38d01fb8d7002b54dbaf8e28d4f1a"
     },
     {
@@ -2670,8 +2670,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "55c125d755b84f9fc03a2061aaddc0c93be484a9e547edd235064328aebb8ff8"
     },
     {
@@ -2686,8 +2686,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "418d223b6c9b7a6872cfe8a180194b417b6c5a6f0828866d3616cc2dbe116bc8"
     },
     {
@@ -2702,8 +2702,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "548a896f24eb7d7fa21df8210b55bbbd6d52ceeb3614440f57f5efa6c190cb96"
     },
     {
@@ -2718,8 +2718,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "38363c0f1d2ea0135db7966952a4b8addd75c782f3e6f35fc85a5e76cb093c4d"
     },
     {
@@ -2734,9 +2734,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "9765414376f2fd0f4521f3f996e0648ea0ad5878cbe96d0b2208adc506a298e4"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "937f05afed50e94d3d6fe2763cdd9ad769c1ae5739b352658af451bbf2bea1f6"
     },
     {
       "platform": "web",
@@ -2750,8 +2750,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7247e3a2977c4c4cdc234fe48570ad6d0154ecbf9a746ab79e215fbe786afc47"
     },
     {
@@ -2766,8 +2766,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "af3c4e0384b7806c7544a57dab94860d648d77125ea58653ab88db2747585bd5"
     },
     {
@@ -2782,8 +2782,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0222124739d7fc8c6a51a99539581e8db883b4fa8c160fa80af284be4955327b"
     },
     {
@@ -2798,8 +2798,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0d7b1e3259b88f4cac7aec2f65fb0c21de46f67f01d038a26031370f42973ccb"
     },
     {
@@ -2814,8 +2814,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "42e76840201510bb30ee192e54ab6f4d32f5b3c1890f1515081b12c5ef59a4eb"
     },
     {
@@ -2830,8 +2830,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "276ab8cf4753815d5b563965a534d240f5f55e67392751517eb11d6551337f2b"
     },
     {
@@ -2846,9 +2846,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "02661e6034472504ecb235b1067541105e363e8f1d83e2d05cefbe50347aafc0"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "086e5dacc084d442d2083e65eba604cb8828a1267ca1976b62a48f35de71d57e"
     },
     {
       "platform": "web",
@@ -2862,8 +2862,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "5565812647f241a3d9fe2406c639ff95bebcf5c80e0f44e9abbd3000b9739dc1"
     },
     {
@@ -2878,8 +2878,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "41f95124347fe84d8073e70b364f47ace0f6507ab53b83b21ef0e3cabc8473a5"
     },
     {
@@ -2894,8 +2894,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1c5c638d8a473668ca3468881bd4c447f6ab96c99f55b4e38a0c600097bb5a3d"
     },
     {
@@ -2910,8 +2910,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f694fa3124692e5934b3e6e659562f2fb1ef2a0f43c6c767c5ea42d8023cb9ac"
     },
     {
@@ -2926,9 +2926,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "4d78c253473f3c20a43d69b9c2466a6c588597201ee818161bd456749492f7a9"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "SORT_AND_RESET_VERIFIED",
+      "sourceSha256": "8f710508e4e472c4997cdb5064c1247ec278e1dc550f9a14ea78ef212cefcb99"
     },
     {
       "platform": "web",
@@ -2942,9 +2942,9 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
-      "sourceSha256": "28c0e4998fec94edb005853c06a65913916147464aa68362743214255b2e5c81"
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
+      "sourceSha256": "aa8fceb455272ecb89496afdce8d95761fa057ecbeb18ef13bdaba3ef15d56a8"
     },
     {
       "platform": "web",
@@ -2958,8 +2958,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b2e1779e20b9c2a667f48b28393768a8f3b36efe0867de1f9988f224d04e9716"
     },
     {
@@ -2974,8 +2974,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "0412e4cf1630c520a5fb3d8dec4a61a3a22f7be3cc03cd49541107649cb67449"
     },
     {
@@ -2990,8 +2990,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8ff4897206121232674b9343dcb26015728c37d777a26286e6bba26b2d864fb3"
     },
     {
@@ -3006,8 +3006,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "8749912ca4bbe70291813da814e26491d910a049b394d11d6cfb998501701998"
     },
     {
@@ -3022,8 +3022,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "c1b4e94ef8acf2eb05b7c4a127572c3becf3bdf7c09e9b9924196352c06ee873"
     },
     {
@@ -3038,8 +3038,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "24bc6557d483d52967d44653be941af389c517722c18fec6336a0564213cc87e"
     },
     {
@@ -3059,8 +3059,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "46b42e956eed41e4bb8ec10687765c4fe89797b88f69a6afe92c4eab41bc4bac"
     },
     {
@@ -3080,8 +3080,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1c33f955098e7ba7b1ce48c0161e498a18fdfa8d1d96d1ec44cbb9a4be11c0bc"
     },
     {
@@ -3101,8 +3101,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7a15c3172b9bdd7af3f41642b72737ca3cd5717445f1b8957bb05f72e20666a9"
     },
     {
@@ -3115,8 +3115,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b336e4fa36435f352d3ffafa966094e7fb32e25fc60f9de1fd5595dfca605fb8"
     },
     {
@@ -3136,8 +3136,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "344ed97e9ce2dcb06671c70f5328386a4321d321fb600aa1bb80f171e2bc51ed"
     },
     {
@@ -3157,8 +3157,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "f22484bf368c7455e3db175f5376c19b90809cde66625be3931db83b65d86d2c"
     },
     {
@@ -3178,8 +3178,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "55c100ee75f8a6b8a711fdb59c45f507adf5874f95615d1e12638c9b3e386598"
     },
     {
@@ -3199,8 +3199,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "6224452699b1ddcb2eaab1c90aab26038220221ed8a77e416fdb814b83648059"
     },
     {
@@ -3220,8 +3220,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b91888a6f103f7b8771478b1b09740a3ba3d9e50d5698bb64abdbefb3b7a81b3"
     },
     {
@@ -3241,8 +3241,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b91c7626e9f24bfc6180e1051265226d2e227c1800fed715ab8830264ead08fd"
     },
     {
@@ -3262,8 +3262,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "17d81990e7448ec9d17798f49fb01580b44887327f77b8d06f75ff09ba45638b"
     },
     {
@@ -3283,8 +3283,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "26d522ab8634eadc50e15401b967d9c8a813483b8ee8c7e8b9976f9ffd914d0f"
     },
     {
@@ -3304,8 +3304,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "a22f44eb2ac0577f56dd294ec5092d92e3b9911211f1eee95fd6e09188ff5b48"
     },
     {
@@ -3325,8 +3325,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "eb124cf6b2f3a657e73c5a675d48c797e8b38d01fb8d7002b54dbaf8e28d4f1a"
     },
     {
@@ -3346,8 +3346,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "115585a339972f479412c2c53f083ebb42f2330d5f29686594d6342fb9c020e0"
     },
     {
@@ -3367,8 +3367,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7247e3a2977c4c4cdc234fe48570ad6d0154ecbf9a746ab79e215fbe786afc47"
     },
     {
@@ -3388,8 +3388,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "89a7182059d10f9721b05cd75d684c4e9c0b3efd6044860005c364e34550ccfa"
     },
     {
@@ -3409,8 +3409,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "17d379a5b1458bcb564ce9e19630133fb07f496ece3b6a357cf67f22beea210b"
     },
     {
@@ -3430,8 +3430,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b4a074d58703d8b488e1a25d8e6fa8acf812b565963f60b1d08b9ba8bd928fbe"
     },
     {
@@ -3451,8 +3451,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "7363c24ee0427c8d0bf1487f2c0d02c8f0a1484848d74debfd0a5cdbe445b52d"
     },
     {
@@ -3472,8 +3472,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "1236bd9af040b242467387bad98e8ae49dbc84072961c4caf48d62d34ae80023"
     },
     {
@@ -3493,8 +3493,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "b55211eb9fe109d2d0e77e53de0a4b103e91f5464e9530ed21ebdfbe2509d8da"
     },
     {
@@ -3514,8 +3514,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "bdd97b9ac050d27dd9210e236f3f2dd5df0a9d3e0a23b4642020a464ebac40d7"
     },
     {
@@ -3535,8 +3535,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "a3d87e96779a99d4a61c84093f372dd6f047062d17c6f8e487eb47eab2c39a8c"
     },
     {
@@ -3556,8 +3556,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "3a5815d0788d110aa5a61e84e5037c4e3a388ac314d51aa89a8b1df49b443330"
     },
     {
@@ -3577,8 +3577,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fe3a1a6f850685a7459a1b430f5fdedc1652275760a13bcab67bed930fc18f02"
     },
     {
@@ -3598,8 +3598,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "fa33668d1dc2ebcf4a153f2ac72211686b42bae59781ffa85d192ebdf9eb89bc"
     },
     {
@@ -3619,8 +3619,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "e4bfeee6813e58fdb5773fa67f47d561e7a95823a24b68dc0b25109873eef04a"
     },
     {
@@ -3640,8 +3640,8 @@
       ],
       "dynamic": true,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "00d4902041d8fff20dc4671ca24019d48d2e9c19c0794e96aaa13e7312132805"
     },
     {
@@ -3661,8 +3661,8 @@
       ],
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
-      "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "visualVerification": "CHROME_RENDERED_STATE_SWEEP_OBSERVED_NOT_A_POPULATED_FLOW_ASSERTION",
+      "functionalVerification": "NOT_EVERY_ACTION_INDIVIDUALLY_EXERCISED",
       "sourceSha256": "6da0da03338c32e2487b1bb8b879674d6518cbaf93894b3045bf0bed0fa8ddd7"
     },
     {
@@ -3758,7 +3758,7 @@
       "dynamic": false,
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "visualVerification": "PENDING",
-      "functionalVerification": "PENDING",
+      "functionalVerification": "FURNISHING_FOLDERS_COUNTS_MATCHING_RECORDS_AND_BACK_VERIFIED",
       "sourceSha256": "7f1b6e5550caf0b20425835ce4d3afeafb181aae3330b42227c0f54b6d07221e"
     },
     {
@@ -3991,7 +3991,7 @@
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "visualVerification": "PENDING",
       "functionalVerification": "PENDING",
-      "sourceSha256": "b3041f2cdc93d051198d19fc2e1ccc04286d2f4f03364bdd43e34439c0aa84c6"
+      "sourceSha256": "7ac75e8a44b13a87af2b5194558bdfe8519711c30da315b6ef197d477ac798d4"
     },
     {
       "platform": "mobile",
@@ -4165,7 +4165,7 @@
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "visualVerification": "PENDING",
       "functionalVerification": "PENDING",
-      "sourceSha256": "a56e81c3b86e816ce4c373ac79c05691f26b66620fe632073da036fab34af383"
+      "sourceSha256": "df90aaf6f09549461b9ee759f1db74c1ece87f487bc4d2a442933036dd97a37f"
     },
     {
       "platform": "mobile",
@@ -5593,7 +5593,7 @@
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "visualVerification": "PENDING",
       "functionalVerification": "PENDING",
-      "sourceSha256": "431a9d8f92bf80980dcc7a93538b15611598c96857fb5b475e5310a3ba7e14a6"
+      "sourceSha256": "71ac4ff07c03c9081eefa9071ec0985d61a64cb1840dc2abe1e192f34e48bc8d"
     },
     {
       "platform": "mobile",
@@ -5829,13 +5829,13 @@
       "file": "apps/web/src/components/admin/crud.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "952c83d1e16c2875e06752f3ca94298925b3812c37d49f8c3462ce6af4de2584"
+      "sourceSha256": "add27b1e98ef9c0bdadfb08c9920c80bc86d9ead7308489c2cac0f7ec5e1dcd5"
     },
     {
       "file": "apps/web/src/components/admin/homepage-builder.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "b3e701bbbe81d0d7e69878ab3c32cedb50e518c3cfa600b3d19afa178903d03b"
+      "sourceSha256": "f4e3a1e96401046a08b195aa54f22938dcb0590165161cb514dc7879efa54d94"
     },
     {
       "file": "apps/web/src/components/assistant/assistant.tsx",
@@ -5853,7 +5853,7 @@
       "file": "apps/web/src/components/broker/add-lead.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "444f747d95e24ee06a897ba454d7090c702def9103b34cf356fbdb5e15b5520c"
+      "sourceSha256": "fb46bf3d1ea966a89273687bd19ebfe33e0d45d1ded806ccfd370e4f038ec4c1"
     },
     {
       "file": "apps/web/src/components/broker/agent-kyc-pipeline.tsx",
@@ -5871,7 +5871,7 @@
       "file": "apps/web/src/components/broker/automations.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "ac3bb6340a2e6bf7739c6da75f66abcd8433d8839df23b687abb455839cfe2cb"
+      "sourceSha256": "b65a6d488772d57a959c4dd04ca5daaa507b3114b841ab1d22b08f79f8ce31f8"
     },
     {
       "file": "apps/web/src/components/broker/bits.tsx",
@@ -5889,7 +5889,7 @@
       "file": "apps/web/src/components/broker/date-range-filter.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "108b4e132a3b2eb0d4d453375b7d098a2d57f280ced28fbca2110d1f877d049c"
+      "sourceSha256": "61570797eb5572e5d22d955e79cc48a3d301652dd2e1f913a2b93cd837256c5d"
     },
     {
       "file": "apps/web/src/components/broker/deals.tsx",
@@ -5907,7 +5907,7 @@
       "file": "apps/web/src/components/broker/growth-tools.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "535302e8071614e0cbdc49b063208ed5d802b556ee07207aa2dbd4e076c1c3c2"
+      "sourceSha256": "0158a2716111e08bcb0a420fd0b0294886d5fb860b8a6830645a162f55475c55"
     },
     {
       "file": "apps/web/src/components/broker/inbox-folders.tsx",
@@ -6015,7 +6015,7 @@
       "file": "apps/web/src/components/broker/launch/inventory-folders.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "06e6088f702d96d971538b66e71e3f7887262481a1bacb3fbc48a27b56593b62"
+      "sourceSha256": "52cf4d2369ec3172f9a9a65081770c742be931907fd2c2e003b103dc2c5f376c"
     },
     {
       "file": "apps/web/src/components/broker/launch/inventory-hierarchy-picker.tsx",
@@ -6363,7 +6363,7 @@
       "file": "apps/web/src/components/legacy/inbox-page.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "d8983b4e224c6738a488845e04c534479ed6d34f910b736c632ffbc0a0592729"
+      "sourceSha256": "6c9e12419dbd4f82020cbbcdbd121e8f2225bff92be9348ce7caa1c4e11cc364"
     },
     {
       "file": "apps/web/src/components/legacy/inventory-page.tsx",
@@ -6411,7 +6411,7 @@
       "file": "apps/web/src/components/panel/integration-card.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "cac8d7f9187664555a3816b9d969816f1a3ecf4405de5802ade83aebe6fb006d"
+      "sourceSha256": "d57e6bcdf6f35c2273ce6024dc3b2d7508ecb7820f5890f1897cfd8a36a15733"
     },
     {
       "file": "apps/web/src/components/panel/module-access.tsx",
@@ -6447,7 +6447,7 @@
       "file": "apps/web/src/components/privacy/privacy.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "e8c76cc2bcec229fb23108bb3d0da547a74e91675207338f2b61c5d4913dcabe"
+      "sourceSha256": "ca7566ef7c866fdcd8aa91d9bd2f97050a9dd1ffb7545653ae3db70ed769e841"
     },
     {
       "file": "apps/web/src/components/site/agreements.tsx",
@@ -6549,7 +6549,7 @@
       "file": "apps/web/src/components/site/localities-explorer.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "a26cd6ddba53a10b0bb93826e22c992904d65a382acb0d44e6aacab25f6ff3c3"
+      "sourceSha256": "b86b413320c9eb028973e1bfed54794177bd0883741d956c6a379ef9006c2a03"
     },
     {
       "file": "apps/web/src/components/site/login-otp-dialog.tsx",
@@ -6645,7 +6645,7 @@
       "file": "apps/web/src/components/site/search-page.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "c929a96a737b2190abaeb0dbc09e63e32d9c69daafa97dd9a981dbf8b9783222"
+      "sourceSha256": "375366da361080e629bf2ee4baa4bceb01cb39a6fc2523244f87f84e017de866"
     },
     {
       "file": "apps/web/src/components/site/search-route.tsx",
@@ -6669,7 +6669,7 @@
       "file": "apps/web/src/components/site/tools-hub.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "8eab68fadba3dfdd97565793117ec1b2b8b526d82d303136db0d6363a77c8415"
+      "sourceSha256": "2c5b09483ecae03ce73cc5dbdc1f22139df9886916f5dbd0d6717af50ca6a04e"
     },
     {
       "file": "apps/web/src/components/site/trend-chart.tsx",
@@ -6705,7 +6705,7 @@
       "file": "apps/web/src/components/ui/area-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "305d2c70c3b863247019360b3b5bc8f42b75c3cd46908dfd1d533e1a010c8188"
+      "sourceSha256": "325f18ea2ab23b08a1f453b8ff671be87482cc1fe4cea7fe2f15fa2443367d70"
     },
     {
       "file": "apps/web/src/components/ui/back-button.tsx",
@@ -6717,7 +6717,7 @@
       "file": "apps/web/src/components/ui/budget-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "f869c7b66fac04af53a15ebf20f13cf23cf931395572a9fbba19c6c2fee43d2a"
+      "sourceSha256": "d24c95c9fd722597252ddbc4ed98eab899fe9e4830792e817596caa59d4c9227"
     },
     {
       "file": "apps/web/src/components/ui/button.tsx",
@@ -6729,7 +6729,7 @@
       "file": "apps/web/src/components/ui/date-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "8afa228494ad12daca406af804c56845e545103ee34e32a541dd0174e1065869"
+      "sourceSha256": "035bf79b7a249e89f62c96d94dc7dc71a0258b259d0d9dece24aa25f437e88c0"
     },
     {
       "file": "apps/web/src/components/ui/dialog.tsx",
@@ -6741,7 +6741,7 @@
       "file": "apps/web/src/components/ui/field.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "07b83597c260baeca8b19316a09ab43fe3fe1673ae7ef831785149a3feed9aa5"
+      "sourceSha256": "3ac39575f4b7919ae4da13f1b0685a660ce064c22a2f29c6a9bea68f4a5d4d94"
     },
     {
       "file": "apps/web/src/components/ui/list-jump.tsx",
@@ -6753,7 +6753,7 @@
       "file": "apps/web/src/components/ui/misc.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "371687b699309c322aa1d4d99bc3e9a2f37f3bd0cd9dfd361fc98d7d78f22e45"
+      "sourceSha256": "df7574b675e0bb8b04ec16842d72e21bdab8bc87fd1c3380d55e2e4e5a0cea12"
     },
     {
       "file": "apps/web/src/components/ui/request-loader.tsx",
@@ -6765,13 +6765,13 @@
       "file": "apps/web/src/components/ui/sortable-header.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "deb94afe9735492b5d608e49026d21e19521ff9cd85f1346083cca8e4c12f18c"
+      "sourceSha256": "480c3d3e9c956b0748e8d5240d7f86d3efdc7fcabc7582f40cb11f6d4399e2e7"
     },
     {
       "file": "apps/web/src/components/ui/tabs.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "6ee046142d05c3b22fedae146abd3a404ce103248fb148c1cba7e978a57a13e7"
+      "sourceSha256": "d142896c9500ebf422b329b488c5df92f29e83fbc1cb22e73256ebd4ad67a853"
     },
     {
       "file": "apps/web/src/components/ui/theme-toggle.tsx",
@@ -6783,7 +6783,7 @@
       "file": "apps/mobile/src/components/area-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "6aff59c9950f7cb8e4077575005baea488cd87a608ba1ae75a818470a9c63769"
+      "sourceSha256": "5328c5d4ef4fd69b251a844787e720545cf4a7f0de9c2b3e1cb468db6f853829"
     },
     {
       "file": "apps/mobile/src/components/assistant-presentation.tsx",
@@ -6801,7 +6801,7 @@
       "file": "apps/mobile/src/components/budget-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "2ecbc3818955cbcca8446329c7089d4e02a942c9c7d8bd71b6d2e7c8f040d3a6"
+      "sourceSha256": "603d2acaa31cab3ad06814ca7f4bfcb9bdf83d02823f1c857745685551f1b34b"
     },
     {
       "file": "apps/mobile/src/components/campaigns.tsx",
@@ -6831,7 +6831,7 @@
       "file": "apps/mobile/src/components/date-entry-input.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "3ca1c4392b97d94de66ab4c69fe3e4a5a70e1418e11865898e82d3e1fd3ffb54"
+      "sourceSha256": "e68bbf9aac8a7daa838199548b27c7040f3c4ec95405fba708eef37d2988faa1"
     },
     {
       "file": "apps/mobile/src/components/date-time-field.native.tsx",
@@ -6855,7 +6855,7 @@
       "file": "apps/mobile/src/components/error-boundary.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "608f88a4bf38000f5b3d3d2b3408b27ee24d86e4d5f5b283b8fc1ecc32a3178d"
+      "sourceSha256": "3e4d341266f52f610eaa1a6656057a31394d54cd2623d3ecb9a8d58649a6fbab"
     },
     {
       "file": "apps/mobile/src/components/fair-rent.tsx",
@@ -7005,7 +7005,7 @@
       "file": "apps/mobile/src/components/tab-bar.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "719980b83de9a6e0a80b09fbad4558c1efe751fed00ce8acc33c9017d8b9e458"
+      "sourceSha256": "63d3f9cdbdabfee447ffc1a90af91f44e465540cb4b54315d6002d5028a7033a"
     },
     {
       "file": "apps/mobile/src/components/time-logging-card.tsx",
@@ -7041,7 +7041,7 @@
       "file": "apps/mobile/src/launch/agent-assignments.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "015112df630cc5bf76dd1ceed1de5a1ffdf501cebbc7590f1bc0f9e04e5ef396"
+      "sourceSha256": "10b39351c3b87b3d4ec51c586c9d4864ee46477cbe8366e51629e2a8ebb173c0"
     },
     {
       "file": "apps/mobile/src/launch/client-requirement-filters.tsx",
@@ -7119,7 +7119,7 @@
       "file": "apps/mobile/src/launch/inventory-folders.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "26247819c217fd66c32f167387b33378144bcff9335d464c56edf6135221dabf"
+      "sourceSha256": "b940c3e1d4b677be11c283f7f90acc3a234d38dc63baab7bda75d7c2842a87da"
     },
     {
       "file": "apps/mobile/src/launch/inventory-ledger.tsx",
@@ -7161,7 +7161,7 @@
       "file": "apps/mobile/src/launch/kyc-media.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "dd7a3a10dc57296b067c9c7763f28de467a2e509ce00075249b1763ec9275350"
+      "sourceSha256": "dece46d5db0e7241912e2a7fdefb78aa5ee23c27bbe8660b34f9059b3e3c34e0"
     },
     {
       "file": "apps/mobile/src/launch/kyc-workflow.tsx",
@@ -7197,7 +7197,7 @@
       "file": "apps/mobile/src/launch/property-card.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "6c1f0f0d645b3ccf0a6c3c5866f113502254357e47724c2ea8095a7fe8143688"
+      "sourceSha256": "1d667099545e5385b225bdbaa67276373797abcd349cc3f78e5f3269cb677094"
     },
     {
       "file": "apps/mobile/src/launch/property-date-field.tsx",
@@ -7275,13 +7275,13 @@
       "file": "apps/mobile/src/launch/workspace.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "ccb152c7fbdc944f580bf02bea06f2f53cfdd70ec69744a90250cd57d3771476"
+      "sourceSha256": "3bdd4451cf14be7846732b40aadd053b6dd48bc0a4efb76315041d76c8c37aaa"
     },
     {
       "file": "apps/mobile/src/ui/index.tsx",
       "sourceReview": "STATIC_LAYOUT_AND_SHARED_CONTROL_AUDIT",
       "verification": "PENDING",
-      "sourceSha256": "0f69ea1f6602815afa1a1bc9414f3144084c5d62b61cf3c4dcdadc6e9fb2846f"
+      "sourceSha256": "dd84aa556696b6f602a7523cc60c297d969bdd13b6c845f6037b96acba4251a6"
     },
     {
       "file": "apps/mobile/src/legacy/dashboard.tsx",
