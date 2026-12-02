@@ -1,4 +1,5 @@
 'use client';
+import { AreaInput } from '@/components/ui/area-input';
 import { DateInput } from '@/components/ui/date-input';
 
 import { INVENTORY_PROPERTY_TYPES as PROPERTY_TYPES, INVENTORY_FILTER_LABELS, inventoryDateFilter, inventoryFilterDay } from '@brokeriq/shared';
@@ -56,7 +57,8 @@ export function InventoryFilterFields({
             {name.endsWith('Budget') ? (
               <BudgetInput purpose={filters.purpose} value={filters[name] ?? ''} onChange={(e) => setFilters({ ...filters, [name]: e.target.value })} />
             ) : (
-              <input
+              <AreaInput
+                unit={filters.areaUnit}
                 type="number"
                 min={0}
                 value={filters[name] ?? ''}

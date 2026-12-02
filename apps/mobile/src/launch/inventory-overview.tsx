@@ -134,12 +134,16 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
             />
             <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
             <Input
+              area
+              areaUnit={filters.areaUnit}
               label="Minimum area"
               keyboardType="numeric"
               value={filters.minArea ?? ''}
               onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
             />
             <Input
+              area
+              areaUnit={filters.areaUnit}
               label="Maximum area"
               keyboardType="numeric"
               value={filters.maxArea ?? ''}

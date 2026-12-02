@@ -51,6 +51,8 @@ export function NativeInventoryFilterFields({
         <Input
           key={name}
           budget={name.endsWith('Budget')}
+          area={name.endsWith('Area')}
+          areaUnit={filters.areaUnit}
           budgetPurpose={filters.purpose}
           label={INVENTORY_FILTER_LABELS[name] ?? name}
           keyboardType="decimal-pad"

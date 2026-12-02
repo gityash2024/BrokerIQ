@@ -71,6 +71,8 @@ export function ShareInventoryFilterFields({ value, onChange }: { value: ShareIn
       <Input label="Floor" value={value.floor ?? ''} onChangeText={(floor) => onChange({ ...value, floor })} />
       {(['minArea', 'maxArea'] as const).map((key) => (
         <Input
+          area
+          areaUnit={value.areaUnit}
           key={key}
           label={key === 'minArea' ? 'Minimum area' : 'Maximum area'}
           keyboardType="decimal-pad"

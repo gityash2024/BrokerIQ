@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { budgetScale, formatINR } from '@brokeriq/shared';
 import type { InputHTMLAttributes } from 'react';
 export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }: InputHTMLAttributes<HTMLInputElement> & { purpose?: string }) {
@@ -7,6 +7,11 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
   const [manual, setManual] = useState(false);
   const [mode, setMode] = useState(purpose === 'SALE' ? 'SALE' : 'RENT');
   const current = value == null ? local : String(value);
+  const range = useRef<HTMLInputElement>(null);
+  useEffect(
+    () => range.current?.setCustomValidity(props.required && current === '' ? 'Choose a budget or enter an exact amount.' : ''),
+    [current, props.required],
+  );
   const scale = budgetScale(purpose || mode);
   const update = (next: string) => {
     setLocal(next);
@@ -14,7 +19,7 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
   };
   return (
     <div className="min-w-0 space-y-2 rounded-xl border border-line bg-surface px-3 py-2">
-      <input type="hidden" name={props.name} value={current} />
+      <input type="hidden" name={props.name} value={current} disabled={props.disabled} />
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold tabular-nums">{current === '' ? 'No limit' : formatINR(Number(current))}</span>
         <div className="flex items-center gap-2">
@@ -31,7 +36,7 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
           )}
           <button
             type="button"
-            disabled={props.disabled}
+            disabled={props.disabled || props.readOnly}
             aria-label="Enter budget manually"
             aria-expanded={manual}
             onClick={() => setManual(!manual)}
@@ -39,12 +44,21 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
           >
             +
           </button>
-          <button type="button" disabled={props.disabled} onClick={() => update('')} className="text-muted">
+          <button
+            type="button"
+            disabled={props.disabled || props.readOnly}
+            onClick={() => {
+              update('');
+              if (!onChange) props.onBlur?.({ target: { value: '', name: props.name } } as any);
+            }}
+            className="text-muted"
+          >
             Clear
           </button>
         </div>
       </div>
       <input
+        ref={range}
         id={props.id}
         aria-label={props['aria-label'] || props.placeholder || 'Budget'}
         aria-valuetext={current === '' ? 'No limit' : formatINR(Number(current))}
@@ -53,8 +67,9 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
         max={scale.max}
         step={scale.step}
         value={Math.min(scale.max, Number(current) || 0)}
-        disabled={props.disabled}
+        disabled={props.disabled || props.readOnly}
         onChange={(e) => update(e.target.value)}
+        onBlur={(event) => props.onBlur?.({ ...event, target: { ...event.target, value: current, name: props.name } } as any)}
         className="h-6 w-full accent-brand-600"
       />
       <div className="flex justify-between text-[10px] text-muted">

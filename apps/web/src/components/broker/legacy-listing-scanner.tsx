@@ -1,4 +1,5 @@
 'use client';
+import { AreaInput } from '@/components/ui/area-input';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
@@ -469,7 +470,8 @@ export default function ScannerPage() {
                               />
                             </td>
                             <td className="px-1 py-2">
-                              <input
+                              <AreaInput
+                                unit={'SQ_FT'}
                                 className={cn(c, 'w-24')}
                                 type="number"
                                 value={r.area ?? ''}

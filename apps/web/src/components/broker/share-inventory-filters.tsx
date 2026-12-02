@@ -1,4 +1,5 @@
 'use client';
+import { AreaInput } from '@/components/ui/area-input';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { canonicalInventorySector, SHARE_FILTER_CHOICES, SHARE_FILTER_LABELS, readableValue, type ShareInventoryFilters } from '@brokeriq/shared';
@@ -83,7 +84,8 @@ export function ShareInventoryFilterFields({ value, onChange }: { value: ShareIn
       {(['minArea', 'maxArea'] as const).map((key) => (
         <label className="text-xs" key={key}>
           {key === 'minArea' ? 'Minimum area' : 'Maximum area'}
-          <input
+          <AreaInput
+            unit={value.areaUnit}
             type="number"
             min={0}
             value={value[key] ?? ''}

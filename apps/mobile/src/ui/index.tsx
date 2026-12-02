@@ -1,5 +1,6 @@
 import { DateEntryInput } from '@/components/date-entry-input';
 import { BudgetInput } from '@/components/budget-input';
+import { AreaInput } from '@/components/area-input';
 import { LinearGradient } from 'expo-linear-gradient';
 import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -476,6 +477,8 @@ export function Input({
   dateMode,
   budget,
   budgetPurpose,
+  area,
+  areaUnit,
   label,
   icon,
   trailing,
@@ -489,6 +492,8 @@ export function Input({
   dateMode?: 'date' | 'month';
   budget?: boolean;
   budgetPurpose?: string;
+  area?: boolean;
+  areaUnit?: string | null;
   icon?: React.ReactNode;
   trailing?: React.ReactNode;
   error?: string | null;
@@ -508,6 +513,12 @@ export function Input({
     return (
       <View style={containerStyle}>
         <BudgetInput {...p} label={label} purpose={budgetPurpose} />
+      </View>
+    );
+  if (area)
+    return (
+      <View style={containerStyle}>
+        <AreaInput {...p} label={label} unit={areaUnit ?? undefined} />
       </View>
     );
   return (

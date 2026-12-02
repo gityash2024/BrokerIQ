@@ -453,8 +453,8 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
           </FilterGroup>
           <FilterGroup title="Area (sq.ft)">
             <div className="grid w-full grid-cols-2 gap-2">
-              <Input type="number" placeholder="Min" defaultValue={f.minArea} onBlur={(e) => setF({ minArea: e.target.value })} />
-              <Input type="number" placeholder="Max" defaultValue={f.maxArea} onBlur={(e) => setF({ maxArea: e.target.value })} />
+              <Input area areaUnit={'SQ_FT'} type="number" placeholder="Min" defaultValue={f.minArea} onBlur={(e) => setF({ minArea: e.target.value })} />
+              <Input area areaUnit={'SQ_FT'} type="number" placeholder="Max" defaultValue={f.maxArea} onBlur={(e) => setF({ maxArea: e.target.value })} />
             </div>
           </FilterGroup>
           <FilterGroup title="Amenities">

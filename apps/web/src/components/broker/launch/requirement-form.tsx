@@ -16,6 +16,7 @@ export function RequirementForm({
   label?: string;
   onDirty?: () => void;
 }) {
+  const [sliderAreaUnit, setSliderAreaUnit] = useState(initial.areaUnit ?? '');
   const [budgetPurpose, setBudgetPurpose] = useState(initial.purpose ?? 'RENT');
   const mutationId = useRef(initial.clientMutationId ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined));
   const [busy, setBusy] = useState(false),
@@ -50,7 +51,17 @@ export function RequirementForm({
   }
   const number = (name: 'minBudget' | 'maxBudget' | 'minArea' | 'maxArea', title: string) => (
     <Field label={title}>
-      <Input budget={name.endsWith('Budget')} budgetPurpose={budgetPurpose} name={name} type="number" min={0} step="any" defaultValue={initial[name] ?? ''} />
+      <Input
+        area={name.endsWith('Area')}
+        areaUnit={sliderAreaUnit}
+        budget={name.endsWith('Budget')}
+        budgetPurpose={budgetPurpose}
+        name={name}
+        type="number"
+        min={0}
+        step="any"
+        defaultValue={initial[name] ?? ''}
+      />
     </Field>
   );
   return (
@@ -142,7 +153,7 @@ export function RequirementForm({
             {number('minArea', 'Minimum area')}
             {number('maxArea', 'Maximum area')}
             <Field label="Area unit">
-              <Select name="areaUnit" defaultValue={initial.areaUnit ?? ''}>
+              <Select name="areaUnit" defaultValue={initial.areaUnit ?? ''} onChange={(event) => setSliderAreaUnit(event.target.value)}>
                 <option value="">Choose area unit</option>
                 {['SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE'].map((value) => (
                   <option key={value} value={value}>

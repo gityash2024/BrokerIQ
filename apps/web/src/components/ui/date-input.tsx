@@ -41,7 +41,7 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
         className={className || 'h-11 w-full rounded-xl border border-line bg-surface px-3.5 pr-12 text-sm text-fg'}
         style={{ ...p.style, paddingRight: 48 }}
       />
-      <input type="hidden" name={p.name} value={current} />
+      <input type="hidden" name={p.name} value={current} disabled={p.disabled} />
       <span className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl border-l border-line text-brand-600">
         <CalendarDays className="size-4" aria-hidden="true" />
         <input

@@ -1,4 +1,5 @@
 'use client';
+import { AreaInput } from '@/components/ui/area-input';
 import { BudgetInput } from '@/components/ui/budget-input';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -197,7 +198,8 @@ export function InventoryOverviewPanel() {
             {(['minArea', 'maxArea'] as const).map((key) => (
               <label key={key} className="text-xs">
                 {key === 'minArea' ? 'Minimum area' : 'Maximum area'}
-                <input
+                <AreaInput
+                  unit={filters.areaUnit}
                   type="number"
                   min={0}
                   className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"

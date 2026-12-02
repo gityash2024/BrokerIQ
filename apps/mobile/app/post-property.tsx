@@ -221,6 +221,8 @@ export default function PostProperty() {
   const progress = useAnimatedStyle(() => ({ width: withTiming(`${((step + 1) / STEPS.length) * 100}%`) }));
   const numInput = (k: string, label: string, hint?: string) => (
     <Input
+      area={/area/i.test(k)}
+      areaUnit="SQ_FT"
       label={label}
       hint={hint}
       value={f[k] == null ? '' : String(f[k])}

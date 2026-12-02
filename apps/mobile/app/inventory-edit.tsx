@@ -345,6 +345,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   }
   const field = (name: string, label: string, multiline = false, paired = false) => (
     <Input
+      area={name === 'area'}
+      areaUnit={form.areaUnit}
       key={name}
       label={label}
       containerStyle={paired ? { flex: 1 } : undefined}

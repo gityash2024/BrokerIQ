@@ -2,6 +2,7 @@
 import { createContext, useContext, useId, forwardRef } from 'react';
 import { DateInput } from './date-input';
 import { BudgetInput } from './budget-input';
+import { AreaInput } from './area-input';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -11,8 +12,8 @@ const base =
 
 export const Input = forwardRef<
   HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode; budget?: boolean; budgetPurpose?: string }
->(function Input({ className, icon, budget, budgetPurpose, ...p }, ref) {
+  React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode; budget?: boolean; budgetPurpose?: string; area?: boolean; areaUnit?: string | null }
+>(function Input({ className, icon, budget, budgetPurpose, area, areaUnit, ...p }, ref) {
   const field = useContext(FieldContext);
   const accessibility = {
     id: p.id ?? field?.id,
@@ -23,6 +24,8 @@ export const Input = forwardRef<
   if (['date', 'datetime-local', 'month'].includes(p.type || ''))
     return <DateInput {...p} {...accessibility} ref={ref} className={cn(base, 'h-11', className)} />;
   if (budget || /budget/i.test(p.name || '')) return <BudgetInput {...p} {...accessibility} purpose={budgetPurpose} />;
+  if (area || (p.type === 'number' && /^(min|max|plot|super|carpet|builtUp|land)?area$/i.test(p.name || '')))
+    return <AreaInput {...p} {...accessibility} unit={areaUnit} />;
   if (icon)
     return (
       <div className="relative">

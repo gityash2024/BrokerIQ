@@ -69,6 +69,8 @@ export function InventoryUnitFields({
       />
       <Row align="flex-start" gap={8}>
         <Input
+          area
+          areaUnit={unit.areaUnit}
           label="Area"
           keyboardType="decimal-pad"
           value={unit.area?.toString() ?? ''}

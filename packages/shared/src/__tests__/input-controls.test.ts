@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { displayCalendarDate, parseCalendarInput, budgetScale, budgetSliderAmount } from '../input-controls';
+import { displayCalendarDate, parseCalendarInput, budgetScale, budgetSliderAmount, areaScale, areaSliderAmount } from '../input-controls';
 import { shareInventoryFilterQuery } from '../share-inventory-filters';
 test('day/month/year entry roundtrips without timezone conversion and rejects invalid calendar days', () => {
   assert.equal(displayCalendarDate('2026-12-02'), '02/12/2026');
@@ -19,6 +19,20 @@ test('budget slider uses approved Rent and Sale limits and steps', () => {
   assert.equal(budgetSliderAmount(0.001, 'RENT'), 500);
   assert.equal(budgetSliderAmount(2, 'RENT'), 500000);
   assert.equal(budgetSliderAmount(-1, 'SALE'), 0);
+});
+test('area sliders use unit-specific steps, clamp gestures and avoid floating-point artifacts', () => {
+  for (const [unit, step] of [
+    ['SQ_FT', 50],
+    ['SQ_YD', 10],
+    ['SQ_M', 5],
+    ['ACRE', 0.1],
+    ['HECTARE', 0.1],
+  ] as const)
+    assert.equal(areaScale(unit).step, step);
+  assert.equal(areaSliderAmount(0.003, 'ACRE'), 0.3);
+  assert.equal(areaSliderAmount(2, 'SQ_FT'), 50000);
+  assert.equal(areaSliderAmount(-1, 'SQ_YD'), 0);
+  assert.equal(areaSliderAmount(Number.NaN, 'SQ_M'), 0);
 });
 test('share filters preserve multiple selections and physical filters in server query', () => {
   assert.deepEqual(

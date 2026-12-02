@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ui/field';
 
 import { areaUnitSchema, readableValue, surveyConfigurationChoices, type AdditionalInventoryUnit } from '@brokeriq/shared';
 import { Button } from '@/components/ui/button';
@@ -84,7 +85,9 @@ export function InventoryUnitFields({
         ).map(([key, label]) => (
           <label key={key} className="text-sm">
             {label}
-            <input
+            <Input
+              area={key === 'area'}
+              areaUnit={unit.areaUnit}
               type="number"
               min={0}
               step="any"

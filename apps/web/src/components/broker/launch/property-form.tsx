@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ui/field';
 import { DateInput } from '@/components/ui/date-input';
 
 import { useState, useRef } from 'react';
@@ -211,12 +212,15 @@ export function PropertyForm({
       setBusy(false);
     }
   }
+  const [sliderAreaUnit, setSliderAreaUnit] = useState(initial.areaUnit ?? '');
   const field = (key: string) => {
     const [name, title] = inputs.find(([name]) => name === key)!;
     return (
       <label key={name} className="text-xs font-semibold text-muted">
         {title}
-        <input
+        <Input
+          area={name === 'area'}
+          areaUnit={sliderAreaUnit}
           name={name}
           type={numeric.includes(name) ? 'number' : 'text'}
           min={numeric.includes(name) ? 0 : undefined}
@@ -253,6 +257,7 @@ export function PropertyForm({
           name={name}
           onChange={(event) => {
             if (name === 'purpose') setPurpose(event.target.value);
+            if (name === 'areaUnit') setSliderAreaUnit(event.target.value);
             if (name === 'category') setCategory(event.target.value);
           }}
           defaultValue={(initial as any)[name] ?? (name === 'availability' ? 'UNKNOWN' : name === 'status' ? 'DRAFT' : '')}

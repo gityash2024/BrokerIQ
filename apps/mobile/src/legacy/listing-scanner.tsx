@@ -326,6 +326,8 @@ export default function Scanner() {
                 containerStyle={{ flex: 1 }}
               />
               <Input
+                area
+                areaUnit={'SQ_FT'}
                 label="Area sqft"
                 value={cur.area != null ? String(cur.area) : ''}
                 onChangeText={(v) => setCur({ area: v ? Number(v) : null })}

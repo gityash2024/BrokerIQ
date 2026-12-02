@@ -61,6 +61,8 @@ export function EntityFields({
       key={name}
       budget={['minBudget', 'maxBudget'].includes(name)}
       budgetPurpose={value.purpose}
+      area={['area', 'minArea', 'maxArea'].includes(name)}
+      areaUnit={value.areaUnit}
       label={label}
       value={value[name] == null ? '' : String(value[name])}
       onChangeText={(v) => change(name, v)}

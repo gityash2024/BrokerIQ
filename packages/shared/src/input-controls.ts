@@ -38,3 +38,25 @@ export function formatUiDate(value: Date | string, options: Intl.DateTimeFormatO
     ...(timeStyle ? { hour: '2-digit', minute: '2-digit' } : {}),
   }).format(date);
 }
+
+export function areaScale(unit?: string | null) {
+  return (
+    (
+      {
+        SQ_FT: { max: 50000, step: 50, label: 'sq ft' },
+        SQ_YD: { max: 10000, step: 10, label: 'sq yd' },
+        SQ_M: { max: 5000, step: 5, label: 'sq m' },
+        ACRE: { max: 100, step: 0.1, label: 'acre' },
+        HECTARE: { max: 100, step: 0.1, label: 'hectare' },
+      } as Record<string, { max: number; step: number; label: string }>
+    )[unit || 'SQ_FT'] || { max: 50000, step: 50, label: '' }
+  );
+}
+export function areaSliderAmount(ratio: number, unit?: string | null) {
+  const scale = areaScale(unit);
+  const value = Math.round((Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0)) * scale.max) / scale.step) * scale.step;
+  return Number(value.toFixed(4));
+}
+export function formatAreaAmount(value: number) {
+  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 4 }).format(value);
+}

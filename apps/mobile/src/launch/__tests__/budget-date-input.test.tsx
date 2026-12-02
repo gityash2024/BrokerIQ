@@ -1,5 +1,6 @@
 import React from 'react';
 import { BudgetInput } from '@/components/budget-input';
+import { AreaInput } from '@/components/area-input';
 import { DateEntryInput } from '@/components/date-entry-input';
 const { act, create } = require('react-test-renderer');
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { fg: '#111', muted: '#777', line: '#ddd', brand: '#55f', surface: '#fff' } }) }));
@@ -36,5 +37,23 @@ it('manual date entry emits ISO only for valid day/month/year while calendar but
   act(() => input.props.onChangeText('03/12/2026'));
   expect(change).toHaveBeenLastCalledWith('2026-12-03');
   expect(tree.root.findAll((n: any) => n.props.accessibilityLabel === 'Choose From date' && n.props.onPress).length).toBeGreaterThan(0);
+  act(() => tree.unmount());
+});
+it('area retains an above-range saved value and supports exact manual values plus decimal unit steps', () => {
+  let tree: any;
+  const change = jest.fn();
+  act(() => {
+    tree = create(<AreaInput unit="ACRE" value="250.125" onChangeText={change} />);
+  });
+  expect(change).not.toHaveBeenCalled();
+  act(() => tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Enter area manually' && node.props.onPress)[0].props.onPress());
+  expect(tree.root.findAll((node: any) => node.props.placeholder === 'Enter exact area' && node.props.onChangeText)[0].props.value).toBe('250.125');
+  act(() => tree.update(<AreaInput unit="ACRE" value="0.2" onChangeText={change} />));
+  act(() =>
+    tree.root
+      .findAll((node: any) => node.props.accessibilityRole === 'adjustable' && node.props.onAccessibilityAction)[0]
+      .props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }),
+  );
+  expect(change).toHaveBeenLastCalledWith('0.3');
   act(() => tree.unmount());
 });

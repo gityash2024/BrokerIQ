@@ -627,6 +627,8 @@ function NumField({
   return (
     <Field label={label} required={required}>
       <Input
+        area={/area/i.test(label)}
+        areaUnit="SQ_FT"
         inputMode="numeric"
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value.replace(/[^\d.-]/g, '')))}
