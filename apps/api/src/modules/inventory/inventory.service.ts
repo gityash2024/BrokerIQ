@@ -349,11 +349,11 @@ export class InventoryService {
     return where;
   }
   /** Dedicated aggregate projection. Assignment/detail grants do not restrict firm stock counts. */
-  async firmAvailableOverview(user: RequestUser) {
+  async firmAvailableOverview(user: RequestUser, filters: Pick<InventoryFilterQuery, 'minBudget' | 'maxBudget' | 'propertyType' | 'furnishing' | 'floor' | 'minArea' | 'maxArea' | 'areaUnit'> = {}) {
     if (!user.orgId || !['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role)) throw new ForbiddenException('Firm team membership required');
     const groups = await this.prisma.inventoryItem.groupBy({
       by: ['sector', 'purpose', 'category', 'bhk', 'roomKind', 'monthlyRent'],
-      where: this.filterWhere({ folderMode: 'AVAILABLE' } as InventoryFilterQuery, user, inventoryDate(), true),
+      where: this.filterWhere({ minBudget: filters.minBudget, maxBudget: filters.maxBudget, propertyType: filters.propertyType, furnishing: filters.furnishing, floor: filters.floor, minArea: filters.minArea, maxArea: filters.maxArea, areaUnit: filters.areaUnit, folderMode: 'AVAILABLE' } as InventoryFilterQuery, user, inventoryDate(), true),
       _count: { _all: true },
       _min: { monthlyRent: true, rent: true, totalSalePrice: true },
       _max: { monthlyRent: true, rent: true, totalSalePrice: true },

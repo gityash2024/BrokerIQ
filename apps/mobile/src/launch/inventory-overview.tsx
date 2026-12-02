@@ -6,6 +6,9 @@ import { router } from 'expo-router';
 import {
   inventoryOverviewSectors,
   inventoryOverviewTarget,
+  inventoryOverviewQuery,
+  INVENTORY_PROPERTY_TYPES,
+  readableValue,
   inventoryOverviewMapHtml,
   inventoryCountColor,
   formatPriceShort,
@@ -13,11 +16,12 @@ import {
   type InventoryOverview,
   type InventoryOverviewFilters,
 } from '@brokeriq/shared';
-import { api, API_URL } from '@/lib/api';
+import { api, API_URL, qs } from '@/lib/api';
+import { useDebounced } from '@/lib/hooks';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { useConfig } from '@/lib/config';
-import { Txt, Button, Input, ErrorView } from '@/ui';
+import { Txt, Button, Input, ErrorView, Sheet, Chip } from '@/ui';
 import { ChoiceField } from './form';
 import { NativeCard } from './screen';
 export function NativeInventoryOverview() {
@@ -27,16 +31,27 @@ export function NativeInventoryOverview() {
   const [expanded, setExpanded] = useState(false);
   const [view, setView] = useState<'visual' | 'map'>('visual');
   const [filters, setFilters] = useState<InventoryOverviewFilters>({});
+  const [sectorSearch, setSectorSearch] = useState('');
+  const [sectorOpen, setSectorOpen] = useState(false);
   const [selected, setSelected] = useState('');
+  const budget = useDebounced(JSON.stringify(inventoryOverviewQuery(filters)));
   const query = useQuery({
-    queryKey: ['firm-inventory-overview', user?.organization?.id, user?.id],
-    queryFn: () => api<InventoryOverview>('/broker/inventory-overview'),
+    queryKey: ['firm-inventory-overview', user?.organization?.id, user?.id, budget],
+    queryFn: () => api<InventoryOverview>(`/broker/inventory-overview${qs(JSON.parse(budget))}`),
     enabled: expanded && !!user?.organization?.id,
     refetchInterval: 60_000,
   });
   const sectors = useMemo(() => (query.data ? inventoryOverviewSectors(query.data, filters) : []), [query.data, filters]);
   const origin = config.app.siteUrl || API_URL.replace(/\/api$/, '').replace('brokeriqapi.', 'brokeriq.');
   const html = useMemo(() => inventoryOverviewMapHtml(sectors, origin, isDark), [sectors, origin, isDark]);
+  const sectorChoices = [
+    ...new Set([...(query.data ? inventoryOverviewSectors(query.data).map((sector) => sector.sector) : []), ...(filters.sectors ?? [])]),
+  ].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const toggleSector = (sector: string) =>
+    setFilters((previous) => ({
+      ...previous,
+      sectors: previous.sectors?.includes(sector) ? previous.sectors.filter((value) => value !== sector) : [...(previous.sectors ?? []), sector],
+    }));
   const shown = view === 'map' && sectors.some((s) => s.sector === selected) ? sectors.filter((s) => s.sector === selected) : sectors;
   const bhks = [
     ...new Set(
@@ -84,7 +99,69 @@ export function NativeInventoryOverview() {
               labels={{ ALL: 'All configurations' }}
               onChange={(v) => setFilters({ ...filters, bhk: v === 'ALL' ? '' : (v ?? '') })}
             />
-            <Input label="Sector" value={filters.sector ?? ''} onChangeText={(sector) => setFilters({ ...filters, sector })} placeholder="Find sector" />
+            <Button
+              title={filters.sectors?.length ? `${filters.sectors.length} sectors selected ▾` : 'All sectors ▾'}
+              variant="secondary"
+              onPress={() => setSectorOpen(true)}
+            />
+            <Sheet open={sectorOpen} title="Choose sectors" onClose={() => setSectorOpen(false)}>
+              <Input label="Search sectors" value={sectorSearch} onChangeText={setSectorSearch} />
+              <Button title="Select all sectors" variant="secondary" onPress={() => setFilters({ ...filters, sectors: sectorChoices })} />
+              <Button title="Clear sector selection" variant="ghost" onPress={() => setFilters({ ...filters, sectors: [] })} />
+              {sectorChoices
+                .filter((sector) => sector.toLowerCase().includes(sectorSearch.toLowerCase()))
+                .map((sector) => (
+                  <Chip key={sector} label={sector} active={!!filters.sectors?.includes(sector)} onPress={() => toggleSector(sector)} />
+                ))}
+              <Button title="Done" onPress={() => setSectorOpen(false)} />
+            </Sheet>
+            <ChoiceField
+              label="Property type"
+              value={filters.propertyType || 'ALL'}
+              choices={['ALL', ...INVENTORY_PROPERTY_TYPES]}
+              labels={{ ALL: 'All property types', ...Object.fromEntries(INVENTORY_PROPERTY_TYPES.map((value) => [value, readableValue(value)])) }}
+              onChange={(value) => setFilters({ ...filters, propertyType: value === 'ALL' ? '' : (value ?? '') })}
+            />
+            <ChoiceField
+              label="Furnishing"
+              value={filters.furnishing || 'ALL'}
+              choices={['ALL', 'UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED']}
+              onChange={(value) => setFilters({ ...filters, furnishing: value === 'ALL' ? '' : (value ?? '') })}
+            />
+            <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
+            <Input
+              label="Minimum area"
+              keyboardType="numeric"
+              value={filters.minArea ?? ''}
+              onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
+            />
+            <Input
+              label="Maximum area"
+              keyboardType="numeric"
+              value={filters.maxArea ?? ''}
+              onChangeText={(value) => setFilters({ ...filters, maxArea: value.replace(/[^0-9.]/g, '') })}
+            />
+            <ChoiceField
+              label="Area unit"
+              value={filters.areaUnit || 'ALL'}
+              choices={['ALL', 'SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE']}
+              onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
+            />
+            <Input
+              label="Minimum price ₹"
+              keyboardType="numeric"
+              value={filters.minBudget ?? ''}
+              onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
+            />
+            <Input
+              label="Maximum price ₹"
+              keyboardType="numeric"
+              value={filters.maxBudget ?? ''}
+              onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
+            />
+            <Txt v="caption" color="muted">
+              Rent uses monthly price; Sale uses total price.
+            </Txt>
           </NativeCard>
           {query.error && <ErrorView error={query.error} onRetry={() => query.refetch()} />}
           {query.isPending && <Txt color="muted">Loading available inventory…</Txt>}

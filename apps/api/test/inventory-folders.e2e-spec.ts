@@ -110,6 +110,15 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       .get('/api/inventory/' + item.id)
       .set(headers(token))
       .expect(403);
+    const affordable = await api().get('/api/broker/inventory-overview?minBudget=31000&maxBudget=33000').set(headers(token)).expect(200);
+    expect(affordable.body.cells.reduce((sum: number, cell: any) => sum + cell.count, 0)).toBe(1);
+    const physicallyFiltered = await api().get('/api/broker/inventory-overview?propertyType=APARTMENT&furnishing=SEMI_FURNISHED&minArea=900&maxArea=1100&areaUnit=SQ_FT').set(headers(token)).expect(200);
+    expect(physicallyFiltered.body.cells.reduce((sum: number, cell: any) => sum + cell.count, 0)).toBe(1);
+    const wrongFurnishing = await api().get('/api/broker/inventory-overview?furnishing=UNFURNISHED').set(headers(token)).expect(200);
+    expect(wrongFurnishing.body.cells).toEqual([]);
+    const excluded = await api().get('/api/broker/inventory-overview?maxBudget=31000').set(headers(token)).expect(200);
+    expect(excluded.body.cells).toEqual([]);
+    await api().get('/api/broker/inventory-overview?minBudget=invalid').set(headers(token)).expect(400);
     await api().get('/api/broker/inventory-overview').expect(401);
     const external = await api().get('/api/broker/inventory-overview').set(headers(outsider)).expect(200);
     expect(external.body.cells).toEqual([]);

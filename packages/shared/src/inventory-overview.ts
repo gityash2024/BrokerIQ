@@ -1,4 +1,16 @@
+import { inventoryFilterSchema } from './inventory';
 import { canonicalInventorySector } from './inventory-folders';
+
+export const inventoryOverviewQuerySchema = inventoryFilterSchema.pick({
+  minBudget: true,
+  maxBudget: true,
+  propertyType: true,
+  furnishing: true,
+  floor: true,
+  minArea: true,
+  maxArea: true,
+  areaUnit: true,
+});
 
 export interface InventoryOverviewCell {
   sector: string;
@@ -20,6 +32,15 @@ export interface InventoryOverviewFilters {
   category?: string;
   bhk?: string;
   sector?: string;
+  minBudget?: string;
+  maxBudget?: string;
+  sectors?: string[];
+  propertyType?: string;
+  furnishing?: string;
+  floor?: string;
+  minArea?: string;
+  maxArea?: string;
+  areaUnit?: string;
 }
 /** Route only into current available inventory and retain the user's chosen summary filters. */
 export function inventoryOverviewTarget(sector: string, filters: InventoryOverviewFilters = {}) {
@@ -28,7 +49,18 @@ export function inventoryOverviewTarget(sector: string, filters: InventoryOvervi
   if (filters.category) params.category = filters.category;
   if (filters.bhk === 'RK' || filters.bhk === 'STUDIO') params.roomKinds = filters.bhk;
   else if (filters.bhk && /^\d+ BHK$/.test(filters.bhk)) params.bhk = filters.bhk.split(' ')[0];
+  if (filters.minBudget) params.minBudget = filters.minBudget;
+  if (filters.maxBudget) params.maxBudget = filters.maxBudget;
+  for (const key of ['propertyType', 'furnishing', 'floor', 'minArea', 'maxArea', 'areaUnit'] as const) if (filters[key]) params[key] = filters[key];
   return params;
+}
+export function inventoryOverviewQuery(filters: InventoryOverviewFilters) {
+  return Object.fromEntries(
+    ['minBudget', 'maxBudget', 'propertyType', 'furnishing', 'floor', 'minArea', 'maxArea', 'areaUnit'].flatMap((key) => {
+      const value = filters[key as keyof InventoryOverviewFilters];
+      return typeof value === 'string' && value ? [[key, value]] : [];
+    }),
+  );
 }
 export interface InventorySectorSummary {
   sector: string;
@@ -48,6 +80,7 @@ export function inventoryOverviewSectors(data: InventoryOverview, filters: Inven
     const label = cell.roomKind === 'RK' || cell.roomKind === 'STUDIO' ? cell.roomKind : cell.bhk != null ? `${cell.bhk} BHK` : 'Not recorded';
     if (filters.bhk && filters.bhk !== label) continue;
     const sector = canonicalInventorySector(cell.sector);
+    if (filters.sectors?.length && !filters.sectors.some((chosen) => canonicalInventorySector(chosen).toLowerCase() === sector.toLowerCase())) continue;
     if (filters.sector && !sector.toLowerCase().includes(filters.sector.trim().toLowerCase())) continue;
     bins.set(sector, [...(bins.get(sector) ?? []), cell]);
   }

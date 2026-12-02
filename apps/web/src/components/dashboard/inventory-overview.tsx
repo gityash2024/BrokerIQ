@@ -4,6 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import {
   inventoryOverviewSectors,
   inventoryOverviewTarget,
+  inventoryOverviewQuery,
+  INVENTORY_PROPERTY_TYPES,
+  readableValue,
   inventoryOverviewMapHtml,
   inventoryCountColor,
   formatPriceShort,
@@ -12,6 +15,8 @@ import {
   type InventoryOverviewFilters,
 } from '@brokeriq/shared';
 import { api } from '@/lib/api';
+import { qs } from '@/lib/utils';
+import { useDebounced } from '@/lib/hooks';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { ApiErrorState } from '@/components/ui/api-error';
@@ -21,11 +26,13 @@ export function InventoryOverviewPanel() {
   const [expanded, setExpanded] = useState(false);
   const [view, setView] = useState<'visual' | 'map'>('visual');
   const [filters, setFilters] = useState<InventoryOverviewFilters>({});
+  const [sectorSearch, setSectorSearch] = useState('');
   const [selected, setSelected] = useState('');
   const frame = useRef<HTMLIFrameElement>(null);
+  const budget = useDebounced(JSON.stringify(inventoryOverviewQuery(filters)));
   const query = useQuery({
-    queryKey: ['firm-inventory-overview', user?.organization?.id, user?.id],
-    queryFn: () => api<InventoryOverview>('/broker/inventory-overview'),
+    queryKey: ['firm-inventory-overview', user?.organization?.id, user?.id, budget],
+    queryFn: () => api<InventoryOverview>(`/broker/inventory-overview${qs(JSON.parse(budget))}`),
     enabled: expanded && !!user?.organization?.id,
     refetchInterval: 60_000,
   });
@@ -44,6 +51,14 @@ export function InventoryOverviewPanel() {
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
   }, [sectors]);
+  const sectorChoices = [
+    ...new Set([...(query.data ? inventoryOverviewSectors(query.data).map((sector) => sector.sector) : []), ...(filters.sectors ?? [])]),
+  ].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const toggleSector = (sector: string) =>
+    setFilters((previous) => ({
+      ...previous,
+      sectors: previous.sectors?.includes(sector) ? previous.sectors.filter((value) => value !== sector) : [...(previous.sectors ?? []), sector],
+    }));
   const shown = view === 'map' && sectors.some((s) => s.sector === selected) ? sectors.filter((s) => s.sector === selected) : sectors;
   const bhks = [
     ...new Set(
@@ -115,15 +130,96 @@ export function InventoryOverviewPanel() {
                 ))}
               </select>
             </label>
+            <details className="relative text-xs">
+              <summary className="mt-4 cursor-pointer rounded-xl border border-line bg-surface p-3">
+                {filters.sectors?.length ? `${filters.sectors.length} sectors selected` : 'All sectors'} ▾
+              </summary>
+              <div className="absolute inset-x-0 top-full z-20 max-h-72 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface p-3 shadow-xl">
+                <input
+                  aria-label="Search sectors"
+                  className="w-full rounded-lg border border-line bg-surface p-2"
+                  placeholder="Search sectors"
+                  value={sectorSearch}
+                  onChange={(e) => setSectorSearch(e.target.value)}
+                />
+                <div className="flex gap-3">
+                  <button type="button" onClick={() => setFilters({ ...filters, sectors: sectorChoices })}>
+                    Select all
+                  </button>
+                  <button type="button" onClick={() => setFilters({ ...filters, sectors: [] })}>
+                    Clear
+                  </button>
+                </div>
+                {sectorChoices
+                  .filter((sector) => sector.toLowerCase().includes(sectorSearch.toLowerCase()))
+                  .map((sector) => (
+                    <label key={sector} className="flex items-center gap-2 py-1">
+                      <input type="checkbox" checked={!!filters.sectors?.includes(sector)} onChange={() => toggleSector(sector)} />
+                      {sector}
+                    </label>
+                  ))}
+              </div>
+            </details>
+            {(
+              [
+                { key: 'propertyType', label: 'Property type', values: INVENTORY_PROPERTY_TYPES },
+                { key: 'furnishing', label: 'Furnishing', values: ['UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED'] },
+                { key: 'areaUnit', label: 'Area unit', values: ['SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE'] },
+              ] as const
+            ).map(({ key, label, values }) => (
+              <label key={key} className="text-xs">
+                {label}
+                <select
+                  aria-label={label}
+                  className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+                  value={filters[key] ?? ''}
+                  onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
+                >
+                  <option value="">All</option>
+                  {values.map((value) => (
+                    <option key={value} value={value}>
+                      {readableValue(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
             <label className="text-xs">
-              Sector
+              Floor
               <input
                 className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
-                value={filters.sector ?? ''}
-                onChange={(e) => setFilters({ ...filters, sector: e.target.value })}
-                placeholder="Find sector"
+                placeholder="e.g. 1 or Ground"
+                value={filters.floor ?? ''}
+                onChange={(e) => setFilters({ ...filters, floor: e.target.value })}
               />
             </label>
+            {(['minArea', 'maxArea'] as const).map((key) => (
+              <label key={key} className="text-xs">
+                {key === 'minArea' ? 'Minimum area' : 'Maximum area'}
+                <input
+                  type="number"
+                  min={0}
+                  className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface p-2"
+                  value={filters[key] ?? ''}
+                  onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {(['minBudget', 'maxBudget'] as const).map((key) => (
+              <label key={key} className="text-xs">
+                {key === 'minBudget' ? 'Minimum price ₹' : 'Maximum price ₹'}
+                <input
+                  type="number"
+                  min={0}
+                  className="mt-1 block min-h-11 w-40 rounded-xl border border-line bg-surface p-2"
+                  value={filters[key] ?? ''}
+                  onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
+                />
+              </label>
+            ))}
+            <p className="self-end pb-2 text-xs text-muted">Rent uses monthly price; Sale uses total price.</p>
           </div>
           {query.error && <ApiErrorState error={query.error} onRetry={() => query.refetch()} />}
           {query.isPending && <p className="text-sm text-muted">Loading available inventory…</p>}
