@@ -917,6 +917,7 @@ function Ai({ lead, onDone }: { lead: any; onDone: () => void }) {
               </Txt>
               {r.temperature && <TempBadge t={r.temperature} />}
             </Row>
+            {r.mode === 'workspace' && <Txt v="caption" color="muted">Workspace summary · मौजूदा CRM records पर आधारित। विस्तृत analysis के लिए बाद में Refresh करें।</Txt>}
             <Txt v="small">{r.summary}</Txt>
           </Card>
           {!!r.nextAction && (

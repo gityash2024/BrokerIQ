@@ -753,8 +753,8 @@ export const TOOLS: Tool[] = [
     roles: BROKERS,
     parameters: obj({}),
     run: async (_a, { call }) => {
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const start = new Date(day + 'T00:00:00+05:30');
       const end = new Date(start.getTime() + 86_400_000);
       const [f, v] = await Promise.all([
         call({ method: 'GET', path: '/follow-ups?view=today' }),

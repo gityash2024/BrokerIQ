@@ -1,3 +1,5 @@
+import { isAiTemporarilyUnavailable } from '../assistant/assistant-recovery';
+import { leadWorkspaceInsights } from './lead-workspace-insights';
 import { VisitsService } from './visits.service';
 import { activeInventoryGrant } from '../inventory/inventory-access.service';
 import { randomUUID } from 'node:crypto';
@@ -405,9 +407,7 @@ export class LeadsService {
     const base: Prisma.LeadWhereInput = {
       AND: [this.scope(user), ...(q.assignedToId ? [{ assignedToId: q.assignedToId }] : [])],
       ...(q.source ? { source: { in: q.source.split(',') as LeadSource[] } } : {}),
-      ...(q.q
-        ? { OR: [{ name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }, { reference: q.q.toUpperCase() }] }
-        : {}),
+      ...(q.q ? { OR: [{ name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }, { reference: q.q.toUpperCase() }] } : {}),
     };
     const stages: LeadStage[] = [
       'NEW',
@@ -664,13 +664,15 @@ export class LeadsService {
       !message.conversation.organizationId
     )
       return;
-    const photos = shareablePropertyPhotoUrls([...(message.body?.match(/https:\/\/[^\s<>]+/g) ?? []), ...(message.mediaUrl ? [message.mediaUrl] : [])]).flatMap((url) => {
-      try {
-        return [this.propertyPhotos.source(url)];
-      } catch {
-        return [];
-      }
-    });
+    const photos = shareablePropertyPhotoUrls([...(message.body?.match(/https:\/\/[^\s<>]+/g) ?? []), ...(message.mediaUrl ? [message.mediaUrl] : [])]).flatMap(
+      (url) => {
+        try {
+          return [this.propertyPhotos.source(url)];
+        } catch {
+          return [];
+        }
+      },
+    );
     const galleryIds = (message.body?.match(/https?:\/\/[^\s<>]+/g) ?? []).flatMap((value) => {
       try {
         const url = new URL(value);
@@ -1023,18 +1025,24 @@ export class LeadsService {
       visits: lead.visits.map((v) => ({ at: v.scheduledAt, status: v.status, feedback: v.feedback })),
       whatsapp: convo.reverse().map((m) => ({ dir: m.direction, text: m.body })),
     };
-    const out = await this.ai.json<LeadInsights>(
-      [
-        { role: 'system', content: LEAD_INSIGHTS_SYSTEM },
-        { role: 'user', content: JSON.stringify(context) },
-      ],
-      { feature: 'lead_insights', orgId: lead.organizationId, userId: user.id, maxTokens: 700, temperature: 0.2, schema: leadInsightsSchema },
-    );
+    let out: LeadInsights;
+    try {
+      out = await this.ai.json<LeadInsights>(
+        [
+          { role: 'system', content: LEAD_INSIGHTS_SYSTEM },
+          { role: 'user', content: JSON.stringify(context) },
+        ],
+        { feature: 'lead_insights', orgId: lead.organizationId, userId: user.id, maxTokens: 700, temperature: 0.2, schema: leadInsightsSchema },
+      );
+    } catch (error) {
+      if (!isAiTemporarilyUnavailable(error)) throw error;
+      return leadWorkspaceInsights(lead);
+    }
     const score = Math.max(0, Math.min(100, Math.round(Number(out.score) || 0)));
     // Score/temperature on the lead come from rule-based scoring (explainable, updated on every event);
     // the AI's own estimate is returned with the insights only.
     await this.prisma.lead.update({ where: { id }, data: { aiSummary: out.summary } });
-    return { ...out, score };
+    return { ...out, score, mode: 'ai' as const };
   }
 
   // ------------------------------------------------------------------ CSV

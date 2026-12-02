@@ -956,6 +956,7 @@ function AiCard({ lead, onChange }: { lead: any; onChange: () => void }) {
         ) : err ? (
           <p className="text-rose-600">{err.body.message}</p>
         ) : null}
+        {data?.mode === 'workspace' && <p className="text-xs text-muted">Workspace summary · मौजूदा CRM records पर आधारित। विस्तृत AI analysis के लिए बाद में Refresh करें।</p>}
         {summary ? (
           <p className="whitespace-pre-line">{summary}</p>
         ) : (

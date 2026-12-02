@@ -11,10 +11,12 @@ import { env } from '../../config/env';
 import { INTERNAL_CALL_HEADER, INTERNAL_CALL_TOKEN } from '../../common/internal';
 import type { RequestUser } from '../../common/decorators';
 import { toOpenAi, toolsFor, type Call, type ToolCtx } from './tools';
+import { asksAssistantHelp, isAiTemporarilyUnavailable, workspaceHelp, workspaceReadIntent } from './assistant-recovery';
 import { assistantSystem } from '../../core/ai/prompts';
 
 export interface AssistantReply {
   reply: string;
+  mode?: 'workspace' | 'ai';
   pending?: { token: string; tool: string; summary: string };
   /** Structured results for rich UI cards (listings, leads). */
   cards?: { type: 'listings' | 'leads'; items: any[] };
@@ -182,6 +184,39 @@ export class AssistantService {
     const allowed = this.availableTools(user);
     const ctx = this.ctx(auth, ip, deadlineAt);
     const latest = body.messages.at(-1);
+    if (latest?.role === 'user' && asksAssistantHelp(latest.content)) {
+      return { reply: workspaceHelp(allowed, body.lang === 'hi'), mode: 'workspace', used: [] };
+    }
+    const readIntent = latest?.role === 'user' ? workspaceReadIntent(latest.content) : undefined;
+    const readTool = readIntent && allowed.find((tool) => tool.name === readIntent.tool && !tool.write);
+    if (readIntent && readTool) {
+      progress?.('retrieving');
+      const result: any = await readTool.run(readIntent.args, ctx);
+      const cards = this.cardsFor(readTool.name, result);
+      let reply: string;
+      if (readTool.name === 'todays_agenda') {
+        const lines = [
+          ...(result.followUps ?? []).map(
+            (row: any) =>
+              `• ${String(row.lead ?? 'Lead').replace(/[\r\n]/g, ' ')} — ${new Date(row.dueAt).toLocaleString(body.lang === 'hi' ? 'hi-IN' : 'en-IN', { timeZone: 'Asia/Kolkata' })}`,
+          ),
+          ...(result.visits ?? []).map(
+            (row: any) =>
+              `• ${String(row.lead ?? 'Site visit').replace(/[\r\n]/g, ' ')} — ${new Date(row.at).toLocaleString(body.lang === 'hi' ? 'hi-IN' : 'en-IN', { timeZone: 'Asia/Kolkata' })}`,
+          ),
+        ];
+        reply =
+          (body.lang === 'hi' ? '**आज का agenda · IST**' : "**Today's agenda · IST**") +
+          '\n\n' +
+          (lines.length
+            ? lines.join('\n')
+            : body.lang === 'hi'
+              ? 'आज के लिए कोई pending follow-up या site visit नहीं मिली।'
+              : 'No pending follow-ups or site visits were found for today.');
+      } else
+        reply = body.lang === 'hi' ? `आपकी पहुँच वाली **${result.total ?? 0}** hot leads मिलीं।` : `Found **${result.total ?? 0}** hot leads you can access.`;
+      return { reply, cards, mode: 'workspace', used: [readTool.name] };
+    }
     const moderation = allowed.find((tool) => tool.name === 'moderation_queue');
     if (moderation && latest?.role === 'user' && asksForModerationCount(latest.content)) {
       progress?.('retrieving');
@@ -227,6 +262,17 @@ export class AssistantService {
         });
       } catch (error) {
         if (cards) return fallback();
+        if (isAiTemporarilyUnavailable(error))
+          return {
+            reply:
+              (body.lang === 'hi'
+                ? 'अभी विस्तृत जवाब तैयार नहीं हो पाया। कृपया थोड़ी देर बाद फिर कोशिश करें। कोई बदलाव नहीं किया गया है।'
+                : 'I could not prepare a detailed answer right now. Please try again shortly. No changes were made.') +
+              '\n\n' +
+              workspaceHelp(allowed, body.lang === 'hi'),
+            mode: 'workspace',
+            used,
+          };
         throw error;
       }
       if (!m.tool_calls?.length) {

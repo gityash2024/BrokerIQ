@@ -6,7 +6,7 @@ export const assistantPhaseText: Record<AssistantPhase, { en: string; hi: string
   understanding: { en: 'Understanding your request', hi: 'आपका सवाल समझ रहा हूँ' },
   retrieving: { en: 'Checking your workspace records', hi: 'Workspace के records देख रहा हूँ' },
   composing: { en: 'Preparing your answer', hi: 'जवाब तैयार कर रहा हूँ' },
-  retrying: { en: 'Trying another free model', hi: 'दूसरा free model आज़मा रहा हूँ' },
+  retrying: { en: 'Preparing your answer', hi: 'जवाब तैयार कर रहा हूँ' },
   confirming: { en: 'Preparing a confirmation', hi: 'Confirmation तैयार कर रहा हूँ' },
   applying: { en: 'Applying your confirmed change', hi: 'आपका मंज़ूर किया बदलाव कर रहा हूँ' },
   transcribing: { en: 'Turning your recording into text', hi: 'Recording को text में बदल रहा हूँ' },
