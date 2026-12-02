@@ -470,6 +470,8 @@ model User {
   reviews        Review[]
   reports        ListingReport[]
   kycDocuments   KycDocument[]   @relation("KycUser")
+  inboxFolders InboxFolder[] @relation("PersonalInboxFolders")
+  inboxFolderEntries InboxFolderEntry[] @relation("PersonalInboxFolderEntries")
   notifications  Notification[]
   assignedLeads  Lead[]          @relation("LeadAssignee")
   followUps      FollowUp[]      @relation("FollowUpAssignee")
@@ -1400,10 +1402,43 @@ model Conversation {
   lead         Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
   user         User?         @relation("ConversationUser", fields: [userId], references: [id], onDelete: SetNull)
   messages     Message[]
+  folderEntries InboxFolderEntry[]
 
   @@unique([organizationId, channel, contactKey])
   @@index([organizationId, lastMessageAt])
   @@index([channel, lastEmailSyncAt])
+}
+model InboxFolder {
+  id             String             @id @default(cuid())
+  userId         String
+  name           String
+  normalizedName String
+  color          String             @default("#6366f1")
+  position       Int                @default(0)
+  revision       Int                @default(1)
+  deletedAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  user           User               @relation("PersonalInboxFolders", fields: [userId], references: [id], onDelete: Cascade)
+  entries        InboxFolderEntry[]
+
+  @@unique([id, userId])
+  @@index([userId, deletedAt, position])
+}
+
+model InboxFolderEntry {
+  id             String       @id @default(cuid())
+  userId         String
+  folderId       String
+  conversationId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation("PersonalInboxFolderEntries", fields: [userId], references: [id], onDelete: Cascade)
+  folder         InboxFolder  @relation(fields: [folderId, userId], references: [id, userId], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, conversationId])
+  @@index([folderId, userId])
 }
 
 model Message {

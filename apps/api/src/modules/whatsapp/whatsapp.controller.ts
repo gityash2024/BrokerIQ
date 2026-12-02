@@ -1,4 +1,5 @@
 import { inboxChannelWhere } from './inbox-scope';
+import { InboxFoldersService, personalInboxFolderWhere } from '../inbox-folders/inbox-folders.service';
 import {
   BadRequestException,
   Body,
@@ -46,6 +47,7 @@ export class WhatsAppController {
     private readonly wa: WhatsAppService,
     private readonly realtime: RealtimeGateway,
     private readonly workflows: FirmWorkflowService,
+    private readonly folders: InboxFoldersService,
   ) {}
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
@@ -68,9 +70,11 @@ export class WhatsAppController {
   @Header('Cache-Control', 'private, no-store')
   async conversations(@CurrentUser() user: RequestUser, @Query(new ZodPipe(inboxListQuerySchema)) q: InboxListQuery) {
     const orgId = requireOrg(user);
+    await this.folders.assertOwned(user.id, q.folder);
     const contactSearch = q.q && /\d/.test(q.q) && /^[+\d\s().-]+$/.test(q.q) ? q.q.replace(/\D/g, '') : q.q;
     const where: Prisma.ConversationWhereInput = {
       ...inboxChannelWhere(orgId, user, q.channel),
+      ...personalInboxFolderWhere(user.id, q.folder),
       ...(q.unread === 'true' ? { unreadCount: { gt: 0 } } : {}),
       ...(q.q
         ? {
@@ -106,7 +110,8 @@ export class WhatsAppController {
   /** Resolve an internal composer without sending a message or broadening the Housing inbox list. */
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('whatsapp/resolve-lead')
-  async resolveLead(@CurrentUser() user: RequestUser,
+  async resolveLead(
+    @CurrentUser() user: RequestUser,
     @Body(new ZodPipe(z.object({ leadId: z.string().min(1), allowManualDraft: z.boolean().optional() }))) body: { leadId: string; allowManualDraft?: boolean },
   ) {
     const orgId = requireOrg(user);
@@ -175,10 +180,16 @@ export class WhatsAppController {
       include: { sender: { select: { id: true, name: true } } },
     });
     const windowOpen = !!c.lastInboundAt && Date.now() - c.lastInboundAt.getTime() < 24 * 3600_000;
-    const [workflow, credentials] = c.channel === 'WHATSAPP'
-      ? await Promise.all([this.workflows.get(c.organizationId), this.wa.creds(c.organizationId)])
-      : [null, null];
-    return { conversation: c, windowOpen, freeOnly: workflow?.freeOnly ?? false, connected: !!credentials, nextCursor: items.length > 60 ? items[59].id : null, items: items.slice(0, 60).reverse() };
+    const [workflow, credentials] =
+      c.channel === 'WHATSAPP' ? await Promise.all([this.workflows.get(c.organizationId), this.wa.creds(c.organizationId)]) : [null, null];
+    return {
+      conversation: c,
+      windowOpen,
+      freeOnly: workflow?.freeOnly ?? false,
+      connected: !!credentials,
+      nextCursor: items.length > 60 ? items[59].id : null,
+      items: items.slice(0, 60).reverse(),
+    };
   }
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
@@ -303,7 +314,8 @@ export class WhatsAppController {
         { type: 'template', name: body.templateName, language: body.templateLanguage, params: body.templateParams },
         { leadId, userId: user.id, contactName: name },
       );
-    if (body.mediaUrl) return this.wa.send(orgId, phone, { type: body.mediaType ?? 'image', url: body.mediaUrl, caption: text }, { leadId, userId: user.id, contactName: name });
+    if (body.mediaUrl)
+      return this.wa.send(orgId, phone, { type: body.mediaType ?? 'image', url: body.mediaUrl, caption: text }, { leadId, userId: user.id, contactName: name });
     if (!text) throw new BadRequestException('Message खाली है');
     return this.wa.send(orgId, phone, { type: 'text', text: renderTemplate(text, { lead: { name } }) }, { leadId, userId: user.id, contactName: name });
   }

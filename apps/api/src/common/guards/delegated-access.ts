@@ -33,6 +33,8 @@ export function delegatedEndpoint(
   }
   if (path === '/chat/threads/:id/report' && method === 'POST') return { module: 'inbox', actions: ['edit'] };
   if (path === '/media/kyc/:id' && ['GET', 'HEAD'].includes(method)) return { module: 'kyc', actions: ['view'] };
+  // Organising one's own chats never grants send/edit/delete rights over the conversations.
+  if (/^\/(messaging|chat)\/folders(?:\/|$)/.test(path)) return { module: 'inbox', actions: ['view'] };
   if (path.startsWith('/broker/team/agent-kyc/workflow/')) return { module: 'kyc', actions: ['GET', 'HEAD'].includes(method) ? ['view'] : ['view', 'approve'] };
   if (method === 'GET' && ['/broker/dashboard/agent-assignments', '/broker/dashboard/agent-assignments/:agentid'].includes(path))
     return { module: 'team', actions: ['view'] };

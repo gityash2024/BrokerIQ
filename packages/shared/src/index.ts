@@ -75,3 +75,4 @@ export * from './input-controls';
 export * from './share-inventory-filters';
 export * from './kyc-review';
 export * from './kyc-workflow';
+export * from './inbox-folders';

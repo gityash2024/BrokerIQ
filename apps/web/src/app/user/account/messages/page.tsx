@@ -1,8 +1,10 @@
 'use client';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { ApiErrorState } from '@/components/ui/api-error';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useInboxFolders } from '@/lib/inbox-folders';
+import { InboxFolderBar } from '@/components/broker/inbox-folders';
 import { useQuery } from '@tanstack/react-query';
 import { MessagesSquare } from 'lucide-react';
 import { timeAgo, type ChatThreadSummary } from '@brokeriq/shared';
@@ -17,10 +19,21 @@ function Inner() {
   const sp = useSearchParams();
   const router = useRouter();
   const active = sp.get('c');
-  const q = useQuery({ queryKey: ['chat-threads'], queryFn: () => api<ChatThreadSummary[]>('/chat/threads'), refetchInterval: 30_000 });
+  const folders = useInboxFolders({ scope: 'PERSONAL', channel: 'CHAT' });
+  const q = useQuery({
+    queryKey: ['chat-threads', folders.activeFolder, folders.accountKey],
+    queryFn: () => api<ChatThreadSummary[]>('/chat/threads' + (folders.activeFolder ? '?folder=' + encodeURIComponent(folders.activeFolder) : '')),
+    refetchInterval: 30_000,
+  });
+  useEffect(() => {
+    folders.setConversationIds((q.data ?? []).map((item) => item.id));
+  }, [q.data, folders.setConversationIds]);
   return (
     <>
       <PageHeader title="Messages" subtitle="Brokers के साथ आपकी बातचीत" />
+      <div className="mb-3">
+        <InboxFolderBar state={folders} />
+      </div>
       {q.isError ? (
         <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : q.isPending ? (
@@ -40,12 +53,18 @@ function Inner() {
             {q.data.map((c) => (
               <button
                 key={c.id}
-                onClick={() => router.push(`/user/account/messages?c=${c.id}`)}
+                {...folders.rowDragProps(c.id)}
+                onClick={() => (folders.selecting ? folders.toggle(c.id) : router.push(`/user/account/messages?c=${c.id}`))}
                 className={cn(
                   'flex w-full items-center gap-3 border-b border-line p-4 text-left hover:bg-surface-2',
                   active === c.id && 'bg-brand-50 dark:bg-brand-500/10',
                 )}
               >
+                {folders.selecting && (
+                  <span aria-label={folders.selectedIds.includes(c.id) ? 'Selected chat' : 'Unselected chat'}>
+                    {folders.selectedIds.includes(c.id) ? '☑' : '☐'}
+                  </span>
+                )}
                 <Avatar name={c.organization?.name} src={c.organization?.logoUrl} size={40} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{c.organization?.name}</p>

@@ -3,6 +3,8 @@ import { conversationMessageTime } from '@brokeriq/shared';
 import { hasPreviousPage, useRouteState } from '@/lib/navigation';
 import { broadcastMediaType, whatsappComposerMode, whatsappLink, privateMediaPath } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/ui/request-loader';
+import { useInboxFolders } from '@/lib/inbox-folders';
+import { InboxFolderBar } from '@/components/broker/inbox-folders';
 import { SmsThread } from '@/components/broker/sms-thread';
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -147,12 +149,13 @@ function InboxInner() {
     refetchInterval: 10_000,
   });
 
+  const folders = useInboxFolders({ channel });
   const convs = useInfiniteQuery({
-    queryKey: ['conversations', 'pages', channel, dq, unreadOnly],
+    queryKey: ['conversations', 'pages', channel, dq, unreadOnly, folders.activeFolder, user?.id],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api<InboxPage<any>>(
-        `/whatsapp/conversations${qs({ channel, q: dq, unread: unreadOnly ? 'true' : '', paginated: 'true', page: pageParam, pageSize: 50 })}`,
+        `/whatsapp/conversations${qs({ channel, folder: folders.activeFolder || undefined, q: dq, unread: unreadOnly ? 'true' : '', paginated: 'true', page: pageParam, pageSize: 50 })}`,
       ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
     refetchInterval: 20_000,
@@ -166,8 +169,13 @@ function InboxInner() {
     });
   }, [convs.data]);
 
+  useEffect(() => {
+    folders.setConversationIds(conversationItems.map((item) => item.id));
+  }, [conversationItems, folders.setConversationIds]);
+
   const refreshAll = useCallback(() => {
     convs.refetch();
+    folders.refresh();
     unreadStats.refetch();
     qc.invalidateQueries({ queryKey: ['broker-dashboard'] });
   }, [convs, unreadStats, qc]);
@@ -182,7 +190,7 @@ function InboxInner() {
   const handleSelectChat = (c: any) => {
     setParam({ c: c.id }, true);
     if (c.unreadCount > 0 && hasDelegatedAccess(user, 'inbox', 'edit')) {
-      qc.setQueryData(['conversations', 'pages', channel, dq, unreadOnly], (old: InfiniteData<InboxPage<any>> | undefined) => {
+      qc.setQueryData(['conversations', 'pages', channel, dq, unreadOnly, folders.activeFolder, user?.id], (old: InfiniteData<InboxPage<any>> | undefined) => {
         if (!old) return old;
         return {
           ...old,
@@ -346,6 +354,7 @@ function InboxInner() {
             </button>
           </div>
 
+          <InboxFolderBar state={folders} />
           {/* Search & Filter Bar */}
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
@@ -423,12 +432,23 @@ function InboxInner() {
             return (
               <div
                 key={c.id}
-                onClick={() => handleSelectChat(c)}
+                {...folders.rowDragProps(c.id)}
+                onClick={() => (folders.selecting ? folders.toggle(c.id) : handleSelectChat(c))}
                 className={cn(
                   'group relative flex w-full cursor-pointer items-start gap-3 p-3.5 text-left transition-all',
                   isSelected ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-l-[3.5px] border-emerald-600 shadow-2xs' : 'hover:bg-surface-2',
                 )}
               >
+                {folders.selecting && (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select chat ${displayName}`}
+                    checked={folders.selectedIds.includes(c.id)}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={() => folders.toggle(c.id)}
+                    className="mt-3 shrink-0"
+                  />
+                )}
                 <div
                   className={cn(
                     'size-10 rounded-full flex items-center justify-center font-bold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',

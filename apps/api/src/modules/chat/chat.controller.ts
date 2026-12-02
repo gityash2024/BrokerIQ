@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
@@ -10,6 +10,7 @@ import { LeadsService } from '../leads/leads.service';
 import { CurrentUser, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { AccessService } from '../../core/access/access.service';
+import { InboxFoldersService, personalInboxFolderWhere } from '../inbox-folders/inbox-folders.service';
 
 const startSchema = z.object({ organizationId: z.string(), listingId: z.string().optional(), message: z.string().min(1).max(2000) });
 const msgSchema = z.object({ text: z.string().min(1).max(4000) });
@@ -24,6 +25,7 @@ export class ChatController {
     private readonly realtime: RealtimeGateway,
     private readonly notifications: NotificationsService,
     private readonly leads: LeadsService,
+    private readonly folders: InboxFoldersService,
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -58,9 +60,10 @@ export class ChatController {
   }
 
   @Get('threads')
-  threads(@CurrentUser() user: RequestUser) {
+  async threads(@CurrentUser() user: RequestUser, @Query(new ZodPipe(z.object({ folder: z.string().max(100).optional() }))) query: { folder?: string } = {}) {
+    await this.folders.assertOwned(user.id, query.folder);
     return this.prisma.conversation.findMany({
-      where: { channel: 'CHAT', userId: user.id },
+      where: { channel: 'CHAT', userId: user.id, ...personalInboxFolderWhere(user.id, query.folder) },
       orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
       include: { organization: { select: { id: true, name: true, slug: true, logoUrl: true, verification: true } } },
     });

@@ -1,10 +1,12 @@
 import { conversationMessageTime } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { InlineLoader } from '@/components/request-loader';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, TouchableOpacity, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { NativeInboxFolderBar } from '@/components/inbox-folders';
+import { useNativeInboxFolders } from '@/lib/inbox-folders';
 import { api, qs } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
 import { hasDelegatedAccess, type InboxPage } from '@brokeriq/shared';
@@ -33,10 +35,14 @@ export default function Inbox() {
   });
 
   // Fetch conversations filtered by channel
+  const folders = useNativeInboxFolders({ channel });
   const convs = useInfiniteQuery({
-    queryKey: ['conversations', 'pages', channel, term],
+    queryKey: ['conversations', 'pages', channel, term, folders.activeFolder, user?.id],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => api<InboxPage<any>>(`/whatsapp/conversations${qs({ channel, q: term, paginated: 'true', page: pageParam, pageSize: 50 })}`),
+    queryFn: ({ pageParam }) =>
+      api<InboxPage<any>>(
+        `/whatsapp/conversations${qs({ channel, folder: folders.activeFolder || undefined, q: term, paginated: 'true', page: pageParam, pageSize: 50 })}`,
+      ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
     refetchInterval: 15_000,
   });
@@ -67,6 +73,9 @@ export default function Inbox() {
     });
   }, [convs.data]);
 
+  useEffect(() => {
+    folders.setConversationIds(list.map((item) => item.id));
+  }, [list, folders.setConversationIds]);
   return (
     <BrokerScreen title="Inbox" subtitle="WhatsApp, Website Chat, SMS और Gmail.">
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
@@ -139,14 +148,19 @@ export default function Inbox() {
             </View>
           )}
         </View>
+        <NativeInboxFolderBar state={folders} />
       </View>
 
       <JumpFlatList
         data={list}
+        scrollEnabled={!folders.dragging}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 10, paddingBottom: 30 }}
         refreshing={convs.isRefetching && !convs.isFetchingNextPage}
-        onRefresh={() => convs.refetch()}
+        onRefresh={() => {
+          void convs.refetch();
+          folders.refresh();
+        }}
         onEndReached={() => convs.hasNextPage && !convs.isFetchingNextPage && !convs.isError && convs.fetchNextPage()}
         ListFooterComponent={
           <View style={{ gap: 10 }}>
@@ -189,75 +203,87 @@ export default function Inbox() {
           const messageTime = conversationMessageTime(item.lastMessageAt);
 
           return (
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => router.push(item.channel === 'CHAT' ? `/chat/${item.id}` : `/wa/${item.id}`)}
-              style={{
-                padding: 14,
-                borderRadius: 18,
-                backgroundColor: isDark ? (hasUnread ? '#171B30' : '#121524') : hasUnread ? '#EEF2FF' : c.surface,
-                borderWidth: 1,
-                borderColor: hasUnread ? c.brand : isDark ? 'rgba(255,255,255,0.06)' : c.line,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 12,
-              }}
-            >
-              {/* Avatar Icon */}
-              <View
+            <View {...folders.dragHandlers}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                accessibilityRole={folders.selecting ? 'checkbox' : 'button'}
+                accessibilityState={folders.selecting ? { checked: folders.selectedIds.includes(item.id) } : {}}
+                onLongPress={() => folders.beginDrag(item.id)}
+                delayLongPress={350}
+                onPressOut={folders.endPress}
+                onPress={() => (folders.selecting ? folders.toggle(item.id) : router.push(item.channel === 'CHAT' ? `/chat/${item.id}` : `/wa/${item.id}`))}
                 style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 16,
-                  backgroundColor: isWhatsApp ? 'rgba(37,211,102,0.15)' : 'rgba(99,102,241,0.15)',
+                  padding: 14,
+                  borderRadius: 18,
+                  backgroundColor: isDark ? (hasUnread ? '#171B30' : '#121524') : hasUnread ? '#EEF2FF' : c.surface,
+                  borderWidth: 1,
+                  borderColor: hasUnread ? c.brand : isDark ? 'rgba(255,255,255,0.06)' : c.line,
+                  flexDirection: 'row',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  gap: 12,
                 }}
               >
-                {isWhatsApp ? <MessageCircle size={22} color="#25D366" /> : <Globe size={22} color={c.brand} />}
-              </View>
-
-              {/* Message Details */}
-              <View style={{ flex: 1, gap: 3 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Txt v="bodyStrong" numberOfLines={1} style={{ flex: 1, fontSize: 15 }}>
-                    {title}
+                {folders.selecting && (
+                  <Txt accessibilityLabel={folders.selectedIds.includes(item.id) ? 'Selected chat' : 'Unselected chat'}>
+                    {folders.selectedIds.includes(item.id) ? '☑' : '☐'}
                   </Txt>
-                  {!!messageTime && (
+                )}
+                {/* Avatar Icon */}
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 16,
+                    backgroundColor: isWhatsApp ? 'rgba(37,211,102,0.15)' : 'rgba(99,102,241,0.15)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {isWhatsApp ? <MessageCircle size={22} color="#25D366" /> : <Globe size={22} color={c.brand} />}
+                </View>
+
+                {/* Message Details */}
+                <View style={{ flex: 1, gap: 3 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Txt v="bodyStrong" numberOfLines={1} style={{ flex: 1, fontSize: 15 }}>
+                      {title}
+                    </Txt>
+                    {!!messageTime && (
+                      <Txt v="caption" color="muted" style={{ fontSize: 11 }}>
+                        {messageTime}
+                      </Txt>
+                    )}
+                  </View>
+
+                  <Txt v="small" color={hasUnread ? undefined : 'muted'} numberOfLines={1} style={{ fontWeight: hasUnread ? '600' : '400', fontSize: 13 }}>
+                    {item.lastPreview || 'No messages yet'}
+                  </Txt>
+
+                  {item.contactPhone && item.contactName && (
                     <Txt v="caption" color="muted" style={{ fontSize: 11 }}>
-                      {messageTime}
+                      📞 {item.contactPhone}
                     </Txt>
                   )}
                 </View>
 
-                <Txt v="small" color={hasUnread ? undefined : 'muted'} numberOfLines={1} style={{ fontWeight: hasUnread ? '600' : '400', fontSize: 13 }}>
-                  {item.lastPreview || 'No messages yet'}
-                </Txt>
-
-                {item.contactPhone && item.contactName && (
-                  <Txt v="caption" color="muted" style={{ fontSize: 11 }}>
-                    📞 {item.contactPhone}
-                  </Txt>
+                {/* Unread Pill */}
+                {hasUnread && (
+                  <View
+                    style={{
+                      minWidth: 22,
+                      height: 22,
+                      borderRadius: 11,
+                      backgroundColor: c.brand,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 6,
+                    }}
+                  >
+                    <Txt style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{item.unreadCount}</Txt>
+                  </View>
                 )}
-              </View>
-
-              {/* Unread Pill */}
-              {hasUnread && (
-                <View
-                  style={{
-                    minWidth: 22,
-                    height: 22,
-                    borderRadius: 11,
-                    backgroundColor: c.brand,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 6,
-                  }}
-                >
-                  <Txt style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{item.unreadCount}</Txt>
-                </View>
-              )}
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
           );
         }}
       />
