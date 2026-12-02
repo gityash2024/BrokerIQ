@@ -1,0 +1,8 @@
+{
+  "package": "com.brokeriq.app",
+  "fromVersionCode": 118,
+  "toVersionCode": 119,
+  "firstInstallTimePreserved": true,
+  "installedWithReplaceOnly": true,
+  "noAppDataCleared": true
+}

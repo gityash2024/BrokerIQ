@@ -1,0 +1,95 @@
+{
+  "releaseCommit": "de673826db6a22354a3633c175f38f212b0966bd",
+  "version": "2.3.78",
+  "versionCode": 119,
+  "requirements": {
+    "separatePropertyMessages": "Prior implementation retained; inbox composer regression passed; no live client message sent",
+    "mapGestureContainment": "Native touch lock/cancel/unmount regression retained; Web map wheel containment retained",
+    "sharePropertyFilters": "Existing shared multi-select fields retained; Chrome functional check exercised six multiselects and selection preview",
+    "budgetSliders": "Rent 0-500000 with step 500; Sale 0-100 crore; manual plus override retained",
+    "areaSliders": "Existing unit-aware ranges and manual plus retained; SQ_FT 0-50000 step 50 checked",
+    "datePickerManualEntry": "DD/MM/YYYY plus calendar; source coverage and targeted Chrome checks",
+    "propertyMediaChoice": "Photos+videos / photos / videos / details retained; no live send",
+    "inventoryMediaViewer": "Web/native preview handlers and regression retained",
+    "kycCardActions": "Status, reasons, review/history, reminders, per-agent schedule and firm default retained; source/component and API tests",
+    "kycHistoryValidation": "Empty previous history hidden; verified rejection remains permission-scoped and confirmation/reason required; other access retained",
+    "privateChatFolders": "User-private one custom folder per conversation; all four channels; API/component regressions",
+    "compactUI": "Existing shared controls and route/component audit across all modules; brand and business contracts preserved except requested fixes",
+    "clearSector": "Select all then Clear verified: zero checked and all 15 choices; native component regression",
+    "furnishingStep": "Transaction \u2192 Sector \u2192 Furnishing \u2192 Properties restored on both clients; counts, matching records and Back verified",
+    "actualVersionLabel": "Reads existing Expo config rather than hard-coded historical version",
+    "kycThumbnailError": "Accessible compact retry while full viewer retains explanatory error"
+  },
+  "verification": {
+    "workspaceTypecheck": "PASS",
+    "mobileTests": {
+      "suites": 37,
+      "tests": 195,
+      "status": "PASS"
+    },
+    "sharedTests": {
+      "tests": 121,
+      "status": "PASS"
+    },
+    "clientFlowApiTests": {
+      "suites": 7,
+      "tests": 78,
+      "status": "PASS_ON_RERUN",
+      "initialFailure": "One transient property-video upload socket hang up; isolated suite 5/5 and full 7-suite rerun 78/78 passed"
+    },
+    "nativePluginTests": {
+      "tests": 3,
+      "status": "PASS"
+    },
+    "nativeArtifact": {
+      "libraries64Bit": 62,
+      "alignment": "PASS",
+      "secureActivityBytecode": "PASS",
+      "permissions": "PASS",
+      "embeddedCommit": "PASS",
+      "signature": "PASS"
+    },
+    "emulatorUpgrade": {
+      "from": 118,
+      "to": 119,
+      "firstInstallTimePreserved": true,
+      "appDataNotCleared": true
+    },
+    "backup": {
+      "tables": 127,
+      "mediaFiles": 3210,
+      "privateKycDocuments": 35,
+      "restore": "VERIFIED"
+    },
+    "renderedCoverage": "Web route sweep observed earlier; latest changed filter/overflow routes and inventory flow checked at relevant widths. Native confirmed critical views and shared controls; automated capture filenames alone are not route verification.",
+    "limitations": [
+      "All 106 native routes were not individually exercised as populated workflows for every role",
+      "MODERATOR and SUPPORT have no eligible real QA-copy accounts and are launch-disabled; their boundaries are covered by existing guard tests",
+      "Physical-phone acceptance and real external notification delivery were not tested",
+      "Fresh snapshot media not copied into local UI QA app, so private preview Not Found states were exercised locally"
+    ]
+  },
+  "deployment": "LIVE_VERIFIED",
+  "publicVerification": {
+    "health": "ok",
+    "db": "ok",
+    "commit": "de673826db6a22354a3633c175f38f212b0966bd",
+    "version": "2.3.78",
+    "versionCode": 119,
+    "apkBytes": 189666801,
+    "apkSha256": "d5df42d80b3b9966dbdca89f973936f40555ce20ce1d84a15a3ade708ff3cfa5",
+    "publicDownloadVerified": true,
+    "publishedAt": "2026-12-02T13:18:42.888Z"
+  },
+  "preservation": {
+    "result": "CLIENT_FEEDBACK_BUILD119_DEPLOYED",
+    "commit": "de673826db6a22354a3633c175f38f212b0966bd",
+    "publishedAt": "2026-12-02T13:18:42.888Z",
+    "androidVersionCode": 119,
+    "whatsappUnchanged": true,
+    "integrationCredentialsUnchanged": true,
+    "otherProcessesUnchanged": true,
+    "guards": true,
+    "apkHash": "d5df42d80b3b9966dbdca89f973936f40555ce20ce1d84a15a3ade708ff3cfa5"
+  }
+}

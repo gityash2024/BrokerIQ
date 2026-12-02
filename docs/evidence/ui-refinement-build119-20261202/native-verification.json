@@ -1,0 +1,27 @@
+{
+  "apk": "BrokerIQ-v2.3.78-build119.apk",
+  "checked64BitLibraries": 62,
+  "alignmentFailures": [],
+  "zipAlignmentExitCode": 0,
+  "secureActivityBytecode": {
+    "Class descriptor  : 'Lcom/brokeriq/app/MainActivity;'": {
+      "hasWindowFlagCall": true,
+      "hasSecure8192Constant": true
+    },
+    "Class descriptor  : 'Lcom/brokeriq/facecapture/FaceCaptureActivity;'": {
+      "hasWindowFlagCall": true,
+      "hasSecure8192Constant": true
+    }
+  },
+  "requiredPermissions": [
+    "CAMERA",
+    "RECORD_AUDIO",
+    "POST_NOTIFICATIONS",
+    "ACCESS_FINE_LOCATION",
+    "ACCESS_BACKGROUND_LOCATION",
+    "FOREGROUND_SERVICE_LOCATION"
+  ],
+  "backgroundAudioServicesAbsent": true,
+  "installedDeviceAcceptance": false,
+  "installedQaEmulatorUpgradeVerified": true
+}

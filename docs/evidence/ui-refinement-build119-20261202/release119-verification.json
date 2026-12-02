@@ -1,0 +1,11 @@
+{
+  "result": "CLIENT_FEEDBACK_BUILD119_DEPLOYED",
+  "commit": "de673826db6a22354a3633c175f38f212b0966bd",
+  "publishedAt": "2026-12-02T13:18:42.888Z",
+  "androidVersionCode": 119,
+  "whatsappUnchanged": true,
+  "integrationCredentialsUnchanged": true,
+  "otherProcessesUnchanged": true,
+  "guards": true,
+  "apkHash": "d5df42d80b3b9966dbdca89f973936f40555ce20ce1d84a15a3ade708ff3cfa5"
+}

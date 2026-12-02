@@ -1,0 +1,60 @@
+{
+  "result": "READ_ONLY_LIVE_KYC_CARD_STATUS_VERIFIED",
+  "members": [
+    {
+      "status": "VERIFIED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": false,
+      "scheduleSource": "FIRM",
+      "enabled": true,
+      "hasLastReminder": false
+    },
+    {
+      "status": "VERIFIED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": false,
+      "scheduleSource": "FIRM",
+      "enabled": true,
+      "hasLastReminder": false
+    },
+    {
+      "status": "NOT_SUBMITTED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": true,
+      "scheduleSource": "MEMBER",
+      "enabled": true,
+      "hasLastReminder": true
+    },
+    {
+      "status": "VERIFIED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": false,
+      "scheduleSource": "FIRM",
+      "enabled": true,
+      "hasLastReminder": false
+    },
+    {
+      "status": "NOT_SUBMITTED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": true,
+      "scheduleSource": "FIRM",
+      "enabled": true,
+      "hasLastReminder": false
+    },
+    {
+      "status": "VERIFIED",
+      "previousSubmissions": 0,
+      "showPreviousButton": false,
+      "reminderNeeded": false,
+      "scheduleSource": "FIRM",
+      "enabled": true,
+      "hasLastReminder": false
+    }
+  ],
+  "noDecisionsOrRemindersSent": true
+}
