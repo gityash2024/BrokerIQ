@@ -4,6 +4,8 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import {
   KYC_REMINDER_CHANNELS,
+  KYC_CORRECTION_REASONS,
+  type KycMemberWorkflowStatus,
   KYC_REMINDER_FREQUENCIES,
   formatUiDate,
   hasDelegatedAccess,
@@ -21,24 +23,96 @@ import { ChoiceField } from './form';
 type Member = { id: string; name: string; role: string; kycStatus: string };
 const base = '/broker/team/agent-kyc/workflow';
 
-export function NativeKycWorkflowActions({ members }: { members: Member[] }) {
+export function NativeKycWorkflowActions({ members, member }: { members: Member[]; member: Member }) {
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  if (!user || !hasDelegatedAccess(user, 'kyc', 'view', 'approve')) return null;
-  const eligible = members.filter(
-    (member) =>
-      member.id !== user.id &&
-      (user.role === 'SUPER_ADMIN' || member.role === 'BROKER_AGENT' || (user.role === 'BROKER_ADMIN' && member.role === 'SUB_BROKER_ADMIN')),
-  );
+  const [panel, setPanel] = useState<string | null>(null);
+  const allowed =
+    !!user &&
+    hasDelegatedAccess(user, 'kyc', 'view', 'approve') &&
+    member.id !== user.id &&
+    (user.role === 'SUPER_ADMIN' || member.role === 'BROKER_AGENT' || (user.role === 'BROKER_ADMIN' && member.role === 'SUB_BROKER_ADMIN'));
+  const status = useQuery({
+    queryKey: ['native-kyc-card-status', user?.id, member.id],
+    queryFn: () => api<KycMemberWorkflowStatus>(base + '/status/' + member.id),
+    enabled: allowed,
+    refetchInterval: 15000,
+  });
+  if (!allowed) return null;
+  const last = status.data?.lastReminder,
+    schedule = status.data?.schedule;
+  const needed = status.data?.reminderNeeded ?? !['PENDING', 'VERIFIED'].includes(member.kycStatus);
+  const toggle = (next: string) => setPanel(panel === next ? null : next);
   return (
-    <>
-      <Button size="sm" variant="secondary" title="Reminders & document requests" onPress={() => setOpen(true)} />
-      <Sheet open={open} onClose={() => setOpen(false)} title="KYC actions" full>
-        {open && <Content key={user.id} members={eligible} />}
-      </Sheet>
-    </>
+    <View style={{ gap: 8 }} accessibilityLabel={`KYC actions for ${member.name}`}>
+      <Txt v="caption" color="muted">
+        {last
+          ? `Last reminder: ${formatUiDate(last.createdAt, { hour: '2-digit', minute: '2-digit' })} · ${last.status} · ${last.channels.join(', ')}`
+          : status.isPending
+            ? 'Loading reminder status…'
+            : status.error
+              ? 'Reminder status unavailable'
+              : 'No reminder sent yet'}
+      </Txt>
+      {!!last?.message && (
+        <Txt v="caption" color="muted">
+          {last.message}
+        </Txt>
+      )}
+      {last?.deliveries.map((item) => (
+        <Txt key={item.channel} v="caption">
+          {item.channel}: {item.status}
+        </Txt>
+      ))}
+      <Txt v="caption" color="muted">
+        {schedule
+          ? `Automatic reminders: ${schedule.enabled ? KYC_REMINDER_FREQUENCIES.find((option) => option.value === schedule.frequency)?.label : 'Off'} (${schedule.source === 'MEMBER' ? 'this agent' : 'firm default'})`
+          : status.error
+            ? 'Automatic reminder status unavailable'
+            : 'Loading automatic reminder status…'}
+      </Txt>
+      {!!schedule?.enabled && !!schedule.nextRunAt && (
+        <Txt v="caption">
+          Next run: {formatUiDate(schedule.nextRunAt, { hour: '2-digit', minute: '2-digit' })}
+          {!needed ? ' · skipped while submitted/verified' : ''}
+        </Txt>
+      )}
+      <Row gap={6} style={{ flexWrap: 'wrap' }}>
+        {needed && <Button size="sm" variant="secondary" title="Send reminder" onPress={() => toggle('manual')} />}
+        <Button size="sm" variant="secondary" title="Automatic reminder" onPress={() => toggle('automatic')} />
+        <Button size="sm" variant="secondary" title="Request documents" onPress={() => toggle('request')} />
+        <Button size="sm" variant="secondary" title="Review & reminder history" onPress={() => toggle('history')} />
+        {panel && <Button size="sm" variant="ghost" title="Close actions" onPress={() => setPanel(null)} />}
+      </Row>
+      {panel && (
+        <View style={{ padding: 10, gap: 10, borderWidth: 1, borderRadius: 12, borderColor: '#d4d4dc' }}>
+          <Txt v="bodyStrong">
+            {member.name} ·{' '}
+            {panel === 'request'
+              ? 'Request documents'
+              : panel === 'automatic'
+                ? 'Automatic reminders'
+                : panel === 'history'
+                  ? 'Review & reminder history'
+                  : 'Send reminder'}
+          </Txt>
+          <Content
+            key={member.id + panel}
+            members={members.filter(
+              (target) =>
+                target.id !== user.id &&
+                (user.role === 'SUPER_ADMIN' || target.role === 'BROKER_AGENT' || (user.role === 'BROKER_ADMIN' && target.role === 'SUB_BROKER_ADMIN')),
+            )}
+            memberId={member.id}
+            initialTab={panel === 'automatic' || panel === 'history' ? panel : 'manual'}
+            initialMode={panel === 'request' ? 'REQUEST_DOCUMENTS' : 'REMIND'}
+            onChanged={() => void status.refetch()}
+          />
+        </View>
+      )}
+    </View>
   );
 }
+
 function Toggle({ label, checked, disabled = false, onPress }: { label: string; checked: boolean; disabled?: boolean; onPress: () => void }) {
   const { c } = useTheme();
   return (
@@ -75,20 +149,36 @@ function Channels({ value, onChange, disabled = false }: { value: KycReminderCha
     </View>
   );
 }
-function Content({ members }: { members: Member[] }) {
+function Content({
+  members,
+  memberId,
+  initialTab,
+  initialMode,
+  onChanged,
+}: {
+  members: Member[];
+  memberId: string;
+  initialTab: string;
+  initialMode: 'REMIND' | 'REQUEST_DOCUMENTS';
+  onChanged: () => void;
+}) {
   const { user } = useAuth();
-  const [tab, setTab] = useState('manual'),
-    [selected, setSelected] = useState<string[]>([]);
+  const [tab, setTab] = useState(initialTab),
+    [selected, setSelected] = useState<string[]>([memberId]);
+  const [multiple, setMultiple] = useState(false);
   const [channels, setChannels] = useState<KycReminderChannel[]>(['IN_APP', 'PUSH', 'EMAIL', 'WHATSAPP']);
-  const [mode, setMode] = useState<'REMIND' | 'REQUEST_DOCUMENTS'>('REMIND'),
+  const [mode, setMode] = useState<'REMIND' | 'REQUEST_DOCUMENTS'>(initialMode),
     [reason, setReason] = useState('');
   const [preview, setPreview] = useState<KycReminderPreview | null>(null),
     [confirmed, setConfirmed] = useState(false),
     [busy, setBusy] = useState(false);
-  const [historyMember, setHistoryMember] = useState(members[0]?.id || '');
+  const [historyMember] = useState(memberId);
+  const [reasonCode, setReasonCode] = useState('');
+  const [scheduleScope, setScheduleScope] = useState('member');
+  const scheduleEndpoint = base + '/schedule' + (scheduleScope === 'member' ? '/' + memberId : '');
   const schedule = useQuery({
-    queryKey: ['native-kyc-workflow-schedule', user?.id],
-    queryFn: () => api<KycReminderSchedule & { nextRunAt: string | null; canEdit: boolean }>(base + '/schedule'),
+    queryKey: ['native-kyc-workflow-schedule', user?.id, scheduleEndpoint],
+    queryFn: () => api<KycReminderSchedule & { nextRunAt: string | null; canEdit: boolean }>(scheduleEndpoint),
     enabled: tab === 'automatic',
   });
   const history = useInfiniteQuery({
@@ -107,7 +197,17 @@ function Content({ members }: { members: Member[] }) {
   async function prepare() {
     setBusy(true);
     try {
-      setPreview(await api<KycReminderPreview>(base + '/preview', { method: 'POST', body: { memberIds: selected, channels, mode, reason } }));
+      setPreview(
+        await api<KycReminderPreview>(base + '/preview', {
+          method: 'POST',
+          body: {
+            memberIds: selected,
+            channels,
+            mode,
+            reason: mode === 'REQUEST_DOCUMENTS' ? [reasonCode === 'Other' ? '' : reasonCode, reason].filter(Boolean).join(': ') : '',
+          },
+        }),
+      );
       setConfirmed(false);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -121,6 +221,7 @@ function Content({ members }: { members: Member[] }) {
     try {
       const result = await api<{ message: string }>(base + '/confirm', { method: 'POST', body: { previewId: preview.id } });
       setConfirmed(true);
+      onChanged();
       toast.success(result.message);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -130,57 +231,56 @@ function Content({ members }: { members: Member[] }) {
   }
   return (
     <View style={{ gap: 14 }}>
-      <Row gap={6} style={{ flexWrap: 'wrap' }}>
-        {[
-          ['manual', 'Manual'],
-          ['automatic', 'Automatic'],
-          ['history', 'History'],
-        ].map(([key, label]) => (
-          <Button key={key} size="sm" variant={tab === key ? 'primary' : 'secondary'} title={label} onPress={() => setTab(key)} />
-        ))}
-      </Row>
       {tab === 'manual' && (
         <>
           <Txt v="caption" color="muted">
             Choose one or several members. Ordinary reminders skip submitted/verified KYC. Request documents if corrections or re-verification are needed.
           </Txt>
-          <Row gap={8}>
-            <Button
-              size="sm"
-              variant="ghost"
-              title="Select all"
-              disabled={busy}
-              onPress={() => {
-                setSelected(members.map((member) => member.id));
-                reset();
-              }}
-            />
-            <Button
-              size="sm"
-              variant="ghost"
-              title="Clear"
-              disabled={busy}
-              onPress={() => {
-                setSelected([]);
-                reset();
-              }}
-            />
-            <Txt v="caption">{selected.length} selected</Txt>
-          </Row>
-          <View>
-            {members.map((member) => (
-              <Toggle
-                key={member.id}
-                label={`${member.name} · ${member.kycStatus}`}
-                checked={selected.includes(member.id)}
-                disabled={busy}
-                onPress={() => {
-                  setSelected(selected.includes(member.id) ? selected.filter((id) => id !== member.id) : [...selected, member.id]);
-                  reset();
-                }}
-              />
-            ))}
-          </View>
+          <Button
+            size="sm"
+            variant="ghost"
+            title={multiple ? 'Keep only this agent' : 'Choose more recipients'}
+            onPress={() => {
+              setMultiple(!multiple);
+              setSelected([memberId]);
+              reset();
+            }}
+          />
+          {multiple && (
+            <View>
+              <Row gap={8}>
+                <Button
+                  size="sm"
+                  title="Select all"
+                  variant="ghost"
+                  onPress={() => {
+                    setSelected(members.map((member) => member.id));
+                    reset();
+                  }}
+                />
+                <Button
+                  size="sm"
+                  title="Clear"
+                  variant="ghost"
+                  onPress={() => {
+                    setSelected([]);
+                    reset();
+                  }}
+                />
+              </Row>
+              {members.map((member) => (
+                <Toggle
+                  key={member.id}
+                  label={member.name}
+                  checked={selected.includes(member.id)}
+                  onPress={() => {
+                    setSelected(selected.includes(member.id) ? selected.filter((id) => id !== member.id) : [...selected, member.id]);
+                    reset();
+                  }}
+                />
+              ))}
+            </View>
+          )}
           <ChoiceField
             label="Action"
             value={mode}
@@ -195,10 +295,20 @@ function Content({ members }: { members: Member[] }) {
           />
           {mode === 'REQUEST_DOCUMENTS' && (
             <>
+              <ChoiceField
+                label="Correction reason"
+                value={reasonCode || null}
+                choices={[...KYC_CORRECTION_REASONS]}
+                emptyLabel="Choose reason"
+                onChange={(value) => {
+                  setReasonCode(value || '');
+                  reset();
+                }}
+              />
               <Input
-                label="Documents/corrections needed"
+                label="Details / comment"
                 multiline
-                maxLength={500}
+                maxLength={430}
                 editable={!busy}
                 value={reason}
                 onChangeText={(value) => {
@@ -223,7 +333,12 @@ function Content({ members }: { members: Member[] }) {
           <Button
             title="Preview reminders"
             loading={busy}
-            disabled={busy || !selected.length || selected.length > 100 || (mode === 'REQUEST_DOCUMENTS' && reason.trim().length < 3)}
+            disabled={
+              busy ||
+              !selected.length ||
+              selected.length > 100 ||
+              (mode === 'REQUEST_DOCUMENTS' && (!reasonCode || (reasonCode === 'Other' && reason.trim().length < 3)))
+            }
             onPress={() => void prepare()}
           />
           {preview && (
@@ -265,21 +380,33 @@ function Content({ members }: { members: Member[] }) {
           )}
         </>
       )}
-      {tab === 'automatic' &&
-        (schedule.data ? (
-          <ScheduleForm key={JSON.stringify(schedule.data)} value={schedule.data} onSaved={() => void schedule.refetch()} />
-        ) : (
-          <Txt>{schedule.error ? errorMessage(schedule.error) : 'Loading schedule…'}</Txt>
-        ))}
-      {tab === 'history' && (
+      {tab === 'automatic' && (
         <>
           <ChoiceField
-            label="Team member"
-            value={historyMember}
-            choices={members.map((member) => member.id)}
-            labels={Object.fromEntries(members.map((member) => [member.id, member.name]))}
-            onChange={(id) => setHistoryMember(id || members[0]?.id || '')}
+            label="Apply settings to"
+            value={scheduleScope}
+            choices={['member', 'firm']}
+            labels={{ member: 'Only this agent', firm: 'Firm default for other agents' }}
+            onChange={(value) => setScheduleScope(value || 'member')}
           />
+          {schedule.data ? (
+            <ScheduleForm
+              key={scheduleEndpoint + JSON.stringify(schedule.data)}
+              endpoint={scheduleEndpoint}
+              memberOnly={scheduleScope === 'member'}
+              value={schedule.data}
+              onSaved={() => {
+                void schedule.refetch();
+                onChanged();
+              }}
+            />
+          ) : (
+            <Txt>{schedule.error ? errorMessage(schedule.error) : 'Loading schedule…'}</Txt>
+          )}
+        </>
+      )}
+      {tab === 'history' && (
+        <>
           {history.error ? (
             <Txt color="danger">{errorMessage(history.error)}</Txt>
           ) : historyItems.length ? (
@@ -312,14 +439,28 @@ function Content({ members }: { members: Member[] }) {
     </View>
   );
 }
-function ScheduleForm({ value, onSaved }: { value: KycReminderSchedule & { nextRunAt: string | null; canEdit: boolean }; onSaved: () => void }) {
+function ScheduleForm({
+  value,
+  onSaved,
+  endpoint,
+  memberOnly,
+}: {
+  endpoint: string;
+  memberOnly: boolean;
+  value: KycReminderSchedule & { nextRunAt: string | null; canEdit: boolean };
+  onSaved: () => void;
+}) {
   const [draft, setDraft] = useState<KycReminderSchedule>({ enabled: value.enabled, frequency: value.frequency, channels: value.channels }),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [confirmed, setConfirmed] = useState(false);
   async function save() {
     setBusy(true);
     try {
-      await api(base + '/schedule', { method: 'POST', body: draft });
-      toast.success(draft.enabled ? 'Automatic KYC reminders enabled for this firm.' : 'Automatic reminders disabled.');
+      if (!confirmed) return;
+      await api(endpoint, { method: 'POST', body: draft });
+      toast.success(
+        draft.enabled ? (memberOnly ? 'Automatic reminders enabled for this agent.' : 'Firm default reminders enabled.') : 'Automatic reminders disabled.',
+      );
       onSaved();
     } catch (error) {
       toast.error(errorMessage(error));
@@ -352,7 +493,12 @@ function ScheduleForm({ value, onSaved }: { value: KycReminderSchedule & { nextR
         {value.nextRunAt ? `Next run: ${formatUiDate(value.nextRunAt, { hour: '2-digit', minute: '2-digit' })}` : 'Automatic reminders are currently off.'}{' '}
         Saving an enabled schedule starts the first run after the selected interval.
       </Txt>
-      <Button title="Save reminder schedule" loading={busy} disabled={!value.canEdit || busy} onPress={() => void save()} />
+      <Toggle
+        label={`I confirm this change applies to ${memberOnly ? 'this agent only' : 'the firm default'}.`}
+        checked={confirmed}
+        onPress={() => setConfirmed(!confirmed)}
+      />
+      <Button title="Save reminder schedule" loading={busy} disabled={!value.canEdit || busy || !confirmed} onPress={() => void save()} />
       {!value.canEdit && <Txt v="caption">Only the firm Broker Admin can change automatic reminders.</Txt>}
     </View>
   );

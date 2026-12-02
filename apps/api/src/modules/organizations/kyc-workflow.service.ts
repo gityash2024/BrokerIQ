@@ -32,6 +32,7 @@ type PreviewMeta = PreviewInput & {
   expiresAt: string;
   confirmedAt?: string;
   automatic?: boolean;
+  scheduleKey?: string;
   ready: Record<string, KycReminderChannel[]>;
   unavailable?: Record<string, string[]>;
 };
@@ -107,7 +108,9 @@ export class KycWorkflowService {
         entity: 'User',
         entityId: memberId,
         organizationId: member.organizationId,
-        action: { in: ['kyc.personal.submit', 'kyc.personal.review', 'kyc.personal.request', 'kyc.reminder.queued', 'kyc.reminder.delivery'] },
+        action: {
+          in: ['kyc.personal.submit', 'kyc.personal.review', 'kyc.personal.request', 'kyc.reminder.queued', 'kyc.reminder.delivery', 'kyc.reminder.schedule'],
+        },
       },
       include: { actor: { select: { name: true } } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -125,29 +128,100 @@ export class KycWorkflowService {
           actorName: row.actor?.name || 'System',
           reason: meta?.reason || meta?.reviewNote,
           channel: meta?.channel || meta?.channels?.join(', '),
-          status: meta?.status,
-          message: meta?.message,
+          status: row.action === 'kyc.reminder.schedule' ? (meta?.enabled ? 'ENABLED' : 'DISABLED') : meta?.status,
+          message:
+            row.action === 'kyc.reminder.schedule'
+              ? `Frequency: ${meta?.frequency}; channels: ${(meta?.channels || []).join(', ')}; ${meta?.memberId ? 'this agent' : 'firm default'}`
+              : meta?.message,
         };
       }),
     };
   }
-  async schedule(actor: RequestUser) {
+  private memberScheduleKey(memberId: string) {
+    return `${SCHEDULE_KEY}.member.${memberId}`;
+  }
+  private async effectiveSchedule(orgId: string, memberId: string) {
+    const individual = await this.db.orgSetting.findUnique({ where: { organizationId_key: { organizationId: orgId, key: this.memberScheduleKey(memberId) } } });
+    const row = individual ?? (await this.db.orgSetting.findUnique({ where: { organizationId_key: { organizationId: orgId, key: SCHEDULE_KEY } } }));
+    const parsed = kycReminderScheduleSchema.safeParse(row?.value);
+    return {
+      ...(parsed.success ? parsed.data : defaultSchedule),
+      nextRunAt: (row?.value as any)?.nextRunAt || null,
+      source: individual ? 'MEMBER' : 'FIRM',
+      key: row?.key || SCHEDULE_KEY,
+    };
+  }
+  async memberStatus(actor: RequestUser, memberId: string) {
+    const member = await this.subject(actor, memberId);
+    const request = await activeKycRequest(
+      this.db,
+      memberId,
+      member.organizationId,
+      member.kycDocuments.map((doc) => doc.id),
+    );
+    const last = await this.db.auditLog.findFirst({
+      where: { organizationId: member.organizationId, entity: 'User', entityId: memberId, action: 'kyc.reminder.queued' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    const meta = last?.meta as any;
+    const deliveries = meta?.previewId
+      ? await this.db.auditLog.findMany({
+          where: {
+            organizationId: member.organizationId,
+            entity: 'User',
+            entityId: memberId,
+            action: 'kyc.reminder.delivery',
+            meta: { path: ['previewId'], equals: meta.previewId },
+          },
+          orderBy: { createdAt: 'desc' },
+        })
+      : [];
+    return {
+      status: this.status(member.kycDocuments),
+      reminderNeeded: !!request || !['PENDING', 'VERIFIED'].includes(this.status(member.kycDocuments)),
+      request,
+      lastReminder: last
+        ? {
+            createdAt: last.createdAt,
+            status: meta?.status,
+            channels: meta?.channels || [],
+            message: meta?.message,
+            deliveries: deliveries.map((row) => ({
+              channel: (row.meta as any)?.channel,
+              status: (row.meta as any)?.status,
+              message: (row.meta as any)?.message,
+            })),
+          }
+        : null,
+      schedule: {
+        ...(await this.effectiveSchedule(member.organizationId!, memberId)),
+        canEdit: !actor.delegatedActor && actor.orgId === member.organizationId,
+      },
+    };
+  }
+  async schedule(actor: RequestUser, memberId?: string) {
     this.reviewer(actor);
     if (!actor.orgId) throw new BadRequestException('Select a firm first');
+    if (memberId) {
+      const target = await this.subject(actor, memberId);
+      return { ...(await this.effectiveSchedule(target.organizationId!, memberId)), canEdit: !actor.delegatedActor && target.organizationId === actor.orgId };
+    }
     const row = await this.db.orgSetting.findUnique({ where: { organizationId_key: { organizationId: actor.orgId, key: SCHEDULE_KEY } } });
     const parsed = kycReminderScheduleSchema.safeParse(row?.value);
     return { ...(parsed.success ? parsed.data : defaultSchedule), nextRunAt: (row?.value as any)?.nextRunAt || null, canEdit: !actor.delegatedActor };
   }
-  async saveSchedule(actor: RequestUser, value: KycReminderSchedule) {
+  async saveSchedule(actor: RequestUser, value: KycReminderSchedule, memberId?: string) {
     this.reviewer(actor);
     if (actor.delegatedActor || !actor.orgId) throw new ForbiddenException('Only the firm Broker Admin can configure automatic reminders');
+    if (memberId) await this.subject(actor, memberId);
+    const key = memberId ? this.memberScheduleKey(memberId) : SCHEDULE_KEY;
     const nextRunAt = value.enabled ? kycReminderNextAt(value.frequency).toISOString() : null;
     await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`kyc-schedule:${actor.orgId}`}))`;
-      const data = { ...value, actorId: actor.id, nextRunAt };
+      const data = { ...value, actorId: actor.id, nextRunAt, ...(memberId ? { memberId } : {}) };
       await tx.orgSetting.upsert({
-        where: { organizationId_key: { organizationId: actor.orgId!, key: SCHEDULE_KEY } },
-        create: { organizationId: actor.orgId!, key: SCHEDULE_KEY, value: data, updatedById: actor.id },
+        where: { organizationId_key: { organizationId: actor.orgId!, key } },
+        create: { organizationId: actor.orgId!, key, value: data, updatedById: actor.id },
         update: { value: data, updatedById: actor.id },
       });
       await tx.auditLog.create({
@@ -156,16 +230,16 @@ export class KycWorkflowService {
           actorRole: actor.role,
           organizationId: actor.orgId,
           action: 'kyc.reminder.schedule',
-          entity: 'Organization',
-          entityId: actor.orgId,
+          entity: memberId ? 'User' : 'Organization',
+          entityId: memberId || actor.orgId,
           meta: data,
         },
       });
     });
-    return this.schedule(actor);
+    return this.schedule(actor, memberId);
   }
 
-  async preview(actor: RequestUser, input: PreviewInput, automatic = false): Promise<KycReminderPreview> {
+  async preview(actor: RequestUser, input: PreviewInput, automatic = false, scheduleKey?: string): Promise<KycReminderPreview> {
     this.reviewer(actor);
     const ids = [...new Set(input.memberIds)];
     const members = await Promise.all(ids.map((id) => this.subject(actor, id)));
@@ -259,7 +333,17 @@ export class KycWorkflowService {
         action: 'kyc.reminder.preview',
         entity: 'Organization',
         entityId: orgId,
-        meta: { ...input, memberIds: ids, organizationId: orgId, fingerprints, expiresAt, ready, unavailable, automatic } as Prisma.InputJsonValue,
+        meta: {
+          ...input,
+          memberIds: ids,
+          organizationId: orgId,
+          fingerprints,
+          expiresAt,
+          ready,
+          unavailable,
+          automatic,
+          ...(scheduleKey ? { scheduleKey } : {}),
+        } as Prisma.InputJsonValue,
       },
     });
     return {
@@ -416,9 +500,12 @@ export class KycWorkflowService {
     const source = await this.db.auditLog.findUnique({ where: { id: payload.requestId }, select: { meta: true } });
     const automatic = !!(source?.meta as any)?.automatic;
     const schedule = automatic
-      ? await this.db.orgSetting.findUnique({ where: { organizationId_key: { organizationId: payload.orgId, key: SCHEDULE_KEY } } })
+      ? await this.db.orgSetting.findUnique({
+          where: { organizationId_key: { organizationId: payload.orgId, key: (source?.meta as any)?.scheduleKey || SCHEDULE_KEY } },
+        })
       : null;
-    const automationEnabled = !automatic || !!(schedule?.value as any)?.enabled;
+    const effective = automatic ? await this.effectiveSchedule(payload.orgId, member.id) : null;
+    const automationEnabled = !automatic || (!!(schedule?.value as any)?.enabled && effective?.key === ((source?.meta as any)?.scheduleKey || SCHEDULE_KEY));
     const needed = automationEnabled && (!!requested || !['PENDING', 'VERIFIED'].includes(this.status(member.kycDocuments)));
     const attempt = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`kyc-delivery:${payload.requestId}:${member.id}:${payload.channel}`}))`;
@@ -495,7 +582,9 @@ export class KycWorkflowService {
   }
 
   private async runCycle(payload: any, jobId: string) {
-    const row = await this.db.orgSetting.findUnique({ where: { organizationId_key: { organizationId: payload.orgId, key: SCHEDULE_KEY } } });
+    const row = await this.db.orgSetting.findUnique({
+      where: { organizationId_key: { organizationId: payload.orgId, key: payload.scheduleKey || SCHEDULE_KEY } },
+    });
     const settings = row?.value as any;
     const parsed = kycReminderScheduleSchema.safeParse(settings);
     if (!parsed.success || !parsed.data.enabled || settings.actorId !== payload.actorId || JSON.stringify(parsed.data) !== payload.scheduleToken) return;
@@ -505,8 +594,15 @@ export class KycWorkflowService {
     for (let index = payload.cursor || 0; index < payload.memberIds.length; index++) {
       const memberId = payload.memberIds[index];
       try {
+        const effective = await this.effectiveSchedule(payload.orgId, memberId);
+        if (!effective.enabled || effective.key !== (payload.scheduleKey || SCHEDULE_KEY)) continue;
         if (!payload.previewId) {
-          const preview = await this.preview(actor, { memberIds: [memberId], channels: parsed.data.channels, mode: 'REMIND', reason: '' }, true);
+          const preview = await this.preview(
+            actor,
+            { memberIds: [memberId], channels: parsed.data.channels, mode: 'REMIND', reason: '' },
+            true,
+            payload.scheduleKey || SCHEDULE_KEY,
+          );
           payload = { ...payload, cursor: index, previewId: preview.id };
           await this.db.job.update({ where: { id: jobId }, data: { payload } });
         }
@@ -530,7 +626,9 @@ export class KycWorkflowService {
     if (this.scheduling) return;
     this.scheduling = true;
     try {
-      const rows = await this.db.orgSetting.findMany({ where: { key: SCHEDULE_KEY, organization: { status: 'ACTIVE' } } });
+      const rows = await this.db.orgSetting.findMany({
+        where: { OR: [{ key: SCHEDULE_KEY }, { key: { startsWith: SCHEDULE_KEY + '.member.' } }], organization: { status: 'ACTIVE' } },
+      });
       for (const row of rows) {
         const schedule = kycReminderScheduleSchema.safeParse(row.value),
           stored = row.value as any;
@@ -545,7 +643,7 @@ export class KycWorkflowService {
               role: { in: ['BROKER_AGENT', 'SUB_BROKER_ADMIN'] },
               status: 'ACTIVE',
               deletedAt: null,
-              id: { not: actor.id },
+              id: stored.memberId ? { equals: stored.memberId, not: actor.id } : { not: actor.id },
             },
             select: { id: true },
             orderBy: { id: 'asc' },
@@ -559,9 +657,10 @@ export class KycWorkflowService {
             await tx.job.create({
               data: {
                 type: 'kyc.reminder.cycle',
-                key: `kyc-cycle:${row.organizationId}:${stored.nextRunAt}`,
+                key: `kyc-cycle:${row.organizationId}:${row.key}:${stored.nextRunAt}`,
                 payload: {
                   orgId: row.organizationId,
+                  scheduleKey: row.key,
                   actorId: actor.id,
                   memberIds: members.map((member) => member.id),
                   cursor: 0,

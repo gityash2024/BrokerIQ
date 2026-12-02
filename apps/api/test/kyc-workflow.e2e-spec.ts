@@ -296,4 +296,132 @@ describe('KYC reminders, requests and durable channel outbox (isolated PostgreSQ
       .expect(200);
     expect(history.body.items.some((item: any) => item.status === 'UNCONFIRMED')).toBe(true);
   });
+  it('shows member reminder status and hides empty submission history without changing other members', async () => {
+    const target = await actor('BROKER_AGENT', org);
+    const response = await request(app.getHttpServer())
+      .get(path + '/status/' + target.id)
+      .set(auth(admin))
+      .expect(200);
+    expect(response.body).toMatchObject({ status: 'NOT_SUBMITTED', reminderNeeded: true, lastReminder: null, schedule: { enabled: false, source: 'FIRM' } });
+    const history = await request(app.getHttpServer())
+      .get('/api/broker/team/agent-kyc/history?member=' + target.id)
+      .set(auth(admin))
+      .expect(200);
+    expect(history.body.items).toEqual([]);
+    await request(app.getHttpServer())
+      .get(path + '/status/' + target.id)
+      .set(auth(outsider))
+      .expect(404);
+    await request(app.getHttpServer())
+      .post(path + '/schedule/' + target.id)
+      .set(auth(delegated))
+      .send({ enabled: true, frequency: 'DAILY', channels: ['IN_APP'] })
+      .expect(403);
+    const before = await db.orgSetting.findUniqueOrThrow({ where: { organizationId_key: { organizationId: org, key: 'kyc.reminders.schedule' } } });
+    const calls = mail.send.mock.calls.length + wa.send.mock.calls.length;
+    await request(app.getHttpServer())
+      .post(path + '/schedule/' + target.id)
+      .set(auth(admin))
+      .send({ enabled: true, frequency: 'FORTNIGHTLY', channels: ['IN_APP'] })
+      .expect(201);
+    const status = await request(app.getHttpServer())
+      .get(path + '/status/' + target.id)
+      .set(auth(admin))
+      .expect(200);
+    expect(status.body.schedule).toMatchObject({ enabled: true, frequency: 'FORTNIGHTLY', source: 'MEMBER' });
+    expect((await db.orgSetting.findUniqueOrThrow({ where: { id: before.id } })).value).toEqual(before.value);
+    expect(mail.send.mock.calls.length + wa.send.mock.calls.length).toBe(calls);
+    const preview = await request(app.getHttpServer())
+      .post(path + '/preview')
+      .set(auth(admin))
+      .send({ memberIds: [target.id], channels: ['IN_APP'], mode: 'REMIND' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post(path + '/confirm')
+      .set(auth(admin))
+      .send({ previewId: preview.body.id })
+      .expect(201);
+    const sent = await request(app.getHttpServer())
+      .get(path + '/status/' + target.id)
+      .set(auth(admin))
+      .expect(200);
+    expect(sent.body.lastReminder).toMatchObject({ status: 'IN_APP_SAVED', channels: ['IN_APP'], deliveries: [] });
+  });
+  it('lets member-specific Off override firm On and runs member On even with firm Off', async () => {
+    const off = await actor('BROKER_AGENT', org),
+      on = await actor('BROKER_AGENT', org);
+    await request(app.getHttpServer())
+      .post(path + '/schedule')
+      .set(auth(admin))
+      .send({ enabled: true, frequency: 'DAILY', channels: ['IN_APP'] })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post(path + '/schedule/' + off.id)
+      .set(auth(admin))
+      .send({ enabled: false, frequency: 'DAILY', channels: ['IN_APP'] })
+      .expect(201);
+    const firm = await db.orgSetting.findUniqueOrThrow({ where: { organizationId_key: { organizationId: org, key: 'kyc.reminders.schedule' } } });
+    const due = new Date(Date.now() - 2000).toISOString();
+    await db.orgSetting.update({ where: { id: firm.id }, data: { value: { ...(firm.value as any), nextRunAt: due } } });
+    await (workflow as any).queueDueSchedules();
+    const cycle = await db.job.findFirstOrThrow({ where: { key: 'kyc-cycle:' + org + ':kyc.reminders.schedule:' + due } });
+    await (workflow as any).runCycle(cycle.payload, cycle.id);
+    expect(await db.notification.count({ where: { userId: off.id } })).toBe(0);
+    await request(app.getHttpServer())
+      .post(path + '/schedule')
+      .set(auth(admin))
+      .send({ enabled: false, frequency: 'DAILY', channels: ['IN_APP'] })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post(path + '/schedule/' + on.id)
+      .set(auth(admin))
+      .send({ enabled: true, frequency: 'WEEKLY', channels: ['IN_APP'] })
+      .expect(201);
+    const setting = await db.orgSetting.findUniqueOrThrow({
+      where: { organizationId_key: { organizationId: org, key: 'kyc.reminders.schedule.member.' + on.id } },
+    });
+    const onBefore = await db.notification.count({ where: { userId: on.id } });
+    await db.orgSetting.update({ where: { id: setting.id }, data: { value: { ...(setting.value as any), nextRunAt: due } } });
+    await (workflow as any).queueDueSchedules();
+    await (workflow as any).queueDueSchedules();
+    const ownJobs = await db.job.findMany({ where: { key: 'kyc-cycle:' + org + ':' + setting.key + ':' + due } });
+    expect(ownJobs).toHaveLength(1);
+    await (workflow as any).runCycle(ownJobs[0].payload, ownJobs[0].id);
+    expect(await db.notification.count({ where: { userId: on.id } })).toBe(onBefore + 1);
+  });
+  it('rejects verified KYC only explicitly with a reason and exact documents while retaining app access and files', async () => {
+    const target = await actor('BROKER_AGENT', org);
+    const body = await uploadBody(target, 20);
+    await request(app.getHttpServer()).post('/api/broker/team/agent-kyc').set(auth(target)).send(body).expect(201);
+    const docs = await db.kycDocument.findMany({ where: { userId: target.id, supersededAt: null } });
+    const route = '/api/broker/team/agents/' + target.id + '/kyc';
+    const expectedDocumentIds = docs.map((doc) => doc.id);
+    await request(app.getHttpServer()).patch(route).set(auth(admin)).send({ status: 'VERIFIED', expectedDocumentIds }).expect(200);
+    await request(app.getHttpServer())
+      .patch(route)
+      .set(auth(admin))
+      .send({ status: 'REJECTED', reviewNote: 'Document needs correction', expectedDocumentIds })
+      .expect(409);
+    await request(app.getHttpServer()).patch(route).set(auth(admin)).send({ status: 'REJECTED', revokeVerified: true, expectedDocumentIds }).expect(400);
+    await request(app.getHttpServer())
+      .patch(route)
+      .set(auth(admin))
+      .send({ status: 'REJECTED', revokeVerified: true, reviewNote: 'Document needs correction', expectedDocumentIds: ['stale'] })
+      .expect(409);
+    const userBefore = await db.user.findUniqueOrThrow({ where: { id: target.id } });
+    await request(app.getHttpServer())
+      .patch(route)
+      .set(auth(admin))
+      .send({ status: 'REJECTED', revokeVerified: true, reviewNote: 'Document needs correction', expectedDocumentIds })
+      .expect(200);
+    const after = await db.kycDocument.findMany({ where: { userId: target.id, supersededAt: null } });
+    expect(after.every((doc) => doc.status === 'REJECTED')).toBe(true);
+    expect(after.map((doc) => [doc.id, doc.privateKey, doc.fileSha256]).sort()).toEqual(docs.map((doc) => [doc.id, doc.privateKey, doc.fileSha256]).sort());
+    expect(await db.user.findUniqueOrThrow({ where: { id: target.id } })).toEqual(userBefore);
+    const audit = await db.auditLog.findFirstOrThrow({
+      where: { entityId: target.id, action: 'kyc.personal.review', meta: { path: ['revokedVerified'], equals: true } },
+    });
+    expect((audit.meta as any).previousStatuses.every((doc: any) => doc.status === 'VERIFIED')).toBe(true);
+    expect(notifications.notify).toHaveBeenCalledWith(target.id, expect.objectContaining({ kind: 'KYC_UPDATE', body: 'Document needs correction' }));
+  });
 });

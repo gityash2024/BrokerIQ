@@ -15,6 +15,25 @@ export class KycWorkflowController {
     return this.workflow.history(actor, id, cursor);
   }
   @Roles('BROKER_ADMIN', 'SUPER_ADMIN')
+  @Get('status/:id')
+  memberStatus(@CurrentUser() actor: RequestUser, @Param('id') id: string) {
+    return this.workflow.memberStatus(actor, id);
+  }
+  @Roles('BROKER_ADMIN', 'SUPER_ADMIN')
+  @Get('schedule/:id')
+  memberSchedule(@CurrentUser() actor: RequestUser, @Param('id') id: string) {
+    return this.workflow.schedule(actor, id);
+  }
+  @Roles('BROKER_ADMIN', 'SUPER_ADMIN')
+  @Post('schedule/:id')
+  saveMemberSchedule(
+    @CurrentUser() actor: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(kycReminderScheduleSchema)) body: z.infer<typeof kycReminderScheduleSchema>,
+  ) {
+    return this.workflow.saveSchedule(actor, body, id);
+  }
+  @Roles('BROKER_ADMIN', 'SUPER_ADMIN')
   @Get('schedule')
   schedule(@CurrentUser() actor: RequestUser) {
     return this.workflow.schedule(actor);

@@ -1,4 +1,5 @@
 'use client';
+import { useAuth } from '@/lib/auth';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -8,10 +9,12 @@ import { ApiErrorState } from '@/components/ui/api-error';
 import { KycMedia } from './kyc-media';
 import { formatDateTime } from '@/lib/utils';
 export function KycHistory({ member }: { member?: string }) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const q = useInfiniteQuery({
-    queryKey: ['kyc-history', member],
-    enabled: open,
+    queryKey: ['kyc-history', user?.id, member],
+    enabled: !!user,
+    staleTime: 15000,
     initialPageParam: '',
     queryFn: ({ pageParam }) =>
       api<{ items: any[]; nextCursor: string | null }>(
@@ -19,6 +22,7 @@ export function KycHistory({ member }: { member?: string }) {
       ),
     getNextPageParam: (last) => last.nextCursor || undefined,
   });
+  if (q.isPending || (!q.isError && !q.data?.pages.some((page) => page.items.length))) return null;
   return (
     <div className="space-y-3">
       <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(!open)}>

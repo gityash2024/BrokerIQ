@@ -248,7 +248,11 @@ export class KycService {
     return { items: rows.slice(0, 50).map(kycView), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
 
-  async reviewPersonal(user: RequestUser, targetId: string, body: { status: 'VERIFIED' | 'REJECTED'; reviewNote?: string; expectedDocumentIds?: string[] }) {
+  async reviewPersonal(
+    user: RequestUser,
+    targetId: string,
+    body: { status: 'VERIFIED' | 'REJECTED'; reviewNote?: string; expectedDocumentIds?: string[]; revokeVerified?: boolean },
+  ) {
     if (user.id === targetId) throw new ForbiddenException('अपने KYC की review नहीं कर सकते।');
     if (body.status === 'REJECTED' && !body.reviewNote?.trim()) throw new BadRequestException('Rejection का कारण लिखें।');
     return this.db.$transaction(async (tx) => {
@@ -266,7 +270,9 @@ export class KycService {
       if (!expected || new Set(expected).size !== docs.length || expected.length !== docs.length || !docs.every((doc) => expected.includes(doc.id)))
         throw new ConflictException('KYC बदल गई है। Documents reload करके दोबारा review करें।');
       if (docs.every((doc) => doc.status === body.status)) return { ok: true, status: body.status, replayed: true };
-      if (docs.some((doc) => doc.status !== 'PENDING')) throw new ConflictException('यह submission पहले review हो चुकी है। Reload करें।');
+      const revoked = body.status === 'REJECTED' && body.revokeVerified === true && docs.every((doc) => doc.status === 'VERIFIED');
+      if (body.revokeVerified && !revoked) throw new ConflictException('KYC status changed. Reload before rejecting the verified submission.');
+      if (!revoked && docs.some((doc) => doc.status !== 'PENDING')) throw new ConflictException('यह submission पहले review हो चुकी है। Reload करें।');
       if (
         body.status === 'VERIFIED' &&
         (docs.length !== 5 ||
@@ -289,7 +295,19 @@ export class KycService {
           action: 'kyc.personal.review',
           entity: 'User',
           entityId: targetId,
-          meta: { status: body.status, documentIds: docs.map((d) => d.id), ...(body.status === 'REJECTED' ? { reviewNote: body.reviewNote!.trim() } : {}) },
+          meta: {
+            status: body.status,
+            previousStatuses: docs.map((doc) => ({
+              id: doc.id,
+              status: doc.status,
+              reviewedAt: doc.reviewedAt?.toISOString(),
+              reviewedById: doc.reviewedById,
+              reviewNote: doc.reviewNote,
+            })),
+            revokedVerified: revoked,
+            documentIds: docs.map((d) => d.id),
+            ...(body.status === 'REJECTED' ? { reviewNote: body.reviewNote!.trim() } : {}),
+          },
         },
       });
       return { ok: true, status: body.status, replayed: false };

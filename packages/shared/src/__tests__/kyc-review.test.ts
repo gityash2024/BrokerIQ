@@ -26,3 +26,12 @@ test('review actions never permit self-review, missing submissions, reviewed rec
   );
   assert.equal(canReviewPersonalKyc({ id: 'peer', role: 'BROKER_AGENT' }, agent), false);
 });
+
+test('verified rejection is explicit and retains existing role and self-review boundaries', async () => {
+  const { canRejectVerifiedKyc } = await import('../kyc-review');
+  const subject = { id: 'agent', role: 'BROKER_AGENT', kycStatus: 'VERIFIED', kycDocuments: [{}] };
+  assert.equal(canRejectVerifiedKyc({ id: 'admin', role: 'BROKER_ADMIN' }, subject), true);
+  assert.equal(canRejectVerifiedKyc({ id: 'agent', role: 'BROKER_ADMIN' }, subject), false);
+  assert.equal(canRejectVerifiedKyc({ id: 'admin', role: 'BROKER_ADMIN', rolePermissions: ['kyc:view'] }, subject), false);
+  assert.equal(canRejectVerifiedKyc({ id: 'admin', role: 'BROKER_ADMIN' }, { ...subject, kycDocuments: [] }), false);
+});

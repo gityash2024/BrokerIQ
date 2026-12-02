@@ -1,4 +1,5 @@
 'use client';
+import { canRejectVerifiedKyc, KYC_CORRECTION_REASONS } from '@brokeriq/shared';
 import { useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 
@@ -96,6 +97,8 @@ function AdminKycManagementView({ user }: { user: any }) {
   const [previewPhoto, setPreviewPhoto] = useState<{ title: string; url: string } | null>(null);
   const [rejectingMember, setRejectingMember] = useState<any | null>(null);
   const [rejectNote, setRejectNote] = useState('');
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectConfirmed, setRejectConfirmed] = useState(false);
 
   const delegated = user.role === 'SUB_BROKER_ADMIN';
   const canApprove = !delegated || user.delegatedPermissions?.includes('kyc:approve');
@@ -108,13 +111,13 @@ function AdminKycManagementView({ user }: { user: any }) {
   const teamQuery = delegated ? delegatedTeam : standardTeam;
 
   const reviewMutation = useApiMutation(
-    ({ agentId, ...body }: { agentId: string; status: 'VERIFIED' | 'REJECTED'; reviewNote?: string }) =>
+    ({ agentId, ...body }: { agentId: string; status: 'VERIFIED' | 'REJECTED'; reviewNote?: string; revokeVerified?: boolean }) =>
       patch(`/broker/team/agents/${agentId}/kyc`, {
         ...body,
         expectedDocumentIds: (teamQuery.data?.members ?? []).find((m: any) => m.id === agentId)?.kycDocuments?.map((d: any) => d.id),
       }),
     {
-      invalidate: [['team']],
+      invalidate: [['team'], ['kyc-card-status'], ['kyc-workflow-history']],
       onSuccess: (_, vars) => {
         toast.success(vars.status === 'VERIFIED' ? '✅ KYC Approved सफलतापूर्वक!' : '❌ KYC Reject कर दिया गया');
         setRejectingMember(null);
@@ -540,6 +543,21 @@ function AdminKycManagementView({ user }: { user: any }) {
                         (!delegated && member.role === 'SUB_BROKER_ADMIN') ||
                         member.id === user.id ||
                         user.role === 'SUPER_ADMIN') && <KycHistory member={member.id} />}
+                      {canRejectVerifiedKyc(user, member) && (
+                        <Button
+                          access={canApprove}
+                          size="sm"
+                          variant="danger"
+                          onClick={() => {
+                            setRejectingMember(member);
+                            setRejectNote('');
+                            setRejectReason('');
+                            setRejectConfirmed(false);
+                          }}
+                        >
+                          Reject verified KYC
+                        </Button>
+                      )}
                       {/* Review Action Buttons */}
                       <div className="flex items-center gap-2 self-end md:self-start">
                         {canReviewPersonalKyc(user, member) && (
@@ -550,7 +568,9 @@ function AdminKycManagementView({ user }: { user: any }) {
                             loading={
                               reviewMutation.isPending && reviewMutation.variables?.agentId === member.id && reviewMutation.variables?.status === 'VERIFIED'
                             }
-                            onClick={() => reviewMutation.mutate({ agentId: member.id, status: 'VERIFIED' })}
+                            onClick={() => {
+                              if (window.confirm(`Approve KYC for ${member.name}?`)) reviewMutation.mutate({ agentId: member.id, status: 'VERIFIED' });
+                            }}
                           >
                             <CheckCircle2 className="size-4" /> Approve KYC
                           </Button>
@@ -562,6 +582,8 @@ function AdminKycManagementView({ user }: { user: any }) {
                             variant="danger"
                             onClick={() => {
                               setRejectingMember(member);
+                              setRejectReason('');
+                              setRejectConfirmed(false);
                               setRejectNote('');
                             }}
                           >
@@ -571,6 +593,9 @@ function AdminKycManagementView({ user }: { user: any }) {
                       </div>
                     </div>
 
+                    <div className="mt-3">
+                      <KycWorkflowActions members={members} member={member} />
+                    </div>
                     {/* KYC Documents & Live photos grid */}
                     {hasSubmission ? (
                       <div className="mt-4 pt-4 border-t border-line grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -785,12 +810,13 @@ function AdminKycManagementView({ user }: { user: any }) {
             <Button
               variant="danger"
               loading={reviewMutation.isPending}
-              disabled={!rejectNote.trim()}
+              disabled={!rejectConfirmed || !rejectReason || (rejectReason === 'Other' && rejectNote.trim().length < 3)}
               onClick={() =>
                 reviewMutation.mutate({
                   agentId: rejectingMember.id,
                   status: 'REJECTED',
-                  reviewNote: rejectNote.trim(),
+                  reviewNote: [rejectReason === 'Other' ? '' : rejectReason, rejectNote.trim()].filter(Boolean).join(': '),
+                  revokeVerified: rejectingMember.kycStatus === 'VERIFIED',
                 })
               }
             >
@@ -799,9 +825,34 @@ function AdminKycManagementView({ user }: { user: any }) {
           </div>
         }
       >
-        <Field label="अस्वीकृति का कारण (Reason for Rejection)" required>
-          <Input placeholder="उदा. आधार कार्ड की फ़ोटो धुंधली है या नंबर मेल नहीं खाता" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} />
+        <label className="block text-sm">
+          Reason
+          <select
+            value={rejectReason}
+            onChange={(event) => {
+              setRejectReason(event.target.value);
+              setRejectConfirmed(false);
+            }}
+            className="my-2 w-full rounded-xl border border-line bg-surface p-3"
+          >
+            <option value="">Choose reason</option>
+            {KYC_CORRECTION_REASONS.map((reason) => (
+              <option key={reason}>{reason}</option>
+            ))}
+          </select>
+        </label>
+        <Field label="Comment / सुधार की जानकारी" required>
+          <Input
+            maxLength={430}
+            placeholder="उदा. आधार कार्ड की फ़ोटो धुंधली है या नंबर मेल नहीं खाता"
+            value={rejectNote}
+            onChange={(e) => setRejectNote(e.target.value)}
+          />
         </Field>
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={rejectConfirmed} onChange={(event) => setRejectConfirmed(event.target.checked)} />
+          मैं {rejectingMember?.name} का KYC reject करना चाहता हूँ। पुराने documents/history और बाकी app access बने रहेंगे।
+        </label>
       </Dialog>
     </>
   );

@@ -1,3 +1,5 @@
+import { ChoiceField } from '@/launch/form';
+import { canRejectVerifiedKyc, KYC_CORRECTION_REASONS } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { NativeKycWorkflowActions } from '@/launch/kyc-workflow';
 import { KycHistory } from '@/launch/kyc-history';
@@ -47,6 +49,8 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
   const params = useLocalSearchParams<{ view?: string; member?: string }>();
   const [rejectingMember, setRejectingMember] = useState<any>(null);
   const [rejectNote, setRejectNote] = useState('');
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectConfirmed, setRejectConfirmed] = useState(false);
   const [activeTab, setActiveTab] = useState<'team' | 'firm'>('team');
   useEffect(() => {
     setActiveTab(params.view === 'firm' ? 'firm' : 'team');
@@ -65,10 +69,21 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
   });
 
   const reviewMutation = useMutation({
-    mutationFn: ({ agentId, status, reviewNote }: { agentId: string; status: 'VERIFIED' | 'REJECTED'; reviewNote?: string }) =>
+    mutationFn: ({
+      agentId,
+      status,
+      reviewNote,
+      revokeVerified,
+    }: {
+      agentId: string;
+      status: 'VERIFIED' | 'REJECTED';
+      reviewNote?: string;
+      revokeVerified?: boolean;
+    }) =>
       patch(`/broker/team/agents/${agentId}/kyc`, {
         status,
         reviewNote,
+        revokeVerified,
         expectedDocumentIds: (teamQuery.data?.members ?? []).find((m: any) => m.id === agentId)?.kycDocuments?.map((d: any) => d.id),
       }),
     onSuccess: (_, vars) => {
@@ -79,6 +94,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         vars.status === 'VERIFIED' ? 'एजेंट का KYC सफलतापूर्वक वेरीफाई हो गया।' : 'एजेंट का KYC रिजेक्ट कर दिया गया है।',
       );
       queryClient.invalidateQueries({ queryKey: ['team-mobile-kyc'] });
+      queryClient.invalidateQueries({ queryKey: ['native-kyc-card-status'] });
     },
     onError: (err: any) => {
       Alert.alert('Error', err?.message || 'KYC स्टेटस अपडेट नहीं हो सका');
@@ -98,6 +114,8 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
   const handleReject = (member: any) => {
     setRejectingMember(member);
+    setRejectReason('');
+    setRejectConfirmed(false);
     setRejectNote('');
   };
 
@@ -119,7 +137,6 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
     >
       {/* Header with Tab switcher */}
       <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, gap: 10 }}>
-        {activeTab === 'team' && <NativeKycWorkflowActions members={members} />}
         {/* Tab switch pills */}
         <Row gap={8}>
           <TouchableOpacity
@@ -256,6 +273,8 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                   />
                 </Row>
 
+                <NativeKycWorkflowActions members={members} member={m} />
+                {user && canRejectVerifiedKyc(user, m) && <Button size="sm" variant="danger" title="Reject verified KYC" onPress={() => handleReject(m)} />}
                 {/* Document details */}
                 {hasSubmission ? (
                   <View style={{ gap: 8, backgroundColor: isDark ? '#111422' : '#F8FAFC', padding: 10, borderRadius: 12 }}>
@@ -550,19 +569,42 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.75)', padding: 20 }}>
           <Card style={{ padding: 16, gap: 12 }}>
             <Txt v="bodyStrong">{rejectingMember?.name}: अस्वीकृति का कारण</Txt>
+            <ChoiceField
+              label="Reason"
+              value={rejectReason || null}
+              choices={[...KYC_CORRECTION_REASONS]}
+              emptyLabel="Choose reason"
+              onChange={(value) => {
+                setRejectReason(value || '');
+                setRejectConfirmed(false);
+              }}
+            />
             <TextInput
               value={rejectNote}
               onChangeText={setRejectNote}
               multiline
-              maxLength={500}
+              maxLength={430}
               placeholder="कौन-सा document या जानकारी सुधारनी है?"
               placeholderTextColor={c.muted}
               style={{ minHeight: 90, color: c.fg, borderWidth: 1, borderColor: c.line, borderRadius: 10, padding: 10 }}
             />
             <Button
+              size="sm"
+              variant={rejectConfirmed ? 'primary' : 'secondary'}
+              title={rejectConfirmed ? 'Rejection confirmed ✓' : 'Confirm rejection — keep documents and app access'}
+              onPress={() => setRejectConfirmed(!rejectConfirmed)}
+            />
+            <Button
               title="Reject KYC"
-              disabled={!rejectNote.trim() || reviewMutation.isPending}
-              onPress={() => reviewMutation.mutate({ agentId: rejectingMember.id, status: 'REJECTED', reviewNote: rejectNote.trim() })}
+              disabled={!rejectConfirmed || !rejectReason || (rejectReason === 'Other' && rejectNote.trim().length < 3) || reviewMutation.isPending}
+              onPress={() =>
+                reviewMutation.mutate({
+                  agentId: rejectingMember.id,
+                  status: 'REJECTED',
+                  reviewNote: [rejectReason === 'Other' ? '' : rejectReason, rejectNote.trim()].filter(Boolean).join(': '),
+                  revokeVerified: rejectingMember.kycStatus === 'VERIFIED',
+                })
+              }
             />
             <Button title="रद्द करें" variant="secondary" onPress={() => setRejectingMember(null)} />
           </Card>

@@ -67,3 +67,25 @@ export function kycReminderNextAt(frequency: KycReminderSchedule['frequency'], f
   } else next.setUTCDate(next.getUTCDate() + KYC_REMINDER_FREQUENCIES.find((option) => option.value === frequency)!.days);
   return next;
 }
+
+export const KYC_CORRECTION_REASONS = [
+  'Document photo is unclear',
+  'Document details do not match',
+  'Incorrect or incomplete document',
+  'Face capture needs to be repeated',
+  'Updated document required',
+  'Other',
+] as const;
+export type KycMemberWorkflowStatus = {
+  status: string;
+  reminderNeeded: boolean;
+  request: { reason: string; requestedAt: string } | null;
+  lastReminder: {
+    createdAt: string;
+    status: string;
+    channels: string[];
+    message?: string;
+    deliveries: { channel: string; status: string; message?: string }[];
+  } | null;
+  schedule: KycReminderSchedule & { nextRunAt: string | null; canEdit: boolean; source: string };
+};

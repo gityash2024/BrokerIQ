@@ -1,3 +1,4 @@
+import { useAuth } from '@/lib/auth';
 import { formatUiDateTime } from '@brokeriq/shared';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
@@ -8,10 +9,12 @@ import { api } from '@/lib/api';
 import { Button, Sheet, Txt } from '@/ui';
 import { KycMedia } from './kyc-media';
 export function KycHistory({ member }: { member?: string }) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const q = useInfiniteQuery({
-    queryKey: ['kyc-history', member],
-    enabled: open,
+    queryKey: ['kyc-history', user?.id, member],
+    enabled: !!user,
+    staleTime: 15000,
     initialPageParam: '',
     queryFn: ({ pageParam }) =>
       api<{ items: any[]; nextCursor: string | null }>(
@@ -19,6 +22,7 @@ export function KycHistory({ member }: { member?: string }) {
       ),
     getNextPageParam: (last) => last.nextCursor || undefined,
   });
+  if (q.isPending || (!q.isError && !q.data?.pages.some((page) => page.items.length))) return null;
   return (
     <>
       <Button title="पिछली KYC submissions" size="sm" variant="secondary" onPress={() => setOpen(true)} />
@@ -39,7 +43,8 @@ export function KycHistory({ member }: { member?: string }) {
                 .map((d) => (
                   <View key={d.id} style={{ gap: 8 }}>
                     <Txt v="caption">
-                      {d.docType} · {d.docNumber?.startsWith('LIVELINESS_') ? d.docNumber : ''} · {d.status} · {formatUiDateTime(new Date(d.createdAt), { hour: '2-digit', minute: '2-digit' })}
+                      {d.docType} · {d.docNumber?.startsWith('LIVELINESS_') ? d.docNumber : ''} · {d.status} ·{' '}
+                      {formatUiDateTime(new Date(d.createdAt), { hour: '2-digit', minute: '2-digit' })}
                     </Txt>
                     {!!d.reviewNote && <Txt>{d.reviewNote}</Txt>}
                     <KycMedia uri={d.fileUrl} style={{ height: 250 }} />

@@ -9,3 +9,8 @@ export function canReviewPersonalKyc(
   if (actor.role === 'BROKER_ADMIN') return subject.role === 'BROKER_AGENT' || subject.role === 'SUB_BROKER_ADMIN';
   return actor.role === 'SUB_BROKER_ADMIN' && subject.role === 'BROKER_AGENT' && !!actor.delegatedPermissions?.includes('kyc:approve');
 }
+
+/** Explicit revoke action is separate from approving a pending submission. */
+export function canRejectVerifiedKyc(actor: Parameters<typeof canReviewPersonalKyc>[0], subject: Parameters<typeof canReviewPersonalKyc>[1]) {
+  return subject.kycStatus === 'VERIFIED' && canReviewPersonalKyc(actor, { ...subject, kycStatus: 'PENDING' });
+}

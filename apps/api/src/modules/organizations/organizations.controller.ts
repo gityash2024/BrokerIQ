@@ -1078,12 +1078,13 @@ export class OrganizationsController {
       new ZodPipe(
         z.object({
           status: z.enum(['VERIFIED', 'REJECTED']),
+          revokeVerified: z.boolean().optional(),
           reviewNote: z.string().max(500).optional(),
           expectedDocumentIds: z.array(z.string()).max(10).optional(),
         }),
       ),
     )
-    body: { status: 'VERIFIED' | 'REJECTED'; reviewNote?: string; expectedDocumentIds?: string[] },
+    body: { status: 'VERIFIED' | 'REJECTED'; reviewNote?: string; expectedDocumentIds?: string[]; revokeVerified?: boolean },
   ) {
     const result = await this.kyc.reviewPersonal(user, agentId, body);
 
