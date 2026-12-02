@@ -12,6 +12,7 @@ import { tr } from '@/lib/i18n';
 import { errorMessage } from '@/lib/api';
 import { Txt } from '@/ui';
 import { useTimeTrackingStore } from '@/lib/time-tracking-store';
+import { formatUiDate } from '@brokeriq/shared';
 
 export function TimeLoggingCard() {
   const { c, isDark } = useTheme();
@@ -606,7 +607,7 @@ export function TimeLoggingCard() {
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
-                Today's Work Summary ({todaySummary?.date || 'Today'})
+                Today's Work Summary ({todaySummary?.date ? formatUiDate(todaySummary.date) : 'Today'})
               </Txt>
               <View
                 style={{

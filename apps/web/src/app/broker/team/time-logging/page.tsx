@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/field';
 import { Badge, Empty } from '@/components/ui/misc';
 import type { MapPoint } from '@/components/site/map';
-import { SHIFT_LOCATION_INTERVAL_MS, type BrokerTeamResponse, type LocalityListItem } from '@brokeriq/shared';
+import { SHIFT_LOCATION_INTERVAL_MS, formatUiDate, type BrokerTeamResponse, type LocalityListItem } from '@brokeriq/shared';
 
 import { shiftLocationAddress, shiftLocationMapUrl } from '@/lib/shift-location-display';
 
@@ -726,7 +726,7 @@ function TimeLoggingContent() {
                       <Navigation className="size-6" />
                     </div>
                     <h4 className="font-display font-bold text-fg">No GPS breadcrumbs recorded</h4>
-                    <p className="mt-1 max-w-sm text-xs text-muted">No location points were recorded for this agent on {selectedDate}.</p>
+                    <p className="mt-1 max-w-sm text-xs text-muted">No location points were recorded for this agent on {formatUiDate(selectedDate)}.</p>
                   </div>
                 ) : (
                   <DynamicMap
