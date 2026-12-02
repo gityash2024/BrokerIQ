@@ -21,6 +21,15 @@ export interface InventoryOverviewFilters {
   bhk?: string;
   sector?: string;
 }
+/** Route only into current available inventory and retain the user's chosen summary filters. */
+export function inventoryOverviewTarget(sector: string, filters: InventoryOverviewFilters = {}) {
+  const params: Record<string, string> = { folderMode: 'AVAILABLE', currentInventory: 'true', sector };
+  if (filters.purpose) params.purpose = filters.purpose;
+  if (filters.category) params.category = filters.category;
+  if (filters.bhk === 'RK' || filters.bhk === 'STUDIO') params.roomKinds = filters.bhk;
+  else if (filters.bhk && /^\d+ BHK$/.test(filters.bhk)) params.bhk = filters.bhk.split(' ')[0];
+  return params;
+}
 export interface InventorySectorSummary {
   sector: string;
   count: number;

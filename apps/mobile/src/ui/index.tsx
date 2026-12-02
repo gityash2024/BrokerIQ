@@ -366,6 +366,7 @@ export function Button({
   access = true,
   title,
   accessibilityLabel,
+  accessibilityState,
   onPress,
   variant = 'primary',
   size = 'md',
@@ -380,6 +381,7 @@ export function Button({
   color?: string;
   title?: string;
   accessibilityLabel?: string;
+  accessibilityState?: import('react-native').AccessibilityState;
   onPress?: () => void;
   variant?: BtnVariant;
   size?: 'sm' | 'md' | 'lg';
@@ -410,6 +412,7 @@ export function Button({
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityHint={!access ? 'Broker Admin permission required' : undefined}
       accessibilityRole="button"
+      accessibilityState={accessibilityState}
       accessibilityLabel={accessibilityLabel ? t(accessibilityLabel) : undefined}
       disabled={disabled || loading}
       style={[

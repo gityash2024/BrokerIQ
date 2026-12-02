@@ -46,3 +46,16 @@ test('map embeds only mapped sector aggregates and escapes hostile labels', () =
   assert.ok(script);
   assert.doesNotThrow(() => new Script(script));
 });
+test('overview opens Available inventory with all chosen transaction/category/configuration filters', async () => {
+  const { inventoryOverviewTarget } = await import('../inventory-overview');
+  assert.deepEqual(inventoryOverviewTarget('Sector 45', { purpose: 'RENT', category: 'COMMERCIAL', bhk: '2 BHK' }), {
+    folderMode: 'AVAILABLE',
+    currentInventory: 'true',
+    sector: 'Sector 45',
+    purpose: 'RENT',
+    category: 'COMMERCIAL',
+    bhk: '2',
+  });
+  assert.equal(inventoryOverviewTarget('Sector 57', { bhk: 'RK' }).roomKinds, 'RK');
+  assert.equal(inventoryOverviewTarget('Sector 57', { bhk: 'STUDIO' }).bhk, undefined);
+});
