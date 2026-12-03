@@ -19,13 +19,13 @@ const SLIDES = [
     icon: Search,
     title: 'आपकी property book, एक जगह',
     text: 'Homes, PG और commercial rentals खोजें और अपनी inventory सँभालें। हर floor, contact और source अलग सुरक्षित रहता है।',
-    colors: ['#312E81', '#4F46E5'] as const,
+    colors: ['#3730A3', '#4F46E5'] as const,
   },
   {
     icon: ShieldCheck,
     title: 'हर requirement का अगला कदम',
     text: 'Client की requirements, matching, follow-ups और visits एक focused workspace में सँभालें।',
-    colors: ['#4338CA', '#7C3AED'] as const,
+    colors: ['#4F46E5', '#4338CA'] as const,
   },
   {
     icon: Sparkles,

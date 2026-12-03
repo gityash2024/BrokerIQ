@@ -1,4 +1,4 @@
-import { View, Pressable } from 'react-native';
+import { View, Pressable, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
 import { Txt } from '@/ui';
@@ -22,7 +22,10 @@ const keys: Record<string, string> = {
 };
 
 export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
-  const { c, isDark } = useTheme();
+  const { c } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const rail = width >= 600;
+  const largeText = !rail && fontScale > 1.15;
   const insets = useSafeAreaInsets();
   const { modules } = useConfig();
   const { user } = useAuth();
@@ -35,27 +38,33 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
     <View
       style={{
         backgroundColor: 'transparent',
+        width: rail ? 112 : undefined,
         paddingBottom: Math.max(insets.bottom, 8),
-        paddingTop: 4,
-        paddingHorizontal: 8,
+        paddingTop: rail ? insets.top + 8 : 4,
+        paddingHorizontal: 0,
       }}
     >
       <View
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-around',
-          backgroundColor: isDark ? 'rgba(18, 22, 38, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-          borderWidth: 1,
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-          borderRadius: 16,
-          paddingVertical: 6,
-          paddingHorizontal: 6,
+          flexDirection: rail ? 'column' : 'row',
+          flexWrap: largeText ? 'wrap' : 'nowrap',
+          alignItems: rail ? 'stretch' : 'center',
+          justifyContent: rail ? 'flex-start' : 'space-around',
+          gap: rail ? 8 : 0,
+          flex: rail ? 1 : undefined,
+          backgroundColor: c.surface,
+          borderWidth: 0,
+          borderTopWidth: rail ? 0 : 1,
+          borderRightWidth: rail ? 1 : 0,
+          borderColor: c.line,
+          borderRadius: 0,
+          paddingVertical: 4,
+          paddingHorizontal: 0,
           shadowColor: '#000',
-          shadowOpacity: isDark ? 0.18 : 0.06,
+          shadowOpacity: 0,
           shadowRadius: 8,
           shadowOffset: { width: 0, height: 4 },
-          elevation: 3,
+          elevation: 0,
         }}
       >
         {state.routes
@@ -70,8 +79,8 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           .map((route: any) => {
             const options = descriptors[route.key].options;
             const focused = focusedTab === route.name;
-            const activeColor = c.brand;
-            const inactiveColor = isDark ? '#7E88A0' : '#64748B';
+            const activeColor = c.fg;
+            const inactiveColor = c.muted;
 
             return (
               <Pressable
@@ -85,13 +94,14 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                   if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
                 }}
                 style={{
-                  flex: 1,
-                  minHeight: 48,
+                  flexGrow: rail ? 0 : 1,
+                  flexBasis: rail ? undefined : largeText ? '30%' : 0,
+                  minHeight: rail ? 72 : largeText ? 72 : 64,
                   minWidth: 0,
                   alignItems: 'center',
                   justifyContent: 'center',
                   paddingVertical: 5,
-                  paddingHorizontal: 2,
+                  paddingHorizontal: 0,
                   gap: 3,
                 }}
               >
@@ -100,10 +110,10 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                   style={{
                     paddingHorizontal: focused ? 10 : 8,
                     paddingVertical: 5,
-                    borderRadius: 16,
-                    backgroundColor: focused ? (isDark ? 'rgba(99, 102, 241, 0.22)' : 'rgba(99, 102, 241, 0.12)') : 'transparent',
+                    borderRadius: 8,
+                    backgroundColor: focused ? c.brandSoft : 'transparent',
                     borderWidth: 1,
-                    borderColor: focused ? (isDark ? 'rgba(99, 102, 241, 0.45)' : 'rgba(99, 102, 241, 0.3)') : 'transparent',
+                    borderColor: 'transparent',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -126,7 +136,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                         borderRadius: 4,
                         backgroundColor: c.danger,
                         borderWidth: 1,
-                        borderColor: isDark ? '#121626' : '#fff',
+                        borderColor: c.nav,
                       }}
                     />
                   )}
@@ -137,11 +147,14 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                   v="caption"
                   style={{
                     fontSize: 10.5,
+                    textAlign: 'center',
+                    alignSelf: 'stretch',
+                    paddingHorizontal: 1,
                     color: focused ? activeColor : inactiveColor,
-                    fontWeight: focused ? '800' : '500',
-                    letterSpacing: focused ? 0.2 : 0,
+                    fontWeight: '500',
+                    letterSpacing: 0,
                   }}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {options.title}
                 </Txt>

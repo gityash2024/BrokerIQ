@@ -41,7 +41,7 @@ export default function Locality() {
           {l.coverUrl ? (
             <Image source={{ uri: img(l.coverUrl, 1000) }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
           ) : (
-            <LinearGradient colors={['#312E81', '#4F46E5', '#7C3AED']} style={{ position: 'absolute', inset: 0 } as any} />
+            <LinearGradient colors={['#3730A3', '#4F46E5', '#4338CA']} style={{ position: 'absolute', inset: 0 } as any} />
           )}
           <LinearGradient colors={['rgba(0,0,0,0.4)', 'transparent', 'rgba(0,0,0,0.65)']} style={{ position: 'absolute', inset: 0 } as any} />
           <SafeAreaView edges={['top']} style={{ flex: 1, padding: 16, justifyContent: 'space-between' }}>

@@ -1,8 +1,8 @@
+import { cloneElement, isValidElement } from 'react';
 import { FilterDensityContext, useCompactFilters } from '@/lib/filter-density';
 import { DateEntryInput } from '@/components/date-entry-input';
 import { BudgetInput } from '@/components/budget-input';
 import { AreaInput } from '@/components/area-input';
-import { LinearGradient } from 'expo-linear-gradient';
 import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { NotificationBell } from '@/components/notification-bell';
@@ -47,16 +47,16 @@ import { translateChildren, useT, useTextDir } from '../lib/i18n';
 // ------------------------------------------------------------------ Text
 type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' | 'small' | 'caption' | 'label';
 const V: Record<Variant, TextStyle> = {
-  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
-  h1: { fontFamily: fonts.display, fontSize: 25, lineHeight: 32, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.displayBold, fontSize: 21, lineHeight: 27, letterSpacing: -0.2 },
+  display: { fontFamily: fonts.display, fontSize: 29, lineHeight: 36, letterSpacing: -0.6 },
+  h1: { fontFamily: fonts.display, fontSize: 24, lineHeight: 31, letterSpacing: -0.4 },
+  h2: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 27, letterSpacing: -0.2 },
   h3: { fontFamily: fonts.displayBold, fontSize: 17, lineHeight: 23 },
-  title: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21 },
-  body: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21 },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 14.5, lineHeight: 21 },
-  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-  label: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textTransform: 'uppercase' },
+  title: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 24 },
+  body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 25 },
+  small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19 },
+  label: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.2 },
 };
 export function Txt({
   v = 'body',
@@ -160,7 +160,7 @@ export function Header({
         borderBottomWidth: 1,
         borderBottomColor: c.line,
         backgroundColor: c.surface,
-        borderRadius: 18,
+        borderRadius: 10,
       }}
     >
       {back && (
@@ -409,7 +409,7 @@ export function Button({
   const t = useT();
   const dir = useTextDir();
   const bg = {
-    primary: c.brand,
+    primary: c.primary,
     accent: c.accent,
     secondary: c.surface,
     ghost: 'transparent',
@@ -418,11 +418,11 @@ export function Button({
     whatsapp: palette.whatsapp,
     dark: '#0F172A',
   }[variant];
-  const fg = color ?? (variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
+  const fg = color ?? (variant === 'primary' ? c.onPrimary : variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
   const compact = useCompactFilters();
   const size = requestedSize ?? (compact ? 'sm' : 'md');
-  const h = { sm: 40, md: 44, lg: 48 }[size];
-  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? (size === 'lg' ? 12 : 10);
+  const h = { sm: 44, md: 48, lg: 52 }[size];
+  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? 9;
   return (
     <PressableScale
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
@@ -447,30 +447,21 @@ export function Button({
         variant === 'secondary' && {
           borderWidth: 1,
           borderColor: c.line,
-          shadowColor: '#211253',
+          shadowColor: '#0f172a',
           shadowOpacity: 0.04,
           shadowRadius: 2,
           shadowOffset: { width: 0, height: 2 },
           elevation: 0,
         },
-        variant === 'primary' && { shadowColor: c.brand, shadowOpacity: 0.24, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+        variant === 'primary' && { shadowColor: c.brand, shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
         !access && { opacity: 0.6 },
         full && { alignSelf: 'stretch' },
         style,
       ]}
     >
-      {variant === 'primary' && !color && (
-        <LinearGradient
-          pointerEvents="none"
-          colors={['#6728ED', '#3E10BA']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: buttonRadius }]}
-        />
-      )}
-      {loading ? <InlineLoader size={22} /> : icon}
+      {loading ? <InlineLoader size={22} /> : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: fg }) : icon}
       {!!title && (
-        <Text style={[{ color: fg, fontFamily: fonts.bold, fontSize: size === 'sm' ? 13.5 : 15, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
+        <Text style={[{ color: fg, fontFamily: fonts.bold, fontSize: size === 'sm' ? 15 : 16, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
       )}
     </PressableScale>
   );
@@ -542,19 +533,20 @@ export function Input({
           borderRadius: 10,
           backgroundColor: c.surface,
           paddingHorizontal: 12,
-          minHeight: 44,
+          minHeight: 48,
         }}
       >
         {icon && <View style={{ marginRight: 10, marginTop: p.multiline ? 14 : 0 }}>{icon}</View>}
         <TextInput
           placeholderTextColor={c.subtle}
           {...p}
+          numberOfLines={p.multiline ? p.numberOfLines : 1}
           accessibilityLabel={p.accessibilityLabel ?? (label ? t(label) : undefined)}
           placeholder={p.placeholder && t(p.placeholder)}
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}
           style={[
-            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 14, paddingVertical: 9 },
+            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 17, lineHeight: 24, paddingVertical: 12, includeFontPadding: false, textAlignVertical: p.multiline ? 'top' : 'center' },
             p.multiline && { minHeight: 96, textAlignVertical: 'top' },
             style,
           ]}
@@ -607,7 +599,7 @@ export function Chip({
           paddingHorizontal: 12,
           minHeight: 40,
           paddingVertical: 6,
-          borderRadius: 999,
+          borderRadius: 8,
           borderWidth: 1,
           borderColor: active ? (color ?? c.brand) : c.line,
           backgroundColor: active ? (color ? `${color}22` : c.brandSoft) : c.surface,
@@ -638,7 +630,7 @@ export function Segmented<T extends string>({
       horizontal
       showsHorizontalScrollIndicator={false}
       style={{ flexGrow: 0 }}
-      contentContainerStyle={{ flexGrow: 1, gap: 6, padding: 4, backgroundColor: c.surface2, borderRadius: 16 }}
+      contentContainerStyle={{ flexGrow: 1, gap: 6, padding: 3, backgroundColor: c.surface2, borderRadius: 10 }}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -649,13 +641,13 @@ export function Segmented<T extends string>({
             style={{
               flexGrow: 1,
               paddingHorizontal: 14,
-              height: 36,
-              borderRadius: 12,
+              minHeight: 44,
+              borderRadius: 8,
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
               gap: 6,
-              backgroundColor: on ? c.surface : 'transparent',
+              backgroundColor: on ? c.brandSoft : 'transparent',
               shadowColor: '#000',
               shadowOpacity: on ? 0.06 : 0,
               shadowRadius: 6,
@@ -677,11 +669,11 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   const s: StyleProp<ViewStyle> = [
     {
       backgroundColor: c.surface,
-      borderRadius: radius.lg,
+      borderRadius: 12,
       borderWidth: 1,
       borderColor: c.line,
-      shadowColor: '#0F172A',
-      shadowOpacity: isDark ? 0 : 0.035,
+      shadowColor: '#0f172a',
+      shadowOpacity: isDark ? 0 : 0.025,
       shadowRadius: 4,
       shadowOffset: { width: 0, height: 2 },
       elevation: 0,
@@ -721,7 +713,7 @@ export function Badge({ label, color, icon, solid }: { label: string; color?: st
   );
 }
 
-const AV = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#E11D48', '#8B5CF6', '#14B8A6'];
+const AV = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#E11D48', '#8B5CF6', '#6366F1'];
 export function Avatar({ name, uri, size = 40 }: { name?: string | null; uri?: string | null; size?: number }) {
   const bg = AV[[...(name ?? '?')].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV.length];
   if (uri)
@@ -770,7 +762,7 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
       style={{
         margin: 16,
         padding: 16,
-        borderRadius: 18,
+        borderRadius: 10,
         backgroundColor: nc ? `${c.warning}18` : `${c.danger}14`,
         borderWidth: 1,
         borderColor: nc ? `${c.warning}55` : `${c.danger}44`,
@@ -854,8 +846,8 @@ export function Sheet({
         <View
           style={{
             backgroundColor: c.bg,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
             paddingBottom: insets.bottom + 12,
             maxHeight: full ? '94%' : '88%',
           }}
@@ -863,7 +855,7 @@ export function Sheet({
           <View style={{ alignItems: 'center', paddingTop: 10 }}>
             <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 4, flexShrink: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 4, flexShrink: 0, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.line }}>
             <Txt v="h3" style={{ flex: 1 }}>{title}</Txt>
             <IconBtn accessibilityLabel="Close" onPress={onClose}><X size={20} color={c.muted} /></IconBtn>
           </View>

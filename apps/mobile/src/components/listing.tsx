@@ -92,7 +92,7 @@ export function ListingCard({ l, width }: { l: ListingCardData; width?: number }
   return (
     <PressableScale
       onPress={() => router.push(`/property/${l.slug}`)}
-      style={{ width, backgroundColor: c.surface, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}
+      style={{ width, backgroundColor: c.surface, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}
     >
       <View style={{ aspectRatio: 4 / 3, backgroundColor: c.surface2 }}>
         {l.coverUrl && <Image source={{ uri: img(l.coverUrl, 800) }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={250} />}

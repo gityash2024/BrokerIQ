@@ -40,7 +40,7 @@ export function ChoiceField({
         accessibilityState={{ expanded: open }}
         onPress={() => (access ? setOpen(true) : toast.info('Ask your Broker Admin for permission to use this action.'))}
         style={{
-          minHeight: 44,
+          minHeight: 52,
           flexDirection: 'row',
           alignItems: 'center',
           borderWidth: 1,
@@ -50,7 +50,7 @@ export function ChoiceField({
           backgroundColor: c.surface,
         }}
       >
-        <Txt numberOfLines={1} style={{ flex: 1, minWidth: 0, fontSize: compact ? 13 : 14 }} color={value ? 'fg' : 'muted'}>
+        <Txt numberOfLines={1} style={{ flex: 1, minWidth: 0, fontSize: compact ? 15 : 17 }} color={value ? 'fg' : 'muted'}>
           {display(value ?? null)}
         </Txt>
         <ChevronDown size={16} color={c.muted} />

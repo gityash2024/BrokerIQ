@@ -9,17 +9,17 @@ import { useTheme } from '@/lib/theme';
 import { Avatar, Badge, PressableScale, Row, Txt } from '@/ui';
 
 const GRADS: [string, string][] = [
-  ['#4F46E5', '#7C3AED'],
+  ['#4F46E5', '#4338CA'],
   ['#0EA5E9', '#4F46E5'],
   ['#F59E0B', '#EA580C'],
   ['#10B981', '#0EA5E9'],
-  ['#E11D48', '#7C3AED'],
+  ['#E11D48', '#4338CA'],
 ];
 
 export function LocalityCard({ l, index = 0 }: { l: any; index?: number }) {
   const g = GRADS[index % GRADS.length];
   return (
-    <PressableScale onPress={() => router.push(`/locality/${l.slug}`)} style={{ width: 168, height: 200, borderRadius: 22, overflow: 'hidden' }}>
+    <PressableScale onPress={() => router.push(`/locality/${l.slug}`)} style={{ width: 168, height: 200, borderRadius: 12, overflow: 'hidden' }}>
       {l.coverUrl ? (
         <Image source={{ uri: img(l.coverUrl, 400) }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
       ) : (
@@ -56,9 +56,9 @@ export function ProjectCard({ p, width = 260 }: { p: any; width?: number }) {
   return (
     <PressableScale
       onPress={() => router.push(`/project/${p.slug}`)}
-      style={{ width, backgroundColor: c.surface, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}
+      style={{ width, backgroundColor: c.surface, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}
     >
-      <View style={{ aspectRatio: 16 / 10, backgroundColor: '#1E1B4B', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ aspectRatio: 16 / 10, backgroundColor: '#1e1b4b', alignItems: 'center', justifyContent: 'center' }}>
         {p.photos?.[0] ? (
           <Image source={{ uri: img(p.photos[0], 600) }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
         ) : (
@@ -99,7 +99,7 @@ export function BrokerCard({ b }: { b: any }) {
   return (
     <PressableScale
       onPress={() => router.push(`/broker/${b.slug}`)}
-      style={{ width: 150, alignItems: 'center', padding: 14, gap: 6, backgroundColor: c.surface, borderRadius: 22, borderWidth: 1, borderColor: c.line }}
+      style={{ width: 150, alignItems: 'center', padding: 14, gap: 6, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.line }}
     >
       <View>
         <Avatar name={b.name} uri={b.logoUrl} size={58} />

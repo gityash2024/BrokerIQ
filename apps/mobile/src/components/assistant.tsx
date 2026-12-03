@@ -2,7 +2,7 @@ import { AssistantActivity, AssistantText } from './assistant-presentation';
 import { randomUUID } from 'expo-crypto';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Linking, Modal, TextInput, View } from 'react-native';
+import { FlatList, Linking, Modal, TextInput, View , useWindowDimensions } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
@@ -38,6 +38,8 @@ export function AssistantButton() {
   const config = useConfig();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const tallDock = width < 600 && fontScale > 1.15;
   const [open, setOpen] = useState(false);
   const role = user?.role === 'PROPERTY_OWNER' ? 'USER' : user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   if (!config.loaded || !moduleAllowed(config.modules, 'assistant', role) || !hasDelegatedAccess(user, 'assistant', 'view')) return null;
@@ -51,11 +53,11 @@ export function AssistantButton() {
         style={{
           position: 'absolute',
           right: 16,
-          bottom: insets.bottom + 96,
+          bottom: insets.bottom + (tallDock ? 184 : 96),
           width: 56,
           height: 56,
           borderRadius: 28,
-          backgroundColor: c.brand,
+          backgroundColor: c.primary,
           alignItems: 'center',
           justifyContent: 'center',
           shadowColor: c.brand,
@@ -65,7 +67,7 @@ export function AssistantButton() {
           elevation: 10,
         }}
       >
-        <Sparkles size={26} color="#fff" />
+        <Sparkles size={26} color={c.onPrimary} />
       </PressableScale>
       {open && (
         <AssistantSheet
@@ -225,7 +227,7 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1, backgroundColor: c.bg }}>
-        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#3730A3' }}>
+        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#4338CA' }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row gap={10} style={{ flex: 1 }}>
               <View

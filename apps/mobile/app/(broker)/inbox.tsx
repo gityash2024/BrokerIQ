@@ -142,7 +142,7 @@ export default function Inbox() {
                   backgroundColor: status.data.connected ? c.success : c.warning,
                 }}
               />
-              <Txt v="caption" style={{ fontSize: 11, fontWeight: '700', color: status.data.connected ? c.success : c.warning }}>
+              <Txt v="caption" style={{ fontSize: 11, fontWeight: '600', color: status.data.connected ? c.success : c.warning }}>
                 {status.data.connected ? 'Connected' : 'Offline'}
               </Txt>
             </View>
@@ -155,7 +155,7 @@ export default function Inbox() {
         data={list}
         scrollEnabled={!folders.dragging}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 10, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 0, paddingBottom: 120 }}
         refreshing={convs.isRefetching && !convs.isFetchingNextPage}
         onRefresh={() => {
           void convs.refetch();
@@ -213,11 +213,13 @@ export default function Inbox() {
                 onPressOut={folders.endPress}
                 onPress={() => (folders.selecting ? folders.toggle(item.id) : router.push(item.channel === 'CHAT' ? `/chat/${item.id}` : `/wa/${item.id}`))}
                 style={{
-                  padding: 14,
-                  borderRadius: 18,
-                  backgroundColor: isDark ? (hasUnread ? '#171B30' : '#121524') : hasUnread ? '#EEF2FF' : c.surface,
-                  borderWidth: 1,
-                  borderColor: hasUnread ? c.brand : isDark ? 'rgba(255,255,255,0.06)' : c.line,
+                  paddingVertical: 16,
+                  paddingHorizontal: 0,
+                  borderRadius: 0,
+                  backgroundColor: hasUnread ? c.brandSoft : c.surface,
+                  borderWidth: 0,
+                  borderBottomWidth: 1,
+                  borderColor: hasUnread ? c.brand : c.line,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 12,
@@ -234,7 +236,7 @@ export default function Inbox() {
                     width: 44,
                     height: 44,
                     borderRadius: 16,
-                    backgroundColor: isWhatsApp ? 'rgba(37,211,102,0.15)' : 'rgba(99,102,241,0.15)',
+                    backgroundColor: isWhatsApp ? 'rgba(37,211,102,0.15)' : c.brandSoft,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -279,7 +281,7 @@ export default function Inbox() {
                       paddingHorizontal: 6,
                     }}
                   >
-                    <Txt style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{item.unreadCount}</Txt>
+                    <Txt style={{ color: '#fff', fontSize: 11, fontWeight: '600' }}>{item.unreadCount}</Txt>
                   </View>
                 )}
               </TouchableOpacity>

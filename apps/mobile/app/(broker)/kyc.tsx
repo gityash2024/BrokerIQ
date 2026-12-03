@@ -153,7 +153,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
             }}
           >
             <Users size={16} color={activeTab === 'team' ? '#fff' : c.muted} />
-            <Txt v="small" style={{ fontWeight: '800', color: activeTab === 'team' ? '#fff' : c.fg }}>
+            <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'team' ? '#fff' : c.fg }}>
               Team KYC ({pendingCount})
             </Txt>
           </TouchableOpacity>
@@ -172,7 +172,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
             }}
           >
             <Building2 size={16} color={activeTab === 'firm' ? '#fff' : c.muted} />
-            <Txt v="small" style={{ fontWeight: '800', color: activeTab === 'firm' ? '#fff' : c.fg }}>
+            <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'firm' ? '#fff' : c.fg }}>
               Firm KYC
             </Txt>
           </TouchableOpacity>
@@ -194,7 +194,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                   borderRadius: 10,
-                  backgroundColor: filter === tab.id ? (isDark ? '#312E81' : '#EEF2FF') : 'transparent',
+                  backgroundColor: filter === tab.id ? (isDark ? '#3730A3' : '#EEF2FF') : 'transparent',
                   borderWidth: 1,
                   borderColor: filter === tab.id ? c.brand : c.line,
                 }}
@@ -202,7 +202,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                 <Txt
                   v="caption"
                   style={{
-                    fontWeight: '700',
+                    fontWeight: '600',
                     color: filter === tab.id ? c.brand : c.muted,
                   }}
                 >
@@ -281,7 +281,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                     <Row justify="space-between" align="center">
                       <Row gap={6} align="center">
                         <CreditCard size={14} color="#F97316" />
-                        <Txt v="caption" style={{ fontWeight: '700' }}>
+                        <Txt v="caption" style={{ fontWeight: '600' }}>
                           Aadhaar: {aadhaar?.docNumber || 'दर्ज नहीं'}
                         </Txt>
                       </Row>
@@ -291,7 +291,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             फ़ोटो
                           </Txt>
                         </TouchableOpacity>
@@ -301,7 +301,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                     <Row justify="space-between" align="center">
                       <Row gap={6} align="center">
                         <CreditCard size={14} color="#3B82F6" />
-                        <Txt v="caption" style={{ fontWeight: '700' }}>
+                        <Txt v="caption" style={{ fontWeight: '600' }}>
                           PAN: {pan?.docNumber || 'दर्ज नहीं'}
                         </Txt>
                       </Row>
@@ -311,7 +311,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             फ़ोटो
                           </Txt>
                         </TouchableOpacity>
@@ -320,7 +320,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
                     {/* Liveliness captures thumbnails */}
                     <View style={{ gap: 4, marginTop: 4 }}>
-                      <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+                      <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                         Face Liveliness Captures (चेहरा सत्यापन):
                       </Txt>
                       <Row gap={8}>
@@ -383,7 +383,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                         }}
                       >
                         <CheckCircle2 size={16} color="#fff" />
-                        <Txt v="small" style={{ color: '#fff', fontWeight: '800' }}>
+                        <Txt v="small" style={{ color: '#fff', fontWeight: '600' }}>
                           Approve KYC
                         </Txt>
                       </TouchableOpacity>
@@ -405,7 +405,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                         }}
                       >
                         <XCircle size={16} color="#EF4444" />
-                        <Txt v="small" style={{ color: '#EF4444', fontWeight: '800' }}>
+                        <Txt v="small" style={{ color: '#EF4444', fontWeight: '600' }}>
                           Reject KYC
                         </Txt>
                       </TouchableOpacity>
@@ -457,7 +457,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                     <Txt v="caption" color="muted">
                       फर्म का नाम:
                     </Txt>
-                    <Txt v="small" style={{ fontWeight: '700' }}>
+                    <Txt v="small" style={{ fontWeight: '600' }}>
                       {firm?.name || 'BrokerIQ Firm'}
                     </Txt>
                   </Row>
@@ -474,7 +474,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
                 {/* Documents section */}
                 <View style={{ gap: 8 }}>
-                  <Txt v="caption" color="muted" style={{ fontWeight: '800', textTransform: 'uppercase' }}>
+                  <Txt v="caption" color="muted" style={{ fontWeight: '600', textTransform: 'uppercase' }}>
                     फर्म दस्तावेज़ व अनुमतियाँ
                   </Txt>
 
@@ -483,7 +483,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                     <Row justify="space-between" align="center">
                       <Row gap={8} align="center">
                         <ShieldCheck size={16} color={c.brand} />
-                        <Txt v="small" style={{ fontWeight: '700' }}>
+                        <Txt v="small" style={{ fontWeight: '600' }}>
                           RERA Registration
                         </Txt>
                       </Row>
@@ -493,7 +493,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             सर्टिफिकेट देखें
                           </Txt>
                         </TouchableOpacity>
@@ -509,7 +509,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                     <Row justify="space-between" align="center">
                       <Row gap={8} align="center">
                         <FileText size={16} color="#10B981" />
-                        <Txt v="small" style={{ fontWeight: '700' }}>
+                        <Txt v="small" style={{ fontWeight: '600' }}>
                           GSTIN / Trade Tax
                         </Txt>
                       </Row>
@@ -519,7 +519,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             सर्टिफिकेट देखें
                           </Txt>
                         </TouchableOpacity>
@@ -536,7 +536,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                       <Row justify="space-between" align="center">
                         <Row gap={8} align="center">
                           <CreditCard size={16} color="#3B82F6" />
-                          <Txt v="small" style={{ fontWeight: '700' }}>
+                          <Txt v="small" style={{ fontWeight: '600' }}>
                             Company PAN
                           </Txt>
                         </Row>
@@ -546,7 +546,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                           >
                             <Eye size={13} color={c.brand} />
-                            <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                            <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                               दस्तावेज़ देखें
                             </Txt>
                           </TouchableOpacity>
@@ -620,7 +620,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
           </TouchableOpacity>
           {previewPhoto && (
             <View style={{ width: '100%', alignItems: 'center', gap: 12 }}>
-              <Txt style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{previewPhoto.title}</Txt>
+              <Txt style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>{previewPhoto.title}</Txt>
               <KycMedia uri={previewPhoto.url} style={{ width: '100%', height: 380, borderRadius: 14 }} />
             </View>
           )}

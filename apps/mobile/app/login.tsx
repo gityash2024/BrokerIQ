@@ -191,10 +191,10 @@ export default function Login() {
         </View>
       </Modal>
       <LinearGradient
-        colors={['#1E1B4B', '#4F46E5']}
+        colors={['#1e1b4b', '#1e1b4b']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 44, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}
+        style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 44, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}
       >
         <Row style={{ justifyContent: 'space-between' }}>
           <Txt v="h3" color="white">

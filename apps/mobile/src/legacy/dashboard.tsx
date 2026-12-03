@@ -131,7 +131,7 @@ export default function Dashboard() {
                   style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 14, backgroundColor: '#fff' }}
                 >
                   <a.icon size={18} color="#4F46E5" />
-                  <Txt v="caption" color="#1E1B4B" style={{ fontSize: 10, fontWeight: '700' }}>
+                  <Txt v="caption" color="#1E1B4B" style={{ fontSize: 10, fontWeight: '600' }}>
                     {a.label}
                   </Txt>
                 </PressableScale>
@@ -401,7 +401,7 @@ export default function Dashboard() {
                     }}
                   >
                     <View style={{ flex: 1, marginRight: 6 }}>
-                      <Txt v="caption" style={{ fontWeight: '700' }} numberOfLines={1}>
+                      <Txt v="caption" style={{ fontWeight: '600' }} numberOfLines={1}>
                         {s.sector}
                       </Txt>
                       <Txt v="caption" color="muted">
@@ -409,7 +409,7 @@ export default function Dashboard() {
                       </Txt>
                     </View>
                     <View style={{ backgroundColor: `${c.brand}18`, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                      <Txt v="caption" style={{ color: c.brand, fontWeight: '700' }}>
+                      <Txt v="caption" style={{ color: c.brand, fontWeight: '600' }}>
                         {s.count}
                       </Txt>
                     </View>

@@ -211,7 +211,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           style={{ flex: 1 }}
           data={rows}
           keyExtractor={(row) => ('id' in row ? row.id : row.key)}
-          contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 28, gap: 10 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: leaf ? 12 : 0 }}
           keyboardShouldPersistTaps="handled"
           refreshing={active.isRefetching}
           onRefresh={() => active.refetch()}
@@ -285,7 +285,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 <Input
                   icon={<Search size={18} color={c.muted} />}
                   accessibilityLabel="Search inventory"
-                  placeholder="Search Property ID, house, sector or contact"
+                  placeholder="Search inventory"
                   value={search}
                   onChangeText={setSearch}
                   containerStyle={{ flex: 1 }}
@@ -349,7 +349,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           ListFooterComponent={leaf && records.isFetchingNextPage ? <InlineLoader style={{ padding: 12 }} /> : null}
           renderItem={({ item }) =>
             'id' in item ? (
-              <NativeCard style={{ gap: 8 }}>
+              <NativeCard style={{ gap: 10, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderRadius: 10 }}>
                 {selecting && canEdit && item.canEdit !== false && (
                   <Button
                     size="sm"
@@ -437,14 +437,14 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
             ) : (
               <NativeCard
                 style={{
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
-                  borderRadius: 22,
-                  shadowColor: '#231345',
-                  shadowOpacity: 0.1,
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowRadius: 8,
-                  elevation: 3,
+                  paddingVertical: 16,
+                  paddingHorizontal: 0,
+                  borderRadius: 0,
+                  borderWidth: 0,
+                  borderBottomWidth: 1,
+                  backgroundColor: c.surface,
+                  shadowOpacity: 0,
+                  elevation: 0,
                 }}
                 onPress={() => setPath([...path, item])}
               >

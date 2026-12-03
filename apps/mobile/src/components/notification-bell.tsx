@@ -26,8 +26,8 @@ export function NotificationBell() {
       accessibilityLabel={`${tr('Notifications')}${unread ? ` (${unread})` : ''}`}
       onPress={() => router.push('/notifications')}
       style={{
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         flexShrink: 0,
         borderRadius: 12,
         alignItems: 'center',
@@ -40,7 +40,7 @@ export function NotificationBell() {
       <Bell size={19} color={c.fg} />
       {unread > 0 && (
         <View style={{ position: 'absolute', top: -3, right: -4, backgroundColor: c.danger, borderRadius: 10, minWidth: 17, paddingHorizontal: 3 }}>
-          <Text style={{ color: '#fff', fontSize: 10, textAlign: 'center', fontWeight: '700' }}>{unread > 99 ? '99+' : unread}</Text>
+          <Text style={{ color: '#fff', fontSize: 10, textAlign: 'center', fontWeight: '600' }}>{unread > 99 ? '99+' : unread}</Text>
         </View>
       )}
     </Pressable>

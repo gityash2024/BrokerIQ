@@ -258,7 +258,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             }}
           >
             <UserCheck size={16} color={activeTab === 'my' ? '#fff' : c.muted} />
-            <Txt v="small" style={{ fontWeight: '800', color: activeTab === 'my' ? '#fff' : c.fg }}>
+            <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'my' ? '#fff' : c.fg }}>
               My KYC
             </Txt>
           </TouchableOpacity>
@@ -278,7 +278,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
               }}
             >
               <Building2 size={16} color={activeTab === 'firm' ? '#fff' : c.muted} />
-              <Txt v="small" style={{ fontWeight: '800', color: activeTab === 'firm' ? '#fff' : c.fg }}>
+              <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'firm' ? '#fff' : c.fg }}>
                 Firm KYC
               </Txt>
             </TouchableOpacity>
@@ -326,7 +326,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                     <Txt v="caption" color="muted">
                       फर्म का नाम:
                     </Txt>
-                    <Txt v="small" style={{ fontWeight: '700' }}>
+                    <Txt v="small" style={{ fontWeight: '600' }}>
                       {firm?.name || 'BrokerIQ Firm'}
                     </Txt>
                   </Row>
@@ -343,7 +343,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
 
                 {/* Documents section */}
                 <View style={{ gap: 8 }}>
-                  <Txt v="caption" color="muted" style={{ fontWeight: '800', textTransform: 'uppercase' }}>
+                  <Txt v="caption" color="muted" style={{ fontWeight: '600', textTransform: 'uppercase' }}>
                     फर्म दस्तावेज़ व अनुमतियाँ
                   </Txt>
 
@@ -352,7 +352,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                     <Row justify="space-between" align="center">
                       <Row gap={8} align="center">
                         <ShieldCheck size={16} color={c.brand} />
-                        <Txt v="small" style={{ fontWeight: '700' }}>
+                        <Txt v="small" style={{ fontWeight: '600' }}>
                           RERA Registration
                         </Txt>
                       </Row>
@@ -362,7 +362,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             सर्टिफिकेट देखें
                           </Txt>
                         </TouchableOpacity>
@@ -378,7 +378,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                     <Row justify="space-between" align="center">
                       <Row gap={8} align="center">
                         <FileText size={16} color="#10B981" />
-                        <Txt v="small" style={{ fontWeight: '700' }}>
+                        <Txt v="small" style={{ fontWeight: '600' }}>
                           GSTIN / Trade Tax
                         </Txt>
                       </Row>
@@ -388,7 +388,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
-                          <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                             सर्टिफिकेट देखें
                           </Txt>
                         </TouchableOpacity>
@@ -405,7 +405,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                       <Row justify="space-between" align="center">
                         <Row gap={8} align="center">
                           <CreditCard size={16} color="#3B82F6" />
-                          <Txt v="small" style={{ fontWeight: '700' }}>
+                          <Txt v="small" style={{ fontWeight: '600' }}>
                             Company PAN
                           </Txt>
                         </Row>
@@ -415,7 +415,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                           >
                             <Eye size={13} color={c.brand} />
-                            <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                            <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                               दस्तावेज़ देखें
                             </Txt>
                           </TouchableOpacity>
@@ -447,7 +447,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <ShieldCheck size={22} color="#10B981" />
-                <Txt style={{ fontSize: 16, fontWeight: '900', color: '#10B981' }}>KYC Verified • सत्यापित</Txt>
+                <Txt style={{ fontSize: 16, fontWeight: '600', color: '#10B981' }}>KYC Verified • सत्यापित</Txt>
               </View>
               <Txt v="small" style={{ color: isDark ? '#A7F3D0' : '#065F46' }}>
                 आपके सभी पहचान दस्तावेज़ स्वीकृत हैं। आप वेरिफाइड एजेंट के रूप में प्रमाणित हैं।
@@ -466,7 +466,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Clock size={22} color="#F59E0B" />
-                <Txt style={{ fontSize: 16, fontWeight: '900', color: '#F59E0B' }}>Under Review • समीक्षा जारी है</Txt>
+                <Txt style={{ fontSize: 16, fontWeight: '600', color: '#F59E0B' }}>Under Review • समीक्षा जारी है</Txt>
               </View>
               <Txt v="small" style={{ color: isDark ? '#FDE68A' : '#92400E' }}>
                 दस्तावेज़ जमा हो चुके हैं। ब्रोकर एडमिन की समीक्षा के बाद स्थिति अपडेट होगी।
@@ -485,7 +485,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <ShieldAlert size={22} color="#EF4444" />
-                <Txt style={{ fontSize: 16, fontWeight: '900', color: '#EF4444' }}>KYC Rejected • अस्वीकृत</Txt>
+                <Txt style={{ fontSize: 16, fontWeight: '600', color: '#EF4444' }}>KYC Rejected • अस्वीकृत</Txt>
               </View>
               <Txt v="small" style={{ color: isDark ? '#FECACA' : '#991B1B' }}>
                 कारण: {kyc?.reviewNote || 'दस्तावेज़ साफ़ नहीं थे या जानकारी मेल नहीं खाती।'}
@@ -507,7 +507,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Shield size={20} color={c.muted} />
-                <Txt style={{ fontSize: 15, fontWeight: '800', color: c.fg }}>पहचान सत्यापन आवश्यक</Txt>
+                <Txt style={{ fontSize: 15, fontWeight: '600', color: c.fg }}>पहचान सत्यापन आवश्यक</Txt>
               </View>
               <Txt v="small" color="muted">
                 कृपया नीचे आधार नंबर, पैन नंबर व 3-स्टेप चेहरा सत्यापन पूरा करें।
@@ -553,11 +553,11 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <CreditCard size={18} color="#F97316" />
-              <Txt style={{ fontSize: 15, fontWeight: '800', color: c.fg }}>1. Aadhaar Card • आधार कार्ड</Txt>
+              <Txt style={{ fontSize: 15, fontWeight: '600', color: c.fg }}>1. Aadhaar Card • आधार कार्ड</Txt>
             </View>
 
             <View style={{ gap: 4 }}>
-              <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+              <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                 आधार नंबर (12 Digits)
               </Txt>
               <TextInput
@@ -580,7 +580,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                   backgroundColor: isDark ? '#0A0D1A' : '#F9FAFB',
                   paddingHorizontal: 14,
                   fontSize: 15,
-                  fontWeight: '700',
+                  fontWeight: '600',
                   color: c.fg,
                   fontFamily: 'monospace',
                   letterSpacing: 1,
@@ -589,21 +589,21 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             </View>
 
             <View style={{ gap: 6 }}>
-              <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+              <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                 आधार कार्ड फ़ोटो / डॉक्यूमेंट
               </Txt>
               {currentAadhaarDoc ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 8 }}>
                   <KycMedia thumbnail uri={currentAadhaarDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
                   <View style={{ flex: 1 }}>
-                    <Txt style={{ fontSize: 12, fontWeight: '700', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
+                    <Txt style={{ fontSize: 12, fontWeight: '600', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
                     <Txt v="caption" color="muted" numberOfLines={1}>
                       Private document · देखें
                     </Txt>
                   </View>
                   {!isVerified && (
                     <TouchableOpacity onPress={() => pickDocument('aadhaar')} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
-                      <Txt style={{ color: c.brand, fontSize: 12, fontWeight: '700' }}>बदलें</Txt>
+                      <Txt style={{ color: c.brand, fontSize: 12, fontWeight: '600' }}>बदलें</Txt>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -624,7 +624,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                   }}
                 >
                   <Upload size={16} color={c.muted} />
-                  <Txt v="small" style={{ fontWeight: '700', color: c.fg }}>
+                  <Txt v="small" style={{ fontWeight: '600', color: c.fg }}>
                     {uploadingAadhaar ? 'अपलोड हो रहा है...' : 'आधार फ़ोटो चुनें (Upload)'}
                   </Txt>
                 </TouchableOpacity>
@@ -645,11 +645,11 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <FileText size={18} color="#6366F1" />
-              <Txt style={{ fontSize: 15, fontWeight: '800', color: c.fg }}>2. PAN Card • पैन कार्ड</Txt>
+              <Txt style={{ fontSize: 15, fontWeight: '600', color: c.fg }}>2. PAN Card • पैन कार्ड</Txt>
             </View>
 
             <View style={{ gap: 4 }}>
-              <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+              <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                 पैन नंबर (Format: ABCDE1234F)
               </Txt>
               <TextInput
@@ -668,7 +668,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                   backgroundColor: isDark ? '#0A0D1A' : '#F9FAFB',
                   paddingHorizontal: 14,
                   fontSize: 15,
-                  fontWeight: '700',
+                  fontWeight: '600',
                   color: c.fg,
                   fontFamily: 'monospace',
                   letterSpacing: 1,
@@ -677,21 +677,21 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             </View>
 
             <View style={{ gap: 6 }}>
-              <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+              <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                 पैन कार्ड फ़ोटो / डॉक्यूमेंट
               </Txt>
               {currentPanDoc ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 8 }}>
                   <KycMedia thumbnail uri={currentPanDoc} style={{ width: 50, height: 50, borderRadius: 8 }} />
                   <View style={{ flex: 1 }}>
-                    <Txt style={{ fontSize: 12, fontWeight: '700', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
+                    <Txt style={{ fontSize: 12, fontWeight: '600', color: '#10B981' }}>दस्तावेज़ संलग्न ✅</Txt>
                     <Txt v="caption" color="muted" numberOfLines={1}>
                       Private document · देखें
                     </Txt>
                   </View>
                   {!isVerified && (
                     <TouchableOpacity onPress={() => pickDocument('pan')} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
-                      <Txt style={{ color: c.brand, fontSize: 12, fontWeight: '700' }}>बदलें</Txt>
+                      <Txt style={{ color: c.brand, fontSize: 12, fontWeight: '600' }}>बदलें</Txt>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -712,7 +712,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                   }}
                 >
                   <Upload size={16} color={c.muted} />
-                  <Txt v="small" style={{ fontWeight: '700', color: c.fg }}>
+                  <Txt v="small" style={{ fontWeight: '600', color: c.fg }}>
                     {uploadingPan ? 'अपलोड हो रहा है...' : 'पैन फ़ोटो चुनें (Upload)'}
                   </Txt>
                 </TouchableOpacity>
@@ -734,12 +734,12 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Camera size={18} color="#10B981" />
-                <Txt style={{ fontSize: 15, fontWeight: '800', color: c.fg }}>3. Guided Face Capture (3 Poses)</Txt>
+                <Txt style={{ fontSize: 15, fontWeight: '600', color: c.fg }}>3. Guided Face Capture (3 Poses)</Txt>
               </View>
               {straightUrl && leftUrl && rightUrl && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <CheckCircle2 size={14} color="#10B981" />
-                  <Txt style={{ fontSize: 11, fontWeight: '700', color: '#10B981' }}>3/3 Complete</Txt>
+                  <Txt style={{ fontSize: 11, fontWeight: '600', color: '#10B981' }}>3/3 Complete</Txt>
                 </View>
               )}
             </View>
@@ -787,7 +787,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
                     )}
                   </View>
 
-                  <Txt style={{ fontSize: 11, fontWeight: '800', color: c.fg }}>{pose.label}</Txt>
+                  <Txt style={{ fontSize: 11, fontWeight: '600', color: c.fg }}>{pose.label}</Txt>
                   <Txt style={{ fontSize: 10, color: c.muted }}>{pose.hint}</Txt>
                 </View>
               ))}
@@ -845,7 +845,7 @@ export default function AgentKycScreen({ onOpenTeam }: { onOpenTeam?: () => void
           </TouchableOpacity>
           {previewPhoto && (
             <View style={{ width: '100%', alignItems: 'center', gap: 12 }}>
-              <Txt style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{previewPhoto.title}</Txt>
+              <Txt style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>{previewPhoto.title}</Txt>
               <KycMedia uri={previewPhoto.url} style={{ width: '100%', height: 380, borderRadius: 14 }} />
             </View>
           )}

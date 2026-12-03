@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { brokerWorkspaceGroups, hasDelegatedAccess, moduleAllowed } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
@@ -12,7 +12,7 @@ export function NativeInventoryTabs({ active }: { active: string }) {
   const role = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const group = brokerWorkspaceGroups(undefined, 'BROKER_ADMIN').find((entry) => entry.key === 'inventory');
   return (
-    <View accessibilityLabel="Inventory sections" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4, paddingBottom: 6 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Inventory sections" contentContainerStyle={{ gap: 6, paddingTop: 4, paddingBottom: 6 }}>
       {group?.links
         .filter((link) => link.nativeHref && !link.href.includes('?'))
         .map((link) => {
@@ -23,8 +23,8 @@ export function NativeInventoryTabs({ active }: { active: string }) {
           return (
             <Chip
               key={link.href}
-              style={{ minHeight: 38, paddingHorizontal: 22 }}
-              textStyle={{ fontSize: 15, fontWeight: '700' }}
+              style={{ minHeight: 44, paddingHorizontal: 12 }}
+              textStyle={{ fontSize: 12, fontWeight: '600' }}
               label={link.label}
               active={active === link.href}
               onPress={() => {
@@ -39,6 +39,6 @@ export function NativeInventoryTabs({ active }: { active: string }) {
             />
           );
         })}
-    </View>
+    </ScrollView>
   );
 }

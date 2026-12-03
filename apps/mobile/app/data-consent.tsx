@@ -89,13 +89,13 @@ export default function DataConsent() {
           </View>
         </Row>
         <Txt v="small" color="muted">
-          <Txt v="small" style={{ fontWeight: '700' }}>
+          <Txt v="small" style={{ fontWeight: '600' }}>
             क्या:{' '}
           </Txt>
           {what}
         </Txt>
         <Txt v="small" color="muted">
-          <Txt v="small" style={{ fontWeight: '700' }}>
+          <Txt v="small" style={{ fontWeight: '600' }}>
             क्यों:{' '}
           </Txt>
           {why}

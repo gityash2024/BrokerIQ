@@ -73,7 +73,7 @@ function Billing() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Header title="Plan & billing" />
-      <Card style={{ padding: 16, gap: 12, backgroundColor: '#1E1B4B', borderColor: '#1E1B4B' }}>
+      <Card style={{ padding: 16, gap: 12, backgroundColor: '#1e1b4b', borderColor: '#1e1b4b' }}>
         <Row gap={8}>
           <Crown size={22} color="#FBBF24" />
           <Txt v="h2" color="white">
@@ -95,7 +95,7 @@ function Billing() {
                 </Txt>
               </Row>
               <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)' }}>
-                <View style={{ height: 6, borderRadius: 3, width: `${pct}%`, backgroundColor: pct > 85 ? '#FB7185' : '#818CF8' }} />
+                <View style={{ height: 6, borderRadius: 3, width: `${pct}%`, backgroundColor: pct > 85 ? '#FB7185' : '#A5B4FC' }} />
               </View>
             </View>
           );

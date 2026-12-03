@@ -1,3 +1,4 @@
+import { useWindowDimensions } from 'react-native';
 import { useConfig } from '@/lib/config';
 import { moduleAllowed } from '@brokeriq/shared';
 import { NativeScreenLayout } from '@/launch/module-gate';
@@ -10,6 +11,7 @@ import { TabBar } from '@/components/tab-bar';
 import type { ChatThreadSummary, NotificationsResponse } from '@brokeriq/shared';
 
 export default function UserTabs() {
+  const { width } = useWindowDimensions();
   const { user } = useAuth();
   const config = useConfig();
   const permitted = !!user && config.loaded && moduleAllowed(config.modules, 'consumer', user.role);
@@ -29,7 +31,7 @@ export default function UserTabs() {
   return (
     <Tabs backBehavior="fullHistory"
       screenLayout={NativeScreenLayout}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, tabBarPosition: width >= 600 ? 'left' : 'bottom' }}
       tabBar={(p) => <TabBar {...p} badges={{ messages: unread || undefined, profile: notif.data?.unreadCount || undefined }} />}
     >
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color }) => <Home size={22} color={color} /> }} />

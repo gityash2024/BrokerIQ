@@ -499,7 +499,7 @@ export default function Inventory() {
                         borderRadius: 8,
                       }}
                     >
-                      <Txt v="caption" style={{ color: STATUS_COLORS[item.status], fontWeight: '700' }}>
+                      <Txt v="caption" style={{ color: STATUS_COLORS[item.status], fontWeight: '600' }}>
                         {STATUS_LABELS[item.status]}
                       </Txt>
                     </View>
@@ -516,7 +516,7 @@ export default function Inventory() {
 
                     {item.rent ? (
                       <View style={{ backgroundColor: '#05966915', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
-                        <Txt v="caption" style={{ color: '#059669', fontWeight: '700' }}>
+                        <Txt v="caption" style={{ color: '#059669', fontWeight: '600' }}>
                           {formatINR(item.rent)}/mo
                         </Txt>
                       </View>
@@ -601,7 +601,7 @@ export default function Inventory() {
                       {item.isPublished ? (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 4 }}>
                           <CheckCircle2 size={14} color="#059669" />
-                          <Txt v="caption" style={{ color: '#059669', fontWeight: '700' }}>
+                          <Txt v="caption" style={{ color: '#059669', fontWeight: '600' }}>
                             Live
                           </Txt>
                         </View>
@@ -813,7 +813,7 @@ export default function Inventory() {
                   <ScrollView showsVerticalScrollIndicator={false}>
                     {/* Unit Info Summary */}
                     <Card style={{ padding: 10, backgroundColor: c.surface2, marginBottom: 12 }}>
-                      <Txt v="caption" color="fg" style={{ fontWeight: '700' }}>
+                      <Txt v="caption" color="fg" style={{ fontWeight: '600' }}>
                         House {waItem.houseNo}, {waItem.sector}
                       </Txt>
                       <Txt v="caption" color="muted">
@@ -847,7 +847,7 @@ export default function Inventory() {
                         <Txt
                           v="caption"
                           style={{
-                            fontWeight: '700',
+                            fontWeight: '600',
                             color: waTemplate === 'owner' ? '#128C7E' : c.fg,
                           }}
                         >
@@ -874,7 +874,7 @@ export default function Inventory() {
                         <Txt
                           v="caption"
                           style={{
-                            fontWeight: '700',
+                            fontWeight: '600',
                             color: waTemplate === 'client' ? '#128C7E' : c.fg,
                           }}
                         >

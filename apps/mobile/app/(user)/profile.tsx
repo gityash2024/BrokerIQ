@@ -112,7 +112,7 @@ export default function Profile() {
         contentContainerStyle={{ paddingBottom: 130 }}
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient colors={['#1E1B4B', '#4F46E5']} style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}>
+        <LinearGradient colors={['#1e1b4b', '#1e1b4b']} style={{ borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
           <SafeAreaView edges={['top']} style={{ padding: 16, paddingBottom: 30 }}>
             {user ? (
               <Row gap={14}>

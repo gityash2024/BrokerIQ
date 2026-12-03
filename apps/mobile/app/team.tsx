@@ -163,8 +163,8 @@ export default function Team() {
                       padding: 14,
                       gap: 10,
                       opacity: m.status === 'ACTIVE' ? 1 : 0.5,
-                      borderLeftWidth: 3,
-                      borderLeftColor: m.role === 'BROKER_ADMIN' ? c.brand : '#3B82F6',
+                      borderWidth: 1,
+                      borderColor: c.line,
                     }}
                   >
                     {/* Top Row: Avatar & Name & Role */}
@@ -220,7 +220,7 @@ export default function Team() {
                         {loc ? (
                           <Row gap={6} align="center">
                             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981' }} />
-                            <Txt v="caption" style={{ fontWeight: '700', color: '#10B981' }}>
+                            <Txt v="caption" style={{ fontWeight: '600', color: isDark ? '#34D399' : '#047857' }}>
                               पिछली लोकेशन: {timeAgo(loc.capturedAt)}
                             </Txt>
                           </Row>
@@ -237,8 +237,8 @@ export default function Team() {
                         <Txt
                           v="caption"
                           style={{
-                            fontWeight: '700',
-                            color: m.kycStatus === 'VERIFIED' ? '#10B981' : m.kycStatus === 'PENDING' ? '#F59E0B' : c.muted,
+                            fontWeight: '600',
+                            color: m.kycStatus === 'VERIFIED' ? (isDark ? '#34D399' : '#047857') : m.kycStatus === 'PENDING' ? (isDark ? '#FBBF24' : '#92400E') : c.muted,
                           }}
                         >
                           KYC: {m.kycStatus || 'Not Submitted'}
@@ -251,7 +251,7 @@ export default function Team() {
                           <Txt v="caption" color="muted">
                             मासिक डील्स लक्ष्य:
                           </Txt>
-                          <Txt v="caption" style={{ fontWeight: '800' }}>
+                          <Txt v="caption" style={{ fontWeight: '600' }}>
                             {dealsWon} won · {dealsTarget == null ? 'Target not set' : `${dealsTarget} target (${dealsPct}%)`}
                           </Txt>
                         </Row>
@@ -273,7 +273,7 @@ export default function Team() {
                       <Txt v="caption" color="muted">
                         {m.stats?.openLeads ?? 0} open · {m.stats?.won30d ?? 0} won · {m.stats?.activities30d ?? 0} activities
                       </Txt>
-                      <Txt v="caption" color="brand" style={{ fontWeight: '800' }}>
+                      <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
                         विवरण देखें ➔
                       </Txt>
                     </Row>

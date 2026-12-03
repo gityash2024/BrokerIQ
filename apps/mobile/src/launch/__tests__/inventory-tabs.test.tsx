@@ -14,13 +14,13 @@ afterEach(() => {
   act(() => tree?.unmount());
   jest.clearAllMocks();
 });
-it.each(['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'])('keeps four inventory sections visible and wrapping for %s', (role) => {
+it.each(['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'])('keeps inventory destinations in a horizontal scroller for %s', (role) => {
   mockUser = { role, delegatedPermissions: ['inventory:view'] };
   act(() => {
     tree = create(<NativeInventoryTabs active="/broker/inventory" />);
   });
   for (const label of ['Available Inventory', 'All Inventory', 'Publication Review', 'Publish Listing']) expect(tree.root.findByProps({ label })).toBeDefined();
-  expect(tree.root.findByProps({ accessibilityLabel: 'Inventory sections' }).props.style.flexWrap).toBe('wrap');
+  expect(tree.root.findByProps({ accessibilityLabel: 'Inventory sections' }).props.horizontal).toBe(true);
   act(() => tree.root.findByProps({ label: 'All Inventory' }).props.onPress());
   expect(router.push).toHaveBeenCalledWith('/(broker)/inventory-ledger');
   jest.clearAllMocks();

@@ -93,7 +93,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
                 v="caption"
                 style={{
                   color: item.purpose === 'RENT' ? c.brand : '#F59E0B',
-                  fontWeight: '700',
+                  fontWeight: '600',
                   fontSize: 10,
                   letterSpacing: 0.5,
                 }}
@@ -141,7 +141,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
               v="caption"
               style={{
                 color: item.availability === 'AVAILABLE' ? c.success : item.availability === 'RENTED' || item.availability === 'SOLD' ? '#EF4444' : c.muted,
-                fontWeight: '700',
+                fontWeight: '600',
                 fontSize: 11,
               }}
             >
@@ -164,7 +164,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
               style={{
                 fontSize: 24,
                 lineHeight: 30,
-                fontWeight: '800',
+                fontWeight: '600',
                 letterSpacing: -0.5,
                 color: c.fg,
               }}
@@ -218,7 +218,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
               }}
             >
               <Flame size={13} color="#FF6B00" />
-              <Txt v="caption" style={{ color: '#FF6B00', fontWeight: '800', fontSize: 11 }}>
+              <Txt v="caption" style={{ color: '#FF6B00', fontWeight: '600', fontSize: 11 }}>
                 {item.matchingLeadsCount} Leads Match
               </Txt>
             </View>
@@ -241,7 +241,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
               }}
             >
               <Clock size={12} color="#F59E0B" />
-              <Txt v="caption" style={{ color: '#F59E0B', fontWeight: '700', fontSize: 11 }}>
+              <Txt v="caption" style={{ color: '#F59E0B', fontWeight: '600', fontSize: 11 }}>
                 Unverified &gt;7d · Review availability
               </Txt>
             </Pressable>

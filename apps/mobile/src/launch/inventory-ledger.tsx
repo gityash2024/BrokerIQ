@@ -197,10 +197,10 @@ export function InventoryLedger() {
                           paddingHorizontal: 12,
                         }}
                       >
-                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '700', letterSpacing: 0.4 }}>
+                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '600', letterSpacing: 0.4 }}>
                           {stat.label}
                         </Txt>
-                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '800', marginTop: 2, color: stat.tone }}>
+                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '600', marginTop: 2, color: stat.tone }}>
                           {Number(stat.value).toLocaleString('en-IN')}
                         </Txt>
                       </View>
@@ -254,7 +254,7 @@ export function InventoryLedger() {
                       v="caption"
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: !filters.onlyMine && !filters.availability && !filters.purpose && !filters.sector ? c.brand : c.fg,
                       }}
                     >
@@ -282,7 +282,7 @@ export function InventoryLedger() {
                       v="caption"
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: filters.onlyMine === 'true' ? c.brand : c.fg,
                       }}
                     >
@@ -311,7 +311,7 @@ export function InventoryLedger() {
                       v="caption"
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: filters.availability === 'AVAILABLE' ? c.success : c.fg,
                       }}
                     >
@@ -335,7 +335,7 @@ export function InventoryLedger() {
                       v="caption"
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: filters.purpose === 'RENT' ? c.brand : c.fg,
                       }}
                     >
@@ -359,7 +359,7 @@ export function InventoryLedger() {
                       v="caption"
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: filters.purpose === 'SALE' ? '#F59E0B' : c.fg,
                       }}
                     >
@@ -385,7 +385,7 @@ export function InventoryLedger() {
                         v="caption"
                         style={{
                           fontSize: 12,
-                          fontWeight: '700',
+                          fontWeight: '600',
                           color: filters.sector === s.sector ? c.brand : c.fg,
                         }}
                       >

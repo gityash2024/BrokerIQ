@@ -33,10 +33,10 @@ function Hero({ s }: { s: any }) {
   const notif = useQuery({ queryKey: ['notifications'], queryFn: () => api<NotificationsResponse>('/me/notifications'), enabled: !!user });
   return (
     <LinearGradient
-      colors={['#1E1B4B', '#3730A3', '#4F46E5']}
+      colors={['#1e1b4b', '#1e1b4b', '#1e1b4b']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={{ borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' }}
+      style={{ borderBottomLeftRadius: 16, borderBottomRightRadius: 16, overflow: 'hidden' }}
     >
       {!!s?.config?.backgroundUrl && (
         <Image
@@ -46,7 +46,7 @@ function Hero({ s }: { s: any }) {
         />
       )}
       <View style={{ position: 'absolute', right: -60, top: -40, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(245,158,11,0.25)' }} />
-      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 16, paddingBottom: 28 }}>
+      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
         <Row style={{ justifyContent: 'space-between', paddingTop: 6 }}>
           <View>
             <Txt v="caption" color="rgba(255,255,255,0.7)">
@@ -65,7 +65,7 @@ function Hero({ s }: { s: any }) {
           </IconBtn>
         </Row>
         <Animated.View entering={FadeInDown.duration(500)}>
-          <Txt v="display" color="white" style={{ marginTop: 22 }}>
+          <Txt v="display" color="white" style={{ marginTop: 16 }}>
             {s?.title ?? `${app.city} में अपना अगला घर ढूँढिए`}
           </Txt>
           {!!s?.subtitle && (

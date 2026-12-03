@@ -283,7 +283,7 @@ export function TimeLoggingCard() {
         <View style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Clock size={16} color={status === 'ACTIVE' ? '#10B981' : status === 'PAUSED' ? '#F59E0B' : c.brand} />
-            <Txt style={{ fontSize: 16, fontWeight: '800', color: c.fg }}>Time & Shift Attendance</Txt>
+            <Txt style={{ fontSize: 16, fontWeight: '600', color: c.fg }}>Time & Shift Attendance</Txt>
           </View>
           <Txt v="caption" color="muted">
             {status === 'ACTIVE'
@@ -332,7 +332,7 @@ export function TimeLoggingCard() {
                 backgroundColor: badgeConfig.dotColor,
               }}
             />
-            <Txt style={{ color: badgeConfig.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.5 }}>{badgeConfig.label}</Txt>
+            <Txt style={{ color: badgeConfig.color, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 }}>{badgeConfig.label}</Txt>
           </View>
         </View>
       </View>
@@ -355,7 +355,7 @@ export function TimeLoggingCard() {
             <Txt
               style={{
                 fontSize: 34,
-                fontWeight: '900',
+                fontWeight: '600',
                 color: isDark ? '#34D399' : '#059669',
                 fontVariant: ['tabular-nums'],
                 letterSpacing: 1,
@@ -363,7 +363,7 @@ export function TimeLoggingCard() {
             >
               {timerDisplay}
             </Txt>
-            <Txt v="caption" style={{ color: isDark ? '#34D399' : '#059669', fontWeight: '700', marginTop: 2 }}>
+            <Txt v="caption" style={{ color: isDark ? '#34D399' : '#059669', fontWeight: '600', marginTop: 2 }}>
               ● Live Active Shift Time
             </Txt>
           </View>
@@ -386,7 +386,7 @@ export function TimeLoggingCard() {
                   Punch In
                 </Txt>
               </View>
-              <Txt style={{ fontWeight: '800', fontSize: 14, color: c.fg }}>{formatTimeOnly(activeShift?.punchInAt)}</Txt>
+              <Txt style={{ fontWeight: '600', fontSize: 14, color: c.fg }}>{formatTimeOnly(activeShift?.punchInAt)}</Txt>
             </View>
 
             <View style={{ width: 1, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : c.line }} />
@@ -399,7 +399,7 @@ export function TimeLoggingCard() {
                   Today's Total
                 </Txt>
               </View>
-              <Txt style={{ fontWeight: '800', fontSize: 14, color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
+              <Txt style={{ fontWeight: '600', fontSize: 14, color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
             </View>
           </View>
 
@@ -419,7 +419,7 @@ export function TimeLoggingCard() {
             >
               <MapPin size={15} color={c.danger} style={{ marginTop: 2 }} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+                <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                   Punch-In Location
                 </Txt>
                 <Txt v="small" style={{ color: c.fg, fontWeight: '600' }} numberOfLines={2}>
@@ -452,7 +452,7 @@ export function TimeLoggingCard() {
               ) : (
                 <>
                   <Pause size={16} color="#F59E0B" />
-                  <Txt style={{ color: '#F59E0B', fontWeight: '800', fontSize: 14 }}>Take Break</Txt>
+                  <Txt style={{ color: '#F59E0B', fontWeight: '600', fontSize: 14 }}>Take Break</Txt>
                 </>
               )}
             </TouchableOpacity>
@@ -476,7 +476,7 @@ export function TimeLoggingCard() {
               ) : (
                 <>
                   <LogOut size={16} color="#fff" />
-                  <Txt style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>Punch Out</Txt>
+                  <Txt style={{ color: '#fff', fontWeight: '600', fontSize: 14 }}>Punch Out</Txt>
                 </>
               )}
             </TouchableOpacity>
@@ -501,7 +501,7 @@ export function TimeLoggingCard() {
             <Txt
               style={{
                 fontSize: 34,
-                fontWeight: '900',
+                fontWeight: '600',
                 color: '#F59E0B',
                 fontVariant: ['tabular-nums'],
                 letterSpacing: 1,
@@ -509,7 +509,7 @@ export function TimeLoggingCard() {
             >
               {timerDisplay}
             </Txt>
-            <Txt v="caption" style={{ color: '#F59E0B', fontWeight: '700', marginTop: 2 }}>
+            <Txt v="caption" style={{ color: '#F59E0B', fontWeight: '600', marginTop: 2 }}>
               {pauseReason === 'GPS_SIGNAL_LOST' ? '⚠️ Shift Auto-Paused · GPS Signal Lost' : '⏸ Shift Paused · Break in Progress'}
             </Txt>
           </View>
@@ -528,14 +528,14 @@ export function TimeLoggingCard() {
               <Txt v="caption" color="muted">
                 Punched In At
               </Txt>
-              <Txt style={{ fontWeight: '800', fontSize: 14, color: c.fg }}>{formatTimeOnly(activeShift?.punchInAt)}</Txt>
+              <Txt style={{ fontWeight: '600', fontSize: 14, color: c.fg }}>{formatTimeOnly(activeShift?.punchInAt)}</Txt>
             </View>
             <View style={{ width: 1, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : c.line }} />
             <View style={{ flex: 1, gap: 3 }}>
               <Txt v="caption" color="muted">
                 Today Total
               </Txt>
-              <Txt style={{ fontWeight: '800', fontSize: 14, color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
+              <Txt style={{ fontWeight: '600', fontSize: 14, color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
             </View>
           </View>
 
@@ -560,7 +560,7 @@ export function TimeLoggingCard() {
               ) : (
                 <>
                   <Play size={16} color="#fff" />
-                  <Txt style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>Resume Shift</Txt>
+                  <Txt style={{ color: '#fff', fontWeight: '600', fontSize: 14 }}>Resume Shift</Txt>
                 </>
               )}
             </TouchableOpacity>
@@ -586,7 +586,7 @@ export function TimeLoggingCard() {
               ) : (
                 <>
                   <LogOut size={16} color={c.danger} />
-                  <Txt style={{ color: c.danger, fontWeight: '800', fontSize: 14 }}>Punch Out</Txt>
+                  <Txt style={{ color: c.danger, fontWeight: '600', fontSize: 14 }}>Punch Out</Txt>
                 </>
               )}
             </TouchableOpacity>
@@ -606,7 +606,7 @@ export function TimeLoggingCard() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Txt v="caption" color="muted" style={{ fontWeight: '700' }}>
+              <Txt v="caption" color="muted" style={{ fontWeight: '600' }}>
                 Today's Work Summary ({todaySummary?.date ? formatUiDate(todaySummary.date) : 'Today'})
               </Txt>
               <View
@@ -617,7 +617,7 @@ export function TimeLoggingCard() {
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0',
                 }}
               >
-                <Txt v="caption" style={{ fontSize: 10, fontWeight: '700', color: c.fg }}>
+                <Txt v="caption" style={{ fontSize: 10, fontWeight: '600', color: c.fg }}>
                   {todaySummary?.shiftsCount ?? 0} {todaySummary?.shiftsCount === 1 ? 'Shift' : 'Shifts'}
                 </Txt>
               </View>
@@ -628,7 +628,7 @@ export function TimeLoggingCard() {
                 <Txt v="caption" color="muted">
                   Total Active Time
                 </Txt>
-                <Txt style={{ fontSize: 18, fontWeight: '900', color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
+                <Txt style={{ fontSize: 18, fontWeight: '600', color: c.fg }}>{formatMinutes(todaySummary?.activeMinutes)}</Txt>
               </View>
 
               <View style={{ width: 1, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : c.line }} />
@@ -637,7 +637,7 @@ export function TimeLoggingCard() {
                 <Txt v="caption" color="muted">
                   Break Time
                 </Txt>
-                <Txt style={{ fontSize: 18, fontWeight: '900', color: c.muted }}>{formatMinutes(todaySummary?.pausedMinutes)}</Txt>
+                <Txt style={{ fontSize: 18, fontWeight: '600', color: c.muted }}>{formatMinutes(todaySummary?.pausedMinutes)}</Txt>
               </View>
             </View>
           </View>
@@ -682,12 +682,12 @@ export function TimeLoggingCard() {
             {punchingIn ? (
               <>
                 <InlineLoader size={24} />
-                <Txt style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>Verifying GPS Location...</Txt>
+                <Txt style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 15 }}>Verifying GPS Location...</Txt>
               </>
             ) : (
               <>
                 <LogIn size={18} color="#FFFFFF" />
-                <Txt style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>Punch In (Start Shift)</Txt>
+                <Txt style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 15 }}>Punch In (Start Shift)</Txt>
               </>
             )}
           </TouchableOpacity>

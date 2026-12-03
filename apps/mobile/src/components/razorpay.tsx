@@ -22,7 +22,7 @@ export function RazorpayCheckout({ order, onClose, onPaid }: { order: RzpOrder |
   const { c } = useTheme();
   if (!order) return null;
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"/><script src="https://checkout.razorpay.com/v1/checkout.js"></script></head>
-<body style="background:#1E1B4B"><script>
+<body style="background:#1e1b4b"><script>
 var o=${JSON.stringify({ key: order.keyId, order_id: order.orderId, amount: order.amount, currency: order.currency, name: order.name, description: order.description, prefill: order.prefill ?? {}, theme: { color: '#4F46E5' } })};
 o.handler=function(r){window.ReactNativeWebView.postMessage(JSON.stringify({ok:true,r:r}))};
 o.modal={ondismiss:function(){window.ReactNativeWebView.postMessage(JSON.stringify({ok:false}))}};
@@ -47,7 +47,7 @@ rzp.open();
   };
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#1E1B4B' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#1e1b4b' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 }}>
           <Txt v="bodyStrong" color="white">
             Secure payment · Razorpay

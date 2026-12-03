@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
 import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { requestActivity } from '@/lib/api';
 import { tr } from '@/lib/i18n';
@@ -24,9 +23,9 @@ export function InlineLoader({ size = 27, style }: { size?: number; style?: Styl
       accessibilityState={{ busy: true }}
       style={[{ alignItems: 'center', justifyContent: 'center', gap: 2 }, style]}
     >
-      <Image source={require('../../assets/loading-property.webp')} style={{ width: size, height: (size * 2) / 3 }} contentFit="contain" />
+      <ActivityIndicator size={Math.max(16, Math.min(36, size))} color={c.primary} animating={!reduceMotion} hidesWhenStopped={false} />
       <View style={{ width: size, height: size >= 40 ? 3 : 2, borderRadius: 4, overflow: 'hidden', backgroundColor: c.brandSoft }}>
-        <Animated.View style={[{ width: '32%', height: '100%', borderRadius: 4, backgroundColor: c.brand }, animated]} />
+        <Animated.View style={[{ width: '32%', height: '100%', borderRadius: 4, backgroundColor: c.primary }, animated]} />
       </View>
     </View>
   );

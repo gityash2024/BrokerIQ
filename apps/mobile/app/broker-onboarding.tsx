@@ -78,8 +78,8 @@ export default function BrokerOnboarding() {
   return (
     <Screen edges={['bottom']} keyboard padded={false}>
       <LinearGradient
-        colors={['#1E1B4B', '#4F46E5']}
-        style={{ padding: 16, paddingTop: insets.top + 20, paddingBottom: 36, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}
+        colors={['#1e1b4b', '#1e1b4b']}
+        style={{ padding: 16, paddingTop: insets.top + 20, paddingBottom: 36, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}
       >
         <Animated.View entering={FadeInDown}>
           <Building2 size={32} color="#fff" />

@@ -13,14 +13,14 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     reportAppError(error, 'error-boundary');
   }, [error]);
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: dark ? '#0B0D17' : '#F6F7FB' }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: dark ? '#080b16' : '#FFFFFF' }}>
       <Text style={{ fontSize: 44 }}>⚠️</Text>
-      <Text style={{ marginTop: 12, fontSize: 22, fontWeight: '800', color: dark ? '#F1F5F9' : '#0F172A', textAlign: 'center' }}>कुछ गड़बड़ हो गई</Text>
-      <Text style={{ marginTop: 8, fontSize: 15, lineHeight: 22, color: dark ? '#A7B0C4' : '#475569', textAlign: 'center' }}>
+      <Text style={{ marginTop: 12, fontSize: 22, fontWeight: '600', color: dark ? '#FFFFFF' : '#0f172a', textAlign: 'center' }}>कुछ गड़बड़ हो गई</Text>
+      <Text style={{ marginTop: 8, fontSize: 15, lineHeight: 22, color: dark ? '#A3ADC4' : '#475569', textAlign: 'center' }}>
         यह screen ठीक से नहीं खुल पाई। हमारी team को अपने-आप खबर मिल गई है।
       </Text>
       <Pressable accessibilityRole="button" onPress={() => retry()} style={{ marginTop: 20, minHeight: 48, justifyContent: 'center', backgroundColor: '#4F46E5', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10 }}>
-        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>दोबारा कोशिश करें</Text>
+        <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>दोबारा कोशिश करें</Text>
       </Pressable>
     </View>
   );

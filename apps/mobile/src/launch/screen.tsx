@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
 import { ChevronLeft, Languages, LogOut, Moon, MoreHorizontal, Sun, UserRound } from 'lucide-react-native';
@@ -48,21 +48,18 @@ export function BrokerScreen({
 
   return (
     <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: c.bg }}>
-      {!isDark && (
-        <Image pointerEvents="none" source={require('../../assets/workspace/lavender-waves.png')} contentFit="fill" style={[StyleSheet.absoluteFill, { top: 110, bottom: -110 }]} />
-      )}
       <View
         style={{
           paddingHorizontal: 16,
-          paddingVertical: 10,
+          paddingVertical: 8,
           marginBottom: 4,
           flexDirection: 'row',
           flexWrap: 'nowrap',
           alignItems: 'center',
           gap: 8,
-          backgroundColor: isDark ? c.surface : 'rgba(255,255,255,0.38)',
+          backgroundColor: c.surface,
           borderBottomWidth: 1,
-          borderBottomColor: isDark ? c.line : 'transparent',
+          borderBottomColor: c.line,
         }}
       >
         {back && (
@@ -75,15 +72,10 @@ export function BrokerScreen({
           </IconBtn>
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Image source={require('../../assets/icon.png')} style={{ width: 20, height: 20, borderRadius: 5 }} />
-            <Txt v="caption" color="muted" style={{ fontSize: 12, letterSpacing: 0.1, fontWeight: '700' }}>
-              BROKERIQ
-            </Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <Image source={require('../../assets/icon.png')} style={{ width: 24, height: 24, borderRadius: 6 }} />
+            <Txt v="h2" style={{ flex: 1, fontSize: 20, lineHeight: 27 }} numberOfLines={2}>{title}</Txt>
           </View>
-          <Txt v="h2" style={{ fontSize: 23, lineHeight: 30 }} numberOfLines={2}>
-            {title}
-          </Txt>
           {subtitle && (
             <Txt v="caption" color="muted" numberOfLines={1} style={{ marginTop: 2 }}>
               {subtitle}
@@ -215,8 +207,9 @@ export function BrokerScreen({
   );
 }
 export function NativeCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  const { c } = useTheme();
   return (
-    <Card onPress={onPress} style={[{ padding: 12, gap: 8, borderRadius: 14 }, style]}>
+    <Card onPress={onPress} style={[{ padding: 16, gap: 10, borderRadius: onPress ? 0 : 10, borderWidth: 0, borderBottomWidth: onPress ? 1 : 0, shadowOpacity: 0, backgroundColor: onPress ? c.surface : c.surface2 }, style]}>
       {children}
     </Card>
   );

@@ -1,6 +1,6 @@
 import { displayCalendarDate } from '@brokeriq/shared';
 import { useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import Svg, { Path, Rect, Line, Circle, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -21,7 +21,7 @@ import { useT } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { Button, ErrorView, Input, Txt } from '@/ui';
-const colors = ['#4f46e5', '#f59e0b', '#0d9488', '#0284c7', '#e11d48', '#7c3aed'];
+const colors = ['#4f46e5', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768'];
 function useDashboardDestination() {
   const { user } = useAuth();
   const { modules } = useConfig();
@@ -40,7 +40,7 @@ function NativeChart({ chart }: { chart: DashboardChart }) {
     .map((p, i) => `${i ? 'L' : 'M'} ${8 + (i * (width - 16)) / Math.max(chart.points.length - 1, 1)} ${height - 8 - (p.value / max) * (height - 20)}`)
     .join(' ');
   return (
-    <View style={{ borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, padding: 16, gap: 12 }}>
+    <View style={{ borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
         <Txt v="title" style={{ flex: 1 }}>
           {chart.title}
@@ -184,6 +184,7 @@ function NativeChart({ chart }: { chart: DashboardChart }) {
 function NativeMetric({ metric: m, index, compact = false }: { metric: DashboardMetric; index: number; compact?: boolean }) {
   const { c } = useTheme();
   const destination = useDashboardDestination()(m.href);
+  const { width, fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole={destination ? 'button' : undefined}
@@ -191,29 +192,27 @@ function NativeMetric({ metric: m, index, compact = false }: { metric: Dashboard
       accessibilityLabel={`${m.label}: ${m.value ?? 'Unavailable'}. ${m.definition}`}
       onPress={destination ? () => router.push(destination as any) : undefined}
       style={{
-        ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: '46%' }),
-        padding: 14,
-        borderRadius: 14,
-        borderWidth: 1,
+        ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: width / Math.max(1, fontScale) >= 600 ? '25%' : '50%' }),
+        padding: 12,
+        borderRadius: compact ? 10 : 0,
+        borderWidth: compact ? 1 : 0,
+        borderBottomWidth: 1,
         borderColor: c.line,
         backgroundColor: c.surface,
         gap: 4,
       }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <View style={{ width: 18, height: 3, borderRadius: 3, backgroundColor: colors[index % colors.length], marginTop: 5 }} />
-        <ArrowUpRight size={14} color={c.subtle} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>
+        <Txt v="caption" color="muted" style={{ flex: 1 }}>{m.label}</Txt>
+        <ArrowUpRight size={14} color={c.brand} />
       </View>
-      <Txt v="h2" style={{ fontSize: 28, lineHeight: 34 }}>
+      <Txt v="h2" style={{ fontSize: 25, lineHeight: 31 }}>
         {m.value === null ? '—' : m.value.toLocaleString('en-IN')}
-      </Txt>
-      <Txt v="caption" color="muted">
-        {m.label}
       </Txt>
     </Pressable>
   );
 }
-export function NativeDashboard({ role }: { role: 'broker' | 'user' }) {
+export function NativeDashboard({ role, overview }: { role: 'broker' | 'user'; overview?: React.ReactNode }) {
   const t = useT();
   const { c } = useTheme();
   const { user } = useAuth();
@@ -271,15 +270,17 @@ export function NativeDashboard({ role }: { role: 'broker' | 'user' }) {
           {!!error && <Txt color="danger">{error}</Txt>}
         </View>
       )}
+      {overview && !q.data && <View style={{ gap: 10 }}>{overview}</View>}
       {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
       {q.isPending && <Txt color="muted">Loading your dashboard…</Txt>}
       {q.data && (
         <>
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', gap: 0, flexWrap: 'wrap', borderRadius: 10, overflow: 'hidden', backgroundColor: c.surface2 }}>
             {q.data.metrics.slice(0, 4).map((metric, index) => (
               <NativeMetric key={metric.key} metric={metric} index={index} />
             ))}
           </View>
+          {overview && <View style={{ gap: 10 }}>{overview}</View>}
           {currentChart && <NativeChart chart={currentChart} />}
           {q.data.metrics.length > 4 && (
             <>

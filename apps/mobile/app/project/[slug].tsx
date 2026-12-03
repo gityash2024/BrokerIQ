@@ -70,7 +70,7 @@ function Project() {
         contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
         ListHeaderComponent={
           <>
-            <View style={{ height: 300, backgroundColor: '#1E1B4B' }}>
+            <View style={{ height: 300, backgroundColor: '#1e1b4b' }}>
               {photos.length ? (
                 <FlatList
                   horizontal

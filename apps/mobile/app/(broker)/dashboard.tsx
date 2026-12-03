@@ -70,7 +70,7 @@ export default function Today() {
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Txt v="title" style={{ fontWeight: '700' }}>
+                  <Txt v="title" style={{ fontWeight: '600' }}>
                     Agent KYC Verification
                   </Txt>
                   <View
@@ -86,7 +86,7 @@ export default function Today() {
                       v="caption"
                       style={{
                         fontSize: 10,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: kycStatus === 'PENDING' ? '#3B82F6' : kycStatus === 'REJECTED' ? '#EF4444' : '#D97706',
                       }}
                     >
@@ -121,10 +121,11 @@ export default function Today() {
             </View>
           </NativeCard>
         )}
-        <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
-        <OwnerSubmissions />
-        <AgentAssignments />
-        <NativeDashboard role="broker" />
+        <NativeDashboard role="broker" overview={<>
+          <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
+          <OwnerSubmissions />
+          <AgentAssignments />
+        </>} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Button access={hasDelegatedAccess(user, 'inventory', 'view', 'create')} title="Add property" onPress={() => router.push('/inventory-edit')} />

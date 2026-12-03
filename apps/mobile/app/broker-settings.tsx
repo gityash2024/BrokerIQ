@@ -99,11 +99,11 @@ export default function BrokerSettings() {
                 elevation: 6,
               }}
             >
-              <Txt style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>{getInitials(user?.name)}</Txt>
+              <Txt style={{ color: '#fff', fontSize: 22, fontWeight: '600' }}>{getInitials(user?.name)}</Txt>
             </View>
 
             <View style={{ flex: 1, gap: 3 }}>
-              <Txt style={{ fontSize: 18, fontWeight: '800', color: c.fg }} numberOfLines={1}>
+              <Txt style={{ fontSize: 18, fontWeight: '600', color: c.fg }} numberOfLines={1}>
                 {user?.name || 'Broker Partner'}
               </Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -136,14 +136,14 @@ export default function BrokerSettings() {
                 backgroundColor: 'rgba(99,102,241,0.15)',
               }}
             >
-              <Txt v="caption" style={{ color: c.brand, fontWeight: '700' }}>
+              <Txt v="caption" style={{ color: c.brand, fontWeight: '600' }}>
                 🛡️ {user?.role === 'BROKER_ADMIN' ? 'Broker Administrator' : delegated ? 'Sub-Broker Admin' : 'Broker Agent'}
               </Txt>
             </View>
 
             <TouchableOpacity onPress={() => router.push('/edit-profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Edit2 size={14} color={c.brand} />
-              <Txt v="small" style={{ color: c.brand, fontWeight: '700' }}>
+              <Txt v="small" style={{ color: c.brand, fontWeight: '600' }}>
                 Edit Profile
               </Txt>
             </TouchableOpacity>
@@ -185,7 +185,7 @@ export default function BrokerSettings() {
                 <ShieldCheck size={22} color="#FFFFFF" />
               </View>
               <View style={{ gap: 2 }}>
-                <Txt style={{ fontWeight: '800', fontSize: 14, color: c.fg }}>Agent KYC Verification</Txt>
+                <Txt style={{ fontWeight: '600', fontSize: 14, color: c.fg }}>Agent KYC Verification</Txt>
                 <Txt v="caption" color="muted">
                   आधार, पैन व 3-स्टेप चेहरा सत्यापन
                 </Txt>
@@ -197,7 +197,7 @@ export default function BrokerSettings() {
 
         {/* Section 1: Firm & Team */}
         <View style={{ gap: 8 }}>
-          <Txt v="caption" color="muted" style={{ fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
+          <Txt v="caption" color="muted" style={{ fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
             Firm & Team
           </Txt>
 
@@ -294,7 +294,7 @@ export default function BrokerSettings() {
 
         {/* Section 2: Preferences & Display */}
         <View style={{ gap: 8 }}>
-          <Txt v="caption" color="muted" style={{ fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
+          <Txt v="caption" color="muted" style={{ fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
             Preferences & Language
           </Txt>
 
@@ -332,7 +332,7 @@ export default function BrokerSettings() {
                 </Txt>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Txt v="small" style={{ color: c.brand, fontWeight: '700' }}>
+                <Txt v="small" style={{ color: c.brand, fontWeight: '600' }}>
                   Change
                 </Txt>
                 <ChevronRight size={18} color={c.muted} />
@@ -371,7 +371,7 @@ export default function BrokerSettings() {
                     backgroundColor: mode === 'light' ? c.brand : isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
                   }}
                 >
-                  <Txt v="caption" style={{ color: mode === 'light' ? '#fff' : c.muted, fontWeight: '700' }}>
+                  <Txt v="caption" style={{ color: mode === 'light' ? '#fff' : c.muted, fontWeight: '600' }}>
                     Light
                   </Txt>
                 </TouchableOpacity>
@@ -384,7 +384,7 @@ export default function BrokerSettings() {
                     backgroundColor: mode === 'dark' ? c.brand : isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
                   }}
                 >
-                  <Txt v="caption" style={{ color: mode === 'dark' ? '#fff' : c.muted, fontWeight: '700' }}>
+                  <Txt v="caption" style={{ color: mode === 'dark' ? '#fff' : c.muted, fontWeight: '600' }}>
                     Dark
                   </Txt>
                 </TouchableOpacity>
@@ -420,7 +420,7 @@ export default function BrokerSettings() {
 
         {/* Section 3: Portals & External */}
         <View style={{ gap: 8 }}>
-          <Txt v="caption" color="muted" style={{ fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
+          <Txt v="caption" color="muted" style={{ fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
             Portals & Access
           </Txt>
 
@@ -488,7 +488,7 @@ export default function BrokerSettings() {
         {/* Section 4: Upcoming Modules */}
         {brokerUpcomingModules(modules, user?.role ?? '').length > 0 && (
           <View style={{ gap: 8 }}>
-            <Txt v="caption" color="muted" style={{ fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
+            <Txt v="caption" color="muted" style={{ fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>
               Upcoming Modules
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -536,7 +536,7 @@ export default function BrokerSettings() {
           }}
         >
           <LogOut size={18} color={c.danger} />
-          <Txt v="bodyStrong" style={{ color: c.danger, fontWeight: '700' }}>
+          <Txt v="bodyStrong" style={{ color: c.danger, fontWeight: '600' }}>
             Log Out of BrokerIQ
           </Txt>
         </TouchableOpacity>

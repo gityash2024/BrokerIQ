@@ -34,6 +34,12 @@ const light = {
   subtle: '#64748B',
   brand: '#4F20FF',
   brandSoft: '#EEE9FF',
+  primary: '#4F20FF',
+  onPrimary: '#FFFFFF',
+  onBrand: '#FFFFFF',
+  nav: '#FFFFFF',
+  navText: '#0F172A',
+  navMuted: '#475569',
   accent: String(BRAND.accent),
   success: palette.emerald,
   danger: palette.rose,
@@ -51,6 +57,12 @@ const dark: typeof light = {
   subtle: '#94A3B8',
   brand: palette.brand[400],
   brandSoft: 'rgba(99,102,241,0.16)',
+  primary: '#4F20FF',
+  onPrimary: '#FFFFFF',
+  onBrand: '#FFFFFF',
+  nav: '#131626',
+  navText: '#F1F5F9',
+  navMuted: '#A7B0C4',
   accent: palette.saffron[400],
   success: '#34D399',
   danger: '#FB7185',
@@ -61,12 +73,12 @@ const dark: typeof light = {
 export type Colors = typeof light;
 
 export const fonts = {
-  display: 'PlusJakartaSans_800ExtraBold',
-  displayBold: 'PlusJakartaSans_700Bold',
-  body: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+  display: 'Montserrat_500Medium',
+  displayBold: 'Montserrat_500Medium',
+  body: 'Montserrat_400Regular',
+  medium: 'Montserrat_500Medium',
+  semibold: 'Montserrat_600SemiBold',
+  bold: 'Montserrat_600SemiBold',
 };
 
 export const radius = { ...DESIGN.radius, full: 999 };

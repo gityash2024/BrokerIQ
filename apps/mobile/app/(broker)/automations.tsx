@@ -52,7 +52,7 @@ export default function Automations() {
                 <Txt v="h2" color="white">
                   {rules.data.filter((r) => r.isActive).length}
                 </Txt>
-                <Txt v="caption" color="#c7d2fe">
+                <Txt v="caption" color="#e0e7ff">
                   Enabled
                 </Txt>
               </View>
@@ -61,7 +61,7 @@ export default function Automations() {
                 <Txt v="h2" color="white">
                   {rules.data.filter((r) => !r.isActive).length}
                 </Txt>
-                <Txt v="caption" color="#c7d2fe">
+                <Txt v="caption" color="#e0e7ff">
                   Disabled
                 </Txt>
               </View>

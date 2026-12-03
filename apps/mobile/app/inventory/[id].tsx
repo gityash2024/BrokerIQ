@@ -227,7 +227,7 @@ export default function PropertyDetail() {
                   <Txt
                     v="caption"
                     style={{
-                      fontWeight: '800',
+                      fontWeight: '600',
                       letterSpacing: 1,
                       color: item.purpose === 'RENT' ? c.success : c.brand,
                     }}
@@ -247,7 +247,7 @@ export default function PropertyDetail() {
                   <Txt
                     v="caption"
                     style={{
-                      fontWeight: '700',
+                      fontWeight: '600',
                       color: item.availability === 'AVAILABLE' ? c.success : c.warning,
                     }}
                   >
@@ -257,7 +257,7 @@ export default function PropertyDetail() {
               </View>
 
               <View style={{ gap: 4 }}>
-                <Txt style={{ fontSize: 28, fontWeight: '900', color: c.fg, letterSpacing: -0.5 }}>{inventoryPrice(item)}</Txt>
+                <Txt style={{ fontSize: 28, fontWeight: '600', color: c.fg, letterSpacing: -0.5 }}>{inventoryPrice(item)}</Txt>
                 <Txt v="body" color="muted">
                   {item.houseNo ? `#${item.houseNo}, ` : ''}
                   {item.sector ?? item.address ?? 'Sector unknown'}

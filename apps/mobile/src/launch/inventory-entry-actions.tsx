@@ -23,23 +23,23 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 8,
-        padding: 12,
-        borderRadius: 16,
-        backgroundColor: isDark ? c.surface : 'rgba(255,255,255,0.92)',
-        borderWidth: 0.5,
+        paddingVertical: 12,
+        borderRadius: 0,
+        backgroundColor: c.surface,
+        borderWidth: 0,
         borderColor: c.line,
-        shadowColor: '#231345',
-        shadowOpacity: 0.1,
+        shadowColor: '#0f172a',
+        shadowOpacity: 0,
         shadowRadius: 8,
         shadowOffset: { width: 0, height: 4 },
-        elevation: 3,
+        elevation: 0,
       }}
     >
       <Button
         title={survey ? 'Add survey property' : 'Add property'}
         disabled={!canCreate}
         icon={<Plus size={17} color="white" />}
-        style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
+        style={{ flexGrow: 1, flexBasis: survey ? 140 : 0, minHeight: survey ? 48 : 76, borderRadius: 10, paddingHorizontal: 8, flexDirection: survey ? 'row' : 'column', gap: 4 }}
         onPress={() => router.push({ pathname: '/inventory-edit', params: survey ? { ...params, survey: '1' } : params })}
       />
       <Button
@@ -47,7 +47,7 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
         variant="secondary"
         disabled={!canImport}
         icon={<Camera size={17} color={c.brand} />}
-        style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
+        style={{ flexGrow: 1, flexBasis: survey ? 140 : 0, minHeight: survey ? 48 : 76, borderRadius: 10, paddingHorizontal: 8, flexDirection: survey ? 'row' : 'column', gap: 4 }}
         onPress={() =>
           router.push(
             survey
@@ -71,7 +71,7 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
           variant="secondary"
           disabled={!hasDelegatedAccess(user, 'inventory', 'view')}
           icon={<FileText size={17} color={c.brand} />}
-          style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
+          style={{ flexGrow: 1, flexBasis: survey ? 140 : 0, minHeight: survey ? 48 : 76, borderRadius: 10, paddingHorizontal: 8, flexDirection: survey ? 'row' : 'column', gap: 4 }}
           onPress={() => router.push('/pdf-inventory')}
         />
       )}
