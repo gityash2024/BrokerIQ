@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import { Input } from '@/components/ui/field';
 import { PROPERTY_FIELDS, PROPERTY_AMENITIES, visiblePropertyFields, type PropertyField } from '@brokeriq/shared';
 const quickKeys = ['tenantType', 'foodPreference'];
 
@@ -21,7 +22,8 @@ function PropertyExtraField({ field: f, initial }: { field: PropertyField; initi
           ))}
         </select>
       ) : (
-        <input
+        <Input
+          aria-label={f.label}
           name={`details.${f.key}`}
           defaultValue={initial.details?.[f.key] ?? ''}
           type={f.kind === 'number' ? 'number' : f.key.endsWith('Date') || f.key === 'availableFrom' ? 'date' : 'text'}

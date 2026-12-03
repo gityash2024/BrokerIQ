@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ui/field';
 import { useState } from 'react';
 import { INVENTORY_SORTS, PROPERTY_AMENITIES, visiblePropertyFields } from '@brokeriq/shared';
 export function AdvancedFilters({ filters, onChange }: { filters: Record<string, string>; onChange: (filters: any) => void }) {
@@ -164,7 +165,7 @@ export function AdvancedFilters({ filters, onChange }: { filters: Record<string,
                       <option value="false">No</option>
                     </select>
                   ) : (
-                    <input
+                    <Input
                       aria-label={f.label}
                       value={extra[f.key] ?? ''}
                       onChange={(e) => set(f.key, e.target.value)}

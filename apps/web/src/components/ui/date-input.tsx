@@ -12,6 +12,22 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
   const show = (v: string) => (mode === 'month' ? v.replace(/^(\d{4})-(\d{2})$/, '$2/$1') : displayCalendarDate(v));
   const [draft, setDraft] = useState(show(current));
   const text = useRef<HTMLInputElement | null>(null);
+  const [fieldLabel, setFieldLabel] = useState(p['aria-label'] ?? '');
+  useEffect(() => {
+    const labelledBy = p['aria-labelledby']
+      ?.split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent)
+      .filter(Boolean)
+      .join(' ');
+    const label =
+      p['aria-label'] ||
+      labelledBy ||
+      Array.from(text.current?.labels ?? [])
+        .map((label) => label.textContent)
+        .join(' ')
+        .trim();
+    setFieldLabel(label);
+  }, [p['aria-label'], p['aria-labelledby'], p.id]);
   useEffect(() => setDraft(show(current)), [current, mode]);
   const update = (next: string) => {
     setLocal(next);
@@ -28,7 +44,7 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
     <span className="relative block w-full min-w-0">
       <input
         {...p}
-        aria-label={p['aria-label'] ?? (p.id || p['aria-labelledby'] ? undefined : 'Date')}
+        aria-label={p['aria-label'] ?? (p['aria-labelledby'] ? undefined : fieldLabel || undefined)}
         ref={(el) => {
           text.current = el;
           if (typeof ref === 'function') ref(el);
@@ -47,7 +63,7 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
         <CalendarDays className="size-4" aria-hidden="true" />
         <input
           type={mode}
-          aria-label={'Choose ' + (p['aria-label'] || 'date')}
+          aria-label={`Choose ${fieldLabel || 'date'}`}
           value={current}
           min={p.min}
           max={p.max}
