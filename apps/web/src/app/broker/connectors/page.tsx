@@ -88,7 +88,7 @@ function ConnectorsInner() {
         }
       />
 
-      <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 p-4 text-white">
+      <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-600 p-4 text-white">
         <div className="absolute -top-20 -right-20 size-72 rounded-full bg-white/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center">
           <div className="shrink-0 lg:w-80">

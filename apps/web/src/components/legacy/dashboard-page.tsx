@@ -66,7 +66,7 @@ function SetupChecklist() {
   if (done === steps.length) return null;
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-indigo-700 p-5 text-white">
+      <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-700 p-5 text-white">
         <div>
           <p className="font-display text-lg font-bold">Setup पूरा करें 🚀</p>
           <p className="text-sm text-white/75">
@@ -129,7 +129,7 @@ export default function BrokerDashboard() {
           href="/broker/scanner"
           className="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface p-4 text-center transition hover:border-brand-500 hover:shadow-md"
         >
-          <div className="grid size-11 place-items-center rounded-xl bg-purple-50 text-purple-600 transition group-hover:scale-105 dark:bg-purple-500/15">
+          <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-105 dark:bg-brand-500/15">
             <ScanLine className="size-5" />
           </div>
           <span className="text-xs font-bold text-fg">AI Book Scan</span>
@@ -162,7 +162,7 @@ export default function BrokerDashboard() {
           href="/broker/network"
           className="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface p-4 text-center transition hover:border-brand-500 hover:shadow-md"
         >
-          <div className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:scale-105 dark:bg-indigo-500/15">
+          <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-105 dark:bg-brand-500/15">
             <Handshake className="size-5" />
           </div>
           <span className="text-xs font-bold text-fg">Co-Broking</span>
@@ -384,7 +384,7 @@ export default function BrokerDashboard() {
         <div className="card p-5">
           <div className="flex items-center justify-between pb-4 border-b border-line">
             <h2 className="flex items-center gap-2 font-display font-bold">
-              <Plug className="size-5 text-indigo-600" /> API & Platform Sync
+              <Plug className="size-5 text-brand-600" /> API & Platform Sync
             </h2>
             <Link href="/broker/connectors" className="text-xs text-brand-600 font-bold">
               Settings →

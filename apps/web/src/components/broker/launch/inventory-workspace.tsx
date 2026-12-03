@@ -244,7 +244,7 @@ function LedgerInner() {
           </p>
         </section>
       )}
-      <div className="inventory-list-toolbar mb-3 flex flex-wrap items-center gap-2">
+      <div className="inventory-list-toolbar data-toolbar mb-3 flex flex-wrap items-center gap-2">
         {!isSuper && !!folders.data?.length && <select aria-label="Inventory folder" className="rounded-xl border border-line bg-surface p-2 text-sm"
           value={filters.customFolderId || filters.folderSector}
           onChange={(event) => {

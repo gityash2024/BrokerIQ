@@ -112,15 +112,15 @@ export default function AnalyticsPage() {
                   <AreaChart data={d.daily.map((x: any) => ({ day: formatDate(x.day, { day: 'numeric', month: 'short' }), count: x.count }))}>
                     <defs>
                       <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#4F46E5" stopOpacity={0} />
+                        <stop offset="0%" stopColor="#0F766E" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="#0F766E" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" vertical={false} />
                     <XAxis dataKey="day" tick={{ fontSize: 11, fill: 'var(--color-subtle)' }} axisLine={false} tickLine={false} minTickGap={20} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-subtle)' }} axisLine={false} tickLine={false} width={30} />
                     <Tooltip {...tip} />
-                    <Area type="monotone" dataKey="count" name="Leads" stroke="#4F46E5" strokeWidth={2.5} fill="url(#gl)" />
+                    <Area type="monotone" dataKey="count" name="Leads" stroke="#0F766E" strokeWidth={2.5} fill="url(#gl)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -202,7 +202,7 @@ export default function AnalyticsPage() {
                             <Cell
                               key={v.status}
                               fill={
-                                { SCHEDULED: '#6366f1', CONFIRMED: '#0ea5e9', COMPLETED: '#10b981', CANCELLED: '#94a3b8', NO_SHOW: '#f43f5e' }[
+                                { SCHEDULED: '#14b8a6', CONFIRMED: '#0ea5e9', COMPLETED: '#10b981', CANCELLED: '#94a3b8', NO_SHOW: '#f43f5e' }[
                                   v.status as string
                                 ]
                               }

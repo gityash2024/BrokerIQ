@@ -198,7 +198,7 @@ export function FieldInput({
           <input
             type="color"
             aria-label={`${f.label} picker`}
-            value={value || '#4f46e5'}
+            value={value || '#0f766e'}
             onChange={(e) => onChange(e.target.value)}
             className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface"
           />

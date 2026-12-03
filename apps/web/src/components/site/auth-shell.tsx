@@ -4,14 +4,14 @@ import { Logo } from '../ui/misc';
 
 export function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle?: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <div className="mesh-hero relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col">
+    <div className="auth-layout grid min-h-dvh lg:grid-cols-[0.85fr_1.15fr]">
+      <div className="auth-story relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col">
         <Link href="/">
           <Logo light />
         </Link>
         <div className="my-auto max-w-md">
           <h2 className="font-display text-4xl leading-tight font-extrabold">
-            Gurgaon की हर property, <span className="text-gradient">एक ही जगह</span>
+            Gurgaon की हर property, <span className="text-saffron-300">एक ही जगह</span>
           </h2>
           <ul className="mt-8 space-y-5">
             {[
@@ -34,8 +34,8 @@ export function AuthShell({ children, title, subtitle }: { children: React.React
         </div>
         <p className="text-xs text-white/50">© {new Date().getFullYear()} BrokerIQ</p>
       </div>
-      <div className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md">
+      <div className="flex items-center justify-center px-5 py-10 lg:px-16">
+        <div className="auth-form w-full max-w-md">
           <Link href="/" className="mb-8 inline-block lg:hidden">
             <Logo />
           </Link>

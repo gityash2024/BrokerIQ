@@ -21,7 +21,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
     <PageShell>
       <div className="mx-auto max-w-lg px-4 py-10">
         <div className="card overflow-hidden">
-          <div className="bg-gradient-to-br from-brand-700 to-violet-600 p-6 text-white">
+          <div className="bg-gradient-to-br from-brand-700 to-brand-600 p-6 text-white">
             <p className="text-sm text-white/80">Invoice {inv.number}</p>
             <p className="mt-1 font-display text-2xl font-extrabold" data-no-i18n>
               {inv.org.name}

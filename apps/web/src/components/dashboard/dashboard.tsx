@@ -29,7 +29,7 @@ function Link({ href, children, ...props }: { href: string; children: React.Reac
     <div {...props}>{children}</div>
   );
 }
-const COLORS = ['#4f46e5', '#f59e0b', '#0d9488', '#0284c7', '#e11d48', '#7c3aed', '#64748b'];
+const COLORS = ['#0f766e', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768', '#667b80'];
 function Chart({ chart }: { chart: DashboardChart }) {
   const router = useRouter();
   const { modules } = useConfig();
@@ -40,8 +40,8 @@ function Chart({ chart }: { chart: DashboardChart }) {
     if (typeof href === 'string' && workspaceHrefAllowed(modules, user?.role ?? 'PUBLIC', href)) router.push(href);
   };
   return (
-    <section className="card min-w-0 overflow-hidden p-5">
-      <div className="mb-5 flex items-start justify-between gap-3">
+    <section className="dashboard-chart card min-w-0 overflow-hidden p-4">
+      <div className="mb-4 flex items-start justify-between gap-3">
         <h2 className="font-display text-sm font-bold">{chart.title}</h2>
         <span className="rounded-md bg-surface-2 px-2 py-1 text-[9px] font-semibold tracking-wide text-muted uppercase">
           {chart.scope === 'current' ? 'Current snapshot' : 'Selected period'}
@@ -121,7 +121,7 @@ function Chart({ chart }: { chart: DashboardChart }) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="grid h-44 place-items-center rounded-xl bg-surface-2/60 text-center">
+        <div className="grid h-36 place-items-center rounded-lg bg-surface-2/60 px-4 text-center">
           <div>
             <Activity className="mx-auto mb-3 size-6 text-subtle" />
             <p className="text-sm font-medium">No activity recorded</p>
@@ -184,8 +184,8 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
   const d = q.data;
   const name = user?.name.split(' ')[0] ?? '';
   return (
-    <div className="space-y-4">
-      <header className="workspace-hero flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div className="dashboard-workspace space-y-4">
+      <header className="dashboard-heading flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
             {role === 'admin' ? (
@@ -228,7 +228,6 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
           </Button>
         </div>
       </header>
-      {overview}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <CalendarDays className="size-4 text-brand-600" />
@@ -295,30 +294,26 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
         </p>
       )}
       {q.error && <ApiErrorState error={q.error} onRetry={() => q.refetch()} />}
+      {!d && overview && <div className="dashboard-overview grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">{overview}</div>}
       {!d && !q.error ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{<LoadingArtwork className="col-span-full h-28" />}</div>
+        <div className="dashboard-metrics grid grid-cols-2 md:grid-cols-4">{<LoadingArtwork className="col-span-full h-28" />}</div>
       ) : (
         d && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {d.metrics.map((m, i) => (
-                <Link key={m.key} href={m.href} title={m.definition} className="metric-card group relative">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span
-                      className="inline-flex size-7 items-center justify-center rounded-lg text-xs font-bold"
-                      style={{ background: COLORS[i % COLORS.length] + '15', color: COLORS[i % COLORS.length] }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <ArrowUpRight className="size-3.5 text-subtle transition-transform group-hover:-translate-y-0.5" />
+            <div className="dashboard-metrics grid grid-cols-2 md:grid-cols-4">
+              {d.metrics.map((m) => (
+                <Link key={m.key} href={m.href} title={m.definition} className="dashboard-metric group relative">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="metric-label">{m.label}</p>
+                    <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5" />
                   </div>
-                  <p className="metric-label">{m.label}</p>
                   <p className="metric-value">{m.value === null ? '—' : m.value.toLocaleString('en-IN')}</p>
-                  <p className="mt-2 text-[10px] leading-4 text-muted">{m.definition}</p>
+                  <p className="metric-definition mt-1 text-xs leading-4 text-muted">{m.definition}</p>
                 </Link>
               ))}
             </div>
-            <div className="grid gap-5 lg:grid-cols-2">
+            {overview && <div className="dashboard-overview grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">{overview}</div>}
+            <div className="dashboard-charts grid gap-4 lg:grid-cols-2">
               {d.charts.map((c) => (
                 <Chart key={c.key} chart={c} />
               ))}

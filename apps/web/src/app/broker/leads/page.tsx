@@ -316,7 +316,7 @@ function LeadsInner() {
                           </span>
                         )}
                         {l.repeatCount > 0 && (
-                          <span className="rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                          <span className="rounded bg-brand-100 px-1.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
                             ×{l.repeatCount + 1}
                           </span>
                         )}

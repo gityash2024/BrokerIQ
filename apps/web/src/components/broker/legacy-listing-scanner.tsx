@@ -222,7 +222,7 @@ export default function ScannerPage() {
               ) : (
                 <div className="grid h-full place-items-center p-4 text-center">
                   <div>
-                    <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-violet-600 text-white shadow-lg shadow-brand-600/30">
+                    <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-lg shadow-brand-600/30">
                       <ScanLine className="size-8" />
                     </div>
                     <p className="mt-4 font-semibold">पन्नों की photos डालें</p>

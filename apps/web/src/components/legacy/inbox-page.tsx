@@ -69,8 +69,8 @@ const CANNED_REPLIES = [
 
 const AVATAR_GRADIENTS = [
   'from-emerald-500 to-teal-600',
-  'from-blue-600 to-indigo-600',
-  'from-violet-600 to-purple-600',
+  'from-blue-600 to-brand-600',
+  'from-brand-600 to-brand-600',
   'from-rose-500 to-pink-600',
   'from-amber-500 to-orange-600',
   'from-cyan-500 to-blue-600',
@@ -330,10 +330,10 @@ function InboxInner() {
                 channel === 'CHAT' ? 'bg-surface text-fg shadow-xs border border-line/40' : 'text-muted hover:text-fg',
               )}
             >
-              <Globe className="size-3.5 text-indigo-600" />
+              <Globe className="size-3.5 text-brand-600" />
               <span>Website chat</span>
               {chatUnreadCount > 0 && (
-                <span className="grid min-w-5 place-items-center rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white shadow-2xs">
+                <span className="grid min-w-5 place-items-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white shadow-2xs">
                   {chatUnreadCount}
                 </span>
               )}
@@ -435,8 +435,8 @@ function InboxInner() {
                 {...folders.rowDragProps(c.id)}
                 onClick={() => (folders.selecting ? folders.toggle(c.id) : handleSelectChat(c))}
                 className={cn(
-                  'group relative flex w-full cursor-pointer items-start gap-3 p-3.5 text-left transition-all',
-                  isSelected ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-l-[3.5px] border-emerald-600 shadow-2xs' : 'hover:bg-surface-2',
+                  'group relative flex w-full cursor-pointer items-start gap-3 px-3 py-3 text-left transition-colors',
+                  isSelected ? 'bg-brand-50 dark:bg-brand-500/15 ring-1 ring-inset ring-brand-300 dark:ring-brand-700' : 'hover:bg-surface-2',
                 )}
               >
                 {folders.selecting && (
@@ -552,7 +552,7 @@ function InboxInner() {
                       WhatsApp
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300 border border-brand-200 dark:border-brand-800/40">
                       {channel === 'SMS' ? 'SMS' : channel === 'EMAIL' ? 'Gmail' : 'Website Chat'}
                     </span>
                   )}

@@ -1,5 +1,6 @@
 'use client';
 import { InlineLoader } from '@/components/ui/request-loader';
+import { useId } from 'react';
 import * as SwitchPrim from '@radix-ui/react-switch';
 import { Inbox } from 'lucide-react';
 import { initials } from '@brokeriq/shared';
@@ -112,6 +113,7 @@ export function Avatar({ name, src, size = 36, className }: { name?: string | nu
 }
 
 export function Logo({ className, light, name = 'BrokerIQ' }: { className?: string; light?: boolean; name?: string }) {
+  const gradientId = useId();
   return (
     <span
       translate="no"
@@ -120,12 +122,12 @@ export function Logo({ className, light, name = 'BrokerIQ' }: { className?: stri
     >
       <svg viewBox="0 0 64 64" className="size-8 drop-shadow-sm" aria-hidden>
         <defs>
-          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#6366f1" />
-            <stop offset="1" stopColor="#4338ca" />
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#14b8a6" />
+            <stop offset="1" stopColor="#0f766e" />
           </linearGradient>
         </defs>
-        <rect width="64" height="64" rx="16" fill="url(#lg)" />
+        <rect width="64" height="64" rx="16" fill={`url(#${gradientId})`} />
         <path d="M14 34 32 18l18 16v14a2 2 0 0 1-2 2H38V38H26v12H16a2 2 0 0 1-2-2Z" fill="#fff" />
         <circle cx="46" cy="18" r="6" fill="#f59e0b" />
       </svg>

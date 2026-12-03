@@ -198,7 +198,7 @@ function NavEntry({
       </button>
 
       {(isOpen || searching) && (
-        <div className="ml-5 space-y-0.5 border-l-2 border-line/70 pl-3">
+        <div className="panel-nav-children ml-3 space-y-0.5 pl-4">
           {allowedChildren.map((child) => {
             const childActive = isActive(pathname, child, query);
             const ChildIcon = child.icon;
@@ -426,10 +426,10 @@ export function PanelShell({
     setOpen(false);
   }, [pathname]);
   const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center gap-2 px-5">
+    <div className="panel-sidebar-body flex h-full flex-col">
+      <div className="panel-brand flex h-16 items-center gap-2 px-4">
         <Link href={user?.role === 'SUPER_ADMIN' ? '/admin' : user?.role === 'USER' ? '/user/account' : '/broker'}>
-          <Logo name={app.siteName} className="text-lg" />
+          <Logo name={app.siteName} light className="text-lg" />
         </Link>
         <Badge tone={accent === 'dark' ? 'danger' : 'brand'} className="ml-auto text-[10px]">
           {title}
@@ -469,12 +469,12 @@ export function PanelShell({
   );
   return (
     <div className={cn('workspace-shell min-h-dvh', ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && 'broker-workspace')}>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface lg:block">{sidebar}</aside>
-      <Sheet open={open} onOpenChange={setOpen} title="Workspace navigation" side="left" className="max-w-[280px]">
+      <aside className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">{sidebar}</aside>
+      <Sheet open={open} onOpenChange={setOpen} title="Workspace navigation" side="left" className="panel-drawer max-w-[280px]">
         {sidebar}
       </Sheet>
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/80 px-4 backdrop-blur-xl sm:px-6">
+      <div className="panel-main">
+        <header className="panel-topbar sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6">
           <button className="rounded-xl p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Menu">
             <Menu className="size-5" />
           </button>
@@ -483,7 +483,7 @@ export function PanelShell({
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />
         </header>
-        <main className="workspace-content mx-auto max-w-[1680px] px-3.5 py-3.5 sm:px-6 sm:py-4 lg:px-8">
+        <main className="workspace-content mx-auto max-w-[1800px] px-3 py-4 sm:px-6 lg:px-7">
           <ModuleAccess>{children}</ModuleAccess>
         </main>
       </div>
@@ -520,7 +520,7 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <div className="workspace-page-header mb-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="break-words font-display text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h1>
+        <h1 className="break-words font-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-0.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="workspace-page-actions flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}

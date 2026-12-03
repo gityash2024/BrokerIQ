@@ -32,7 +32,7 @@ export default function InviteBrokersPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 p-4 text-white">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-600 p-4 text-white">
               <div className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10 blur-3xl" />
               <Gift className="size-8" />
               <p className="mt-3 font-display text-2xl font-extrabold">आपका invite code</p>

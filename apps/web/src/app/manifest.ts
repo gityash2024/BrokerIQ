@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'BrokerIQ',
     start_url: '/',
     display: 'standalone',
-    background_color: '#080b16',
-    theme_color: '#4f46e5',
+    background_color: '#071d1c',
+    theme_color: '#0f766e',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

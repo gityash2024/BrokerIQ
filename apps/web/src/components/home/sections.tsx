@@ -264,7 +264,7 @@ export function ToolsSection({ s }: { s: any }) {
       icon: Calculator,
       title: 'Move-in cost',
       text: 'Deposit + brokerage + advance — कुल कितना चाहिए',
-      c: 'from-indigo-500 to-violet-600',
+      c: 'from-brand-500 to-brand-600',
     },
     { href: '/tools?t=split', icon: Scale, title: 'Rent split', text: 'Flatmates के बीच किराया और bills बाँटें', c: 'from-sky-500 to-blue-600' },
   ];
@@ -355,7 +355,7 @@ export function AppDownloadSection({ s }: { s: any }) {
   return (
     <section className="container-x py-16">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-900 p-8 text-white sm:p-12">
+        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-8 text-white sm:p-12">
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <div>
               <Smartphone className="size-10 text-saffron-400" />

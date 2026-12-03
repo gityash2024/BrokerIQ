@@ -338,11 +338,11 @@ function Workspace({ scanner }: { scanner: boolean }) {
           )
         }
       />
-      <section className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-600 p-4 text-white sm:p-6">
+      <section className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-4 text-white sm:p-6">
         <ScanLine className="absolute -right-8 -top-6 size-56 rotate-12 text-white/5" aria-hidden />
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">Capture → Review → Save</p>
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-brand-200">Capture → Review → Save</p>
         <h2 className="mt-3 max-w-xl font-display text-3xl font-bold">Every source. One clear workflow.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-100">
           Scan register pages or paste a message. Every extracted property and requirement stays in review until you approve it.
         </p>
       </section>

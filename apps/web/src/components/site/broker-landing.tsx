@@ -17,7 +17,7 @@ const SOURCES = [
   ['Facebook Ads', '#1877F2'],
   ['Instagram', '#DB2777'],
   ['WhatsApp', '#16A34A'],
-  ['Website', '#4F46E5'],
+  ['Website', '#0F766E'],
 ];
 
 const FEATURES = [

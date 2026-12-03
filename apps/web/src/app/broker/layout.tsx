@@ -147,7 +147,11 @@ function Inner({ children }: { children: React.ReactNode }) {
                   accessReason: workspaceLinkAccess(user, actorModules, link),
                   label: link.label,
                   exact: true,
-                  ...(link.href === '/broker/imports?target=INVENTORY'
+                  ...(link.href === '/broker/inventory?survey=1'
+                    ? { activeQuery: { key: 'survey', value: '1', defaultValue: '0' } }
+                    : link.href === '/broker/inventory'
+                      ? { activeQuery: { key: 'survey', value: '0', defaultValue: '0' } }
+                      : link.href === '/broker/imports?target=INVENTORY'
                     ? { activeQuery: { key: 'target', value: 'INVENTORY', defaultValue: '' } }
                     : link.href === '/broker/imports'
                       ? { activeQuery: { key: 'target', value: '', defaultValue: '' } }

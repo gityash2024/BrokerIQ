@@ -218,8 +218,8 @@ function AssistantSession() {
         onClick={() => setOpen(true)}
         aria-label="AI assistant"
         className={cn(
-          'fixed right-4 z-40 grid size-14 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-violet-600 text-white shadow-2xl shadow-brand-600/40 transition hover:scale-105',
-          onProperty ? 'bottom-24 md:bottom-6' : 'bottom-40 lg:bottom-24',
+          'assistant-launcher fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-2xl shadow-brand-600/40 transition hover:scale-105',
+          onProperty ? 'bottom-24 md:bottom-6' : 'bottom-4 lg:bottom-6',
           open && 'pointer-events-none opacity-0',
         )}
       >
@@ -231,9 +231,9 @@ function AssistantSession() {
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            className="fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-16px))] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl sm:right-4 sm:bottom-4 sm:left-auto sm:w-[400px]"
+            className="fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-16px))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-4 sm:bottom-4 sm:left-auto sm:w-[400px]"
           >
-            <div className="flex items-center gap-3 bg-gradient-to-br from-brand-700 to-violet-700 px-4 py-3 text-white">
+            <div className="flex items-center gap-3 bg-gradient-to-br from-brand-700 to-brand-700 px-4 py-3 text-white">
               <span className="grid size-9 place-items-center rounded-xl bg-white/15">
                 <Sparkles className="size-5" />
               </span>

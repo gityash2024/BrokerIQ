@@ -32,7 +32,7 @@ import { CountUp } from '@/components/motion/reveal';
 import { useFreeMode } from '@/lib/config';
 
 const tip = { contentStyle: { background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 } };
-const PIE = ['#4F46E5', '#F59E0B', '#10B981', '#0EA5E9', '#E11D48', '#8B5CF6'];
+const PIE = ['#0F766E', '#F59E0B', '#10B981', '#0EA5E9', '#E11D48', '#0F766E'];
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -148,7 +148,7 @@ export default function AdminDashboard() {
                   <AreaChart data={d.series.map((s: any) => ({ ...s, day: formatDate(s.day, { day: 'numeric', month: 'short' }) }))}>
                     <defs>
                       {[
-                        ['u', '#4F46E5'],
+                        ['u', '#0F766E'],
                         ['l', '#F59E0B'],
                         ['d', '#10B981'],
                       ].map(([id, c]) => (
@@ -163,7 +163,7 @@ export default function AdminDashboard() {
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-subtle)' }} axisLine={false} tickLine={false} width={30} />
                     <Tooltip {...tip} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                    <Area type="monotone" dataKey="users" name="Signups" stroke="#4F46E5" strokeWidth={2} fill="url(#a-u)" />
+                    <Area type="monotone" dataKey="users" name="Signups" stroke="#0F766E" strokeWidth={2} fill="url(#a-u)" />
                     <Area type="monotone" dataKey="listings" name="Listings" stroke="#F59E0B" strokeWidth={2} fill="url(#a-l)" />
                     <Area type="monotone" dataKey="leads" name="Leads" stroke="#10B981" strokeWidth={2} fill="url(#a-d)" />
                   </AreaChart>

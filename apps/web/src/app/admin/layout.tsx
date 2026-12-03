@@ -28,7 +28,7 @@ function Inner({ children }: { children: React.ReactNode }) {
           href: '/admin',
           label: 'Overview',
           icon: LayoutDashboard,
-          iconGradient: 'from-blue-600 to-indigo-600',
+          iconGradient: 'from-blue-600 to-brand-600',
           iconShadow: 'shadow-blue-500/25',
           exact: true,
         },
@@ -36,7 +36,7 @@ function Inner({ children }: { children: React.ReactNode }) {
           href: '/admin/team',
           label: 'Team & Agents',
           icon: Users,
-          iconGradient: 'from-sky-600 to-indigo-600',
+          iconGradient: 'from-sky-600 to-brand-600',
           iconShadow: 'shadow-sky-500/25',
           children: [
             {

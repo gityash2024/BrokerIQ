@@ -5,12 +5,12 @@ import { cn, img } from '@/lib/utils';
 import { Avatar, Badge } from '../ui/misc';
 
 const GRADS = [
-  'from-indigo-500 to-purple-600',
+  'from-brand-500 to-brand-600',
   'from-amber-400 to-orange-600',
-  'from-sky-500 to-indigo-600',
+  'from-sky-500 to-brand-600',
   'from-emerald-500 to-teal-600',
   'from-rose-500 to-pink-600',
-  'from-violet-500 to-fuchsia-600',
+  'from-brand-500 to-fuchsia-600',
 ];
 
 export function LocalityCard({ l, i = 0 }: { l: any; i?: number }) {

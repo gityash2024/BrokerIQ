@@ -1,24 +1,25 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
+@import './workspace-redesign.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #4f46e5;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  --color-brand: #0f766e;
+  --color-brand-50: #ecfdf9;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #134e4a;
+  --color-brand-900: #0f3f3d;
+  --color-brand-950: #062f2d;
 
   --color-saffron-50: #fffbeb;
   --color-saffron-100: #fef3c7;
@@ -35,12 +36,12 @@
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
 
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --radius-3xl: 24px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 22px;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px -7px rgb(31 22 84 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 20px 40px -16px rgb(79 70 229 / 0.28);
+  --shadow-card: 0 1px 1px rgb(9 45 43 / 0.04), 0 5px 18px -10px rgb(9 73 69 / 0.22);
+  --shadow-lift: 0 4px 8px rgb(9 45 43 / 0.08), 0 22px 42px -18px rgb(9 118 110 / 0.28);
 
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -76,19 +77,19 @@
 }
 
 :root {
-  --bg: #f7f8fc;
-  --surface: #ffffff;
-  --surface-2: #f1f3f9;
-  --line: #e4e7f0;
-  --fg: #0f172a;
-  --muted: #475569;
-  --subtle: #64748b;
-  --action-gradient: linear-gradient(145deg, #6728ed, #3e10ba);
-  --action-hover-gradient: linear-gradient(145deg, #5920d4, #32109c);
-  --action-line: #dfe0ee;
-  --action-icon: #4b22ba;
-  --action-shadow: 0 2px 4px rgb(15 23 42 / 0.06), 0 5px 10px -6px rgb(34 18 83 / 0.24);
-  --action-primary-shadow: 0 3px 7px rgb(72 24 198 / 0.22);
+  --bg: #eef5f4;
+  --surface: #fbfefd;
+  --surface-2: #e5efed;
+  --line: #c9ddda;
+  --fg: #102c2b;
+  --muted: #496564;
+  --subtle: #587371;
+  --action-gradient: linear-gradient(135deg, #0f766e, #0c4a6e);
+  --action-hover-gradient: linear-gradient(135deg, #115e59, #075985);
+  --action-line: #b8d2ce;
+  --action-icon: #0f766e;
+  --action-shadow: 0 2px 4px rgb(9 45 43 / 0.08), 0 5px 12px -7px rgb(9 73 69 / 0.26);
+  --action-primary-shadow: 0 4px 10px rgb(15 118 110 / 0.24);
   --action-danger-bg: #fff4f4;
   --action-danger-line: #ffc6cb;
   --action-danger-fg: #b51a25;
@@ -96,16 +97,16 @@
 }
 
 .dark {
-  --bg: #080b16;
-  --surface: #0f1424;
-  --surface-2: #161d31;
-  --line: #232b43;
-  --fg: #e8ecf6;
-  --muted: #a3adc4;
-  --subtle: #9aa8c0;
-  --action-line: #37324e;
-  --action-icon: #c4b5fd;
-  --action-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
+  --bg: #071d1c;
+  --surface: #0c2927;
+  --surface-2: #123b37;
+  --line: #24514c;
+  --fg: #effcf9;
+  --muted: #a6c6c0;
+  --subtle: #84aaa3;
+  --action-line: #356b65;
+  --action-icon: #5eead4;
+  --action-shadow: 0 2px 5px rgb(0 0 0 / 0.22);
   --action-danger-bg: #321b29;
   --action-danger-line: #743541;
   --action-danger-fg: #fda4af;
@@ -165,7 +166,8 @@ body {
     background-color: color-mix(in srgb, var(--action-danger-bg), var(--action-danger-line) 28%);
   }
   .workspace-page-header {
-    @apply relative rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-card)] sm:px-5 sm:py-3.5;
+    @apply relative rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-[var(--shadow-card)] sm:px-6 sm:py-4;
+    background-image: linear-gradient(118deg, color-mix(in srgb, var(--surface) 82%, var(--color-brand-50)), var(--surface));
   }
   .workspace-content {
     min-width: 0;
@@ -184,17 +186,17 @@ body {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)];
+    @apply rounded-xl border border-line bg-surface shadow-[var(--shadow-card)];
   }
   .mesh-hero {
     background:
-      radial-gradient(60% 80% at 10% 10%, rgb(99 102 241 / 0.55) 0, transparent 60%),
+      radial-gradient(60% 80% at 10% 10%, rgb(15 118 110 / 0.55) 0, transparent 60%),
       radial-gradient(50% 60% at 90% 20%, rgb(245 158 11 / 0.35) 0, transparent 60%),
-      radial-gradient(60% 70% at 60% 100%, rgb(14 165 233 / 0.35) 0, transparent 60%), linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #0f172a 100%);
+      radial-gradient(60% 70% at 60% 100%, rgb(14 165 233 / 0.35) 0, transparent 60%), linear-gradient(135deg, #0b2927 0%, #134e4a 45%, #0f172a 100%);
   }
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(90deg, #fbbf24, #f59e0b 30%, #f472b6 70%, #a5b4fc);
+    background-image: linear-gradient(90deg, #fbbf24, #f59e0b 30%, #f472b6 70%, #99f6e4);
   }
   .scrollbar-none {
     scrollbar-width: none;
@@ -230,7 +232,7 @@ body {
   background: var(--surface-2);
 }
 .biq-price-pin {
-  background: #4f46e5;
+  background: #0f766e;
   color: white;
   font-weight: 700;
   font-size: 11px;
@@ -259,7 +261,7 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #4f46e5;
+  background: #0f766e;
   border: 3px solid white;
   box-shadow: 0 0 0 4px rgb(79 70 229 / 0.25);
   transform: translate(-50%, -50%);
@@ -295,7 +297,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 3px solid #818cf8;
+    outline: 3px solid #5eead4;
     outline-offset: 3px;
   }
   h1,
@@ -357,7 +359,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   width: 42%;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #4f46e5, #818cf8 75%, #ffb52c);
+  background: linear-gradient(90deg, #0f766e, #2dd4bf 75%, #f59e0b);
   animation: biq-request-progress 1.2s ease-in-out infinite;
 }
 
@@ -394,271 +396,6 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
     animation: none;
   }
 }
-
-/* Broker workspace presentation follows the approved desktop and mobile references. */
-.broker-workspace {
-  --bg: #f9f8ff;
-  --surface-2: #f0edfc;
-  --line: #e3dff5;
-  --color-brand-50: #eee9ff;
-  --color-brand-100: #e4dcff;
-  --color-brand-600: #4e20ff;
-  --color-brand-700: #4215df;
-  background: radial-gradient(ellipse at 72% 38%, #eeebff 0, transparent 52%), #fbfaff;
-}
-.dark .broker-workspace {
-  --bg: #0b0d17;
-  --surface-2: #1c2033;
-  --line: #272c44;
-  background: #0b0d17;
-}
-.broker-workspace .workspace-page-header {
-  min-height: 0;
-  padding: 14px 16px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(110deg, #fdfcff 8%, #efebff 62%, #f7f4ff);
-  box-shadow: 0 5px 14px #4b2acc0b;
-}
-.broker-workspace .workspace-page-header h1 {
-  font-size: 26px;
-  line-height: 1.25;
-}
-.broker-workspace .workspace-page-header > div {
-  position: relative;
-  z-index: 1;
-}
-.broker-workspace :is(button, a).bg-brand-600:not(.action-primary) {
-  background-image: var(--action-gradient);
-  box-shadow: var(--action-primary-shadow);
-}
-.broker-workspace .inventory-filters {
-  padding: 12px 14px;
-  border-radius: var(--radius-2xl);
-  box-shadow: 0 3px 5px #24135b0a;
-}
-.broker-workspace .inventory-filters p {
-  font-size: 14px;
-  line-height: 1.5;
-}
-.broker-workspace .inventory-filters :is(input, button) {
-  font-size: 14px;
-}
-.broker-workspace .inventory-filters input {
-  height: 40px;
-  border-radius: 10px;
-}
-.broker-workspace .inventory-filters [aria-label='Availability'] button {
-  min-height: 36px;
-  font-size: 13px;
-}
-.broker-workspace .inventory-browser > nav {
-  margin-top: -6px;
-}
-.broker-workspace .inventory-browser > nav :is(a, button) {
-  font-size: 14px;
-  padding: 10px 14px;
-}
-.broker-workspace .inventory-folder {
-  min-height: 64px;
-  border-radius: var(--radius-2xl);
-  padding: 10px 12px;
-  box-shadow: var(--shadow-card);
-}
-.broker-workspace .inventory-folder .font-semibold {
-  font-size: 14px;
-}
-.broker-workspace .inventory-folder .text-xs {
-  font-size: 12px;
-}
-.broker-workspace .inventory-folder > span:first-child {
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface), var(--action-icon) 10%);
-  width: 40px;
-  height: 40px;
-}
-.workspace-content:has(.inventory-record) {
-  max-width: none;
-}
-.dark .broker-workspace .workspace-page-header {
-  background: #17172d;
-}
-@media (min-width: 1024px) {
-  .broker-workspace > aside {
-    width: 264px;
-  }
-  .broker-workspace > div.lg\:pl-64 {
-    padding-left: 264px;
-  }
-  .broker-workspace > aside > div > div:first-child {
-    height: 64px;
-  }
-  .broker-workspace > div.lg\:pl-64 > header {
-    height: 64px;
-  }
-  .broker-workspace .workspace-content {
-    padding: 16px 20px;
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] > div:first-child input {
-    height: 46px;
-    border-radius: 20px;
-    font-size: 14px;
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] :is(a, button) {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: 0;
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] a[aria-current='page'] {
-    font-weight: 650;
-    color: var(--color-brand-700);
-  }
-  .dark .broker-workspace nav[aria-label='Workspace navigation'] a[aria-current='page'] {
-    color: var(--color-brand-300);
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] .border-l-2 a {
-    font-size: 13px;
-  }
-  .broker-workspace .inventory-browser > div.grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 640px) {
-  .broker-workspace .workspace-page-header {
-    background-size: 220px 90px;
-    background-position: right top;
-    padding: 12px 14px;
-  }
-  .broker-workspace .workspace-page-header h1 {
-    font-size: 22px;
-  }
-  .broker-workspace .inventory-filters {
-    padding: 16px;
-  }
-  .broker-workspace .inventory-browser > nav :is(a, button) {
-    font-size: 13px;
-    padding: 10px 8px;
-  }
-}
-
-.broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button) {
-  min-height: 40px;
-  font-size: 14px;
-  padding-inline: 14px;
-  border-radius: 10px;
-}
-
-.broker-workspace .workspace-page-header {
-  background-position: 40% center;
-  background-size: 430px 154px;
-}
-.broker-workspace .workspace-page-header p {
-  font-size: 14px;
-  letter-spacing: normal;
-}
-.broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(1) {
-  min-width: 0;
-}
-.broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(2) {
-  min-width: 0;
-}
-.broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(3) {
-  min-width: 0;
-}
-.broker-workspace .inventory-folder > span:first-child svg {
-  width: 24px;
-  height: 24px;
-  color: var(--action-icon);
-}
-.broker-workspace .inventory-folder .font-semibold {
-  color: var(--fg);
-  font-weight: 750;
-}
-.broker-workspace .inventory-browser > .flex.flex-wrap.gap-2 {
-  font-size: 20px;
-  font-weight: 700;
-}
-@media (min-width: 1024px) {
-  .broker-workspace > aside > div > div:first-child {
-    padding-inline: 20px;
-  }
-  .broker-workspace > aside > div > .flex-1 {
-    padding-inline: 20px;
-    padding-top: 12px;
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] :is(a, button) {
-    padding-block: 9px;
-  }
-  .broker-workspace nav[aria-label='Workspace navigation'] .border-l-2 a {
-    font-size: 13px;
-  }
-}
-@media (max-width: 640px) {
-  .broker-workspace .workspace-page-header [aria-label='Inventory entry actions'] :is(a, button):nth-child(n) {
-    min-width: 0;
-    padding-inline: 12px;
-    font-size: 13px;
-  }
-  .broker-workspace .workspace-page-header {
-    background-size: 240px 92px;
-  }
-}
-@media (min-width: 1024px) {
-  .broker-workspace > aside > div > div:first-child {
-    padding-inline: 20px;
-  }
-  .broker-workspace > aside > div > div:first-child svg {
-    width: 44px;
-    height: 44px;
-  }
-  .broker-workspace > aside > div > div:first-child a {
-    font-size: 24px;
-  }
-  .broker-workspace > aside > div > div:nth-child(2) {
-    padding-inline: 20px;
-    padding-top: 12px;
-  }
-  .broker-workspace > aside > div > div:last-child {
-    padding: 16px 20px 28px;
-  }
-  .broker-workspace .workspace-page-header {
-    background-position: 36% center;
-    background-size: 420px 150px;
-  }
-}
-
-.broker-workspace .workspace-page-header::before {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-  width: 420px;
-  height: 150px;
-  left: 36%;
-  top: 50%;
-  transform: translate(-36%, -50%);
-  background: url('/images/workspace/architecture-lavender.png') center / contain no-repeat;
-  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
-  opacity: 0.6;
-}
-.dark .broker-workspace .workspace-page-header::before {
-  display: none;
-}
-@media (max-width: 640px) {
-  .broker-workspace .workspace-page-header::before {
-    width: 240px;
-    height: 92px;
-    left: auto;
-    right: 0;
-    top: 0;
-    transform: none;
-    opacity: 0.35;
-  }
-}
-
 
 /* Listing menus retain every action without making the table row a button stack. */
 .inventory-menu-item {

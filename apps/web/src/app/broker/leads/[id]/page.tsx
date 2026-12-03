@@ -981,7 +981,7 @@ function AiCard({ lead, onChange }: { lead: any; onChange: () => void }) {
   const summary = data?.summary ?? lead.aiSummary;
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center justify-between bg-gradient-to-r from-violet-600 to-brand-600 p-4 text-white">
+      <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-600 p-4 text-white">
         <p className="flex items-center gap-2 font-display font-bold">
           <Sparkles className="size-5" /> AI insights
         </p>

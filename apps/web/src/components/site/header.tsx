@@ -60,9 +60,9 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
         </div>
       )}
       <header
-        className={cn('sticky top-0 z-40 transition-all duration-300', solid ? 'border-b border-line/70 bg-surface/80 backdrop-blur-xl' : 'bg-transparent')}
+        className={cn('site-topbar sticky top-0 z-40 transition-all duration-300', solid ? 'border-b border-line/70 bg-surface/80 backdrop-blur-xl' : 'bg-transparent')}
       >
-        <div className="container-x flex h-16 items-center gap-4">
+        <div className="container-x flex min-h-16 items-center gap-3 py-2">
           <button className={cn('rounded-xl p-2 xl:hidden', solid ? 'text-fg' : 'text-white')} onClick={() => setOpen(true)} aria-label="Menu">
             <Menu className="size-6" />
           </button>

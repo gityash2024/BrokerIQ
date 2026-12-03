@@ -335,6 +335,8 @@ export function InventoryFoldersPage({
               setPage(1);
             }}
           />
+          <div className="min-w-0">
+          <p className="mb-1 text-xs font-medium text-muted">Minimum price</p>
           <BudgetInput
             purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
             aria-label="Minimum price"
@@ -348,6 +350,9 @@ export function InventoryFoldersPage({
               setPage(1);
             }}
           />
+          </div>
+          <div className="min-w-0">
+          <p className="mb-1 text-xs font-medium text-muted">Maximum price</p>
           <BudgetInput
             purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
             aria-label="Maximum price"
@@ -361,6 +366,7 @@ export function InventoryFoldersPage({
               setPage(1);
             }}
           />
+          </div>
           <button
             type="button"
             className={inputClass + ' col-span-2 flex items-center gap-2 text-left xl:col-span-1'}

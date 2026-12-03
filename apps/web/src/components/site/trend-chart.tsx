@@ -11,8 +11,8 @@ export function PriceTrendChart({ data }: { data: { month: string; avgPsf: numbe
       <AreaChart data={rows} margin={{ left: 0, right: 8, top: 10 }}>
         <defs>
           <linearGradient id="psf" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4f46e5" stopOpacity={0.35} />
-            <stop offset="1" stopColor="#4f46e5" stopOpacity={0} />
+            <stop offset="0" stopColor="#0f766e" stopOpacity={0.35} />
+            <stop offset="1" stopColor="#0f766e" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
@@ -22,7 +22,7 @@ export function PriceTrendChart({ data }: { data: { month: string; avgPsf: numbe
           formatter={(v: any) => [`${formatINR(v)}/sq.ft`, 'Avg price']}
           contentStyle={{ borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)' }}
         />
-        <Area type="monotone" dataKey="avgPsf" stroke="#4f46e5" strokeWidth={2.5} fill="url(#psf)" />
+        <Area type="monotone" dataKey="avgPsf" stroke="#0f766e" strokeWidth={2.5} fill="url(#psf)" />
       </AreaChart>
     </ResponsiveContainer>
   );

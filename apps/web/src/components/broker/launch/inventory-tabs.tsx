@@ -12,7 +12,7 @@ export function InventoryTabs({ active }: { active: string }) {
   const role = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const group = brokerWorkspaceGroups(undefined, 'BROKER_ADMIN').find((entry) => entry.key === 'inventory');
   return (
-    <nav aria-label="Inventory sections" className="mb-4 flex flex-wrap gap-1 border-b border-line">
+    <nav aria-label="Inventory sections" className="workspace-tabs mb-3 flex flex-nowrap gap-1 overflow-x-auto">
       {group?.links
         .filter((link) => !link.href.includes('?'))
         .map((link) => {

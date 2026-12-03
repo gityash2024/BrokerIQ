@@ -51,11 +51,11 @@ const ACTIONS = {
   SEND_WHATSAPP_TEXT: { label: 'WhatsApp message', icon: MessageCircle, color: '#16a34a' },
   SEND_WHATSAPP_TEMPLATE: { label: 'WhatsApp template', icon: MessageCircle, color: '#059669' },
   SEND_EMAIL: { label: 'Email भेजें', icon: Mail, color: '#0284c7' },
-  ASSIGN_ROUND_ROBIN: { label: 'Round-robin assign', icon: Users, color: '#7c3aed' },
+  ASSIGN_ROUND_ROBIN: { label: 'Round-robin assign', icon: Users, color: '#115e59' },
   ASSIGN_TO: { label: 'Member को assign', icon: UserCheck, color: '#6d28d9' },
   CREATE_FOLLOW_UP: { label: 'Follow-up बनाएँ', icon: CalendarClock, color: '#ea580c' },
   ADD_TAG: { label: 'Tag लगाएँ', icon: Tag, color: '#0891b2' },
-  SET_STAGE: { label: 'Stage बदलें', icon: GitBranch, color: '#4f46e5' },
+  SET_STAGE: { label: 'Stage बदलें', icon: GitBranch, color: '#0f766e' },
   NOTIFY_TEAM: { label: 'Team को notify', icon: Bell, color: '#e11d48' },
 } as const;
 type ActionType = keyof typeof ACTIONS;

@@ -1,8 +1,8 @@
-/** Original BrokerIQ identity. Values are shared by web, marketing and native adapters. */
-export const BRAND = { primary: '#4F46E5', accent: '#F59E0B', ink: '#0F172A', paper: '#F7F8FC', surface: '#FFFFFF', line: '#E4E7F0' } as const;
+/** Compact BrokerIQ identity. Values are shared by web, marketing and native adapters. */
+export const BRAND = { primary: '#0F766E', accent: '#F59E0B', ink: '#102C2B', paper: '#EEF5F4', surface: '#FBFEFD', line: '#C9DDDA' } as const;
 export const DESIGN = {
   spacing: [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80],
-  radius: { sm: 10, md: 14, lg: 18, xl: 24 },
+  radius: { sm: 8, md: 10, lg: 12, xl: 16 },
   motion: { fast: 140, normal: 220, reveal: 480 },
   touchTarget: 44,
 } as const;

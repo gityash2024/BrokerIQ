@@ -130,12 +130,12 @@ export default function MapView({
       {onBounds && <Bounds onBounds={onBounds} />}
       {onPick && <Picker onPick={onPick} />}
       {recenter && <Recenter center={center} />}
-      {radius && <Circle center={center} radius={radius} pathOptions={{ color: '#4f46e5', fillColor: '#6366f1', fillOpacity: 0.12, weight: 2 }} />}
+      {radius && <Circle center={center} radius={radius} pathOptions={{ color: '#0f766e', fillColor: '#14b8a6', fillOpacity: 0.12, weight: 2 }} />}
       {polyline && polyline.length > 1 && (
         <Polyline
           positions={polyline}
           pathOptions={{
-            color: '#4f46e5',
+            color: '#0f766e',
             weight: 3.5,
             opacity: 0.85,
             ...polylineOptions,

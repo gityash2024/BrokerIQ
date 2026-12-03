@@ -544,7 +544,7 @@ function TimeLoggingContent() {
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-muted uppercase tracking-wider">Punches & GPS Points</span>
-                <div className="grid size-8 place-items-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/10">
+                <div className="grid size-8 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10">
                   <MapPin className="size-4" />
                 </div>
               </div>
@@ -610,7 +610,7 @@ function TimeLoggingContent() {
                               isPunchIn && 'bg-emerald-600 text-white',
                               isCheckpoint && 'bg-sky-600 text-white',
                               isPause && 'bg-amber-600 text-white',
-                              isResume && 'bg-indigo-600 text-white',
+                              isResume && 'bg-brand-600 text-white',
                               isPunchOut && 'bg-rose-600 text-white',
                             )}
                           >

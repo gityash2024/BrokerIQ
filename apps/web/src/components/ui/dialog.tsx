@@ -32,12 +32,12 @@ export function Dialog({
         <D.Content
           aria-describedby={description ? descriptionId : undefined}
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-line bg-surface shadow-xl outline-none',
+            'workspace-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-line bg-surface shadow-xl outline-none',
             w,
           )}
         >
           {(title || description) && (
-            <div className="shrink-0 border-b border-line px-4 py-3 sm:px-5">
+            <div className="shrink-0 rounded-t-2xl border-b border-line bg-surface-2 px-4 py-4 sm:px-5">
               {title && <D.Title className="pr-8 font-display text-lg font-bold">{title}</D.Title>}
               {description && (
                 <D.Description id={descriptionId} className="mt-1 text-sm text-muted">
@@ -48,7 +48,7 @@ export function Dialog({
           )}
           {!title && <D.Title className="sr-only">Workspace details</D.Title>}
           <div data-route-scroll={scrollKey} className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
-          {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line px-4 py-3 sm:px-5">{footer}</div>}
+          {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-surface-2 px-4 py-3 sm:px-5">{footer}</div>}
           <D.Close className="absolute top-3 right-3 grid size-11 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close">
             <X className="size-5" />
           </D.Close>

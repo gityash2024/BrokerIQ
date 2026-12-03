@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T10:00:40.213968+00:00",
+  "title": "Design System: BrokerIQ Web",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#062f2d",
+          "#0f3f3d",
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#2dd4bf",
+          "#99f6e4",
+          "#ecfdf9"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Primary Hover",
+        "canonical": "#115e59",
+        "tonalRamp": [
+          "#062f2d",
+          "#0f3f3d",
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#2dd4bf",
+          "#99f6e4",
+          "#ecfdf9"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Primary Soft",
+        "canonical": "#ecfdf9",
+        "tonalRamp": [
+          "#062f2d",
+          "#0f3f3d",
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#2dd4bf",
+          "#99f6e4",
+          "#ecfdf9"
+        ]
+      },
+      "navigation": {
+        "role": "neutral",
+        "displayName": "Navigation",
+        "canonical": "#0b2927",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "navigation-active": {
+        "role": "neutral",
+        "displayName": "Navigation Active",
+        "canonical": "#245b4f",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "navigation-text": {
+        "role": "neutral",
+        "displayName": "Navigation Text",
+        "canonical": "#eefbf7",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "navigation-muted": {
+        "role": "neutral",
+        "displayName": "Navigation Muted",
+        "canonical": "#b4d0c8",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#eef5f4",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#fbfefd",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "surface-secondary": {
+        "role": "neutral",
+        "displayName": "Surface Secondary",
+        "canonical": "#e5efed",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#c9ddda",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#102c2b",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#496564",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Subtle",
+        "canonical": "#587371",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Canvas",
+        "canonical": "#071d1c",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "canonical": "#0c2927",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-surface-secondary": {
+        "role": "neutral",
+        "displayName": "Dark Surface Secondary",
+        "canonical": "#123b37",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "canonical": "#24514c",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "canonical": "#effcf9",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "canonical": "#a6c6c0",
+        "tonalRamp": [
+          "#071d1c",
+          "#0b2927",
+          "#123b37",
+          "#24514c",
+          "#496564",
+          "#a6c6c0",
+          "#e5efed",
+          "#fbfefd"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Accent",
+        "canonical": "#f59e0b",
+        "tonalRamp": [
+          "#d97706",
+          "#d97706",
+          "#f59e0b",
+          "#f59e0b",
+          "#fbbf24",
+          "#fcd34d",
+          "#fef3c7",
+          "#fffbeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Inter hierarchy",
+        "purpose": "Shared Inter hierarchy with Devanagari fallback."
+      }
+    },
+    "shadows": [
+      {
+        "name": "workspace-card",
+        "value": "0 1px 2px rgb(16 44 43 / 0.035)",
+        "purpose": "Restrained workspace content grouping."
+      },
+      {
+        "name": "workspace-dialog",
+        "value": "0 24px 80px rgb(7 29 28 / 0.25)",
+        "purpose": "Modal separation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "150ms",
+        "purpose": "Shared button state transitions; global reduced-motion rules shorten animation/transition duration."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "medium",
+        "value": "768px"
+      },
+      {
+        "name": "large",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary workspace button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid primary action within workspaces and dialogs.",
+      "html": "<button class=\"ds-primary\">Open inventory</button>",
+      "css": ".ds-primary{background:var(--color-brand-600,#0f766e);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer;transition:background-color 150ms,transform 150ms}.ds-primary:hover{background:#115e59}.ds-primary:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-primary:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Secondary workspace button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered secondary action.",
+      "html": "<button class=\"ds-secondary\">Scan property</button>",
+      "css": ".ds-secondary{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:8px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer}.ds-secondary:hover{background:var(--surface-2,#e5efed)}.ds-secondary:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-secondary:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Shared field surface, border and brand focus.",
+      "html": "<input class=\"ds-field\" aria-label=\"Search inventory\" placeholder=\"Search inventory\" />",
+      "css": ".ds-field{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:8px;height:40px;padding:0 12px;font:400 14px Inter,sans-serif;max-width:100%}.ds-field::placeholder{color:var(--subtle,#587371)}.ds-field:hover{border-color:#14b8a6}.ds-field:focus-visible{border-color:#14b8a6;outline:2px solid #14b8a626;outline-offset:0}"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Local forest navigation context.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><a class=\"ds-nav-item\" href=\"#inventory\" aria-current=\"page\">Inventory</a><a class=\"ds-nav-item\" href=\"#leads\">Leads</a></nav>",
+      "css": ".ds-nav{background:#0b2927;padding:12px;width:208px;border-radius:0;font:500 13px Inter,sans-serif}.ds-nav-item{display:block;padding:10px 12px;border-radius:8px;color:#b4d0c8;text-decoration:none}.ds-nav-item[aria-current]{background:#245b4f;color:#fff;font-weight:650}.ds-nav-item:hover{background:#153d38;color:#eefbf7}.ds-nav-item:focus-visible{outline:2px solid #90dfc1;outline-offset:2px}"
+    },
+    {
+      "name": "Workspace filter chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Compact selected/unselected filter affordance.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Available</button>",
+      "css": ".ds-chip{background:var(--surface,#fbfefd);color:var(--muted,#496564);border:1px solid var(--line,#c9ddda);border-radius:7px;min-height:32px;padding:4px 12px;font:500 14px Inter,sans-serif;cursor:pointer}.ds-chip[aria-pressed=true]{background:#0f766e;border-color:#0f766e;color:#fff}.ds-chip:hover{border-color:#14b8a6}.ds-chip:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-chip:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Workspace card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Bordered content grouping with restrained depth.",
+      "html": "<section class=\"ds-card\"><strong>Available inventory</strong><p>Your firm's confirmed available properties.</p></section>",
+      "css": ".ds-card{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:12px;padding:16px;box-shadow:0 1px 2px rgb(16 44 43 / .035);font:400 14px Inter,sans-serif}.ds-card strong{font-weight:700}.ds-card p{margin:6px 0 0;color:var(--muted,#496564);font-size:13px}"
+    },
+    {
+      "name": "Dashboard metric",
+      "kind": "custom",
+      "refersTo": "dashboard-metric",
+      "description": "Text and data hierarchy within the contiguous dashboard grid.",
+      "html": "<a class=\"ds-metric\" href=\"#inventory\"><span>Inventory records</span><strong>\u2014</strong><small>Current non-archived ledger records</small></a>",
+      "css": ".ds-metric{display:block;padding:16px;background:var(--surface,#fbfefd);border:1px solid var(--line,#c9ddda);color:var(--fg,#102c2b);text-decoration:none;font:500 12px Inter,sans-serif}.ds-metric strong{display:block;margin-top:6px;font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.ds-metric small{display:block;margin-top:4px;font-size:11px;color:var(--muted,#496564)}.ds-metric:hover{background:var(--surface-2,#e5efed)}.ds-metric:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Compact operating workspace",
+    "overview": "Property work stays visible through dense, legible information, restrained teal actions and a forest navigation rail. The user confirmed a compact layout with more records and actions. The former purple, oversized card treatment is the confirmed anti-reference.\n\nThis file records implemented reusable styles in `src/app/globals.css`, `src/app/workspace-redesign.css` and shared UI components. It describes the system; it does not certify route, role or interaction acceptance. Marketplace imagery and semantic status colours retain their own content roles.\n",
+    "keyCharacteristics": [
+      "Compact operating surfaces with clear grouping.",
+      "Dark forest navigation in both page themes.",
+      "Inter typography with Devanagari fallback.",
+      "Bordered surfaces, modest corners and tabular numbers."
+    ],
+    "rules": [
+      {
+        "name": "The Scope Rule",
+        "body": "Resolve navigation colours within its local token context; page surface and text tokens do not define navigation contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Input-Space Rule",
+        "body": "Desktop density may reduce padding; coarse-pointer buttons, chips and fields keep a minimum height of (44px). Coarse-pointer narrow fields use (16px) text to support readable entry.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** keep business content and available actions visible within compact groups.",
+      "**Do** use the existing theme and navigation token contexts.",
+      "**Do** retain touch target size when reducing visual spacing.",
+      "**Do** distinguish source styling coverage from rendered and interaction verification."
+    ],
+    "donts": [
+      "**Don't** reintroduce the former purple oversized workspace treatment.",
+      "**Don't** use presentation changes to alter permissions, routes or data contracts.",
+      "**Don't** treat every component as a large floating card."
+    ]
+  }
+}

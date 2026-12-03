@@ -19,7 +19,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 24 }}>
               <button
                 onClick={() => retry()}
-                style={{ background: '#4F46E5', color: '#fff', border: 0, borderRadius: 12, padding: '12px 20px', fontWeight: 700, cursor: 'pointer' }}
+                style={{ background: '#0F766E', color: '#fff', border: 0, borderRadius: 12, padding: '12px 20px', fontWeight: 700, cursor: 'pointer' }}
               >
                 दोबारा कोशिश करें
               </button>

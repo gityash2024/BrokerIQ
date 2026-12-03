@@ -4,7 +4,7 @@ export function PageShell({ children, transparentHeader }: { children: React.Rea
   return (
     <>
       <SiteHeader transparent={transparentHeader} />
-      <main>{children}</main>
+      <main className="customer-surface">{children}</main>
     </>
   );
 }
