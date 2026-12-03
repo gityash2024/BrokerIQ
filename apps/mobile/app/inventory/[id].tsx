@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { View, Linking, Share, Pressable, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as ImagePicker from '@/lib/image-picker';
@@ -32,7 +33,7 @@ import {
 import { api, API_URL, assertAccountContext, authStore, captureAccountContext, errorMessage, uploadUri } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
-import { Txt, Button, ErrorView, Sheet } from '@/ui';
+import { Txt, Button, ErrorView, IconBtn, Sheet } from '@/ui';
 import { toast } from '@/lib/toast';
 import { SharePhotoFilesButton } from '@/components/share-photo-files-button';
 import { SourceImage } from '@/launch/source-image';
@@ -54,13 +55,18 @@ import {
   Layers,
   Maximize2,
   Compass,
+  MoreHorizontal,
   Calendar,
 } from 'lucide-react-native';
 
 export default function PropertyDetail() {
   const { id, share } = useLocalSearchParams<{ id: string; share?: string }>();
   const { c, isDark } = useTheme();
-  const { width } = useWindowDimensions();
+  const [moreActionsOpen, setMoreActionsOpen] = useState(false);
+  const { width, fontScale } = useWindowDimensions();
+  const compactFooter = width / Math.max(1, fontScale) < 320;
+  const stackPropertyActions = width / Math.max(1, fontScale) < 360;
+  const insets = useSafeAreaInsets();
   const expanded = width >= 900;
   const { user } = useAuth();
   const isAdmin = user?.role === 'BROKER_ADMIN';
@@ -190,7 +196,7 @@ export default function PropertyDetail() {
 
   return (
     <BrokerScreen title={item ? inventoryTitle(item) : 'Property details'} subtitle={item?.sector ? `📍 ${item.sector}` : undefined} back>
-      <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 4, gap: 10, paddingBottom: 80 }}>
+      <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 4, gap: 10, paddingBottom: 80 + insets.bottom }}>
         {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
         {q.isPending && <InlineLoader style={{ padding: 40 }} />}
 
@@ -356,14 +362,14 @@ export default function PropertyDetail() {
             </View>
 
             {/* Quick Action Badges: 1-Tap Assignee Reassign & Auto Match Leads */}
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: stackPropertyActions ? 'column' : 'row', gap: 10 }}>
               {/* Assignee Card with 1-Tap Quick Change */}
               <TouchableOpacity
                 activeOpacity={0.75}
                 disabled={!canAssign}
                 onPress={() => (canAssign ? setReassignOpen(true) : toast.info('Only Broker Admin can re-assign properties'))}
                 style={{
-                  flex: 1,
+                  flex: stackPropertyActions ? undefined : 1,
                   padding: 14,
                   borderRadius: 18,
                   backgroundColor: isDark ? '#141828' : c.surface,
@@ -406,7 +412,7 @@ export default function PropertyDetail() {
                 activeOpacity={0.75}
                 onPress={() => setMatchLeadsOpen(true)}
                 style={{
-                  flex: 1,
+                  flex: stackPropertyActions ? undefined : 1,
                   padding: 14,
                   borderRadius: 18,
                   backgroundColor: isDark ? '#1A1424' : '#FFF9F2',
@@ -759,15 +765,15 @@ export default function PropertyDetail() {
             bottom: 0,
             left: 0,
             right: 0,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 22,
-            backgroundColor: isDark ? 'rgba(15, 18, 32, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+            paddingHorizontal: 8,
+            paddingTop: 8,
+            paddingBottom: 8 + insets.bottom,
+            backgroundColor: c.surface,
             borderTopWidth: 1,
-            borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : c.line,
+            borderTopColor: c.line,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 10,
+            gap: 4,
           }}
         >
           {primaryContact?.phone ? (
@@ -808,18 +814,27 @@ export default function PropertyDetail() {
             </TouchableOpacity>
           ) : null}
 
-          <Button title="Share" variant="secondary" style={{ flex: 1, height: 48, borderRadius: 16 }} onPress={() => setShareWithLead(true)} />
-          <NativeInventoryRecordActions item={item} edit={false} onArchived={() => goBack('/(broker)/inventory')} />
+          <Button title={compactFooter ? undefined : 'Share'} accessibilityLabel="Share property" icon={compactFooter ? <Share2 size={20} color={c.fg} /> : undefined} variant="secondary" style={{ flex: 1, minWidth: compactFooter ? 48 : 64, height: 48, borderRadius: 9, paddingHorizontal: 8 }} onPress={() => setShareWithLead(true)} />
 
-          {canEdit && <Button title="Move" variant="secondary" onPress={() => router.push({ pathname: '/inventory-edit', params: { id, move: '1' } })} />}
+
+
           <Button
-            title="Edit"
+            title={compactFooter ? undefined : 'Edit'}
+            accessibilityLabel="Edit property"
+            icon={compactFooter ? <Edit3 size={20} color={c.onPrimary} /> : undefined}
             disabled={!canEdit}
-            style={{ flex: 1.2, height: 48, borderRadius: 16 }}
+            style={{ flex: 1, minWidth: compactFooter ? 48 : 56, height: 48, borderRadius: 9, paddingHorizontal: 8 }}
             onPress={() => router.push(`/inventory-edit?id=${id}` as any)}
           />
+          <IconBtn accessibilityLabel="More property actions" onPress={() => setMoreActionsOpen(true)}><MoreHorizontal size={20} color={c.fg} /></IconBtn>
         </View>
       )}
+      <Sheet open={moreActionsOpen} onClose={() => setMoreActionsOpen(false)} title="Property actions">
+        {item && <>
+          {canEdit && <Button title="Move" variant="secondary" onPress={() => { setMoreActionsOpen(false); router.push({ pathname: '/inventory-edit', params: { id, move: '1' } }); }} />}
+          <NativeInventoryRecordActions item={item} edit={false} inline onOpen={() => setMoreActionsOpen(false)} onArchived={() => goBack('/(broker)/inventory')} />
+        </>}
+      </Sheet>
 
       {/* 1-Tap Quick Assignee Selection Sheet */}
       <Sheet open={canAssign && reassignOpen} onClose={() => setReassignOpen(false)} title="Change Assignee">

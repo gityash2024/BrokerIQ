@@ -1,4 +1,9 @@
 {
-  "prompt": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records.",
-  "createdAt": "2026-12-03T11:19:13.435Z"
+  "prompt": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+  "createdAt": "2026-12-03T15:59:43.196774+00:00",
+  "route": "/broker/leads/requirements/new",
+  "dimensions": [
+    1440,
+    1000
+  ]
 }

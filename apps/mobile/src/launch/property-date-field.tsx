@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { normalizePropertyDate, propertyDateSchema, displayCalendarDate, parseCalendarInput } from '@brokeriq/shared';
-import { useTheme } from '@/lib/theme';
+import { fonts, useTheme } from '@/lib/theme';
+import { CalendarDays, X } from 'lucide-react-native';
 import { Button, Txt } from '@/ui';
 
 /** Calendar dates stay date-only: no UTC conversion can move the selected day. */
-export function PropertyDateField({ label, value, onChange }: { label: string; value?: string | null; onChange: (date: string | null) => void }) {
+export function PropertyDateField({ label, value, onChange, compact = false }: { label: string; value?: string | null; onChange: (date: string | null) => void; compact?: boolean }) {
   const { c } = useTheme();
   const [manual, setManual] = useState(displayCalendarDate(String(normalizePropertyDate(value) || '')));
   useEffect(() => setManual(displayCalendarDate(String(normalizePropertyDate(value) || ''))), [value]);
@@ -28,12 +29,13 @@ export function PropertyDateField({ label, value, onChange }: { label: string; v
   return (
     <View style={{ gap: 6 }}>
       <Txt v="small">{label}</Txt>
+      <View style={{ flexDirection: compact ? 'row' : 'column', gap: 6 }}>
       <TextInput
         accessibilityLabel={`Enter ${label} manually`}
         value={manual}
         placeholder="DD/MM/YYYY"
         placeholderTextColor={c.muted}
-        style={{ borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, color: c.fg }}
+        style={{ flex: compact ? 1 : undefined, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: 9, padding: 12, color: c.fg, fontFamily: fonts.body, fontSize: 15 }}
         onChangeText={(next) => {
           setManual(next);
           const iso = parseCalendarInput(next);
@@ -41,12 +43,15 @@ export function PropertyDateField({ label, value, onChange }: { label: string; v
         }}
       />
       <Button
-        title={value ? displayCalendarDate(String(normalizePropertyDate(value))) : 'Select date'}
+        title={compact ? undefined : value ? displayCalendarDate(String(normalizePropertyDate(value))) : 'Select date'}
         accessibilityLabel={label}
+        icon={compact ? <CalendarDays size={20} color={c.brand} /> : undefined}
+        style={compact ? { width: 48, minWidth: 48, paddingHorizontal: 0 } : undefined}
         variant="secondary"
         onPress={show}
       />
-      {!!value && <Button title={`Clear ${label}`} size="sm" variant="ghost" onPress={() => onChange(null)} />}
+      {!!value && <Button title={compact ? undefined : `Clear ${label}`} accessibilityLabel={`Clear ${label}`} icon={compact ? <X size={18} color={c.muted} /> : undefined} style={compact ? { width: 48, minWidth: 48, paddingHorizontal: 0 } : undefined} size="sm" variant="ghost" onPress={() => onChange(null)} />}
+      </View>
       {open && (
         <>
           <DateTimePicker value={selected} mode="date" onChange={(_, date) => date && change(date)} />

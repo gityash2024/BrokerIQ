@@ -52,10 +52,10 @@ afterEach(() => {
   act(() => tree?.unmount());
   jest.clearAllMocks();
 });
-function render(role: string, delegatedPermissions: string[] = [], property = item) {
+function render(role: string, delegatedPermissions: string[] = [], property = item, compact = false) {
   (useAuth as jest.Mock).mockReturnValue({ user: { role, delegatedPermissions } });
   act(() => {
-    tree = create(<PropertyCard item={property} />);
+    tree = create(<PropertyCard item={property} compact={compact} />);
   });
   const label = tree.root.findAllByType('Text').find((node: any) => String(node.props.children).includes('Review availability'));
   let control = label?.parent;
@@ -76,4 +76,24 @@ it.each(['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'])('opens a property 
   expect(control).toBeDefined();
   act(() => control.props.onPress());
   expect(router.push).toHaveBeenCalledWith({ pathname: '/inventory-edit', params: { id: 'owned-inventory', makeAvailable: '1' } });
+});
+
+it('keeps the compact ledger review action disabled without delegated edit permission', () => {
+  const control = render('SUB_BROKER_ADMIN', ['inventory:view'], item, true);
+  expect(control.props.disabled).toBe(true);
+});
+it('preserves the CRM share destination in compact ledger rows', () => {
+  render('BROKER_ADMIN', [], item, true);
+  const control = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Share property in CRM Inbox' && typeof node.props.onPress === 'function')[0];
+  act(() => control.props.onPress());
+  expect(router.push).toHaveBeenCalledWith('/inventory/owned-inventory?share=1');
+});
+it('keeps compact row selection separate from opening the property', () => {
+  (useAuth as jest.Mock).mockReturnValue({ user: { role: 'BROKER_ADMIN' } });
+  const onSelect = jest.fn();
+  act(() => { tree = create(<PropertyCard item={item} compact selected={false} onSelect={onSelect} />); });
+  const control = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Property 384' && typeof node.props.onPress === 'function')[0];
+  act(() => control.props.onPress());
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(router.push).not.toHaveBeenCalled();
 });

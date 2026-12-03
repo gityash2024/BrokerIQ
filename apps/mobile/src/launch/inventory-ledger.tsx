@@ -4,7 +4,7 @@ import { View, FlatList, Pressable, Switch } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { SlidersHorizontal, Search, X, Check, Building2, Flame, User } from 'lucide-react-native';
+import { SlidersHorizontal, Search, X, Check, Building2, Flame, User, CheckCircle2, KeyRound, Tag, MoreHorizontal } from 'lucide-react-native';
 import { inventoryDateFilter, inventoryFilterDay, type PagedLedger, type LedgerItem } from '@brokeriq/shared';
 import { ListJumpControls, resultPage, useListJump } from '@/components/list-jump';
 import { api, qs, errorMessage } from '@/lib/api';
@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { useDebounced } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
-import { Txt, Input, Button, Sheet, Chip, Row } from '@/ui';
+import { Txt, Input, Button, Sheet, Chip, Row, IconBtn } from '@/ui';
 import { BrokerScreen } from '@/launch/screen';
 import { ChoiceField } from '@/launch/form';
 import { NativeInventoryFilterFields } from './inventory-filter-fields';
@@ -129,7 +129,14 @@ export function InventoryLedger() {
   const count = Object.values(filters).filter(Boolean).length;
 
   return (
-    <BrokerScreen title="All Inventory" subtitle={stats.data ? `${stats.data.total} records · ${stats.data.available} available` : 'Property ledger'}>
+    <BrokerScreen title="All Inventory" subtitle={stats.data ? `${stats.data.total} records · ${stats.data.available} available` : 'Property ledger'} toolbar={
+                <NativeInventoryEntryActions compact
+                  params={{
+                    ...(filters.folderSector ? { sector: filters.folderSector } : {}),
+                    ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}),
+                  }}
+                />
+      }>
       <View style={{ flex: 1 }}>
         <FlatList
           ref={list}
@@ -139,80 +146,13 @@ export function InventoryLedger() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <>
-              <View style={{ gap: 12 }}>
-                <NativeInventoryEntryActions
-                  params={{
-                    ...(filters.folderSector ? { sector: filters.folderSector } : {}),
-                    ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}),
-                  }}
-                />
-                <NativeInventoryFolderControls
-                  onCreated={(folder) =>
-                    setFilters({
-                      ...filters,
-                      folderSector: folder.kind === 'SECTOR' ? folder.label : '',
-                      customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
-                    })
-                  }
-                />
-                {!!folders.data?.length && (
-                  <ChoiceField
-                    label="Inventory folder"
-                    value={filters.customFolderId || filters.folderSector}
-                    choices={folders.data.map(({ id, kind, label }) => (kind === 'CUSTOM' ? id : label))}
-                    labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))}
-                    emptyLabel="All folders"
-                    onChange={(value) => {
-                      const folder = folders.data.find(({ id, label }) => id === value || label === value);
-                      setFilters({
-                        ...filters,
-                        folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
-                        customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
-                      });
-                    }}
-                  />
-                )}
-                <NativeInventoryTabs active="/broker/inventory/data" />
-                <Txt v="caption" color="muted">
-                  Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
-                </Txt>
-
-                {/* CRED Luxury Metrics Cards */}
-                {stats.data && (
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    {[
-                      { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
-                      { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
-                      { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
-                    ].map((stat, i) => (
-                      <View
-                        key={i}
-                        style={{
-                          flex: 1,
-                          backgroundColor: c.surface,
-                          borderWidth: 1,
-                          borderColor: `${c.line}90`,
-                          borderRadius: 14,
-                          paddingVertical: 10,
-                          paddingHorizontal: 12,
-                        }}
-                      >
-                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '600', letterSpacing: 0.4 }}>
-                          {stat.label}
-                        </Txt>
-                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '600', marginTop: 2, color: stat.tone }}>
-                          {Number(stat.value).toLocaleString('en-IN')}
-                        </Txt>
-                      </View>
-                    ))}
-                  </View>
-                )}
+              <View style={{ gap: 8, paddingTop: 8 }}>
 
                 {/* Search Bar & Filter Button */}
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Input
                     accessibilityLabel="Search inventory"
-                    placeholder="Property ID, house, locality, contact…"
+                    placeholder="Search inventory"
                     value={search}
                     onChangeText={setSearch}
                     icon={<Search size={18} color={c.muted} />}
@@ -242,6 +182,11 @@ export function InventoryLedger() {
                   <Pressable
                     onPress={() => setFilters(resetFilters)}
                     style={{
+                      minHeight: 48,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderRadius: 14,
@@ -266,8 +211,10 @@ export function InventoryLedger() {
                   <Pressable
                     onPress={() => setFilters({ ...filters, onlyMine: filters.onlyMine === 'true' ? '' : 'true' })}
                     style={{
+                      minHeight: 48,
                       flexDirection: 'row',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
@@ -299,6 +246,11 @@ export function InventoryLedger() {
                       })
                     }
                     style={{
+                      minHeight: 48,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderRadius: 14,
@@ -307,6 +259,7 @@ export function InventoryLedger() {
                       backgroundColor: filters.availability === 'AVAILABLE' ? `${c.success}20` : c.surface,
                     }}
                   >
+                    <CheckCircle2 size={15} color={c.muted} />
                     <Txt
                       v="caption"
                       style={{
@@ -315,7 +268,7 @@ export function InventoryLedger() {
                         color: filters.availability === 'AVAILABLE' ? c.success : c.fg,
                       }}
                     >
-                      🟢 Available
+                      Available
                     </Txt>
                   </Pressable>
 
@@ -323,6 +276,11 @@ export function InventoryLedger() {
                   <Pressable
                     onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'RENT' ? '' : 'RENT' })}
                     style={{
+                      minHeight: 48,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderRadius: 14,
@@ -331,6 +289,7 @@ export function InventoryLedger() {
                       backgroundColor: filters.purpose === 'RENT' ? `${c.brand}20` : c.surface,
                     }}
                   >
+                    <KeyRound size={15} color={c.muted} />
                     <Txt
                       v="caption"
                       style={{
@@ -339,7 +298,7 @@ export function InventoryLedger() {
                         color: filters.purpose === 'RENT' ? c.brand : c.fg,
                       }}
                     >
-                      🔑 Rent
+                      Rent
                     </Txt>
                   </Pressable>
 
@@ -347,6 +306,11 @@ export function InventoryLedger() {
                   <Pressable
                     onPress={() => setFilters({ ...filters, purpose: filters.purpose === 'SALE' ? '' : 'SALE' })}
                     style={{
+                      minHeight: 48,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderRadius: 14,
@@ -355,6 +319,7 @@ export function InventoryLedger() {
                       backgroundColor: filters.purpose === 'SALE' ? '#F59E0B20' : c.surface,
                     }}
                   >
+                    <Tag size={15} color={c.muted} />
                     <Txt
                       v="caption"
                       style={{
@@ -363,7 +328,7 @@ export function InventoryLedger() {
                         color: filters.purpose === 'SALE' ? '#F59E0B' : c.fg,
                       }}
                     >
-                      🏷️ Sale
+                      Sale
                     </Txt>
                   </Pressable>
 
@@ -373,6 +338,11 @@ export function InventoryLedger() {
                       key={s.sector}
                       onPress={() => setFilters({ ...filters, sector: filters.sector === s.sector ? '' : s.sector })}
                       style={{
+                        minHeight: 48,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 5,
                         paddingHorizontal: 13,
                         paddingVertical: 7,
                         borderRadius: 14,
@@ -399,7 +369,7 @@ export function InventoryLedger() {
                   <Txt v="caption" color="muted">
                     {count ? `${count} filters applied` : 'All properties'}
                   </Txt>
-                  <Pressable
+                  <Pressable style={{ minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' }}
                     onPress={() => {
                       setSelecting(!selecting);
                       setSelected([]);
@@ -423,10 +393,11 @@ export function InventoryLedger() {
           }
           data={rows}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: 28 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 28 }}
           renderItem={({ item }) => (
             <View style={{ gap: 6 }}>
               <PropertyCard
+                compact
                 item={item}
                 selected={selecting ? selected.includes(item.id) : undefined}
                 onSelect={() => {
@@ -434,41 +405,7 @@ export function InventoryLedger() {
                   setSelected(selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id]);
                 }}
               />
-              {!selecting && (
-                <Row wrap gap={8}>
-                  <Row gap={5}>
-                    <Txt v="caption" color="muted">
-                      {item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}
-                    </Txt>
-                    <Switch
-                      accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
-                      value={item.availability === 'AVAILABLE'}
-                      disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
-                      onValueChange={() =>
-                        router.push({
-                          pathname: '/inventory-edit',
-                          params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
-                        })
-                      }
-                    />
-                  </Row>
-                  <Button
-                    title="Make available"
-                    disabled={!canEdit || item.canEdit === false}
-                    size="sm"
-                    variant="secondary"
-                    onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
-                  />
-                  <Button
-                    title="Mark rented out"
-                    disabled={!canEdit || item.canEdit === false}
-                    size="sm"
-                    variant="secondary"
-                    onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } })}
-                  />
-                  <NativeInventoryRecordActions item={item} />
-                </Row>
-              )}
+              {!selecting && <LedgerAvailabilityActions item={item} canEdit={canEdit} />}
             </View>
           )}
           refreshing={query.isRefetching}
@@ -553,6 +490,69 @@ export function InventoryLedger() {
           </View>
         }
       >
+                <NativeInventoryFolderControls
+                  onCreated={(folder) =>
+                    setFilters({
+                      ...filters,
+                      folderSector: folder.kind === 'SECTOR' ? folder.label : '',
+                      customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
+                    })
+                  }
+                />
+                {!!folders.data?.length && (
+                  <ChoiceField
+                    label="Inventory folder"
+                    value={filters.customFolderId || filters.folderSector}
+                    choices={folders.data.map(({ id, kind, label }) => (kind === 'CUSTOM' ? id : label))}
+                    labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))}
+                    emptyLabel="All folders"
+                    onChange={(value) => {
+                      const folder = folders.data.find(({ id, label }) => id === value || label === value);
+                      setFilters({
+                        ...filters,
+                        folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
+                        customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
+                      });
+                    }}
+                  />
+                )}
+                <NativeInventoryTabs active="/broker/inventory/data" />
+                <Txt v="caption" color="muted">
+                  Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
+                </Txt>
+
+                {/* CRED Luxury Metrics Cards */}
+                {stats.data && (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    {[
+                      { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
+                      { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
+                      { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
+                    ].map((stat, i) => (
+                      <View
+                        key={i}
+                        style={{
+                          flex: 1,
+                          backgroundColor: c.surface,
+                          borderWidth: 1,
+                          borderColor: `${c.line}90`,
+                          borderRadius: 14,
+                          paddingVertical: 10,
+                          paddingHorizontal: 12,
+                        }}
+                      >
+                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '600', letterSpacing: 0.4 }}>
+                          {stat.label}
+                        </Txt>
+                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '600', marginTop: 2, color: stat.tone }}>
+                          {Number(stat.value).toLocaleString('en-IN')}
+                        </Txt>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+
         <NativeInventoryFilterFields
           filters={filters}
           setFilters={setFilters}
@@ -568,4 +568,46 @@ export function InventoryLedger() {
 
 export function hasLedgerFilters(params: Record<string, unknown>) {
   return params.view === 'ledger' || Object.keys(initial).some((key) => typeof params[key] === 'string');
+}
+
+
+function LedgerAvailabilityActions({ item, canEdit }: { item: LedgerItem; canEdit: boolean }) {
+  const { c } = useTheme();
+  const [open, setOpen] = useState(false);
+  return <>
+    <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 }}>
+      <Row gap={5}>
+        <Txt v="caption" color="muted">{item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}</Txt>
+        <Switch
+          accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
+          value={item.availability === 'AVAILABLE'}
+          disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
+          onValueChange={() =>
+            router.push({
+              pathname: '/inventory-edit',
+              params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
+            })
+          }
+        />
+      </Row>
+      <IconBtn accessibilityLabel={`More property actions ${item.propertyCode || ''}`} onPress={() => setOpen(true)}><MoreHorizontal size={20} color={c.muted} /></IconBtn>
+    </View>
+    <Sheet open={open} onClose={() => setOpen(false)} title="Property actions">
+      <Button
+        title="Make available"
+        disabled={!canEdit || item.canEdit === false}
+        size="sm"
+        variant="secondary"
+        onPress={() => { setOpen(false); router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } }); }}
+      />
+      <Button
+        title="Mark rented out"
+        disabled={!canEdit || item.canEdit === false}
+        size="sm"
+        variant="secondary"
+        onPress={() => { setOpen(false); router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } }); }}
+      />
+      <NativeInventoryRecordActions item={item} inline onOpen={() => setOpen(false)} />
+    </Sheet>
+  </>;
 }

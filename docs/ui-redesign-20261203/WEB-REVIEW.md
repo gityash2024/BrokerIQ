@@ -12,3 +12,6 @@ Private operational screenshots and sessions remain outside Git. Current Web cap
 
 ## Verdict boundaries
 The reviewers returned `ship` at their respective finite correction scopes. This is not a whole-product or every-action acceptance claim. Final optimized-server route probes and signed candidate verification are separate release gates. Physical Android/iOS acceptance, unavailable-record cases and external provider delivery remain explicitly unverified. Production remains on hold.
+
+## Latest finish verification
+The compact form families received35 breadth observations at390/768/1440/1920/2560 plus10 settled five-step Listing views. Next/Review/Back preserved existing values with zero Listing writes. The finite Web density reviewer cleared all eligible corrections. The final public site build passed;40 gallery observations across desktop/phone and light/dark had zero overflow/page errors,12 keyboard assertions passed, and all10 screenshot plus4 PDF HTTP bytes matched recorded SHA256. All42 PDF pages were rendered and inspected. No whole-product or physical-device claim follows from these checks.

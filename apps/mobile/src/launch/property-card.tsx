@@ -36,7 +36,7 @@ import { errorMessage } from '@/lib/api';
 import { NativeCard } from './screen';
 import { useAuth } from '@/lib/auth';
 
-export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; selected?: boolean; onSelect?: () => void }) {
+export function PropertyCard({ item, selected, onSelect, compact = false }: { item: LedgerItem; selected?: boolean; onSelect?: () => void; compact?: boolean }) {
   const { c } = useTheme();
   const { user } = useAuth();
   const phone = item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone;
@@ -50,6 +50,69 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
   })();
 
   const cleanPhone = phone ? phone.replace(/\D/g, '').slice(-10) : '';
+  const canReviewAvailability = hasDelegatedAccess(user, 'inventory', 'edit');
+
+  const openProperty = () => (onSelect && selected !== undefined ? onSelect() : router.push(`/inventory/${item.id}` as any));
+  const reviewAvailability = () => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } });
+  const callContact = () => Linking.openURL(`tel:${phone}`).catch((error) => toast.error(errorMessage(error)));
+  const whatsAppContact = () =>
+    Linking.openURL(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(clientPropertyShare(item))}`).catch((error) =>
+      toast.error(errorMessage(error)),
+    );
+  const shareProperty = () => router.push(`/inventory/${item.id}?share=1` as any);
+
+  if (compact) {
+    const photo = item.agentCoverPhotoUrl || item.photoUrls?.[0];
+    const price = item.purpose === 'RENT' && item.monthlyRent != null
+      ? formatINR(item.monthlyRent)
+      : item.totalSalePrice != null
+        ? formatINR(item.totalSalePrice)
+        : item.ratePerArea != null
+          ? `${formatINR(item.ratePerArea)}/${item.rateAreaUnit || 'sq.ft'}`
+          : inventoryPrice(item);
+    const availability = item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented' : item.availability === 'SOLD' ? 'Sold' : 'Check availability';
+    const facts = [
+      item.bhk ? `${item.bhk} ${item.roomKind || 'BHK'}` : item.roomKind === 'STUDIO' ? 'Studio' : null,
+      floorLabel(item.floor),
+      item.area != null ? `${item.area} ${item.areaUnit?.replace(/_/g, ' ').toLowerCase() ?? 'sq.ft'}` : null,
+      item.furnishing ? readableValue(item.furnishing) : null,
+    ].filter(Boolean);
+    const source = `${item.sourceType === 'PDF_REGISTER' ? 'Register' : readableValue(item.sourceType)}${item.pageNo ? ` · P.${item.pageNo}` : ''}`;
+    const actionStyle = { width: 48, height: 48, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: 9, backgroundColor: c.surface2 };
+    return (
+      <NativeCard style={{ backgroundColor: c.surface, padding: 12, gap: 6, borderRadius: 10, borderWidth: 1, borderColor: selected ? c.brand : c.line, shadowOpacity: 0 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Property ${item.houseNo ?? item.id}`} onLongPress={onSelect} onPress={openProperty} style={{ flexDirection: 'row', gap: 10, minHeight: 88 }}>
+          {photo ? <Image source={{ uri: photo }} contentFit="cover" accessibilityLabel="Property photograph" style={{ width: 72, height: 88, borderRadius: 8 }} /> : null}
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Txt v="caption" color="muted" numberOfLines={1}>{[item.purpose || 'PROPERTY', item.sector || 'Locality not recorded', item.propertyCode].filter(Boolean).join(' · ')}</Txt>
+            <Txt v="title" numberOfLines={1}>{inventoryTitle(item)}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
+              <Txt v="h3">{price}</Txt>
+              {item.purpose === 'RENT' && item.monthlyRent != null ? <Txt v="caption" color="muted">/ month</Txt> : null}
+              <Txt v="caption" color="fg">{availability}</Txt>
+            </View>
+            {!!facts.length && <Txt v="caption" color="muted">{facts.join(' · ')}</Txt>}
+          </View>
+          <ChevronRight size={17} color={c.muted} style={{ alignSelf: 'center' }} />
+        </Pressable>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {!!inventoryAvailabilityDate(item) && <Txt v="caption" color="muted">From {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</Txt>}
+          {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && <Txt v="caption" color="brand">{item.matchingLeadsCount} leads match</Txt>}
+        </View>
+        {isStale && <Pressable accessibilityRole="button" disabled={!canReviewAvailability} onPress={reviewAvailability} style={{ minHeight: 48, justifyContent: 'center' }}><Txt v="caption" color="muted">Unverified &gt;7d · Review availability</Txt></Pressable>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Txt v="caption" color="muted" numberOfLines={1}>{source}</Txt>
+            <Txt v="caption" color="muted" numberOfLines={1}>{item.assignedTo?.name ? `${item.assignedTo.name}${item.assignedTo.role ? ` · ${item.assignedTo.role === 'BROKER_ADMIN' ? 'Admin' : 'Agent'}` : ''}` : 'Unassigned'}</Txt>
+          </View>
+          {item.verificationStatus === 'VERIFIED' && <CheckCircle2 size={16} color={c.success} accessibilityLabel="Source reviewed" />}
+          {phone ? <Pressable accessibilityRole="button" accessibilityLabel="Call contact" onPress={callContact} style={actionStyle}><Phone size={18} color={c.fg} /></Pressable> : null}
+          {cleanPhone ? <Pressable accessibilityRole="button" accessibilityLabel="WhatsApp contact" onPress={whatsAppContact} style={actionStyle}><MessageCircle size={18} color={c.brand} /></Pressable> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="Share property in CRM Inbox" onPress={shareProperty} style={actionStyle}><Share2 size={18} color={c.brand} /></Pressable>
+        </View>
+      </NativeCard>
+    );
+  }
 
   return (
     <NativeCard
@@ -75,7 +138,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         accessibilityRole="button"
         accessibilityLabel={`Property ${item.houseNo ?? item.id}`}
         onLongPress={onSelect}
-        onPress={() => (onSelect && selected !== undefined ? onSelect() : router.push(`/inventory/${item.id}` as any))}
+        onPress={openProperty}
         style={{ gap: 12 }}
       >
         {/* Top Header: Purpose & Sector Kicker + Availability Badge */}
@@ -140,7 +203,7 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
             <Txt
               v="caption"
               style={{
-                color: item.availability === 'AVAILABLE' ? c.success : item.availability === 'RENTED' || item.availability === 'SOLD' ? '#EF4444' : c.muted,
+                color: c.fg,
                 fontWeight: '600',
                 fontSize: 11,
               }}
@@ -226,8 +289,8 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
 
           {isStale && (
             <Pressable
-              disabled={!hasDelegatedAccess(user, 'inventory', 'edit')}
-              onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
+              disabled={!canReviewAvailability}
+              onPress={reviewAvailability}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -360,9 +423,13 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         {phone && (
           <Pressable
             accessibilityLabel="Call contact"
-            onPress={() => Linking.openURL(`tel:${phone}`).catch((error) => toast.error(errorMessage(error)))}
+            onPress={callContact}
             style={{
               padding: 9,
+              minWidth: 48,
+              minHeight: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
               borderRadius: 10,
               backgroundColor: c.surface2,
               borderWidth: 1,
@@ -377,13 +444,13 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         {cleanPhone ? (
           <Pressable
             accessibilityLabel="WhatsApp contact"
-            onPress={() =>
-              Linking.openURL(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(clientPropertyShare(item))}`).catch((error) =>
-                toast.error(errorMessage(error)),
-              )
-            }
+            onPress={whatsAppContact}
             style={{
               padding: 9,
+              minWidth: 48,
+              minHeight: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
               borderRadius: 10,
               backgroundColor: '#25D36618',
               borderWidth: 1,
@@ -397,9 +464,13 @@ export function PropertyCard({ item, selected, onSelect }: { item: LedgerItem; s
         {/* Standard Share */}
         <Pressable
           accessibilityLabel="Share property in CRM Inbox"
-          onPress={() => router.push(`/inventory/${item.id}?share=1` as any)}
+          onPress={shareProperty}
           style={{
             padding: 9,
+              minWidth: 48,
+              minHeight: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
             borderRadius: 10,
             backgroundColor: `${c.brand}18`,
             borderWidth: 1,

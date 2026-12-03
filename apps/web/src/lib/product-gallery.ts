@@ -13,7 +13,7 @@ const android = (file: string, label: string) => ({
 // Actual current UI captures; provenance: docs/ui-redesign-20261203/GALLERY-PROVENANCE.json.
 // Download and release information continues to come from the verified release manifest.
 export const productGalleries = [
-  { title: 'Customer portal', screenshots: [web('customer', 'Fair-rent calculator')] },
+  { title: 'Customer portal', screenshots: [web('customer', 'Rental search and filters')] },
   {
     title: 'Broker workspace',
     screenshots: [

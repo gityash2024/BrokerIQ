@@ -158,6 +158,11 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/app/product-tools.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/app/project/[slug].tsx",
       "callCount": 3,
       "identical": true
@@ -220,6 +225,11 @@
     {
       "file": "apps/mobile/src/components/listing.tsx",
       "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/native-backdrop.tsx",
+      "callCount": 0,
       "identical": true
     },
     {
@@ -290,6 +300,11 @@
     {
       "file": "apps/mobile/src/launch/property-card.tsx",
       "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/property-date-field.tsx",
+      "callCount": 0,
       "identical": true
     },
     {

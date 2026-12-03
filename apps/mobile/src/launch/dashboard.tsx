@@ -181,7 +181,7 @@ function NativeChart({ chart }: { chart: DashboardChart }) {
     </View>
   );
 }
-function NativeMetric({ metric: m, index, compact = false }: { metric: DashboardMetric; index: number; compact?: boolean }) {
+function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metric: DashboardMetric; index: number; compact?: boolean; columns?: number }) {
   const { c } = useTheme();
   const destination = useDashboardDestination()(m.href);
   const { width, fontScale } = useWindowDimensions();
@@ -192,7 +192,7 @@ function NativeMetric({ metric: m, index, compact = false }: { metric: Dashboard
       accessibilityLabel={`${m.label}: ${m.value ?? 'Unavailable'}. ${m.definition}`}
       onPress={destination ? () => router.push(destination as any) : undefined}
       style={{
-        ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: width / Math.max(1, fontScale) >= 600 ? '25%' : '50%' }),
+        ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: columns === 4 ? '25%' : '50%' }),
         padding: 12,
         borderRadius: compact ? 10 : 0,
         borderWidth: compact ? 1 : 0,
@@ -224,6 +224,9 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
   const t = useT();
   const { c } = useTheme();
   const { user } = useAuth();
+  const [contentWidth, setContentWidth] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  const metricColumns = contentWidth / Math.max(1, fontScale) >= 650 ? 4 : 2;
   const [periodOpen, setPeriodOpen] = useState(false);
   const localPeriod = useDashboardPeriod();
   const { days: [days, setDays], custom: [custom, setCustom], applied: [applied, setApplied], error: [error, setError] } = period ?? localPeriod;
@@ -236,7 +239,7 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
   const [showCustom, setShowCustom] = useState(false);
   const currentChart = q.data?.charts.find((chart) => chart.scope === 'current');
   return (
-    <View style={{ gap: 16 }}>
+    <View onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)} style={{ gap: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <Txt v="h3">Reports & insights</Txt>
         <Button size="sm" variant="secondary" title={applied ? 'Custom period' : `${days} days`} onPress={() => setPeriodOpen(true)} />
@@ -286,7 +289,7 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
         <>
           <View style={{ flexDirection: 'row', gap: 0, flexWrap: 'wrap', borderRadius: 10, overflow: 'hidden', backgroundColor: c.surface2 }}>
             {q.data.metrics.slice(0, 4).map((metric, index) => (
-              <NativeMetric key={metric.key} metric={metric} index={index} />
+              <NativeMetric key={metric.key} metric={metric} index={index} columns={metricColumns} />
             ))}
           </View>
           {overview && <View style={{ gap: 10 }}>{overview}</View>}

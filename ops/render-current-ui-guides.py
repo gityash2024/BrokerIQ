@@ -18,7 +18,7 @@ ASSETS = ROOT / 'apps/web/public/product'
 INK, MUTED, BRAND = '#0F172A', '#475569', '#4F46E5'
 SCREENSHOTS = {
     ('broker', 'inventory'): 'ui123-web-broker-inventory.webp',
-    ('broker', 'requirements'): 'ui123-web-broker-capture.webp',
+    ('broker', 'requirements'): 'ui123-web-broker-requirement.webp',
     ('super-admin', 'access'): 'ui123-web-admin-system.webp',
     ('super-admin', 'operations'): 'ui123-web-admin-system.webp',
     ('super-admin', 'policy'): 'ui123-web-admin-modules.webp',

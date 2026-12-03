@@ -391,11 +391,11 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
             </Txt>
           )}
           {markRented && <Txt color="muted">Check the property details. Saving as rented out withdraws its public listing.</Txt>}
-          <NativeCard>
-            <PropertyDateField label="Possession date" value={form.details?.possessionDate} onChange={(date) => changeDetail('possessionDate', date)} />
-          </NativeCard>
+          <NativeCard style={{ padding: 12, gap: 12 }}>
+            <PropertyDateField compact label="Possession date" value={form.details?.possessionDate} onChange={(date) => changeDetail('possessionDate', date)} />
           {!ownerMode && (
-            <NativeCard>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
               <ChoiceField
                 label="Custom folder"
                 value={form.customFolderId}
@@ -404,11 +404,13 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 emptyLabel="None"
                 onChange={(value) => change('customFolderId', value)}
               />
+              </View>
               <NativeInventoryFolderControls
                 onCreated={(folder) => change(folder.kind === 'CUSTOM' ? 'customFolderId' : 'sector', folder.kind === 'CUSTOM' ? folder.id : folder.label)}
               />
-            </NativeCard>
+            </View>
           )}
+          </NativeCard>
           {compactSurvey ? (
             <NativeCard style={{ gap: 10 }}>
               <Row align="flex-start">

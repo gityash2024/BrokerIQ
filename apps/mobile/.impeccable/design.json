@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T12:04:50.803292+00:00",
+  "generatedAt": "2026-12-03T15:50:00+00:00",
   "title": "Design System: BrokerIQ Mobile",
   "extensions": {
     "colorMeta": {
@@ -351,6 +351,11 @@
         "name": "native-loader",
         "value": "ActivityIndicator plus withRepeat(withTiming(size * .68, { duration:780 }), -1, true)",
         "purpose": "Existing request activity; honours reduced motion."
+      },
+      {
+        "name": "ambient-dust",
+        "value": "5px drift over18000ms, reverse repeat",
+        "purpose": "Canvas only; static reduced-motion/inactive fallback; solid content surfaces."
       }
     ],
     "breakpoints": [
@@ -364,7 +369,11 @@
       },
       {
         "name": "metric-expanded",
-        "value": "width / max(1,fontScale) >=600 logical units"
+        "value": "measured content width / max(1,fontScale) >=650 logical units"
+      },
+      {
+        "name": "expanded-content",
+        "value": "width >=900 logical units; pane-aware metric columns"
       }
     ]
   },
@@ -375,7 +384,7 @@
       "refersTo": "button-primary",
       "description": "Flat BrokerIQ primary action with white label; native preview is illustrative.",
       "html": "<button class=\"ds-primary\">Open inventory</button>",
-      "css": ".ds-primary{background:#4F20FF;color:#FFFFFF;border:0;border-radius:9px;padding:10px 16px;min-height:48px;font:600 16px Montserrat,sans-serif;cursor:pointer}.ds-primary:hover{background:#4338CA}.ds-primary:focus-visible{outline:2px solid #4F20FF;outline-offset:3px}.ds-primary:active{transform:scale(.98)}"
+      "css": ".ds-primary{background:#4F20FF;color:#FFFFFF;border:0;border-radius:9px;padding:8px 16px;min-height:48px;font:600 14px Montserrat,sans-serif;cursor:pointer}.ds-primary:hover{background:#4338CA}.ds-primary:focus-visible{outline:2px solid #4F20FF;outline-offset:3px}.ds-primary:active{transform:scale(.98)}"
     },
     {
       "name": "Secondary action",
@@ -383,7 +392,7 @@
       "refersTo": "button-secondary",
       "description": "Themed secondary action with a thin boundary.",
       "html": "<button class=\"ds-secondary\">Scan property</button>",
-      "css": ".ds-secondary{background:#FFFFFF;color:#0F172A;border:1px solid #E3DFF1;border-radius:9px;padding:10px 16px;min-height:48px;font:600 16px Montserrat,sans-serif;cursor:pointer}.ds-secondary:hover{background:#F1EEFC}.ds-secondary:focus-visible{outline:2px solid #4F20FF;outline-offset:3px}.ds-secondary:active{transform:scale(.98)}"
+      "css": ".ds-secondary{background:#FFFFFF;color:#0F172A;border:1px solid #E3DFF1;border-radius:9px;padding:8px 16px;min-height:48px;font:600 14px Montserrat,sans-serif;cursor:pointer}.ds-secondary:hover{background:#F1EEFC}.ds-secondary:focus-visible{outline:2px solid #4F20FF;outline-offset:3px}.ds-secondary:active{transform:scale(.98)}"
     },
     {
       "name": "Entry field",
@@ -414,7 +423,7 @@
       "kind": "custom",
       "refersTo": "metric",
       "description": "Real values remain data-driven; em dash here is a documentation placeholder.",
-      "html": "<a class=\"ds-metric\" href=\"#inventory\"><span>Inventory records</span><strong>\u2014</strong></a>",
+      "html": "<a class=\"ds-metric\" href=\"#inventory\"><span>Inventory records</span><strong>—</strong></a>",
       "css": ".ds-metric{display:block;background:#FFFFFF;color:#0F172A;border:0;border-bottom:1px solid #E3DFF1;padding:12px;text-decoration:none;font:500 13px Montserrat,sans-serif}.ds-metric strong{display:block;margin-top:6px;font:500 25px/1.24 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.ds-metric:hover{background:#F1EEFC}.ds-metric:focus-visible{outline:2px solid #4F20FF;outline-offset:2px}"
     },
     {
@@ -431,7 +440,7 @@
       "refersTo": "inventory-row",
       "description": "Flat native folder row with leading icon and light divider.",
       "html": "<button class=\"ds-row\"><span class=\"ds-row-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/></svg></span><span>Sector folder</span></button>",
-      "css": ".ds-row{display:flex;align-items:center;gap:12px;width:100%;padding:16px 0;background:#FFFFFF;color:#0F172A;border:0;border-bottom:1px solid #E3DFF1;font:500 17px Montserrat,sans-serif;cursor:pointer;text-align:left}.ds-row-icon{display:grid;place-items:center;width:48px;height:48px;background:#EEE9FF;color:#4F20FF;border-radius:12px}.ds-row:hover{background:#F1EEFC}.ds-row:focus-visible{outline:2px solid #4F20FF;outline-offset:2px}.ds-row:active{opacity:.8}"
+      "css": ".ds-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:#FFFFFF;color:#0F172A;border:0;border-bottom:1px solid #E3DFF1;font:500 15px Montserrat,sans-serif;cursor:pointer;text-align:left}.ds-row-icon{display:grid;place-items:center;width:36px;height:36px;background:#EEE9FF;color:#4F20FF;border-radius:12px}.ds-row:hover{background:#F1EEFC}.ds-row:focus-visible{outline:2px solid #4F20FF;outline-offset:2px}.ds-row:active{opacity:.8}"
     },
     {
       "name": "Grouped form preview",
@@ -444,7 +453,7 @@
   ],
   "narrative": {
     "northStar": "BrokerIQ identity, clearer workspaces",
-    "overview": "Keep the original BrokerIQ purple, indigo, lavender and saffron palette. Redesign Mobile through actual Montserrat typography, compact native record rows, grouped forms, sheets, clearer icons and adaptive navigation. The latest brief preserves colour identity rather than introducing the superseded green or orange systems.\n\nThis file extracts current source from the theme, shared UI, screen header, tab bar and inventory components. The new Web hover rail, split inventory workbench and public Product Tour are Web compositions; native navigation and record rows retain their own adaptations. It does not certify phone, tablet, iOS or interaction acceptance. Frontmatter pixel strings represent corresponding React Native logical values for tooling; native font scaling remains active. HTML previews illustrate style and are not device captures.\n",
+    "overview": "Original BrokerIQ palette with Montserrat; compact native app bars, bottom navigation, rows, grouped forms and contextual sheets. Canvas dust texture has reduced-motion and background-app safeguards. Current source and screenshots are evidence, not all-action or physical-device acceptance.",
     "keyCharacteristics": [
       "Original purple actions, lavender support and saffron accent.",
       "Original light/dark native theme values.",
@@ -460,7 +469,7 @@
       },
       {
         "name": "The Touch-Space Rule",
-        "body": "Small, medium and large buttons retain minimum heights (44), (48) and (52). Inputs and notification button are (48). Shared IconBtn remains (44) with hit slop (6). Chips retain their visual height and existing hit slop.",
+        "body": "Small, medium and large buttons retain minimum heights (48), (48) and (52). Inputs and notification button are (48). Shared IconBtn remains (48) with hit slop (6). Chips retain their visual height and existing hit slop.",
         "section": "layout"
       }
     ],

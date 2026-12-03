@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { PropertyDateField } from '../property-date-field';
 const { create, act } = require('react-test-renderer');
+jest.mock('lucide-react-native', () => ({ CalendarDays: () => null, X: () => null }));
 jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: () => null, DateTimePickerAndroid: { open: jest.fn() } }));
 jest.mock('@/ui', () => ({
   Button: (props: any) => require('react').createElement('button', props),
@@ -57,4 +58,23 @@ it('manual entry uses day/month/year and does not replace saved values with inva
   expect(change).not.toHaveBeenCalled();
   act(() => input.props.onChangeText('03/12/2026'));
   expect(change).toHaveBeenLastCalledWith('2026-12-03');
+  const clear = tree.root.findAllByType('button').find((node: any) => node.props.accessibilityLabel === 'Clear Available from');
+  act(() => clear.props.onPress());
+  expect(change).toHaveBeenLastCalledWith(null);
+});
+
+it('retains manual entry and the real calendar when presented as a compact control', () => {
+  const change = jest.fn();
+  act(() => { tree = create(<PropertyDateField compact label="Possession date" value="2026-12-01" onChange={change} />); });
+  const calendar = tree.root.findAllByType('button').find((node: any) => node.props.accessibilityLabel === 'Possession date');
+  act(() => calendar.props.onPress());
+  const options = (DateTimePickerAndroid.open as jest.Mock).mock.calls[0][0];
+  act(() => options.onChange({ type: 'set' }, new Date(2027, 0, 2)));
+  expect(change).toHaveBeenLastCalledWith('2027-01-02');
+  const input = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Enter Possession date manually' && node.props.onChangeText)[0];
+  act(() => input.props.onChangeText('03/12/2026'));
+  expect(change).toHaveBeenLastCalledWith('2026-12-03');
+  const clear = tree.root.findAllByType('button').find((node: any) => node.props.accessibilityLabel === 'Clear Possession date');
+  act(() => clear.props.onPress());
+  expect(change).toHaveBeenLastCalledWith(null);
 });

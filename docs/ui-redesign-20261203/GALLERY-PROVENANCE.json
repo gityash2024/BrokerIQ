@@ -1,52 +1,92 @@
 [
   {
     "asset": "apps/web/public/product/ui123-web-customer.webp",
-    "sha256": "51f75e173a8480c80f2f7cae1efcb7ebab5724adcdb661caccb2e31f75cc6a10",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "02520cb7b653aa9c25a4c7d956d8aea8ded5b99ac6de05eea9041ed48c131139",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Actual empty rental-search state; no invented listings.",
+    "route": "/user/search",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-web-broker-inventory.webp",
-    "sha256": "076ac22ced667e8991737523cc19afabf24af37cb43924887a0dd9dfc5e2e82d",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "23575603f6324f7ef25839fb626951ec0d1862087726eb8c6587df85cd91772d",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "route": "/broker/inventory/new",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-web-broker-capture.webp",
-    "sha256": "b7c3c850e17c18023020ad5f487187bb6b78c20eb7b7e92df9037249b9bc9c4e",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "6cec711f2c63fa0922db9c1dc1c6815660efe7e737cd2d9b4e8d6808e442d3ff",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "route": "/broker/scanner",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-web-broker-requirement.webp",
-    "sha256": "0918ded895277cb9084b99c883c5a513b2744da1914afbbdbd30f0bffbdd3805",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "1c002f2d8320f67695b63a04d9ecd3c61a41d5dc44eabcd2486a4c9546d1e7df",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "route": "/broker/leads/requirements/new",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-web-admin-modules.webp",
-    "sha256": "56ca9bd13dff8fbf16d44a7b9fc0d26280e3ae4139cb9df98f93addafbe3fd9d",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "7019c5e82949dd5c536558e54b5331fe07e652d52bd74e3bc843c169139e6f8b",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "route": "/admin/modules",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-web-admin-system.webp",
-    "sha256": "340dbdd528b620610e2275562823d06a794870356330766188b26d1d7cfd300d",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records."
+    "sha256": "ae685c1439e8bc342b540014aea6de19133b58b0809be31338e92cab07e68704",
+    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "route": "/admin/system",
+    "width": 1440,
+    "height": 1000,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-native-000-add-property.webp",
-    "sha256": "a5e8350026ba266c3b7a1e15dd211dec02c230b809843490ad0432bcf9171198",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form or feature navigation; no account or client records displayed. No fabricated records."
+    "sha256": "f6bbef841238fa387932744e8f1ff7a7d20be3263beed67f1bbae59ad92ec624",
+    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "route": "/inventory-edit",
+    "width": 1080,
+    "height": 2400,
+    "capturedAt": "2026-12-03T16:04:06.317678+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-native-001-capture.webp",
-    "sha256": "251b70e4614912a98cc6e99ac5143a28450f27fe37208fa4bf7b6ffa47ff96f6",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form or feature navigation; no account or client records displayed. No fabricated records."
+    "sha256": "47464de598469e4ee239c6dc93b49ff75765d0457ead752d1cf9d79bbe5e48c4",
+    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "route": "/capture",
+    "width": 1080,
+    "height": 2400,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-native-002-features.webp",
-    "sha256": "d8f2fa80a574074a50f95bf6e62870b5829d677847b07c8d59de613e36349727",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form or feature navigation; no account or client records displayed. No fabricated records."
+    "sha256": "8aa5f8a77e7a294e543747bdf82fba775ffeca5b4a496522fe8928ee6735824a",
+    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "route": "/product-tools",
+    "width": 1080,
+    "height": 2400,
+    "capturedAt": "2026-12-03T16:04:06.317678+00:00"
   },
   {
     "asset": "apps/web/public/product/ui123-native-003-privacy.webp",
-    "sha256": "7171878cc3982e19132f63ae390371a269910881147ec57790545f8804451e1f",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form or feature navigation; no account or client records displayed. No fabricated records."
+    "sha256": "6a3c483badfca8389c75d7461a4435dddd5b7eb0c92c59cd7a27cdea7d1b10f6",
+    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "route": "/data-consent",
+    "width": 1080,
+    "height": 2400,
+    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
   }
 ]

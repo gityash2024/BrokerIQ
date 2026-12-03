@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-03T16:40:45.436831+00:00",
+  "scope": "Current dedicated-native redesign; isolated restored real data. Counts are observations, not distinct fully exercised workflows.",
+  "baseStaticRoleObservations": 107,
+  "roleMismatches": 0,
+  "runtimeErrors": 0,
+  "expectedAliases": 2,
+  "settledTargetedObservations": 21,
+  "additionalEligibleAndNarrowObservations": 5,
+  "finalSmallPhoneCorrections": 2,
+  "openStateChecks": 13,
+  "openStateChecksPassed": 13,
+  "mediaNavigation": {
+    "renderStates": 3,
+    "checks": "Actual Next and Previous updated the photo index on an existing gallery; no external messages sent.",
+    "passed": true
+  },
+  "independentReview": "107 plus21 contact sheets and flagged full-size views; final five eligible/narrow and two adaptive property corrections reviewed inline after delegated reviewer credits exhausted.",
+  "limitations": [
+    "Existing module gates and role restrictions remain unchanged.",
+    "No external sending, physical-device acceptance or iOS acceptance inferred.",
+    "Provider configuration/extraction errors and legacy compatibility routes are tracked separately."
+  ],
+  "privateEvidence": [
+    "native-all-current",
+    "native-settled-final",
+    "native-eligible-final",
+    "native-small-final",
+    "native-interaction-final",
+    "native-interaction-retry"
+  ],
+  "sourceFreeze": "Final38suites/209tests passed; final Mobile typecheck passed; exact983critical source calls remain unchanged."
+}

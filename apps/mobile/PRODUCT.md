@@ -32,3 +32,7 @@ The original BrokerIQ dashboard is evidence of the layout to improve, not an ins
 
 ## Confirmed Decisions
 Compact density, original BrokerIQ colours and actual Montserrat typography are the current authority. Web and Mobile use platform-appropriate layouts. Preserve product truth and clearly separate generated conceptual imagery from actual listing data.
+
+
+## Native correction after screenshot rejection
+The user rejected oversized toolbar/button/dock composition and explicitly requested dust imagery/ambient motion. Keep original colours and actual Montserrat; use compact native controls, contextual sheets and real expanded panes. The generated dust texture is canvas decoration, not property content. Preserve reduced-motion, inactive-state pausing, solid text/control surfaces, routes, data and permissions. Whole-route and action coverage remain separate gates.

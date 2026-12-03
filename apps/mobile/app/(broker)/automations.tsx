@@ -49,19 +49,19 @@ export default function Automations() {
           {rules.data && (
             <Row gap={16} style={{ marginTop: 6 }}>
               <View>
-                <Txt v="h2" color="white">
+                <Txt v="h2" color="fg">
                   {rules.data.filter((r) => r.isActive).length}
                 </Txt>
-                <Txt v="caption" color="#e0e7ff">
+                <Txt v="caption" color="muted">
                   Enabled
                 </Txt>
               </View>
-              <View style={{ width: 1, height: 30, backgroundColor: '#ffffff30' }} />
+              <View style={{ width: 1, height: 30, backgroundColor: c.line }} />
               <View>
-                <Txt v="h2" color="white">
+                <Txt v="h2" color="fg">
                   {rules.data.filter((r) => !r.isActive).length}
                 </Txt>
-                <Txt v="caption" color="#e0e7ff">
+                <Txt v="caption" color="muted">
                   Disabled
                 </Txt>
               </View>

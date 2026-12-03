@@ -1,4 +1,9 @@
 {
-  "prompt": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private identity values concealed in DOM before capture; blank forms and module controls; no invented records.",
-  "createdAt": "2026-12-03T11:19:12.297Z"
+  "prompt": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Actual empty rental-search state; no invented listings.",
+  "createdAt": "2026-12-03T15:59:43.196774+00:00",
+  "route": "/user/search",
+  "dimensions": [
+    1440,
+    1000
+  ]
 }

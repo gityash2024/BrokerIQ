@@ -35,12 +35,12 @@ typography:
     lineHeight: 1.5294117647058822
   title:
     fontFamily: "Montserrat_500Medium"
-    fontSize: "17px"
+    fontSize: "15px"
     fontWeight: 500
-    lineHeight: 1.411764705882353
+    lineHeight: 1.4
   caption:
     fontFamily: "Montserrat_500Medium"
-    fontSize: "13px"
+    fontSize: "12px"
     fontWeight: 500
   emphasis:
     fontFamily: "Montserrat_600SemiBold"
@@ -52,9 +52,9 @@ typography:
     lineHeight: 1.24
   display:
     fontFamily: "Montserrat_500Medium"
-    fontSize: "29px"
+    fontSize: "27px"
     fontWeight: 500
-    lineHeight: 1.2413793103448276
+    lineHeight: 1.2592592592592593
     letterSpacing: "-0.6px"
 rounded:
   control: "9px"
@@ -109,7 +109,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.row}"
-    padding: "16px 0"
+    padding: "12px"
   grouped-form:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -169,15 +169,15 @@ The app loads actual TTF assets from `assets/fonts`: `Montserrat-Regular.ttf`, `
 
 Use native app bars, record rows, grouped forms and sheets rather than a miniature desktop site. The shared broker app bar uses the current surface and bottom divider; title content can shrink while actions stay reachable. Inventory folders are flat rows with leading icon and bottom rule. Detailed records retain their existing content and actions.
 
-Below (600) viewport width, navigation is a bottom row. When phone fontScale exceeds (1.15), permitted labels use a two-row layout with (30%) basis, keeping all destinations. The assistant moves above the taller dock. At widths of at least (600), both role layouts put navigation on the left. The current rail is (112) wide with a trailing divider. Ordinary phone tabs use a 56px content region plus the native safe-area inset; rail and large-text tabs use 64–68px. Safe-area padding remains native.
+Below (600) viewport width, navigation has at most five destinations. Additional authorized destinations remain in the labeled More sheet. Phone dock content is 56px, large text 64px, with 10.5px labels on an explicit 14px line height; native system insets are additional. At widths of at least (600), navigation becomes a 112px left rail. Permissions and routes remain unchanged.
 
-Dashboard metrics use a (50%) basis in compact effective width and (25%) when `width / max(1, fontScale)` reaches (600). Additional insights retain their horizontal scroller. Inventory sections occupy one horizontal ScrollView.
+Dashboard metrics use two columns inside narrow report panes and four columns only when the measured content pane divided by font scale reaches (650). Additional insights retain their horizontal scroller. Inventory sections use a labeled Views sheet on phones and a horizontal strip at widths of at least (900).
 
 **The Touch-Space Rule.** All interactive controls retain at least 48dp touch space. Visual labels are compact while icon buttons, inputs and notification controls remain 48dp. The assistant is secondary to primary actions. Chips retain their visual height and existing hit slop.
 
 ## Elevation & Depth
 
-Flat rows, rules and supporting surfaces create hierarchy. Native navigation has zero shadow opacity and Android elevation. Shared cards retain a very light native shadow and zero elevation; flat rows suppress that shadow. Primary buttons retain their small native shadow/elevation. Existing sheets and overlays define separate interaction layers.
+Flat rows, rules and supporting surfaces create hierarchy. Native navigation has zero shadow opacity and Android elevation. Shared cards retain a very light native shadow and zero elevation; flat rows suppress that shadow. Primary buttons use zero native elevation; secondary actions use the surface and border without a button shadow. Existing sheets and overlays define separate interaction layers.
 
 ## Shapes
 
@@ -186,16 +186,16 @@ Shared radius tokens remain (8), (10), (12) and (16). Buttons use local (9) corn
 ## Components
 
 ### Buttons
-Flat primary buttons use `primary`/`onPrimary`: purple fill and white text/icons in both themes. Icon colour follows the primary foreground. Existing loading, disabled, permissions and callbacks remain intact. Small button text is (15); other sizes use (16). Secondary actions use the current surface and line.
+Flat primary buttons use `primary`/`onPrimary`: purple fill and white text/icons in both themes. Icon colour follows the primary foreground. Existing loading, disabled, permissions and callbacks remain intact. Small button text is (13); other sizes use (14). Secondary actions use the current surface and line.
 
 ### Inputs / Grouped Forms
-Fields use the themed surface, one-unit line, field corners and (17) text. Focus uses the current brand role; errors use danger. Choice rows have minimum height (52) and open native sheets. Existing date, budget, area, draft and validation behaviour is preserved.
+Fields use the themed surface, one-unit line, field corners and (15) text with 48dp touch height. Focus uses the current brand role; errors use danger. Choice rows have minimum height (52) and open native sheets. Existing date, budget, area, draft and validation behaviour is preserved.
 
 ### Chips / Inventory Sections
-Chips and segmented controls retain explicit selected state. Inventory sections scroll horizontally rather than wrapping into a tile grid. Existing permission logic still determines whether a destination can open.
+Chips and segmented controls retain explicit selected state. Inventory sections open a phone-native Views sheet and use a horizontal strip on expanded layouts rather than wrapping into tiles. Existing permission logic still determines whether a destination can open.
 
 ### Record Rows / Containers
-Inventory uses an icon-first app-bar action row, compact filters and approximately 72px folder rows with 36–40px icon tiles. Views, folder options and capture variants open native sheets. Detailed records retain their media and existing action groups. Shared Card remains for bounded content; native records use their implemented row/group composition.
+Inventory uses an icon-first app-bar action row, compact filters and approximately 72px folder rows with 36–40px icon tiles. Views, folder options and capture variants open native sheets. Ledger records use optional compact thumbnail, price and facts rows with direct contact actions and availability; secondary actions remain in More. Other detailed records retain their media and existing action groups. Shared Card remains for bounded content; native records use their implemented row/group composition.
 
 ### Navigation / Icons
 Bottom navigation and expanded rail use the current surface. Selected icons sit on the existing lavender/themed brand-soft capsule; labels use foreground/muted roles. Default navigation labels use medium (500) at (10.5), with up to two lines. Role, module and delegated-access logic continues to own visible destinations and unread state.
@@ -204,7 +204,7 @@ Bottom navigation and expanded rail use the current surface. Selected icons sit 
 Grid cells are flat with bottom dividers. Labels, values and destination arrows retain their roles. Additional insights keep fixed-width horizontal cells.
 
 ### Loading / Sheets
-The native ActivityIndicator and small request-progress track use the current primary colour, progressbar semantics and reduced-motion handling. Sheets retain their native close behaviour, grouped choices and safe-area handling.
+Local activity indicators retain native ActivityIndicator, progressbar semantics and reduced-motion handling. Global request activity uses a noninteractive two-pixel top line so it never covers the app-bar actions. Sheets retain their native close behaviour, grouped choices and safe-area handling.
 
 ## Do's and Don'ts
 
@@ -222,6 +222,17 @@ The native ActivityIndicator and small request-progress track use the current pr
 - **Don't** treat HTML previews or source coverage as device acceptance.
 
 
-## Ambient canvas
+### Ambient canvas
 
 The native app may use the low-opacity `assets/backgrounds/brokeriq-dust-v1.webp` texture on exposed canvas only. Surfaces, fields, record rows and navigation remain solid for legibility. Motion is a slow 18-second drift and is disabled for reduced-motion settings or inactive app state.
+
+
+### Native screen composition
+
+Inventory and All Inventory start with search, current shelf/quick filters and record content. Add and Capture are app-bar icon actions; folder/view/summary controls remain available in the filter sheet. Records use contextual More sheets. Today starts with an actionable work queue; reports use a labeled row on phones and a separate pane on expanded screens. Metrics derive columns from the actual pane width. Property detail reserves intrinsic widths for Share/Edit; Move and archive remain in More. Permissions use expandable module rows and a keyboard-aware fixed submission bar. Inbox uses list/thread panes at expanded widths and the original routed thread on phones.
+
+### Editor Context / Native Menu
+Possession date keeps manual entry and a 48dp calendar button beside it; custom folder selection and folder options share one context section. Product features uses 48dp icon/label/chevron rows, small group labels and two columns at effective widths of at least 800. The property detail footer uses system bottom insets and protects Share/Edit widths; Move and Archive remain in More.
+
+### Small Phone Detail Actions
+The property footer preserves system bottom insets and uses intrinsic label widths on normal phones. Below effective width320 its Share/Edit controls retain accessible labels and show icons. Assignee and lead-match panels stack below effective width360; the footer uses an opaque themed surface. Existing dates keep their inline accessible clear control rather than adding a full-width action row.

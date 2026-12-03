@@ -36,8 +36,15 @@ export function RequestLoader() {
   const { top } = useSafeAreaInsets();
   const visible = useSyncExternalStore(requestActivity.subscribe, requestActivity.getVisibility);
   return visible ? (
-    <View pointerEvents="none" style={{ position: 'absolute', zIndex: 50, top: top + 5, right: 12, padding: 4, borderRadius: 10, backgroundColor: c.surface }}>
-      <InlineLoader size={37} />
+    <View
+      pointerEvents="none"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={tr('Loading…')}
+      accessibilityState={{ busy: true }}
+      style={{ position: 'absolute', zIndex: 50, top, left: 0, right: 0, height: 2, backgroundColor: c.brandSoft }}
+    >
+      <View style={{ width: '32%', height: 2, backgroundColor: c.primary }} />
     </View>
   ) : null;
 }
