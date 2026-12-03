@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { hasDelegatedAccess, moduleAllowed } from '@brokeriq/shared';
-import { Camera, FileArchive, Plus } from 'lucide-react-native';
+import { Camera, FileText, Plus } from 'lucide-react-native';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useTheme } from '@/lib/theme';
@@ -11,8 +11,7 @@ import { SurveyPhotoAction } from './survey-photo-action';
 
 export function NativeInventoryEntryActions({ params, survey = false }: { params?: Record<string, string>; survey?: boolean }) {
   const { user } = useAuth();
-  const { modules, flags } = useConfig();
-  const cutover = flags?.connect_whatsapp_cutover === true;
+  const { modules } = useConfig();
   const { c, isDark } = useTheme();
   const role = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const canCreate = !!user && hasDelegatedAccess(user, 'inventory', 'create');
@@ -41,9 +40,7 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
         disabled={!canCreate}
         icon={<Plus size={17} color="white" />}
         style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
-        onPress={() =>
-          router.push({ pathname: '/inventory-edit', params: survey ? { ...params, survey: '1' } : params })
-        }
+        onPress={() => router.push({ pathname: '/inventory-edit', params: survey ? { ...params, survey: '1' } : params })}
       />
       <Button
         title={survey ? 'Scan survey register' : 'Scan property'}
@@ -53,7 +50,16 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
         style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
         onPress={() =>
           router.push(
-            survey ? { pathname: '/scanner', params: { target: 'SURVEY', ...(params?.sector ? { sector: params.sector } : {}), ...(params?.customFolderId ? { customFolderId: params.customFolderId } : {}) } } : '/scanner?target=INVENTORY',
+            survey
+              ? {
+                  pathname: '/scanner',
+                  params: {
+                    target: 'SURVEY',
+                    ...(params?.sector ? { sector: params.sector } : {}),
+                    ...(params?.customFolderId ? { customFolderId: params.customFolderId } : {}),
+                  },
+                }
+              : '/scanner?target=INVENTORY',
           )
         }
       />
@@ -61,12 +67,12 @@ export function NativeInventoryEntryActions({ params, survey = false }: { params
       {survey && <SurveyPhoneAction allowed={canCreate} sector={params?.sector} customFolderId={params?.customFolderId} />}
       {!survey && (
         <Button
-          title={cutover ? "PDF Inventory" : "WhatsApp import"}
+          title="PDF Inventory"
           variant="secondary"
-          disabled={cutover ? !hasDelegatedAccess(user, 'inventory', 'view') : !canImport}
-          icon={<FileArchive size={17} color={c.brand} />}
+          disabled={!hasDelegatedAccess(user, 'inventory', 'view')}
+          icon={<FileText size={17} color={c.brand} />}
           style={{ flexGrow: 1, flexBasis: 140, minHeight: 44, borderRadius: 16, paddingHorizontal: 10 }}
-          onPress={() => router.push(cutover ? '/pdf-inventory' : '/capture?target=INVENTORY')}
+          onPress={() => router.push('/pdf-inventory')}
         />
       )}
       {!canImport && (

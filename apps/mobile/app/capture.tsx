@@ -2,22 +2,20 @@ import { surveySectors } from '@brokeriq/shared';
 import { NativeInventoryFolderControls, useInventoryFolderDefinitions } from '@/launch/inventory-folder-controls';
 import { LegacyDraftRecovery } from '@/launch/legacy-draft-recovery';
 import { useEffect, useRef, useState } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
-import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from '@/lib/image-picker';
 import DocumentScanner from 'react-native-document-scanner-plugin';
-import { Camera, ClipboardPaste, FileArchive, Images, ScanLine, ShieldCheck } from 'lucide-react-native';
+import { Camera, ClipboardPaste, Images, ScanLine, ShieldCheck } from 'lucide-react-native';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { WorkspaceHero, WorkspaceTag } from '@/launch/workspace';
 import { captureText, captureFile, editableDraft, decodeDraft, saveDraft, syncDrafts } from '@/launch/drafts';
 import { Input, Txt, Button, Segmented, Row } from '@/ui';
-import { captureAccountContext, errorMessage, authStore } from '@/lib/api';
+import { captureAccountContext, errorMessage } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
-import { useConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +37,6 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
   const suggestedMonth = inventoryMonthSchema.safeParse(requestedMonth);
   const [directoryMonth, setDirectoryMonth] = useState(suggestedMonth.success ? suggestedMonth.data : inventoryMonth());
   const { c } = useTheme();
-  const cutover = useConfig().flags.connect_whatsapp_cutover === true;
   const { user } = useAuth();
   const [registerSector, setRegisterSector] = useState<string | null>(surveySector);
   const [registerFolderId, setRegisterFolderId] = useState<string | null>(requestedFolder ?? null);
@@ -168,15 +165,6 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
     if (!result.canceled)
       await preserve(result.assets.map((a, i) => ({ uri: a.uri, mime: a.mimeType ?? 'image/jpeg', name: a.fileName ?? `image-${i + 1}.jpg` })));
   }
-  async function files() {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: ['image/png', 'image/jpeg', 'image/webp', 'text/plain', 'application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
-      multiple: true,
-      copyToCacheDirectory: true,
-    });
-    if (!result.canceled)
-      await preserve(result.assets.map((a) => ({ uri: a.uri, mime: a.mimeType ?? (/\.zip$/i.test(a.name) ? 'application/zip' : 'text/plain'), name: a.name })));
-  }
   return (
     <BrokerScreen
       title={survey ? 'Scan survey register' : scanner ? 'Scanner & import' : 'Capture workspace'}
@@ -188,11 +176,7 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
           <WorkspaceHero
             label="CAPTURE → REVIEW → SAVE"
             title="Every source. One clear workflow."
-            description={
-              cutover
-                ? 'Scan a register or paste a message. Review every extracted property or requirement.'
-                : 'Scan a register, paste a message or import a WhatsApp chat export. Review every extracted property or requirement.'
-            }
+            description="Scan a register or paste a message. Review every extracted property or requirement."
           />
           {scanner && (
             <NativeCard>
@@ -303,16 +287,7 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
               disabled={busy || !ready || (survey && !registerSector)}
               onPress={() => perform(gallery)}
             />
-            {!survey && !cutover && (
-              <Button
-                title="WhatsApp export · TXT / ZIP / Images"
-                variant="secondary"
-                icon={<FileArchive size={18} color={c.brand} />}
-                disabled={busy || !ready}
-                onPress={() => perform(files)}
-              />
-            )}
-            {!survey && cutover && hasDelegatedAccess(user, 'inventory', 'view') && (
+            {!survey && hasDelegatedAccess(user, 'inventory', 'view') && (
               <Button title="Import properties from PDF" variant="secondary" onPress={() => router.push('/pdf-inventory' as never)} />
             )}
             <Txt v="caption" color="muted">
@@ -387,8 +362,7 @@ export default function Capture({ scanner = false }: { scanner?: boolean }) {
           <Row style={{ alignItems: 'flex-start' }}>
             <ShieldCheck size={18} color={c.brand} />
             <Txt v="caption" color="muted" style={{ flex: 1 }}>
-              Encrypted drafts remain on this device while offline. WhatsApp: open chat → More → Export chat → share TXT/ZIP to BrokerIQ, or import the export
-              here.
+              Encrypted drafts remain on this device while offline. Use Scan pages for new property data and paste a message when a requirement needs review.
             </Txt>
           </Row>
         </ScrollView>

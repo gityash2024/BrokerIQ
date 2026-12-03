@@ -56,7 +56,7 @@ function RequirementsInner() {
         actions={
           <>
             <Link href="/broker/imports?target=REQUIREMENT" className="rounded-xl border border-line px-4 py-2 font-semibold">
-              {config.flags.connect_whatsapp_cutover ? 'Scan / paste' : 'Scan / paste / chat export'}
+              Scan / paste
             </Link>
             <Link href="/broker/leads/requirements/new" className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white">
               + Requirement

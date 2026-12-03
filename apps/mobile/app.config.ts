@@ -68,7 +68,7 @@ const config: ExpoConfig = {
     [
       'expo-sharing',
       {
-        android: { enabled: true, singleShareMimeTypes: ['text/plain', 'image/*', 'application/zip'], multipleShareMimeTypes: ['image/*'] },
+        android: { enabled: true, singleShareMimeTypes: ['text/plain', 'image/*'], multipleShareMimeTypes: ['image/*'] },
         ios: { enabled: false },
       },
     ],

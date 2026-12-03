@@ -4,7 +4,15 @@ import { useState } from 'react';
 import { View, Linking, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { formatINR, hasDelegatedAccess, readableValue, moduleAllowed, clientRequirementFilterSchema, emptyClientRequirementFilters, type ClientRequirementFilterDraft } from '@brokeriq/shared';
+import {
+  formatINR,
+  hasDelegatedAccess,
+  readableValue,
+  moduleAllowed,
+  clientRequirementFilterSchema,
+  emptyClientRequirementFilters,
+  type ClientRequirementFilterDraft,
+} from '@brokeriq/shared';
 import { api, del, qs, errorMessage } from '@/lib/api';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { WorkspaceHero, WorkspaceTag } from '@/launch/workspace';
@@ -63,7 +71,7 @@ export default function Requirements() {
             </View>
             <Input accessibilityLabel="Search requirements" placeholder="Contact, phone or requirement notes" value={search} onChangeText={setSearch} />
             <Button title={`BHK & budget${filterCount ? ` (${filterCount})` : ''}`} size="sm" variant="secondary" onPress={() => setDraft(filters)} />
-            <Button title={config.flags.connect_whatsapp_cutover ? 'Scan / paste' : 'Scan / paste / WhatsApp export'} variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
+            <Button title="Scan / paste" variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
             <Button title="Add requirement" onPress={() => router.push({ pathname: '/requirement-edit', params: leadId ? { leadId } : {} } as any)} />
           </View>
         }
@@ -132,17 +140,28 @@ export default function Requirements() {
                 onPress={() => Linking.openURL(`tel:${item.contactPhone}`).catch((error) => toast.error(errorMessage(error)))}
               />
             )}
-            {canEdit && <Button
-              title="Review / edit"
-              variant="secondary"
-              size="sm"
-              onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
-            />}
-            {canDelete && <Button size="sm" variant="ghost" title="Archive requirement" disabled={removal.isPending}
-              onPress={() => Alert.alert('Archive this requirement?', undefined, [
-                { text: 'Keep', style: 'cancel' },
-                { text: 'Archive', style: 'destructive', onPress: () => removal.mutate(item.id) },
-              ])} />}
+            {canEdit && (
+              <Button
+                title="Review / edit"
+                variant="secondary"
+                size="sm"
+                onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
+              />
+            )}
+            {canDelete && (
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Archive requirement"
+                disabled={removal.isPending}
+                onPress={() =>
+                  Alert.alert('Archive this requirement?', undefined, [
+                    { text: 'Keep', style: 'cancel' },
+                    { text: 'Archive', style: 'destructive', onPress: () => removal.mutate(item.id) },
+                  ])
+                }
+              />
+            )}
             {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
             {inventoryAllowed && item.intent === 'OFFER' && !item.convertedAt && item.status === 'OPEN' && (
               <Button
@@ -185,17 +204,28 @@ export default function Requirements() {
         )}
       />
       <Sheet open={draft !== null} onClose={() => setDraft(null)} title="BHK and budget filters">
-        {draft && <View style={{ gap: 10 }}>
-          <NativeClientRequirementFilterFields value={draft} onChange={setDraft} />
-          {validation && !validation.success && <Txt v="caption" color="danger">{validation.error.issues[0].message}</Txt>}
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title="Reset" variant="secondary" style={{ flex: 1 }} onPress={() => setDraft(emptyClientRequirementFilters)} />
-            <Button title="Apply filters" style={{ flex: 1 }} disabled={!validation?.success} onPress={() => {
-              setFilters(draft);
-              setDraft(null);
-            }} />
+        {draft && (
+          <View style={{ gap: 10 }}>
+            <NativeClientRequirementFilterFields value={draft} onChange={setDraft} />
+            {validation && !validation.success && (
+              <Txt v="caption" color="danger">
+                {validation.error.issues[0].message}
+              </Txt>
+            )}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button title="Reset" variant="secondary" style={{ flex: 1 }} onPress={() => setDraft(emptyClientRequirementFilters)} />
+              <Button
+                title="Apply filters"
+                style={{ flex: 1 }}
+                disabled={!validation?.success}
+                onPress={() => {
+                  setFilters(draft);
+                  setDraft(null);
+                }}
+              />
+            </View>
           </View>
-        </View>}
+        )}
       </Sheet>
       <Sheet open={!!selected} onClose={() => setSelected(null)} title="Inventory matches">
         {matches.error ? (

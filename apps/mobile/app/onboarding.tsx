@@ -29,8 +29,8 @@ const SLIDES = [
   },
   {
     icon: Sparkles,
-    title: 'WhatsApp से reviewed record तक',
-    text: 'Message, screenshot या chat export capture करें। Details review करके save करें; Housing और messaging के लिए अपना connection जोड़ें।',
+    title: 'Scan से reviewed record तक',
+    text: 'Property register scan करें या message paste करें। Details review करके save करें; Housing और messaging के लिए अपना connection जोड़ें।',
     colors: ['#7C2D12', '#D97706'] as const,
   },
 ];

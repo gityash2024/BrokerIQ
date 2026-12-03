@@ -7,8 +7,17 @@ test('Survey address lookup identifies existing units and returns only the selec
   const headers = { Authorization: 'Bearer ' + session.accessToken };
   const houseNo = 'Revisit 48';
   const property = {
-    houseNo, sector: 'Sector 30', purpose: 'RENT', category: 'RESIDENTIAL', propertyType: 'APARTMENT',
-    bhk: 2, roomKind: 'BHK', furnishing: 'SEMI_FURNISHED', area: 1000, areaUnit: 'SQ_FT', monthlyRent: 32000,
+    houseNo,
+    sector: 'Sector 30',
+    purpose: 'RENT',
+    category: 'RESIDENTIAL',
+    propertyType: 'APARTMENT',
+    bhk: 2,
+    roomKind: 'BHK',
+    furnishing: 'SEMI_FURNISHED',
+    area: 1000,
+    areaUnit: 'SQ_FT',
+    monthlyRent: 32000,
   };
   const create = async (data: Record<string, unknown>) => {
     const result = await request.post(API + '/inventory', { headers, data: { ...property, ...data } });
@@ -51,8 +60,10 @@ test('Survey address lookup identifies existing units and returns only the selec
   await page.getByRole('button', { name: 'Advanced filters' }).click();
   const filters = page.getByRole('dialog', { name: 'Filter inventory' });
   await filters.getByLabel('Rooms', { exact: true }).selectOption('3');
-  const filtered = page.waitForResponse((response) => response.url().includes('/inventory?') &&
-    ['folderMode=SURVEY', 'folderSector=Sector+30', 'bhk=3'].every((part) => response.url().includes(part)));
+  const filtered = page.waitForResponse(
+    (response) =>
+      response.url().includes('/inventory?') && ['folderMode=SURVEY', 'folderSector=Sector+30', 'bhk=3'].every((part) => response.url().includes(part)),
+  );
   await filters.getByRole('button', { name: 'Show results' }).click();
   expect((await filtered).ok()).toBe(true);
   await expect(page.getByRole('navigation', { name: 'Inventory folder path' }).getByText('Sector 30')).toBeVisible();
@@ -67,7 +78,10 @@ test('both client screens apply BHK and budget filters against the API', async (
     const fields = { ...requirement, bedrooms: [index ? 2 : 3] };
     const lead = await request.post(API + '/leads', { headers, data: { name, phone: `981076543${index}`, requirement: fields } });
     expect(lead.status()).toBe(201);
-    const separate = await request.post(API + '/broker-requirements', { headers, data: { contactName: name, intent: 'DEMAND', purpose: 'RENT', localityNames: ['Sector 30'], ...fields } });
+    const separate = await request.post(API + '/broker-requirements', {
+      headers,
+      data: { contactName: name, intent: 'DEMAND', purpose: 'RENT', localityNames: ['Sector 30'], ...fields },
+    });
     expect(separate.status()).toBe(201);
   }
   await page.addInitScript((value) => localStorage.setItem('biq.auth', JSON.stringify(value)), session);
@@ -85,7 +99,7 @@ test('both client screens apply BHK and budget filters against the API', async (
   }
 });
 
-test('scanner and chat exports are discoverable, private drafts survive reload and imports stay in review', async ({ page, request }, testInfo) => {
+test('scanner and PDF inventory are discoverable, private drafts survive reload and imports stay in review', async ({ page, request }, testInfo) => {
   const { session, password } = await createBrokerFixture(request);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -95,7 +109,8 @@ test('scanner and chat exports are discoverable, private drafts survive reload a
   await page.getByRole('link', { name: 'Scan property', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Scanner & import', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Camera scan', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: /WhatsApp export · TXT/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Import properties from PDF', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /WhatsApp export · TXT/ })).toHaveCount(0);
   const text = 'Sector 45, 2 BHK requirement, budget 20k. Contact 9899980802';
   await page.getByRole('button', { name: 'Requirements', exact: true }).click();
   await page.getByLabel('Original message', { exact: true }).fill(text);
@@ -122,12 +137,6 @@ test('scanner and chat exports are discoverable, private drafts survive reload a
   const rows = await (await request.get(API + '/inventory', { headers: { Authorization: `Bearer ${session.accessToken}` } })).json();
   expect(rows.total).toBe(0);
   await expect(page.getByRole('button', { name: 'Save & extract for review', exact: true })).toBeEnabled();
-  await page.getByLabel('WhatsApp chat export files').setInputFiles({
-    name: 'chat-export.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('[18/10/2026, 10:00:00] Fixture: Need 1 BHK in Sector 45, budget 15k, contact 9899980802'),
-  });
-  await expect(page.getByRole('link', { name: 'chat-export.txt', exact: true })).toBeVisible();
   // A populated source history must fit a phone, including timestamp + review badge.
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'Source history & review', exact: true })).toBeVisible();
@@ -196,12 +205,14 @@ test('inventory edit returns through details to the selected custom folder and f
   const { session } = await createBrokerFixture(request);
   const headers = { Authorization: 'Bearer ' + session.accessToken };
   const folderResponse = await request.post(API + '/inventory/folder-definitions', {
-    headers, data: { kind: 'CUSTOM', label: 'Walkthrough folder' },
+    headers,
+    data: { kind: 'CUSTOM', label: 'Walkthrough folder' },
   });
   expect(folderResponse.status()).toBe(201);
   const folder = await folderResponse.json();
   const propertyResponse = await request.post(API + '/inventory', {
-    headers, data: { houseNo: '241', sector: 'Sector 30', purpose: 'RENT', monthlyRent: 39000, customFolderId: folder.id },
+    headers,
+    data: { houseNo: '241', sector: 'Sector 30', purpose: 'RENT', monthlyRent: 39000, customFolderId: folder.id },
   });
   expect(propertyResponse.status()).toBe(201);
   const property = await propertyResponse.json();

@@ -286,7 +286,7 @@ export async function captureFile(
   const signatureHandle = destination.open();
   try {
     const normalized = captureContentType(name ?? safe, mime, signatureHandle.readBytes(Math.min(12, destination.size)));
-    if (!normalized) throw new Error('Unsupported source. Use a WhatsApp ZIP/TXT export or JPG, PNG or WebP image. The original is preserved.');
+    if (!normalized) throw new Error('Unsupported source. Use a scan, pasted message or JPG, PNG or WebP image. The original is preserved.');
     mime = normalized;
   } finally {
     signatureHandle.close();

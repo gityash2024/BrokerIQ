@@ -125,7 +125,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
   core(
     'inbox',
     'Inbox • इनबॉक्स',
-    'WhatsApp and shared text, images or chat exports',
+    'WhatsApp and shared text or images',
     '/broker/inbox',
     ['/broker/inbox', '/broker/imports', '/broker/whatsapp-broadcast'],
     ['/whatsapp', '/broker/whatsapp', '/webhooks/whatsapp', '/messaging', '/webhooks/textbee', '/webhooks/gmail', '/chat', '/imports'],

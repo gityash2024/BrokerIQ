@@ -11,10 +11,9 @@ import { IMPORT_MAX_BYTES, hasDelegatedAccess, inventoryMonth, inventoryMonthSch
 import { useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, ClipboardPaste, FileArchive, FileImage, ScanLine, ShieldCheck, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { Camera, ClipboardPaste, FileImage, ScanLine, ShieldCheck, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { api, errorMessage, captureAccountContext } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useConfig } from '@/lib/config';
 import { readPrivateDraft, writePrivateDraft, LEGACY_WEB_DRAFT_REVIEW } from '@/lib/private-drafts';
 import { PageHeader } from '@/components/panel/shell';
 import { Button } from '@/components/ui/button';
@@ -38,7 +37,6 @@ function Workspace({ scanner }: { scanner: boolean }) {
   const composeKey =
     survey && requestedFolder ? 'survey-capture:' + requestedSector + ':' + requestedFolder : survey ? 'survey-capture:' + requestedSector : 'capture';
   const { user } = useAuth();
-  const cutover = useConfig().flags.connect_whatsapp_cutover === true;
   const owner = useRef(captureAccountContext()).current;
   const [startSeparate, setStartSeparate] = useState(false);
 
@@ -75,8 +73,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
     [status, setStatus] = useRouteState('capture-workspace.status', '');
   const [page, setPage] = useRouteState('capture-workspace.page', 1),
     [completed, setCompleted] = useState<{ id: string; name: string }[]>([]);
-  const files = useRef<HTMLInputElement>(null),
-    camera = useRef<HTMLInputElement>(null),
+  const camera = useRef<HTMLInputElement>(null),
     images = useRef<HTMLInputElement>(null);
   const revision = useRef(0);
   const writes = useRef(Promise.resolve()),
@@ -176,11 +173,9 @@ function Workspace({ scanner }: { scanner: boolean }) {
     remaining.current = selected;
     for (const file of selected) {
       if (!file.size || file.size > IMPORT_MAX_BYTES) throw new Error(`${file.name}: maximum 300 MB per source. Earlier successful sources remain saved.`);
-      const zip = /\.zip$/i.test(file.name);
       const text = /\.txt$/i.test(file.name);
-      const contentType = zip ? 'application/zip' : text ? 'text/plain' : file.type;
-      if (!['application/zip', 'text/plain', 'image/jpeg', 'image/png', 'image/webp'].includes(contentType))
-        throw new Error(`${file.name}: unsupported source type`);
+      const contentType = text ? 'text/plain' : file.type;
+      if (!['text/plain', 'image/jpeg', 'image/png', 'image/webp'].includes(contentType)) throw new Error(`${file.name}: unsupported source type`);
       const fingerprintBytes = await file.slice(0, Math.min(file.size, 1024 * 1024)).arrayBuffer();
       const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', fingerprintBytes)), (byte) =>
         byte.toString(16).padStart(2, '0'),
@@ -232,7 +227,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
           fileName: file.name,
           totalBytes: file.size,
           contentType,
-          sourceType: text || zip ? 'CHAT_EXPORT' : 'IMAGE',
+          sourceType: text ? 'CHAT_EXPORT' : 'IMAGE',
           groupName: group || undefined,
           target,
           directoryMonth: captureMonth,
@@ -348,8 +343,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
         <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">Capture → Review → Save</p>
         <h2 className="mt-3 max-w-xl font-display text-3xl font-bold">Every source. One clear workflow.</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">
-          {cutover ? 'Scan register pages or paste a message.' : 'Scan register pages, import a complete WhatsApp chat or paste a message.'} Every extracted
-          property and requirement stays in review until you approve it.
+          Scan register pages or paste a message. Every extracted property and requirement stays in review until you approve it.
         </p>
       </section>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
@@ -408,11 +402,6 @@ function Workspace({ scanner }: { scanner: boolean }) {
               <Button variant="secondary" disabled={!ready || busy || (survey && !registerSector)} onClick={() => images.current?.click()}>
                 <FileImage className="size-4" /> Multiple page images
               </Button>
-              {!survey && !cutover && (
-                <Button className="sm:col-span-2" variant="secondary" disabled={!ready || busy} onClick={() => files.current?.click()}>
-                  <FileArchive className="size-4" /> WhatsApp export · TXT / ZIP / Images
-                </Button>
-              )}
             </div>
             <input
               ref={camera}
@@ -438,20 +427,6 @@ function Workspace({ scanner }: { scanner: boolean }) {
                 e.target.value = '';
               }}
             />
-            {!cutover && (
-              <input
-                ref={files}
-                aria-label="WhatsApp chat export files"
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp,.txt,.zip"
-                hidden
-                onChange={(e) => {
-                  select(e.target.files);
-                  e.target.value = '';
-                }}
-              />
-            )}
             <p className="mt-4 text-xs leading-5 text-muted">
               Up to 300 MB per source. Resumable encrypted uploads. Use the{' '}
               <Link href="/broker/scanner/listing-drafts" className="font-semibold text-brand-600 underline">
@@ -536,20 +511,10 @@ function Workspace({ scanner }: { scanner: boolean }) {
               </li>
             </ol>
           </section>
-          {cutover ? (
-            hasDelegatedAccess(user, 'inventory', 'view') && (
-              <Link href="/broker/inventory/pdf" className="card block p-4 font-bold">
-                Import properties from PDF
-              </Link>
-            )
-          ) : (
-            <section className="card p-4">
-              <h2 className="font-bold">Export a WhatsApp chat</h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                Open a chat → More → Export chat. Choose TXT or ZIP, then upload here. On Android, share directly to BrokerIQ. This imports your export; it does
-                not send messages.
-              </p>
-            </section>
+          {hasDelegatedAccess(user, 'inventory', 'view') && (
+            <Link href="/broker/inventory/pdf" className="card block p-4 font-bold">
+              Import properties from PDF
+            </Link>
           )}
           {!!completed.length && (
             <section className="card p-5">
