@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "cfe66b618006639e3989724b9931d7c8da4d8ed0",
+  "environment": "staging",
+  "version": "2.3.82",
+  "versionCode": 123,
+  "mobileTests": {
+    "suites": 38,
+    "tests": 209,
+    "passed": true
+  },
+  "criticalCallAudit": {
+    "expressions": 983,
+    "differences": 0
+  },
+  "nativeStaticRoleObservations": 107,
+  "nativeSettledObservations": 21,
+  "nativeAdditionalEligibleAndNarrowObservations": 5,
+  "nativeFinalSmallPhoneObservations": 2,
+  "nativeOpenStateChecksPassed": 13,
+  "galleryNavigationStatesPassed": 3,
+  "livePublicViews": 40,
+  "livePublicPageErrors": 0,
+  "livePublicOverflows": 0,
+  "livePublicKeyboardChecks": 12,
+  "liveAssetByteChecks": 14,
+  "guidePagesInspected": 42,
+  "productionDeployed": false,
+  "physicalAcceptance": false,
+  "limitations": [
+    "Production HOLD pending UI and physical-device sign-off.",
+    "Physical Android/iOS, animation/performance and full account-data acceptance remain unverified.",
+    "Live provider receipt, external map interaction and every populated action are not claimed.",
+    "Fifteen original Web dynamic patterns lacked eligible copied records; anonymous public listing, two customer-owned edit aliases and offer conversion remain without eligible records.",
+    "Five legacy account aliases retain missing targets; gated Deal/Invoice/Campaign editors have source review only.",
+    "Existing module/role gates, provider/extraction errors and unavailable-record states remain. No fabricated fixtures or external messages were used.",
+    "Delegated final documenter/reviewer exhausted workspace credits; completed finite reviews remain and final reconciliation was performed inline."
+  ],
+  "evidenceRecordedDateIST": "2026-12-04",
+  "temporaryQaResourcesStopped": true,
+  "isolatedDataAndMediaRetained": true
+}

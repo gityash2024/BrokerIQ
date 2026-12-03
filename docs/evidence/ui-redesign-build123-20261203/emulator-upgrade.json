@@ -1,0 +1,22 @@
+{
+  "operation": "adb install -r; no uninstall or data-clear operation",
+  "before": {
+    "versionCode": "120",
+    "versionName": "2.3.79",
+    "firstInstallTime": "2026-11-28 21:02:09",
+    "lastUpdateTime": "2026-12-02 20:31:27",
+    "dataDir": "/data/user/0/com.brokeriq.app"
+  },
+  "after": {
+    "versionCode": "123",
+    "versionName": "2.3.82",
+    "firstInstallTime": "2026-11-28 21:02:09",
+    "lastUpdateTime": "2026-12-03 23:30:34",
+    "dataDir": "/data/user/0/com.brokeriq.app"
+  },
+  "installedApkSha256": "c764facf5533b53547549c0428aa98c8f1a4b981120253c7b81ad4b468c47d7c",
+  "matchesSignedArtifact": true,
+  "firstInstallAndDataDirectoryPreserved": true,
+  "fullAccountDataAcceptance": false,
+  "physicalDeviceAcceptance": false
+}

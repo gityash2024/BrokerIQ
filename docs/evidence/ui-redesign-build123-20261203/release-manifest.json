@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "environment": "staging",
+  "portals": {
+    "version": "2.3.82",
+    "commit": "cfe66b618006639e3989724b9931d7c8da4d8ed0",
+    "builtAt": "2026-12-03T17:59:56.768Z",
+    "publishedAt": "2026-12-03T18:10:23.417Z"
+  },
+  "android": {
+    "version": "2.3.82",
+    "commit": "cfe66b618006639e3989724b9931d7c8da4d8ed0",
+    "builtAt": "2026-12-03T17:32:19.277Z",
+    "publishedAt": "2026-12-03T18:10:23.417Z",
+    "versionCode": 123,
+    "url": "/downloads/BrokerIQ-v2.3.82-build123.apk",
+    "sha256": "c764facf5533b53547549c0428aa98c8f1a4b981120253c7b81ad4b468c47d7c",
+    "bytes": 188737501,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce"
+  },
+  "screenshots": []
+}

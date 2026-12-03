@@ -1,6 +1,6 @@
 # BrokerIQ redesign - current acceptance state
 
-Updated: 2026-12-03 22:17 IST. UI source freeze; signed rebuild and staging verification next. Production HOLD.
+Updated: 2026-12-04. Build123 staging activation and live verification complete. Production HOLD.
 
 ## Authority
 Original BrokerIQ purple/indigo/lavender/saffron, original logo and actual Montserrat400/500/600. Compact enterprise Web, dedicated native Mobile and separate public landing. No business APIs, migrations, permission contracts, routes or draft/data policies were changed.
@@ -26,7 +26,9 @@ Latest Mobile run:38 suites/209tests passed, including the current compact date/
 - Share-existing correctly kept sending disabled for non-shareable media. No external message/delivery is claimed. Physical Android/iOS, live provider receipt and every populated action remain outside this verification.
 
 ## Delivery
-Previous pushed source e5222b8c8eebbaec960aea73bfcba9c29d082952 has a signed2.3.82/Build123 artifact, retained as superseded provenance. It is not activated or published. Build122 is still current staging, reconfirmed directly. New exact-source Build123 must pass signature/permissions/16KB/security verification, candidate smoke and strict staging identity/byte checks before activation. Production stays HOLD. Verified backup/restore and rollback artifacts remain preserved.
+Verified **staging** source `cfe66b618006639e3989724b9931d7c8da4d8ed0`, version2.3.82/Build123 is active at https://brokeriq.mymultimeds.com. Signed APK: https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.82-build123.apk. SHA256 `c764facf5533b53547549c0428aa98c8f1a4b981120253c7b81ad4b468c47d7c`,188737501bytes. Signature, permissions,16KB alignment, FLAG_SECURE and packaged Montserrat/dust checks passed. Strict public identity/full APK byte verification and runtime latest-version/download checks passed. Minimum version and OTP requirement were preserved.
+
+The signed artifact upgraded the owned emulator from Build120 to123 with `adb install -r`, preserving first-install timestamp/data directory; account-data completeness and physical acceptance are not inferred. Live public40views/12keyboard/14assetbyte checks passed. Verified backup/restore, previous Build122 and helper backups remain for rollback. Production stays HOLD. See [release evidence](../evidence/ui-redesign-build123-20261203/README.md).
 
 ## Review limit
 Delegated documenter and final follow-through reviewer exhausted workspace credits. Their completed finite reviews are retained; documentation and final eligible/narrow verification were reconciled inline from source and actual tool evidence.

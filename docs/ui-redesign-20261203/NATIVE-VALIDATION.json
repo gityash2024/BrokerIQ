@@ -29,5 +29,16 @@
     "native-interaction-final",
     "native-interaction-retry"
   ],
-  "sourceFreeze": "Final38suites/209tests passed; final Mobile typecheck passed; exact983critical source calls remain unchanged."
+  "sourceFreeze": "Final38suites/209tests passed; final Mobile typecheck passed; exact983critical source calls remain unchanged.",
+  "delivery": {
+    "sourceCommit": "cfe66b618006639e3989724b9931d7c8da4d8ed0",
+    "environment": "staging",
+    "version": "2.3.82",
+    "versionCode": 123,
+    "activated": true,
+    "strictLiveVerificationPassed": true,
+    "emulatorInPlaceUpgradePassed": true,
+    "physicalDeviceAcceptance": false,
+    "productionDeployed": false
+  }
 }
