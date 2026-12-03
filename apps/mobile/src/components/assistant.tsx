@@ -53,21 +53,23 @@ export function AssistantButton() {
         style={{
           position: 'absolute',
           right: 16,
-          bottom: insets.bottom + (tallDock ? 184 : 96),
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: c.primary,
+          bottom: insets.bottom + (tallDock ? 80 : 72),
+          width: 44,
+          height: 44,
+          borderRadius: 14,
+          backgroundColor: c.surface,
+          borderWidth: 1,
+          borderColor: c.line,
           alignItems: 'center',
           justifyContent: 'center',
           shadowColor: c.brand,
-          shadowOpacity: 0.4,
-          shadowRadius: 12,
+          shadowOpacity: 0.12,
+          shadowRadius: 6,
           shadowOffset: { width: 0, height: 6 },
-          elevation: 10,
+          elevation: 2,
         }}
       >
-        <Sparkles size={26} color={c.onPrimary} />
+        <Sparkles size={21} color={c.brand} />
       </PressableScale>
       {open && (
         <AssistantSheet

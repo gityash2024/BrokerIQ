@@ -72,7 +72,7 @@ function RecordContent({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="workspace-editor-page space-y-3">
       <PageHeader
         title={title}
         actions={
@@ -87,7 +87,7 @@ function RecordContent({ mode }: { mode: Mode }) {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-5xl space-y-5 p-4 sm:p-4">
+      <section className="workspace-editor-panel card space-y-3 p-3">
         {record.error || lead.error ? (
           <ApiErrorState error={record.error || lead.error} />
         ) : (id && !item) || (leadId && !lead.data) ? (

@@ -148,7 +148,7 @@ export function CampaignEditor() {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-5xl space-y-5 p-4 sm:p-4">
+      <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
         <div className="space-y-4">
           <Field label="Campaign का नाम" required>
             <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="जैसे: Sector 65 नई listings — October" />
@@ -395,7 +395,7 @@ export function CampaignDetail() {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-5xl p-4 sm:p-4">
+      <section className="workspace-editor-panel card p-4 sm:p-4">
         {!c ? (
           <LoadingArtwork className="h-40" />
         ) : (

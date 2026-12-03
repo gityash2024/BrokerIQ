@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Switch, View } from 'react-native';
+import { Switch, View, useWindowDimensions } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardList, Plus } from 'lucide-react-native';
 import { formatINR, type LocalityListItem } from '@brokeriq/shared';
@@ -15,6 +15,9 @@ import { ListingRow } from '@/components/listing';
 /** "अपनी ज़रूरत बताएँ" — requirements with instant matches and alerts on new listings. */
 export default function Requirements() {
   const { c } = useTheme();
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
+  const [actionFor, setActionFor] = useState<any | null>(null);
   const list = useQuery({ queryKey: ['consumer-requirements'], queryFn: () => api<any[]>('/requirements/mine') });
   const [sel, setSel] = useState<string | null>(null);
   const { selected } = useLocalSearchParams<{ selected?: string }>();
@@ -48,33 +51,39 @@ export default function Requirements() {
         />
       ) : (
         <>
-          {list.data.map((r) => (
-            <Card key={r.id} onPress={() => setSel(r.id)} style={{ padding: 14, gap: 6, marginTop: 10, borderColor: active === r.id ? c.brand : c.line }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Txt v="bodyStrong">{`${r.bedrooms.length ? `${r.bedrooms.join('/')} BHK` : 'कोई भी BHK'}${r.maxBudget ? ` · ${formatINR(r.maxBudget)} तक` : ''}`}</Txt>
-                <Badge label={r.status === 'ACTIVE' ? 'Alerts ON' : r.status} color={r.status === 'ACTIVE' ? c.success : c.muted} />
-              </Row>
-              <Txt v="caption" color="muted">{`${r.localityIds.length ? `${r.localityIds.length} इलाके` : 'पूरा Gurgaon'} · ${r.matchCount} alerts`}</Txt>
-              <Row>
-                <Button
-                  title={r.status === 'ACTIVE' ? 'Alerts रोकें' : 'Alerts चालू'}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => setStatus.mutate({ id: r.id, status: r.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' })}
-                />
-                <Button
-                  title="Delete"
-                  size="sm"
-                  variant="ghost"
-                  onPress={() =>
-                    del(`/requirements/${r.id}`)
-                      .then(() => list.refetch())
-                      .catch(showError)
-                  }
-                />
-              </Row>
-            </Card>
-          ))}
+          <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', columnGap: 16 }}>
+            {list.data.map((r) => (
+              <Card
+                key={r.id}
+                onPress={() => setSel(r.id)}
+                style={{
+                  width: expanded ? '48%' : '100%',
+                  paddingVertical: 12,
+                  paddingHorizontal: 10,
+                  gap: 6,
+                  borderWidth: 0,
+                  borderBottomWidth: 1,
+                  borderRadius: 0,
+                  backgroundColor: active === r.id ? c.surface2 : c.surface,
+                  borderColor: c.line,
+                }}
+              >
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Txt
+                    v="bodyStrong"
+                    style={{ flex: 1 }}
+                    numberOfLines={2}
+                  >{`${r.bedrooms.length ? `${r.bedrooms.join('/')} BHK` : 'कोई भी BHK'}${r.maxBudget ? ` · ${formatINR(r.maxBudget)} तक` : ''}`}</Txt>
+                  <Badge label={r.status === 'ACTIVE' ? 'Alerts ON' : r.status} color={r.status === 'ACTIVE' ? c.success : c.muted} />
+                </Row>
+                <Txt v="caption" color="muted">{`${r.localityIds.length ? `${r.localityIds.length} इलाके` : 'पूरा Gurgaon'} · ${r.matchCount} alerts`}</Txt>
+                <Row gap={8}>
+                  <Button title="View matches" size="sm" variant="secondary" onPress={() => setSel(r.id)} />
+                  <Button title="More" size="sm" variant="ghost" onPress={() => setActionFor(r)} />
+                </Row>
+              </Card>
+            ))}
+          </View>
           <SectionTitle title={`Matching properties${matches.data ? ` (${matches.data.length})` : ''}`} />
           {matches.isLoading ? (
             <Loader />
@@ -93,6 +102,31 @@ export default function Requirements() {
           )}
         </>
       )}
+      <Sheet open={!!actionFor} onClose={() => setActionFor(null)} title="Requirement actions">
+        {actionFor &&
+          ((r) => (
+            <View style={{ gap: 10 }}>
+              <Row>
+                <Button
+                  title={r.status === 'ACTIVE' ? 'Alerts रोकें' : 'Alerts चालू'}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => setStatus.mutate({ id: r.id, status: r.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' })}
+                />
+                <Button
+                  title="Delete"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() =>
+                    del(`/requirements/${r.id}`)
+                      .then(() => list.refetch())
+                      .catch(showError)
+                  }
+                />
+              </Row>{' '}
+            </View>
+          ))(actionFor)}
+      </Sheet>
     </Screen>
   );
 }

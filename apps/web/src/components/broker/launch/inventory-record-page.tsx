@@ -177,7 +177,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
             (superAdmin && mode === 'new' && !organizationId ? (
               <p role="alert">Choose a firm in Inventory before adding a property.</p>
             ) : (
-              <section className="card min-w-0 p-4">
+              <section className="workspace-editor-panel card min-w-0">
                 {item?.sourceEntry && (
                   <div className="mb-5 rounded-xl bg-surface-2 p-4">
                     {superAdmin || !item.sourceEntry.batch ? (
@@ -315,7 +315,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
             </div>
           )}
           {item && mode === 'publish' && !item.deletedAt && item.canEdit !== false && (
-            <section className="card mx-auto max-w-4xl p-4 sm:p-4">
+            <section className="workspace-editor-panel card p-4 sm:p-4">
               <PublicPublish
                 item={item}
                 onDone={() => {

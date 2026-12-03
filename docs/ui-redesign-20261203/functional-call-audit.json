@@ -88,8 +88,28 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/app/chat/[id].tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/customer-requirements.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/app/data-consent.tsx",
       "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/follow-ups.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/inventory-edit.tsx",
+      "callCount": 8,
       "identical": true
     },
     {
@@ -100,6 +120,11 @@
     {
       "file": "apps/mobile/app/invite-brokers.tsx",
       "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/lead/[id].tsx",
+      "callCount": 24,
       "identical": true
     },
     {
@@ -118,13 +143,48 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/app/owner-properties.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/owners.tsx",
+      "callCount": 11,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/pdf-inventory.tsx",
+      "callCount": 16,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/app/project/[slug].tsx",
       "callCount": 3,
       "identical": true
     },
     {
+      "file": "apps/mobile/app/requirement-edit.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/requirements.tsx",
+      "callCount": 11,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/team-invite.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/app/team.tsx",
       "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/wa/[id].tsx",
+      "callCount": 11,
       "identical": true
     },
     {
@@ -138,7 +198,22 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/src/components/delegated-permissions.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/src/components/error-boundary.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/inventory-detail-access.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/lead-contact-actions.tsx",
       "callCount": 0,
       "identical": true
     },
@@ -188,6 +263,11 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/src/launch/inventory-folder-controls.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/src/launch/inventory-folders.tsx",
       "callCount": 16,
       "identical": true
@@ -198,6 +278,11 @@
       "identical": true
     },
     {
+      "file": "apps/mobile/src/launch/inventory-record-actions.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
       "file": "apps/mobile/src/launch/inventory-tabs.tsx",
       "callCount": 4,
       "identical": true
@@ -205,6 +290,11 @@
     {
       "file": "apps/mobile/src/launch/property-card.tsx",
       "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/property-owner-panel.tsx",
+      "callCount": 9,
       "identical": true
     },
     {
@@ -533,6 +623,11 @@
       "identical": true
     },
     {
+      "file": "apps/web/src/app/broker/leads/[id]/photos/page.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
       "file": "apps/web/src/app/broker/leads/page.tsx",
       "callCount": 11,
       "identical": true
@@ -570,6 +665,11 @@
     {
       "file": "apps/web/src/app/broker/team/[id]/page.tsx",
       "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/team/invite/page.tsx",
+      "callCount": 0,
       "identical": true
     },
     {
@@ -728,6 +828,11 @@
       "identical": true
     },
     {
+      "file": "apps/web/src/components/broker/campaigns.tsx",
+      "callCount": 10,
+      "identical": true
+    },
+    {
       "file": "apps/web/src/components/broker/deals.tsx",
       "callCount": 8,
       "identical": true
@@ -788,6 +893,11 @@
       "identical": true
     },
     {
+      "file": "apps/web/src/components/broker/launch/inventory-record-page.tsx",
+      "callCount": 29,
+      "identical": true
+    },
+    {
       "file": "apps/web/src/components/broker/launch/inventory-tabs.tsx",
       "callCount": 3,
       "identical": true
@@ -818,6 +928,16 @@
       "identical": true
     },
     {
+      "file": "apps/web/src/components/broker/launch/requirement-record-form.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/requirement-record-page.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
       "file": "apps/web/src/components/broker/legacy-listing-scanner.tsx",
       "callCount": 3,
       "identical": true
@@ -828,8 +948,18 @@
       "identical": true
     },
     {
+      "file": "apps/web/src/components/broker/team/permissions-page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
       "file": "apps/web/src/components/broker/team/team-leaderboard.tsx",
       "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-schedule-page.tsx",
+      "callCount": 6,
       "identical": true
     },
     {

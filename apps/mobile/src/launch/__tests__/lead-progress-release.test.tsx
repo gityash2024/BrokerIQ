@@ -1,7 +1,10 @@
+jest.mock('@/components/native-backdrop', () => ({ NativeBackdrop: () => null }));
 import React from 'react';
 import { router } from 'expo-router';
 import LeadDetail from '../../../app/lead/[id]';
-import { defaultModulePolicies } from '@brokeriq/shared';
+import { LeadContactActions } from '@/components/lead-contact-actions';
+import { openLeadInbox } from '@/lib/inbox-composer';
+import { defaultModulePolicies, LEAD_STAGE_LABELS, type LeadStage } from '@brokeriq/shared';
 
 const { act, create } = require('react-test-renderer');
 const mockPolicies = defaultModulePolicies();
@@ -70,8 +73,10 @@ jest.mock('@/ui', () => {
 });
 
 let tree: any;
-const allButtons = () => tree.root.findAll((node: any) => typeof node.props.onPress === 'function' && typeof node.type !== 'string');
+const allButtons = (root = tree.root) => root.findAll((node: any) => typeof node.props.onPress === 'function' && typeof node.type !== 'string');
 const button = (name: string) => allButtons().find((node: any) => node.props.accessibilityLabel === name);
+const stageButton = (name: string) => allButtons(tree.root.findByProps({ accessibilityLabel: 'Lead stage' })).find((node: any) => node.props.accessibilityLabel === name);
+const openStage = () => act(() => button(`Stage · ${LEAD_STAGE_LABELS[mockLead.stage as LeadStage]}`).props.onPress());
 const render = () =>
   act(() => {
     tree = create(<LeadDetail />);
@@ -83,11 +88,12 @@ beforeEach(() => {
 });
 afterEach(() => act(() => tree?.unmount()));
 
-it('places actions in stage order and opens follow-up and the correct photo page without changing stage', () => {
+it('opens the native stage sheet, retains stage action order and opens follow-up and the correct photo page without changing stage', () => {
   render();
+  openStage();
   const labels = [
     ...new Set(
-      allButtons()
+      allButtons(tree.root.findByProps({ accessibilityLabel: 'Lead stage' }))
         .map((node: any) => node.props.accessibilityLabel)
         .filter(Boolean),
     ),
@@ -105,14 +111,18 @@ it('places actions in stage order and opens follow-up and the correct photo page
   expect(button('Shortlisted')).toBeDefined();
   act(() => button('Share photos').props.onPress());
   expect(router.push).toHaveBeenCalledWith({ pathname: '/lead-share-photos', params: { id: 'lead-id' } });
-  act(() => button('Follow-up').props.onPress());
-  expect(tree.root.findAll((node: any) => node.props.open === true).length).toBeGreaterThan(0);
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Lead stage' })).toHaveLength(0);
+  openStage();
+  act(() => stageButton('Follow-up').props.onPress());
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Lead stage' })).toHaveLength(0);
+  expect(tree.root.findAll((node: any) => node.props.title === 'Follow-up schedule करें' && node.props.open === true)).toHaveLength(1);
   expect(mockMutate).not.toHaveBeenCalled();
 });
 
 it('keeps Share photos and Shortlisted visible before and after a completed visit', () => {
   mockLead.visits = [{ status: 'SCHEDULED' }];
   render();
+  openStage();
   expect(button('Shortlisted')).toBeDefined();
   mockLead = { ...mockLead, visits: [{ status: 'COMPLETED' }] };
   act(() => tree.update(<LeadDetail />));
@@ -125,15 +135,32 @@ it('keeps Share photos and Shortlisted visible before and after a completed visi
 it('retains legacy Shortlisted selection and applies delegated create and inbox permissions', () => {
   mockLead.stage = 'SHORTLISTED';
   render();
+  openStage();
   expect(button('Shortlisted')).toBeDefined();
   act(() => tree.unmount());
   mockLead.stage = 'CONTACTED';
   mockUser = { ...mockUser, role: 'SUB_BROKER_ADMIN', delegatedPermissions: ['leads:view', 'leads:edit'] };
   render();
+  openStage();
   expect(button('Share photos')).toBeDefined();
-  expect(
-    allButtons()
-      .filter((node: any) => node.props.accessibilityLabel === 'Follow-up')
-      .every((node: any) => node.props.disabled),
-  ).toBe(true);
+  const restrictedStages = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Follow-up' && node.props.accessibilityState?.disabled === true);
+  expect(restrictedStages.length).toBeGreaterThan(0);
+  expect(restrictedStages.every((node: any) => node.props.onPress === undefined)).toBe(true);
+  expect(tree.root.findAll((node: any) => node.props.title === 'Share photos').every((node: any) => node.props.access === false)).toBe(true);
+  expect(mockMutate).not.toHaveBeenCalled();
+});
+
+
+it.each([
+  ['WhatsApp', undefined],
+  ['SMS', 'SMS'],
+  ['Email', 'EMAIL'],
+] as const)('dismisses the parent actions sheet before opening %s', (label, channel) => {
+  const close = jest.fn();
+  act(() => { tree = create(<LeadContactActions lead={{ ...mockLead, email: 'lead@example.test' }} onOpen={close} />); });
+  act(() => tree.root.findByProps({ label }).props.onPress());
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(openLeadInbox).toHaveBeenCalledWith(...(channel ? ['lead-id', undefined, channel] : ['lead-id']));
+  expect(close.mock.invocationCallOrder[0]).toBeLessThan((openLeadInbox as jest.Mock).mock.invocationCallOrder[0]);
+  expect(mockMutate).not.toHaveBeenCalled();
 });

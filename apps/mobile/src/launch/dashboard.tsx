@@ -20,7 +20,7 @@ import { api } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
-import { Button, ErrorView, Input, Txt } from '@/ui';
+import { Button, ErrorView, Input, Sheet, Txt } from '@/ui';
 const colors = ['#4f46e5', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768'];
 function useDashboardDestination() {
   const { user } = useAuth();
@@ -212,14 +212,21 @@ function NativeMetric({ metric: m, index, compact = false }: { metric: Dashboard
     </Pressable>
   );
 }
-export function NativeDashboard({ role, overview }: { role: 'broker' | 'user'; overview?: React.ReactNode }) {
+export function useDashboardPeriod() {
+  const days = useState('30');
+  const custom = useState({ from: '', to: '' });
+  const applied = useState<{ from: string; to: string } | null>(null);
+  const error = useState('');
+  return { days, custom, applied, error };
+}
+
+export function NativeDashboard({ role, overview, period }: { role: 'broker' | 'user'; overview?: React.ReactNode; period?: ReturnType<typeof useDashboardPeriod> }) {
   const t = useT();
   const { c } = useTheme();
   const { user } = useAuth();
-  const [days, setDays] = useState('30');
-  const [custom, setCustom] = useState({ from: '', to: '' });
-  const [applied, setApplied] = useState<{ from: string; to: string } | null>(null);
-  const [error, setError] = useState('');
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const localPeriod = useDashboardPeriod();
+  const { days: [days, setDays], custom: [custom, setCustom], applied: [applied, setApplied], error: [error, setError] } = period ?? localPeriod;
   const query = applied ? new URLSearchParams(applied).toString() : 'days=' + days;
   const q = useQuery({
     queryKey: ['enterprise-native', role, user?.id, query],
@@ -230,11 +237,12 @@ export function NativeDashboard({ role, overview }: { role: 'broker' | 'user'; o
   const currentChart = q.data?.charts.find((chart) => chart.scope === 'current');
   return (
     <View style={{ gap: 16 }}>
-      <WorkspaceHero
-        label={role === 'broker' ? 'YOUR BUSINESS, IN FOCUS' : 'YOUR PROPERTY JOURNEY'}
-        title={user?.name ? `${t(role === 'broker' ? 'Your working day' : 'Your next move')}, ${user.name.split(' ')[0]}.` : 'Your next move'}
-        description={role === 'broker' ? 'Your inventory, relationships and next actions.' : 'Your favourites, conversations and next visit.'}
-      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Txt v="h3">Reports & insights</Txt>
+        <Button size="sm" variant="secondary" title={applied ? 'Custom period' : `${days} days`} onPress={() => setPeriodOpen(true)} />
+      </View>
+      <Sheet open={periodOpen} onClose={() => setPeriodOpen(false)} title="Report period" footer={<Button title="Done" onPress={() => setPeriodOpen(false)} />}>
+        <Txt v="caption" color="muted">{role === 'broker' ? 'Your inventory, relationships and next actions.' : 'Your favourites, conversations and next visit.'}</Txt>
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
         {['7', '30', '90'].map((v) => (
           <Button
@@ -270,6 +278,7 @@ export function NativeDashboard({ role, overview }: { role: 'broker' | 'user'; o
           {!!error && <Txt color="danger">{error}</Txt>}
         </View>
       )}
+      </Sheet>
       {overview && !q.data && <View style={{ gap: 10 }}>{overview}</View>}
       {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
       {q.isPending && <Txt color="muted">Loading your dashboard…</Txt>}

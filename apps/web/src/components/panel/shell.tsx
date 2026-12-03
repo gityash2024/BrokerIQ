@@ -488,7 +488,7 @@ export function PanelShell({
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />
         </header>
-        <main className="workspace-content mx-auto max-w-[1800px] px-3 py-4 sm:px-6 lg:px-7">
+        <main className="workspace-content w-full px-3 py-4 sm:px-6 lg:px-7">
           <ModuleAccess>{children}</ModuleAccess>
         </main>
       </div>

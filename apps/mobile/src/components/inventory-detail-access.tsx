@@ -6,7 +6,7 @@ import { hasDelegatedAccess, type LedgerItem } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useApiMutation } from '@/lib/hooks';
-import { Button, Chip, ErrorView, Row, Txt } from '@/ui';
+import { Button, Chip, ErrorView, Row, Sheet, Txt } from '@/ui';
 import { NativeCard } from '@/launch/screen';
 
 type AccessRequest = { agentId: string; status: string; updatedAt: string; expiresAt?: string | null; agent: { name: string } };
@@ -14,6 +14,7 @@ type AccessRequest = { agentId: string; status: string; updatedAt: string; expir
 export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
   const { user } = useAuth();
   const client = useQueryClient();
+  const [open, setOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const canReview =
@@ -65,7 +66,7 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
       </Txt>
     );
   }
-  return (
+  const content = (
     <NativeCard style={{ gap: 10 }}>
       <Txt v="h3">Property detail access</Txt>
       {canReview && (
@@ -134,4 +135,8 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
       )}
     </NativeCard>
   );
+  return locked ? content : <>
+    <Button title={requests.data ? `Property access · ${requests.data.filter((row) => row.status === 'PENDING').length} pending` : 'Property detail access'} variant="secondary" size="sm" onPress={() => setOpen(true)} />
+    <Sheet open={open} onClose={() => setOpen(false)} title="Property detail access">{content}</Sheet>
+  </>;
 }

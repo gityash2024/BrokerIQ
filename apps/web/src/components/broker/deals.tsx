@@ -297,17 +297,17 @@ function DealEditor({ deal }: { deal: any }) {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-4xl space-y-5 p-4 sm:p-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
+        <div className="workspace-field-grid">
           {isNew && (
-            <Field label="Lead" required className="sm:col-span-2">
+            <Field label="Lead" required className="col-span-full">
               <LeadPicker value={lead} onChange={setLead} />
             </Field>
           )}
-          <Field label="Title" required className="sm:col-span-2">
+          <Field label="Title" required className="col-span-full">
             <Input value={f.title ?? ''} onChange={set('title')} placeholder="जैसे: 3 BHK, DLF Park Place — resale" />
           </Field>
-          <Field label="Property" className="sm:col-span-2">
+          <Field label="Property" className="col-span-full">
             <ListingPicker value={f.listingId ?? ''} onChange={(id) => setF((p: any) => ({ ...p, listingId: id }))} />
           </Field>
           <Field label="Deal value (₹)" required>
@@ -329,7 +329,7 @@ function DealEditor({ deal }: { deal: any }) {
               {!isNew && <option value="CANCELLED">Cancelled</option>}
             </Select>
           </Field>
-          <Field label="Notes" className="sm:col-span-2">
+          <Field label="Notes" className="col-span-full">
             <Textarea value={f.notes ?? ''} onChange={set('notes')} />
           </Field>
         </div>

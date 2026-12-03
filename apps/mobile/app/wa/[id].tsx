@@ -1,3 +1,4 @@
+import { NativeBackdrop } from '@/components/native-backdrop';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { InboxPropertyShare } from '@/components/inbox-property-share';
 import { LinkedMessage } from '@/components/linked-message';
@@ -28,6 +29,10 @@ import { Button, Card, ErrorView, Header, IconBtn, Input, Loader, PressableScale
 
 export default function WaThread() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <NativeWaThread id={id} />;
+}
+
+export function NativeWaThread({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const { c } = useTheme();
   const { user } = useAuth();
   const canSend = !!user && hasDelegatedAccess(user, 'inbox', 'view', 'send');
@@ -161,7 +166,7 @@ export default function WaThread() {
   if (q.isLoading) return <Loader />;
   if (q.isError)
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
+      <SafeAreaView edges={embedded ? [] : ['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
         <ErrorView error={q.error} onRetry={() => q.refetch()} />
       </SafeAreaView>
     );
@@ -249,8 +254,10 @@ export default function WaThread() {
     }
   }
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <SafeAreaView edges={embedded ? [] : ['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <NativeBackdrop />
       <Header
+        back={!embedded}
         title={conv.contactName || conv.contactPhone}
         subtitle={conv.contactPhone}
         right={

@@ -1,8 +1,10 @@
+import { NativeWaThread } from '../wa/[id]';
+import { NativeChatThread } from '../chat/[id]';
 import { conversationMessageTime } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
-import { View, TouchableOpacity, TextInput } from 'react-native';
+import { View, TouchableOpacity, TextInput, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NativeInboxFolderBar } from '@/components/inbox-folders';
@@ -12,15 +14,18 @@ import { useDebounced } from '@/lib/hooks';
 import { hasDelegatedAccess, type InboxPage } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { useRealtime } from '@/lib/realtime';
-import { MessagesSquare, MessageCircle, Globe, Search, CheckCheck, Check, User, Clock, Sparkles } from 'lucide-react-native';
+import { MessagesSquare, MessageCircle, Globe, Search, CheckCheck, Check, User, Clock, Sparkles, Send } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
-import { Txt, Button, ErrorView, Segmented } from '@/ui';
+import { Txt, Button, ErrorView, IconBtn, Segmented } from '@/ui';
 
 type Channel = 'WHATSAPP' | 'CHAT' | 'SMS' | 'EMAIL';
 
 export default function Inbox() {
   const { user } = useAuth();
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
+  const [selectedThread, setSelectedThread] = useState<{ id: string; channel: string } | null>(null);
   const { c, isDark } = useTheme();
   const qc = useQueryClient();
   const [channel, setChannel] = useState<Channel>('WHATSAPP');
@@ -73,12 +78,15 @@ export default function Inbox() {
     });
   }, [convs.data]);
 
+  useEffect(() => { setSelectedThread(null); }, [channel, user?.id]);
   useEffect(() => {
     folders.setConversationIds(list.map((item) => item.id));
   }, [list, folders.setConversationIds]);
   return (
     <BrokerScreen title="Inbox" subtitle="WhatsApp, Website Chat, SMS और Gmail.">
-      <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
+      <View style={{ flex: 1, flexDirection: expanded ? 'row' : 'column' }}>
+        <View style={{ flex: expanded ? undefined : 1, width: expanded ? 340 : '100%' }}>
+<View style={{ paddingHorizontal: 12, gap: 6, paddingBottom: 6 }}>
         {/* Channel Selector: WhatsApp vs Website Chat */}
         <Segmented
           value={channel}
@@ -91,9 +99,6 @@ export default function Inbox() {
           ]}
         />
 
-        {channel === 'WHATSAPP' && user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'inbox', 'view') && (
-          <Button title="WhatsApp Broadcast" variant="secondary" size="sm" onPress={() => router.push('/whatsapp-broadcast')} />
-        )}
         {/* Search & Status Bar */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View
@@ -147,6 +152,7 @@ export default function Inbox() {
               </Txt>
             </View>
           )}
+          {channel === 'WHATSAPP' && user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'inbox', 'view') && <IconBtn accessibilityLabel="WhatsApp Broadcast" onPress={() => router.push('/whatsapp-broadcast')}><Send size={20} color={c.brand} /></IconBtn>}
         </View>
         <NativeInboxFolderBar state={folders} />
       </View>
@@ -211,7 +217,7 @@ export default function Inbox() {
                 onLongPress={() => folders.beginDrag(item.id)}
                 delayLongPress={350}
                 onPressOut={folders.endPress}
-                onPress={() => (folders.selecting ? folders.toggle(item.id) : router.push(item.channel === 'CHAT' ? `/chat/${item.id}` : `/wa/${item.id}`))}
+                onPress={() => (folders.selecting ? folders.toggle(item.id) : expanded ? setSelectedThread(item) : router.push(item.channel === 'CHAT' ? `/chat/${item.id}` : `/wa/${item.id}`))}
                 style={{
                   paddingVertical: 16,
                   paddingHorizontal: 0,
@@ -289,6 +295,11 @@ export default function Inbox() {
           );
         }}
       />
+</View>
+        {expanded && <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: c.line }}>
+          {selectedThread ? selectedThread.channel === 'CHAT' ? <NativeChatThread key={selectedThread.id} id={selectedThread.id} embedded /> : <NativeWaThread key={selectedThread.id} id={selectedThread.id} embedded /> : <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}><Txt v="h3">Your conversations</Txt><Txt color="muted">Choose a conversation to read and reply.</Txt></View>}
+        </View>}
+      </View>
     </BrokerScreen>
   );
 }

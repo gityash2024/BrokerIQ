@@ -38,3 +38,10 @@ Production activation remains on HOLD. Build 122 is the last verified current st
 - All five workspace projects passed the latest typecheck. Final optimized Web build completed successfully, including TypeScript and all generated routes.
 - The optimized-server static matrix (166 routes × 3 widths = 498 observations) and 34 existing-record dynamic routes × 2 widths = 68 observations are now running; completion is not yet asserted.
 - Final finite Web review scored Team phone controls, CMS identity density and Owner capture validity resolved. Original full module review and the finite correction verdict retain their scoped boundaries.
+
+
+## Latest native rejection correction
+- The user rejected the earlier native captures as oversized and web-like. Native shared controls now use a compact app bar, icon-first Inventory actions, native sheets for Views/Folder/Capture tools, 72px record rows, a five-destination dock with More, contextual secondary actions, and a restrained secondary assistant.
+- Added the generated dust texture `apps/mobile/assets/backgrounds/brokeriq-dust-v1.webp` with provenance sidecar. It is canvas-only, low opacity and reduced-motion aware; it does not replace content surfaces.
+- Current native final matrix has settled route-identity captures across broker/admin, delegated and agent states, tablet, dark and large-text variants under the private `native-sharp-v1` / `native-composition-final` evidence roots. These are visual route/state evidence, not every-action, iOS or physical-device acceptance.
+- Latest Mobile suite: 37 suites / 200 tests passed. Latest five-project typecheck passed. Web optimized build completed successfully. Production remains HOLD; no Build 123 artifact or deployment is established.

@@ -15,6 +15,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
   const canLink = user?.role === 'BROKER_ADMIN' || (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'assign'));
   const canReview = user?.role === 'BROKER_ADMIN' || (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'edit'));
   const allowed = canLink || user?.role === 'SUB_BROKER_ADMIN' || (user?.role === 'BROKER_AGENT' && item.canEdit !== false);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [search, setSearch] = useState('');
   const [candidate, setCandidate] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
       });
       await Promise.all([info.refetch(), client.invalidateQueries({ queryKey: ['ledger-item'] })]);
       setEditing(false);
+      setPanelOpen(true);
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -104,7 +106,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
       { text: 'Apply changes', onPress: () => void review(true) },
     ]);
   }
-  return (
+  const content = (
     <NativeCard style={{ gap: 8 }}>
       <Row wrap gap={8}>
         <View style={{ flex: 1 }}>
@@ -122,6 +124,7 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
               setError('');
               setSearch('');
               setCandidate(info.data?.owner?.id ?? null);
+              setPanelOpen(false);
               setEditing(true);
             }}
           />
@@ -179,10 +182,16 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </Txt>
         </View>
       )}
+
+    </NativeCard>
+  );
+  return <>
+    <Button title={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'} variant="secondary" size="sm" onPress={() => setPanelOpen(true)} />
+    <Sheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Owner management">{content}</Sheet>
       <Sheet
         open={editing}
         onClose={() => {
-          if (!busy) setEditing(false);
+          if (!busy) { setEditing(false); setPanelOpen(true); }
         }}
         title="Manage owner"
         footer={<Button title="Save owner" loading={busy} disabled={candidate === (info.data?.owner?.id ?? null)} onPress={() => void link()} />}
@@ -206,6 +215,5 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </Txt>
         )}
       </Sheet>
-    </NativeCard>
-  );
+  </>;
 }

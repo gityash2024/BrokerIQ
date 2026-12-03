@@ -1,6 +1,6 @@
 import { formatUiDate } from '@brokeriq/shared';
 import { useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { FileBarChart, KeyRound, MessageCircle, Phone, UserRound } from 'lucide-react-native';
@@ -49,6 +49,9 @@ function OwnerList() {
   const canEdit = hasDelegatedAccess(user, 'owners', 'view', 'edit');
   const canDelete = ['BROKER_ADMIN', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && hasDelegatedAccess(user, 'owners', 'view', 'delete');
   const [editing, setEditing] = useState<OwnerDraft | null>(null);
+  const [actionsFor, setActionsFor] = useState<OwnerDraft | null>(null);
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
   const remove = useApiMutation(
     (input: { id: string; context: ReturnType<typeof captureAccountContext> }) =>
       api('/broker/owners/' + input.id, { method: 'DELETE', ownerContext: input.context }),
@@ -77,54 +80,88 @@ function OwnerList() {
           text="Listings में owner का नाम और number भरें — वो यहाँ अपने-आप आ जाएँगे।"
         />
       ) : (
-        list.data.map((o) => (
-          <Card key={o.id} style={{ padding: 14, gap: 6, marginTop: 10 }}>
-            <Txt v="bodyStrong">{o.name}</Txt>
-            <Txt v="small" color="muted">
-              {o.phone}
-            </Txt>
-            <Row wrap>
-              <Badge label={`${o._count.listings} listings`} color={c.brand} />
-              {o.tenancies[0] && (
-                <Badge label={`Lease ${daysLeft(o.tenancies[0].endDate)} दिन`} color={daysLeft(o.tenancies[0].endDate) <= 30 ? c.warning : c.success} />
-              )}
-            </Row>
-            <Row>
-              <Button title="Call" size="sm" variant="secondary" icon={<Phone size={14} color={c.fg} />} onPress={() => Linking.openURL(`tel:${o.phone}`)} />
-              <Button
-                title="WhatsApp"
-                size="sm"
-                variant="whatsapp"
-                icon={<MessageCircle size={14} color="#fff" />}
-                onPress={() => Linking.openURL(whatsappLink(o.phone, `नमस्ते ${o.name} जी,`))}
-              />
+        <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', columnGap: 16 }}>
+          {list.data.map((o) => (
+            <Card
+              key={o.id}
+              style={{
+                width: expanded ? '48%' : '100%',
+                paddingVertical: 12,
+                gap: 6,
+                borderWidth: 0,
+                borderBottomWidth: 1,
+                borderColor: c.line,
+                borderRadius: 0,
+              }}
+            >
+              <Txt v="bodyStrong">{o.name}</Txt>
+              <Txt v="small" color="muted">
+                {o.phone}
+              </Txt>
+              <Row wrap>
+                <Badge label={`${o._count.listings} listings`} color={c.brand} />
+                {o.tenancies[0] && (
+                  <Badge label={`Lease ${daysLeft(o.tenancies[0].endDate)} दिन`} color={daysLeft(o.tenancies[0].endDate) <= 30 ? c.warning : c.success} />
+                )}
+              </Row>
+              <Row wrap>
+                <Button title="Call" size="sm" variant="secondary" icon={<Phone size={14} color={c.fg} />} onPress={() => Linking.openURL(`tel:${o.phone}`)} />
+                <Button
+                  title="WhatsApp"
+                  size="sm"
+                  variant="whatsapp"
+                  icon={<MessageCircle size={14} color="#fff" />}
+                  onPress={() => Linking.openURL(whatsappLink(o.phone, `नमस्ते ${o.name} जी,`))}
+                />
+                {(reportsOn || canEdit || (canDelete && !o._count.listings && !o.tenancies.length)) && (
+                  <Button title="More" size="sm" variant="ghost" onPress={() => setActionsFor(o)} />
+                )}
+              </Row>
+            </Card>
+          ))}
+        </View>
+      )}
+      <Sheet open={!!actionsFor} onClose={() => setActionsFor(null)} title="Owner actions">
+        {actionsFor &&
+          ((o) => (
+            <View style={{ gap: 10 }}>
+              <Txt v="bodyStrong">{o.name}</Txt>
               {reportsOn && (
                 <Button title="Report link" size="sm" variant="ghost" icon={<FileBarChart size={14} color={c.brand} />} onPress={() => report.mutate(o)} />
               )}
-            </Row>
-            {(canEdit || canDelete) && (
-              <Row wrap>
-                {canEdit && <Button title="Edit owner" size="sm" variant="secondary" onPress={() => setEditing(o)} />}
-                {canDelete && !o._count.listings && !o.tenancies.length && (
-                  <Button
-                    title="Delete owner"
-                    size="sm"
-                    variant="danger"
-                    loading={remove.isPending}
-                    onPress={() => {
-                      const context = captureAccountContext();
-                      Alert.alert('Delete this owner contact?', undefined, [
-                        { text: 'Cancel', style: 'cancel' },
-                        { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id: o.id, context }) },
-                      ]);
-                    }}
-                  />
-                )}
-              </Row>
-            )}
-          </Card>
-        ))
-      )}
+              {(canEdit || canDelete) && (
+                <Row wrap>
+                  {canEdit && (
+                    <Button
+                      title="Edit owner"
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => {
+                        setActionsFor(null);
+                        setEditing(o);
+                      }}
+                    />
+                  )}
+                  {canDelete && !o._count.listings && !o.tenancies.length && (
+                    <Button
+                      title="Delete owner"
+                      size="sm"
+                      variant="danger"
+                      loading={remove.isPending}
+                      onPress={() => {
+                        const context = captureAccountContext();
+                        Alert.alert('Delete this owner contact?', undefined, [
+                          { text: 'Cancel', style: 'cancel' },
+                          { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id: o.id, context }) },
+                        ]);
+                      }}
+                    />
+                  )}
+                </Row>
+              )}
+            </View>
+          ))(actionsFor)}
+      </Sheet>
       {editing && <OwnerEditSheet key={editing.id} owner={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -153,6 +190,9 @@ function Leases() {
   const canEdit = hasDelegatedAccess(user, 'owners', 'view', 'edit');
   const canEnd = hasDelegatedAccess(user, 'owners', 'view', 'delete');
   const [editing, setEditing] = useState<LeaseDraft | null>(null);
+  const [actionsFor, setActionsFor] = useState<any | null>(null);
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
   const { c } = useTheme();
   const list = useQuery({ queryKey: ['tenancies'], queryFn: () => api<any[]>('/broker/tenancies') });
   const renew = useApiMutation((id: string) => patch(`/broker/tenancies/${id}`, { renewMonths: 11 }), {
@@ -172,50 +212,80 @@ function Leases() {
     return <Empty icon={<KeyRound size={26} color={c.brand} />} title="अभी कोई lease नहीं" text="Rent deal close करने पर lease अपने-आप बनता है (11 महीने)।" />;
   return (
     <>
-      {list.data.map((t) => {
-        const left = daysLeft(t.endDate);
-        return (
-          <Card key={t.id} style={{ padding: 14, gap: 6, marginTop: 10 }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>
-                {t.tenantName}
-              </Txt>
-              <Badge
-                label={t.status === 'ACTIVE' ? (left >= 0 ? `${left} दिन बाकी` : 'ख़त्म') : t.status}
-                color={t.status !== 'ACTIVE' ? c.muted : left <= 30 ? c.warning : c.success}
-              />
-            </Row>
-            <Txt v="small" color="muted" numberOfLines={1}>{`${t.listing?.title ?? 'Property'} · ${formatINR(t.rent)}/month`}</Txt>
-            <Txt v="caption" color="subtle">{`${formatUiDate(new Date(t.startDate))} → ${formatUiDate(new Date(t.endDate))}`}</Txt>
-            {t.status === 'ACTIVE' && (
-              <Row wrap>
-                {rentOn && <Button title="किराया मिला" size="sm" onPress={() => setPayFor(t)} />}
-                {inspectOn && <Button title="Checklist" size="sm" variant="secondary" onPress={() => router.push(`/inspection/${t.id}`)} />}
-                {canEdit && (
-                  <>
-                    <Button title="Renew (11 महीने)" size="sm" variant="secondary" onPress={() => renew.mutate(t.id)} />
-                    <Button title="Edit lease" size="sm" variant="secondary" onPress={() => setEditing(t)} />
-                  </>
-                )}
-                {canEnd && (
+      <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', columnGap: 16 }}>
+        {list.data.map((t) => {
+          const left = daysLeft(t.endDate);
+          return (
+            <Card
+              key={t.id}
+              style={{
+                width: expanded ? '48%' : '100%',
+                paddingVertical: 12,
+                gap: 6,
+                borderWidth: 0,
+                borderBottomWidth: 1,
+                borderColor: c.line,
+                borderRadius: 0,
+              }}
+            >
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>
+                  {t.tenantName}
+                </Txt>
+                <Badge
+                  label={t.status === 'ACTIVE' ? (left >= 0 ? `${left} दिन बाकी` : 'ख़त्म') : t.status}
+                  color={t.status !== 'ACTIVE' ? c.muted : left <= 30 ? c.warning : c.success}
+                />
+              </Row>
+              <Txt v="small" color="muted" numberOfLines={1}>{`${t.listing?.title ?? 'Property'} · ${formatINR(t.rent)}/month`}</Txt>
+              <Txt v="caption" color="subtle">{`${formatUiDate(new Date(t.startDate))} → ${formatUiDate(new Date(t.endDate))}`}</Txt>
+              {t.status === 'ACTIVE' && (
+                <Row wrap>
+                  {rentOn && <Button title="किराया मिला" size="sm" onPress={() => setPayFor(t)} />}
+                  {inspectOn && <Button title="Checklist" size="sm" variant="secondary" onPress={() => router.push(`/inspection/${t.id}`)} />}
+                  {(canEdit || canEnd) && <Button title="More" size="sm" variant="ghost" onPress={() => setActionsFor(t)} />}
+                </Row>
+              )}
+            </Card>
+          );
+        })}
+      </View>
+      <Sheet open={!!actionsFor} onClose={() => setActionsFor(null)} title="Lease actions">
+        {actionsFor &&
+          ((t) => (
+            <View style={{ gap: 10 }}>
+              <Txt v="bodyStrong">{t.tenantName}</Txt>
+              {canEdit && (
+                <>
+                  <Button title="Renew (11 महीने)" size="sm" variant="secondary" onPress={() => renew.mutate(t.id)} />
                   <Button
-                    title="बंद करें"
+                    title="Edit lease"
                     size="sm"
-                    variant="ghost"
+                    variant="secondary"
                     onPress={() => {
-                      const context = captureAccountContext();
-                      Alert.alert('End this lease?', 'The lease history will be kept.', [
-                        { text: 'Cancel', style: 'cancel' },
-                        { text: 'End lease', style: 'destructive', onPress: () => end.mutate({ id: t.id, context }) },
-                      ]);
+                      setActionsFor(null);
+                      setEditing(t);
                     }}
                   />
-                )}
-              </Row>
-            )}
-          </Card>
-        );
-      })}
+                </>
+              )}
+              {canEnd && (
+                <Button
+                  title="बंद करें"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => {
+                    const context = captureAccountContext();
+                    Alert.alert('End this lease?', 'The lease history will be kept.', [
+                      { text: 'Cancel', style: 'cancel' },
+                      { text: 'End lease', style: 'destructive', onPress: () => end.mutate({ id: t.id, context }) },
+                    ]);
+                  }}
+                />
+              )}
+            </View>
+          ))(actionsFor)}
+      </Sheet>
       <RentPaidSheet tenancy={payFor} onClose={() => setPayFor(null)} />
       {editing && <LeaseEditSheet key={editing.id} lease={editing} onClose={() => setEditing(null)} />}
     </>

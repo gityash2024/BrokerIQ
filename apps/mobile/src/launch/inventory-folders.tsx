@@ -1,10 +1,10 @@
 import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, FlatList, Linking, Switch, View } from 'react-native';
+import { Alert, BackHandler, FlatList, Linking, ScrollView, Switch, View, useWindowDimensions} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Folder, Search } from 'lucide-react-native';
+import { ChevronRight, Folder, Search, SlidersHorizontal } from 'lucide-react-native';
 import {
   hasDelegatedAccess,
   isAvailableInventoryGroup,
@@ -32,7 +32,7 @@ import { useAuth } from '@/lib/auth';
 import { useDebounced } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
-import { Button, Chip, ErrorView, Input, Row, Segmented, Sheet, Txt } from '@/ui';
+import { Button, Chip, ErrorView, IconBtn, Input, Row, Segmented, Sheet, Txt } from '@/ui';
 import { BrokerScreen, NativeCard } from './screen';
 import { NativeInventoryEntryActions } from './inventory-entry-actions';
 import { NativeInventoryTabs } from './inventory-tabs';
@@ -48,6 +48,8 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const { user } = useAuth();
   const { c } = useTheme();
   const qc = useQueryClient();
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
   const [today, setToday] = useState(inventoryDate);
   const current = today.slice(0, 7);
   useEffect(() => {
@@ -56,6 +58,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   }, []);
   const [mode, setMode] = useState<Exclude<InventoryFolderMode, 'REVIEW'>>(initialMode);
   const survey = mode === 'SURVEY';
+  const [recordActions, setRecordActions] = useState<LedgerItem | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [surveyShelf, setSurveyShelf] = useState<'PENDING' | 'NO_ANSWER'>('PENDING');
   const [selectedPath, setPath] = useState<InventoryFolder[]>([]);
@@ -201,46 +204,25 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
     );
   }
 
-  return (
-    <BrokerScreen title={survey ? 'Survey' : 'Available Inventory'}>
-      <View style={{ flex: 1 }}>
-        <FlatList
-          ref={list}
-          onScroll={scroll.measure}
-          scrollEventThrottle={64}
-          style={{ flex: 1 }}
-          data={rows}
-          keyExtractor={(row) => ('id' in row ? row.id : row.key)}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: leaf ? 12 : 0 }}
-          keyboardShouldPersistTaps="handled"
-          refreshing={active.isRefetching}
-          onRefresh={() => active.refetch()}
-          onEndReached={() => {
-            if (leaf && records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage();
-          }}
-          ListHeaderComponent={
-            <View style={{ gap: 10 }}>
-              <NativeInventoryEntryActions
-                survey={survey}
-                params={{
-                  ...(mode === 'AVAILABLE' && availableGroup && path[1]?.key !== '__unset__' && path[1]?.key
-                    ? { sector: path[1].key }
-                    : (kind === 'SECTOR' || (survey && !kind)) && path[0]?.key && path[0].key !== '__unset__'
-                      ? { sector: path[0].key }
-                      : {}),
-                  ...(availableGroup === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : availableGroup ? { purpose: availableGroup } : {}),
-                  ...(mode === 'AVAILABLE' && availableGroup && path[2]?.key ? { furnishing: path[2].key } : {}),
-                  ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : {}),
-                  makeAvailable: '1',
-                  directoryMonth: current,
-                }}
-              />
-              <NativeInventoryFolderControls
-                onCreated={(folder) =>
-                  setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
-                }
-              />
-              <NativeInventoryTabs active="/broker/inventory" />
+  const header = (
+            <View style={{ gap: 8, paddingBottom: 4, paddingTop: 8 }}>
+              <Row gap={8}>
+                <Input
+                  icon={<Search size={18} color={c.muted} />}
+                  accessibilityLabel="Search inventory"
+                  placeholder="Search inventory"
+                  value={search}
+                  onChangeText={setSearch}
+                  containerStyle={{ flex: 1 }}
+                />
+                <IconBtn
+                  accessibilityLabel="Inventory filters and tools"
+                  onPress={() => {
+                    setDraft(filters);
+                    setOpenFilters(true);
+                  }}
+                ><SlidersHorizontal size={20} color={c.fg} /></IconBtn>
+              </Row>
               <Segmented
                 value={mode}
                 onChange={setShelf}
@@ -250,6 +232,10 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   { value: 'SURVEY', label: 'Survey' },
                 ]}
               />
+
+
+
+
               {survey && (
                 <Segmented
                   value={surveyShelf}
@@ -278,34 +264,14 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   ))}
                 </>
               )}
-              <Txt color="muted" v="caption">
-                Browse properties with complete details. Review older or incomplete records in All Inventory.
-              </Txt>
-              <Row gap={8}>
-                <Input
-                  icon={<Search size={18} color={c.muted} />}
-                  accessibilityLabel="Search inventory"
-                  placeholder="Search inventory"
-                  value={search}
-                  onChangeText={setSearch}
-                  containerStyle={{ flex: 1 }}
-                />
-                <Button
-                  title="Filters"
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => {
-                    setDraft(filters);
-                    setOpenFilters(true);
-                  }}
-                />
-              </Row>
-              <Row gap={5} wrap>
+
+
+              {!!path.length && <Row gap={5} wrap>
                 <Chip label={mode === 'AVAILABLE' ? 'Available' : readableValue(mode)} onPress={() => setPath([])} />
                 {path.map((folder, index) => (
                   <Chip key={folder.key} label={folder.label} onPress={() => setPath(path.slice(0, index + 1))} />
                 ))}
-              </Row>
+              </Row>}
               {canEdit && leaf && (
                 <Button
                   title={selecting ? 'Done selecting' : 'Select properties'}
@@ -327,14 +293,44 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   pageIds={rows.flatMap((row) => ('id' in row && row.canEdit !== false ? [row.id] : []))}
                 />
               )}
-              {photoCounts && (
-                <Row gap={12} wrap>
-                  <Txt v="caption">With photos: {photoCounts.withPhotos}</Txt>
-                  <Txt v="caption">Without photos: {photoCounts.withoutPhotos}</Txt>
-                </Row>
-              )}
+
             </View>
-          }
+  );
+  return (
+    <BrokerScreen title={survey ? 'Survey' : 'Inventory'} toolbar={
+              <NativeInventoryEntryActions compact
+                survey={survey}
+                params={{
+                  ...(mode === 'AVAILABLE' && availableGroup && path[1]?.key !== '__unset__' && path[1]?.key
+                    ? { sector: path[1].key }
+                    : (kind === 'SECTOR' || (survey && !kind)) && path[0]?.key && path[0].key !== '__unset__'
+                      ? { sector: path[0].key }
+                      : {}),
+                  ...(availableGroup === 'COMMERCIAL' ? { category: 'COMMERCIAL' } : availableGroup ? { purpose: availableGroup } : {}),
+                  ...(mode === 'AVAILABLE' && availableGroup && path[2]?.key ? { furnishing: path[2].key } : {}),
+                  ...(kind === 'CUSTOM' ? { customFolderId: path[0].key } : {}),
+                  makeAvailable: '1',
+                  directoryMonth: current,
+                }}
+              />
+      }>
+      <View style={{ flex: 1, flexDirection: expanded ? 'row' : 'column' }}>
+        {expanded && <ScrollView keyboardShouldPersistTaps="handled" style={{ width: 300, flexGrow: 0, borderRightWidth: 1, borderRightColor: c.line }} contentContainerStyle={{ padding: 12 }}>{header}</ScrollView>}
+        <FlatList
+          ref={list}
+          onScroll={scroll.measure}
+          scrollEventThrottle={64}
+          style={{ flex: 1 }}
+          data={rows}
+          keyExtractor={(row) => ('id' in row ? row.id : row.key)}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: 0 }}
+          keyboardShouldPersistTaps="handled"
+          refreshing={active.isRefetching}
+          onRefresh={() => active.refetch()}
+          onEndReached={() => {
+            if (leaf && records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage();
+          }}
+          ListHeaderComponent={expanded ? null : header}
           ListEmptyComponent={
             active.isError ? (
               <ErrorView error={active.error} onRetry={() => active.refetch()} />
@@ -349,7 +345,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           ListFooterComponent={leaf && records.isFetchingNextPage ? <InlineLoader style={{ padding: 12 }} /> : null}
           renderItem={({ item }) =>
             'id' in item ? (
-              <NativeCard style={{ gap: 10, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderRadius: 10 }}>
+              <NativeCard style={{ gap: 8, padding: 12, backgroundColor: c.surface, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0 }}>
                 {selecting && canEdit && item.canEdit !== false && (
                   <Button
                     size="sm"
@@ -358,9 +354,12 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                     onPress={() => select(selection.includes(item.id) ? selection.filter((id) => id !== item.id) : [...selection, item.id])}
                   />
                 )}
+                <Row gap={10} style={{ alignItems: 'flex-start' }}>
                 {!!(item.agentCoverPhotoUrl || item.photoUrls?.[0]) && (
-                  <Image source={item.agentCoverPhotoUrl || item.photoUrls?.[0]} contentFit="cover" style={{ height: 138, width: '100%', borderRadius: 12 }} />
+                  <Image source={item.agentCoverPhotoUrl || item.photoUrls?.[0]} contentFit="cover" style={{ height: 72, width: 72, borderRadius: 8 }} />
                 )}
+                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+
                 {mode !== 'RENTED' && (
                   <Txt v="small" color="brand">
                     {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today
@@ -368,12 +367,12 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                       : inventoryPossessionLabel(item)}
                   </Txt>
                 )}
-                {!survey && <Txt v="h3">{inventoryPrice(item)}</Txt>}
-                <Txt color="brand" v="title" onPress={() => router.push(`/inventory/${item.id}`)}>
+                {!survey && <Txt v="bodyStrong">{inventoryPrice(item)}</Txt>}
+                <Txt color="brand" v="bodyStrong" numberOfLines={2} onPress={() => router.push(`/inventory/${item.id}`)}>
                   {inventoryCardTitle(item)}
                 </Txt>
                 <Row gap={8} wrap>
-                  <Txt color="muted" style={{ flex: 1 }}>
+                  <Txt v="caption" color="muted" style={{ flex: 1 }}>
                     {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
                   </Txt>
                   {!survey && (
@@ -387,6 +386,9 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                     />
                   )}
                 </Row>
+                  </View>
+                  {!survey && <NativeInventoryRecordActions item={item} />}
+                </Row>
                 {survey && lastSurveyNoAnswer(item.notes) && (
                   <Txt v="caption" color="muted">
                     {lastSurveyNoAnswer(item.notes)}
@@ -394,13 +396,6 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 )}
                 {survey && (
                   <Row wrap gap={8}>
-                    <Button
-                      title="No answer"
-                      size="sm"
-                      variant="ghost"
-                      disabled={!canEdit || item.canEdit === false || !!busy}
-                      onPress={() => void markNoAnswer(item)}
-                    />
                     {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
                       <Button
                         title="Call contact"
@@ -420,25 +415,19 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                       disabled={!canEdit || item.canEdit === false}
                       onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
                     />
-                    <Button
-                      title="Mark rented out"
-                      size="sm"
-                      variant="ghost"
-                      disabled={!canEdit || item.canEdit === false || !!busy}
-                      onPress={() => moveToRent(item)}
-                    />
+                    <Button title="More" size="sm" variant="ghost" onPress={() => setRecordActions(item)} />
                   </Row>
                 )}
                 {user?.role === 'BROKER_AGENT' && ['LOCKED', 'EXPIRED', 'REJECTED', 'REVOKED'].includes(item.detailAccess ?? '') && (
                   <Button title="Request full details" size="sm" variant="ghost" onPress={() => router.push(`/inventory/${item.id}`)} />
                 )}
-                <NativeInventoryRecordActions item={item} />
               </NativeCard>
             ) : (
               <NativeCard
                 style={{
-                  paddingVertical: 16,
-                  paddingHorizontal: 0,
+                  paddingVertical: 12,
+                  minHeight: 72,
+                  paddingHorizontal: 12,
                   borderRadius: 0,
                   borderWidth: 0,
                   borderBottomWidth: 1,
@@ -449,16 +438,16 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 onPress={() => setPath([...path, item])}
               >
                 <Row gap={12}>
-                  <View style={{ width: 48, height: 48, backgroundColor: c.brandSoft, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
-                    <Folder size={24} color={c.brand} />
+                  <View style={{ width: 36, height: 36, backgroundColor: c.brandSoft, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }}>
+                    <Folder size={20} color={c.brand} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Txt v="h3">{item.label}</Txt>
-                    <Txt v="small" color="muted">
+                    <Txt v="bodyStrong">{item.label}</Txt>
+                    <Txt v="caption" color="muted">
                       {item.count} {item.count === 1 ? 'property' : 'properties'}
                     </Txt>
                   </View>
-                  <ChevronRight size={21} color={c.fg} />
+                  <ChevronRight size={18} color={c.fg} />
                 </Row>
               </NativeCard>
             )
@@ -479,6 +468,28 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           />
         )}
       </View>
+      <Sheet open={!!recordActions} onClose={() => setRecordActions(null)} title="Survey actions">
+        {recordActions && (() => {
+          const item = recordActions;
+          return <View style={{ gap: 10 }}>
+                    <Button
+                      title="No answer"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!canEdit || item.canEdit === false || !!busy}
+                      onPress={() => void markNoAnswer(item)}
+                    />
+                    <Button
+                      title="Mark rented out"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!canEdit || item.canEdit === false || !!busy}
+                      onPress={() => moveToRent(item)}
+                    />
+            <NativeInventoryRecordActions item={item} inline onOpen={() => setRecordActions(null)} />
+          </View>;
+        })()}
+      </Sheet>
       <Sheet
         open={openFilters}
         onClose={() => setOpenFilters(false)}
@@ -503,6 +514,19 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           </Row>
         }
       >
+              <Row style={{ justifyContent: 'space-between' }}><NativeInventoryTabs active="/broker/inventory" />
+<NativeInventoryFolderControls
+                onCreated={(folder) =>
+                  setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+                }
+              /></Row>
+        <Txt v="caption" color="muted">Browse properties with complete details. Review older or incomplete records in All Inventory.</Txt>
+              {photoCounts && (
+                <Row gap={12} wrap>
+                  <Txt v="caption">With photos: {photoCounts.withPhotos}</Txt>
+                  <Txt v="caption">Without photos: {photoCounts.withoutPhotos}</Txt>
+                </Row>
+              )}
         <NativeInventoryFilterFields
           filters={draft}
           setFilters={setDraft}

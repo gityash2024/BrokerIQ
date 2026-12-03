@@ -1,3 +1,4 @@
+import { NativeBackdrop } from '@/components/native-backdrop';
 import { cloneElement, isValidElement } from 'react';
 import { FilterDensityContext, useCompactFilters } from '@/lib/filter-density';
 import { DateEntryInput } from '@/components/date-entry-input';
@@ -45,17 +46,18 @@ import { toast, useToasts } from '../lib/toast';
 import { translateChildren, useT, useTextDir } from '../lib/i18n';
 
 // ------------------------------------------------------------------ Text
-type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' | 'small' | 'caption' | 'label';
+type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' | 'small' | 'caption' | 'label' | 'prose';
 const V: Record<Variant, TextStyle> = {
-  display: { fontFamily: fonts.display, fontSize: 29, lineHeight: 36, letterSpacing: -0.6 },
-  h1: { fontFamily: fonts.display, fontSize: 24, lineHeight: 31, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 27, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.displayBold, fontSize: 17, lineHeight: 23 },
-  title: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 24 },
+  display: { fontFamily: fonts.display, fontSize: 27, lineHeight: 34, letterSpacing: -0.6 },
+  h1: { fontFamily: fonts.display, fontSize: 23, lineHeight: 29, letterSpacing: -0.4 },
+  h2: { fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
+  h3: { fontFamily: fonts.displayBold, fontSize: 16, lineHeight: 22 },
+  title: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 25 },
-  small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19 },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 17 },
+  prose: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
   label: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.2 },
 };
 export function Txt({
@@ -123,6 +125,7 @@ export function Screen({
   );
   return (
     <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: c.bg }, style]}>
+      <NativeBackdrop />
       {keyboard && !scroll ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'}>
           {body}
@@ -155,8 +158,8 @@ export function Header({
         alignItems: 'center',
         gap: 8,
         paddingHorizontal: 12,
-        paddingVertical: 12,
-        marginBottom: 12,
+        paddingVertical: 4,
+        marginBottom: 8,
         borderBottomWidth: 1,
         borderBottomColor: c.line,
         backgroundColor: c.surface,
@@ -349,7 +352,7 @@ export function IconBtn({
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, style]}
+      style={[{ width: 48, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }, style]}
       hitSlop={6}
     >
       {children}
@@ -421,7 +424,7 @@ export function Button({
   const fg = color ?? (variant === 'primary' ? c.onPrimary : variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
   const compact = useCompactFilters();
   const size = requestedSize ?? (compact ? 'sm' : 'md');
-  const h = { sm: 44, md: 48, lg: 52 }[size];
+  const h = { sm: 48, md: 48, lg: 52 }[size];
   const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? 9;
   return (
     <PressableScale
@@ -435,7 +438,7 @@ export function Button({
       style={[
         {
           minHeight: h,
-          paddingVertical: size === 'sm' ? 8 : 10,
+          paddingVertical: size === 'sm' ? 6 : 8,
           borderRadius: buttonRadius,
           backgroundColor: bg,
           flexDirection: 'row',
@@ -448,12 +451,12 @@ export function Button({
           borderWidth: 1,
           borderColor: c.line,
           shadowColor: '#0f172a',
-          shadowOpacity: 0.04,
+          shadowOpacity: 0,
           shadowRadius: 2,
           shadowOffset: { width: 0, height: 2 },
           elevation: 0,
         },
-        variant === 'primary' && { shadowColor: c.brand, shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+        variant === 'primary' && { elevation: 0 },
         !access && { opacity: 0.6 },
         full && { alignSelf: 'stretch' },
         style,
@@ -461,7 +464,7 @@ export function Button({
     >
       {loading ? <InlineLoader size={22} /> : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: fg }) : icon}
       {!!title && (
-        <Text style={[{ color: fg, fontFamily: fonts.bold, fontSize: size === 'sm' ? 15 : 16, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
+        <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
       )}
     </PressableScale>
   );
@@ -546,7 +549,7 @@ export function Input({
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}
           style={[
-            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 17, lineHeight: 24, paddingVertical: 12, includeFontPadding: false, textAlignVertical: p.multiline ? 'top' : 'center' },
+            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, paddingVertical: 9, includeFontPadding: false, textAlignVertical: p.multiline ? 'top' : 'center' },
             p.multiline && { minHeight: 96, textAlignVertical: 'top' },
             style,
           ]}

@@ -89,7 +89,7 @@ function Editor({ member }: { member: Member }) {
   const loc = member.lastLocation;
   const busy = update.isPending || remove.isPending;
   return (
-    <div className="mx-auto max-w-5xl space-y-5 pb-12">
+    <div className="workspace-editor space-y-3 pb-6">
       <nav className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <Link href={user?.role === 'SUPER_ADMIN' ? '/admin' : '/broker'}>Workspace</Link>
         <span>/</span>
@@ -104,7 +104,7 @@ function Editor({ member }: { member: Member }) {
         <div className="card p-4">सदस्य की firm access समाप्त कर दी गई है।</div>
       ) : (
         <>
-          <div className="card flex flex-wrap items-center gap-4 p-5">
+          <div className="card flex flex-wrap items-center gap-4 p-3">
             <Avatar name={member.name} src={member.avatarUrl} size={56} />
             <div className="flex-1">
               <h1 className="text-2xl font-semibold">{member.name}</h1>
@@ -119,7 +119,7 @@ function Editor({ member }: { member: Member }) {
             <Badge>{member.status}</Badge>
           </div>
           {user?.role === 'BROKER_ADMIN' && member.role === 'BROKER_AGENT' && (
-            <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
+            <section className="card flex flex-wrap items-center justify-between gap-3 p-3">
               <div><h2 className="font-semibold">Chat access</h2><p className="text-sm text-muted">{chatEnabled ? 'Enabled' : 'Disabled'}</p></div>
               <Button variant="secondary" loading={chatAccess.isPending} onClick={() => chatAccess.mutate(!chatEnabled)}>
                 {chatEnabled ? 'Remove Chat access' : 'Allow Chat access'}
@@ -143,8 +143,8 @@ function Editor({ member }: { member: Member }) {
             </div>
           )}
           {!owner && (
-            <div className="grid gap-5 md:grid-cols-2">
-              <section className="card space-y-3 p-5">
+            <div className="grid gap-3 md:grid-cols-2">
+              <section className="card space-y-3 p-3">
                 <h2 className="flex items-center gap-2 font-semibold">
                   <MapPin className="size-4" /> पिछली दर्ज लोकेशन
                 </h2>
@@ -163,7 +163,7 @@ function Editor({ member }: { member: Member }) {
                   <p className="text-sm text-muted">कोई location record नहीं। Tracking केवल अनुमति वाली active shift में होती है।</p>
                 )}
               </section>
-              <section className="card space-y-3 p-5">
+              <section className="card space-y-3 p-3">
                 <h2 className="flex items-center gap-2 font-semibold">
                   <ShieldCheck className="size-4" /> KYC और समय
                 </h2>
@@ -181,7 +181,7 @@ function Editor({ member }: { member: Member }) {
             </div>
           )}
           <form
-            className="card space-y-5 p-5"
+            className="workspace-editor-panel card space-y-3"
             onSubmit={(event) => {
               event.preventDefault();
               update.mutate({
@@ -214,7 +214,7 @@ function Editor({ member }: { member: Member }) {
                   इस महीने Won: {member.fulfillment?.dealsWonMonth ?? 0} · मिली Leads: {(member.fulfillment as any)?.leadsReceivedMonth ?? 0} · Open Leads:{' '}
                   {member.stats.openLeads}. खाली target को zero नहीं माना जाएगा।
                 </p>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {Object.entries(labels).map(([key, label]) => (
                     <Field label={label} key={key}>
                       <Input
@@ -237,7 +237,7 @@ function Editor({ member }: { member: Member }) {
             </Button>
           </form>
           {user?.id !== member.id && (
-            <div className="card flex flex-wrap gap-3 p-5">
+            <div className="card flex flex-wrap gap-3 p-3">
               {user?.role === 'BROKER_ADMIN' && !user.rolePermissions && ['BROKER_AGENT', 'BROKER_ADMIN'].includes(member.role) && (
                 <Button variant="secondary" disabled={busy || conflict} href={`${teamBase}/${encodeURIComponent(member.id)}/permissions?mode=role`}>
                   Edit module permissions

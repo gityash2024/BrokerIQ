@@ -91,8 +91,8 @@ export function AddLeadPage() {
           </BackButton>
         }
       />
-      <section className="card mx-auto max-w-4xl space-y-4 p-4 sm:p-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section className="workspace-editor-panel card space-y-4 p-4 sm:p-4">
+        <div className="workspace-field-grid">
           <Field label="नाम" required>
             <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus />
           </Field>
@@ -112,7 +112,7 @@ export function AddLeadPage() {
             </Select>
           </Field>
           {
-            <Field label="Assign to" className="sm:col-span-2">
+            <Field label="Assign to">
               <Select
                 disabled={!(user?.role === 'BROKER_ADMIN' || (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'leads', 'assign')))}
                 value={f.assignedToId}
@@ -130,12 +130,16 @@ export function AddLeadPage() {
             </Field>
           }
         </div>
-        <div className="mt-6 space-y-4 rounded-2xl bg-surface-2 p-4">
+        <div className="compact-form-group space-y-3">
           <p className="text-sm font-semibold">Requirement</p>
+          <div className="workspace-field-grid">
+            <Field label="Transaction">
           <Select aria-label="Requirement transaction" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
             <option value="RENT">Rent</option>
             <option value="SALE">Sale</option>
           </Select>
+            </Field>
+            <div><p className="mb-2 text-xs font-medium">Property types</p>
           <div className="flex flex-wrap gap-2">
             {['APARTMENT', 'BUILDER_FLOOR', 'VILLA', 'PG', 'OFFICE', 'SHOP'].map((t) => (
               <Chip key={t} active={f.types.includes(t)} onClick={() => setF({ ...f, types: toggle(f.types, t) })}>
@@ -143,6 +147,8 @@ export function AddLeadPage() {
               </Chip>
             ))}
           </div>
+            </div>
+            <div><p className="mb-2 text-xs font-medium">Room counts</p>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((b) => (
               <Chip key={b} active={f.bedrooms.includes(b)} onClick={() => setF({ ...f, bedrooms: toggle(f.bedrooms, b) })}>
@@ -150,6 +156,10 @@ export function AddLeadPage() {
               </Chip>
             ))}
           </div>
+            </div>
+          </div>
+          <div className="workspace-field-grid">
+            <div className="sm:col-span-2">
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               budget
@@ -168,7 +178,9 @@ export function AddLeadPage() {
               onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })}
             />
           </div>
-          <Select aria-label="Add preferred locality" value="" onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}>
+            </div>
+            <Field label="Preferred locality">
+<Select aria-label="Add preferred locality" value="" onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}>
             <option value="">+ Preferred locality जोड़ें</option>
             {locs?.map((l) => (
               <option key={l.id} value={l.id}>
@@ -176,6 +188,8 @@ export function AddLeadPage() {
               </option>
             ))}
           </Select>
+            </Field>
+          </div>
           {f.localityIds.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {f.localityIds.map((id) => (

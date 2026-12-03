@@ -65,17 +65,17 @@ export function RequirementForm({
     </Field>
   );
   return (
-    <form onSubmit={submit} onChange={onDirty} className="space-y-5">
-      <p className="rounded-xl bg-brand-500/5 p-4 text-xs leading-5 text-muted">
+    <form onSubmit={submit} onChange={onDirty} className="workspace-form requirement-editor-form">
+      <details className="workspace-form-help"><summary>Matching information</summary><p>
         Keep each client need separate. Matching uses the recorded locality, budget and configuration; unknown availability remains clearly marked.
-      </p>
-      <fieldset disabled={busy} className="space-y-5">
-        <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
+      </p></details>
+      <fieldset disabled={busy} className="compact-form-groups">
+        <section className="compact-form-group">
+          <h2 className="compact-form-heading flex items-center gap-2 font-display font-semibold">
             <UserRound className="size-4 text-brand-600" />
             Contact
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="workspace-field-grid">
             <Field label="Contact name">
               <Input name="contactName" autoComplete="name" defaultValue={initial.contactName ?? ''} />
             </Field>
@@ -84,12 +84,12 @@ export function RequirementForm({
             </Field>
           </div>
         </section>
-        <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
+        <section className="compact-form-group">
+          <h2 className="compact-form-heading flex items-center gap-2 font-display font-semibold">
             <ClipboardList className="size-4 text-brand-600" />
             Property preferences
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="workspace-field-grid">
             <Field label="Transaction" required>
               <Select name="purpose" defaultValue={initial.purpose ?? ''} onChange={(e) => setBudgetPurpose(e.target.value as 'RENT' | 'SALE')}>
                 <option value="">Choose transaction</option>
@@ -124,7 +124,7 @@ export function RequirementForm({
               </Select>
             </Field>
           </div>
-          <p className="mb-2 mt-4 text-xs font-semibold">Property types</p>
+          <p className="mb-2 mt-3 text-xs font-semibold">Property types</p>
           <div className="flex flex-wrap gap-2">
             {Array.from(new Set([...INVENTORY_PROPERTY_TYPES, ...types])).map((value) => (
               <button
@@ -135,19 +135,19 @@ export function RequirementForm({
                   setTypes((current) => (current.includes(value) ? current.filter((type) => type !== value) : [...current, value]));
                   onDirty?.();
                 }}
-                className={`min-h-11 rounded-xl border px-3 text-xs font-medium ${types.includes(value) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-muted'}`}
+                className={`requirement-type-chip min-h-9 rounded-lg border px-3 text-xs font-medium ${types.includes(value) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-muted'}`}
               >
                 {readableValue(value)}
               </button>
             ))}
           </div>
         </section>
-        <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
+        <section className="compact-form-group">
+          <h2 className="compact-form-heading flex items-center gap-2 font-display font-semibold">
             <IndianRupee className="size-4 text-brand-600" />
             Budget & area
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="workspace-field-grid requirement-budget-fields">
             {number('minBudget', 'Minimum budget ₹')}
             {number('maxBudget', 'Maximum budget ₹')}
             {number('minArea', 'Minimum area')}
@@ -165,16 +165,16 @@ export function RequirementForm({
           </div>
         </section>
         <Field label="Requirement notes">
-          <Textarea name="notes" rows={4} defaultValue={initial.notes ?? ''} />
+          <Textarea name="notes" rows={3} defaultValue={initial.notes ?? ''} />
         </Field>
       </fieldset>
-      <div className="workspace-savebar sticky bottom-0 -mx-1 border-t border-line bg-surface px-1 py-3">
+      <div className="workspace-savebar workspace-form-actions sticky bottom-0 border-t border-line bg-surface">
         {error && (
           <p role="alert" className="mb-3 text-sm text-rose-600">
             {error}
           </p>
         )}
-        <Button type="submit" loading={busy} className="w-full">
+        <Button type="submit" loading={busy} className="workspace-submit-button">
           {label}
         </Button>
       </div>

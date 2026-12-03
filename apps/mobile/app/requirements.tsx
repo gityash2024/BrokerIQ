@@ -1,7 +1,7 @@
 import { JumpFlatList } from '@/components/list-jump';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
-import { View, Linking, Alert } from 'react-native';
+import { View, Linking, Alert, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
@@ -15,16 +15,21 @@ import {
 } from '@brokeriq/shared';
 import { api, del, qs, errorMessage } from '@/lib/api';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
-import { WorkspaceHero, WorkspaceTag } from '@/launch/workspace';
+import { WorkspaceTag } from '@/launch/workspace';
+import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useApiMutation, useDebounced } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { PropertyCard } from '@/launch/property-card';
 import { NativeClientRequirementFilterFields } from '@/launch/client-requirement-filters';
-import { Button, Txt, ErrorView, Sheet, Input } from '@/ui';
+import { Button, Txt, ErrorView, Sheet, Input, Row, Segmented } from '@/ui';
 export default function Requirements() {
   const { user } = useAuth();
+  const { c } = useTheme();
+  const { width } = useWindowDimensions();
+  const columns = width >= 900 ? 2 : 1;
+  const [expanded, setExpanded] = useState<string[]>([]);
   const config = useConfig();
   const canEdit = hasDelegatedAccess(user, 'leads', 'view', 'edit');
   const canDelete = hasDelegatedAccess(user, 'leads', 'view', 'delete');
@@ -56,23 +61,45 @@ export default function Requirements() {
       <JumpFlatList
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
+        key={columns}
+        numColumns={columns}
+        columnWrapperStyle={columns > 1 ? { gap: 16 } : undefined}
         ListHeaderComponent={
-          <View style={{ paddingBottom: 12, gap: 10 }}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {['', 'DEMAND', 'OFFER', 'UNKNOWN'].map((kind) => (
-                <Button
-                  key={kind}
-                  title={kind || 'All records'}
-                  size="sm"
-                  variant={intent === kind ? 'primary' : 'secondary'}
-                  onPress={() => setIntent(kind)}
-                />
-              ))}
-            </View>
-            <Input accessibilityLabel="Search requirements" placeholder="Contact, phone or requirement notes" value={search} onChangeText={setSearch} />
-            <Button title={`BHK & budget${filterCount ? ` (${filterCount})` : ''}`} size="sm" variant="secondary" onPress={() => setDraft(filters)} />
-            <Button title="Scan / paste" variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
-            <Button title="Add requirement" onPress={() => router.push({ pathname: '/requirement-edit', params: leadId ? { leadId } : {} } as any)} />
+          <View style={{ paddingBottom: 8, gap: 8 }}>
+            <Row gap={8}>
+              <Input
+                accessibilityLabel="Search requirements"
+                placeholder="Contact, phone or notes"
+                value={search}
+                onChangeText={setSearch}
+                containerStyle={{ flex: 1 }}
+              />
+              <Button
+                title={`Filters${filterCount ? ` (${filterCount})` : ''}`}
+                accessibilityLabel="BHK and budget filters"
+                size="sm"
+                variant="secondary"
+                onPress={() => setDraft(filters)}
+              />
+            </Row>
+            <Segmented
+              value={intent}
+              onChange={setIntent}
+              options={[
+                { value: '', label: 'All' },
+                { value: 'DEMAND', label: 'Needs' },
+                { value: 'OFFER', label: 'Offers' },
+                { value: 'UNKNOWN', label: 'Review' },
+              ]}
+            />
+            <Row gap={8}>
+              <Button title="Scan / paste" style={{ flex: 1 }} variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
+              <Button
+                title="Add requirement"
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/requirement-edit', params: leadId ? { leadId } : {} } as any)}
+              />
+            </Row>
           </View>
         }
         data={list.data?.pages.flatMap((p) => p.items) ?? []}
@@ -80,7 +107,7 @@ export default function Requirements() {
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && list.fetchNextPage()}
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 12, gap: 0, paddingBottom: 40 }}
         ListEmptyComponent={
           list.error ? (
             <ErrorView error={list.error} onRetry={() => list.refetch()} />
@@ -97,9 +124,20 @@ export default function Requirements() {
         }
         ListFooterComponent={list.isFetchingNextPage ? <InlineLoader style={{ padding: 16 }} /> : null}
         renderItem={({ item }) => (
-          <NativeCard>
+          <NativeCard
+            style={{
+              flex: 1,
+              paddingHorizontal: 0,
+              paddingVertical: 12,
+              gap: 6,
+              borderBottomWidth: 1,
+              borderBottomColor: c.line,
+              borderRadius: 0,
+              backgroundColor: c.surface,
+            }}
+          >
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-              <Txt v="h3" style={{ flex: 1 }}>
+              <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={expanded.includes(item.id) ? undefined : 2}>
                 {item.title || item.contactName || item.contactPhone || 'Contact not recorded'}
               </Txt>
               <WorkspaceTag
@@ -107,98 +145,118 @@ export default function Requirements() {
                 label={item.convertedAt ? 'Converted' : readableValue(item.intent || 'DEMAND')}
               />
             </View>
-            <Txt>{item.localityNames.join(' · ')}</Txt>
+            {!!item.localityNames.length && (
+              <Txt v="small" color="muted" numberOfLines={expanded.includes(item.id) ? undefined : 1}>
+                {item.localityNames.join(' · ')}
+              </Txt>
+            )}
             <Txt v="small" color="muted">
               {item.purpose || 'Purpose unknown'} · {item.bedrooms.length ? `${item.bedrooms.join('/')} ${item.roomKind || 'rooms'}` : 'Rooms unknown'}
             </Txt>
             <Txt>
               {item.minBudget != null ? formatINR(item.minBudget) : '—'} – {item.maxBudget != null ? formatINR(item.maxBudget) : '—'}
             </Txt>
-            {!!item.propertyTypes?.length && (
-              <Txt v="caption" color="muted">
-                {item.propertyTypes.map(readableValue).join(' · ')}
-              </Txt>
-            )}
-            {!!item.furnishing && (
-              <Txt v="caption" color="muted">
-                {readableValue(item.furnishing)}
-              </Txt>
-            )}
-            {(item.minArea != null || item.maxArea != null) && (
-              <Txt v="caption" color="muted">{`${item.minArea ?? 'Any'} – ${item.maxArea ?? 'Any'} ${item.areaUnit ? readableValue(item.areaUnit) : ''}`}</Txt>
-            )}
-            {!!item.notes && (
-              <Txt v="small" color="muted">
-                {item.notes}
-              </Txt>
-            )}
-            {!!item.contactPhone && (
+            <Row gap={8} wrap>
+              {!!item.contactPhone && (
+                <Button
+                  title="Call"
+                  accessibilityLabel={`Call ${item.contactPhone}`}
+                  variant="ghost"
+                  size="sm"
+                  onPress={() => Linking.openURL(`tel:${item.contactPhone}`).catch((error) => toast.error(errorMessage(error)))}
+                />
+              )}
+              {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
               <Button
-                title={`Call ${item.contactPhone}`}
+                title={expanded.includes(item.id) ? 'Less' : 'Details & actions'}
                 variant="ghost"
                 size="sm"
-                onPress={() => Linking.openURL(`tel:${item.contactPhone}`).catch((error) => toast.error(errorMessage(error)))}
+                onPress={() => setExpanded((current) => (current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id]))}
               />
-            )}
-            {canEdit && (
-              <Button
-                title="Review / edit"
-                variant="secondary"
-                size="sm"
-                onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
-              />
-            )}
-            {canDelete && (
-              <Button
-                size="sm"
-                variant="ghost"
-                title="Archive requirement"
-                disabled={removal.isPending}
-                onPress={() =>
-                  Alert.alert('Archive this requirement?', undefined, [
-                    { text: 'Keep', style: 'cancel' },
-                    { text: 'Archive', style: 'destructive', onPress: () => removal.mutate(item.id) },
-                  ])
-                }
-              />
-            )}
-            {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
-            {inventoryAllowed && item.intent === 'OFFER' && !item.convertedAt && item.status === 'OPEN' && (
-              <Button
-                title="Add reviewed offer to inventory"
-                size="sm"
-                loading={converting === item.id}
-                disabled={!!converting}
-                onPress={() =>
-                  Alert.alert(
-                    'Create inventory record?',
-                    'Confirm the offered property purpose, locality and details first using Review / edit. This creates one independent inventory record and retains the original requirement.',
-                    [
-                      { text: 'Cancel', style: 'cancel' },
-                      {
-                        text: 'Confirm conversion',
-                        onPress: async () => {
-                          setConverting(item.id);
-                          try {
-                            await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
-                            await list.refetch();
-                            toast.success('Independent inventory record created');
-                          } catch (e) {
-                            toast.error(errorMessage(e));
-                          } finally {
-                            setConverting(null);
-                          }
-                        },
-                      },
-                    ],
-                  )
-                }
-              />
-            )}
-            {item.convertedAt && (
-              <Txt v="caption" color="muted">
-                Converted · original source retained
-              </Txt>
+            </Row>
+            {expanded.includes(item.id) && (
+              <View style={{ gap: 8, paddingTop: 6 }}>
+                {!!item.propertyTypes?.length && (
+                  <Txt v="caption" color="muted">
+                    {item.propertyTypes.map(readableValue).join(' · ')}
+                  </Txt>
+                )}
+                {!!item.furnishing && (
+                  <Txt v="caption" color="muted">
+                    {readableValue(item.furnishing)}
+                  </Txt>
+                )}
+                {(item.minArea != null || item.maxArea != null) && (
+                  <Txt
+                    v="caption"
+                    color="muted"
+                  >{`${item.minArea ?? 'Any'} – ${item.maxArea ?? 'Any'} ${item.areaUnit ? readableValue(item.areaUnit) : ''}`}</Txt>
+                )}
+                {!!item.notes && (
+                  <Txt v="small" color="muted">
+                    {item.notes}
+                  </Txt>
+                )}
+                {canEdit && (
+                  <Button
+                    title="Review / edit"
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
+                  />
+                )}
+                {canDelete && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    title="Archive requirement"
+                    disabled={removal.isPending}
+                    onPress={() =>
+                      Alert.alert('Archive this requirement?', undefined, [
+                        { text: 'Keep', style: 'cancel' },
+                        { text: 'Archive', style: 'destructive', onPress: () => removal.mutate(item.id) },
+                      ])
+                    }
+                  />
+                )}
+                {inventoryAllowed && item.intent === 'OFFER' && !item.convertedAt && item.status === 'OPEN' && (
+                  <Button
+                    title="Add reviewed offer to inventory"
+                    size="sm"
+                    loading={converting === item.id}
+                    disabled={!!converting}
+                    onPress={() =>
+                      Alert.alert(
+                        'Create inventory record?',
+                        'Confirm the offered property purpose, locality and details first using Review / edit. This creates one independent inventory record and retains the original requirement.',
+                        [
+                          { text: 'Cancel', style: 'cancel' },
+                          {
+                            text: 'Confirm conversion',
+                            onPress: async () => {
+                              setConverting(item.id);
+                              try {
+                                await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
+                                await list.refetch();
+                                toast.success('Independent inventory record created');
+                              } catch (e) {
+                                toast.error(errorMessage(e));
+                              } finally {
+                                setConverting(null);
+                              }
+                            },
+                          },
+                        ],
+                      )
+                    }
+                  />
+                )}
+                {item.convertedAt && (
+                  <Txt v="caption" color="muted">
+                    Converted · original source retained
+                  </Txt>
+                )}
+              </View>
             )}
           </NativeCard>
         )}

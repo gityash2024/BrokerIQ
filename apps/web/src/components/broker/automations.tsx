@@ -315,7 +315,7 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
     ]);
 
   return (
-    <section className="card mx-auto max-w-5xl">
+    <section className="workspace-editor-panel card">
       <div className="flex flex-col">
         <div className="border-b border-line p-5">
           <p className="font-display text-lg font-semibold">{rule.id ? 'Automation edit करें' : 'नई automation'}</p>
@@ -327,7 +327,7 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
             <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-brand-600 uppercase">
               <Zap className="size-3.5" /> When (trigger)
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {Object.entries(TRIGGERS).map(([k, t]) => (
                 <button
                   key={k}

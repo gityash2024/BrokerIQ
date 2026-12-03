@@ -1,18 +1,27 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 import { roleModulePermissions, delegatedGrant } from '@brokeriq/shared';
 import { useConfig } from '@/lib/config';
 import { Card, Chip, Txt } from '@/ui';
 
 export function DelegatedPermissions({ value, onChange, role = 'SUB_BROKER_ADMIN' }: { value: string[]; onChange: (value: string[]) => void; role?: string }) {
   const { modules, loaded } = useConfig();
+  const { c } = useTheme();
+  const [expanded, setExpanded] = useState<string[]>([]);
   if (!loaded) return <Txt color="muted">Loading available permissions…</Txt>;
   return (
     <View style={{ gap: 10 }}>
       <Txt color="muted">Choose individual actions. Unchecked actions remain restricted.</Txt>
       {roleModulePermissions(modules, role).map((module) => (
-        <Card key={module.key} style={{ padding: 12, gap: 8 }}>
-          <Txt v="bodyStrong">{module.name}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <Card key={module.key} style={{ paddingHorizontal: 12, paddingVertical: 2, gap: 0, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0 }}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded.includes(module.key) }} accessibilityLabel={`${module.name} permissions`} onPress={() => setExpanded((current) => current.includes(module.key) ? current.filter((key) => key !== module.key) : [...current, module.key])} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Txt v="bodyStrong" style={{ flex: 1 }}>{module.name}</Txt>
+            <Txt v="caption" color="muted">{module.actions.filter((action) => value.includes(delegatedGrant(module.key, action))).length}/{module.actions.length}</Txt>
+            {expanded.includes(module.key) ? <ChevronDown size={18} color={c.muted} /> : <ChevronRight size={18} color={c.muted} />}
+          </Pressable>
+          {expanded.includes(module.key) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {module.actions.map((action) => {
               const grant = delegatedGrant(module.key, action);
               return (
@@ -24,7 +33,7 @@ export function DelegatedPermissions({ value, onChange, role = 'SUB_BROKER_ADMIN
                 />
               );
             })}
-          </View>
+          </View>}
         </Card>
       ))}
     </View>

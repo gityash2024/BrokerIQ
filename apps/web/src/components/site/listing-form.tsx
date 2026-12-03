@@ -209,9 +209,9 @@ export function ListingForm({
   const amenities = (tax?.amenities ?? []).filter((a: any) => (cat === 'COMMERCIAL' ? a.category !== 'flat' : a.category !== 'commercial'));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="listing-editor workspace-editor">
       {/* stepper */}
-      <div className="mb-8">
+      <div className="listing-stepper mb-4">
         <div className="flex items-center justify-between">
           {STEPS.map((s, i) => (
             <button
@@ -249,7 +249,7 @@ export function ListingForm({
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -dir * 40 }}
           transition={{ duration: 0.25 }}
-          className="card space-y-6 p-6 sm:p-8"
+          className="listing-step-panel card p-3"
         >
           {step === 0 && (
             <>
@@ -268,7 +268,7 @@ export function ListingForm({
                       key={c}
                       onClick={() => set({ propertyType: def })}
                       className={cn(
-                        'flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition',
+                        'listing-category-choice flex items-center justify-center gap-2 rounded-lg border p-3 transition',
                         cat === c ? 'border-brand-600 bg-brand-50/60 dark:bg-brand-500/10' : 'border-line hover:border-brand-300',
                       )}
                     >
@@ -588,7 +588,7 @@ export function ListingForm({
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
+      <div className="listing-editor-actions mt-3 flex items-center justify-between gap-3">
         <Button variant="ghost" onClick={() => go(-1)} disabled={step === 0}>
           <ArrowLeft className="size-4" /> Back
         </Button>

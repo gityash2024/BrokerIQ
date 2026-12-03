@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
+import { MoreHorizontal } from 'lucide-react-native';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
-import { Txt } from '@/ui';
+import { Button, Sheet, Txt } from '@/ui';
 import * as Haptics from 'expo-haptics';
 import { useConfig } from '@/lib/config';
 import { canUseBrokerChat, moduleAllowed, delegatedModulePolicies, roleModulePolicies } from '@brokeriq/shared';
@@ -34,20 +36,41 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
   const policies = delegated ? delegatedModulePolicies(modules, user.delegatedPermissions ?? []) : roleModulePolicies(modules, user);
 
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const visibleRoutes = state.routes
+          .filter(
+            (route: any) =>
+              keys[route.name] &&
+              (route.name !== 'inbox' || canUseBrokerChat(user)) &&
+              (delegated
+                ? route.name === 'dashboard' || moduleAllowed(policies, keys[route.name], 'BROKER_ADMIN')
+                : moduleAllowed(modules, keys[route.name], user?.role ?? 'PUBLIC')),
+          );
+  const overflow = !rail && visibleRoutes.length > 5;
+  const primaryRoutes = overflow ? visibleRoutes.slice(0, 4) : visibleRoutes;
+  const secondaryRoutes = overflow ? visibleRoutes.slice(4) : [];
+  useEffect(() => { if (!overflow) setWorkspaceOpen(false); }, [overflow]);
+  const selectTab = (route: any) => {
+    const focused = focusedTab === route.name;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+    setWorkspaceOpen(false);
+  };
   return (
     <View
       style={{
         backgroundColor: 'transparent',
         width: rail ? 112 : undefined,
-        paddingBottom: Math.max(insets.bottom, 8),
-        paddingTop: rail ? insets.top + 8 : 4,
+        paddingBottom: insets.bottom,
+        paddingTop: rail ? insets.top + 8 : 0,
         paddingHorizontal: 0,
       }}
     >
       <View
         style={{
           flexDirection: rail ? 'column' : 'row',
-          flexWrap: largeText ? 'wrap' : 'nowrap',
+          flexWrap: 'nowrap',
           alignItems: rail ? 'stretch' : 'center',
           justifyContent: rail ? 'flex-start' : 'space-around',
           gap: rail ? 8 : 0,
@@ -58,8 +81,8 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           borderRightWidth: rail ? 1 : 0,
           borderColor: c.line,
           borderRadius: 0,
-          paddingVertical: 4,
-          paddingHorizontal: 0,
+          paddingVertical: 0,
+          paddingHorizontal: 4,
           shadowColor: '#000',
           shadowOpacity: 0,
           shadowRadius: 8,
@@ -67,15 +90,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           elevation: 0,
         }}
       >
-        {state.routes
-          .filter(
-            (route: any) =>
-              keys[route.name] &&
-              (route.name !== 'inbox' || canUseBrokerChat(user)) &&
-              (delegated
-                ? route.name === 'dashboard' || moduleAllowed(policies, keys[route.name], 'BROKER_ADMIN')
-                : moduleAllowed(modules, keys[route.name], user?.role ?? 'PUBLIC')),
-          )
+        {primaryRoutes
           .map((route: any) => {
             const options = descriptors[route.key].options;
             const focused = focusedTab === route.name;
@@ -88,29 +103,25 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={options.title}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-                }}
+                onPress={() => selectTab(route)}
                 style={{
                   flexGrow: rail ? 0 : 1,
-                  flexBasis: rail ? undefined : largeText ? '30%' : 0,
-                  minHeight: rail ? 72 : largeText ? 72 : 64,
+                  flexBasis: rail ? undefined : 0,
+                  minHeight: rail ? 68 : largeText ? 64 : 56,
                   minWidth: 0,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  paddingVertical: 5,
+                  paddingVertical: 4,
                   paddingHorizontal: 0,
-                  gap: 3,
+                  gap: 2,
                 }}
               >
                 {/* Active Capsule Dock */}
                 <View
                   style={{
-                    paddingHorizontal: focused ? 10 : 8,
-                    paddingVertical: 5,
-                    borderRadius: 8,
+                    paddingHorizontal: 12,
+                    paddingVertical: 3,
+                    borderRadius: 12,
                     backgroundColor: focused ? c.brandSoft : 'transparent',
                     borderWidth: 1,
                     borderColor: 'transparent',
@@ -120,8 +131,8 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 >
                   {options.tabBarIcon?.({
                     focused,
-                    color: focused ? activeColor : inactiveColor,
-                    size: 21,
+                    color: focused ? c.brand : inactiveColor,
+                    size: 20,
                   })}
 
                   {/* Badge Notification */}
@@ -147,6 +158,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                   v="caption"
                   style={{
                     fontSize: 10.5,
+                    lineHeight: 14,
                     textAlign: 'center',
                     alignSelf: 'stretch',
                     paddingHorizontal: 1,
@@ -161,7 +173,14 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
               </Pressable>
             );
           })}
+        {overflow && <Pressable accessibilityRole="button" accessibilityLabel="Workspace menu" accessibilityState={{ expanded: workspaceOpen, selected: secondaryRoutes.some((route: any) => route.name === focusedTab) }} onPress={() => setWorkspaceOpen(true)} style={{ flex: 1, minHeight: largeText ? 64 : 56, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <MoreHorizontal size={21} color={secondaryRoutes.some((route: any) => route.name === focusedTab) ? c.brand : c.muted} />
+          <Txt v="caption" numberOfLines={2} style={{ fontSize: 10.5, lineHeight: 14, textAlign: 'center' }}>More</Txt>
+        </Pressable>}
       </View>
+      <Sheet open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} title="Workspace">
+        {secondaryRoutes.map((route: any) => <Button key={route.key} title={descriptors[route.key].options.title} variant="secondary" onPress={() => selectTab(route)} />)}
+      </Sheet>
     </View>
   );
 }

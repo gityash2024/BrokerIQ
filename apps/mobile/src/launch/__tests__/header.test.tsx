@@ -1,3 +1,4 @@
+jest.mock('@/components/native-backdrop', () => ({ NativeBackdrop: () => null }));
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -72,15 +73,18 @@ describe('shared native header', () => {
     const header = tree.root.findAllByType(View).find((node: any) => node.props.style?.borderBottomWidth === 1);
     expect(header.props.style.flexWrap).toBe('nowrap');
     const title = header.findByProps({ children: 'Leads & Requirements' });
-    expect(title.props.numberOfLines).toBe(2);
+    expect(title.props.numberOfLines).toBe(1);
     expect(title.parent.props.style.minWidth).toBe(0);
-    expect(header.findByProps({ children: '240 contacts' }).props.numberOfLines).toBe(1);
+    expect(header.findAllByProps({ children: '240 contacts' })).toHaveLength(0);
+    expect(header.findAllByProps({ accessibilityLabel: 'Notifications' })).toHaveLength(0);
     const more = header.findByProps({ accessibilityLabel: 'More options' });
     expect(more).toBeDefined();
     expect(more.parent.props.style.width).toBeUndefined();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Quick settings' })).toHaveLength(0);
     act(() => more.props.onPress());
     const sheet = tree.root.findByProps({ accessibilityLabel: 'Quick settings' });
+    expect(sheet.findByProps({ children: '240 contacts' })).toBeDefined();
+    expect(sheet.findByProps({ accessibilityLabel: 'Notifications' })).toBeDefined();
     const theme = sheet.findByProps({ title: 'Dark theme' });
     act(() => theme.props.onPress());
     expect(mockMode).toHaveBeenCalledWith('dark');

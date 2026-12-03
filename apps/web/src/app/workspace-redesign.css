@@ -314,9 +314,9 @@ button, .ui-button { font-weight: 600; }
 .admin-record-table td:last-child { position: sticky; right: 0; background: var(--surface); border-left: 1px solid var(--line); }
 .admin-record-mobile { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .admin-record-mobile h2 { font-size: 18px; }
-.admin-editor-studio > section { width: 100%; margin: 0; max-width: 1100px; border-radius: 10px; }
-.admin-editor-studio fieldset { gap: 24px; }
-.admin-editor-studio fieldset input,.admin-editor-studio fieldset select { min-height: 42px; border-radius: 7px; }
+.admin-editor-studio > section { width: 100%; margin: 0; max-width: none; border-radius: 10px; }
+.admin-editor-studio fieldset { gap: 12px; }
+.admin-editor-studio fieldset input,.admin-editor-studio fieldset select { min-height: 36px; border-radius: 7px; }
 .dashboard-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .dashboard-heading h1 { font-size: 28px; }
 .dashboard-report-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
@@ -400,3 +400,76 @@ body:has(.workspace-savebar) .assistant-launcher { bottom: calc(88px + env(safe-
  .team-filter-fields .team-secondary-filters[data-open=true] { grid-template-columns: repeat(2,minmax(0,1fr)); }
  .team-secondary-filters > :has([aria-label*=date i]) { grid-column: 1 / -1; }
 }
+
+/* Compact operating editors use the workspace, while dialogs and reading surfaces keep their own measure. */
+.workspace-editor,.workspace-editor-panel { width: 100%; max-width: none; margin-inline: 0; min-width: 0; }
+.workspace-editor-panel { padding: 12px; }
+.workspace-editor-page { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.workspace-editor-page .workspace-page-header { margin: 0; padding-block: 0 10px; }
+.workspace-editor-panel > *,.workspace-editor > * { min-width: 0; }
+.workspace-editor-panel :is(h2,h3),.workspace-form .compact-form-heading { font-size: 16px; line-height: 22px; font-weight: 500; }
+.workspace-editor-panel .grid,.workspace-editor .grid { column-gap: 12px; row-gap: 12px; }
+.workspace-form,.requirement-record-editor { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.workspace-field-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px 12px; }
+.workspace-field-grid > * { min-width: 0; }
+.requirement-record-context { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 20px; }
+.requirement-record-context > :first-child { width: 320px; max-width: 100%; }
+.workspace-form-help { font-size: 12px; line-height: 18px; color: var(--muted); max-width: 80ch; }
+.workspace-form-help summary { cursor: pointer; width: fit-content; padding-block: 4px; font-weight: 500; color: var(--color-brand-600); }
+.dark .workspace-form-help summary { color: var(--color-brand-300); }
+.workspace-form-help p { margin-top: 6px; }
+.compact-form-groups { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; min-width: 0; }
+.compact-form-group { min-width: 0; padding-block: 0 12px; border-bottom: 1px solid var(--line); }
+.compact-form-heading { margin: 0 0 8px; }
+.workspace-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-inline: 0; padding: 10px 0; z-index: 15; }
+.workspace-form-actions > [role=alert] { flex: 1 0 100%; margin: 0; }
+.workspace-submit-button { flex: 0 0 auto; width: auto; min-height: 38px; max-width: 100%; padding-block: 8px; }
+.property-context-grid { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.property-folder-context { display: contents; }
+.property-folder-context > label,.property-possession-date { flex: 0 1 260px; min-width: min(100%,220px); }
+.property-media-fields { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding-block: 12px; border-block: 1px solid var(--line); }
+.property-media-fields > * { min-width: 0; }
+.property-editor-form > .section-kicker { margin-block: 4px 0; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; }
+.workspace-content .listing-editor { max-width: none; }
+.listing-step-panel { padding: 12px; }
+.listing-step-panel > h2 { font-size: 18px; }
+.listing-category-choice { min-height: 44px; padding: 10px 14px; }
+.listing-category-choice > svg { width: 20px; height: 20px; }
+.listing-step-panel { display: grid; gap: 12px; }
+.settings-compact-panel { width: 100%; max-width: none; padding: 12px; }
+.settings-compact-panel > .flex > div > p:last-child,.settings-compact-panel > div > p { max-width: 80ch; }
+.settings-compact-panel .mt-6 { margin-top: 12px; }
+.settings-compact-panel .space-y-5 > :not(:last-child) { margin-bottom: 12px; }
+.settings-workflow-panel { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+@media(min-width:640px) { .workspace-field-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(min-width:1024px) {
+ .property-media-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .settings-workflow-panel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .settings-workflow-panel > .border-t { border-top: 0; padding-top: 0; }
+ .workspace-editor-panel :is(input,select).ui-field-control,.workspace-form :is(input,select).ui-field-control { height: 36px; min-height: 36px; }
+}
+@media(min-width:1200px) { .workspace-field-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } .requirement-budget-fields { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+@media(pointer:coarse) { .workspace-submit-button,.requirement-type-chip { min-height: 44px; } }
+@media(max-width:767px) {
+ .workspace-editor-panel { padding: 12px; }
+ .requirement-record-context { gap: 8px; }
+ .requirement-record-context > :first-child { width: 100%; }
+ .property-folder-context > label,.property-possession-date { flex-basis: 100%; }
+ .workspace-form-actions { padding-block: 8px; }
+}
+
+@media(min-width:1600px) {
+ .workspace-field-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+ .requirement-budget-fields { grid-template-columns: repeat(5,minmax(0,1fr)); }
+ .property-editor-form > .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+ .property-editor-form > .grid > label:has([name="address"]) { grid-column: span 2; }
+}
+@media(min-width:2200px) {
+ .workspace-field-grid,.property-editor-form > .grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+
+.workspace-editor-panel > :not(:last-child) { margin-block-end: 12px; }
+.workspace-editor-panel :is([class~="p-5"],[class~="p-6"]) { padding: 12px; }
+.workspace-editor-panel :is(.space-y-5,.space-y-6) > :not(:last-child) { margin-block-end: 12px; }
+
+@media(pointer:coarse) { .workspace-form-help summary { display: flex; align-items: center; min-height: 44px; padding-block: 0; } }

@@ -27,7 +27,7 @@ const SECTIONS: { id: string; title: string; desc: string; fields: CrudField[] }
       { key: 'supportEmail', label: 'Support email' },
       { key: 'supportPhone', label: 'Support phone' },
       { key: 'supportWhatsApp', label: 'Support WhatsApp' },
-      { key: 'officeAddress', label: 'Office address' },
+      { key: 'officeAddress', label: 'Office address', wide: true },
       { key: 'logoUrl', label: 'Logo', type: 'image' },
       { key: 'primaryColor', label: 'Primary color', type: 'color' },
       { key: 'accentColor', label: 'Accent color', type: 'color' },
@@ -225,9 +225,9 @@ export default function AppConfigPage() {
             <section key={s.id} id={s.id} className="card scroll-mt-24 p-4">
               <p className="font-display text-lg font-semibold">{s.title}</p>
               <p className="mb-5 text-sm text-muted">{s.desc}</p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="workspace-field-grid">
                 {s.fields.map((f) => (
-                  <Field key={f.key} label={f.label} hint={f.hint} className={cn((f.wide || f.type === 'textarea' || f.type === 'image') && 'sm:col-span-2')}>
+                  <Field key={f.key} label={f.label} hint={f.hint} className={cn((f.wide || f.type === 'textarea' || f.type === 'image') && 'col-span-full')}>
                     <FieldInput f={f} value={get(cfg, f.key)} onChange={(v) => setCfg((c) => setIn(c, f.key, f.type === 'number' ? (v ?? 0) : v))} />
                   </Field>
                 ))}

@@ -6,10 +6,14 @@ import { hasDelegatedAccess, type LedgerItem } from '@brokeriq/shared';
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { toast } from '@/lib/toast';
-import { Button, Row } from '@/ui';
+import { MoreHorizontal } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
+import { Button, IconBtn, Row, Sheet } from '@/ui';
 
-export function NativeInventoryRecordActions({ item, edit = true, onArchived }: { item: LedgerItem; edit?: boolean; onArchived?: () => void }) {
+export function NativeInventoryRecordActions({ item, edit = true, onArchived, inline = false, onOpen }: { item: LedgerItem; edit?: boolean; onArchived?: () => void; inline?: boolean; onOpen?: () => void }) {
   const { user } = useAuth();
+  const { c } = useTheme();
+  const [open, setOpen] = useState(false);
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
   if (!user || !['BROKER_ADMIN', 'SUB_BROKER_ADMIN'].includes(user.role) || item.deletedAt || item.canEdit === false) return null;
@@ -41,10 +45,14 @@ export function NativeInventoryRecordActions({ item, edit = true, onArchived }: 
   }
 
   if (!canDelete && !canEdit) return null;
-  return (
+  const actions = (
     <Row gap={6} wrap>
-      {canEdit && <Button title="Edit" size="sm" variant="ghost" onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id } })} />}
-      {canDelete && <Button title="Archive" size="sm" variant="ghost" disabled={busy} onPress={confirmArchive} />}
+      {canEdit && <Button title="Edit" size="sm" variant="ghost" onPress={() => { setOpen(false); onOpen?.(); router.push({ pathname: '/inventory-edit', params: { id: item.id } }); }} />}
+      {canDelete && <Button title="Archive" size="sm" variant="ghost" disabled={busy} onPress={() => { setOpen(false); onOpen?.(); confirmArchive(); }} />}
     </Row>
   );
+  return inline ? actions : <>
+    <IconBtn accessibilityLabel={`Property actions ${item.propertyCode || ''}`} onPress={() => setOpen(true)}><MoreHorizontal size={20} color={c.muted} /></IconBtn>
+    <Sheet open={open} onClose={() => setOpen(false)} title="Property actions">{actions}</Sheet>
+  </>;
 }

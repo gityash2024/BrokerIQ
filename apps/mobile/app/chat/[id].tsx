@@ -1,3 +1,4 @@
+import { NativeBackdrop } from '@/components/native-backdrop';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, TextInput, View } from 'react-native';
@@ -59,6 +60,10 @@ function ReportSheet({ id, open, onClose }: { id: string; open: boolean; onClose
 /** In-app chat thread. Works for both sides: the user (INBOUND = mine) and broker (OUTBOUND = mine). */
 export default function ChatScreen() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  return <NativeChatThread id={id} name={name} />;
+}
+
+export function NativeChatThread({ id, name, embedded = false }: { id: string; name?: string; embedded?: boolean }) {
   const { c } = useTheme();
   const { isBroker, user } = useAuth();
   const qc = useQueryClient();
@@ -89,8 +94,10 @@ export default function ChatScreen() {
   };
   const title = name ?? (isBroker ? q.data?.conversation?.contactName : q.data?.conversation?.organization?.name);
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <SafeAreaView edges={embedded ? [] : ['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <NativeBackdrop />
       <Header
+        back={!embedded}
         title={title ?? 'Chat'}
         subtitle="Real-time chat"
         right={

@@ -1,21 +1,27 @@
 import { NativeInventoryOverview } from '@/launch/inventory-overview';
 import { OwnerSubmissions } from '@/launch/owner-submissions';
 import { AgentAssignments } from '@/launch/agent-assignments';
-import { NativeDashboard } from '@/launch/dashboard';
+import { NativeDashboard, useDashboardPeriod } from '@/launch/dashboard';
 import { useState } from 'react';
-import { View, RefreshControl } from 'react-native';
+import { View, RefreshControl, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock } from 'lucide-react-native';
+import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock, BarChart3 } from 'lucide-react-native';
 import { api, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
-import { Txt, Button } from '@/ui';
+import { Txt, Button, ErrorView, Row, Sheet } from '@/ui';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 
 export default function Today() {
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
+  const reportPeriod = useDashboardPeriod();
+  const [reportsOpen, setReportsOpen] = useState(false);
+  const [allFollowUps, setAllFollowUps] = useState(false);
+  const [allVisits, setAllVisits] = useState(false);
   const [mapInteracting, setMapInteracting] = useState(false);
   const { user } = useAuth();
   const { c, isDark } = useTheme();
@@ -34,7 +40,7 @@ export default function Today() {
     <BrokerScreen title="Today" subtitle={user?.organization?.name ?? 'BrokerIQ'}>
       <ScrollView
         scrollEnabled={!mapInteracting}
-        contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 12, paddingTop: 8, gap: 10, paddingBottom: 30 }}
         refreshControl={
           <RefreshControl
             refreshing={q.isRefetching}
@@ -45,7 +51,11 @@ export default function Today() {
           />
         }
       >
-        {isAgent && kycStatus !== 'VERIFIED' && (
+        {q.isPending && <Txt v="caption" color="muted" accessibilityRole="progressbar">Loading today’s work…</Txt>}
+        {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
+        <View style={{ flexDirection: expanded ? 'row' : 'column', gap: 16 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 12 }}>
+{isAgent && kycStatus !== 'VERIFIED' && (
           <NativeCard
             onPress={() => router.push('/agent-kyc')}
             style={{
@@ -121,11 +131,6 @@ export default function Today() {
             </View>
           </NativeCard>
         )}
-        <NativeDashboard role="broker" overview={<>
-          <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
-          <OwnerSubmissions />
-          <AgentAssignments />
-        </>} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Button access={hasDelegatedAccess(user, 'inventory', 'view', 'create')} title="Add property" onPress={() => router.push('/inventory-edit')} />
@@ -133,14 +138,15 @@ export default function Today() {
           <View style={{ flex: 1 }}>
             <Button
               access={hasDelegatedAccess(user, 'inbox', 'view', 'create')}
-              title="Capture message"
+              title="Capture"
               variant="secondary"
               onPress={() => router.push('/capture')}
             />
           </View>
         </View>
+        {!expanded && <NativeCard style={{ padding: 12, minHeight: 52 }} onPress={() => setReportsOpen(true)}><Row gap={10}><BarChart3 size={19} color={c.brand} /><Txt v="bodyStrong" style={{ flex: 1 }}>Reports & insights</Txt><ArrowRight size={18} color={c.muted} /></Row></NativeCard>}
         {hasDelegatedAccess(user, 'leads', 'view') && <Txt v="h3">Follow-ups</Txt>}
-        {d?.followUps?.map((item: any) => (
+        {d?.followUps?.slice(0, allFollowUps ? undefined : 3).map((item: any) => (
           <NativeCard key={item.id} onPress={() => router.push(`/lead/${item.lead.id}` as any)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={{ flex: 1 }}>
@@ -156,13 +162,14 @@ export default function Today() {
             </View>
           </NativeCard>
         ))}
+        {(d?.followUps?.length ?? 0) > 3 && <Button title={allFollowUps ? 'Show fewer follow-ups' : `Show all ${d.followUps.length} follow-ups`} size="sm" variant="ghost" onPress={() => setAllFollowUps(!allFollowUps)} />}
         {hasDelegatedAccess(user, 'leads', 'view') && d?.followUps?.length === 0 && (
           <NativeCard>
             <Txt color="muted">No pending follow-ups today.</Txt>
           </NativeCard>
         )}
         {hasDelegatedAccess(user, 'leads', 'view') && <Txt v="h3">Site visits</Txt>}
-        {d?.visits?.map((item: any) => (
+        {d?.visits?.slice(0, allVisits ? undefined : 3).map((item: any) => (
           <NativeCard key={item.id} onPress={() => router.push('/visits')}>
             <Txt v="title">{item.lead.name}</Txt>
             <Txt v="caption" color="muted">
@@ -170,6 +177,7 @@ export default function Today() {
             </Txt>
           </NativeCard>
         ))}
+        {(d?.visits?.length ?? 0) > 3 && <Button title={allVisits ? 'Show fewer visits' : `Show all ${d.visits.length} visits`} size="sm" variant="ghost" onPress={() => setAllVisits(!allVisits)} />}
         {hasDelegatedAccess(user, 'leads', 'view') && d?.visits?.length === 0 && (
           <NativeCard>
             <Txt color="muted">No visits scheduled today.</Txt>
@@ -181,7 +189,24 @@ export default function Today() {
             <Txt color="muted">{`${d.inventory.unknown} properties have unknown availability.`}</Txt>
           </NativeCard>
         )}
+</View>
+          {expanded && <View style={{ width: 400, gap: 12 }}>
+<NativeDashboard role="broker" period={reportPeriod} overview={<>
+          <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
+          <OwnerSubmissions />
+          <AgentAssignments />
+        </>} />
+</View>}
+
+        </View>
       </ScrollView>
+      {!expanded && <Sheet open={reportsOpen} onClose={() => setReportsOpen(false)} title="Reports & insights">
+<NativeDashboard role="broker" period={reportPeriod} overview={<>
+          <NativeInventoryOverview onMapInteractionChange={setMapInteracting} />
+          <OwnerSubmissions />
+          <AgentAssignments />
+        </>} />
+      </Sheet>}
     </BrokerScreen>
   );
 }

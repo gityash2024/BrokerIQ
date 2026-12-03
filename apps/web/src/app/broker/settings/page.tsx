@@ -340,7 +340,7 @@ function Hours({ org }: { org: any }) {
   const [h, setH] = useState(bh);
   const save = useApiMutation(() => patch('/broker/business-hours', h), { success: 'Business hours saved', invalidate: [['broker-profile']] });
   return (
-    <div className="card max-w-2xl p-4">
+    <div className="settings-compact-panel card">
       <div className="flex items-start gap-3">
         <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15">
           <Clock className="size-5" />
@@ -406,7 +406,7 @@ function FirmWorkflowSettings({ userId }: { userId: string }) {
   if (query.isLoading) return <PageLoader />;
   if (!query.data) return <ApiErrorState error={query.error} onRetry={() => query.refetch()} />;
   return (
-    <div className="card max-w-2xl space-y-5 p-5">
+    <div className="settings-compact-panel settings-workflow-panel card">
       <div className="space-y-2">
         <label className="flex items-center justify-between gap-4">
           <span className="font-semibold">Free-only messaging</span>

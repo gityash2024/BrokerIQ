@@ -5,10 +5,11 @@ import { TabBar } from '@/components/tab-bar';
 const { act, create } = require('react-test-renderer');
 const mockPolicies = defaultModulePolicies();
 let mockUser: { role: string; delegatedPermissions?: string[]; agentChatEnabled?: boolean };
+jest.mock('lucide-react-native', () => ({ MoreHorizontal: require('react-native').View }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/config', () => ({ useConfig: () => ({ modules: mockPolicies }) }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { bg: '#fff', brand: '#44f' }, isDark: false }) }));
-jest.mock('@/ui', () => ({ Txt: require('react-native').Text }));
+jest.mock('@/ui', () => ({ Txt: require('react-native').Text, Sheet: ({ open, children }: any) => open ? <>{children}</> : null, Button: ({ title }: any) => <>{title}</> }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Light: 'Light' } }));
 
@@ -55,4 +56,26 @@ it('hides and restores the Inbox tab when an active agent’s permission changes
   act(() => { tree.update(React.cloneElement(component)); });
   expect(labels()).toEqual(['dashboard', 'leads', 'inbox']);
   act(() => { tree.unmount(); });
+});
+
+it('keeps the phone dock to five entries and preserves secondary permission-aware navigation', () => {
+  const dimensions = jest.spyOn(require('react-native'), 'useWindowDimensions').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1.3 });
+  const routes = ['dashboard', 'inventory', 'leads', 'inbox', 'kyc', 'automations'].map((name) => ({ name, key: name }));
+  const descriptors = Object.fromEntries(routes.map(({ key }) => [key, { options: { title: key } }]));
+  const navigation = { emit: jest.fn().mockReturnValue({}), navigate: jest.fn() };
+  mockUser = { role: 'SUB_BROKER_ADMIN', delegatedPermissions: delegableModules(mockPolicies).flatMap(({ key, actions }) => actions.map((action) => delegatedGrant(key, action))) };
+  let tree: ReturnType<typeof create>;
+  act(() => { tree = create(<TabBar state={{ routes, index: 0 }} descriptors={descriptors} navigation={navigation} />); });
+  const tabs = tree.root.findAll((node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string');
+  expect(tabs.map((node: any) => node.props.accessibilityLabel)).toEqual(['dashboard', 'inventory', 'leads', 'inbox']);
+  const menu = tree.root.findAllByProps({ accessibilityLabel: 'Workspace menu' }).find((node: any) => typeof node.type !== 'string');
+  expect(menu).toBeDefined();
+  act(() => menu.props.onPress());
+  expect(tree.root.findByProps({ title: 'kyc' })).toBeDefined();
+  act(() => tree.root.findByProps({ title: 'automations' }).props.onPress());
+  expect(navigation.emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'automations', canPreventDefault: true });
+  expect(navigation.navigate).toHaveBeenCalledWith('automations');
+  expect(tree.root.findAllByProps({ title: 'automations' })).toHaveLength(0);
+  act(() => tree.unmount());
+  dimensions.mockRestore();
 });

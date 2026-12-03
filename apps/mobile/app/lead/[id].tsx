@@ -1,3 +1,4 @@
+import { NativeBackdrop } from '@/components/native-backdrop';
 import { formatUiDateTime } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { NativeConnectLeadActivity } from '@/launch/connect-profile';
@@ -31,6 +32,7 @@ import {
   Sparkles,
   StickyNote,
   Trash2,
+  MoreHorizontal,
 } from 'lucide-react-native';
 import {
   LEAD_STAGES,
@@ -93,6 +95,9 @@ export default function LeadDetail() {
   const team = useAssignees();
   const q = useQuery({ queryKey: ['lead', id], queryFn: () => api<any>(`/leads/${id}`) });
   const [tab, setTab] = useState<'timeline' | 'shortlist' | 'tasks' | 'matches' | 'ai'>(initialTab === 'shortlist' ? 'shortlist' : initialTab === 'tasks' ? 'tasks' : 'timeline');
+  const [stageOpen, setStageOpen] = useState(false);
+  const [assigneeOpen, setAssigneeOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [sheet, setSheet] = useState<null | 'note' | 'call' | 'followup' | 'lost' | 'not_interested' | 'deal' | 'editContact'>(null);
   const [advanceFollowUpStage, setAdvanceFollowUpStage] = useState(false);
   const [connectDraft, setConnectDraft] = useState<ConnectActionDraft | null>(null);
@@ -171,6 +176,7 @@ export default function LeadDetail() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <NativeBackdrop />
       <Row style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
         <IconBtn accessibilityLabel="Back" onPress={() => goBack('/(broker)/leads')}>
           <ChevronLeft size={24} color={c.fg} />
@@ -269,18 +275,8 @@ export default function LeadDetail() {
               style={compactAction}
               onPress={() => openLeadInbox(l.id, undefined, 'EMAIL')}
             />
+            <IconBtn accessibilityLabel="More lead actions" onPress={() => setActionsOpen(true)}><MoreHorizontal size={20} color={c.fg} /></IconBtn>
           </Row>
-          <Button
-            title="Click-to-call (Exotel) — recording lead में save"
-            size="sm"
-            variant="secondary"
-            icon={<PhoneCall size={15} color={c.fg} />}
-            onPress={() =>
-              post(`/leads/${id}/call`)
-                .then(() => (toast.success('Call लग रही है — पहले आपका phone बजेगा'), refresh()))
-                .catch(showError)
-            }
-          />
           {!!l.listing && (
             <Txt v="small" color="muted">
               Enquiry for:{' '}
@@ -294,78 +290,10 @@ export default function LeadDetail() {
               {l.sourceDetail}
             </Txt>
           )}
-          <Button
-            title="Requirements & matching"
-            variant="secondary"
-            size="sm"
-            onPress={() => router.push({ pathname: '/requirements', params: { leadId: id } })}
-          />
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }}>
-            {LEAD_STAGES.map((s) => {
-              const enabled =
-                (canEdit || s === 'SHORTLISTED') && !stage.isPending && (s !== 'FOLLOW_UP' || canCreateTask) && (s !== 'PHOTOS_SHARED' || canSharePhotos);
-              const on = l.stage === s;
-              const col = LEAD_STAGE_COLORS[s as LeadStage];
-              return (
-                <Fragment key={s}>
-                  {s === 'SITE_VISIT' && (
-                    <Button
-                      access={canSharePhotos}
-                      title="Share photos"
-                      size="sm"
-                      variant="secondary"
-                      onPress={() => router.push({ pathname: '/lead-share-photos', params: { id: l.id } })}
-                    />
-                  )}
-                  <PressableScale
-                    accessibilityRole="button"
-                    accessibilityLabel={LEAD_STAGE_LABELS[s as LeadStage]}
-                    accessibilityState={{ selected: on, disabled: !enabled }}
-                    onPress={
-                      enabled
-                        ? () => {
-                            if (s === 'FOLLOW_UP') openFollowUpStage();
-                            else if (s === 'PHOTOS_SHARED') router.push({ pathname: '/lead-share-photos', params: { id: l.id } });
-                            else if (s === 'SHORTLISTED') setTab('shortlist');
-                            else if (s === 'SITE_VISIT' && canCreateTask) router.push({ pathname: '/schedule-visit', params: { id: l.id } });
-                            else if (s === 'LOST') setSheet('lost');
-                            else if (s === 'NOT_INTERESTED') setSheet('not_interested');
-                            else stage.mutate({ stage: s });
-                          }
-                        : undefined
-                    }
-                    style={{ paddingHorizontal: 12, height: 34, borderRadius: 12, justifyContent: 'center', backgroundColor: on ? col : `${col}18` }}
-                  >
-                    <Txt v="caption" color={on ? 'white' : col} style={{ fontSize: 12 }}>
-                      {LEAD_STAGE_LABELS[s as LeadStage]}
-                    </Txt>
-                  </PressableScale>
-                  {s === 'FOLLOW_UP' && (
-                    <Button
-                      access={canCreateTask}
-                      title="Schedule follow-up"
-                      size="sm"
-                      variant="secondary"
-                      onPress={canEdit ? openFollowUpStage : () => setSheet('followup')}
-                    />
-                  )}
-                </Fragment>
-              );
-            })}
-          </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            <Txt v="caption" color="subtle" style={{ alignSelf: 'center' }}>
-              Assign:
-            </Txt>
-            {canAssign && <Chip label="Unassigned" active={!l.assignedTo} onPress={() => assign.mutate(null)} />}
-            {!canAssign && !(team.data?.members ?? []).length && <Chip access={false} label="Assign lead" />}
-            {(team.data?.members ?? [])
-              .filter((m: any) => !m.status || m.status === 'ACTIVE')
-              .map((m: any) => (
-                <Chip access={canAssign} key={m.id} label={m.name.split(' ')[0]} active={l.assignedTo?.id === m.id} onPress={() => assign.mutate(m.id)} />
-              ))}
-          </ScrollView>
+          <Row gap={8}>
+            <Button title={`Stage · ${LEAD_STAGE_LABELS[l.stage as LeadStage]}`} variant="secondary" size="sm" style={{ flex: 1 }} onPress={() => setStageOpen(true)} />
+            <Button title={`Assigned · ${l.assignedTo?.name || 'Unassigned'}`} variant="secondary" size="sm" style={{ flex: 1 }} onPress={() => setAssigneeOpen(true)} />
+          </Row>
         </Animated.View>
         <View style={{ backgroundColor: c.bg, paddingHorizontal: 16, paddingVertical: 10 }}>
           <Segmented
@@ -449,6 +377,96 @@ export default function LeadDetail() {
         </View>
       </ScrollView>
 
+      <Sheet open={stageOpen} onClose={() => setStageOpen(false)} title="Lead stage">
+<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }}>
+            {LEAD_STAGES.map((s) => {
+              const enabled =
+                (canEdit || s === 'SHORTLISTED') && !stage.isPending && (s !== 'FOLLOW_UP' || canCreateTask) && (s !== 'PHOTOS_SHARED' || canSharePhotos);
+              const on = l.stage === s;
+              const col = LEAD_STAGE_COLORS[s as LeadStage];
+              return (
+                <Fragment key={s}>
+                  {s === 'SITE_VISIT' && (
+                    <Button
+                      access={canSharePhotos}
+                      title="Share photos"
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => { setStageOpen(false); router.push({ pathname: '/lead-share-photos', params: { id: l.id } }); }}
+                    />
+                  )}
+                  <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel={LEAD_STAGE_LABELS[s as LeadStage]}
+                    accessibilityState={{ selected: on, disabled: !enabled }}
+                    onPress={
+                      enabled
+                        ? () => {
+                            setStageOpen(false);
+                            if (s === 'FOLLOW_UP') openFollowUpStage();
+                            else if (s === 'PHOTOS_SHARED') router.push({ pathname: '/lead-share-photos', params: { id: l.id } });
+                            else if (s === 'SHORTLISTED') setTab('shortlist');
+                            else if (s === 'SITE_VISIT' && canCreateTask) router.push({ pathname: '/schedule-visit', params: { id: l.id } });
+                            else if (s === 'LOST') setSheet('lost');
+                            else if (s === 'NOT_INTERESTED') setSheet('not_interested');
+                            else stage.mutate({ stage: s });
+                          }
+                        : undefined
+                    }
+                    style={{ paddingHorizontal: 12, minHeight: 48, borderRadius: 8, justifyContent: 'center', backgroundColor: on ? col : `${col}18` }}
+                  >
+                    <Txt v="caption" color={on ? 'white' : col} style={{ fontSize: 12 }}>
+                      {LEAD_STAGE_LABELS[s as LeadStage]}
+                    </Txt>
+                  </PressableScale>
+                  {s === 'FOLLOW_UP' && (
+                    <Button
+                      access={canCreateTask}
+                      title="Schedule follow-up"
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => { setStageOpen(false); if (canEdit) openFollowUpStage(); else setSheet('followup'); }}
+                    />
+                  )}
+                </Fragment>
+              );
+            })}
+          </ScrollView>
+</Sheet>
+      <Sheet open={assigneeOpen} onClose={() => setAssigneeOpen(false)} title="Assign lead">
+<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            <Txt v="caption" color="subtle" style={{ alignSelf: 'center' }}>
+              Assign:
+            </Txt>
+            {canAssign && <Chip label="Unassigned" active={!l.assignedTo} onPress={() => { setAssigneeOpen(false); assign.mutate(null); }} />}
+            {!canAssign && !(team.data?.members ?? []).length && <Chip access={false} label="Assign lead" />}
+            {(team.data?.members ?? [])
+              .filter((m: any) => !m.status || m.status === 'ACTIVE')
+              .map((m: any) => (
+                <Chip access={canAssign} key={m.id} label={m.name.split(' ')[0]} active={l.assignedTo?.id === m.id} onPress={() => { setAssigneeOpen(false); assign.mutate(m.id); }} />
+              ))}
+          </ScrollView>
+</Sheet>
+      <Sheet open={actionsOpen} onClose={() => setActionsOpen(false)} title="Lead actions">
+<Button
+            title="Click-to-call (Exotel) — recording lead में save"
+            size="sm"
+            variant="secondary"
+            icon={<PhoneCall size={15} color={c.fg} />}
+            onPress={() =>
+              post(`/leads/${id}/call`)
+                .then(() => (toast.success('Call लग रही है — पहले आपका phone बजेगा'), refresh()))
+                .catch(showError)
+            }
+          />
+          <Button
+            title="Requirements & matching"
+            variant="secondary"
+            size="sm"
+            onPress={() => { setActionsOpen(false); router.push({ pathname: '/requirements', params: { leadId: id } }); }}
+          />
+
+</Sheet>
       {canEditContact && sheet === 'editContact' && <EditLeadContact lead={l} onClose={() => setSheet(null)} onDone={refresh} />}
       <NoteSheet open={sheet === 'note'} onClose={() => setSheet(null)} leadId={id} onDone={refresh} />
       <CallSheet open={sheet === 'call'} onClose={() => setSheet(null)} lead={l} onDone={refresh} onFollowUp={() => setSheet('followup')} />

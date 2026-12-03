@@ -330,9 +330,10 @@ export function PropertyForm({
     </div>
   );
   return (
-    <form onSubmit={submit} onChange={onDirty} className="space-y-4">
+    <form onSubmit={submit} onChange={onDirty} className="workspace-form property-editor-form">
+      <div className="property-context-grid">
       {!ownerMode && !isSuper && (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="property-folder-context flex flex-wrap items-end gap-3">
           <label className="text-xs font-semibold text-muted">
             Custom folder
             <select
@@ -361,7 +362,7 @@ export function PropertyForm({
           />
         </div>
       )}
-      <label className="block text-xs font-semibold text-muted">
+      <label className="property-possession-date block text-xs font-semibold text-muted">
         Possession date
         <DateInput
           type="date"
@@ -371,6 +372,7 @@ export function PropertyForm({
           className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
         />
       </label>
+      </div>
       {survey ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <label className="text-xs font-semibold text-muted">
@@ -479,7 +481,7 @@ export function PropertyForm({
           </div>
         </>
       )}
-      <div className="space-y-5 rounded-xl border border-line p-4">
+      <div className="property-media-fields">
         <PropertyMedia
           photoLabel={units.length ? 'Unit 1 photos' : undefined}
           camera={survey}
@@ -656,10 +658,10 @@ export function PropertyForm({
           {error}
         </p>
       )}
-      <div className="workspace-savebar sticky -bottom-6 -mx-6 border-t border-line bg-surface/95 p-4 backdrop-blur">
+      <div className="workspace-savebar workspace-form-actions sticky bottom-0 border-t border-line bg-surface">
         <button
           disabled={busy || uploading || readingLocation}
-          className="min-h-11 w-full rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+          className="workspace-submit-button rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
         >
           {busy ? 'Saving…' : label}
         </button>

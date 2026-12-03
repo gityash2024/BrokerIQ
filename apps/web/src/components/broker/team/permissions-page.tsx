@@ -128,7 +128,7 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
     }
   }
   return (
-    <section className="card mx-auto max-w-5xl space-y-5 p-4 sm:p-4">
+    <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
       {editAssignmentAgents && (
         <fieldset className="space-y-3 rounded-xl border border-line p-3">
           <legend className="px-1 text-sm font-semibold">Agents in assignment dashboard</legend>

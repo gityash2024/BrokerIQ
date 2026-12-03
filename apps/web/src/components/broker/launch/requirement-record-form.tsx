@@ -21,7 +21,8 @@ export function RequirementRecordForm({
   const [busy, setBusy] = useState(false);
   const save = (value: BrokerRequirementInput) => onSave({ ...value, ...(initial.revision ? { expectedRevision: initial.revision } : {}) });
   return (
-    <div className="space-y-5">
+    <div className="requirement-record-editor">
+      <div className="requirement-record-context">
       <Field label="Record type">
         <Select
           value={intent}
@@ -35,9 +36,10 @@ export function RequirementRecordForm({
           <option value="UNKNOWN">Unclear · review required</option>
         </Select>
       </Field>
-      <p className="text-sm text-muted">
+      <details className="workspace-form-help"><summary>About source records</summary><p>
         Imports और available-property offers यहाँ स्वतंत्र records रहते हैं। Inventory केवल अलग reviewed conversion से बनेगी।
-      </p>
+      </p></details>
+      </div>
       {intent === 'DEMAND' ? (
         <RequirementForm key="demand" initial={{ ...initial, intent: 'DEMAND', offerDetails: null }} onDirty={onDirty} onSave={save} />
       ) : intent === 'OFFER' ? (

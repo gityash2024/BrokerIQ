@@ -1,3 +1,4 @@
+import { NativeBackdrop } from '@/components/native-backdrop';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { View, useWindowDimensions, type ViewStyle } from 'react-native';
@@ -19,12 +20,14 @@ export function BrokerScreen({
   children,
   back = false,
   action,
+  toolbar,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   back?: boolean;
   action?: React.ReactNode;
+  toolbar?: React.ReactNode;
 }) {
   const { c, isDark } = useTheme();
   const setMode = useThemeMode((s) => s.setMode);
@@ -48,11 +51,13 @@ export function BrokerScreen({
 
   return (
     <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <NativeBackdrop />
       <View
         style={{
-          paddingHorizontal: 16,
-          paddingVertical: 8,
-          marginBottom: 4,
+          paddingHorizontal: 12,
+          paddingVertical: 3,
+          minHeight: 54,
+          marginBottom: 0,
           flexDirection: 'row',
           flexWrap: 'nowrap',
           alignItems: 'center',
@@ -73,10 +78,10 @@ export function BrokerScreen({
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <Image source={require('../../assets/icon.png')} style={{ width: 24, height: 24, borderRadius: 6 }} />
-            <Txt v="h2" style={{ flex: 1, fontSize: 20, lineHeight: 27 }} numberOfLines={2}>{title}</Txt>
+            {!back && <Image source={require('../../assets/icon.png')} style={{ width: 21, height: 21, borderRadius: 5 }} />}
+            <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 20, lineHeight: 26 }} numberOfLines={1}>{title}</Txt>
           </View>
-          {subtitle && (
+          {subtitle && !back && width >= 600 && (
             <Txt v="caption" color="muted" numberOfLines={1} style={{ marginTop: 2 }}>
               {subtitle}
             </Txt>
@@ -91,9 +96,10 @@ export function BrokerScreen({
             gap: 4,
           }}
         >
-          <NotificationBell />
-          {compact ? (
-            <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: c.surface2 }}>
+          {toolbar}
+          {!back && !toolbar && <NotificationBell />}
+          {compact || back ? (
+            <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: 'transparent' }}>
               <MoreHorizontal size={20} color={c.fg} />
             </IconBtn>
           ) : (
@@ -149,7 +155,7 @@ export function BrokerScreen({
                 </IconBtn>
               )}
               {platformMonitor && (
-                <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: c.surface2 }}>
+                <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: 'transparent' }}>
                   <LogOut size={18} color={c.fg} />
                 </IconBtn>
               )}
@@ -163,6 +169,8 @@ export function BrokerScreen({
         </View>
       )}
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Quick settings">
+        {(back || !!toolbar) && <NotificationBell />}
+        {subtitle && <Txt v="caption" color="muted">{subtitle}</Txt>}
         {broker && (
           <Button
             title="Product features"

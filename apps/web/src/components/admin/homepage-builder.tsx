@@ -177,21 +177,24 @@ function SectionEditor({ section, onClose }: { section: any; onClose: () => void
   });
   const t = section ? TYPES[section.type] : null;
   return (
-    <section className="card mx-auto max-w-5xl">
+    <section className="workspace-editor-panel card">
       {section && f && (
         <div className="flex h-full flex-col">
           <div className="border-b border-line p-5">
             <p className="font-display text-lg font-semibold">{t?.label ?? section.type}</p>
           </div>
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="workspace-field-grid flex-1 overflow-y-auto p-3">
             <Field label="Title">
               <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
             </Field>
             <Field label="Subtitle">
               <Input value={f.subtitle} onChange={(e) => setF({ ...f, subtitle: e.target.value })} />
             </Field>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <Switch checked={f.isActive} onCheckedChange={(v) => setF({ ...f, isActive: v })} /> Active
+            </label>
             {(section.type === 'HERO' || section.type === 'BANNER') && (
-              <Field label={section.type === 'HERO' ? 'Background image' : 'Banner image'}>
+              <Field label={section.type === 'HERO' ? 'Background image' : 'Banner image'} className="col-span-full">
                 <FieldInput
                   f={{ key: 'img', label: '', type: 'image' }}
                   value={f.config[section.type === 'HERO' ? 'backgroundUrl' : 'imageUrl'] ?? ''}
@@ -208,7 +211,7 @@ function SectionEditor({ section, onClose }: { section: any; onClose: () => void
                 </Select>
               </Field>
             )}
-            <Field label="Advanced config (JSON)" hint={`Keys: ${t?.help ?? '—'}`}>
+            <Field label="Advanced config (JSON)" className="col-span-full" hint={`Keys: ${t?.help ?? '—'}`}>
               <FieldInput
                 key={JSON.stringify(section.id)}
                 f={{ key: 'config', label: '', type: 'json' }}
@@ -216,9 +219,7 @@ function SectionEditor({ section, onClose }: { section: any; onClose: () => void
                 onChange={(v) => setF({ ...f, config: v })}
               />
             </Field>
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <Switch checked={f.isActive} onCheckedChange={(v) => setF({ ...f, isActive: v })} /> Active
-            </label>
+
           </div>
           <div className="flex justify-end gap-2 border-t border-line p-4">
             <Button variant="secondary" onClick={onClose}>

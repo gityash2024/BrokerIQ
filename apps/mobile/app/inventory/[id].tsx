@@ -8,7 +8,7 @@ import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { usePropertyGallery } from '@/lib/property-gallery';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
-import { View, Linking, Share, Pressable, TouchableOpacity } from 'react-native';
+import { View, Linking, Share, Pressable, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,6 +60,8 @@ import {
 export default function PropertyDetail() {
   const { id, share } = useLocalSearchParams<{ id: string; share?: string }>();
   const { c, isDark } = useTheme();
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
   const { user } = useAuth();
   const isAdmin = user?.role === 'BROKER_ADMIN';
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
@@ -194,8 +196,10 @@ export default function PropertyDetail() {
 
         {item && (
           <>
-            <InventoryDetailAccess item={item} />
-            {/* Top Luxury Price & Header Hero */}
+
+            <View style={{ flexDirection: expanded ? 'row' : 'column', gap: 16 }}>
+              <View style={{ width: expanded ? 340 : '100%', gap: 10 }}>
+{/* Top Luxury Price & Header Hero */}
             <View
               style={{
                 borderRadius: 16,
@@ -439,6 +443,7 @@ export default function PropertyDetail() {
               </TouchableOpacity>
             </View>
 
+            <InventoryDetailAccess item={item} />
             <PropertyOwnerPanel key={item.id} item={item} />
 
             {/* Need Availability Confirmation Banner */}
@@ -473,7 +478,9 @@ export default function PropertyDetail() {
             <Sheet open={navigationOpen} onClose={() => setNavigationOpen(false)} title="Navigation">
               <PropertyNavigationActions item={item} />
             </Sheet>
-            <NativeCard style={{ gap: 14 }}>
+</View>
+              <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+<NativeCard style={{ gap: 14 }}>
               <Txt v="h3">Contacts & Owner</Txt>
               {item.contacts && item.contacts.length > 0 ? (
                 item.contacts.map((contact, index) => (
@@ -719,6 +726,8 @@ export default function PropertyDetail() {
                 </NativeCard>
               </>
             )}
+</View>
+            </View>
           </>
         )}
         {item && (

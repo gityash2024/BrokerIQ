@@ -26,6 +26,8 @@ export default function FollowUps() {
   const { isBrokerAdmin, user } = useAuth();
   const canEdit = hasDelegatedAccess(user, 'leads', 'view', 'edit');
   const canDelete = hasDelegatedAccess(user, 'leads', 'view', 'delete');
+  const [actionFollowUp, setActionFollowUp] = useState<any | null>(null);
+  const f = actionFollowUp;
   const [edit, setEdit] = useState<{ id: string; date: Date | null; note: string; updatedAt: string } | null>(null);
   const [month, setMonth] = useState(() => followUpCurrentMonth());
   const monthRange = followUpMonthRange(month);
@@ -174,28 +176,11 @@ export default function FollowUps() {
                       <IconBtn onPress={() => Linking.openURL(`tel:${f.lead.phone}`)} style={{ backgroundColor: c.surface2 }}>
                         <Phone size={17} color={c.brand} />
                       </IconBtn>
-                      <LeadContactActions lead={f.lead} />
-                      <Chip label="+1h" onPress={() => snooze(f.id, 3600_000)} icon={<AlarmClock size={13} color={c.muted} />} />
-                      <Chip label="कल 10 बजे" onPress={() => upd.mutate({ id: f.id, dueAt: followUpTomorrowAtTen().toISOString() })} />
                       <Chip label="✓ Done" color={c.success} active onPress={() => upd.mutate({ id: f.id, status: 'DONE' })} />
+                      <Chip label="More" onPress={() => setActionFollowUp(f)} />
                     </Row>
                   )}
-                  <Row wrap gap={6}>
-                    {canEdit && (
-                      <Chip label="Edit follow-up" onPress={() => setEdit({ id: f.id, date: new Date(f.dueAt), note: f.note ?? '', updatedAt: f.updatedAt })} />
-                    )}
-                    {canDelete && (
-                      <Chip
-                        label="Delete follow-up"
-                        onPress={() =>
-                          Alert.alert('Delete this follow-up?', undefined, [
-                            { text: 'Keep', style: 'cancel' },
-                            { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(f.id) },
-                          ])
-                        }
-                      />
-                    )}
-                  </Row>
+                  {f.status !== 'PENDING' && (canEdit || canDelete) && <Chip label="More" onPress={() => setActionFollowUp(f)} />}
                 </Card>
               </Animated.View>
             );
@@ -221,6 +206,33 @@ export default function FollowUps() {
             />
           </>
         )}
+      </Sheet>
+      <Sheet open={!!f} onClose={() => setActionFollowUp(null)} title="Follow-up actions">
+        {f && <View style={{ gap: 12 }}>
+          <Txt v="bodyStrong">{f.lead.name || f.lead.phone}</Txt>
+          {f.status === 'PENDING' && <Row wrap gap={8}>
+<LeadContactActions lead={f.lead} onOpen={() => setActionFollowUp(null)} />
+                      <Chip label="+1h" onPress={() => { snooze(f.id, 3600_000); setActionFollowUp(null); }} icon={<AlarmClock size={13} color={c.muted} />} />
+                      <Chip label="कल 10 बजे" onPress={() => { upd.mutate({ id: f.id, dueAt: followUpTomorrowAtTen().toISOString() }); setActionFollowUp(null); }} />
+
+</Row>}
+                  <Row wrap gap={6}>
+                    {canEdit && (
+                      <Chip label="Edit follow-up" onPress={() => { setActionFollowUp(null); setEdit({ id: f.id, date: new Date(f.dueAt), note: f.note ?? '', updatedAt: f.updatedAt }); }} />
+                    )}
+                    {canDelete && (
+                      <Chip
+                        label="Delete follow-up"
+                        onPress={() =>
+                          Alert.alert('Delete this follow-up?', undefined, [
+                            { text: 'Keep', style: 'cancel' },
+                            { text: 'Delete', style: 'destructive', onPress: () => { setActionFollowUp(null); remove.mutate(f.id); } },
+                          ])
+                        }
+                      />
+                    )}
+                  </Row>
+        </View>}
       </Sheet>
       <Sheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Follow-up filters">
         <View style={{ gap: 12 }}>

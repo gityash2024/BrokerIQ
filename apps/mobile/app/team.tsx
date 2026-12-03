@@ -24,6 +24,7 @@ export default function Team() {
   const router = useRouter();
   const { user, isBrokerAdmin } = useAuth();
   const q = useTeam(true);
+  const [performanceOpen, setPerformanceOpen] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'BROKER_ADMIN' | 'BROKER_AGENT' | 'SUB_BROKER_ADMIN' | 'PROPERTY_OWNER'>('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -118,7 +119,7 @@ export default function Team() {
           }
           data={filteredMembers}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}
+          contentContainerStyle={{ paddingHorizontal: 12, gap: 0, paddingBottom: 60 }}
           ListEmptyComponent={q.isLoading ? <LoadingArtwork h={100} /> : null}
           ListFooterComponent={
             (q.data?.invites ?? []).length ? (
@@ -163,7 +164,9 @@ export default function Team() {
                       padding: 14,
                       gap: 10,
                       opacity: m.status === 'ACTIVE' ? 1 : 0.5,
-                      borderWidth: 1,
+                      borderWidth: 0,
+                      borderBottomWidth: 1,
+                      borderRadius: 0,
                       borderColor: c.line,
                     }}
                   >
@@ -206,8 +209,9 @@ export default function Team() {
                       </View>
                     </Row>
 
+                    <Chip label={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'} onPress={() => setPerformanceOpen((current) => current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id])} />
                     {/* Middle Row: Live Location & Target Progress */}
-                    <View
+                    {performanceOpen.includes(m.id) && <View
                       style={{
                         padding: 10,
                         borderRadius: 12,
@@ -266,7 +270,7 @@ export default function Team() {
                           />
                         </View>
                       </View>
-                    </View>
+                    </View>}
 
                     {/* Bottom Row: Leads & Activity stats */}
                     <Row justify="space-between" align="center">

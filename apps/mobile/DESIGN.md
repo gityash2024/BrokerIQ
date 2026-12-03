@@ -160,8 +160,8 @@ The app loads actual TTF assets from `assets/fonts`: `Montserrat-Regular.ttf`, `
 
 - Body paragraphs use regular (400) at (17) with line height (26).
 - Headings and navigation use medium (500); buttons and emphasis use semibold (600).
-- Display, h1 and h2 use size/line-height pairs (29/36), (24/31) and (20/27).
-- Titles use (17/24), small text (15/22), captions (13/19).
+- Display, h1 and h2 use size/line-height pairs (27/34), (23/29) and (19/25); long-form prose retains 17/26 for readability.
+- Titles use (15/21), small text (14/20), compact controls/captions use (12–13/17–19).
 - Metrics use (25/31), while compact data labels retain their separate role.
 - Preserve localisation, existing script fallback, native font scaling and accessibility labels.
 
@@ -169,11 +169,11 @@ The app loads actual TTF assets from `assets/fonts`: `Montserrat-Regular.ttf`, `
 
 Use native app bars, record rows, grouped forms and sheets rather than a miniature desktop site. The shared broker app bar uses the current surface and bottom divider; title content can shrink while actions stay reachable. Inventory folders are flat rows with leading icon and bottom rule. Detailed records retain their existing content and actions.
 
-Below (600) viewport width, navigation is a bottom row. When phone fontScale exceeds (1.15), permitted labels use a two-row layout with (30%) basis, keeping all destinations. The assistant moves above the taller dock. At widths of at least (600), both role layouts put navigation on the left. The current rail is (112) wide with a trailing divider. Ordinary phone tabs have minimum height (64); rail and large-text tabs use (72). Safe-area padding remains native.
+Below (600) viewport width, navigation is a bottom row. When phone fontScale exceeds (1.15), permitted labels use a two-row layout with (30%) basis, keeping all destinations. The assistant moves above the taller dock. At widths of at least (600), both role layouts put navigation on the left. The current rail is (112) wide with a trailing divider. Ordinary phone tabs use a 56px content region plus the native safe-area inset; rail and large-text tabs use 64–68px. Safe-area padding remains native.
 
 Dashboard metrics use a (50%) basis in compact effective width and (25%) when `width / max(1, fontScale)` reaches (600). Additional insights retain their horizontal scroller. Inventory sections occupy one horizontal ScrollView.
 
-**The Touch-Space Rule.** Small, medium and large buttons retain minimum heights (44), (48) and (52). Inputs and notification button are (48). Shared IconBtn remains (44) with hit slop (6). Chips retain their visual height and existing hit slop.
+**The Touch-Space Rule.** All interactive controls retain at least 48dp touch space. Visual labels are compact while icon buttons, inputs and notification controls remain 48dp. The assistant is secondary to primary actions. Chips retain their visual height and existing hit slop.
 
 ## Elevation & Depth
 
@@ -195,7 +195,7 @@ Fields use the themed surface, one-unit line, field corners and (17) text. Focus
 Chips and segmented controls retain explicit selected state. Inventory sections scroll horizontally rather than wrapping into a tile grid. Existing permission logic still determines whether a destination can open.
 
 ### Record Rows / Containers
-Inventory folders use vertical padding (16), bottom rule and a (48) leading icon tile. Detailed records retain their media and existing action groups. Shared Card remains for bounded content; native records use their implemented row/group composition.
+Inventory uses an icon-first app-bar action row, compact filters and approximately 72px folder rows with 36–40px icon tiles. Views, folder options and capture variants open native sheets. Detailed records retain their media and existing action groups. Shared Card remains for bounded content; native records use their implemented row/group composition.
 
 ### Navigation / Icons
 Bottom navigation and expanded rail use the current surface. Selected icons sit on the existing lavender/themed brand-soft capsule; labels use foreground/muted roles. Default navigation labels use medium (500) at (10.5), with up to two lines. Role, module and delegated-access logic continues to own visible destinations and unread state.
@@ -220,3 +220,8 @@ The native ActivityIndicator and small request-progress track use the current pr
 - **Don't** shrink touch areas merely to show more records.
 - **Don't** change existing business flows through presentation work.
 - **Don't** treat HTML previews or source coverage as device acceptance.
+
+
+## Ambient canvas
+
+The native app may use the low-opacity `assets/backgrounds/brokeriq-dust-v1.webp` texture on exposed canvas only. Surfaces, fields, record rows and navigation remain solid for legibility. Motion is a slow 18-second drift and is disabled for reduced-motion settings or inactive app state.

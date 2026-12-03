@@ -385,7 +385,7 @@ function AdminCrudContent({
             </Button>
           }
         />
-        <section className="card mx-auto max-w-5xl">
+        <section className="workspace-editor-panel card">
           {selectedDetail.error ? (
             <div className="p-4">
               <ApiErrorState error={selectedDetail.error} onRetry={() => selectedDetail.refetch()} />
@@ -394,11 +394,11 @@ function AdminCrudContent({
             <p className="p-4">This record is unavailable.</p>
           ) : (
             <div className="flex h-full flex-col">
-              <div className="flex-1 overflow-y-auto p-5">
+              <div className="admin-editor-fields flex-1 overflow-y-auto p-3">
                 {loading ? (
                   <LoadingArtwork className="h-96" />
                 ) : (
-                  <fieldset disabled={save.isPending} className="grid gap-4 sm:grid-cols-2">
+                  <fieldset disabled={save.isPending} className="workspace-field-grid">
                     {fields
                       .filter((f) => !f.createOnly || isNew)
                       .map((f) => (
@@ -407,7 +407,7 @@ function AdminCrudContent({
                           label={f.label}
                           required={f.required}
                           hint={f.hint}
-                          className={cn((f.wide || ['textarea', 'richtext', 'image', 'images', 'tags', 'json'].includes(f.type ?? '')) && 'sm:col-span-2')}
+                          className={cn((f.wide || ['textarea', 'richtext', 'image', 'images', 'tags', 'json'].includes(f.type ?? '')) && 'col-span-full')}
                         >
                           <FieldInput
                             f={f}

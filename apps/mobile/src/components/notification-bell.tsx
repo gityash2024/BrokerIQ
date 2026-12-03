@@ -29,11 +29,11 @@ export function NotificationBell() {
         width: 48,
         height: 48,
         flexShrink: 0,
-        borderRadius: 12,
+        borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: c.surface2,
-        borderWidth: 1,
+        backgroundColor: 'transparent',
+        borderWidth: 0,
         borderColor: c.line,
       }}
     >

@@ -1,3 +1,4 @@
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { LegacyDraftRecovery } from '@/launch/legacy-draft-recovery';
 import { NativeInventoryFolderControls, useInventoryFolderDefinitions } from '@/launch/inventory-folder-controls';
 import { useEffect, useRef, useState } from 'react';
@@ -376,7 +377,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
       subtitle={availabilityReview ? 'Review the saved details before making this property available.' : 'Missing fields can stay unknown.'}
       back
     >
-      <View style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingTop: 0, gap: 8, paddingBottom: 16 }}>
           {!!draftStatus && (
             <Txt v="caption" color="muted">
@@ -854,14 +855,14 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
             onPress={save}
           />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Shell>
   );
 }
 
 function OwnerEditorScreen({ title, subtitle, children }: { title: string; subtitle?: string; back?: boolean; children: React.ReactNode }) {
   return (
-    <Screen>
+    <Screen scroll={false} padded={false}>
       <Header title={title} subtitle={subtitle} back />
       {children}
     </Screen>

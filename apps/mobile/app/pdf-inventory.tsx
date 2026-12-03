@@ -1,6 +1,6 @@
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, View, useWindowDimensions } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,10 +18,11 @@ import {
   type PdfInventoryBulkRun,
   type PdfInventoryRow,
 } from '@brokeriq/shared';
+import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { api, captureAccountContext, errorMessage, qs } from '@/lib/api';
 import { toast } from '@/lib/toast';
-import { Button, ErrorView, Input, Loader, Row, Sheet, Txt } from '@/ui';
+import { Badge, Button, ErrorView, Input, Loader, Row, Sheet, Txt } from '@/ui';
 import { QuickListScroll } from '@/components/list-jump';
 import { ChoiceField } from '@/launch/form';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
@@ -30,6 +31,10 @@ const endpoint = '/inventory-pdf';
 
 export default function PdfInventoryScreen() {
   const { user } = useAuth();
+  const { c } = useTheme();
+  const { width } = useWindowDimensions();
+  const expanded = width >= 900;
+  const [toolsOpen, setToolsOpen] = useState(false);
   const cache = useQueryClient();
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -84,6 +89,14 @@ export default function PdfInventoryScreen() {
   const pageSelected = !!pageIds.length && pageIds.every((id) => bulkIds.includes(id));
   const actions = pdfInventoryBulkOptions.filter(([, , change]) => change.field !== 'review' || hasDelegatedAccess(user, 'inventory', 'approve'));
   const bulkCount = allFiltered ? (data.data?.total ?? 0) : bulkIds.length;
+
+  function toggleSelection() {
+    setToolsOpen(false);
+    setSelecting(!selecting);
+    setBulkIds([]);
+    setAllFiltered(false);
+    setBulkPreview(null);
+  }
 
   async function bulk(confirm: boolean) {
     const change = actions.find(([key]) => key === bulkAction)?.[2];
@@ -198,7 +211,7 @@ export default function PdfInventoryScreen() {
             <Txt>PDF Inventory is available to authorized firm administrators.</Txt>
           ) : (
             <>
-              {canEdit && (
+              {canEdit && (selecting || bulkRun.data || bulkRun.error) && (
                 <View style={{ gap: 8 }}>
                   <Row wrap gap={6}>
                     <Button
@@ -206,12 +219,7 @@ export default function PdfInventoryScreen() {
                       variant="secondary"
                       disabled={bulkBusy}
                       title={selecting ? 'Cancel selection' : 'Select properties'}
-                      onPress={() => {
-                        setSelecting(!selecting);
-                        setBulkIds([]);
-                        setAllFiltered(false);
-                        setBulkPreview(null);
-                      }}
+                      onPress={toggleSelection}
                     />
                     {selecting && (
                       <>
@@ -264,10 +272,9 @@ export default function PdfInventoryScreen() {
               <Row wrap gap={6}>
                 {canCreate && (
                   <Button
-                    variant="secondary"
                     size="sm"
                     disabled={progress !== null}
-                    title={progress === null ? 'Import property from PDF' : `Uploading ${progress}%`}
+                    title={progress === null ? 'Import PDF' : `Uploading ${progress}%`}
                     onPress={() => void chooseFile()}
                   />
                 )}
@@ -283,22 +290,13 @@ export default function PdfInventoryScreen() {
                     setFiltersOpen(true);
                   }}
                 />
-                <Button size="sm" title={importsOpen ? 'Hide imports' : 'PDF imports'} variant="secondary" onPress={() => setImportsOpen(!importsOpen)} />
+                <Button size="sm" title="Tools" variant="secondary" onPress={() => setToolsOpen(true)} />
               </Row>
-              {importsOpen &&
-                data.data?.batches.map((batch) => (
-                  <NativeCard key={batch.id}>
-                    <Txt v="bodyStrong">{batch.fileName}</Txt>
-                    <Txt>
-                      {batch.status}
-                      {batch.metadata?.reviewPages?.length ? ` · Review pages ${batch.metadata.reviewPages.join(', ')}` : ''}
-                    </Txt>
-                    {batch.lastError && <Txt color="muted">{batch.lastError}</Txt>}
-                    {canCreate && ['FAILED', 'PARTIAL'].includes(batch.status) && (
-                      <Button variant="secondary" size="sm" title="Retry" disabled={busyBatch === batch.id} onPress={() => void retry(batch.id)} />
-                    )}
-                  </NativeCard>
-                ))}
+              {data.data && (
+                <Txt v="caption" color="muted">
+                  {data.data.total.toLocaleString('en-IN')} properties · Page {page}
+                </Txt>
+              )}
               {data.isPending ? (
                 <Loader />
               ) : data.error ? (
@@ -306,31 +304,50 @@ export default function PdfInventoryScreen() {
               ) : (
                 <>
                   {!data.data.items.length && <Txt color="muted">No matching PDF properties.</Txt>}
-                  {data.data.items.map((item) => (
-                    <NativeCard key={item.id} onPress={selecting ? undefined : () => setRow(item)}>
-                      {canEdit && selecting && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          title={allFiltered || bulkIds.includes(item.id) ? 'Selected' : 'Select property'}
-                          disabled={allFiltered || bulkBusy}
-                          onPress={() => setBulkIds((ids) => (ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]))}
-                        />
-                      )}
-                      <Txt v="bodyStrong">{item.address || 'Address to review'}</Txt>
-                      <Txt v="caption">
-                        {[item.sector || item.locality, item.configuration, item.floor, item.areaSqft && item.areaSqft + ' sq ft'].filter(Boolean).join(' · ')}
-                      </Txt>
-                      <Txt v="caption">
-                        {item.monthlyRent == null ? '' : '₹' + item.monthlyRent.toLocaleString('en-IN') + ' · '}
-                        {item.availability} · {item.review.replaceAll('_', ' ')}
-                      </Txt>
-                      <Txt v="caption" color="muted">
-                        Page {item.pageNo}, row {item.rowNo}
-                      </Txt>
-                      <Button size="sm" title="Open property" variant="secondary" onPress={() => setRow(item)} />
-                    </NativeCard>
-                  ))}
+                  <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', gap: expanded ? 16 : 0 }}>
+                    {data.data.items.map((item) => (
+                      <NativeCard
+                        key={item.id}
+                        style={{
+                          width: expanded ? '48%' : '100%',
+                          paddingHorizontal: 0,
+                          paddingVertical: 12,
+                          gap: 6,
+                          borderBottomWidth: 1,
+                          borderBottomColor: c.line,
+                          borderRadius: 0,
+                          backgroundColor: c.surface,
+                        }}
+                        onPress={selecting ? undefined : () => setRow(item)}
+                      >
+                        {canEdit && selecting && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            title={allFiltered || bulkIds.includes(item.id) ? 'Selected' : 'Select property'}
+                            disabled={allFiltered || bulkBusy}
+                            onPress={() => setBulkIds((ids) => (ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]))}
+                          />
+                        )}
+                        <Txt v="bodyStrong" numberOfLines={2}>
+                          {item.address || 'Address to review'}
+                        </Txt>
+                        <Txt v="caption">
+                          {[item.sector || item.locality, item.configuration, item.floor, item.areaSqft && item.areaSqft + ' sq ft']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </Txt>
+                        <Row gap={8} style={{ justifyContent: 'space-between' }}>
+                          <Txt v="bodyStrong">{item.monthlyRent == null ? 'Rent not recorded' : '₹' + item.monthlyRent.toLocaleString('en-IN')}</Txt>
+                          <Badge label={item.availability || 'UNKNOWN'} color={item.availability === 'AVAILABLE' ? c.success : c.muted} />
+                        </Row>
+                        <Txt v="caption" color="muted">
+                          {item.review.replaceAll('_', ' ')} · Page {item.pageNo}, row {item.rowNo}
+                        </Txt>
+                        {selecting && <Button size="sm" title="Open property" variant="secondary" onPress={() => setRow(item)} />}
+                      </NativeCard>
+                    ))}
+                  </View>
                   <Row gap={8}>
                     <Button size="sm" title="Previous" variant="secondary" disabled={page <= 1} onPress={() => setPage(page - 1)} />
                     <Txt>Page {page}</Txt>
@@ -342,6 +359,34 @@ export default function PdfInventoryScreen() {
           )}
         </View>
       </QuickListScroll>
+      <Sheet open={allowed && toolsOpen} onClose={() => setToolsOpen(false)} title="PDF tools">
+        {canEdit && (
+          <Button title={selecting ? 'Cancel selection' : 'Select properties'} size="sm" variant="secondary" disabled={bulkBusy} onPress={toggleSelection} />
+        )}
+        <Button
+          title="PDF imports"
+          variant="secondary"
+          onPress={() => {
+            setToolsOpen(false);
+            setImportsOpen(true);
+          }}
+        />
+      </Sheet>
+      <Sheet open={allowed && importsOpen} onClose={() => setImportsOpen(false)} title="PDF imports">
+        {data.data?.batches.map((batch) => (
+          <NativeCard key={batch.id}>
+            <Txt v="bodyStrong">{batch.fileName}</Txt>
+            <Txt>
+              {batch.status}
+              {batch.metadata?.reviewPages?.length ? ` · Review pages ${batch.metadata.reviewPages.join(', ')}` : ''}
+            </Txt>
+            {batch.lastError && <Txt color="muted">{batch.lastError}</Txt>}
+            {canCreate && ['FAILED', 'PARTIAL'].includes(batch.status) && (
+              <Button variant="secondary" size="sm" title="Retry" disabled={busyBatch === batch.id} onPress={() => void retry(batch.id)} />
+            )}
+          </NativeCard>
+        ))}
+      </Sheet>
       <Sheet
         open={allowed && filtersOpen}
         onClose={() => setFiltersOpen(false)}
