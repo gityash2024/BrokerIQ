@@ -131,7 +131,7 @@ export function AddLeadPage() {
           }
         </div>
         <div className="mt-6 space-y-4 rounded-2xl bg-surface-2 p-4">
-          <p className="text-sm font-bold">Requirement</p>
+          <p className="text-sm font-semibold">Requirement</p>
           <Select aria-label="Requirement transaction" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
             <option value="RENT">Rent</option>
             <option value="SALE">Sale</option>

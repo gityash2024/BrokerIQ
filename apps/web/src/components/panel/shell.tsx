@@ -91,7 +91,7 @@ function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
   if (item.icon) {
     return <item.icon className={cn('relative size-[18px]', active ? 'text-brand-600 dark:text-brand-300' : 'text-subtle group-hover:text-fg')} />;
   }
-  return null;
+  return <Building2 className={cn('relative size-[18px] shrink-0', active ? 'text-brand-600 dark:text-brand-300' : 'text-subtle')} />;
 }
 
 function NavEntry({
@@ -141,7 +141,8 @@ function NavEntry({
         key={item.href}
         href={item.href}
         aria-disabled={!!item.accessReason || undefined}
-        title={item.accessReason}
+        title={item.accessReason ?? item.label}
+        aria-label={item.label}
         onClick={(event) => {
           if (item.accessReason) {
             event.preventDefault();
@@ -150,7 +151,7 @@ function NavEntry({
         }}
         aria-current={isSelfActive ? 'page' : undefined}
         className={cn(
-          'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
+          'panel-nav-entry group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
           isSelfActive ? 'text-brand-700 dark:text-white' : 'text-muted hover:bg-surface-2 hover:text-fg',
         )}
       >
@@ -162,8 +163,8 @@ function NavEntry({
           />
         )}
         <NavIcon item={item} active={isSelfActive} />
-        <span className="relative flex-1">{item.label}</span>
-        {item.badge ? <span className="relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">{item.badge}</span> : null}
+        <span className="panel-nav-label relative flex-1">{item.label}</span>
+        {item.badge ? <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span> : null}
       </Link>
     );
   }
@@ -172,10 +173,12 @@ function NavEntry({
     <div className="space-y-1">
       <button
         type="button"
+        aria-label={item.label}
+        title={item.label}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={!!(isOpen || searching)}
         className={cn(
-          'group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition text-left select-none',
+          'panel-nav-entry group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition text-left select-none',
           isItemActive ? 'text-brand-700 dark:text-white' : 'text-muted hover:bg-surface-2 hover:text-fg',
         )}
       >
@@ -187,11 +190,11 @@ function NavEntry({
           />
         )}
         <NavIcon item={item} active={isItemActive} />
-        <span className="relative flex-1">{item.label}</span>
-        {item.badge ? <span className="relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">{item.badge}</span> : null}
+        <span className="panel-nav-label relative flex-1">{item.label}</span>
+        {item.badge ? <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span> : null}
         <ChevronRight
           className={cn(
-            'relative size-4 shrink-0 text-subtle transition-transform duration-200 group-hover:text-fg',
+            'panel-nav-chevron relative size-4 shrink-0 text-subtle transition-transform duration-200 group-hover:text-fg',
             (isOpen || searching) && 'rotate-90 text-fg',
           )}
         />
@@ -217,7 +220,7 @@ function NavEntry({
                 aria-current={childActive ? 'page' : undefined}
                 className={cn(
                   'group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition',
-                  childActive ? 'bg-brand-50 text-brand-700 font-bold dark:bg-brand-500/15 dark:text-brand-300' : 'text-muted hover:bg-surface-2 hover:text-fg',
+                  childActive ? 'bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/15 dark:text-brand-300' : 'text-muted hover:bg-surface-2 hover:text-fg',
                 )}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -231,7 +234,7 @@ function NavEntry({
                   )}
                   <span className="truncate">{child.label}</span>
                 </div>
-                {child.badge ? <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-[9px] font-bold text-white">{child.badge}</span> : null}
+                {child.badge ? <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">{child.badge}</span> : null}
               </Link>
             );
           })}
@@ -275,7 +278,7 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
   const upcoming = roadmap.filter((item) => `${item.name} ${item.description}`.toLocaleLowerCase().includes(term));
   return (
     <nav aria-label="Workspace navigation" className="space-y-4">
-      <div className="relative">
+      <div className="panel-nav-search relative">
         <Search className="pointer-events-none absolute left-3 top-3 size-4 text-subtle" />
         <input
           aria-label="Find a module or tool"
@@ -287,7 +290,7 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
       </div>
       {visible.map((group, index) => (
         <div key={group.title ?? index}>
-          {group.title && <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-subtle">{group.title}</p>}
+          {group.title && <p className="panel-nav-heading mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">{group.title}</p>}
           <div className="space-y-0.5">
             {group.items.map((item) => (
               <NavEntry
@@ -306,7 +309,7 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
         </div>
       ))}
       {!!upcoming.length && (
-        <details className="rounded-xl border border-dashed border-line" open={term ? true : undefined}>
+        <details className="panel-roadmap rounded-xl border border-dashed border-line" open={term ? true : undefined}>
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-xs font-semibold text-muted">
             <Clock3 className="size-4" />
             <span>Coming soon</span>
@@ -352,7 +355,7 @@ export function NotificationsBell({ href }: { href: string }) {
       <DM.Trigger className="relative grid size-10 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg" aria-label="Notifications">
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+          <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -428,22 +431,24 @@ export function PanelShell({
   const sidebar = (
     <div className="panel-sidebar-body flex h-full flex-col">
       <div className="panel-brand flex h-16 items-center gap-2 px-4">
-        <Link href={user?.role === 'SUPER_ADMIN' ? '/admin' : user?.role === 'USER' ? '/user/account' : '/broker'}>
-          <Logo name={app.siteName} light className="text-lg" />
+        <Link aria-label="BrokerIQ home" href={user?.role === 'SUPER_ADMIN' ? '/admin' : user?.role === 'USER' ? '/user/account' : '/broker'}>
+          <Logo name={app.siteName} className="text-lg" />
         </Link>
         <Badge tone={accent === 'dark' ? 'danger' : 'brand'} className="ml-auto text-[10px]">
           {title}
         </Badge>
       </div>
-      <div className="flex-1 overflow-y-auto px-3 py-4">
+      <div className="panel-nav-scroll flex-1 overflow-y-auto px-3 py-4">
         <Suspense>
           <Nav groups={groups} onNavigate={() => setOpen(false)} />
         </Suspense>
       </div>
       {footer}
-      <div className="border-t border-line px-3 pt-2">
+      <div className="panel-settings border-t border-line px-3 pt-2">
         <Link
           href={user?.role === 'SUPER_ADMIN' ? '/admin/settings/app' : user?.role === 'USER' ? '/user/account/profile' : '/broker/settings'}
+          aria-label={user?.role === 'BROKER_AGENT' ? 'My account' : 'Settings'}
+          title={user?.role === 'BROKER_AGENT' ? 'My account' : 'Settings'}
           onClick={() => setOpen(false)}
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-fg"
         >
@@ -452,9 +457,9 @@ export function PanelShell({
         </Link>
         {user?.role === 'USER' && <ProductCatalog />}
       </div>
-      <div className="p-3">
-        <ConnectProfile />
-        <div className="flex items-center gap-3 rounded-xl p-2">
+      <div className="panel-account p-3">
+        <div className="panel-connect-profile"><ConnectProfile /></div>
+        <div className="panel-account-row flex items-center gap-3 rounded-xl p-2">
           <Avatar name={user?.name} src={user?.avatarUrl} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{user?.name}</p>
@@ -469,7 +474,7 @@ export function PanelShell({
   );
   return (
     <div className={cn('workspace-shell min-h-dvh', ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && 'broker-workspace')}>
-      <aside className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">{sidebar}</aside>
+      <aside aria-label="Workspace sidebar" className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">{sidebar}</aside>
       <Sheet open={open} onOpenChange={setOpen} title="Workspace navigation" side="left" className="panel-drawer max-w-[280px]">
         {sidebar}
       </Sheet>
@@ -520,7 +525,7 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <div className="workspace-page-header mb-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="break-words font-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+        <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-0.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="workspace-page-actions flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}

@@ -66,7 +66,7 @@ export default function Page() {
         <>
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
-              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold text-subtle uppercase">
+              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold text-subtle uppercase">
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Customer</th>

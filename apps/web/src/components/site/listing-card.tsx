@@ -56,7 +56,7 @@ export function ListingCard({
         </div>
         <SaveButton listingId={l.id} className="absolute top-3 right-3" />
         <div className="absolute bottom-3 left-3 text-white">
-          <p className="font-display text-xl leading-none font-extrabold drop-shadow">
+          <p className="font-display text-xl leading-none font-semibold drop-shadow">
             {formatPriceShort(l.price)}
             {l.purpose === 'RENT' && <span className="text-sm font-semibold opacity-90">/mo</span>}
           </p>
@@ -69,7 +69,7 @@ export function ListingCard({
         )}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 font-display text-[15px] leading-snug font-bold group-hover:text-brand-600">{l.title}</h3>
+        <h3 className="line-clamp-2 font-display text-[15px] leading-snug font-semibold group-hover:text-brand-600">{l.title}</h3>
         {l.propertyCode && <p className="text-xs text-muted">{l.propertyCode}</p>}
         <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted">
           <MapPin className="size-3.5 shrink-0" />

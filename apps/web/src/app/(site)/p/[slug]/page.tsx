@@ -19,7 +19,7 @@ export default async function CmsPage({ params }: Props) {
   return (
     <PageShell>
       <article className="container-x max-w-3xl py-14">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">{p.title}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">{p.title}</h1>
         <div className="prose-cms mt-6" dangerouslySetInnerHTML={{ __html: p.content }} />
       </article>
     </PageShell>

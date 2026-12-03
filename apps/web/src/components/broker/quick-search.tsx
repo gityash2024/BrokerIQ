@@ -107,7 +107,7 @@ export function QuickLeadSearch() {
           )}
           {query.data?.map((section) => (
             <section key={section.key} className="mb-2">
-              <h2 className="px-3 py-2 text-xs font-bold text-subtle">{section.label}</h2>
+              <h2 className="px-3 py-2 text-xs font-semibold text-subtle">{section.label}</h2>
               {section.error ? (
                 <p role="alert" className="px-3 text-xs text-muted">
                   Search unavailable.{' '}

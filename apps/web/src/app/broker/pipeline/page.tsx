@@ -157,8 +157,8 @@ export default function PipelinePage() {
                 >
                   <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2">
                     <span className="size-2.5 rounded-full" style={{ background: c }} />
-                    <div className="font-display text-sm font-bold">{col.label || <LoadingArtwork className="h-4 w-20" />}</div>
-                    <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-muted">{col.count}</span>
+                    <div className="font-display text-sm font-semibold">{col.label || <LoadingArtwork className="h-4 w-20" />}</div>
+                    <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-muted">{col.count}</span>
                   </div>
                   <div className="mx-3 mb-2 h-1 rounded-full" style={{ background: `${c}33` }}>
                     <div className="h-full rounded-full" style={{ background: c, width: `${Math.min(100, (col.count / Math.max(1, total)) * 100)}%` }} />

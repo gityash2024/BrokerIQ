@@ -42,7 +42,7 @@ export function ProjectEnquiry({ projectId, name, brochureUrl }: { projectId: st
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-3">
-          <p className="font-display text-lg font-bold">Price list & brochure पाएँ</p>
+          <p className="font-display text-lg font-semibold">Price list & brochure पाएँ</p>
           <Input required placeholder="आपका नाम" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <Input required inputMode="tel" placeholder="Mobile number" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
           <Textarea rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />

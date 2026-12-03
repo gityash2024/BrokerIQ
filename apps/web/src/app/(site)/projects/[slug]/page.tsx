@@ -42,12 +42,12 @@ export default async function ProjectPage({ params }: Props) {
                 )}
                 {p.possession && <Badge tone="brand">{POSSESSION_LABELS[p.possession as keyof typeof POSSESSION_LABELS]}</Badge>}
               </div>
-              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">{p.name}</h1>
+              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight">{p.name}</h1>
               <p className="mt-1 text-muted">
                 by <b>{p.builder.name}</b> · <MapPin className="inline size-4" /> {p.locality.name}, Gurgaon
               </p>
               {(p.minPrice || p.maxPrice) && (
-                <p className="mt-4 font-display text-3xl font-extrabold">
+                <p className="mt-4 font-display text-3xl font-semibold">
                   {formatPriceShort(p.minPrice)}
                   {p.maxPrice && p.maxPrice !== p.minPrice ? ` – ${formatPriceShort(p.maxPrice)}` : ''}
                 </p>

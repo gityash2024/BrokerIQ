@@ -101,7 +101,7 @@ function FirmSettingsPage() {
                 <BadgeCheck className="size-6" />
               </span>
               <div>
-                <p className="font-display text-lg font-bold">Verified broker badge</p>
+                <p className="font-display text-lg font-semibold">Verified broker badge</p>
                 <Badge tone={org.verification === 'VERIFIED' ? 'success' : org.verification === 'PENDING' ? 'warning' : 'neutral'}>{org.verification}</Badge>
               </div>
             </div>
@@ -192,18 +192,18 @@ function FirmForm({ org, microsite, onSaved }: { org: any; microsite: string; on
     setF((x: any) => ({ ...x, localityIds: x.localityIds.includes(id) ? x.localityIds.filter((y: string) => y !== id) : [...x.localityIds, id].slice(0, 30) }));
   return (
     <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-      <div className="card overflow-hidden">
-        <label className="group relative block h-40 cursor-pointer bg-gradient-to-br from-brand-600 to-brand-600">
+      <div className="firm-profile-card card overflow-hidden">
+        <label className={cn('firm-cover group relative block cursor-pointer bg-brand-600', f.coverUrl ? 'h-40' : 'firm-cover-empty')}>
           {f.coverUrl && <img src={img(f.coverUrl, 1200)} alt="" className="h-full w-full object-cover" />}
-          <span className="absolute inset-0 grid place-items-center bg-black/30 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100">
+          <span className={cn('absolute inset-0 flex items-center justify-end px-4 text-sm font-semibold text-white transition', f.coverUrl ? 'bg-black/30 opacity-0 group-hover:opacity-100' : 'opacity-100')}>
             <span className="flex items-center gap-2">
-              <ImagePlus className="size-5" /> Cover photo बदलें
+              <ImagePlus className="size-4" /> {f.coverUrl ? 'Cover photo बदलें' : 'Add cover photo'}
             </span>
           </span>
           <input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0], 'coverUrl')} />
         </label>
         <div className="p-4 pt-0">
-          <label className="group relative -mt-10 inline-block cursor-pointer rounded-full ring-4 ring-surface">
+          <label className="firm-profile-logo group relative -mt-10 inline-block cursor-pointer rounded-full ring-4 ring-surface">
             <Avatar name={f.firmName} src={f.logoUrl} size={84} />
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40 text-white opacity-0 transition group-hover:opacity-100">
               <Camera className="size-5" />
@@ -258,7 +258,7 @@ function FirmForm({ org, microsite, onSaved }: { org: any; microsite: string; on
       </div>
       <div className="space-y-5">
         <div className="card space-y-3 p-5">
-          <p className="font-display font-bold">आपकी microsite</p>
+          <p className="font-display font-semibold">आपकी microsite</p>
           <p className="text-sm text-muted">
             Listings, reviews और WhatsApp button के साथ आपकी अपनी website। इसे Instagram bio, visiting card और WhatsApp status पर लगाएँ — इससे आने वाली हर
             enquiry सीधे आपके CRM में आएगी।
@@ -271,29 +271,29 @@ function FirmForm({ org, microsite, onSaved }: { org: any; microsite: string; on
         </div>
         {!freeMode && (
           <div className="card p-5 text-sm">
-            <p className="font-display font-bold">Plan usage</p>
+            <p className="font-display font-semibold">Plan usage</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-surface-2 p-3">
                 <p className="text-xs text-muted">Agents</p>
-                <p className="font-bold">
+                <p className="font-semibold">
                   {org.usage.agents} / {org.plan.limits.agents}
                 </p>
               </div>
               <div className="rounded-xl bg-surface-2 p-3">
                 <p className="text-xs text-muted">Active listings</p>
-                <p className="font-bold">
+                <p className="font-semibold">
                   {org.usage.activeListings} / {org.plan.limits.activeListings}
                 </p>
               </div>
               <div className="rounded-xl bg-surface-2 p-3">
                 <p className="text-xs text-muted">AI credits</p>
-                <p className="font-bold">
+                <p className="font-semibold">
                   {org.usage.aiThisMonth} / {org.plan.limits.aiCredits}
                 </p>
               </div>
               <div className="rounded-xl bg-surface-2 p-3">
                 <p className="text-xs text-muted">Plan</p>
-                <p className="font-bold">{org.plan.plan}</p>
+                <p className="font-semibold">{org.plan.plan}</p>
               </div>
             </div>
             <Button size="sm" variant="link" href="/broker/billing" className="mt-3">
@@ -346,7 +346,7 @@ function Hours({ org }: { org: any }) {
           <Clock className="size-5" />
         </span>
         <div className="flex-1">
-          <p className="font-display font-bold">Business hours (IST)</p>
+          <p className="font-display font-semibold">Business hours (IST)</p>
           <p className="text-sm text-muted">
             &ldquo;Business hours में भेजें&rdquo; वाली automations रात में message नहीं भेजेंगी — अगले working समय पर भेजेंगी।
           </p>

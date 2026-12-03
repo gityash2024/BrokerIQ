@@ -22,7 +22,7 @@ export default function ToolsPage() {
     <PageShell>
       <section className="mesh-hero py-14 text-white">
         <div className="container-x">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Smart rent tools</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">Smart rent tools</h1>
           <p className="mt-2 text-white/75">फ़ैसले से पहले हिसाब — बिल्कुल free।</p>
         </div>
       </section>

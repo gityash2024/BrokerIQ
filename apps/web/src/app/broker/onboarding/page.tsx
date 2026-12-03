@@ -76,7 +76,7 @@ export default function Onboarding() {
           <span className="grid size-12 place-items-center rounded-2xl bg-brand-600 text-white">
             <Building2 className="size-6" />
           </span>
-          <h1 className="mt-4 font-display text-3xl font-extrabold">अपनी firm set up करें</h1>
+          <h1 className="mt-4 font-display text-3xl font-semibold">अपनी firm set up करें</h1>
           <p className="mt-1 text-muted">यह जानकारी आपकी public microsite और leads पर दिखेगी। बाद में Settings से बदल सकते हैं।</p>
           <div className="mt-8 flex items-center gap-4">
             <label className="group relative cursor-pointer">

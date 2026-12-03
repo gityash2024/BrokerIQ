@@ -57,7 +57,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
               <Stamp className="size-5" />
             </span>
             <div className="flex-1">
-              <p className="font-display font-bold">Photos पर watermark</p>
+              <p className="font-display font-semibold">Photos पर watermark</p>
               <p className="text-sm text-muted">
                 Upload होते ही हर listing photo पर आपकी firm का नाम — portals या WhatsApp पर कोई photo copy करे तो भी नाम आपका दिखे।
               </p>
@@ -97,7 +97,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
               <Sparkles className="size-5" />
             </span>
             <div className="flex-1">
-              <p className="font-display font-bold">Auto-enhance</p>
+              <p className="font-display font-semibold">Auto-enhance</p>
               <p className="text-sm text-muted">अंधेरी या फीकी photos की brightness, रंग और sharpness अपने-आप ठीक।</p>
             </div>
             <Switch aria-label="Automatically enhance photos" checked={b.enhance} disabled={!isAdmin} onCheckedChange={(v) => setB({ ...b, enhance: v })} />
@@ -111,7 +111,7 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
               <Facebook className="size-5" />
             </span>
             <div className="flex-1">
-              <p className="font-display font-bold">Facebook + Instagram auto-post</p>
+              <p className="font-display font-semibold">Facebook + Instagram auto-post</p>
               <p className="text-sm text-muted">
                 नई listing live होते ही photo और details आपके अपने Page / Instagram पर। पहले{' '}
                 <Link href="/broker/connectors" className="font-semibold text-brand-600">
@@ -160,7 +160,7 @@ function WatermarkPreview({ text, position, opacity }: { text: string; position:
   return (
     <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-gradient-to-br from-sky-300 via-slate-300 to-amber-200 dark:from-sky-900 dark:via-slate-700 dark:to-amber-900">
       <span
-        className={cn('absolute rounded-md px-2 py-1 text-sm font-bold text-white', place)}
+        className={cn('absolute rounded-md px-2 py-1 text-sm font-semibold text-white', place)}
         style={{ background: `rgba(0,0,0,${(opacity * 0.55).toFixed(2)})`, opacity: Math.min(1, opacity + 0.35) }}
         data-no-i18n
       >
@@ -183,7 +183,7 @@ export function VisitingCardPanel({ slug }: { slug: string }) {
     <div className="grid max-w-4xl gap-5 md:grid-cols-[1fr_240px]">
       <div className="card space-y-4 p-4">
         <div>
-          <p className="font-display font-bold">Digital visiting card</p>
+          <p className="font-display font-semibold">Digital visiting card</p>
           <p className="text-sm text-muted">
             Link या QR भेजें — client एक tap में call, WhatsApp, आपकी listings और &ldquo;Contact save करें&rdquo; कर सकता है। छपे card की ज़रूरत नहीं।
           </p>

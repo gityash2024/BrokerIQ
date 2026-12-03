@@ -124,7 +124,7 @@ export function DealsPage() {
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold tracking-wide text-subtle uppercase">
+            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold tracking-wide text-subtle uppercase">
               <tr>
                 <SortableTh column="title" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>
                   Deal

@@ -19,6 +19,9 @@ import {
 import { PropertyForm } from '@/components/broker/launch/property-form';
 import { RequireAuth } from '@/components/site/require-auth';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/ui/misc';
+import Link from 'next/link';
+import { Building2, Search } from 'lucide-react';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -49,12 +52,10 @@ function OwnerProperties() {
     queryFn: () => api<{ items: OwnerProperty[]; hasMore: boolean }>('/owner/properties?page=' + page + '&search=' + encodeURIComponent(search)),
   });
   return (
-    <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">My properties</h1>
-          <p className="text-sm text-muted">{user?.organization?.name}</p>
-        </div>
+    <main className="owner-workspace">
+      <header className="owner-appbar">
+        <Link href="/" aria-label="BrokerIQ home"><Logo /></Link>
+        <span className="owner-account-name">{user?.name}</span>
         <div className="flex flex-wrap gap-2">
           {editor === null && (
             <Button size="sm" onClick={() => openEditor('new')}>
@@ -67,8 +68,10 @@ function OwnerProperties() {
           </Button>
         </div>
       </header>
+      <div className="owner-workspace-content">
+      <div className="owner-page-heading"><Building2 className="size-5 text-brand-600" /><div><h1>My properties</h1><p>{user?.organization?.name}</p></div></div>
       {editor === null && (
-        <input
+        <div className="owner-search-toolbar"><Search className="size-4 text-muted" /><input
           className="h-10 w-full max-w-xs rounded-lg border border-line bg-surface px-3 text-sm"
           aria-label="Property ID"
           placeholder="Search Property ID"
@@ -78,7 +81,7 @@ function OwnerProperties() {
             setSearch(event.target.value);
             setPage(1);
           }}
-        />
+        /><span>{list.data ? `${list.data.items.length} on this page` : 'Loading…'}</span></div>
       )}
       {editor !== null ? (
         <OwnerEditor
@@ -115,6 +118,7 @@ function OwnerProperties() {
           )}
         </>
       )}
+      </div>
     </main>
   );
 }
@@ -213,7 +217,7 @@ function OwnerPropertyCard({ property, refresh, onEdit }: { property: OwnerPrope
     }
   }
   return (
-    <article className="card space-y-3 p-4">
+    <article className="owner-property-record space-y-3">
       <h2 className="font-semibold">
         {[property.houseNo && 'House ' + property.houseNo, property.unitLabel, property.sector, property.propertyCode].filter(Boolean).join(' · ') ||
           'Property'}

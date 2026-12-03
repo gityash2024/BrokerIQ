@@ -1,0 +1,18 @@
+[
+  {
+    "file": "apps/web/public/guides/BrokerIQ-broker-en.pdf",
+    "sha256": "df8c8b83165cb2eba9e21ae89c22c3b1f962825a6d83a6679a06f46f6b681462"
+  },
+  {
+    "file": "apps/web/public/guides/BrokerIQ-broker-hi.pdf",
+    "sha256": "e4cf25b451abb0694d4b5deeec19743abbfd4e798f51ce10b7ca4f7f4aa31a68"
+  },
+  {
+    "file": "apps/web/public/guides/BrokerIQ-super-admin-en.pdf",
+    "sha256": "ff365b1aa1a65ffbd31bd0e61ad1a5a9e80a38a984574de44778367345608486"
+  },
+  {
+    "file": "apps/web/public/guides/BrokerIQ-super-admin-hi.pdf",
+    "sha256": "b60ade899e6cca1719d39fe496aeb9144e501c9a151e4729c7075192cb4ea353"
+  }
+]

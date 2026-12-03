@@ -340,8 +340,8 @@ function Workspace({ scanner }: { scanner: boolean }) {
       />
       <section className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-4 text-white sm:p-6">
         <ScanLine className="absolute -right-8 -top-6 size-56 rotate-12 text-white/5" aria-hidden />
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-brand-200">Capture → Review → Save</p>
-        <h2 className="mt-3 max-w-xl font-display text-3xl font-bold">Every source. One clear workflow.</h2>
+        <p className="text-xs font-semibold uppercase tracking-[.2em] text-brand-200">Capture → Review → Save</p>
+        <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold">Every source. One clear workflow.</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-100">
           Scan register pages or paste a message. Every extracted property and requirement stays in review until you approve it.
         </p>
@@ -350,7 +350,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
         <div className="space-y-5">
           {!survey && (
             <section className="card p-5 sm:p-4">
-              <h2 className="font-display text-lg font-bold">What are you adding?</h2>
+              <h2 className="font-display text-lg font-semibold">What are you adding?</h2>
               <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Review destination">
                 {(['AUTO', 'INVENTORY', 'REQUIREMENT'] as const)
                   .filter((v) => v !== 'INVENTORY' || hasDelegatedAccess(user, 'inventory', 'create'))
@@ -392,7 +392,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
             </section>
           )}
           <section className="card p-5 sm:p-4">
-            <h2 className="flex items-center gap-2 text-lg font-bold">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Camera className="size-5 text-brand-600" /> Scan & upload
             </h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -438,7 +438,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
           {!survey && (
             <section className="card p-5 sm:p-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 font-bold">
+                <h2 className="flex items-center gap-2 font-semibold">
                   <ClipboardPaste className="size-5 text-brand-600" /> Paste & fill
                 </h2>
                 <Button variant="ghost" disabled={!ready || busy} onClick={() => perform(async () => setText(await navigator.clipboard.readText()))}>
@@ -498,7 +498,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
         <aside className="space-y-5">
           <section className="card p-4">
             <ShieldCheck className="size-7 text-brand-600" />
-            <h2 className="mt-3 text-lg font-bold">Private by default</h2>
+            <h2 className="mt-3 text-lg font-semibold">Private by default</h2>
             <ol className="mt-4 space-y-4 text-sm leading-6 text-muted">
               <li>
                 <strong className="text-fg">01 · Capture.</strong> Originals stay in your firm’s private source history.
@@ -512,13 +512,13 @@ function Workspace({ scanner }: { scanner: boolean }) {
             </ol>
           </section>
           {hasDelegatedAccess(user, 'inventory', 'view') && (
-            <Link href="/broker/inventory/pdf" className="card block p-4 font-bold">
+            <Link href="/broker/inventory/pdf" className="card block p-4 font-semibold">
               Import properties from PDF
             </Link>
           )}
           {!!completed.length && (
             <section className="card p-5">
-              <h2 className="flex items-center gap-2 font-bold">
+              <h2 className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="size-5 text-emerald-600" /> Saved sources
               </h2>
               {completed.map((item, i) => (
@@ -535,7 +535,7 @@ function Workspace({ scanner }: { scanner: boolean }) {
           )}
         </aside>
       </div>
-      <h2 className="mb-4 mt-9 font-display text-xl font-bold">Source history & review</h2>
+      <h2 className="mb-4 mt-9 font-display text-xl font-semibold">Source history & review</h2>
       {query.error ? (
         <div role="alert" className="card p-4">
           {errorMessage(query.error)}

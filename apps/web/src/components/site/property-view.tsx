@@ -155,14 +155,14 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
               {l.tokenReceivedAt && <Badge tone="warning">Token मिल चुका</Badge>}
               {l.reraNumber && <Badge>RERA: {l.reraNumber}</Badge>}
             </div>
-            <h1 className="mt-3 font-display text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">{l.title}</h1>
+            <h1 className="mt-3 font-display text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{l.title}</h1>
             <p className="mt-2 flex items-center gap-1.5 text-muted">
               <MapPin className="size-4" />
               {[l.societyName, l.address, l.locality.name, 'Gurgaon'].filter(Boolean).join(', ')}
             </p>
             <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-display text-4xl font-extrabold tracking-tight">
+                <p className="font-display text-4xl font-semibold tracking-tight">
                   {formatPriceShort(l.price)}
                   {l.purpose === 'RENT' && <span className="text-lg font-semibold text-muted">/month</span>}
                 </p>
@@ -204,7 +204,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {l.description && (
             <section>
-              <h2 className="font-display text-xl font-bold">About this property</h2>
+              <h2 className="font-display text-xl font-semibold">About this property</h2>
               <p className={`mt-3 leading-7 whitespace-pre-line text-muted ${expanded ? '' : 'line-clamp-6'}`}>{l.description}</p>
               {l.description.length > 400 && (
                 <button className="mt-2 text-sm font-semibold text-brand-600" onClick={() => setExpanded(!expanded)}>
@@ -216,7 +216,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {l.amenities?.length > 0 && (
             <section>
-              <h2 className="font-display text-xl font-bold">Amenities</h2>
+              <h2 className="font-display text-xl font-semibold">Amenities</h2>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                 {l.amenities.map((k: string) => {
                   const a = amenityMap[k];
@@ -234,7 +234,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
           {l.latitude && l.longitude && (
             <section>
               <div className="flex items-end justify-between">
-                <h2 className="font-display text-xl font-bold">Location</h2>
+                <h2 className="font-display text-xl font-semibold">Location</h2>
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${l.latitude},${l.longitude}`}
                   target="_blank"
@@ -272,7 +272,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {l.floorPlanUrl && (
             <section>
-              <h2 className="font-display text-xl font-bold">Floor plan</h2>
+              <h2 className="font-display text-xl font-semibold">Floor plan</h2>
               {}
               <img src={l.floorPlanUrl} alt="Floor plan" className="card mt-4 w-full bg-white p-4" />
             </section>
@@ -280,7 +280,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {l.videoUrl && (
             <section>
-              <h2 className="font-display text-xl font-bold">Video tour</h2>
+              <h2 className="font-display text-xl font-semibold">Video tour</h2>
               <VideoTour url={l.videoUrl} />
             </section>
           )}
@@ -292,7 +292,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {(l.propertyType === 'PG' || l.preferredTenants?.length > 0) && (
             <section className="card space-y-3 p-5 text-sm">
-              <h2 className="font-display text-lg font-bold">{l.propertyType === 'PG' ? 'PG details' : 'किसके लिए'}</h2>
+              <h2 className="font-display text-lg font-semibold">{l.propertyType === 'PG' ? 'PG details' : 'किसके लिए'}</h2>
               <div className="flex flex-wrap gap-2">
                 {l.pgGender && <Badge tone="brand">{({ FEMALE: 'Girls', MALE: 'Boys', ANY: 'Co-ed' } as Record<string, string>)[l.pgGender]}</Badge>}
                 {l.pgFood && (
@@ -319,7 +319,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
           {l.purpose === 'SALE' && (
             <section>
-              <h2 className="mb-4 font-display text-xl font-bold">EMI calculator</h2>
+              <h2 className="mb-4 font-display text-xl font-semibold">EMI calculator</h2>
               <EmiCalculator price={l.price} />
             </section>
           )}
@@ -348,7 +348,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
 
       {similar.length > 0 && (
         <section className="mt-16">
-          <h2 className="mb-6 font-display text-2xl font-extrabold">Similar properties</h2>
+          <h2 className="mb-6 font-display text-2xl font-semibold">Similar properties</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {similar.slice(0, 8).map((s) => (
               <ListingCard key={s.id} l={s} />
@@ -359,7 +359,7 @@ export function PropertyView({ initial, similar, amenities }: { initial: any; si
       {!l.canManage && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-surface/95 p-3 backdrop-blur-xl lg:hidden">
           <div className="min-w-0 flex-1">
-            <p className="font-display text-lg leading-tight font-extrabold">
+            <p className="font-display text-lg leading-tight font-semibold">
               {formatPriceShort(l.price)}
               {l.purpose === 'RENT' ? '/mo' : ''}
             </p>

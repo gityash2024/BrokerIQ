@@ -29,7 +29,7 @@ function Link({ href, children, ...props }: { href: string; children: React.Reac
     <div {...props}>{children}</div>
   );
 }
-const COLORS = ['#0f766e', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768', '#667b80'];
+const COLORS = ['#4f46e5', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768', '#667b80'];
 function Chart({ chart }: { chart: DashboardChart }) {
   const router = useRouter();
   const { modules } = useConfig();
@@ -42,7 +42,7 @@ function Chart({ chart }: { chart: DashboardChart }) {
   return (
     <section className="dashboard-chart card min-w-0 overflow-hidden p-4">
       <div className="mb-4 flex items-start justify-between gap-3">
-        <h2 className="font-display text-sm font-bold">{chart.title}</h2>
+        <h2 className="font-display text-sm font-semibold">{chart.title}</h2>
         <span className="rounded-md bg-surface-2 px-2 py-1 text-[9px] font-semibold tracking-wide text-muted uppercase">
           {chart.scope === 'current' ? 'Current snapshot' : 'Selected period'}
         </span>
@@ -182,20 +182,12 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
     refetchInterval: 60000,
   });
   const d = q.data;
-  const name = user?.name.split(' ')[0] ?? '';
   return (
     <div className="dashboard-workspace space-y-4">
       <header className="dashboard-heading flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-            {role === 'admin' ? (
-              'A clearer view of BrokerIQ.'
-            ) : (
-              <>
-                <span>Good to see you</span>
-                {name ? `, ${name}` : ''}.
-              </>
-            )}
+          <h1 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
+            {role === 'admin' ? 'Platform overview' : role === 'broker' ? 'Today' : 'My overview'}
           </h1>
           <p className="mt-1 max-w-lg text-sm text-muted">
             {role === 'admin'
@@ -228,7 +220,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
           </Button>
         </div>
       </header>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="dashboard-report-controls">
         <div className="flex flex-wrap items-center gap-2">
           <CalendarDays className="size-4 text-brand-600" />
           <label className="sr-only" htmlFor="report-period">
@@ -321,7 +313,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
             {!!d.integrations?.length && (
               <section className="card p-5">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 font-display text-sm font-bold">
+                  <h2 className="flex items-center gap-2 font-display text-sm font-semibold">
                     <ShieldCheck className="size-4 text-brand-600" />
                     Connection readiness
                   </h2>

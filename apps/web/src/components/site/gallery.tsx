@@ -54,7 +54,7 @@ export function Gallery({ photos, title }: { photos: { url: string; caption?: st
               className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
             />
             {i === 4 && photos.length > 5 && (
-              <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-bold text-white">+{photos.length - 5} more</span>
+              <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-semibold text-white">+{photos.length - 5} more</span>
             )}
           </button>
         ))}

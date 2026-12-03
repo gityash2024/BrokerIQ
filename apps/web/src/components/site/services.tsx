@@ -37,7 +37,7 @@ function MoveInServicesInner({ localityId, listingId, title = 'Move-in services'
   if (!q.data?.length) return null;
   return (
     <section>
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold">
+      <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
         <Truck className="size-5 text-brand-600" /> {title}
       </h2>
       <p className="mt-1 text-sm text-muted">Shifting, furniture, internet — BrokerIQ के भरोसेमंद partners से callback लें।</p>

@@ -12,7 +12,7 @@ export default function FeedbackPage() {
     <PageShell>
       <section className="mesh-hero py-14 text-white">
         <div className="container-x">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Feedback & roadmap</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">Feedback & roadmap</h1>
           <p className="mt-2 max-w-2xl text-white/75">आप बताइए, हम बनाएँगे। नए features suggest करें, दूसरों के ideas पर vote करें और देखें क्या बन रहा है।</p>
         </div>
       </section>

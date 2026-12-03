@@ -28,7 +28,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
           <>
             <div className="card space-y-3 p-5">
               <p className="text-xs text-muted">Rent agreement — {v.party === 'LANDLORD' ? 'Landlord (Licensor)' : 'Tenant (Licensee)'}</p>
-              <h1 className="font-display text-xl font-extrabold">
+              <h1 className="font-display text-xl font-semibold">
                 नमस्ते <span data-no-i18n>{v.name}</span>
               </h1>
               <dl className="grid grid-cols-2 gap-2 text-sm">

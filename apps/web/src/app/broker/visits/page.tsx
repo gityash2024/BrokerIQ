@@ -93,7 +93,7 @@ export default function VisitsPage() {
 
       <div className="card mb-5 p-3">
         <div className="mb-3 flex items-center justify-between px-1">
-          <p className="font-display font-bold">{formatDate(week, { month: 'long', year: 'numeric' })}</p>
+          <p className="font-display font-semibold">{formatDate(week, { month: 'long', year: 'numeric' })}</p>
           <div className="flex gap-1">
             <Button size="icon-sm" variant="ghost" onClick={() => (setWeek(new Date(week.getTime() - 7 * 86400_000)), setDay(null))} aria-label="Previous week">
               <ChevronLeft className="size-4" />
@@ -121,7 +121,7 @@ export default function VisitsPage() {
                 <span className={cn('relative text-[11px] font-semibold uppercase', active ? 'text-white/80' : 'text-subtle')}>
                   {formatDate(d, { weekday: 'short' })}
                 </span>
-                <span className={cn('relative font-display text-lg font-extrabold', today && !active && 'text-brand-600')}>{d.getDate()}</span>
+                <span className={cn('relative font-display text-lg font-semibold', today && !active && 'text-brand-600')}>{d.getDate()}</span>
                 <span className="relative flex h-2 gap-0.5">
                   {Array.from({ length: Math.min(n, 4) }, (_, i) => (
                     <span key={i} className={cn('size-1.5 rounded-full', active ? 'bg-white' : 'bg-saffron-500')} />
@@ -161,8 +161,8 @@ export default function VisitsPage() {
               >
                 <div className="flex gap-3 p-4">
                   <div className="grid w-14 shrink-0 place-items-center rounded-xl bg-surface-2 py-2 text-center">
-                    <span className="text-[11px] font-bold text-subtle uppercase">{formatDate(v.scheduledAt, { weekday: 'short' })}</span>
-                    <span className="font-display text-xl leading-none font-extrabold">{new Date(v.scheduledAt).getDate()}</span>
+                    <span className="text-[11px] font-semibold text-subtle uppercase">{formatDate(v.scheduledAt, { weekday: 'short' })}</span>
+                    <span className="font-display text-xl leading-none font-semibold">{new Date(v.scheduledAt).getDate()}</span>
                     <span className="text-[11px] font-semibold text-brand-600">{formatDate(v.scheduledAt, { timeStyle: 'short' })}</span>
                   </div>
                   <div className="min-w-0 flex-1">

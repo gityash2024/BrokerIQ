@@ -68,7 +68,7 @@ function SetupChecklist() {
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-700 p-5 text-white">
         <div>
-          <p className="font-display text-lg font-bold">Setup पूरा करें 🚀</p>
+          <p className="font-display text-lg font-semibold">Setup पूरा करें 🚀</p>
           <p className="text-sm text-white/75">
             {done}/{steps.length} steps — पूरा setup = 3x ज़्यादा converted leads
           </p>
@@ -119,8 +119,8 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600 transition group-hover:scale-105 dark:bg-emerald-500/15">
             <FileSpreadsheet className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">Property Ledger</span>
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+          <span className="text-xs font-semibold text-fg">Property Ledger</span>
+          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
             {d?.kpis.totalInventory ?? 0} Units
           </span>
         </Link>
@@ -132,7 +132,7 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-105 dark:bg-brand-500/15">
             <ScanLine className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">AI Book Scan</span>
+          <span className="text-xs font-semibold text-fg">AI Book Scan</span>
           <span className="text-[10px] text-muted">Register OCR</span>
         </Link>
 
@@ -143,7 +143,7 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-105 dark:bg-brand-500/15">
             <Inbox className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">Leads Inbox</span>
+          <span className="text-xs font-semibold text-fg">Leads Inbox</span>
           <span className="text-[10px] text-muted">{d?.kpis.open ?? 0} Active</span>
         </Link>
 
@@ -154,7 +154,7 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-[#25D366]/10 text-[#25D366] transition group-hover:scale-105">
             <MessagesSquare className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">WhatsApp & Chat</span>
+          <span className="text-xs font-semibold text-fg">WhatsApp & Chat</span>
           <span className="text-[10px] text-muted">{d?.kpis.unreadMessages ? `${d.kpis.unreadMessages} Unread` : 'All clear'}</span>
         </Link>
 
@@ -165,7 +165,7 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-105 dark:bg-brand-500/15">
             <Handshake className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">Co-Broking</span>
+          <span className="text-xs font-semibold text-fg">Co-Broking</span>
           <span className="text-[10px] text-muted">Broker Network</span>
         </Link>
 
@@ -176,7 +176,7 @@ export default function BrokerDashboard() {
           <div className="grid size-11 place-items-center rounded-xl bg-amber-50 text-amber-600 transition group-hover:scale-105 dark:bg-amber-500/15">
             <CheckCircle2 className="size-5" />
           </div>
-          <span className="text-xs font-bold text-fg">Rent Agreement</span>
+          <span className="text-xs font-semibold text-fg">Rent Agreement</span>
           <span className="text-[10px] text-muted">Instant e-Sign</span>
         </Link>
       </div>
@@ -235,7 +235,7 @@ export default function BrokerDashboard() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="card">
           <div className="flex items-center justify-between border-b border-line p-5">
-            <h2 className="flex items-center gap-2 font-display font-bold">
+            <h2 className="flex items-center gap-2 font-display font-semibold">
               <Flame className="size-5 text-rose-500" /> आज के follow-ups
             </h2>
             <Link href="/broker/follow-ups" className="text-sm font-semibold text-brand-600">
@@ -257,7 +257,7 @@ export default function BrokerDashboard() {
                       {f.note ? ` · ${f.note}` : ''}
                     </p>
                   </div>
-                  {new Date(f.dueAt) < new Date() && <span className="text-[11px] font-bold text-rose-600">OVERDUE</span>}
+                  {new Date(f.dueAt) < new Date() && <span className="text-[11px] font-semibold text-rose-600">OVERDUE</span>}
                   <Button size="icon-sm" variant="secondary" href={`tel:${f.lead.phone}`} aria-label="Call">
                     <Phone className="size-4" />
                   </Button>
@@ -270,7 +270,7 @@ export default function BrokerDashboard() {
           )}
         </div>
         <div className="card p-5">
-          <h2 className="flex items-center gap-2 font-display font-bold">
+          <h2 className="flex items-center gap-2 font-display font-semibold">
             <CalendarCheck className="size-5 text-brand-600" /> आज की site visits
           </h2>
           {!d?.todayVisits.length ? (
@@ -279,7 +279,7 @@ export default function BrokerDashboard() {
             <div className="mt-4 space-y-3">
               {d.todayVisits.map((v: any) => (
                 <Link key={v.id} href={`/broker/leads/${v.lead.id}`} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
-                  <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-bold text-white">
+                  <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-semibold text-white">
                     {new Date(v.scheduledAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
                   </div>
                   <div className="min-w-0">
@@ -294,14 +294,14 @@ export default function BrokerDashboard() {
       </div>
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="card p-5 xl:col-span-2">
-          <h2 className="font-display font-bold">Pipeline</h2>
+          <h2 className="font-display font-semibold">Pipeline</h2>
           <div className="mt-5 space-y-3">
             {pipeline.map((p) => (
               <Link key={p.stage} href={`/broker/leads?stage=${p.stage}`} className="flex items-center gap-3">
                 <span className="w-24 text-sm text-muted">{LEAD_STAGE_LABELS[p.stage]}</span>
                 <div className="h-8 flex-1 overflow-hidden rounded-lg bg-surface-2">
                   <motion.div
-                    className="flex h-full items-center rounded-lg px-3 text-xs font-bold text-white"
+                    className="flex h-full items-center rounded-lg px-3 text-xs font-semibold text-white"
                     style={{ background: LEAD_STAGE_COLORS[p.stage] }}
                     initial={{ width: 0 }}
                     animate={{ width: `${Math.max(6, (p.count / maxP) * 100)}%` }}
@@ -315,7 +315,7 @@ export default function BrokerDashboard() {
           </div>
         </div>
         <div className="card p-5">
-          <h2 className="font-display font-bold">Lead sources (7 days)</h2>
+          <h2 className="font-display font-semibold">Lead sources (7 days)</h2>
           {d?.sources7d.length ? (
             <>
               <div className="h-44">
@@ -353,20 +353,20 @@ export default function BrokerDashboard() {
       <div className="grid gap-6 xl:grid-cols-2">
         <div className="card p-5">
           <div className="flex items-center justify-between pb-4 border-b border-line">
-            <h2 className="flex items-center gap-2 font-display font-bold">
+            <h2 className="flex items-center gap-2 font-display font-semibold">
               <CircleDollarSign className="size-5 text-green-600" /> Revenue & Pipeline
             </h2>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-4">
             <div className="rounded-xl border border-line bg-surface-2 p-4">
               <p className="text-xs font-semibold text-muted">Projected Commission</p>
-              <p className="mt-1 text-2xl font-black text-brand-600">—</p>
-              <p className="text-[10px] text-green-600 font-bold mt-1">↑ 12% vs last month</p>
+              <p className="mt-1 text-2xl font-semibold text-brand-600">—</p>
+              <p className="text-[10px] text-green-600 font-semibold mt-1">↑ 12% vs last month</p>
             </div>
             <div className="rounded-xl border border-line bg-surface-2 p-4">
               <p className="text-xs font-semibold text-muted">Deals in Negotiation</p>
-              <p className="mt-1 text-2xl font-black text-fg">8</p>
-              <p className="text-[10px] text-brand-600 font-bold mt-1">Valued at ₹8.2Cr</p>
+              <p className="mt-1 text-2xl font-semibold text-fg">8</p>
+              <p className="text-[10px] text-brand-600 font-semibold mt-1">Valued at ₹8.2Cr</p>
             </div>
             <div className="col-span-2 rounded-xl border border-line bg-surface-2 p-4">
               <p className="text-xs font-semibold text-muted">Brokerage Target Progress (Q4)</p>
@@ -383,10 +383,10 @@ export default function BrokerDashboard() {
 
         <div className="card p-5">
           <div className="flex items-center justify-between pb-4 border-b border-line">
-            <h2 className="flex items-center gap-2 font-display font-bold">
+            <h2 className="flex items-center gap-2 font-display font-semibold">
               <Plug className="size-5 text-brand-600" /> API & Platform Sync
             </h2>
-            <Link href="/broker/connectors" className="text-xs text-brand-600 font-bold">
+            <Link href="/broker/connectors" className="text-xs text-brand-600 font-semibold">
               Settings →
             </Link>
           </div>
@@ -397,12 +397,12 @@ export default function BrokerDashboard() {
                   <MessageCircle className="size-5" />
                 </div>
                 <div>
-                  <p className="font-bold text-sm">WhatsApp Cloud API</p>
+                  <p className="font-semibold text-sm">WhatsApp Cloud API</p>
                   <p className="text-xs text-green-600">Connection not checked</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-black text-lg">{d?.kpis?.unreadMessages || 0}</p>
+                <p className="font-semibold text-lg">{d?.kpis?.unreadMessages || 0}</p>
                 <p className="text-[10px] text-muted">Unread messages</p>
               </div>
             </div>
@@ -413,12 +413,12 @@ export default function BrokerDashboard() {
                   <Building2 className="size-5" />
                 </div>
                 <div>
-                  <p className="font-bold text-sm">Housing.com (Pahal)</p>
+                  <p className="font-semibold text-sm">Housing.com (Pahal)</p>
                   <p className="text-xs text-rose-600">Pending RM Whitelist</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-black text-lg">0</p>
+                <p className="font-semibold text-lg">0</p>
                 <p className="text-[10px] text-muted">Synced Leads</p>
               </div>
             </div>
@@ -435,7 +435,7 @@ export default function BrokerDashboard() {
                 <MapPin className="size-5" />
               </div>
               <div>
-                <h2 className="font-display font-bold text-base">Gurgaon Prime Sectors (Register Distribution)</h2>
+                <h2 className="font-display font-semibold text-base">Gurgaon Prime Sectors (Register Distribution)</h2>
                 <p className="text-xs text-muted">117 Handwritten Register Pages — Source records require review</p>
               </div>
             </div>
@@ -451,8 +451,8 @@ export default function BrokerDashboard() {
                 className="group flex flex-col justify-between rounded-xl border border-line bg-surface-2 p-3 transition hover:border-brand-500 hover:shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-fg group-hover:text-brand-600 truncate">{s.sector}</span>
-                  <span className="rounded bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-800 dark:bg-brand-500/20 dark:text-brand-300">
+                  <span className="text-xs font-semibold text-fg group-hover:text-brand-600 truncate">{s.sector}</span>
+                  <span className="rounded bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-800 dark:bg-brand-500/20 dark:text-brand-300">
                     {s.count}
                   </span>
                 </div>
@@ -468,7 +468,7 @@ export default function BrokerDashboard() {
 
       <div className="card">
         <div className="flex items-center justify-between border-b border-line p-5">
-          <h2 className="font-display font-bold">Latest leads</h2>
+          <h2 className="font-display font-semibold">Latest leads</h2>
           <Link href="/broker/leads" className="text-sm font-semibold text-brand-600">
             All →
           </Link>

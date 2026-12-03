@@ -205,7 +205,7 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
             type="button"
             onClick={() => setTemplateType('owner')}
             className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition',
+              'flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition',
               templateType === 'owner' ? 'bg-surface shadow text-brand-600' : 'text-muted hover:text-fg',
             )}
           >
@@ -215,7 +215,7 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
             type="button"
             onClick={() => setTemplateType('client')}
             className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition',
+              'flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition',
               templateType === 'client' ? 'bg-surface shadow text-brand-600' : 'text-muted hover:text-fg',
             )}
           >
@@ -302,7 +302,7 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
         {/* Message preview and editor */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-bold text-muted uppercase tracking-wider">{templateType === 'owner' ? 'Message to Owner' : 'Message to Client'}</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{templateType === 'owner' ? 'Message to Owner' : 'Message to Client'}</span>
             <span className="text-[11px] text-subtle">Editable text</span>
           </div>
           <textarea

@@ -66,7 +66,7 @@ export function EmiCalculator({ price, compact }: { price?: number; compact?: bo
             <div className="absolute inset-0 grid place-items-center">
               <div>
                 <p className="text-[11px] text-muted">Monthly EMI</p>
-                <p className="font-display text-lg font-extrabold">{formatINR(emi)}</p>
+                <p className="font-display text-lg font-semibold">{formatINR(emi)}</p>
               </div>
             </div>
           </div>
@@ -89,7 +89,7 @@ function Row({ label, value, children }: { label: string; value: string; childre
     <div>
       <div className="mb-2 flex justify-between text-sm">
         <span className="text-muted">{label}</span>
-        <span className="font-bold">{value}</span>
+        <span className="font-semibold">{value}</span>
       </div>
       {children}
     </div>

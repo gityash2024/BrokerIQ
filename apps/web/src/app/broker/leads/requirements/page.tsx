@@ -110,7 +110,7 @@ function RequirementsInner() {
           {query.data?.items.map((item: any) => (
             <article key={item.id} className="rounded-2xl border border-line bg-surface p-5">
               <div className="flex justify-between">
-                <h2 className="font-bold">{item.title || item.contactName || 'Contact not recorded'}</h2>
+                <h2 className="font-semibold">{item.title || item.contactName || 'Contact not recorded'}</h2>
                 <span className="text-xs text-muted">
                   {item.convertedAt ? 'Converted' : item.intent || 'DEMAND'} · {item.status}
                 </span>
@@ -204,7 +204,7 @@ function RequirementsInner() {
         {matches.error && <p role="alert">{errorMessage(matches.error)}</p>}
         {['available', 'unknown'].map((group) => (
           <div key={group} className="mb-5">
-            <h2 className="mb-3 font-bold">{group === 'available' ? 'Confirmed available' : 'Availability needs confirmation'}</h2>
+            <h2 className="mb-3 font-semibold">{group === 'available' ? 'Confirmed available' : 'Availability needs confirmation'}</h2>
             {matches.data?.[group].map((m: any) => {
               const inner = (
                 <>

@@ -26,7 +26,7 @@ export default async function OwnerReportPage({ params }: { params: Promise<{ to
           <Avatar name={r.firm.name} src={r.firm.logoUrl} size={56} />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">Property report</p>
-            <h1 className="font-display text-xl font-extrabold">
+            <h1 className="font-display text-xl font-semibold">
               नमस्ते <span data-no-i18n>{r.owner.name}</span> जी
             </h1>
             <p className="text-sm text-muted">
@@ -38,7 +38,7 @@ export default async function OwnerReportPage({ params }: { params: Promise<{ to
               href={whatsappLink(r.firm.phone, `नमस्ते, मैं ${r.owner.name} — मेरी property के बारे में बात करनी है।`)}
               target="_blank"
               rel="noopener"
-              className="hidden items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white sm:flex"
+              className="hidden items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white sm:flex"
             >
               <MessageCircle className="size-4" /> Broker से बात करें
             </a>
@@ -53,7 +53,7 @@ export default async function OwnerReportPage({ params }: { params: Promise<{ to
           ].map(([label, value, Icon]: any) => (
             <div key={label} className="card p-4 text-center">
               <Icon className="mx-auto size-5 text-brand-600" />
-              <p className="mt-1 font-display text-2xl font-extrabold">{value}</p>
+              <p className="mt-1 font-display text-2xl font-semibold">{value}</p>
               <p className="text-xs text-muted">{label}</p>
             </div>
           ))}
@@ -104,7 +104,7 @@ export default async function OwnerReportPage({ params }: { params: Promise<{ to
 
         {r.recentEnquiries.length > 0 && (
           <div className="card p-5">
-            <p className="mb-3 font-display font-bold">हाल की enquiries</p>
+            <p className="mb-3 font-display font-semibold">हाल की enquiries</p>
             <ul className="divide-y divide-line text-sm">
               {r.recentEnquiries.map((e: any, i: number) => (
                 <li key={i} className="flex justify-between py-2">

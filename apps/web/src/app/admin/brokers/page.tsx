@@ -72,7 +72,7 @@ export default function BrokersPage() {
         <>
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
-              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold text-subtle uppercase">
+              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold text-subtle uppercase">
                 <tr>
                   <th className="px-4 py-3">Firm</th>
                   <th className="px-4 py-3">Plan</th>
@@ -164,7 +164,7 @@ function OrgSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
           <div className="flex items-center gap-4">
             <Avatar name={o.name} src={o.logoUrl} size={60} />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl font-bold">{o.name}</p>
+              <p className="font-display text-xl font-semibold">{o.name}</p>
               <p className="text-sm text-muted">
                 {o.phone} · RERA {o.reraNumber ?? '—'} · GST {o.gstNumber ?? '—'}
               </p>
@@ -180,7 +180,7 @@ function OrgSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
               ['Automations', o._count.automations],
             ].map(([l, n]) => (
               <div key={l} className="rounded-xl bg-surface-2 p-3">
-                <p className="font-display text-xl font-extrabold">{n}</p>
+                <p className="font-display text-xl font-semibold">{n}</p>
                 <p className="text-xs text-muted">{l}</p>
               </div>
             ))}

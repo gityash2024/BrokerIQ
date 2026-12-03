@@ -38,7 +38,7 @@ function Result({ label, value, big }: { label: string; value: string; big?: boo
   return (
     <div className="rounded-2xl bg-surface-2 p-4">
       <p className="text-xs text-muted">{label}</p>
-      <p className={big ? 'font-display text-3xl font-extrabold text-brand-600' : 'font-display text-xl font-bold'}>{value}</p>
+      <p className={big ? 'font-display text-3xl font-semibold text-brand-600' : 'font-display text-xl font-semibold'}>{value}</p>
     </div>
   );
 }

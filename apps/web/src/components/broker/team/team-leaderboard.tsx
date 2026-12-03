@@ -37,7 +37,7 @@ export function TeamLeaderboardView({ currentUserId, organizationId }: TeamLeade
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Trophy className="mb-2 size-7 text-amber-500" />
-          <h2 className="text-lg font-bold">{user?.role === 'BROKER_AGENT' ? 'My performance' : 'Team Leaderboard'}</h2>
+          <h2 className="text-lg font-semibold">{user?.role === 'BROKER_AGENT' ? 'My performance' : 'Team Leaderboard'}</h2>
           <p className="mt-1 text-xs text-muted">Actual records for the selected period · IST</p>
         </div>
         <Field label="Reporting period">
@@ -88,7 +88,7 @@ export function TeamLeaderboardView({ currentUserId, organizationId }: TeamLeade
                 <tr key={item.id} className={'border-t border-line ' + (item.id === (currentUserId ?? user?.id) ? 'bg-brand-50/40 dark:bg-brand-500/5' : '')}>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      {item.rank != null && <span className="w-7 font-bold text-brand-600">#{item.rank}</span>}
+                      {item.rank != null && <span className="w-7 font-semibold text-brand-600">#{item.rank}</span>}
                       <Avatar name={item.name} src={item.avatarUrl} size={32} />
                       <span>
                         <span className="block font-semibold">{item.name}</span>

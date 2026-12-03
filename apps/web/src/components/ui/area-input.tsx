@@ -28,7 +28,7 @@ export function AreaInput({ unit, value, defaultValue, onChange, ...props }: Inp
             aria-label="Enter area manually"
             aria-expanded={manual}
             onClick={() => setManual(!manual)}
-            className="ui-button grid size-7 shrink-0 place-items-center rounded-lg border border-line text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="ui-button grid size-7 shrink-0 place-items-center rounded-lg border border-line text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             +
           </button>

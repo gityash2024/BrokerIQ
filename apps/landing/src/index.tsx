@@ -1,17 +1,34 @@
 import { BRAND, BROKERIQ_COMPANY } from '@brokeriq/shared';
 import { LandingMotion } from './landing-motion';
+import { ProductTour } from './product-tour';
 
 const workflows = [
-  ['01', 'Your inventory. In order.', 'Houses, floors, contacts and source records stay connected. Find the right option without losing the details.'],
-  ['02', 'Every enquiry has a next step.', 'Bring requirements, follow-ups and site visits into one working day.'],
-  ['03', 'Capture now. Review with confidence.', 'Turn shared messages, images and registers into records you can check before using.'],
-  ['04', 'A clearer view of your business.', 'Real activity, useful trends and visible connection status across web and Android.'],
+  ['01', 'Organise inventory', 'Available, Survey and All Inventory, with folders and precise filters.'],
+  ['02', 'Follow up with clients', 'Contacts, requirements and visits, connected to the client record.'],
+  ['03', 'Capture and review', 'Scan documents or import a PDF. Review entries before accepting them.'],
+  ['04', 'Keep your team aligned', 'Assignments, activity and connection status across Web and Android.'],
+];
+const capabilities = [
+  ['Inventory and folders', 'Availability, sectors, budgets, dates and area filters.'],
+  ['Capture and PDF review', 'Manual entry, document scanning and reviewed PDF registers.'],
+  ['Contacts, requirements and visits', 'Client needs, follow-ups, pipeline stages and site visits.'],
+  ['One Inbox, clear channels', 'WhatsApp, website chat, SMS and email in enabled channels.'],
+  ['Private details and sharing', 'Permission-based details, photos, videos and property links.'],
+  ['Teams, agents and KYC', 'Roles, assignments, verification and firm review.'],
+  ['Owner and customer portals', 'Owner submissions, published rentals and customer enquiries.'],
+];
+const questions = [
+  ['Which portal should I use?', 'Use the Broker Portal for firm operations, the Owner Portal for your properties and submissions, and the User Portal to explore published rentals.'],
+  ['Can agents see every inventory detail?', 'Agent access follows the firm’s permissions and inventory detail approval controls.'],
+  ['How do I bring in inventory?', 'Use Add property, Survey, document capture or PDF Inventory. Review extracted records through the existing approval workflow.'],
+  ['Where do I check messaging setup?', 'Your firm’s Settings and Connections show integration configuration and connection status. Access depends on your role.'],
+  ['Do Web and Android use separate inventories?', 'Both connect to the same workspace and account permissions. Mobile provides native lists, forms and field-work controls.'],
 ];
 const portalCards = [
   {
     key: 'user',
     title: 'User Portal',
-    description: 'Discover, shortlist and enquire about properties.',
+    description: 'Find rentals and send enquiries.',
     action: 'Open User Portal',
     href: '/user',
     icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -19,7 +36,7 @@ const portalCards = [
   {
     key: 'broker',
     title: 'Broker Portal',
-    description: 'Track your inventory, leads and conversations in one place.',
+    description: 'Inventory, clients and your team.',
     action: 'Open Broker Portal',
     href: '/admin',
     icon: 'M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12a23 23 0 0 0 18 0M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z',
@@ -27,7 +44,7 @@ const portalCards = [
   {
     key: 'owner',
     title: 'Owner Portal',
-    description: 'Manage your properties and availability with ease.',
+    description: 'Properties and availability.',
     action: 'Open Owner Portal',
     href: '/owner',
     icon: 'm2 11 10-8 10 8M5 9v11h5v-6h4v6h5V9',
@@ -35,7 +52,7 @@ const portalCards = [
   {
     key: 'android',
     title: 'Android App',
-    description: 'One app for users, brokers and owners.',
+    description: 'Your workspace on the move.',
     action: 'Download App',
     href: '#android',
     icon: 'M6 11h12V8a6 6 0 0 0-12 0v3Zm0 0v8h12v-8M8 19v3m8-3v3M3 11v6m18-6v6M7 2l1 2m9-2-1 2M9 7h.01M15 7h.01',
@@ -75,7 +92,7 @@ export function BrokerIQLanding({
   releaseUpdates?: { user: string; broker: string; android: string };
 }) {
   return (
-    <div className="biq-landing" style={{ '--biq-brand': '#0f766e', '--biq-accent': BRAND.accent } as React.CSSProperties}>
+    <div className="biq-landing" style={{ '--biq-brand': BRAND.primary, '--biq-accent': BRAND.accent } as React.CSSProperties}>
       <style>{styles}</style>
       <LandingMotion />
       <div className="biq-scroll-progress" aria-hidden="true" />
@@ -90,7 +107,7 @@ export function BrokerIQLanding({
           <a href="/guides">User guides</a>
           <a href="/user">Find a property</a>
           <a href="/login?next=/broker" className="biq-button" aria-label="Broker workspace">
-            <span className="biq-nav-cta-label">Broker workspace</span> <span aria-hidden>↗</span>
+            <span className="biq-nav-cta-label">Broker</span> <span aria-hidden>↗</span>
           </a>
           {preferences && (
             <div className="biq-preferences" role="group" aria-label="Display preferences">
@@ -103,33 +120,27 @@ export function BrokerIQLanding({
         <section className="biq-hero biq-wrap">
           <div className="biq-hero-copy" data-biq-reveal>
             <h1>
-              A better place
+              Your brokerage,
               <br />
-              for your <em>next move.</em>
+              <em>organised.</em>
             </h1>
             <p className="biq-intro">
-              Find your next rental. Build your next connection. Keep your brokerage moving—with one connected experience for Gurugram.
+              Inventory, leads and conversations, together on Web and Android.
             </p>
             <div className="biq-actions">
-              <a className="biq-button" href="/user">
-                Explore properties <span aria-hidden>↗</span>
-              </a>
-              <a className="biq-secondary" href="/login?next=/broker">
-                For brokers <span aria-hidden>→</span>
-              </a>
+              <a className="biq-button" href="/login?next=/broker">Open workspace <span aria-hidden="true">↗</span></a>
+              <a className="biq-secondary" href="/user">Explore rentals <span aria-hidden="true">→</span></a>
             </div>
-            <p className="biq-small">Built for Gurugram · Web & Android · हिंदी & English</p>
+            <p className="biq-small">For Gurugram real estate · हिंदी & English</p>
           </div>
           <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
             <img
-              src="/product/brokeriq-city.webp"
-              alt="Conceptual architectural illustration with ivory homes and an indigo tower"
+              src="/product/brokeriq-property-workspace-v2.webp"
+              alt="Conceptual Gurugram architectural illustration; not an actual listed property"
               width="1440"
               height="960"
               fetchPriority="high"
             />
-            <figcaption>Spaces to discover. Connections to build.</figcaption>
-            <span className="biq-art-label">A connected property experience</span>
           </figure>
         </section>
         <section className="biq-portals biq-wrap" aria-label="Choose your experience">
@@ -149,50 +160,59 @@ export function BrokerIQLanding({
                     <path d={icon} />
                   </svg>
                 </span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/product/portal-${key}.webp`} alt="" decoding="async" />
               </div>
               <h2>{title}</h2>
               <p>{description}</p>
-              <ReleaseTimestamp updatedAt={releaseUpdates?.[key === 'owner' ? 'broker' : key]} />
               <span className="biq-portal-action">
                 {action} <span aria-hidden="true">{key === 'android' ? '↓' : '↗'}</span>
               </span>
             </a>
           ))}
         </section>
+        {releaseUpdates && <div className="biq-release-info biq-wrap"><details><summary>Release information</summary><dl><div><dt>Web portals</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.broker} /></dd></div><div><dt>Android app</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.android} /></dd></div></dl></details></div>}
         <section id="platform" className="biq-section biq-wrap" tabIndex={-1}>
           <div className="biq-section-heading" data-biq-reveal>
             <div>
-              <p className="biq-eyebrow">A LITTLE MORE CLARITY. EVERY DAY.</p>
               <h2>
-                Property work,
-                <br />
-                <em>beautifully connected.</em>
+                A clearer working day.
               </h2>
             </div>
-            <p>From the first search to the next site visit, keep the important things close and the next step clear.</p>
+            <p>Find the record. Take the next step.</p>
           </div>
           <div className="biq-workflows">
             {workflows.map(([n, title, text], index) => (
               <article key={n} data-biq-reveal data-biq-delay={index}>
-                <span className="biq-number">{n}</span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <span className="biq-card-line" />
               </article>
             ))}
           </div>
         </section>
+        <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
+          <div className="biq-section-heading">
+            <div>
+              <h2 id="screenshots-title">
+                See BrokerIQ <em>at work.</em>
+              </h2>
+            </div>
+            <p>Explore the actual interface. Private details are concealed.</p>
+          </div>
+          <ProductTour galleries={galleries} />
+        </section>
+        <section className="biq-section biq-wrap" aria-labelledby="capabilities-title">
+          <div className="biq-section-heading"><div><h2 id="capabilities-title">The tools behind your day.</h2></div>
+            <p>Connected workflows for your firm.</p></div>
+          <div className="biq-capabilities">
+            {capabilities.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p><span aria-hidden="true">↗</span></article>)}
+          </div>
+          <p className="biq-setup-note">Features follow your firm’s enabled modules, permissions and connections.</p>
+        </section>
         <section id="android" className="biq-section biq-wrap biq-mobile" tabIndex={-1}>
           <div data-biq-reveal>
-            <p className="biq-eyebrow">YOUR DAY DOESN’T STAY AT A DESK.</p>
             <h2>
-              Take the workspace.
-              <br />
-              <em>Leave the friction.</em>
+              Built for the field.
             </h2>
-            <p>Search localities, review property information and keep your next action in view. Broker drafts stay available when your connection doesn’t.</p>
+            <p>Search inventory, capture documents and follow up on the go. Saved broker drafts stay on your device offline.</p>
             <div className="biq-actions">
               {apkUrl && (
                 <a href={apkUrl} className="biq-button" download>
@@ -218,45 +238,15 @@ export function BrokerIQLanding({
             )}
           </div>
         </section>
-        <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
-          <div className="biq-section-heading">
-            <div>
-              <p className="biq-eyebrow">PRODUCT TOUR</p>
-              <h2 id="screenshots-title">
-                See BrokerIQ <em>at work.</em>
-              </h2>
-            </div>
-            <p>Explore the customer portal, broker workspace, Android app and Super Admin tools. Each screenshot shows its captured edition.</p>
-          </div>
-          {galleries.map(({ title, screenshots, mobile }) => (
-            <section className="biq-gallery" key={title} aria-label={title}>
-              <h3>{title}</h3>
-              <div className={mobile ? 'biq-gallery-grid biq-gallery-phone' : 'biq-gallery-grid'}>
-                {screenshots.map((shot) => (
-                  <figure key={shot.src}>
-                    <a href={shot.src} aria-label={`Open screenshot: ${shot.label}`}>
-                      <img src={shot.src} alt={shot.label} loading="lazy" width={mobile ? 390 : 1400} height={mobile ? 844 : 860} />
-                    </a>
-                    <figcaption>
-                      <strong>{shot.label}</strong>
-                      <span>{shot.caption}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
-          ))}
-        </section>
         <section id="support" className="biq-section biq-wrap" aria-labelledby="support-title">
           <div className="biq-section-heading">
             <div>
-              <p className="biq-eyebrow">GUIDES & SUPPORT</p>
               <h2 id="support-title">
-                Find your <em>next step.</em>
+                Help when you need it.
               </h2>
             </div>
             <p>
-              Download Hindi or English guides for Broker Admins, Agents and Super Admins. For account, privacy or service questions, contact BrokerIQ support.
+              Hindi and English guides, account help and support.
             </p>
           </div>
           <div className="biq-support-grid">
@@ -277,12 +267,14 @@ export function BrokerIQLanding({
             </article>
           </div>
         </section>
+        <section className="biq-section biq-wrap" aria-labelledby="faq-title">
+          <div className="biq-section-heading"><h2 id="faq-title">A few useful answers.</h2></div>
+          <div className="biq-faq">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
+        </section>
         <section className="biq-wrap">
           <div className="biq-cta" data-biq-reveal>
-            <p className="biq-eyebrow">YOUR NEXT MOVE STARTS HERE.</p>
             <h2>
-              A place to find.
-              <br />A business to grow.
+              Ready for your next step?
             </h2>
             <div className="biq-actions">
               <a href="/user" className="biq-button">
@@ -304,9 +296,7 @@ export function BrokerIQLanding({
                 Broker<span>IQ</span>
               </a>
               <p>
-                Your property journey.
-                <br />
-                Your next possibility.
+                Your property workspace.
               </p>
             </div>
             <nav aria-label="Footer portals" data-biq-reveal data-biq-delay="1">
@@ -352,210 +342,56 @@ export function BrokerIQLanding({
   );
 }
 const styles = `
-
-.biq-landing{background:var(--bg,#f7f8fc);color:var(--fg,#0f172a);font-family:var(--font-inter),Arial,sans-serif;line-height:1.6;overflow:clip}
-.biq-landing *{box-sizing:border-box}
-.biq-landing a{text-decoration:none;color:inherit}
-.biq-landing a:focus-visible{outline:3px solid var(--biq-accent);outline-offset:5px}
-.biq-wrap{width:min(1320px,100%);padding-inline:40px;margin-inline:auto}
-.biq-nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.biq-logo{display:inline-flex;gap:10px;align-items:center;font-family:var(--font-inter),sans-serif;font-size:25px;font-weight:800;letter-spacing:-1px;white-space:nowrap}
-.biq-logo>span{color:var(--biq-accent);margin-left:-10px}
+.biq-landing{background:var(--bg,#f7f8fc);color:var(--fg,#0f172a);font-family:var(--font-inter),var(--font-deva),sans-serif;line-height:1.6;overflow:clip}
+.biq-landing em{font-style:normal;color:inherit}.biq-landing *{box-sizing:border-box}.biq-landing a{color:inherit;text-decoration:none}
+.biq-landing :is(a,button,summary):focus-visible{outline:3px solid #818cf8;outline-offset:4px}
+.biq-landing h1,.biq-landing h2,.biq-landing h3{font-weight:500;line-height:1.2;letter-spacing:-.03em;margin:0;font-family:inherit}
+.biq-landing p{font-size:17px;line-height:1.65;margin:0;color:var(--muted,#475569)}
+.biq-wrap{width:min(1280px,calc(100% - 80px));margin-inline:auto}
+.biq-nav{height:80px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.biq-logo{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:24px;font-weight:600;letter-spacing:-1px}.biq-logo>span{color:var(--biq-accent);margin-left:-8px}
+.biq-nav nav{display:flex;align-items:center;gap:26px;font-size:14px;font-weight:500}.biq-nav nav>a:not(.biq-button){padding-block:12px}.biq-nav nav>a:hover{color:var(--color-brand-700,#4338ca)}
 .biq-preferences{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.biq-preferences button{flex-shrink:0}
-.biq-nav nav{display:flex;align-items:center;gap:30px;font-size:14px;font-weight:600}
-.biq-button,.biq-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:14px;font-size:14px;font-weight:650;transition:transform .22s,box-shadow .22s}
-.biq-button{background:var(--action-gradient,linear-gradient(145deg,#6728ed,#3e10ba));color:white!important;box-shadow:var(--action-primary-shadow,0 3px 7px #4818c638)}
-.biq-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0f766e30}
-.biq-secondary{border:1px solid var(--action-line,#dfe0ee);background:var(--surface,#fff);box-shadow:var(--action-shadow,0 2px 4px #0f172a0f)}
-.biq-hero{position:relative;display:grid;grid-template-columns:1.03fr 1.1fr;gap:34px;align-items:center;padding-block:40px 48px}
-.biq-hero-copy{position:relative;z-index:1}
-.biq-eyebrow{font-size:10px;letter-spacing:2px;font-weight:750;display:flex;align-items:center;gap:9px}
-.biq-eyebrow>span{width:7px;height:7px;border-radius:50%;background:var(--biq-accent)}
-.biq-landing h1,.biq-landing h2,.biq-landing h3{font-family:var(--font-inter),sans-serif;line-height:1.12}
-.biq-hero h1{font-size:clamp(42px,5vw,68px);letter-spacing:-3px;margin:24px 0}
-.biq-landing em{font-style:normal;color:var(--biq-brand)}
-.biq-intro{max-width:470px;color:var(--muted,#475569);font-size:16px;line-height:1.8}
-.biq-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.biq-small{font-size:11px;color:var(--muted,#475569);margin-top:22px}
-.biq-hero-art{position:relative;margin:0;border-radius:16px;isolation:isolate;perspective:1000px}
-.biq-hero-art>img{display:block;width:100%;height:520px;object-fit:cover;object-position:65% center;border-radius:16px;box-shadow:0 30px 80px -40px #134e4a80}
-.biq-hero-art figcaption{position:absolute;bottom:22px;left:20px;right:20px;border:1px solid #fff6;background:#ffffffd9;backdrop-filter:blur(18px);color:#134e4a;padding:16px 20px;border-radius:16px;font-size:12px;font-weight:600}
-.biq-art-label{position:absolute;right:-8px;top:32px;border:1px solid var(--line,#e4e7f0);border-radius:12px;padding:10px 16px;background:var(--surface,#fff);font-size:10px;box-shadow:0 8px 25px #134e4a10;animation:biq-float 6s ease-in-out infinite}
-.biq-portals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.biq-portal-card{
-  position:relative;display:flex;flex-direction:column;align-items:stretch;
-  isolation:isolate;overflow:hidden;padding:18px 24px 24px;border-radius:14px;
-  border:1px solid var(--portal-border);background:linear-gradient(150deg,var(--portal-wash),transparent 56%),radial-gradient(ellipse 120% 90% at 100% 0%,var(--portal-glow),transparent 70%),var(--surface,#fff);
-  box-shadow:inset 0 0 0 1px #ffffff9e,0 16px 30px -18px var(--portal-shadow),0 3px 4px -2px var(--portal-border);
-  transition:transform .25s,border-color .25s,box-shadow .25s
-}
-.biq-portal-card:before{content:'';position:absolute;z-index:-1;top:-90px;left:-45px;width:90%;height:144px;transform:rotate(-18deg);border-radius:0 0 80% 58%;background:#fff8;pointer-events:none}
-.biq-portal-card--user{--portal-wash:#f0e9ff;--portal-glow:#cbb7fa;--portal-border:#d9c9fc;--portal-shadow:#6b4bbb6b;--portal-ink:#3611bf;--portal-badge:#f2eaff;--portal-action:#e9dffc}
-.biq-portal-card--broker{--portal-wash:#fff0e4;--portal-glow:#e0c8fb;--portal-border:#e9d2f1;--portal-shadow:#9862b861;--portal-ink:#a63200;--portal-badge:#fff2e5;--portal-action:#ffecd9}
-.biq-portal-card--owner{--portal-wash:#e3faf0;--portal-glow:#b9ebd5;--portal-border:#c4e9d9;--portal-shadow:#32785d61;--portal-ink:#076124;--portal-badge:#ecfbf3;--portal-action:#d9f5e6}
-.biq-portal-card--android{--portal-wash:#eaf0ff;--portal-glow:#c7cefb;--portal-border:#cbd3fb;--portal-shadow:#575fba70;--portal-ink:#3125b5;--portal-badge:#f3f4ff;--portal-action:#e2e2fc}
-.biq-portal-card:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px #ffffffbb,0 20px 34px -17px var(--portal-shadow)}
-.biq-portal-visual{position:relative;height:113px;display:flex;align-items:center;min-width:0}
-.biq-portal-visual img{position:absolute;right:-5px;top:-9px;width:72%;height:125px;object-fit:contain;object-position:right bottom;pointer-events:none}
-.biq-portal-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;border:1px solid var(--portal-border);background:var(--portal-badge);color:var(--portal-ink);box-shadow:inset 0 0 0 1px #fff9,0 6px 8px -6px var(--portal-shadow)}
-.biq-portal-icon svg{width:25px;height:25px}
-.biq-portal-card h2{font-size:clamp(19px,1.65vw,24px);letter-spacing:-.8px;font-weight:800;margin:3px 0 9px}
-.biq-portal-card p{color:var(--muted,#475569);font-size:14px;line-height:1.4;margin:0 0 8px;flex:1}
-.biq-release-updated{display:block;font-size:11px;line-height:1.5;color:var(--muted,#475569)}
-.biq-portal-action{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--portal-action);color:var(--portal-ink);margin-top:14px;padding:8px 10px;min-height:40px;border-radius:13px;font-size:14px;font-weight:700;text-align:center}
-.biq-portal-action>span{transition:translate .2s}
-.biq-portal-card:hover .biq-portal-action>span,.biq-portal-card:focus-visible .biq-portal-action>span{translate:2px -2px}
-.biq-portal-card--android:is(:hover,:focus-visible) .biq-portal-action>span{translate:0 2px}
-.dark .biq-portal-card{background:linear-gradient(145deg,color-mix(in srgb,var(--portal-glow) 19%,var(--surface)),var(--surface) 66%);border-color:color-mix(in srgb,var(--portal-border) 30%,var(--surface));box-shadow:0 12px 24px -12px #0009}
-.dark .biq-portal-card:before{background:#fff1}
-.biq-section{padding-block:64px}
-.biq-section-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:36px}
-.biq-section h2{font-size:clamp(30px,3.5vw,46px);letter-spacing:-1.8px;margin:16px 0}
-.biq-section-heading>p{font-size:14px;max-width:360px;color:var(--muted,#475569)}
-.biq-workflows{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.biq-workflows article{position:relative;padding:28px 24px 32px;border:1px solid var(--line,#e4e7f0);border-radius:12px;background:var(--surface,#fff);overflow:hidden}
-.biq-number{display:block;font-family:var(--font-inter);font-size:36px;letter-spacing:-2px;color:var(--biq-brand);opacity:.5;margin-bottom:30px}
-.biq-workflows h3{font-size:19px;letter-spacing:-.5px;line-height:1.4}
-.biq-workflows p{font-size:12px;color:var(--muted,#475569);line-height:1.8}
-.biq-card-line{position:absolute;left:24px;bottom:0;width:48px;height:3px;background:var(--biq-accent)}
-.biq-mobile{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;border-top:1px solid var(--line,#e4e7f0)}
-.biq-mobile>div>p:not(.biq-eyebrow){font-size:14px;max-width:420px;color:var(--muted,#475569)}
-.biq-android-details,.biq-support-grid article{padding:24px;border:1px solid var(--line,#e4e7f0);border-radius:20px;background:var(--surface,#fff)}
-.biq-android-details h3,.biq-support-grid h3{font-size:19px;font-weight:800}
-.biq-android-details p,.biq-support-grid p{margin:8px 0 12px;color:var(--muted,#475569);line-height:1.6}
-.biq-android-details code{display:block;overflow-wrap:anywhere;font-size:11px;margin-top:8px}
-.biq-android-details a,.biq-support-grid a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.biq-gallery{margin-top:32px}
-.biq-gallery h3{font-size:22px;font-weight:800;margin:0 0 14px}
-.biq-gallery-grid,.biq-support-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.biq-gallery-phone{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
-.biq-gallery figure{margin:0;min-width:0;overflow:hidden;border:1px solid var(--line,#e4e7f0);border-radius:18px;background:var(--surface,#fff)}
-.biq-gallery figure a{display:block;background:var(--surface-2,#f3f4fa)}
-.biq-gallery img{display:block;width:100%;height:auto;aspect-ratio:1400 / 860;object-fit:contain}
-.biq-gallery-phone img{aspect-ratio:390 / 844;max-height:440px}
-.biq-gallery figcaption{display:grid;gap:4px;padding:14px;font-size:13px}
-.biq-gallery figcaption span{color:var(--muted,#475569);font-size:11px}
-.biq-cta{border-radius:14px;padding:56px;background:linear-gradient(125deg,#0b2927,#0f766e);color:white;position:relative;overflow:hidden;margin-bottom:80px}
-.biq-cta:after{content:'';position:absolute;right:-70px;top:-80px;width:380px;height:380px;border:70px solid #ffffff08;border-radius:50%;pointer-events:none}
-.biq-cta h2{font-size:clamp(32px,4vw,52px);letter-spacing:-1.8px;margin:20px 0}
-.biq-cta .biq-button{background:var(--biq-accent);color:#0f172a!important}
-.biq-cta .biq-secondary{color:white;background:#ffffff10;border-color:#ffffff30}
-.biq-footer{background:#0b2927;color:#ecfdf9;padding-top:64px}
-.biq-footer-top{display:flex;justify-content:space-between;gap:40px}
-.biq-footer-top p{font-size:13px;line-height:1.8;color:#a3adc4}
-.biq-footer nav{display:flex;flex-direction:column;gap:12px;min-width:160px;font-size:12px}
-.biq-footer nav strong{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#5eead4;margin-bottom:8px}
-.biq-footer nav a{min-height:24px;color:#cbd5e1}
-.biq-footer nav a:hover{color:white}
-/* The arrow is absolute so only the brand text determines horizontal centering. */
-.biq-wordmark{display:flex;justify-content:center;position:relative;font-family:var(--font-inter),sans-serif;font-weight:800;font-size:clamp(64px,15.5vw,208px);line-height:1.25;letter-spacing:-.065em;margin:56px 0 20px;padding:16px 28px 30px;white-space:nowrap}
-
-.biq-wordmark-text{display:inline-flex;position:relative;width:max-content;isolation:isolate;padding-right:.065em}
-
-.biq-wordmark-name,.biq-wordmark-iq{padding-right:.12em;margin-right:-.12em;background:linear-gradient(110deg,#5eead4 8%,#ccfbf1 30%,#fff 45%,#99f6e4 60%,#5eead4 80%);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:biq-shine 6s linear infinite}
-
-.biq-wordmark-iq{background-image:linear-gradient(110deg,#f59e0b 8%,#fbbf24 30%,#ffedb1 45%,#f59e0b 60%,#f59e0b 80%)}
-
-.biq-wordmark-text:after{content:'';position:absolute;bottom:-10px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#5eead480,#f59e0b80,transparent);transform:scaleX(.15);transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .2s}
-
-.biq-wordmark:not([data-biq-ready]) .biq-wordmark-text:after,.biq-wordmark[data-biq-visible] .biq-wordmark-text:after{transform:scaleX(1)}
-
-.biq-wordmark-dot{position:absolute;right:-1em;top:.5em;font-size:.14em;line-height:1;color:#99f6e4;letter-spacing:0;animation:biq-arrow 3s ease-in-out infinite}
-
-.biq-footer-bottom{display:flex;justify-content:space-between;gap:20px;padding:22px 0;border-top:1px solid #ffffff15;font-size:10px;color:#a3adc4}
-@keyframes biq-float{50%{transform:translateY(-8px)}
-}
-@keyframes biq-shine{from{background-position:150% 0}
-to{background-position:-150% 0}
-}
-
-@keyframes biq-arrow{0%,100%{transform:translate(0,0);opacity:.6}
-50%{transform:translate(5px,-5px);opacity:1}
-}
-/* Motion is opt-in after hydration; content is visible in the server HTML. */
-.biq-landing [data-biq-reveal]{--biq-delay:0ms}
-.biq-landing [data-biq-delay="1"]{--biq-delay:90ms}
-.biq-landing [data-biq-delay="2"]{--biq-delay:180ms}
-.biq-landing [data-biq-delay="3"]{--biq-delay:270ms}
-.biq-landing [data-biq-ready]{transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--biq-delay),translate .8s cubic-bezier(.2,.7,.2,1) var(--biq-delay),transform .3s,border-color .3s,box-shadow .3s}
-.biq-landing [data-biq-ready]:not([data-biq-visible]){opacity:0;translate:0 30px;will-change:opacity,translate}
-.biq-landing [data-biq-visible]{opacity:1;translate:0 0}
-.biq-scroll-progress{position:fixed;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--biq-brand),#5eead4 65%,var(--biq-accent));transform:scaleX(var(--biq-progress,0));transform-origin:left;z-index:100;pointer-events:none}
-.biq-section{scroll-margin-top:32px}
-.biq-nav nav>a:not(.biq-button){position:relative;padding-block:12px}
-.biq-nav nav>a:not(.biq-button):after{content:'';position:absolute;bottom:6px;left:0;right:0;height:2px;background:var(--biq-accent);transform:scaleX(0);transform-origin:left;transition:transform .25s}
-.biq-nav nav>a:hover:after,.biq-nav nav>a:focus-visible:after{transform:scaleX(1)}
-.biq-button:active,.biq-secondary:active{transform:translateY(0) scale(.98)}
-.biq-secondary:hover{border-color:var(--biq-brand);transform:translateY(-2px);box-shadow:0 8px 22px #0f766e10}
-.biq-button>span,.biq-secondary>span{transition:transform .25s}
-.biq-button:hover>span,.biq-secondary:hover>span{transform:translate(3px,-2px)}
-.biq-hero-art>img{transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s}
-.biq-hero-art:hover>img{transform:perspective(1000px) rotateY(-2deg) scale(1.015);box-shadow:0 36px 90px -40px #134e4a90}
-.biq-workflows article{transition:transform .3s,border-color .3s,box-shadow .3s}
-.biq-workflows article:hover{transform:translateY(-5px);border-color:#5eead480;box-shadow:0 18px 36px -24px #0f766e40}
-.biq-card-line{transition:width .4s}
-.biq-workflows article:hover .biq-card-line{width:calc(100% - 48px)}
-.biq-cta{background-size:180% 180%}
-.biq-cta:after{animation:biq-orbit 9s ease-in-out infinite}
-.biq-footer{position:relative;border-top:1px solid #5eead41a;background:radial-gradient(ellipse at 50% 100%,#0f766e14,transparent 65%),#0b2927}
-.biq-footer nav{gap:4px}
-.biq-footer nav a{display:flex;align-items:center;min-height:44px;position:relative;transition:color .2s,translate .2s}
-.biq-footer nav a:hover{translate:3px 0;color:#fff}
-@keyframes biq-orbit{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-20px,16px) scale(1.06)}}
-.biq-portal-card{background:var(--surface,#fbfefd);border-color:var(--line,#c9ddda);box-shadow:none;padding:18px;border-radius:12px}
-.biq-portal-card:before{display:none}
-.biq-portal-card:hover{box-shadow:0 6px 18px -12px #102c2b55;transform:translateY(-2px);border-color:#0f766e}
-.biq-portal-card--user,.biq-portal-card--broker,.biq-portal-card--owner,.biq-portal-card--android{--portal-ink:#115e59;--portal-border:#c9ddda;--portal-badge:#e5efed;--portal-action:#d8f5ef}
-.biq-portal-visual{height:80px}.biq-portal-visual img{height:96px}
-.biq-hero h1{letter-spacing:-.035em}.biq-number,.biq-card-line{display:none}
-.biq-workflows article{padding:20px;border-radius:12px;box-shadow:none}
-.dark .biq-portal-card{background:var(--surface);border-color:var(--line);box-shadow:none;--portal-ink:#99f6e4;--portal-badge:#123b37;--portal-action:#123b37}
-@media(hover:none){.biq-hero-art:hover>img,.biq-workflows article:hover,.biq-portal-card:hover,.biq-button:hover,.biq-secondary:hover{transform:none}}
-@media(max-width:1050px){.biq-nav nav>a:not(.biq-button){display:none}
-.biq-nav nav{gap:12px}
-.biq-wrap{padding-inline:28px}
-.biq-hero h1{letter-spacing:-2px}
-.biq-hero-art>img{height:440px}
-.biq-workflows{grid-template-columns:repeat(2,1fr)}
-.biq-portals{grid-template-columns:repeat(2,minmax(0,1fr))}
-.biq-mobile{gap:32px}
-}
-@media(max-width:700px){.biq-wrap{padding-inline:20px}
-.biq-nav{height:80px}
-.biq-nav nav{gap:12px}
-.biq-nav nav>a:not(.biq-button){display:none}
-.biq-nav .biq-button{font-size:11px;padding:10px 12px;gap:8px}
-.biq-logo{font-size:21px}
-.biq-logo img{width:32px;height:32px}
-.biq-hero{grid-template-columns:1fr;gap:32px;padding-block:30px 40px}
-.biq-hero h1{font-size:46px}
-.biq-hero-art>img{height:330px}
-.biq-art-label{right:10px;font-size:9px}
-.biq-intro{font-size:14px}
-.biq-portals{grid-template-columns:1fr}
-.biq-portal-card{padding:16px 20px 20px}
-.biq-portal-visual{height:104px}
-.biq-portal-visual img{height:116px}
-.biq-section{padding-block:56px}
-.biq-section-heading{display:block}
-.biq-workflows{gap:12px}
-.biq-workflows article{padding:20px 16px}
-.biq-workflows h3{font-size:16px}
-.biq-number{margin-bottom:18px}
-.biq-mobile{grid-template-columns:1fr}
-.biq-cta{padding:30px 24px;margin-bottom:48px}
-.biq-footer-top{flex-wrap:wrap;gap:28px}
-.biq-footer-top>div{width:100%}
-.biq-footer nav{min-width:130px}
-.biq-wordmark{font-size:16vw;margin-top:32px}
-.biq-footer-bottom{flex-wrap:wrap}
-.biq-footer{padding-top:40px}
-}
-@media(max-width:480px){.biq-nav{gap:8px}.biq-nav nav{gap:8px}.biq-nav-cta-label{display:none}.biq-nav .biq-button{padding:10px}.biq-preferences>button{width:36px;height:36px}}
-@media(prefers-reduced-motion:reduce){.biq-landing *,.biq-landing *:before,.biq-landing *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-.biq-landing [data-biq-ready]{opacity:1!important;translate:none!important}
+.biq-button,.biq-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 18px;border:1px solid transparent;border-radius:8px;font-size:14px;line-height:1.4;font-weight:600;transition:background .18s,border-color .18s}
+.biq-button{background:#4f46e5;color:white!important}.biq-button:hover{background:#4338ca}
+.biq-secondary{background:var(--surface,#fff);border-color:var(--line,#e4e7f0)}.biq-secondary:hover{border-color:#818cf8}
+.biq-hero{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:48px;padding:32px 36px;margin-top:12px;border-radius:16px;background:#1e1b4b;color:#fff}
+.biq-hero-copy{min-width:0}.biq-hero h1{font-size:clamp(36px,3.5vw,50px);line-height:1.14;letter-spacing:-.035em;margin-bottom:20px}.biq-hero em{font-style:normal;color:inherit}
+.biq-hero .biq-intro{font-size:18px;line-height:1.65;color:#e0e7ff;max-width:43ch}
+.biq-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.biq-hero .biq-secondary{background:transparent;border-color:#818cf8;color:#fff}.biq-hero .biq-secondary:hover{background:#312e81}
+.biq-hero .biq-small{font-size:13px;line-height:1.5;color:#c7d2fe;margin-top:18px}
+.biq-hero-art{margin:0;min-width:0;overflow:hidden;border-radius:10px;line-height:0}.biq-hero-art>img{display:block;width:100%;height:330px;object-fit:cover;object-position:center}
+.biq-portals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px;background:var(--surface,#fff);border:1px solid var(--line,#e4e7f0);border-radius:12px;overflow:hidden}
+.biq-portal-card{position:relative;display:grid;grid-template-columns:32px 1fr;align-content:start;column-gap:12px;row-gap:8px;padding:20px;min-width:0;border-right:1px solid var(--line,#e4e7f0);transition:background .18s}
+.biq-portal-card:last-child{border:0}.biq-portal-card:hover{background:var(--surface-2,#f1f3f9)}
+.biq-portal-visual{grid-column:1;grid-row:1}.biq-portal-icon{display:grid;place-items:center;width:30px;height:30px;color:var(--color-brand-700,#4338ca)}.dark .biq-portal-icon{color:#a5b4fc}.biq-portal-icon svg{width:24px;height:24px}
+.biq-portal-card h2{font-size:18px;align-self:center;letter-spacing:-.02em}.biq-portal-card p{grid-column:1/-1;font-size:14px;line-height:1.5;min-height:42px}
+.biq-portal-action{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:var(--color-brand-700,#4338ca);padding-top:6px}.dark .biq-portal-action{color:#a5b4fc}
+.biq-release-updated{grid-column:1/-1;font-size:10px;line-height:1.4;color:var(--subtle,#64748b)}
+.biq-section{padding-block:52px;scroll-margin-top:24px}.biq-section-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:24px}.biq-section h2{font-size:clamp(27px,2.4vw,36px)}.biq-section-heading>p{max-width:38ch;font-size:16px}
+.biq-workflows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.biq-workflows article{border-top:1px solid var(--line,#e4e7f0);padding-top:20px;min-width:0}.biq-workflows h3{font-size:19px;margin-bottom:10px}.biq-workflows p{font-size:16px}
+.biq-capabilities article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 20px;gap:28px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line,#e4e7f0)}.biq-capabilities h3{font-size:18px;letter-spacing:-.02em}.biq-capabilities p{font-size:16px}.biq-capabilities article>span{color:var(--color-brand-600,#4f46e5)}
+.biq-landing .biq-setup-note{font-size:13px;margin-top:18px;max-width:80ch}
+.biq-mobile{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center;border-block:1px solid var(--line,#e4e7f0)}.biq-mobile h2{margin-bottom:18px}.biq-mobile em{font-style:normal;color:inherit}.biq-mobile>div>p{max-width:48ch}
+.biq-android-details{padding:24px;border-radius:10px;background:var(--surface-2,#f1f3f9)}.biq-android-details h3{font-size:20px;margin-bottom:12px}.biq-android-details p{font-size:16px;margin-bottom:14px}.biq-android-details a{font-weight:600;color:var(--color-brand-700,#4338ca)}.dark .biq-android-details a{color:#c7d2fe}.biq-android-details summary{cursor:pointer;font-size:13px}.biq-android-details code{display:block;overflow-wrap:anywhere;font-size:11px;margin-top:8px}
+.biq-tour{border:1px solid var(--line,#e4e7f0);border-radius:12px;overflow:hidden;background:var(--surface,#fff)}.biq-tour-tabs{display:flex;overflow-x:auto;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line,#e4e7f0)}
+.biq-tour button{font-family:inherit;cursor:pointer;font-size:14px;line-height:1.5;font-weight:500;color:var(--muted,#475569);border:0;background:transparent;border-radius:7px}.biq-tour-tabs button{white-space:nowrap;padding:10px 16px;min-height:44px}.biq-tour-tabs button[aria-selected=true]{color:var(--color-brand-700,#4338ca);background:var(--color-brand-50,#eef2ff)}.dark .biq-tour-tabs button[aria-selected=true]{color:#c7d2fe;background:#232b43}
+.biq-tour-panel{display:grid;grid-template-columns:minmax(0,1fr) 280px;min-width:0}.biq-tour-stage{padding:20px;background:var(--surface-2,#f1f3f9);min-width:0;display:grid;align-items:center;min-height:440px}.biq-tour-stage a{display:block;min-width:0}.biq-tour-stage img{display:block;width:100%;height:auto;max-height:500px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e4e7f0)}.biq-tour-stage--mobile img{height:480px;width:auto;max-width:100%;margin-inline:auto}
+.biq-tour-controls{display:flex;flex-direction:column;gap:18px;padding:24px;min-width:0}.biq-tour-controls h3{font-size:20px;margin-bottom:8px}.biq-tour-controls p{font-size:14px}.biq-tour-screens{display:grid;gap:8px}.biq-tour-screens button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--line,#e4e7f0);padding:12px;min-height:48px}.biq-tour-screens button[aria-pressed=true]{color:var(--fg,#0f172a);border-color:#818cf8;background:var(--surface-2,#f1f3f9)}.biq-tour-controls .biq-tour-caption{font-size:12px;margin-top:auto}.biq-tour-open{font-size:13px;font-weight:600;color:var(--color-brand-700,#4338ca)!important}.dark .biq-tour-open{color:#c7d2fe!important}
+.biq-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.biq-support-grid article{border-top:1px solid var(--line,#e4e7f0);padding-top:20px}.biq-support-grid h3{font-size:20px;margin-bottom:10px}.biq-support-grid p{font-size:16px;margin-bottom:16px}.biq-support-grid a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--color-brand-700,#4338ca)}.dark .biq-support-grid a{color:#c7d2fe}
+.biq-faq{max-width:960px}.biq-faq details{border-bottom:1px solid var(--line,#e4e7f0)}.biq-faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:17px;font-weight:500;padding:18px 0;cursor:pointer;list-style:none}.biq-faq summary::-webkit-details-marker{display:none}.biq-faq summary span{color:var(--color-brand-600,#4f46e5)}.biq-faq details[open] summary span{transform:rotate(45deg)}.biq-faq details p{font-size:16px;max-width:75ch;margin-bottom:20px}
+.biq-cta{display:flex;justify-content:space-between;align-items:center;gap:32px;padding:32px 36px;margin:12px 0 52px;border-radius:12px;background:#1e1b4b;color:#fff}.biq-cta h2{font-size:30px;max-width:20ch}.biq-cta .biq-actions{margin:0;flex-shrink:0}.biq-cta .biq-secondary{background:transparent;color:white;border-color:#818cf8}
+.biq-footer{background:#1e1b4b;color:#eef2ff;padding-top:44px}.biq-footer-top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}.biq-footer .biq-logo{margin-bottom:14px}.biq-footer p{color:#c7d2fe;font-size:16px;max-width:28ch}.biq-footer nav{display:flex;flex-direction:column;align-items:start;gap:0;font-size:14px}.biq-footer nav strong{font-size:16px;font-weight:500;margin-bottom:12px}.biq-footer nav a{display:inline-flex;align-items:center;min-height:40px;color:#c7d2fe}.biq-footer nav a:hover{color:white}.biq-wordmark{font-size:clamp(48px,8vw,108px);line-height:1.1;letter-spacing:-.06em;font-weight:500;padding-block:32px}.biq-wordmark-iq{color:#f59e0b}.biq-wordmark-dot{display:none}.biq-footer-bottom{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid #3730a3;padding-block:20px;font-size:12px;color:#c7d2fe}
 .biq-scroll-progress{display:none}
-}
+.biq-hero-art[data-biq-ready]{transition:clip-path .65s cubic-bezier(.16,1,.3,1)}.biq-hero-art[data-biq-ready]:not([data-biq-visible]){clip-path:inset(0 0 4% 0 round 10px)}.biq-hero-art[data-biq-visible]{clip-path:inset(0 round 10px)}
+@media(min-width:1600px){.biq-hero h1{font-size:50px}}
+@media(max-width:1100px){.biq-wrap{width:calc(100% - 48px)}.biq-nav nav{gap:16px}.biq-nav nav>a:not(.biq-button){display:none}.biq-hero{gap:28px;padding:28px}.biq-hero h1{font-size:40px}.biq-hero-art>img{height:310px}.biq-portal-card{padding:16px;grid-template-columns:26px 1fr;column-gap:8px}.biq-portal-card h2{font-size:16px}.biq-portal-card p{font-size:13px}.biq-workflows{grid-template-columns:repeat(2,minmax(0,1fr))}.biq-mobile{gap:36px}.biq-tour-panel{grid-template-columns:minmax(0,1fr) 240px}.biq-tour-controls{padding:20px}.biq-tour-stage{padding:12px;min-height:360px}.biq-tour-stage--mobile img{height:420px}.biq-cta{flex-wrap:wrap}.biq-cta h2{max-width:none}}
+@media(max-width:800px){.biq-hero{grid-template-columns:1fr 1fr;gap:24px;padding:28px 24px}.biq-hero h1{font-size:34px}.biq-hero .biq-intro{font-size:17px}.biq-hero-art>img{height:310px;object-position:45% center}.biq-hero .biq-small{font-size:12px}.biq-hero .biq-actions{gap:10px}.biq-hero .biq-button,.biq-hero .biq-secondary{font-size:13px;padding-inline:13px}.biq-portals{grid-template-columns:repeat(2,minmax(0,1fr))}.biq-portal-card:nth-child(2){border-right:0}.biq-portal-card:nth-child(-n+2){border-bottom:1px solid var(--line,#e4e7f0)}.biq-portal-card p{min-height:0;font-size:14px}.biq-portal-card h2{font-size:18px}.biq-mobile{grid-template-columns:1fr}.biq-section-heading{display:block}.biq-section-heading>p{margin-top:12px}.biq-tour-panel{grid-template-columns:1fr}.biq-tour-stage{min-height:0}.biq-tour-controls{gap:14px}.biq-tour-screens{display:flex;overflow-x:auto;padding-bottom:4px}.biq-tour-screens button{min-width:180px;flex:1}.biq-tour-caption{margin-top:0!important}.biq-support-grid{gap:20px}.biq-footer-top{grid-template-columns:1fr 1fr}.biq-footer-top>div{grid-column:1/-1}}
+@media(max-width:600px){.biq-wrap{width:calc(100% - 32px)}.biq-nav{height:72px;gap:12px}.biq-logo{font-size:21px}.biq-logo img{width:32px;height:32px}.biq-nav nav{gap:8px}.biq-nav .biq-button{font-size:12px;min-height:40px;padding:8px 11px}.biq-preferences{gap:0}.biq-preferences button{width:36px;height:36px}.biq-nav-cta-label{display:inline}.biq-hero{grid-template-columns:1fr;gap:24px;padding:28px 24px;margin-top:8px;border-radius:12px}.biq-hero h1{font-size:34px;line-height:1.14;margin-bottom:14px}.biq-hero .biq-intro{font-size:17px;line-height:1.6}.biq-hero .biq-actions{margin-top:20px}.biq-hero .biq-small{margin-top:14px}.biq-hero-art>img{height:190px;object-position:center}.biq-portals{margin-top:16px}.biq-portal-card{padding:16px 12px;grid-template-columns:24px 1fr;gap:8px}.biq-portal-card h2{font-size:16px}.biq-portal-card p{font-size:13px;line-height:1.5}.biq-portal-action{font-size:13px;padding-top:4px}.biq-release-updated{font-size:9px}.biq-section{padding-block:36px}.biq-section h2{font-size:27px}.biq-section-heading{margin-bottom:22px}.biq-workflows{gap:24px 20px}.biq-workflows h3{font-size:17px}.biq-workflows p{font-size:15px}.biq-capabilities article{grid-template-columns:minmax(0,1fr) 18px;gap:8px;padding:16px 0}.biq-capabilities h3{font-size:18px}.biq-capabilities p{grid-column:1;font-size:16px}.biq-capabilities article>span{grid-column:2;grid-row:1}.biq-android-details{padding:20px}.biq-tour-tabs{padding:8px;gap:4px}.biq-tour-tabs button{font-size:13px;padding:10px 12px}.biq-tour-stage{padding:8px}.biq-tour-stage--mobile img{height:400px}.biq-tour-controls{padding:18px}.biq-tour-controls>div:first-child p{display:none}.biq-tour-screens button{font-size:13px;min-width:160px}.biq-support-grid{grid-template-columns:1fr;gap:24px}.biq-faq summary{font-size:16px}.biq-cta{padding:26px 22px;gap:22px;margin-bottom:36px}.biq-cta h2{font-size:26px}.biq-cta .biq-actions{gap:10px}.biq-cta .biq-button,.biq-cta .biq-secondary{font-size:13px;padding-inline:12px}.biq-footer{padding-top:32px}.biq-footer-top{gap:28px}.biq-footer nav{font-size:13px}.biq-footer nav a{min-height:44px}.biq-footer-bottom{gap:10px;font-size:10px}}
+.biq-release-info{margin-top:12px}.biq-release-info summary{font-size:12px;cursor:pointer;color:var(--muted)}.biq-release-info dl{display:flex;flex-wrap:wrap;gap:20px;font-size:12px;margin-top:10px}.biq-release-info dt{font-weight:500}.biq-release-info dd{margin:4px 0 0}.biq-release-updated{font-size:12px}
+@media(max-width:600px){.biq-tour-tabs{display:grid;grid-template-columns:1fr 1fr}.biq-tour-tabs button{white-space:normal;text-align:center}.biq-tour-screens{display:grid;overflow:visible}.biq-tour-screens button{min-width:0}.biq-portal-card p{min-height:0}}
+@media(max-width:359px){.biq-portals{grid-template-columns:1fr}.biq-portal-card{border-right:0;border-bottom:1px solid var(--line,#e4e7f0)}.biq-hero{padding:24px 20px}.biq-hero h1{font-size:30px}.biq-hero .biq-actions{align-items:stretch;flex-direction:column}.biq-workflows{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.biq-landing *{transition:none!important;animation:none!important;scroll-behavior:auto!important}.biq-hero-art{clip-path:none!important}}
 
 `;

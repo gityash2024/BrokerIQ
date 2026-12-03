@@ -86,16 +86,10 @@ function LeadsInner() {
   ];
 
   return (
-    <>
-      <div className="mb-4 flex flex-wrap gap-4 text-sm font-semibold text-brand-600">
-        <Link href="/broker/leads/requirements">Requirements</Link>
-        <Link href="/broker/pipeline">Pipeline</Link>
-        <Link href="/broker/follow-ups">Follow-ups</Link>
-        <Link href="/broker/visits">Site visits</Link>
-      </div>
+    <div className="crm-inbox-studio">
       <PageHeader
         title="Lead inbox"
-        subtitle={q.data ? `${q.data.total} leads — हर portal, ad और WhatsApp से एक जगह` : ' '}
+        subtitle={q.data ? `${q.data.total.toLocaleString('en-IN')} leads` : undefined}
         actions={
           <>
             <Button access={hasDelegatedAccess(user, 'leads', 'create')} size="sm" href="/broker/leads/new">
@@ -110,7 +104,13 @@ function LeadsInner() {
           </>
         }
       />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <nav className="crm-section-tabs" aria-label="Client workspace"><Link href="/broker/leads" aria-current="page">Lead inbox</Link>
+        <Link href="/broker/leads/requirements">Requirements</Link>
+        <Link href="/broker/pipeline">Pipeline</Link>
+        <Link href="/broker/follow-ups">Follow-ups</Link>
+        <Link href="/broker/visits">Site visits</Link>
+      </nav>
+      <details className="crm-date-refinements" open={!!(f.from || f.to || f.responseSla)}><summary><Filter className="size-4" /> Record dates</summary><div className="crm-date-fields">
         <label className="text-xs text-muted">
           From date
           <Input aria-label="From date" type="date" value={f.from?.slice(0, 10) ?? ''} onChange={(e) => setF({ from: e.target.value || null })} />
@@ -136,8 +136,8 @@ function LeadsInner() {
             Clear dates
           </Button>
         )}
-      </div>
-      <div className="mb-4 flex flex-col gap-3">
+      </div></details>
+      <div className="crm-list-controls">
         <Segmented value={f.view ?? ''} onChange={(v) => setF({ view: v || null })} options={views} />
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -276,7 +276,7 @@ function LeadsInner() {
           <div className="lg:min-w-[1060px]">
             <div
               className={cn(
-                'hidden items-center gap-3 border-b border-line bg-surface-2 px-4 py-2.5 text-xs font-bold text-muted uppercase lg:grid',
+                'hidden items-center gap-3 border-b border-line bg-surface-2 px-4 py-2.5 text-xs font-semibold text-muted uppercase lg:grid',
                 leadColumns,
               )}
             >
@@ -316,12 +316,12 @@ function LeadsInner() {
                           </span>
                         )}
                         {l.repeatCount > 0 && (
-                          <span className="rounded bg-brand-100 px-1.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
+                          <span className="rounded bg-brand-100 px-1.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
                             ×{l.repeatCount + 1}
                           </span>
                         )}
                         {l.tags?.includes('verified-tenant') && (
-                          <span className="rounded bg-emerald-100 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                          <span className="rounded bg-emerald-100 px-1.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                             ✓ Verified tenant
                           </span>
                         )}
@@ -411,7 +411,7 @@ function LeadsInner() {
         </div>
       )}
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} onDone={() => q.refetch()} />
-    </>
+    </div>
   );
 }
 

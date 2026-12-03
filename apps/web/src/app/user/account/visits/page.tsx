@@ -23,7 +23,7 @@ export default function MyVisitsPage() {
   return (
     <>
       <PageHeader title="My site visits" subtitle="Your upcoming visits and booking history" />
-      <h2 className="mb-3 font-display text-lg font-bold">Site visits</h2>
+      <h2 className="mb-3 font-display text-lg font-semibold">Site visits</h2>
       {visits.isLoading ? (
         <LoadingArtwork className="h-32" />
       ) : visits.isError ? (

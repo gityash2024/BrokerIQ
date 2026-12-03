@@ -49,7 +49,7 @@ export default function UserDataDetail({ params }: { params: Promise<{ id: strin
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="card min-w-0 overflow-hidden">
           <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-            <p className="font-display font-bold">Contacts ({contactsTotal})</p>
+            <p className="font-display font-semibold">Contacts ({contactsTotal})</p>
             <div className="ml-auto w-full sm:w-64">
               <Input
                 icon={<Search className="size-4" />}
@@ -65,7 +65,7 @@ export default function UserDataDetail({ params }: { params: Promise<{ id: strin
           ) : (
             <div className="max-h-[640px] overflow-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-surface-2 text-left text-xs font-bold text-subtle uppercase">
+                <thead className="sticky top-0 bg-surface-2 text-left text-xs font-semibold text-subtle uppercase">
                   <tr>
                     <th className="px-4 py-2">Name</th>
                     <th className="px-4 py-2">Phone</th>
@@ -102,7 +102,7 @@ export default function UserDataDetail({ params }: { params: Promise<{ id: strin
             )}
           </div>
           <div className="card p-4">
-            <p className="mb-2 font-display font-bold">Consent history</p>
+            <p className="mb-2 font-display font-semibold">Consent history</p>
             <div className="space-y-2 text-sm">
               {consents.map((c: any) => (
                 <div key={c.id} className="flex items-center justify-between gap-2">

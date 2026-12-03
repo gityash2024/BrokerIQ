@@ -60,7 +60,7 @@ export default function Page() {
         })}
       />
       <div className="card mt-8 p-5">
-        <p className="mb-3 font-display font-bold">Recent requests</p>
+        <p className="mb-3 font-display font-semibold">Recent requests</p>
         {!reqs.data?.length ? (
           <p className="text-sm text-muted">अभी कोई request नहीं।</p>
         ) : (

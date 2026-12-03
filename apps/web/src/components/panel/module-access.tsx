@@ -23,7 +23,7 @@ export function ModuleAccess({ children }: { children: React.ReactNode }) {
   if (key && !status.loaded)
     return (
       <div className="card mx-auto max-w-lg p-8 text-center" role="status">
-        <h1 className="text-xl font-bold">{status.error ? 'Connection needs attention' : 'Loading workspace permissions…'}</h1>
+        <h1 className="text-xl font-semibold">{status.error ? 'Connection needs attention' : 'Loading workspace permissions…'}</h1>
         {!!status.error && (
           <button onClick={status.retry} className="mt-4 text-brand-600">
             Retry
@@ -49,7 +49,7 @@ export function ModuleAccess({ children }: { children: React.ReactNode }) {
       <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
         {upcoming ? 'Coming soon · Disabled' : hidden ? 'Module disabled' : 'Access restricted'}
       </p>
-      <h1 className="mt-3 font-display text-2xl font-bold">{name}</h1>
+      <h1 className="mt-3 font-display text-2xl font-semibold">{name}</h1>
       <p className="my-4 text-sm leading-6 text-muted">
         {upcoming
           ? 'This workflow is on the product roadmap. It will be available when enabled by the platform.'

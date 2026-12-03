@@ -180,7 +180,7 @@ export function ExportToolbar({
           className="z-50 min-w-56 rounded-xl border border-line bg-surface p-1 shadow-xl animate-in fade-in-80"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="px-3 py-1.5 text-[11px] font-bold text-muted border-b border-line mb-1">
+          <div className="px-3 py-1.5 text-[11px] font-semibold text-muted border-b border-line mb-1">
             {isSelectionActive ? `${selectedCount} records selected` : 'Filtered dataset'}
           </div>
 

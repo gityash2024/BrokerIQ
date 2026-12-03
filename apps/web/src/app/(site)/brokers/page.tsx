@@ -21,7 +21,7 @@ export default async function BrokersPage({ searchParams }: { searchParams: Prom
       <section className="mesh-hero py-16 text-white">
         <div className="container-x flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight">Gurgaon के भरोसेमंद brokers</h1>
+            <h1 className="font-display text-4xl font-semibold tracking-tight">Gurgaon के भरोसेमंद brokers</h1>
             <p className="mt-2 text-white/75">Verified agencies, ratings और live listings — अपने इलाके का expert चुनें।</p>
           </div>
           <Button href="/for-brokers" variant="accent">

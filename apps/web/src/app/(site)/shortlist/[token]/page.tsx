@@ -17,7 +17,7 @@ export default async function SharedShortlistPage({ params }: { params: Promise<
   return (
     <PageShell>
       <div className="container-x py-10">
-        <h1 className="font-display text-3xl font-extrabold">
+        <h1 className="font-display text-3xl font-semibold">
           <span data-no-i18n>{s.by}</span> की shortlist
         </h1>
         <p className="mt-1 text-muted">{s.listings.length} घर · BrokerIQ पर saved</p>

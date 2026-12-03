@@ -71,7 +71,7 @@ export function RequirementForm({
       </p>
       <fieldset disabled={busy} className="space-y-5">
         <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-bold">
+          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
             <UserRound className="size-4 text-brand-600" />
             Contact
           </h2>
@@ -85,7 +85,7 @@ export function RequirementForm({
           </div>
         </section>
         <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-bold">
+          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
             <ClipboardList className="size-4 text-brand-600" />
             Property preferences
           </h2>
@@ -143,7 +143,7 @@ export function RequirementForm({
           </div>
         </section>
         <section className="rounded-2xl border border-line p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-display font-bold">
+          <h2 className="mb-4 flex items-center gap-2 font-display font-semibold">
             <IndianRupee className="size-4 text-brand-600" />
             Budget & area
           </h2>
@@ -168,7 +168,7 @@ export function RequirementForm({
           <Textarea name="notes" rows={4} defaultValue={initial.notes ?? ''} />
         </Field>
       </fieldset>
-      <div className="sticky bottom-0 -mx-1 border-t border-line bg-surface px-1 py-3">
+      <div className="workspace-savebar sticky bottom-0 -mx-1 border-t border-line bg-surface px-1 py-3">
         {error && (
           <p role="alert" className="mb-3 text-sm text-rose-600">
             {error}

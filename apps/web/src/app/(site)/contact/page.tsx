@@ -30,7 +30,7 @@ export default function ContactPage() {
     <PageShell>
       <div className="container-x grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">हमसे बात करें</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">हमसे बात करें</h1>
           <p className="mt-2 text-muted">Listing, account, partnership या कोई भी सवाल — हम मदद के लिए यहाँ हैं।</p>
           <p className="mt-3 text-sm text-muted">
             {BROKERIQ_COMPANY.name} · CIN {BROKERIQ_COMPANY.cin}
@@ -67,7 +67,7 @@ export default function ContactPage() {
           {done ? (
             <div className="py-10 text-center">
               <CheckCircle2 className="mx-auto size-14 text-emerald-500" />
-              <p className="mt-3 font-display text-xl font-bold">Message मिल गया!</p>
+              <p className="mt-3 font-display text-xl font-semibold">Message मिल गया!</p>
               <p className="text-muted">हमारी team आपके message की समीक्षा करेगी।</p>
             </div>
           ) : (

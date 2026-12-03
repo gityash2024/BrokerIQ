@@ -1,0 +1,1091 @@
+{
+  "base": "b90d18b1574a6e72a4e6965229d7b0ed9fa62b6e",
+  "scope": "Exact API, query, mutation, permission, auth and navigation calls in changed TypeScript, excluding whitespace. Presentation changes do not change these contracts.",
+  "results": [
+    {
+      "file": "apps/landing/src/index.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/landing/src/product-tour.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app.config.ts",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(broker)/_layout.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(broker)/automations.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(broker)/dashboard.tsx",
+      "callCount": 17,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(broker)/inbox.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(broker)/kyc.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(user)/_layout.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(user)/home.tsx",
+      "callCount": 11,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/(user)/profile.tsx",
+      "callCount": 27,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/_layout.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/agent-kyc.tsx",
+      "callCount": 9,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/billing.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/broker-onboarding.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/broker-settings.tsx",
+      "callCount": 15,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/broker/[slug].tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/data-consent.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/inventory/[id].tsx",
+      "callCount": 19,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/invite-brokers.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/locality/[slug].tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/login.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/onboarding.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/project/[slug].tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/app/team.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/assistant.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/cards.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/error-boundary.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/listing.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/notification-bell.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/razorpay.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/request-loader.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/tab-bar.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/components/time-logging-card.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/dashboard.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/form.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-entry-actions.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-folders.tsx",
+      "callCount": 16,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-ledger.tsx",
+      "callCount": 12,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/inventory-tabs.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/property-card.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/screen.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/launch/workspace.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/legacy/dashboard.tsx",
+      "callCount": 20,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/legacy/inventory.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/lib/theme.ts",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/mobile/src/ui/index.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/account-deletion/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/blog/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/blog/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/brokers/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/brokers/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/compare/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/contact/page.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/feedback/[id]/page.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/feedback/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/guides/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/help/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/invite/[token]/page.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/localities/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/locality/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/notification/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/p/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/pay/[token]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/post-property/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/projects/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/projects/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/rent/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/shortlist/[token]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/tools/fair-rent/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/(site)/tools/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/account/invite/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/account/layout.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/account/page.tsx",
+      "callCount": 10,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/account/requirements/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/account/visits/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/audit/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/broadcasts/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/broker-invites/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/brokers/[id]/connectors/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/brokers/page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/coupons/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/feedback/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/health/page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/layout.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/listings/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/moderation/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/modules/page.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/payments/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/services/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/settings/app/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/settings/integrations/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/subscriptions/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/system/page.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/user-data/[id]/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/user-data/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/admin/users/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/analytics/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/billing/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/connectors/page.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/follow-ups/page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/invite-brokers/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/kyc/page.tsx",
+      "callCount": 13,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/layout.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/leads/[id]/page.tsx",
+      "callCount": 27,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/leads/page.tsx",
+      "callCount": 11,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/leads/requirements/page.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/onboarding/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/pipeline/page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/reports/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/reviews/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/settings/page.tsx",
+      "callCount": 9,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/team/[id]/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/team/leaderboard/page.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/team/page.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/team/time-logging/page.tsx",
+      "callCount": 13,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/upcoming/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/broker/visits/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/card/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/error.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/i/[token]/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/layout.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/manifest.ts",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/not-found.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/o/[token]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/owner/page.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/photos/[token]/gallery.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/sign/[token]/page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/account/requirements/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/account/visits/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/brokers/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/brokers/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/localities/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/locality/[slug]/page.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/app/user/post-property/page.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/admin/controls.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/admin/crud.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/admin/homepage-builder.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/assistant/assistant.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/add-lead.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/agent-kyc-pipeline.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/automations.tsx",
+      "callCount": 12,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/bits.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/deals.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/export-toolbar.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/growth-tools.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/inventory-whatsapp-dialog.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/invoices.tsx",
+      "callCount": 10,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/capture-workspace.tsx",
+      "callCount": 8,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/directory-details.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-bulk-actions.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-details.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-entry-actions.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-folder-controls.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-folders.tsx",
+      "callCount": 12,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-tabs.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/inventory-workspace.tsx",
+      "callCount": 19,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/lead-requirements.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/property-form.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/public-publish.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/launch/requirement-form.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/legacy-listing-scanner.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/quick-search.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/team/team-leaderboard.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/broker/visit-shortlist.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/dashboard/dashboard.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/dashboard/inventory-overview.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/dashboard/recent.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/dashboard/today-actions.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/feedback/feedback-widget.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/feedback/my-feedback.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/feedback/roadmap-board.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/home/sections.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/legacy/admin-dashboard-page.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/legacy/dashboard-page.tsx",
+      "callCount": 10,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/legacy/inbox-page.tsx",
+      "callCount": 26,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/legacy/inventory-page.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/delete-account.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/integration-card.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/module-access.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/product-catalog.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/profile-form.tsx",
+      "callCount": 6,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/panel/shell.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/auth-shell.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/broker-landing.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/cards.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/compare-view.tsx",
+      "callCount": 2,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/contact-card.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/emi.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/fair-rent.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/footer.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/gallery.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/header.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/listing-card.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/listing-form.tsx",
+      "callCount": 7,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/map-view.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/my-listings.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/page-shell.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/photo-uploader.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/project-enquiry.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/property-extras.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/property-view.tsx",
+      "callCount": 3,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/search-page.tsx",
+      "callCount": 14,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/services.tsx",
+      "callCount": 4,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/tenant-verify.tsx",
+      "callCount": 5,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/site/tools-hub.tsx",
+      "callCount": 1,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/area-input.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/budget-input.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/button.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/dialog.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/misc.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/request-loader.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/components/ui/sortable-header.tsx",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "apps/web/src/lib/product-gallery.ts",
+      "callCount": 0,
+      "identical": true
+    },
+    {
+      "file": "packages/shared/src/design.ts",
+      "callCount": 0,
+      "identical": true
+    }
+  ]
+}

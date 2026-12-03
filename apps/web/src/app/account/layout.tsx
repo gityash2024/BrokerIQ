@@ -75,7 +75,7 @@ export default function AccountLayout({ children }: { children?: React.ReactNode
         }
         footer={
           <div className="mx-3 mb-3 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-4 text-white">
-            <p className="text-sm font-bold">क्या आप broker हैं?</p>
+            <p className="text-sm font-semibold">क्या आप broker हैं?</p>
             <p className="mt-1 text-xs text-white/75">सारी portal leads + WhatsApp automation</p>
             <Button href="/for-brokers" size="xs" variant="accent" className="mt-3">
               Broker बनें

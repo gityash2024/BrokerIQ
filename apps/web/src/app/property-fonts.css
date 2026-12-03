@@ -1,3 +1,11 @@
+/* Montserrat is bundled locally; Devanagari retains its existing native-script fallback. */
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(./fonts/montserrat/montserrat-latin-variable.woff2) format('woff2');
+}
 /* Inter, Plus Jakarta Sans and Noto Sans Devanagari subsets from the existing live design. */
 @font-face {
   font-family: Inter;
@@ -357,7 +365,7 @@
   size-adjust: 106.33%;
 }
 :root {
-  --font-inter: 'Inter', 'Inter Fallback';
-  --font-jakarta: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback';
+  --font-inter: 'Montserrat', 'Inter Fallback';
+  --font-jakarta: 'Montserrat', 'Plus Jakarta Sans Fallback';
   --font-deva: 'Noto Sans Devanagari', 'Noto Sans Devanagari Fallback';
 }

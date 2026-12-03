@@ -89,7 +89,7 @@ export function HomepageBuilder() {
               className={cn('card flex cursor-grab flex-wrap items-center gap-3 p-4 active:cursor-grabbing', !s.isActive && 'opacity-60')}
             >
               <GripVertical className="size-5 text-subtle" />
-              <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+              <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-sm font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
                 {i + 1}
               </span>
               <div className="min-w-32 flex-1">
@@ -181,7 +181,7 @@ function SectionEditor({ section, onClose }: { section: any; onClose: () => void
       {section && f && (
         <div className="flex h-full flex-col">
           <div className="border-b border-line p-5">
-            <p className="font-display text-lg font-bold">{t?.label ?? section.type}</p>
+            <p className="font-display text-lg font-semibold">{t?.label ?? section.type}</p>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             <Field label="Title">

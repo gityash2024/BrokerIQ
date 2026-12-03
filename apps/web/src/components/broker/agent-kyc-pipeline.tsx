@@ -362,14 +362,14 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
     <div className="space-y-4 rounded-2xl border border-line bg-surface-2/40 p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <h4 className="flex items-center gap-2 font-bold text-base">
+          <h4 className="flex items-center gap-2 font-semibold text-base">
             <ShieldCheck className="size-5 text-emerald-500" />
             Face Capture • तीन पोज़ और blink check
           </h4>
           <p className="text-xs text-muted">पहले सामने देखकर पलक झपकाएँ, फिर तीन पोज़ लें। KYC का निर्णय reviewer करेगा।</p>
         </div>
         {allComplete && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="size-4" /> 3/3 कैप्चर पूरे
           </span>
         )}
@@ -412,7 +412,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
               className={cn(
                 'flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all',
                 isCurrent
-                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold ring-1 ring-emerald-500'
+                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold ring-1 ring-emerald-500'
                   : isDone
                     ? 'border-line bg-surface text-fg'
                     : 'border-line/60 bg-surface/50 text-muted opacity-80',
@@ -437,7 +437,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
               <div className="grid size-14 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3 shadow-inner">
                 <CheckCircle2 className="size-8" />
               </div>
-              <h5 className="font-bold text-base text-fg">3/3 फेस कैप्चर पूरे</h5>
+              <h5 className="font-semibold text-base text-fg">3/3 फेस कैप्चर पूरे</h5>
               <p className="text-xs text-muted mt-1 max-w-xs">तीनों कोणों से चेहरे की तस्वीरें ले ली गई हैं। कैमरा सुरक्षित रूप से बंद कर दिया गया है।</p>
               <div className="mt-4 flex items-center gap-2">
                 <Button size="sm" variant="secondary" onClick={() => handleRetakePose('STRAIGHT')} className="text-xs">
@@ -478,7 +478,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                       onClick={approveCapture}
                       disabled={uploading}
                       loading={uploading}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 shadow-xl shadow-emerald-950/60"
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 shadow-xl shadow-emerald-950/60"
                     >
                       <Check className="size-4 mr-1.5" /> {uploading ? 'सेव हो रहा है...' : 'स्वीकारें (Approve & Next)'}
                     </Button>
@@ -502,7 +502,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                       {activeStep === 'LEFT' && (
                         <div
                           className={cn(
-                            'absolute -left-12 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold shadow-lg transition-all',
+                            'absolute -left-12 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold shadow-lg transition-all',
                             detection?.isMatchingPose
                               ? 'bg-emerald-500 text-white shadow-emerald-500/50'
                               : 'bg-amber-400 text-black shadow-amber-400/50 animate-pulse',
@@ -514,7 +514,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                       {activeStep === 'RIGHT' && (
                         <div
                           className={cn(
-                            'absolute -right-12 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold shadow-lg transition-all',
+                            'absolute -right-12 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold shadow-lg transition-all',
                             detection?.isMatchingPose
                               ? 'bg-emerald-500 text-white shadow-emerald-500/50'
                               : 'bg-sky-400 text-black shadow-sky-400/50 animate-pulse',
@@ -530,7 +530,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                           <div className="rounded-full bg-emerald-500 p-2 text-white shadow-lg animate-bounce">
                             <Check className="size-6 stroke-[3]" />
                           </div>
-                          <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
+                          <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
                             पोज़ लॉक हो रहा है ({holdProgress}%)
                           </span>
                         </div>
@@ -542,7 +542,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                   <div className="absolute top-3 inset-x-3 text-center">
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold border backdrop-blur-md transition-all shadow-md',
+                        'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold border backdrop-blur-md transition-all shadow-md',
                         detection?.isMatchingPose
                           ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50'
                           : detection?.faceCount === 0
@@ -604,7 +604,7 @@ export function AgentKycPipeline({ initialValues, disabled = false, onChange }: 
                       onClick={captureFrame}
                       disabled={uploading || !isPoseUnlocked}
                       className={cn(
-                        'font-bold px-5 sm:px-6 shadow-lg transition-all',
+                        'font-semibold px-5 sm:px-6 shadow-lg transition-all',
                         isPoseUnlocked
                           ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/40 ring-2 ring-emerald-400'
                           : 'bg-slate-800 text-slate-400 cursor-not-allowed opacity-75',

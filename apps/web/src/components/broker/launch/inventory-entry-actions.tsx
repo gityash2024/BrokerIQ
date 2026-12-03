@@ -1,7 +1,8 @@
 'use client';
 
 import { hasDelegatedAccess, moduleAllowed } from '@brokeriq/shared';
-import { Camera, Plus } from 'lucide-react';
+import { Camera, ChevronDown, FileText, Plus } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { Button } from '@/components/ui/button';
@@ -21,14 +22,23 @@ export function InventoryEntryActions({
 }) {
   const { user } = useAuth();
   const { modules } = useConfig();
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const captureId = useId();
   const role = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const canCreate = !!user && hasDelegatedAccess(user, 'inventory', 'create');
   const canImport = canCreate && moduleAllowed(modules, 'inbox', role) && hasDelegatedAccess(user, 'inbox', 'view', 'create');
   return (
-    <div className="flex flex-wrap gap-2" aria-label="Inventory entry actions">
+    <div className="inventory-entry-actions flex flex-wrap gap-2" aria-label="Inventory entry actions">
       <Button href={createHref} disabled={!canCreate} title={!canCreate ? 'Ask your Broker Admin for inventory create access' : undefined}>
         <Plus className="size-4" /> {survey ? 'Add survey property' : 'Add property'}
       </Button>
+      <div className="inventory-capture-actions"
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCaptureOpen(false); }}
+        onKeyDown={(event) => { if (event.key === 'Escape') { setCaptureOpen(false); event.currentTarget.querySelector<HTMLButtonElement>('.inventory-capture-toggle')?.focus(); } }}>
+      <Button type="button" className="inventory-capture-toggle" variant="secondary" aria-expanded={captureOpen} aria-controls={captureId} onClick={() => setCaptureOpen(!captureOpen)}>
+        <Camera className="size-4" /> Capture <ChevronDown className="size-3.5" />
+      </Button>
+      <div id={captureId} className="inventory-capture-options" data-open={captureOpen}>
       <Button
         href={
           survey
@@ -52,9 +62,11 @@ export function InventoryEntryActions({
           disabled={!hasDelegatedAccess(user, 'inventory', 'view')}
           title={!canImport ? 'Inventory create and capture access required' : undefined}
         >
-          <Plus className="size-4" /> PDF Inventory
+          <FileText className="size-4" /> PDF Inventory
         </Button>
       )}
+      </div>
+      </div>
       {!canImport && <p className="basis-full text-xs text-muted">Ask your Broker Admin for inventory create and capture access to use these actions.</p>}
     </div>
   );

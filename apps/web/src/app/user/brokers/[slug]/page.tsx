@@ -36,7 +36,7 @@ export default async function BrokerPage({ params }: Props) {
         <div className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-end">
           <Avatar name={b.name} src={b.logoUrl} size={112} className="ring-4 ring-surface" />
           <div className="flex-1">
-            <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold">
+            <h1 className="flex items-center gap-2 font-display text-3xl font-semibold">
               {b.name}
               {b.verification === 'VERIFIED' && <BadgeCheck className="size-7 text-emerald-500" />}
             </h1>
@@ -117,7 +117,7 @@ export default async function BrokerPage({ params }: Props) {
         <aside className="space-y-6">
           {b.localities?.length > 0 && (
             <div className="card p-5">
-              <h3 className="font-display font-bold">Expert in</h3>
+              <h3 className="font-display font-semibold">Expert in</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {b.localities.map((l: any) => (
                   <a
@@ -133,7 +133,7 @@ export default async function BrokerPage({ params }: Props) {
           )}
           {b.team?.length > 1 && (
             <div className="card p-5">
-              <h3 className="font-display font-bold">Team</h3>
+              <h3 className="font-display font-semibold">Team</h3>
               <div className="mt-3 space-y-3">
                 {b.team.map((m: any) => (
                   <div key={m.id} className="flex items-center gap-3">
@@ -147,12 +147,12 @@ export default async function BrokerPage({ params }: Props) {
           <div className="card grid grid-cols-2 gap-3 p-5 text-center">
             <div>
               <Home className="mx-auto size-5 text-brand-600" />
-              <p className="mt-1 font-display text-xl font-bold">{b.team?.length ?? 0}</p>
+              <p className="mt-1 font-display text-xl font-semibold">{b.team?.length ?? 0}</p>
               <p className="text-xs text-muted">Team members</p>
             </div>
             <div>
               <KeyRound className="mx-auto size-5 text-saffron-500" />
-              <p className="mt-1 font-display text-xl font-bold">{b.stats?.RENT ?? 0}</p>
+              <p className="mt-1 font-display text-xl font-semibold">{b.stats?.RENT ?? 0}</p>
               <p className="text-xs text-muted">For rent</p>
             </div>
           </div>

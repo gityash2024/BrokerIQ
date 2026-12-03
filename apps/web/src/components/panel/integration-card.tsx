@@ -121,7 +121,7 @@ export function IntegrationCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display font-bold">{def.name}</p>
+            <p className="font-display font-semibold">{def.name}</p>
             <StatusPill view={view} />
           </div>
           <p className="mt-0.5 line-clamp-1 text-sm text-muted">{def.description}</p>
@@ -182,7 +182,7 @@ export function IntegrationCard({
                         transition={{ delay: i * 0.04 }}
                         className="relative text-sm leading-6"
                       >
-                        <span className="absolute top-0 -left-[35px] grid size-6 place-items-center rounded-full bg-brand-600 text-[11px] font-bold text-white ring-4 ring-surface">
+                        <span className="absolute top-0 -left-[35px] grid size-6 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white ring-4 ring-surface">
                           {i + 1}
                         </span>
                         <StepText text={s} />

@@ -81,7 +81,7 @@ export function FairRentCard({
     <div className="card mt-4 p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold">
         <Scale className="size-4 text-brand-600" /> क्या यह rent fair है?
-        {v && <span className={cn('ml-auto font-bold', v.tone)}>{v.text}</span>}
+        {v && <span className={cn('ml-auto font-semibold', v.tone)}>{v.text}</span>}
       </p>
       <RangeBar e={e} price={listing.price} />
       <p className="mt-2 text-xs text-muted">
@@ -159,13 +159,13 @@ export function FairRentTool() {
               <p className="text-xs text-muted">
                 Median rent · {e.bedrooms} BHK · {e.scope === 'LOCALITY' ? e.locality : `${e.zone} zone`}
               </p>
-              <p className="font-display text-3xl font-extrabold text-brand-600">{formatINR(e.median)}</p>
+              <p className="font-display text-3xl font-semibold text-brand-600">{formatINR(e.median)}</p>
               <p className="text-sm">
                 ज़्यादातर घर {formatINR(e.p25)} – {formatINR(e.p75)} में
               </p>
               <RangeBar e={e} price={Number(asked.price) || null} />
             </div>
-            {e.verdict && <p className={cn('text-lg font-bold', VERDICT[e.verdict].tone)}>{VERDICT[e.verdict].text}</p>}
+            {e.verdict && <p className={cn('text-lg font-semibold', VERDICT[e.verdict].tone)}>{VERDICT[e.verdict].text}</p>}
             <p className="text-xs text-muted">
               {e.samples} listings{e.furnishingApplied ? ' (same furnishing)' : ''} · पिछले 12 महीने
             </p>

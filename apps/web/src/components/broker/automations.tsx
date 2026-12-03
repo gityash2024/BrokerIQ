@@ -51,11 +51,11 @@ const ACTIONS = {
   SEND_WHATSAPP_TEXT: { label: 'WhatsApp message', icon: MessageCircle, color: '#16a34a' },
   SEND_WHATSAPP_TEMPLATE: { label: 'WhatsApp template', icon: MessageCircle, color: '#059669' },
   SEND_EMAIL: { label: 'Email भेजें', icon: Mail, color: '#0284c7' },
-  ASSIGN_ROUND_ROBIN: { label: 'Round-robin assign', icon: Users, color: '#115e59' },
+  ASSIGN_ROUND_ROBIN: { label: 'Round-robin assign', icon: Users, color: '#4338ca' },
   ASSIGN_TO: { label: 'Member को assign', icon: UserCheck, color: '#6d28d9' },
   CREATE_FOLLOW_UP: { label: 'Follow-up बनाएँ', icon: CalendarClock, color: '#ea580c' },
   ADD_TAG: { label: 'Tag लगाएँ', icon: Tag, color: '#0891b2' },
-  SET_STAGE: { label: 'Stage बदलें', icon: GitBranch, color: '#0f766e' },
+  SET_STAGE: { label: 'Stage बदलें', icon: GitBranch, color: '#4f46e5' },
   NOTIFY_TEAM: { label: 'Team को notify', icon: Bell, color: '#e11d48' },
 } as const;
 type ActionType = keyof typeof ACTIONS;
@@ -121,7 +121,7 @@ export function AutomationsPage() {
 
       {presets.data && presets.data.some((p) => !existing.has(p.name)) && (
         <div className="mb-8">
-          <p className="mb-3 flex items-center gap-2 text-sm font-bold">
+          <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
             <Sparkles className="size-4 text-saffron-500" /> One-click recipes
           </p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -184,7 +184,7 @@ export function AutomationsPage() {
         />
       ) : (
         <div className="space-y-3">
-          <p className="text-sm font-bold">आपकी automations</p>
+          <p className="text-sm font-semibold">आपकी automations</p>
           {rules.data.map((r) => {
             const T = TRIGGERS[r.trigger as keyof typeof TRIGGERS];
             return (
@@ -318,13 +318,13 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
     <section className="card mx-auto max-w-5xl">
       <div className="flex flex-col">
         <div className="border-b border-line p-5">
-          <p className="font-display text-lg font-bold">{rule.id ? 'Automation edit करें' : 'नई automation'}</p>
+          <p className="font-display text-lg font-semibold">{rule.id ? 'Automation edit करें' : 'नई automation'}</p>
           <Input className="mt-3" value={r.name} onChange={(e) => set({ name: e.target.value })} placeholder="Automation का नाम" />
         </div>
         <div className="space-y-2 bg-surface-2/40 p-5">
           {/* trigger */}
           <div className="card p-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-brand-600 uppercase">
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-brand-600 uppercase">
               <Zap className="size-3.5" /> When (trigger)
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -402,7 +402,7 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
                         <span className="grid size-7 place-items-center rounded-lg text-white" style={{ background: A.color }}>
                           <A.icon className="size-4" />
                         </span>
-                        <p className="flex-1 text-sm font-bold">
+                        <p className="flex-1 text-sm font-semibold">
                           {i + 1}. {A.label}
                         </p>
                         <Select
@@ -541,7 +541,7 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
             <ArrowDown className="size-4" />
           </div>
           <div className="card border-dashed p-4">
-            <p className="mb-2 text-xs font-bold tracking-wider text-muted uppercase">Then (action जोड़ें)</p>
+            <p className="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Then (action जोड़ें)</p>
             <div className="flex flex-wrap gap-2">
               {Object.entries(ACTIONS).map(([k, A]) => (
                 <button

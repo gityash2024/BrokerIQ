@@ -42,7 +42,7 @@ export default function SystemPage() {
       </div>
       {filtered.map((group) => (
         <section key={group.title}>
-          <h2 className="mb-4 flex items-center gap-2 font-display text-base font-bold">
+          <h2 className="mb-4 flex items-center gap-2 font-display text-base font-semibold">
             <group.icon className="size-5 text-brand-600" />
             {group.title}
           </h2>
@@ -52,7 +52,7 @@ export default function SystemPage() {
               const content = (
                 <>
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-sm font-bold">{tool.title}</h3>
+                    <h3 className="text-sm font-semibold">{tool.title}</h3>
                     {available ? <ArrowUpRight className="size-4 shrink-0 text-brand-600" /> : <Clock3 className="size-4 shrink-0 text-muted" />}
                   </div>
                   <p className="mt-2 text-xs leading-5 text-muted">{tool.description}</p>

@@ -302,7 +302,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
         <div className={cn(view === 'map' ? 'px-4 sm:px-6' : 'container-x', 'py-6')}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight">
+              <h1 className="font-display text-2xl font-semibold tracking-tight">
                 {f.bedrooms ? `${f.bedrooms} BHK ` : ''}
                 {m.title}
                 {selectedLocs.length ? ` in ${selectedLocs.map((s) => locs?.find((l) => l.slug === s)?.name ?? s).join(', ')}` : ' in Gurgaon'}
@@ -483,7 +483,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2.5 text-sm font-bold">{title}</p>
+      <p className="mb-2.5 text-sm font-semibold">{title}</p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

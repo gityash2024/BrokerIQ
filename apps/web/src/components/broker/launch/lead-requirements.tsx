@@ -69,7 +69,7 @@ export function LeadRequirements({ lead }: { lead: { id: string; name: string; p
         {matches.error && <ApiErrorState error={matches.error} onRetry={() => matches.refetch()} />}
         {['available', 'unknown'].map((group) => (
           <section key={group} className="mb-5 space-y-3">
-            <h3 className="font-bold">{group === 'available' ? 'Confirmed available' : 'Availability needs confirmation'}</h3>
+            <h3 className="font-semibold">{group === 'available' ? 'Confirmed available' : 'Availability needs confirmation'}</h3>
             {matches.data?.[group].map((result: any) => (
               <div key={result.item.id} className="rounded-xl border border-line p-3">
                 <b>

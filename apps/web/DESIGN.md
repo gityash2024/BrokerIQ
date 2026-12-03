@@ -1,59 +1,69 @@
 ---
-name: BrokerIQ Web
-description: Compact property workspaces with forest navigation and teal actions.
+name: "BrokerIQ Web"
+description: "Original BrokerIQ purple, indigo, lavender and saffron identity with compact Montserrat workspaces."
 colors:
-  primary: "#0f766e"
-  primary-hover: "#115e59"
-  primary-soft: "#ecfdf9"
-  navigation: "#0b2927"
-  navigation-active: "#245b4f"
-  navigation-text: "#eefbf7"
-  navigation-muted: "#b4d0c8"
-  canvas: "#eef5f4"
-  surface: "#fbfefd"
-  surface-secondary: "#e5efed"
-  line: "#c9ddda"
-  ink: "#102c2b"
-  muted: "#496564"
-  subtle: "#587371"
-  dark-canvas: "#071d1c"
-  dark-surface: "#0c2927"
-  dark-surface-secondary: "#123b37"
-  dark-line: "#24514c"
-  dark-ink: "#effcf9"
-  dark-muted: "#a6c6c0"
-  accent: "#f59e0b"
+  primary: "#4F46E5"
+  on-primary: "#FFFFFF"
+  brand-control: "#4F46E5"
+  brand-text: "#4338CA"
+  selected-text: "#4338CA"
+  brand-soft: "#EEF2FF"
+  brand-soft-strong: "#E0E7FF"
+  canvas: "#F7F8FC"
+  surface: "#FFFFFF"
+  surface-secondary: "#F1F3F9"
+  line: "#E4E7F0"
+  ink: "#0F172A"
+  muted: "#475569"
+  subtle: "#64748B"
+  public-deep: "#1E1B4B"
+  on-public: "#FFFFFF"
+  dark-canvas: "#080B16"
+  dark-surface: "#0F1424"
+  dark-surface-secondary: "#161D31"
+  dark-line: "#232B43"
+  dark-ink: "#E8ECF6"
+  dark-muted: "#A3ADC4"
+  dark-subtle: "#9AA8C0"
+  dark-brand-text: "#A5B4FC"
+  primary-hover: "#4338CA"
+  accent: "#F59E0B"
 typography:
   headline:
-    fontFamily: "Inter, Noto Sans Devanagari, sans-serif"
-    fontWeight: 650
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
+    fontWeight: 500
     letterSpacing: "-0.035em"
-  title:
-    fontFamily: "Inter, Noto Sans Devanagari, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 700
   body:
-    fontFamily: "Inter, Noto Sans Devanagari, sans-serif"
-    fontSize: "0.875rem"
-  label:
-    fontFamily: "Inter, Noto Sans Devanagari, sans-serif"
-    fontSize: "0.75rem"
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.65
+  title:
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
+    fontSize: "21px"
+    fontWeight: 500
+    lineHeight: 1.25
+  caption:
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+  emphasis:
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
     fontWeight: 600
   metric:
-    fontFamily: "Inter, Noto Sans Devanagari, sans-serif"
+    fontFamily: "Montserrat, Noto Sans Devanagari, sans-serif"
     fontSize: "28px"
-    fontWeight: 650
+    fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: "-0.035em"
 rounded:
   control: "8px"
-  tab: "6px"
+  field: "8px"
   chip: "7px"
-  toolbar: "10px"
   card: "12px"
-  dialog: "16px"
+  sheet: "16px"
+  row: "0px"
 spacing:
-  tight: "4px"
+  unit: "4px"
   compact: "8px"
   group: "12px"
   section: "16px"
@@ -61,25 +71,25 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "#ffffff"
+    textColor: "{colors.on-primary}"
     rounded: "{rounded.control}"
     padding: "8px 14px"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
+    height: "36px"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     padding: "8px 14px"
+    height: "36px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.field}"
     height: "40px"
   navigation:
-    backgroundColor: "{colors.navigation}"
-    textColor: "{colors.navigation-text}"
-    width: "232px"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    width: "72px"
   chip:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.muted}"
@@ -88,106 +98,154 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
-  dashboard-metric:
+  metric:
     backgroundColor: "{colors.surface}"
     padding: "16px"
+  public-hero:
+    backgroundColor: "{colors.public-deep}"
+    textColor: "{colors.on-public}"
+    rounded: "{rounded.sheet}"
+    padding: "32px 36px"
+  public-footer:
+    backgroundColor: "{colors.public-deep}"
+    textColor: "{colors.on-public}"
+  navigation-expanded:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    width: "248px"
+  inventory-refinements:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    width: "264px"
+    padding: "20px"
+  product-tour:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
 ---
 
 # Design System: BrokerIQ Web
 
 ## Overview
 
-**Creative North Star: "Compact operating workspace"**
+**Creative North Star: "BrokerIQ identity, clearer workspaces"**
 
-Property work stays visible through dense, legible information, restrained teal actions and a forest navigation rail. The user confirmed a compact layout with more records and actions. The former purple, oversized card treatment is the confirmed anti-reference.
+Retain BrokerIQ's original purple, indigo, lavender and saffron identity while replacing the layout and interaction presentation with a compact, readable workspace. Actual Montserrat typography, revised icon treatment and a new conceptual architectural illustration support the redesign. Colour replacement is outside the latest brief.
 
-This file records implemented reusable styles in `src/app/globals.css`, `src/app/workspace-redesign.css` and shared UI components. It describes the system; it does not certify route, role or interaction acceptance. Marketplace imagery and semantic status colours retain their own content roles.
+This document records current source in `src/app/globals.css`, `src/app/workspace-redesign.css`, `src/app/property-fonts.css`, shared UI, inventory explorer and the public landing package. The latest layout is a structural recomposition; captures from its earlier layout are historical evidence. Existing BrokerIQ sections, content, routes, permissions, flows and data contracts remain binding. Source now also includes module-specific Team, Settings, CMS, Inbox, Owner, dashboard and Leads refinements; their latest review is separate from earlier screen sweeps. Earlier green and orange proposals are obsolete. Source extraction does not certify current rendered or interaction acceptance.
 
 **Key Characteristics:**
-- Compact operating surfaces with clear grouping.
-- Dark forest navigation in both page themes.
-- Inter typography with Devanagari fallback.
-- Bordered surfaces, modest corners and tabular numbers.
+- Original BrokerIQ indigo and lavender surfaces with saffron accents.
+- Montserrat typography and compact data hierarchy.
+- Themed navigation, light rules and dense responsive workspaces.
+- Distinct public discovery and operational compositions.
+- Conceptual imagery clearly separated from real listing data.
 
 ## Colors
 
-Teal actions sit on pale mint surfaces while forest navigation anchors the workspace.
+The original theme is authoritative. Web and native adapters retain their exact platform values rather than being silently normalised.
 
 ### Primary
-- **Working teal** (`primary`): workspace primary actions, links and selected controls.
-- **Deep teal** (`primary-hover`): primary hover feedback.
-- **Pale teal** (`primary-soft`): selected or supporting brand surfaces.
+- **BrokerIQ indigo** (`primary`): the current solid workspace/public primary action fill.
+- **Purple control tone** (`brand-control`): the restored Web brand 600 value; it matches the current solid workspace primary fill.
+- **Deep indigo text** (`brand-text`, `selected-text`): readable links and selected navigation roles.
+- **Pale lavender** (`brand-soft`, `brand-soft-strong`): original brand50/100 selected and supporting surfaces.
+- Primary action labels and icons use the white on-primary role.
 
 ### Secondary
-- **Saffron** (`accent`): existing accent actions and brand detail; not a replacement for status meaning.
+- **Saffron** (`accent`): the existing BrokerIQ accent and related semantic treatment. It does not replace the primary action identity.
 
 ### Neutral
-- **Forest navigation** and its text, muted and active tokens form a local, dark navigation context independent of the page theme.
-- **Mint canvas**, **near-white surface** and **secondary surface** separate page, content and controls without heavy depth.
-- **Ink**, **muted**, **subtle** and **line** are functional text and divider roles.
-- Dark page tokens replace the corresponding canvas, surface, text and line roles when the existing theme preference is dark.
+- **Cool paper canvas**, **white surface**, **cool supporting surface** and **light line** retain the original page hierarchy.
+- **Ink**, **muted** and **subtle** serve content hierarchy.
+- Dark page roles retain the original navy surfaces and pale text. Navigation uses the current surface/foreground context in both themes; it is not the superseded forest or charcoal rail.
+- **Deep public indigo** (`public-deep`) anchors the inset public hero, CTA, footer and auth story.
 
-**The Scope Rule.** Resolve navigation colours within its local token context; page surface and text tokens do not define navigation contrast.
+**The Identity Rule.** Keep the original BrokerIQ palette and theme preferences; improve hierarchy through layout, type, icons and spacing rather than a new brand colour scheme.
 
 ## Typography
 
-Display and body roles use Inter with Noto Sans Devanagari and platform sans-serif fallback. Weights separate hierarchy without a second decorative face. Numeric metrics and tables use tabular figures.
+Actual Montserrat is self-hosted as a variable WOFF2 in `src/app/fonts/montserrat`. Legacy `--font-inter` and `--font-jakarta` aliases now resolve to Montserrat; their names do not identify the visible face. Noto Sans Devanagari and the existing script fallback remain available.
 
-- Workspace and dashboard headings use the headline weight and tracking; route-specific responsive sizes remain in the components.
-- Shared dialog titles use the title role.
-- Shared fields and ordinary controls use the body size; table and metric labels use the label size.
-- Dashboard values use the metric role and reduce to (25px) below the medium breakpoint.
-- Desktop navigation uses (13px), regular selected hierarchy uses weight (650).
+- Body paragraphs use regular (400), size (17px) and comfortable leading.
+- Public hero introduction uses (18px) with line height (1.75).
+- Navigation and headings use medium (500); buttons and emphasis use semibold (600).
+- Workspace section headings use (21px), subordinate headings (18px), desktop navigation (14px).
+- Data labels and controls retain their compact scale; desktop table content uses (14px), table headers (13px).
+- Dashboard values use the metric role and reduce to (25px) on narrow screens. Metrics and tables retain tabular figures.
 
 ## Layout
 
-The desktop navigation width is (232px) from the large breakpoint. Content is centred inside a maximum width of (1800px), with horizontal gutters of (12px), (24px) and (28px) as the viewport grows. The top bar has a minimum height of (64px). Below the large breakpoint, navigation moves into the existing drawer.
+Desktop workspaces use a collapsed (72px) navigation rail from (1024px). Hover or keyboard focus within the rail expands it to (248px) as an overlay. Main content keeps its (72px) left reservation, so expansion does not shift the working list. Collapsed navigation retains its icons and accessible controls; labels, child navigation and account details appear in the expanded state. Narrow screens retain the existing drawer. The main content maximum remains (1800px), and the top bar minimum height remains (64px).
 
-Page headings sit above a bottom divider with (16px) separation. Dashboard metrics form two columns on narrow screens and four from the medium breakpoint, with contiguous borders. Desktop table cells use (10px 12px) in the workspace rule, while inventory-specific compact overrides can use (8px 10px). Existing scroll regions retain their own overflow behaviour.
+Inventory is a two-part explorer. On desktop, a (264px) refinement panel sits beside the results workspace, with status controls, search, breadcrumb/context, counts and folder rows on the right. Refinements narrow to (232px) below (1200px). Below (768px), the workbench stacks and refinement fields form two columns where practical. Folder rows use a leading icon, folder name, right-aligned property count and destination chevron. The existing queries, handlers, filter values and destinations remain authoritative.
 
-**The Input-Space Rule.** Desktop density may reduce padding; coarse-pointer buttons, chips and fields keep a minimum height of (44px). Coarse-pointer narrow fields use (16px) text to support readable entry.
+Dashboard metrics retain two columns on narrow screens and four from (768px). Inventory sections occupy one horizontal row; the new explorer uses a flat underline selection rather than the earlier filled track. Tables keep dense spacing and local overflow regions. Coarse-pointer shared controls retain their existing minimum target rules.
+
+The landing page now has one stylesheet and a compact deep-indigo hero with a concise two-line headline. Desktop art is (330px) tall with hero padding (32px 36px), producing the intended compact, roughly (394px) desktop composition rather than the former oversized banner. The headline caps at (50px). Conceptual architecture is displayed without the former sticker/caption framing. Four compact portal choices follow; repeated release timestamps live in one Release information disclosure.
+
+Four brief workflow summaries lead directly into the Product Tour. It offers four role/experience tabs and screen selection over the ten existing actual UI images. Arrow keys, Home and End change the selected role tab and focus; selecting a role resets its screen selection. At phone widths, all four role tabs form a two-by-two grid and screen choices stack. Portal choices retain two columns on ordinary phones, collapsing to one only below (360px). Remaining BrokerIQ capability, Android, support, FAQ and footer sections stay present.
+
+**The Platform Purpose Rule.** Use a dense operational workspace for records and administration while public discovery and authentication retain their own composition and purpose.
 
 ## Elevation & Depth
 
-Borders and tonal surfaces do most of the grouping. Workspace cards use a very small resting shadow; dialogs carry a larger shadow to establish modal depth. Public/auth surfaces retain their scoped styling rather than inheriting every workspace override.
-
-- Workspace card: `0 1px 2px rgb(16 44 43 / 0.035)`.
-- Workspace dialog: `0 24px 80px rgb(7 29 28 / 0.25)`.
-- Auth form: `0 12px 32px -24px rgb(7 29 28 / 0.35)`.
+Workspace cards and auth forms are flat at rest. The desktop rail gains a restrained overlay shadow only while expanded; its transition is removed for reduced motion. Borders, spacing and supporting surfaces establish grouping. Dialogs retain their neutral modal shadow and overlay to establish a separate interaction layer. Shared source still defines original purple action-gradient tokens; the current scoped primary action presentation is solid indigo. Existing reduced-motion handling remains in place.
 
 ## Shapes
 
-Control, chip, toolbar, card and dialog corners use the frontmatter scale. Page headings are flat and square edged rather than enclosed in decorative banners. Inventory folders use toolbar corners and a compact icon tile. Fully round avatars and switches retain their distinct component shapes.
+Use the recorded compact control, field and card corners. Workspace headings remain flat rather than decorative banners. Hero and dialogs use the larger sheet corner. Round avatars, switches and status badges keep their existing component geometry.
 
 ## Components
 
 ### Buttons
-Workspace and dialog primary buttons are solid working teal with a deep teal hover. Secondary buttons use a surface and border. Both use control corners and no workspace shadow. The shared component supports sizes, loading, disabled and permission states; visual changes must preserve these existing behaviours. Public primary buttons can retain the shared teal-to-blue action gradient.
+Primary actions use the indigo/white pair with a deeper indigo hover. Secondary actions use the themed surface, foreground and border. Existing loading, disabled, permission and link behaviour stays owned by the shared component.
 
 ### Inputs / Fields
-Shared fields use a surface fill, one-pixel line, control corners and brand border/ring focus. Placeholder text uses the subtle role. Date, budget and area controls retain their specialised implementations and validation.
+Fields use a themed surface, line border, compact corners and brand focus treatment. Placeholder text uses the subtle role. Date, budget and area fields retain their specialised entry and validation behaviour.
 
 ### Chips / Tabs
-Workspace chips use compact corners. Inventory tabs occupy one horizontally scrollable row inside a secondary-surface track, with a small selected surface and restrained shadow. Preserve the existing selected, pressed and navigation semantics.
+Chips retain explicit selected state. Inventory sections stay in one scrollable row. Inside the explorer, the tab row is flat with a bottom rule and selected underline; shared tabs elsewhere can retain their supporting track.
 
-### Cards / Containers
-Cards use the surface and line roles. Dashboard metrics share one bounded grid instead of detached numbered tiles. Labels, values and definitions remain individually readable; real values and links continue to come from the existing data.
+### Cards / Data Grids
+Cards are bounded or separated by light rules with restrained corners and no workspace resting shadow. Dashboard metrics share a contiguous grid; labels, values, definitions and destinations remain distinct. Real values continue to come from existing data.
 
-### Navigation
-The forest rail uses muted text by default, a tinted active background and bright selected text. The same local palette applies to the narrow drawer. Search and focus states remain visible inside this dark context.
+### Navigation / Icons
+The themed desktop rail is collapsed at rest and expands on hover/focus without moving main content. The drawer remains the narrow-screen navigation. Selected navigation retains lavender/indigo in light mode and pale indigo treatment in dark mode. Labels, icon treatment, notification state and permission gates continue to map to existing destinations.
 
-### Dialogs
-Dialogs use a bounded surface, secondary-surface header/footer and scrollable body. Existing focus handling, close affordance, title and description semantics remain owned by the shared Radix component.
+### Inventory Explorer
+Refinements are separated from status/search and folder results. Flat folder rows replace detached folder cards in this view. Preserve existing filter state, record counts, selection, bulk actions and navigation callbacks; the split composition is presentation, not new inventory logic.
+
+### Product Tour / Portal Choices
+The four compact portal entry points retain their existing destinations. The header workspace CTA is labelled Broker. The Product Tour is a real role-tab/screen-selector component over the existing UI image set, not a wall of screenshots. Existing full-size links, captions, aria-selected/aria-pressed state and keyboard role-tab behaviour remain discoverable. Release timestamps appear once in the separate disclosure rather than inside every portal card.
+
+### Team / Leads Disclosures
+At widths below (1024px), Team performance and secondary roster filters use explicit disclosures. Roster controls use an actual grid: on phone, search spans the full row, Role and More filters occupy two columns, and count/export controls sit on a separate row. Expanded secondary filters use two phone columns and three tablet columns. The roster remains a locally scrolling table with its existing columns and controls rather than widening the whole page. Leads record-date refinements use a disclosure that remains open when relevant filter values are present; existing date fields, route-state persistence and clear actions remain unchanged.
+
+### Settings / CMS Records
+Firm Settings uses a compact empty cover area of (64px), preserving the existing upload/change action and the larger actual-cover presentation. CMS table headings remain short and nonwrapping within local record-table overflow. Phone record cards render the primary custom identity once in a semantic heading, including its existing name/key presentation. That same identity column is omitted from the definition list; the key, other fields and actions remain available rather than being discarded to avoid duplication.
+
+### Inbox / Owner / Dashboards
+Inbox has a bounded workspace and four-channel navigation; conversation and thread areas retain their existing scroll and channel behaviours. Owner pages use an app bar, compact search and property-record groups with existing forms/actions. Dashboard metrics remain flat, with reporting controls grouped separately. These are module compositions, not a licence to change permissions or data handling.
+
+### Public Hero / Conceptual Imagery
+The hero uses `public-deep` and the new asset `/product/brokeriq-property-workspace-v2.webp`, sourced from `public/product/brokeriq-property-workspace-v2.webp`. Its alt text identifies a conceptual Gurugram architectural illustration, not an actual listed property. It must not become listing evidence, customer proof or fabricated inventory. Existing photographs and logo assets retain their identity.
+
+### Loading / Dialogs
+Web loading uses a CSS spinner and the existing request-progress track with progressbar semantics and reduced-motion handling. Shared dialogs retain their bounded surface, supporting header/footer, scrollable body and existing focus/close semantics.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep business content and available actions visible within compact groups.
-- **Do** use the existing theme and navigation token contexts.
-- **Do** retain touch target size when reducing visual spacing.
-- **Do** distinguish source styling coverage from rendered and interaction verification.
+- **Do** retain the original BrokerIQ purple, indigo, lavender and saffron colours.
+- **Do** use actual self-hosted Montserrat weights 400, 500 and 600.
+- **Do** improve compact layout, type hierarchy and icon clarity while preserving actions.
+- **Do** label generated architecture as conceptual and separate it from actual listings.
+- **Do** distinguish source coverage from rendered and interaction verification.
 
 ### Don't:
-- **Don't** reintroduce the former purple oversized workspace treatment.
-- **Don't** use presentation changes to alter permissions, routes or data contracts.
-- **Don't** treat every component as a large floating card.
+- **Don't** restore the superseded green or orange identity proposals.
+- **Don't** copy factual content from an unrelated visual reference.
+- **Don't** alter routes, permissions, drafts, data or API behaviour through presentation changes.
+- **Don't** turn every operating group into a large floating card.

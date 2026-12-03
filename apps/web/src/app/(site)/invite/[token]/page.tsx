@@ -42,7 +42,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
         ) : (
           <div className="card w-full max-w-md p-8 text-center">
             <Avatar name={q.data.organization.name} src={q.data.organization.logoUrl} size={72} className="mx-auto" />
-            <h1 className="mt-4 font-display text-2xl font-extrabold">{q.data.organization.name}</h1>
+            <h1 className="mt-4 font-display text-2xl font-semibold">{q.data.organization.name}</h1>
             <p className="mt-1 text-muted">ने आपको ({q.data.email}) अपनी team में invite किया है</p>
             <Button className="mt-6 w-full" size="lg" onClick={accept} loading={loading}>
               <Users className="size-5" /> {user ? 'Invite accept करें' : 'Login करके accept करें'}

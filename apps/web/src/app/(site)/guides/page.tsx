@@ -26,18 +26,16 @@ export default function GuidesPage() {
     <PageShell>
       <section className="container-x space-y-8 py-14">
         <header className="max-w-2xl space-y-3">
-          <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">Help & documentation</p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">BrokerIQ user guides</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">BrokerIQ user guides</h1>
           <p className="text-muted">
-            Updated workflow supplements cover ten-minute shift locations, source review, property-photo sharing and display preferences. The illustrated core retains its labelled Build 57 web and QA-emulator
-            captures.
+            Current Hindi and English instructions for inventory folders, Survey, PDF review, conversations, permissions and Web or Android navigation. Private details are concealed in the interface illustrations.
           </p>
         </header>
         <div className="grid gap-4 md:grid-cols-2">
           {guides.map(({ role, title, text }) => (
             <article key={role} className="card space-y-4 p-6">
               <BookOpen className="size-6 text-brand-600" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold">{title}</h2>
+              <h2 className="font-display text-xl font-semibold">{title}</h2>
               <p className="text-sm text-muted">{text}</p>
               <div className="flex flex-wrap gap-3">
                 {(

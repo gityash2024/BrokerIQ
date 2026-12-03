@@ -1,450 +1,595 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T10:00:40.213968+00:00",
+  "generatedAt": "2026-12-03T13:48:42.887459+00:00",
   "title": "Design System: BrokerIQ Web",
   "extensions": {
     "colorMeta": {
       "primary": {
         "role": "primary",
         "displayName": "Primary",
-        "canonical": "#0f766e",
+        "canonical": "#4F46E5",
         "tonalRamp": [
-          "#062f2d",
-          "#0f3f3d",
-          "#134e4a",
-          "#115e59",
-          "#0f766e",
-          "#2dd4bf",
-          "#99f6e4",
-          "#ecfdf9"
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
-      "primary-hover": {
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "On Primary",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
+        ]
+      },
+      "brand-control": {
         "role": "primary",
-        "displayName": "Primary Hover",
-        "canonical": "#115e59",
+        "displayName": "Brand Control",
+        "canonical": "#4F46E5",
         "tonalRamp": [
-          "#062f2d",
-          "#0f3f3d",
-          "#134e4a",
-          "#115e59",
-          "#0f766e",
-          "#2dd4bf",
-          "#99f6e4",
-          "#ecfdf9"
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
-      "primary-soft": {
+      "brand-text": {
         "role": "primary",
-        "displayName": "Primary Soft",
-        "canonical": "#ecfdf9",
+        "displayName": "Brand Text",
+        "canonical": "#4338CA",
         "tonalRamp": [
-          "#062f2d",
-          "#0f3f3d",
-          "#134e4a",
-          "#115e59",
-          "#0f766e",
-          "#2dd4bf",
-          "#99f6e4",
-          "#ecfdf9"
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
-      "navigation": {
-        "role": "neutral",
-        "displayName": "Navigation",
-        "canonical": "#0b2927",
+      "selected-text": {
+        "role": "primary",
+        "displayName": "Selected Text",
+        "canonical": "#4338CA",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
-      "navigation-active": {
-        "role": "neutral",
-        "displayName": "Navigation Active",
-        "canonical": "#245b4f",
+      "brand-soft": {
+        "role": "primary",
+        "displayName": "Brand Soft",
+        "canonical": "#EEF2FF",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
-        ]
-      },
-      "navigation-text": {
-        "role": "neutral",
-        "displayName": "Navigation Text",
-        "canonical": "#eefbf7",
-        "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
-        ]
-      },
-      "navigation-muted": {
-        "role": "neutral",
-        "displayName": "Navigation Muted",
-        "canonical": "#b4d0c8",
-        "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
       "canvas": {
         "role": "neutral",
         "displayName": "Canvas",
-        "canonical": "#eef5f4",
+        "canonical": "#F7F8FC",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
-        "canonical": "#fbfefd",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "surface-secondary": {
         "role": "neutral",
         "displayName": "Surface Secondary",
-        "canonical": "#e5efed",
+        "canonical": "#F1F3F9",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Line",
-        "canonical": "#c9ddda",
+        "canonical": "#E4E7F0",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#102c2b",
+        "canonical": "#0F172A",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "#496564",
+        "canonical": "#475569",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "subtle": {
         "role": "neutral",
         "displayName": "Subtle",
-        "canonical": "#587371",
+        "canonical": "#64748B",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
+        ]
+      },
+      "public-deep": {
+        "role": "neutral",
+        "displayName": "Public Deep",
+        "canonical": "#1E1B4B",
+        "tonalRamp": [
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-canvas": {
         "role": "neutral",
         "displayName": "Dark Canvas",
-        "canonical": "#071d1c",
+        "canonical": "#080B16",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-surface": {
         "role": "neutral",
         "displayName": "Dark Surface",
-        "canonical": "#0c2927",
+        "canonical": "#0F1424",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-surface-secondary": {
         "role": "neutral",
         "displayName": "Dark Surface Secondary",
-        "canonical": "#123b37",
+        "canonical": "#161D31",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-line": {
         "role": "neutral",
         "displayName": "Dark Line",
-        "canonical": "#24514c",
+        "canonical": "#232B43",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-ink": {
         "role": "neutral",
         "displayName": "Dark Ink",
-        "canonical": "#effcf9",
+        "canonical": "#E8ECF6",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
         ]
       },
       "dark-muted": {
         "role": "neutral",
         "displayName": "Dark Muted",
-        "canonical": "#a6c6c0",
+        "canonical": "#A3ADC4",
         "tonalRamp": [
-          "#071d1c",
-          "#0b2927",
-          "#123b37",
-          "#24514c",
-          "#496564",
-          "#a6c6c0",
-          "#e5efed",
-          "#fbfefd"
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
+        ]
+      },
+      "dark-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle",
+        "canonical": "#9AA8C0",
+        "tonalRamp": [
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
+        ]
+      },
+      "dark-brand-text": {
+        "role": "primary",
+        "displayName": "Dark Brand Text",
+        "canonical": "#A5B4FC",
+        "tonalRamp": [
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Primary Hover",
+        "canonical": "#4338CA",
+        "tonalRamp": [
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       },
       "accent": {
         "role": "secondary",
         "displayName": "Accent",
-        "canonical": "#f59e0b",
+        "canonical": "#F59E0B",
         "tonalRamp": [
-          "#d97706",
-          "#d97706",
-          "#f59e0b",
-          "#f59e0b",
-          "#fbbf24",
-          "#fcd34d",
-          "#fef3c7",
-          "#fffbeb"
+          "#78350F",
+          "#92400E",
+          "#B45309",
+          "#D97706",
+          "#F59E0B",
+          "#FBBF24",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "on-public": {
+        "role": "neutral",
+        "displayName": "On Public",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#080B16",
+          "#0F1424",
+          "#161D31",
+          "#232B43",
+          "#475569",
+          "#64748B",
+          "#F1F3F9",
+          "#FFFFFF"
+        ]
+      },
+      "brand-soft-strong": {
+        "role": "primary",
+        "displayName": "Brand Soft Strong",
+        "canonical": "#E0E7FF",
+        "tonalRamp": [
+          "#1E1B4B",
+          "#312E81",
+          "#3730A3",
+          "#4338CA",
+          "#4F46E5",
+          "#818CF8",
+          "#E0E7FF",
+          "#EEF2FF"
         ]
       }
     },
     "typographyMeta": {
+      "body": {
+        "displayName": "Montserrat regular",
+        "purpose": "Primary paragraphs at17; existing script fallback preserved."
+      },
       "headline": {
-        "displayName": "Inter hierarchy",
-        "purpose": "Shared Inter hierarchy with Devanagari fallback."
+        "displayName": "Montserrat medium",
+        "purpose": "Headings and navigation."
+      },
+      "emphasis": {
+        "displayName": "Montserrat semibold",
+        "purpose": "Buttons and emphasis."
       }
     },
     "shadows": [
       {
         "name": "workspace-card",
-        "value": "0 1px 2px rgb(16 44 43 / 0.035)",
-        "purpose": "Restrained workspace content grouping."
+        "value": "none",
+        "purpose": "Flat operational grouping."
       },
       {
-        "name": "workspace-dialog",
-        "value": "0 24px 80px rgb(7 29 28 / 0.25)",
-        "purpose": "Modal separation."
+        "name": "auth-form",
+        "value": "none",
+        "purpose": "Flat authentication form surface."
+      },
+      {
+        "name": "expanded-navigation",
+        "value": "12px 0 32px -20px rgb(15 23 42 / .35)",
+        "purpose": "Separation while expanded over the unchanged main-content reservation."
       }
     ],
     "motion": [
       {
         "name": "control-transition",
         "value": "150ms",
-        "purpose": "Shared button state transitions; global reduced-motion rules shorten animation/transition duration."
+        "purpose": "Shared button state changes; global reduced-motion handling remains."
+      },
+      {
+        "name": "web-loading",
+        "value": "CSS biq-spinner plus existing biq-request-progress track",
+        "purpose": "Progressbar semantics and reduced-motion handling; no branded loader artwork."
+      },
+      {
+        "name": "desktop-navigation-expansion",
+        "value": "width 180ms cubic-bezier(.2,.7,.2,1), box-shadow 180ms",
+        "purpose": "Hover/focus overlay expands72px to 248px; main reservation stays72px; disabled under reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "medium",
-        "value": "768px"
+        "name": "workspace-desktop",
+        "value": "1024px"
       },
       {
-        "name": "large",
-        "value": "1024px"
+        "name": "inventory-refinements-narrow",
+        "value": "1199px max"
+      },
+      {
+        "name": "inventory-stacked",
+        "value": "767px max"
+      },
+      {
+        "name": "landing-role-grid",
+        "value": "600px max"
+      },
+      {
+        "name": "landing-portal-single-column",
+        "value": "359px max"
+      },
+      {
+        "name": "team-disclosures",
+        "value": "1023px max"
+      },
+      {
+        "name": "team-filter-grid-phone",
+        "value": "767px max; search full row, Role/More filters two columns, secondary filters two columns; tablet secondary filters three columns"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary workspace button",
+      "name": "Primary action",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Solid primary action within workspaces and dialogs.",
+      "description": "Flat BrokerIQ primary action with white label; native preview is illustrative.",
       "html": "<button class=\"ds-primary\">Open inventory</button>",
-      "css": ".ds-primary{background:var(--color-brand-600,#0f766e);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer;transition:background-color 150ms,transform 150ms}.ds-primary:hover{background:#115e59}.ds-primary:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-primary:active{transform:scale(.98)}"
+      "css": ".ds-primary{background:#4F46E5;color:#FFFFFF;border:0;border-radius:8px;padding:10px 16px;min-height:36px;font:600 14px Montserrat,sans-serif;cursor:pointer}.ds-primary:hover{background:#4338CA}.ds-primary:focus-visible{outline:2px solid #4338CA;outline-offset:3px}.ds-primary:active{transform:scale(.98)}"
     },
     {
-      "name": "Secondary workspace button",
+      "name": "Secondary action",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Bordered secondary action.",
+      "description": "Themed secondary action with a thin boundary.",
       "html": "<button class=\"ds-secondary\">Scan property</button>",
-      "css": ".ds-secondary{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:8px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer}.ds-secondary:hover{background:var(--surface-2,#e5efed)}.ds-secondary:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-secondary:active{transform:scale(.98)}"
+      "css": ".ds-secondary{background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);border:1px solid var(--line,#E4E7F0);border-radius:8px;padding:10px 16px;min-height:36px;font:600 14px Montserrat,sans-serif;cursor:pointer}.ds-secondary:hover{background:#F1F3F9}.ds-secondary:focus-visible{outline:2px solid #4338CA;outline-offset:3px}.ds-secondary:active{transform:scale(.98)}"
     },
     {
-      "name": "Search field",
+      "name": "Entry field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Shared field surface, border and brand focus.",
+      "description": "Native field uses48 logical-unit minimum; Web shared field is40px before coarse-pointer rules.",
       "html": "<input class=\"ds-field\" aria-label=\"Search inventory\" placeholder=\"Search inventory\" />",
-      "css": ".ds-field{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:8px;height:40px;padding:0 12px;font:400 14px Inter,sans-serif;max-width:100%}.ds-field::placeholder{color:var(--subtle,#587371)}.ds-field:hover{border-color:#14b8a6}.ds-field:focus-visible{border-color:#14b8a6;outline:2px solid #14b8a626;outline-offset:0}"
+      "css": ".ds-field{background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);border:1px solid var(--line,#E4E7F0);border-radius:8px;min-height:40px;padding:0 12px;font:400 14px Montserrat,sans-serif}.ds-field::placeholder{color:var(--subtle,#64748B)}.ds-field:hover{border-color:#4338CA}.ds-field:focus-visible{border-color:#4338CA;outline:2px solid #4F46E526;outline-offset:0}"
+    },
+    {
+      "name": "Filter chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Compact selected state; native hit slop remains owned by React Native.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Available</button>",
+      "css": ".ds-chip{background:var(--surface,#FFFFFF);color:var(--muted,#475569);border:1px solid var(--line,#E4E7F0);border-radius:7px;min-height:32px;padding:6px 12px;font:500 13px Montserrat,sans-serif;cursor:pointer}.ds-chip[aria-pressed=true]{background:#EEF2FF;color:#4338CA;border-color:#4338CA}.ds-chip:hover{border-color:#4338CA}.ds-chip:focus-visible{outline:2px solid #4338CA;outline-offset:3px}.ds-chip:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Content group",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A bounded group where the implementation calls for a container.",
+      "html": "<section class=\"ds-card\"><strong>Available inventory</strong><p>Confirmed available properties.</p></section>",
+      "css": ".ds-card{background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);border:1px solid var(--line,#E4E7F0);border-radius:12px;padding:16px;font:400 17px/1.65 Montserrat,sans-serif}.ds-card strong{font-weight:500}.ds-card p{color:var(--muted,#475569);margin:8px 0 0}"
+    },
+    {
+      "name": "Metric cell",
+      "kind": "custom",
+      "refersTo": "metric",
+      "description": "Real values remain data-driven; em dash here is a documentation placeholder.",
+      "html": "<a class=\"ds-metric\" href=\"#inventory\"><span>Inventory records</span><strong>\u2014</strong></a>",
+      "css": ".ds-metric{display:block;background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);border:0;border-bottom:1px solid var(--line,#E4E7F0);padding:16px;text-decoration:none;font:500 14px Montserrat,sans-serif}.ds-metric strong{display:block;margin-top:6px;font:500 28px/1.24 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.ds-metric:hover{background:#F1F3F9}.ds-metric:focus-visible{outline:2px solid #4338CA;outline-offset:2px}"
     },
     {
       "name": "Workspace navigation",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Local forest navigation context.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><a class=\"ds-nav-item\" href=\"#inventory\" aria-current=\"page\">Inventory</a><a class=\"ds-nav-item\" href=\"#leads\">Leads</a></nav>",
-      "css": ".ds-nav{background:#0b2927;padding:12px;width:208px;border-radius:0;font:500 13px Inter,sans-serif}.ds-nav-item{display:block;padding:10px 12px;border-radius:8px;color:#b4d0c8;text-decoration:none}.ds-nav-item[aria-current]{background:#245b4f;color:#fff;font-weight:650}.ds-nav-item:hover{background:#153d38;color:#eefbf7}.ds-nav-item:focus-visible{outline:2px solid #90dfc1;outline-offset:2px}"
+      "description": "Collapsed72px themed rail expands to 248px on hover/focus. Real main content remains reserved at72px; this standalone preview demonstrates the rail only.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><a href=\"#inventory\" class=\"ds-item\" aria-current=\"page\" aria-label=\"Inventory\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M4 21V5h10v16M14 9h6v12M7 8h4M7 12h4M7 16h4\"/></svg><span>Inventory</span></a><a href=\"#leads\" class=\"ds-item\" aria-label=\"Leads\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-3a8 8 0 0 1 16 0v3\"/></svg><span>Leads</span></a></nav>",
+      "css": ".ds-nav{width:72px;overflow:hidden;background:var(--surface,#FFFFFF);border-right:1px solid var(--line,#E4E7F0);padding:12px;transition:width 180ms cubic-bezier(.2,.7,.2,1);font:500 14px Montserrat,sans-serif}.ds-nav:hover,.ds-nav:focus-within{width:248px;box-shadow:12px 0 32px -20px rgb(15 23 42 / .35)}.ds-item{display:flex;align-items:center;gap:16px;min-height:44px;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted,#475569);white-space:nowrap}.ds-item svg{flex-shrink:0}.ds-item span{opacity:0}.ds-nav:hover .ds-item span,.ds-nav:focus-within .ds-item span{opacity:1}.ds-item[aria-current]{background:var(--color-brand-50,#EEF2FF);color:var(--color-brand-700,#4338CA)}.ds-item:hover{background:var(--surface-2,#F1F3F9)}.ds-item:focus-visible{outline:2px solid #4F46E5;outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-nav{transition:none}}"
     },
     {
-      "name": "Workspace filter chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Compact selected/unselected filter affordance.",
-      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Available</button>",
-      "css": ".ds-chip{background:var(--surface,#fbfefd);color:var(--muted,#496564);border:1px solid var(--line,#c9ddda);border-radius:7px;min-height:32px;padding:4px 12px;font:500 14px Inter,sans-serif;cursor:pointer}.ds-chip[aria-pressed=true]{background:#0f766e;border-color:#0f766e;color:#fff}.ds-chip:hover{border-color:#14b8a6}.ds-chip:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.ds-chip:active{transform:scale(.98)}"
-    },
-    {
-      "name": "Workspace card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "Bordered content grouping with restrained depth.",
-      "html": "<section class=\"ds-card\"><strong>Available inventory</strong><p>Your firm's confirmed available properties.</p></section>",
-      "css": ".ds-card{background:var(--surface,#fbfefd);color:var(--fg,#102c2b);border:1px solid var(--line,#c9ddda);border-radius:12px;padding:16px;box-shadow:0 1px 2px rgb(16 44 43 / .035);font:400 14px Inter,sans-serif}.ds-card strong{font-weight:700}.ds-card p{margin:6px 0 0;color:var(--muted,#496564);font-size:13px}"
-    },
-    {
-      "name": "Dashboard metric",
+      "name": "Inset public hero",
       "kind": "custom",
-      "refersTo": "dashboard-metric",
-      "description": "Text and data hierarchy within the contiguous dashboard grid.",
-      "html": "<a class=\"ds-metric\" href=\"#inventory\"><span>Inventory records</span><strong>\u2014</strong><small>Current non-archived ledger records</small></a>",
-      "css": ".ds-metric{display:block;padding:16px;background:var(--surface,#fbfefd);border:1px solid var(--line,#c9ddda);color:var(--fg,#102c2b);text-decoration:none;font:500 12px Inter,sans-serif}.ds-metric strong{display:block;margin-top:6px;font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.ds-metric small{display:block;margin-top:4px;font-size:11px;color:var(--muted,#496564)}.ds-metric:hover{background:var(--surface-2,#e5efed)}.ds-metric:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}"
+      "refersTo": "public-hero",
+      "description": "Compact hero copy treatment. The shipped adjacent art is an unframed generated conceptual architecture image, never an actual listing.",
+      "html": "<section class=\"ds-hero\"><h2>Your brokerage,<br />organised.</h2><p>Inventory, leads and conversations, together on Web and Android.</p><a href=\"#inventory\" class=\"ds-hero-action\">Open workspace</a></section>",
+      "css": ".ds-hero{background:#1E1B4B;color:#FFFFFF;border-radius:16px;padding:32px 36px;font:400 18px/1.65 Montserrat,sans-serif}.ds-hero h2{font:500 50px/1.14 Montserrat,sans-serif;letter-spacing:-.035em;margin:0 0 20px}.ds-hero p{color:#E0E7FF;max-width:43ch;margin:0 0 24px}.ds-hero-action{display:inline-flex;align-items:center;min-height:46px;background:#4F46E5;color:#FFFFFF;border-radius:8px;padding:11px 18px;font:600 14px Montserrat,sans-serif;text-decoration:none}.ds-hero-action:hover{background:#4338CA}.ds-hero-action:focus-visible{outline:3px solid #818CF8;outline-offset:4px}.ds-hero-action:active{opacity:.9}@media(max-width:600px){.ds-hero{padding:28px 24px}.ds-hero h2{font-size:34px}}"
+    },
+    {
+      "name": "Inventory refinement panel",
+      "kind": "custom",
+      "refersTo": "inventory-refinements",
+      "description": "Visual grouping for existing refinement controls beside the working list; no new data logic.",
+      "html": "<aside class=\"ds-refinements\"><h3>Refine inventory</h3><label>Sector / locality<input aria-label=\"Sector or locality\" /></label><label>Rent budget<input aria-label=\"Rent budget\" /></label></aside>",
+      "css": ".ds-refinements{width: 264px;max-width:100%;padding:20px;border:1px solid var(--line,#E4E7F0);border-radius:12px;background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);font:400 14px Montserrat,sans-serif}.ds-refinements h3{font-size:16px;font-weight:500;margin:0 0 24px}.ds-refinements label{display:block;margin-top:22px;color:var(--muted,#475569)}.ds-refinements input{display:block;margin-top:6px;min-height:42px;width:100%;border:1px solid var(--line,#E4E7F0);border-radius:8px;background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);padding:0 12px;font:400 14px Montserrat,sans-serif}.ds-refinements input:hover{border-color:#818CF8}.ds-refinements input:focus-visible{outline:2px solid #818CF8;outline-offset:2px}"
+    },
+    {
+      "name": "Product experience tabs",
+      "kind": "custom",
+      "refersTo": "product-tour",
+      "description": "Visual style of all four role/experience tabs; actual keyboard behaviour, image selection and ten image sources remain in ProductTour.tsx.",
+      "html": "<section class=\"ds-tour\"><div class=\"ds-tour-tabs\" role=\"tablist\" aria-label=\"Product experiences\"><button role=\"tab\" aria-selected=\"false\">Customer portal</button><button role=\"tab\" aria-selected=\"true\">Broker workspace</button><button role=\"tab\" aria-selected=\"false\">Android app</button><button role=\"tab\" aria-selected=\"false\">Super Admin</button></div><p>Choose a screen to explore.</p></section>",
+      "css": ".ds-tour{border:1px solid var(--line,#E4E7F0);border-radius:12px;overflow:hidden;background:var(--surface,#FFFFFF);color:var(--fg,#0F172A);font:400 14px Montserrat,sans-serif}.ds-tour-tabs{display:flex;overflow-x:auto;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line,#E4E7F0)}.ds-tour-tabs button{min-height:44px;border:0;border-radius:7px;background:transparent;padding:10px 16px;white-space:nowrap;font:500 14px/1.5 Montserrat,sans-serif;color:var(--muted,#475569);cursor:pointer}.ds-tour-tabs button[aria-selected=true]{background:var(--color-brand-50,#EEF2FF);color:var(--color-brand-700,#4338CA)}.ds-tour-tabs button:hover{background:var(--surface-2,#F1F3F9)}.ds-tour-tabs button:focus-visible{outline:3px solid #818CF8;outline-offset:2px}.ds-tour p{margin:24px;color:var(--muted,#475569)}@media(max-width:600px){.ds-tour-tabs{display:grid;grid-template-columns:1fr 1fr;padding:8px;gap:4px}.ds-tour-tabs button{white-space:normal;text-align:center;font-size:13px;padding:10px 12px}}"
     }
   ],
   "narrative": {
-    "northStar": "Compact operating workspace",
-    "overview": "Property work stays visible through dense, legible information, restrained teal actions and a forest navigation rail. The user confirmed a compact layout with more records and actions. The former purple, oversized card treatment is the confirmed anti-reference.\n\nThis file records implemented reusable styles in `src/app/globals.css`, `src/app/workspace-redesign.css` and shared UI components. It describes the system; it does not certify route, role or interaction acceptance. Marketplace imagery and semantic status colours retain their own content roles.\n",
+    "northStar": "BrokerIQ identity, clearer workspaces",
+    "overview": "Retain BrokerIQ's original purple, indigo, lavender and saffron identity while replacing the layout and interaction presentation with a compact, readable workspace. Actual Montserrat typography, revised icon treatment and a new conceptual architectural illustration support the redesign. Colour replacement is outside the latest brief.\n\nThis document records current source in `src/app/globals.css`, `src/app/workspace-redesign.css`, `src/app/property-fonts.css`, shared UI, inventory explorer and the public landing package. The latest layout is a structural recomposition; captures from its earlier layout are historical evidence. Existing BrokerIQ sections, content, routes, permissions, flows and data contracts remain binding. Source now also includes module-specific Team, Settings, CMS, Inbox, Owner, dashboard and Leads refinements; their latest review is separate from earlier screen sweeps. Earlier green and orange proposals are obsolete. Source extraction does not certify current rendered or interaction acceptance.\n",
     "keyCharacteristics": [
-      "Compact operating surfaces with clear grouping.",
-      "Dark forest navigation in both page themes.",
-      "Inter typography with Devanagari fallback.",
-      "Bordered surfaces, modest corners and tabular numbers."
+      "Original BrokerIQ indigo and lavender surfaces with saffron accents.",
+      "Montserrat typography and compact data hierarchy.",
+      "Themed navigation, light rules and dense responsive workspaces.",
+      "Distinct public discovery and operational compositions.",
+      "Conceptual imagery clearly separated from real listing data."
     ],
     "rules": [
       {
-        "name": "The Scope Rule",
-        "body": "Resolve navigation colours within its local token context; page surface and text tokens do not define navigation contrast.",
+        "name": "The Identity Rule",
+        "body": "Keep the original BrokerIQ palette and theme preferences; improve hierarchy through layout, type, icons and spacing rather than a new brand colour scheme.",
         "section": "colors"
       },
       {
-        "name": "The Input-Space Rule",
-        "body": "Desktop density may reduce padding; coarse-pointer buttons, chips and fields keep a minimum height of (44px). Coarse-pointer narrow fields use (16px) text to support readable entry.",
+        "name": "The Platform Purpose Rule",
+        "body": "Use a dense operational workspace for records and administration while public discovery and authentication retain their own composition and purpose.",
         "section": "layout"
       }
     ],
     "dos": [
-      "**Do** keep business content and available actions visible within compact groups.",
-      "**Do** use the existing theme and navigation token contexts.",
-      "**Do** retain touch target size when reducing visual spacing.",
-      "**Do** distinguish source styling coverage from rendered and interaction verification."
+      "**Do** retain the original BrokerIQ purple, indigo, lavender and saffron colours.",
+      "**Do** use actual self-hosted Montserrat weights 400, 500 and 600.",
+      "**Do** improve compact layout, type hierarchy and icon clarity while preserving actions.",
+      "**Do** label generated architecture as conceptual and separate it from actual listings.",
+      "**Do** distinguish source coverage from rendered and interaction verification."
     ],
     "donts": [
-      "**Don't** reintroduce the former purple oversized workspace treatment.",
-      "**Don't** use presentation changes to alter permissions, routes or data contracts.",
-      "**Don't** treat every component as a large floating card."
+      "**Don't** restore the superseded green or orange identity proposals.",
+      "**Don't** copy factual content from an unrelated visual reference.",
+      "**Don't** alter routes, permissions, drafts, data or API behaviour through presentation changes.",
+      "**Don't** turn every operating group into a large floating card."
     ]
   }
 }

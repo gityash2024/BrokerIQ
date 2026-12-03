@@ -33,7 +33,7 @@ export function SortableTh<T extends string>({ column, sortColumn, sortDirection
       className={cn(
         'p-0 select-none group transition-colors duration-150',
         align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left',
-        isActive ? 'text-brand font-black bg-brand/5' : 'hover:bg-surface-2/80 hover:text-fg',
+        isActive ? 'text-brand font-semibold bg-brand/5' : 'hover:bg-surface-2/80 hover:text-fg',
         className,
       )}
     >

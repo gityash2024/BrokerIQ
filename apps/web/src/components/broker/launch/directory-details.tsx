@@ -22,8 +22,8 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
     <div className="space-y-4">
       <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 to-brand-600 p-4 text-white">
         <Building2 className="absolute -right-5 top-0 size-40 text-white/5" aria-hidden />
-        <p className="text-xs font-bold uppercase tracking-widest text-brand-200">Project intelligence · {record.provider}</p>
-        <h2 className="mt-3 font-display text-2xl font-bold">{record.name.trim()}</h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-200">Project intelligence · {record.provider}</p>
+        <h2 className="mt-3 font-display text-2xl font-semibold">{record.name.trim()}</h2>
         <p className="mt-3 text-sm text-brand-100">{record.builderName || 'Developer not recorded by source'}</p>
         <p className="mt-2 flex items-center gap-2 text-sm text-brand-100">
           <MapPin className="size-4 shrink-0" />
@@ -32,7 +32,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
       </header>
       {profile.photos.length > 0 ? (
         <section>
-          <h3 className="mb-3 font-bold">Source-verified project images</h3>
+          <h3 className="mb-3 font-semibold">Source-verified project images</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             {profile.photos.map((photo) => (
               <figure key={photo.url}>
@@ -57,7 +57,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
         </p>
       )}
       <section className="rounded-2xl border border-line p-5">
-        <h3 className="mb-4 text-lg font-bold">Project facts</h3>
+        <h3 className="mb-4 text-lg font-semibold">Project facts</h3>
         <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {facts.map(([label, value], index) => (
             <div key={index} className="min-w-0">
@@ -69,7 +69,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
       </section>
       {profile.tables.map((table) => (
         <details key={table.key} className="rounded-2xl border border-line p-5">
-          <summary className="cursor-pointer font-bold">
+          <summary className="cursor-pointer font-semibold">
             {table.title}
             <span className="ml-2 text-xs font-normal text-muted">{table.rows.length} source rows</span>
           </summary>
@@ -92,7 +92,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
         </details>
       ))}
       <section className="rounded-2xl border border-line p-5">
-        <h3 className="mb-3 font-bold">Location & coverage</h3>
+        <h3 className="mb-3 font-semibold">Location & coverage</h3>
         {record.latitude != null && record.longitude != null ? (
           <>
             <p className="text-sm">
@@ -115,7 +115,7 @@ export function DirectoryDetails({ record }: { record: DirectoryRecord }) {
         )}
       </section>
       <section className="rounded-2xl bg-surface-2 p-5">
-        <h3 className="flex items-center gap-2 font-bold">
+        <h3 className="flex items-center gap-2 font-semibold">
           <ShieldCheck className="size-5 text-brand-600" />
           Source & provenance
         </h3>

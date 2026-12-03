@@ -38,7 +38,7 @@ export function Dialog({
         >
           {(title || description) && (
             <div className="shrink-0 rounded-t-2xl border-b border-line bg-surface-2 px-4 py-4 sm:px-5">
-              {title && <D.Title className="pr-8 font-display text-lg font-bold">{title}</D.Title>}
+              {title && <D.Title className="pr-8 font-display text-lg font-semibold">{title}</D.Title>}
               {description && (
                 <D.Description id={descriptionId} className="mt-1 text-sm text-muted">
                   {description}
@@ -84,7 +84,7 @@ export function Sheet({
         <D.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm" />
         <D.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col border-line bg-surface shadow-2xl outline-none', pos, className)}>
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
-            <D.Title className="font-display text-lg font-bold">{title || 'Workspace details'}</D.Title>
+            <D.Title className="font-display text-lg font-semibold">{title || 'Workspace details'}</D.Title>
             <D.Close className="grid size-11 place-items-center rounded-xl text-muted hover:bg-surface-2" aria-label="Close">
               <X className="size-5" />
             </D.Close>

@@ -312,7 +312,7 @@ export default function BrokerInventoryPage() {
           )}
         >
           <p className="text-xs font-semibold text-muted uppercase">Total Inventory</p>
-          <p className="mt-1 font-display text-2xl font-bold text-fg">{statusCounts.ALL.toLocaleString()}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-fg">{statusCounts.ALL.toLocaleString()}</p>
           <p className="mt-1 text-xs text-subtle">सभी 117 पेजों का डेटा</p>
         </button>
 
@@ -324,7 +324,7 @@ export default function BrokerInventoryPage() {
           )}
         >
           <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase">Draft / Needs Details</p>
-          <p className="mt-1 font-display text-2xl font-bold text-amber-700 dark:text-amber-300">{statusCounts.DRAFT.toLocaleString()}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-amber-700 dark:text-amber-300">{statusCounts.DRAFT.toLocaleString()}</p>
           <p className="mt-1 text-xs text-subtle">मिसिंग फील्ड्स भरें व पब्लिश करें</p>
         </button>
 
@@ -336,7 +336,7 @@ export default function BrokerInventoryPage() {
           )}
         >
           <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Active / Ready</p>
-          <p className="mt-1 font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300">{statusCounts.ACTIVE.toLocaleString()}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-emerald-700 dark:text-emerald-300">{statusCounts.ACTIVE.toLocaleString()}</p>
           <p className="mt-1 text-xs text-subtle">पूर्ण विवरण के साथ तैयार</p>
         </button>
 
@@ -345,7 +345,7 @@ export default function BrokerInventoryPage() {
           className={cn('card p-4 text-left transition hover:border-sky-400', filters.status === 'RENTED' && 'border-sky-500 bg-sky-50/30 dark:bg-sky-500/10')}
         >
           <p className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase">Rented / Out</p>
-          <p className="mt-1 font-display text-2xl font-bold text-sky-700 dark:text-sky-300">{statusCounts.RENTED.toLocaleString()}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-sky-700 dark:text-sky-300">{statusCounts.RENTED.toLocaleString()}</p>
           <p className="mt-1 text-xs text-subtle">किराए पर लग चुकी प्रॉपर्टीज</p>
         </button>
       </div>
@@ -549,7 +549,7 @@ export default function BrokerInventoryPage() {
                   <th className="px-3 py-3 w-14"># / Page</th>
                   <th className="px-3 py-3 w-28">Date</th>
                   <th className="px-3 py-3 w-32">Sector</th>
-                  <th className="px-3 py-3 w-28 font-bold">House No</th>
+                  <th className="px-3 py-3 w-28 font-semibold">House No</th>
                   <th className="px-3 py-3 w-24">BHK · Floor</th>
                   <th className="px-3 py-3 w-28">Rent / Price</th>
                   <th className="px-3 py-3 w-28">Furnishing</th>
@@ -593,7 +593,7 @@ export default function BrokerInventoryPage() {
                       </td>
 
                       {/* House No */}
-                      <td className="px-3 py-2.5 font-bold text-fg">
+                      <td className="px-3 py-2.5 font-semibold text-fg">
                         <span className="font-mono text-sm tracking-tight text-brand-700 dark:text-brand-300">{row.houseNo}</span>
                       </td>
 
@@ -642,7 +642,7 @@ export default function BrokerInventoryPage() {
                             <button
                               type="button"
                               onClick={() => setWaItem(row)}
-                              className="inline-flex items-center gap-0.5 rounded bg-[#25D366]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#128C7E] hover:bg-[#25D366]/25 transition"
+                              className="inline-flex items-center gap-0.5 rounded bg-[#25D366]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#128C7E] hover:bg-[#25D366]/25 transition"
                               title="Dynamic WhatsApp Message"
                             >
                               <MessageCircle className="size-3" /> WA

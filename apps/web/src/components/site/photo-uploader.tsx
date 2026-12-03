@@ -115,7 +115,7 @@ export function PhotoUploader({
                 {}
                 <img src={img(p.url, 300)} alt="" className="pointer-events-none h-full w-full object-cover" />
                 {i === 0 && !plain && (
-                  <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-saffron-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">
+                  <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-saffron-500 px-2 py-0.5 text-[10px] font-semibold text-slate-950">
                     <Star className="size-3" /> Cover
                   </span>
                 )}
@@ -125,7 +125,7 @@ export function PhotoUploader({
                     type="button"
                     onClick={() => onChange(value.map((x) => (x.url === p.url ? { ...x, kind: x.kind === 'PANORAMA' ? 'PHOTO' : 'PANORAMA' } : x)))}
                     className={cn(
-                      'absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-bold transition',
+                      'absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-semibold transition',
                       p.kind === 'PANORAMA' ? 'bg-brand-600 text-white' : 'bg-black/50 text-white opacity-0 group-hover:opacity-100',
                     )}
                     title="360° photo है? निशान लगाएँ"
@@ -149,7 +149,7 @@ export function PhotoUploader({
               {}
               <img src={u.preview} alt="" className="h-full w-full object-cover opacity-50" />
               <div className="absolute inset-0 grid place-items-center">
-                <div className="flex flex-col items-center gap-1 text-xs font-bold">
+                <div className="flex flex-col items-center gap-1 text-xs font-semibold">
                   <InlineLoader className="size-5 text-brand-600" /> {u.pct}%
                 </div>
               </div>

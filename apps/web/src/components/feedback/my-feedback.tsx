@@ -53,7 +53,7 @@ export function MyFeedback() {
                 <p className="mt-1 font-semibold">{f.title}</p>
                 {f.adminReply && <p className="mt-1 text-sm text-brand-600">Team: {f.adminReply}</p>}
               </div>
-              <span className="text-sm font-bold">▲ {f.voteCount}</span>
+              <span className="text-sm font-semibold">▲ {f.voteCount}</span>
             </Link>
           ))}
         </div>

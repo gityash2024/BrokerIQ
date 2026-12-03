@@ -39,7 +39,7 @@ export default function PostPropertyPage() {
                     <Clock className="mx-auto size-16 text-brand-600" />
                   )}
                 </motion.div>
-                <h1 className="mt-4 font-display text-2xl font-extrabold">
+                <h1 className="mt-4 font-display text-2xl font-semibold">
                   {done.status === 'ACTIVE' ? 'आपकी property live है! 🎉' : done.status === 'DRAFT' ? 'Draft save हो गया' : 'Review के लिए भेज दी गई'}
                 </h1>
                 <p className="mt-2 text-muted">
@@ -60,10 +60,10 @@ export default function PostPropertyPage() {
             ) : (
               <>
                 <div className="mb-8 text-center">
-                  <span className="inline-flex rounded-full bg-saffron-100 px-3 py-1 text-xs font-bold text-saffron-600 dark:bg-saffron-500/15">
+                  <span className="inline-flex rounded-full bg-saffron-100 px-3 py-1 text-xs font-semibold text-saffron-600 dark:bg-saffron-500/15">
                     100% FREE · NO BROKERAGE
                   </span>
-                  <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">अपनी property post करें</h1>
+                  <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">अपनी property post करें</h1>
                   <p className="mt-2 text-muted">5 आसान steps — हज़ारों verified buyers और tenants तक पहुँचें</p>
                 </div>
                 <ListingForm afterSave={setDone} />

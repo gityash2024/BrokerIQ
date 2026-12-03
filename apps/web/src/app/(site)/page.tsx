@@ -11,7 +11,7 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'BrokerIQ — Your broker workspace',
-  description: 'Inventory, client requirements, WhatsApp capture and daily follow-ups for Gurgaon real estate brokers.',
+  description: 'Private inventory, Survey, PDF review, client requirements, Inbox, team access and native Android workflows for Gurugram real estate.',
 };
 
 export default async function Home() {
@@ -30,18 +30,7 @@ export default async function Home() {
       apkUrl={release?.android.url}
       checksum={release?.android.sha256}
       releaseUpdates={release ? { user: release.portals.publishedAt, broker: release.portals.publishedAt, android: release.android.publishedAt } : undefined}
-      galleries={productGalleries.map((gallery) =>
-        gallery.mobile && release?.screenshots.length
-          ? {
-              ...gallery,
-              screenshots: release.screenshots.map((shot) => ({
-                src: shot.src,
-                label: shot.description,
-                caption: `Android · Captured in Build ${shot.versionCode}`,
-              })),
-            }
-          : gallery,
-      )}
+      galleries={productGalleries}
     />
   );
 }

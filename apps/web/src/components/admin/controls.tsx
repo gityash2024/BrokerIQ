@@ -293,7 +293,7 @@ export function UserSheet({ id, onClose }: { id: string | null; onClose: () => v
           <div className="flex items-center gap-4">
             <Avatar name={d.user.name} src={d.user.avatarUrl} size={56} />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl font-bold" data-no-i18n>
+              <p className="font-display text-xl font-semibold" data-no-i18n>
                 {d.user.name}
               </p>
               <p className="truncate text-sm text-muted" data-no-i18n>
@@ -327,7 +327,7 @@ export function UserSheet({ id, onClose }: { id: string | null; onClose: () => v
               ['Sessions', d.counts.activeSessions],
             ].map(([l, n]) => (
               <div key={l} className="rounded-xl bg-surface-2 p-3">
-                <p className="font-display text-xl font-extrabold">{n}</p>
+                <p className="font-display text-xl font-semibold">{n}</p>
                 <p className="text-xs text-muted">{l}</p>
               </div>
             ))}

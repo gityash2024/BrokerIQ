@@ -36,7 +36,7 @@ export function VoteButton({ item, size = 'md' }: { item: { id: string; voteCoun
       whileTap={{ scale: 0.9 }}
       onClick={vote}
       className={cn(
-        'flex shrink-0 flex-col items-center justify-center rounded-xl border-2 font-bold transition',
+        'flex shrink-0 flex-col items-center justify-center rounded-xl border-2 font-semibold transition',
         size === 'lg' ? 'h-20 w-16' : 'h-16 w-14',
         state.voted ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-fg hover:border-brand-400',
       )}

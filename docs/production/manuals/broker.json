@@ -29,8 +29,8 @@
           "hi": "माँगे जाने पर ईमेल OTP भरें। पाँच डिवाइस पहले से जुड़े हों तो चुनें कि किस डिवाइस को साइन आउट करना है।"
         },
         {
-          "en": "Start with Today's Focus. Open a KPI to see its records. On Android use the Broker tabs, the header notification bell and Profile & Settings.",
-          "hi": "Today's Focus से शुरू करें और KPI से उसके records खोलें। Android में Broker tabs, header की घंटी और Profile & Settings इस्तेमाल करें।"
+          "en": "Start with Today. On desktop, the sidebar is an icon rail; hover or focus it to expand. On Android use the bottom tabs, the header notification bell and account controls. Tablets use a left navigation rail.",
+          "hi": "Today से शुरू करें। Desktop पर sidebar icon rail है; hover या focus करने पर खुलती है। Android में bottom tabs, header की घंटी और account controls उपयोग करें। Tablets पर बाईं navigation rail है।"
         }
       ],
       "tip": {
@@ -50,8 +50,8 @@
       },
       "steps": [
         {
-          "en": "Open Inventory and narrow the list by locality, configuration, availability or assignee. Open the specific floor or unit before editing.",
-          "hi": "Inventory खोलें और locality, configuration, availability या assignee से सूची छाँटें। बदलने से पहले सही floor या unit खोलें।"
+          "en": "Open Available Inventory, Survey or All Inventory. Use sector or custom folders and the locality, configuration, availability and assignee filters. Create an authorised sector or custom folder when needed.",
+          "hi": "Available Inventory, Survey या All Inventory खोलें। Sector या custom folders तथा locality, configuration, availability और assignee filters उपयोग करें। ज़रूरत पर अधिकृत sector या custom folder बनाएँ।"
         },
         {
           "en": "Add or update the property, price, purpose and availability using facts you can confirm. Save the record and reopen it to check the details.",
@@ -79,8 +79,8 @@
       },
       "steps": [
         {
-          "en": "Open Requirements or Imports. Add the relevant shared text, WhatsApp export, scan or supported file using the available capture control.",
-          "hi": "Requirements या Imports खोलें। उपलब्ध capture विकल्प से संबंधित text, WhatsApp export, scan या समर्थित file जोड़ें।"
+          "en": "Open Capture & imports. Paste source text, scan a document or import a property PDF through PDF Inventory. WhatsApp ZIP exports are no longer part of this workflow.",
+          "hi": "Capture & imports खोलें। Source text paste करें, document scan करें या PDF Inventory से property PDF import करें। इस workflow में WhatsApp ZIP export उपलब्ध नहीं है।"
         },
         {
           "en": "Review each proposed entry against the original message or image. Check locality, unit, rent or sale, price and whether it is a request or an offer.",
@@ -208,8 +208,8 @@
         }
       ],
       "tip": {
-        "en": "Android tracking depends on granted permissions and device power settings. A stale timestamp means the displayed location is historical.",
-        "hi": "Android tracking दी गई permissions और device power settings पर निर्भर है। पुराना timestamp दिखे तो location ऐतिहासिक है।"
+        "en": "During an active tracked shift, location capture follows the configured interval, including the ten-minute workflow where enabled. Tracking depends on permissions and device power settings. A stale timestamp is historical location.",
+        "hi": "Active tracked shift में location configured interval पर दर्ज होती है; enabled होने पर ten-minute workflow लागू है। Tracking permissions और device power settings पर निर्भर है। पुराना timestamp historical location है।"
       }
     },
     {

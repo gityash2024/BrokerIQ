@@ -24,7 +24,7 @@ export default function ConsumerHome() {
         </div>
         <div className="container-x relative py-12 sm:py-20">
           <p className="section-kicker">YOUR NEXT CHAPTER, IN GURUGRAM</p>
-          <h1 className="mt-5 max-w-xl font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-6xl">
+          <h1 className="mt-5 max-w-xl font-display text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">
             Find a space.
             <br />
             <span className="text-brand-600">Make it yours.</span>
@@ -74,7 +74,7 @@ export default function ConsumerHome() {
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             <p className="section-kicker">EXPLORE THE NEIGHBOURHOOD</p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">A locality that feels like you.</h2>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">A locality that feels like you.</h2>
           </div>
           <Link href="/user/localities" className="shrink-0 text-xs font-semibold text-brand-600">
             Explore all ↗
@@ -99,7 +99,7 @@ export default function ConsumerHome() {
         <div className="mt-12 mb-6 flex items-end justify-between gap-4">
           <div>
             <p className="section-kicker">YOUR SEARCH STARTS HERE</p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">Discover rental listings.</h2>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">Discover rental listings.</h2>
           </div>
           <Link href="/user/search" className="text-xs font-semibold text-brand-600">
             View all ↗
@@ -130,7 +130,7 @@ export default function ConsumerHome() {
         <section className="workspace-hero mt-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <p className="section-kicker">HAVE A PROPERTY TO RENT?</p>
-            <h2 className="mt-2 font-display text-2xl font-bold">Help someone find their next place.</h2>
+            <h2 className="mt-2 font-display text-2xl font-semibold">Help someone find their next place.</h2>
             <p className="mt-2 text-sm text-muted">Create a listing. We review it before it goes live.</p>
           </div>
           <Link

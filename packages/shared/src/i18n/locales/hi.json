@@ -1477,7 +1477,7 @@
  "My lead sources": "मेरे लीड सोर्सेज़",
  "My listings": "मेरी लिस्टिंग",
  "My microsite": "मेरी माइक्रोसाइट",
- "My overview": "मेरा विवरण",
+ "My overview": "मेरा overview",
  "My search": "मेरी खोज",
  "My site visits": "मेरी साइट विज़िट्स",
  "My work": "मेरा काम",
@@ -1764,7 +1764,7 @@
  "Platform": "प्लेटफ़ॉर्म",
  "Platform & sink": "प्लेटफ़ॉर्म और सिंक",
  "Platform administration": "प्लैटफ़ॉर्म प्रशासन",
- "Platform overview": "Platform का Overview",
+ "Platform overview": "Platform overview",
  "Platform का live हाल — users, brokers, revenue और pending काम": "प्लॅटफॉर्मचे थेट विहंगावलोकन — वापरकर्ते, ब्रोकर्स आणि प्रलंबित कामे",
  "Plot area (sq.ft)": "प्लॉट क्षेत्रफल (वर्ग फ़ुट)",
  "Plot length (feet)": "प्लॉट की लंबाई (फ़ुट)",
@@ -3895,5 +3895,11 @@
  "Folder options": "Folder के विकल्प",
  "All records, including older and incomplete entries.": "पुराने और अधूरे entries सहित सभी records।",
  "Client workspace": "Client workspace",
- "Current Hindi and English instructions for inventory folders, Survey, PDF review, conversations, permissions and Web or Android navigation. Private details are concealed in the interface illustrations.": "Inventory folders, Survey, PDF review, बातचीत, permissions तथा Web और Android navigation के लिए मौजूदा Hindi और English निर्देश। Interface illustrations में private details छिपी हैं।"
+ "Current Hindi and English instructions for inventory folders, Survey, PDF review, conversations, permissions and Web or Android navigation. Private details are concealed in the interface illustrations.": "Inventory folders, Survey, PDF review, बातचीत, permissions तथा Web और Android navigation के लिए मौजूदा Hindi और English निर्देश। Interface illustrations में private details छिपी हैं।",
+ "Your conversations": "आपकी बातचीत",
+ "Select a conversation to read and reply.": "पढ़ने और reply करने के लिए conversation चुनें।",
+ "Bulk actions": "एक साथ actions",
+ "Capture": "Capture",
+ "Performance snapshot": "Performance का सार",
+ "Add cover photo": "Cover photo जोड़ें"
 }

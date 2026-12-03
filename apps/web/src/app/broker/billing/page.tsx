@@ -130,7 +130,7 @@ function PaidBilling() {
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-4 text-white">
           <div className="absolute -right-16 -bottom-16 size-56 rounded-full bg-saffron-400/20 blur-3xl" />
           <p className="text-sm text-white/70">Current plan</p>
-          <p className="mt-1 flex items-center gap-2 font-display text-3xl font-extrabold">
+          <p className="mt-1 flex items-center gap-2 font-display text-3xl font-semibold">
             <Crown className="size-7 text-saffron-400" /> {sub?.plan?.name ?? 'Free'}
           </p>
           {sub && (
@@ -186,7 +186,7 @@ function PaidBilling() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-extrabold">Plans</h2>
+        <h2 className="font-display text-xl font-semibold">Plans</h2>
         <div className="flex items-center gap-2">
           <Input
             icon={<TicketPercent className="size-4" />}
@@ -224,9 +224,9 @@ function PaidBilling() {
                   <Sparkles className="size-3" /> Most popular
                 </Badge>
               )}
-              <p className="font-display text-lg font-bold">{p.name}</p>
+              <p className="font-display text-lg font-semibold">{p.name}</p>
               {p.description && <p className="mt-1 text-sm text-muted">{p.description}</p>}
-              <p className="mt-4 font-display text-3xl font-extrabold">
+              <p className="mt-4 font-display text-3xl font-semibold">
                 {price > 0 ? formatINR(price) : '₹0'}
                 <span className="text-sm font-semibold text-muted">/{cycle === 'YEARLY' ? 'year' : 'month'}</span>
               </p>
@@ -261,11 +261,11 @@ function PaidBilling() {
         })}
       </div>
 
-      <h2 className="mt-10 mb-4 font-display text-xl font-extrabold">Payments & invoices</h2>
+      <h2 className="mt-10 mb-4 font-display text-xl font-semibold">Payments & invoices</h2>
       {d.payments.length ? (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold text-subtle uppercase">
+            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold text-subtle uppercase">
               <tr>
                 <SortableTh column="date" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>
                   Date

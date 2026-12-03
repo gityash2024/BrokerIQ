@@ -32,7 +32,7 @@ import { CountUp } from '@/components/motion/reveal';
 import { useFreeMode } from '@/lib/config';
 
 const tip = { contentStyle: { background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 } };
-const PIE = ['#0F766E', '#F59E0B', '#10B981', '#0EA5E9', '#E11D48', '#0F766E'];
+const PIE = ['#4F46E5', '#F59E0B', '#10B981', '#0EA5E9', '#E11D48', '#4F46E5'];
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -76,7 +76,7 @@ export default function AdminDashboard() {
               {missing.map((m: any) => INTEGRATIONS.find((x) => x.key === m.key)?.name ?? m.key).join(', ')} — इनके बिना कुछ features काम नहीं करेंगे।
             </p>
           </div>
-          <Link href="/admin/settings/integrations" className="inline-flex items-center gap-1 text-sm font-bold text-amber-700 dark:text-amber-300">
+          <Link href="/admin/settings/integrations" className="inline-flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-300">
             Credentials center <ArrowRight className="size-4" />
           </Link>
         </motion.div>
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
                     <x.icon className="size-5" />
                   </span>
                   <div className="flex-1">
-                    <p className="font-display text-2xl font-extrabold">{x.n}</p>
+                    <p className="font-display text-2xl font-semibold">{x.n}</p>
                     <p className="text-xs text-muted">{x.label}</p>
                   </div>
                   {x.n > 0 ? (
@@ -142,13 +142,13 @@ export default function AdminDashboard() {
 
           <div className="grid gap-5 xl:grid-cols-3">
             <div className="card p-5 xl:col-span-2">
-              <p className="mb-4 font-display font-bold">पिछले 30 दिन</p>
+              <p className="mb-4 font-display font-semibold">पिछले 30 दिन</p>
               <div className="h-72">
                 <ResponsiveContainer>
                   <AreaChart data={d.series.map((s: any) => ({ ...s, day: formatDate(s.day, { day: 'numeric', month: 'short' }) }))}>
                     <defs>
                       {[
-                        ['u', '#0F766E'],
+                        ['u', '#4F46E5'],
                         ['l', '#F59E0B'],
                         ['d', '#10B981'],
                       ].map(([id, c]) => (
@@ -163,7 +163,7 @@ export default function AdminDashboard() {
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-subtle)' }} axisLine={false} tickLine={false} width={30} />
                     <Tooltip {...tip} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                    <Area type="monotone" dataKey="users" name="Signups" stroke="#0F766E" strokeWidth={2} fill="url(#a-u)" />
+                    <Area type="monotone" dataKey="users" name="Signups" stroke="#4F46E5" strokeWidth={2} fill="url(#a-u)" />
                     <Area type="monotone" dataKey="listings" name="Listings" stroke="#F59E0B" strokeWidth={2} fill="url(#a-l)" />
                     <Area type="monotone" dataKey="leads" name="Leads" stroke="#10B981" strokeWidth={2} fill="url(#a-d)" />
                   </AreaChart>
@@ -171,7 +171,7 @@ export default function AdminDashboard() {
               </div>
             </div>
             <div className="card p-5">
-              <p className="mb-4 font-display font-bold">Plan mix</p>
+              <p className="mb-4 font-display font-semibold">Plan mix</p>
               {d.planMix.length ? (
                 <div className="h-64">
                   <ResponsiveContainer>
@@ -195,7 +195,7 @@ export default function AdminDashboard() {
           <div className="grid gap-5 xl:grid-cols-2">
             {!freeMode && (
               <div className="card p-5">
-                <p className="mb-4 flex items-center gap-2 font-display font-bold">
+                <p className="mb-4 flex items-center gap-2 font-display font-semibold">
                   <BadgeIndianRupee className="size-5 text-emerald-600" /> Revenue (12 महीने)
                 </p>
                 {d.revenue.length ? (
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
               </div>
             )}
             <div className="card p-5">
-              <p className="mb-4 flex items-center gap-2 font-display font-bold">
+              <p className="mb-4 flex items-center gap-2 font-display font-semibold">
                 <Inbox className="size-5 text-brand-600" /> Lead sources (platform-wide, 30d)
               </p>
               {d.leadSources.length ? (
@@ -259,7 +259,7 @@ export default function AdminDashboard() {
           </div>
 
           <div className="card p-5">
-            <p className="mb-3 font-display font-bold">Integrations status</p>
+            <p className="mb-3 font-display font-semibold">Integrations status</p>
             <div className="flex flex-wrap gap-2">
               {d.integrations.map((i: any) => {
                 const def = INTEGRATIONS.find((x) => x.key === i.key);

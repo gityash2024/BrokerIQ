@@ -60,7 +60,7 @@ function OpenNotification() {
   }, [ready, userId, role, id, loaded, config.modules, client, router]);
   return (
     <main className="mx-auto max-w-xl p-8 space-y-4">
-      <h1 className="text-xl font-bold">Notifications</h1>
+      <h1 className="text-xl font-semibold">Notifications</h1>
       {error ? (
         <p role="alert">{error}</p>
       ) : external ? (

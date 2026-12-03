@@ -57,7 +57,7 @@ export default function HealthPage() {
               {d.status === 'ok' ? <CheckCircle2 className="size-7" /> : <AlertTriangle className="size-7" />}
             </span>
             <div>
-              <p className="font-display text-2xl font-extrabold">{d.status === 'ok' ? 'Core platform operational' : 'Degraded'}</p>
+              <p className="font-display text-2xl font-semibold">{d.status === 'ok' ? 'Core platform operational' : 'Degraded'}</p>
               <p className="text-sm text-white/80">Checked {formatDateTime(d.time)}</p>
             </div>
           </motion.div>
@@ -79,7 +79,7 @@ export default function HealthPage() {
           </div>
           <div className="grid gap-5 xl:grid-cols-2">
             <div className="card p-5">
-              <p className="mb-4 flex items-center gap-2 font-display font-bold">
+              <p className="mb-4 flex items-center gap-2 font-display font-semibold">
                 <Server className="size-5" /> Background jobs
               </p>
               <div className="flex flex-wrap gap-2">
@@ -92,7 +92,7 @@ export default function HealthPage() {
               </div>
               {d.failedJobs.length > 0 && (
                 <div className="mt-4 space-y-2">
-                  <p className="text-xs font-bold text-subtle uppercase">Recent failures</p>
+                  <p className="text-xs font-semibold text-subtle uppercase">Recent failures</p>
                   {d.failedJobs.map((j: any) => (
                     <div key={j.id} className="rounded-xl bg-rose-50 px-3 py-2 text-xs dark:bg-rose-500/10">
                       <p className="font-semibold">
@@ -105,7 +105,7 @@ export default function HealthPage() {
               )}
             </div>
             <div className="card p-5">
-              <p className="mb-4 flex items-center gap-2 font-display font-bold">
+              <p className="mb-4 flex items-center gap-2 font-display font-semibold">
                 <Activity className="size-5" /> Integrations
               </p>
               <div className="space-y-1.5">
@@ -133,7 +133,7 @@ export default function HealthPage() {
           </div>
           {d.integrationErrors.length > 0 && (
             <div className="card p-5">
-              <p className="mb-3 font-display font-bold">Recent integration errors</p>
+              <p className="mb-3 font-display font-semibold">Recent integration errors</p>
               <div className="divide-y divide-line text-sm">
                 {d.integrationErrors.map((e: any) => (
                   <div key={e.id} className="flex flex-wrap gap-2 py-2">
@@ -173,7 +173,7 @@ function ErrorsCard() {
   return (
     <div className="card p-5">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <p className="flex flex-1 items-center gap-2 font-display font-bold">
+        <p className="flex flex-1 items-center gap-2 font-display font-semibold">
           <Bug className="size-5 text-rose-500" /> Errors (API · website · app)
         </p>
         <Segmented
@@ -241,7 +241,7 @@ function CostsCard() {
   const d = q.data;
   return (
     <div className="card p-5">
-      <p className="mb-1 flex items-center gap-2 font-display font-bold">
+      <p className="mb-1 flex items-center gap-2 font-display font-semibold">
         <Gauge className="size-5 text-brand-600" /> Cost & usage (free limits)
       </p>
       <p className="mb-4 text-xs text-muted">
@@ -287,7 +287,7 @@ function CostsCard() {
           </div>
           <div className="rounded-xl bg-surface-2 p-4 text-sm">
             <p className="mb-2 font-semibold">Server disk</p>
-            <p className={cn('font-display text-2xl font-extrabold', d.disk >= 85 ? 'text-rose-600' : 'text-emerald-600')}>
+            <p className={cn('font-display text-2xl font-semibold', d.disk >= 85 ? 'text-rose-600' : 'text-emerald-600')}>
               {d.disk != null ? `${d.disk}%` : '—'}
             </p>
             <p className="text-xs text-muted">85% पर alert आता है</p>

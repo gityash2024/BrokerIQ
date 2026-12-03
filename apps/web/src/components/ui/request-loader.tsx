@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 export function InlineLoader({ className, label = 'Loading' }: { className?: string; label?: string }) {
   return (
     <span role="progressbar" aria-label={label} className={cn('biq-loader-inline inline-flex shrink-0 items-center justify-center', className)}>
-      <img src="/product/loading-property.webp" alt="" className="size-full object-contain" width={32} height={22} />
+      <span aria-hidden="true" className="biq-spinner block size-6 max-h-full max-w-full rounded-full border-2 border-line border-t-brand-700" />
     </span>
   );
 }

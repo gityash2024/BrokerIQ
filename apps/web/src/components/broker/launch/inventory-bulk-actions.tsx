@@ -17,6 +17,7 @@ export function InventoryBulkActions({ selected, pageIds, filters, count, onSele
   const [preview, setPreview] = useState<InventoryBulkPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const cache = useQueryClient();
   const entirePage = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const total = all ? count : selected.length;
@@ -47,7 +48,9 @@ export function InventoryBulkActions({ selected, pageIds, filters, count, onSele
   }
 
   if (!count && !selected.length) return null;
-  return <div className="inventory-bulk-toolbar mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+  return <div className="inventory-bulk-toolbar mb-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+    <button type="button" className="inventory-bulk-toggle" aria-expanded={toolsOpen || total > 0 || all} onClick={() => setToolsOpen(!toolsOpen)}>Bulk actions {total > 0 ? `· ${total} selected` : ''}</button>
+    <div className="inventory-bulk-options flex flex-wrap items-center gap-2" data-open={toolsOpen || total > 0 || all}>
     <Button size="sm" variant="secondary" disabled={busy || all || !pageIds.length} onClick={() => onSelect(entirePage
       ? selected.filter((id) => !pageIds.includes(id)) : [...new Set([...selected, ...pageIds])])}>
       {entirePage ? 'Clear this page' : 'Select this page'}
@@ -62,6 +65,7 @@ export function InventoryBulkActions({ selected, pageIds, filters, count, onSele
       {Object.entries(inventoryBulkActions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
     </select>
     <Button size="sm" disabled={busy || !total || !action} onClick={() => void update(false)}>Preview</Button>
+    </div>
     {preview && <Dialog open onOpenChange={(open) => { if (!open && !busy) setPreview(null); }} title={action ? inventoryBulkActions[action] : 'Bulk update'}
       footer={<Button disabled={busy || !preview.rows.length || (preview.withdrawals > 0 && !confirm)}
         onClick={() => void update(true)}>Apply to {preview.rows.length} properties</Button>}>

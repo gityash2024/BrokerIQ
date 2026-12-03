@@ -82,6 +82,7 @@ export function InventoryFoldersPage({
   const [filters, setFilters] = useRouteState<Record<string, string>>('inventory-folders.filters', initial);
   const [advancedDraft, setAdvancedDraft] = useState<Record<string, string> | null>(null);
   const [datesOpen, setDatesOpen] = useState(false);
+  const [refinementsOpen, setRefinementsOpen] = useState(false);
   const [dates, setDates] = useState({ from: '', to: '' });
   const [page, setPage] = useRouteState('inventory-folders.page', 1);
   const [busy, setBusy] = useState('');
@@ -216,7 +217,7 @@ export function InventoryFoldersPage({
   }
 
   return (
-    <div className="inventory-browser space-y-5">
+    <div className="inventory-browser inventory-studio">
       <PageHeader
         title={survey ? 'Survey' : 'Available Inventory'}
         actions={
@@ -227,41 +228,18 @@ export function InventoryFoldersPage({
               sector={sector}
               customFolderId={customFolderId}
             />
-            <InventoryFolderControls
-              onCreated={(folder) =>
-                changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
-              }
-            />
+
           </>
         }
       />
       <InventoryTabs active="/broker/inventory" />
-      <div className="inventory-filters rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl bg-surface-2 p-1" role="group" aria-label="Availability">
-            {(['AVAILABLE', 'RENTED', 'SURVEY'] as const).map((status) => (
-              <button
-                key={status}
-                aria-pressed={mode === status}
-                onClick={() => setShelf(status)}
-                className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${mode === status ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-fg'}`}
-              >
-                {status === 'AVAILABLE' ? 'Available' : status === 'SURVEY' ? 'Survey' : 'Rented out'}
-              </button>
-            ))}
-          </div>
-          {survey ? (
-            <p className="basis-full text-sm text-muted">Call the contact and confirm availability before moving a survey property.</p>
-          ) : (
-            <p className="basis-full text-sm text-muted sm:order-last">
-              Browse properties with complete details. Review older or incomplete records in{' '}
-              <Link href="/broker/inventory/data" className="font-semibold text-brand-600">
-                All Inventory
-              </Link>
-              .
-            </p>
-          )}
-        </div>
+      <div className="inventory-workbench">
+      <aside className="inventory-refinements" aria-label="Inventory filters" data-open={refinementsOpen}>
+        <div className="inventory-refinements-heading"><SlidersHorizontal className="size-4" /><h2>Refine inventory</h2></div>
+        <button type="button" className="inventory-mobile-filters" aria-expanded={refinementsOpen} onClick={() => setRefinementsOpen(!refinementsOpen)}>
+          <SlidersHorizontal className="size-4" /> Filters <ChevronRight className={`ml-auto size-4 ${refinementsOpen ? 'rotate-90' : ''}`} />
+        </button>
+      <div className="inventory-filters">
         {survey && (
           <div className="mt-3 flex gap-2" role="group" aria-label="Survey status">
             <Button
@@ -311,23 +289,11 @@ export function InventoryFoldersPage({
             ))}
           </div>
         )}
-        <div className="mt-4 grid grid-cols-2 items-start gap-2 xl:grid-cols-6">
-          <label className="relative col-span-2 xl:col-span-2">
-            <span className="sr-only">Search inventory</span>
-            <Search className="absolute left-3 top-3 size-4 text-muted" />
-            <input
-              className={inputClass + ' pl-9'}
-              placeholder="Search Property ID, house, sector or contact"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-            />
-          </label>
+        <div className="inventory-refinement-fields">
+
           <input
             aria-label="Sector / locality"
-            className={inputClass + ' col-span-2 xl:col-span-1'}
+            className={inputClass}
             placeholder="Sector / locality"
             value={filters.sector}
             onChange={(event) => {
@@ -369,7 +335,7 @@ export function InventoryFoldersPage({
           </div>
           <button
             type="button"
-            className={inputClass + ' col-span-2 flex items-center gap-2 text-left xl:col-span-1'}
+            className={inputClass + ' flex items-center gap-2 text-left'}
             onClick={() => {
               setDates({ from: filters.dateFrom, to: filters.dateTo });
               setDatesOpen(true);
@@ -380,12 +346,56 @@ export function InventoryFoldersPage({
           <button
             type="button"
             onClick={() => setAdvancedDraft({ ...filters, dateFrom: filter.dateFrom, dateTo: filter.dateTo })}
-            className="inline-flex items-center gap-2 col-span-2 py-1 text-sm font-semibold text-brand-600 xl:col-span-6"
+            className="inventory-advanced-filter inline-flex items-center gap-2 py-2 text-sm font-semibold text-brand-600"
           >
             <SlidersHorizontal className="size-4" /> Advanced filters
           </button>
         </div>
       </div>
+      </aside>
+      <section className="inventory-results" aria-label="Inventory workspace">
+        <div className="inventory-results-top">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-xl bg-surface-2 p-1" role="group" aria-label="Availability">
+            {(['AVAILABLE', 'RENTED', 'SURVEY'] as const).map((status) => (
+              <button
+                key={status}
+                aria-pressed={mode === status}
+                onClick={() => setShelf(status)}
+                className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${mode === status ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-fg'}`}
+              >
+                {status === 'AVAILABLE' ? 'Available' : status === 'SURVEY' ? 'Survey' : 'Rented out'}
+              </button>
+            ))}
+          </div>
+          {survey ? (
+            <p className="basis-full text-sm text-muted">Call the contact and confirm availability before moving a survey property.</p>
+          ) : (
+            <p className="basis-full text-sm text-muted sm:order-last">
+              Browse properties with complete details. Review older or incomplete records in{' '}
+              <Link href="/broker/inventory/data" className="font-semibold text-brand-600">
+                All Inventory
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+        </div>
+        <div className="inventory-search-toolbar">
+          <label className="inventory-search relative">
+            <span className="sr-only">Search inventory</span>
+            <Search className="absolute left-3 top-3 size-4 text-muted" />
+            <input
+              className={inputClass + ' pl-9'}
+              placeholder="Search Property ID, house, sector or contact"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+          </label>          <span className="inventory-view-label"><Folder className="size-4" />{leaf ? 'Property records' : 'Folder explorer'}</span>
+        </div>
       <Dialog
         open={advancedDraft !== null}
         onOpenChange={(open) => {
@@ -410,7 +420,8 @@ export function InventoryFoldersPage({
           </Button>
         </div>
       </Dialog>
-      <nav aria-label="Inventory folder path" className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="inventory-results-heading">
+      <nav aria-label="Inventory folder path" className="inventory-breadcrumb flex flex-wrap items-center gap-2 text-sm">
         <button className="font-semibold text-brand-600" onClick={() => changePath([])}>
           {mode === 'AVAILABLE' ? 'Available' : readableValue(mode)}
         </button>
@@ -426,11 +437,19 @@ export function InventoryFoldersPage({
         )}
       </nav>
       {photoCounts && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <div className="inventory-photo-summary flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
           <span>With photos: {photoCounts.withPhotos}</span>
           <span>Without photos: {photoCounts.withoutPhotos}</span>
         </div>
       )}
+        <div className="inventory-folder-tools">
+            <InventoryFolderControls
+              onCreated={(folder) =>
+                changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+              }
+            />
+        </div>
+      </div>
       {activeQuery.isPending ? (
         <LoadingArtwork label="Loading inventory" />
       ) : activeQuery.isError ? (
@@ -486,7 +505,7 @@ export function InventoryFoldersPage({
                           : inventoryPossessionLabel(item)}
                       </p>
                     )}
-                    {!survey && <p className="text-lg font-bold">{inventoryPrice(item)}</p>}
+                    {!survey && <p className="text-lg font-semibold">{inventoryPrice(item)}</p>}
                     <h3 className="break-words font-semibold">{inventoryCardTitle(item)}</h3>
                     {item.propertyCode && <p className="text-xs text-muted">{item.propertyCode}</p>}
                     <p className="text-sm text-muted">
@@ -557,32 +576,31 @@ export function InventoryFoldersPage({
           )}
         </>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="inventory-folder-list">
+          <div className="inventory-folder-list-head" aria-hidden="true"><span>Folder</span><span>Properties</span><span /></div>
           {folderRows
             .filter((folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()))
             .map((folder) => (
               <button
                 key={folder.key}
                 onClick={() => changePath([...path, folder])}
-                className="inventory-folder group flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left shadow-sm hover:border-brand-500 sm:p-4"
+                className="inventory-folder-row group"
               >
                 <span
                   className={`grid size-10 shrink-0 place-items-center rounded-xl ${folder.count ? 'bg-brand-500/10 text-brand-600' : 'bg-surface-2 text-muted'}`}
                 >
                   <Folder className="size-5" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="break-words text-sm font-semibold">{folder.label}</span>
-                  <span className="block text-xs text-muted">
-                    {folder.count} {folder.count === 1 ? 'property' : 'properties'}
-                  </span>
-                </span>
-                <ChevronRight className="hidden size-4 shrink-0 text-muted sm:block" />
+                <span className="inventory-folder-name">{folder.label}</span>
+                <span className="inventory-folder-count">{folder.count.toLocaleString('en-IN')}<span className="sr-only"> {folder.count === 1 ? 'property' : 'properties'}</span></span>
+                <ChevronRight className="size-4 shrink-0 text-muted" />
               </button>
             ))}
           {!folderRows.length && <p className="col-span-full py-6 text-muted">No folders match this view.</p>}
         </div>
       )}
+      </section>
+      </div>
       <Dialog open={datesOpen} onOpenChange={setDatesOpen} title="Record dates" size="sm">
         <form
           className="space-y-3"

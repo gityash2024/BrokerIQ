@@ -12,7 +12,7 @@ export default function FairRentPage() {
     <PageShell>
       <section className="mesh-hero py-14 text-white">
         <div className="container-x">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Fair rent checker</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">Fair rent checker</h1>
           <p className="mt-2 text-white/75">Sector और BHK चुनें — असली listings से आम किराया देखें।</p>
         </div>
       </section>

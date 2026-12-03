@@ -22,7 +22,7 @@ export default function MyVisitsPage() {
   return (
     <>
       <PageHeader title="Visits & tokens" subtitle="आपकी booked site visits और broker को दिए token का record" />
-      <h2 className="mb-3 font-display text-lg font-bold">Site visits</h2>
+      <h2 className="mb-3 font-display text-lg font-semibold">Site visits</h2>
       {visits.isLoading ? (
         <LoadingArtwork className="h-32" />
       ) : !visits.data?.length ? (
@@ -76,7 +76,7 @@ export default function MyVisitsPage() {
           })}
         </div>
       )}
-      <h2 className="mt-8 mb-3 font-display text-lg font-bold">Token records</h2>
+      <h2 className="mt-8 mb-3 font-display text-lg font-semibold">Token records</h2>
       {tokens.isLoading ? (
         <LoadingArtwork className="h-24" />
       ) : !tokens.data?.length ? (

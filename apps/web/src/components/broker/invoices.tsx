@@ -122,7 +122,7 @@ function InvoicesInner() {
             <div key={i.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-bold">{i.number}</span>
+                  <span className="font-mono font-semibold">{i.number}</span>
                   <Badge tone={TONE[i.status]}>
                     {i.status === 'SENT' ? (i.dueDate && new Date(i.dueDate) < new Date() ? 'Overdue' : 'Pending') : i.status}
                   </Badge>

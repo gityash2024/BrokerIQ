@@ -76,7 +76,7 @@ export default async function SeoRentPage({ params }: { params: Promise<{ slug: 
             {d.locality.name}
           </Link>
         </nav>
-        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl" data-no-i18n>
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl" data-no-i18n>
           {d.title}
         </h1>
         <p className="mt-2 max-w-3xl text-muted">
@@ -100,7 +100,7 @@ export default async function SeoRentPage({ params }: { params: Promise<{ slug: 
         )}
         <section className="mt-12 grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="font-display text-xl font-bold">अक्सर पूछे जाने वाले सवाल</h2>
+            <h2 className="font-display text-xl font-semibold">अक्सर पूछे जाने वाले सवाल</h2>
             <div className="mt-4 space-y-4">
               {faqs.map(([q, a]) => (
                 <div key={q}>
@@ -112,7 +112,7 @@ export default async function SeoRentPage({ params }: { params: Promise<{ slug: 
           </div>
           {d.related.length > 0 && (
             <div>
-              <h2 className="font-display text-xl font-bold">इसी इलाके में और</h2>
+              <h2 className="font-display text-xl font-semibold">इसी इलाके में और</h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {d.related.map((r: any) => (
                   <li key={r.slug}>

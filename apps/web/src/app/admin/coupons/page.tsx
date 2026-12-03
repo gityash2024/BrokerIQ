@@ -14,7 +14,7 @@ export default function Page() {
       itemTitle={(i) => i?.code}
       defaults={{ isActive: true }}
       columns={[
-        { key: 'code', label: 'Code', render: (r) => <span className="font-mono font-bold">{r.code}</span> },
+        { key: 'code', label: 'Code', render: (r) => <span className="font-mono font-semibold">{r.code}</span> },
         { key: 'off', label: 'Discount', render: (r) => (r.percentOff ? `${r.percentOff}%` : r.amountOff ? `₹${r.amountOff}` : '—') },
         { key: 'redeemed', label: 'Used', render: (r) => `${r.redeemed}${r.maxRedemptions ? ` / ${r.maxRedemptions}` : ''}` },
         { key: 'validUntil', label: 'Valid till', render: (r) => (r.validUntil ? formatDate(r.validUntil) : 'No expiry') },

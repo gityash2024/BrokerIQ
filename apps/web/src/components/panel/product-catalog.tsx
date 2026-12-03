@@ -77,7 +77,7 @@ export function ProductCatalog() {
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             {tools.map((tool) => (
               <Link key={tool.href} href={tool.href} onClick={() => setOpen(false)} className="rounded-2xl border border-brand-500/20 bg-brand-500/5 p-4">
-                <p className="flex items-center justify-between gap-3 text-sm font-bold">
+                <p className="flex items-center justify-between gap-3 text-sm font-semibold">
                   {tool.name}
                   <ArrowUpRight className="size-4 shrink-0 text-brand-600" />
                 </p>
@@ -88,7 +88,7 @@ export function ProductCatalog() {
         )}
         {(['ACTIVE', 'COMING_SOON'] as const).map((state) => (
           <section key={state} className="mb-6">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-muted">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
               {state === 'ACTIVE' ? 'Available in your workspace' : 'Coming soon · Product roadmap'}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -99,7 +99,7 @@ export function ProductCatalog() {
                   const content = (
                     <>
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-sm font-bold">{item.name}</h3>
+                        <h3 className="text-sm font-semibold">{item.name}</h3>
                         {state === 'COMING_SOON' ? (
                           <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-surface-2 px-2 py-1 text-[10px] font-semibold text-muted">
                             <Clock3 className="size-3" />

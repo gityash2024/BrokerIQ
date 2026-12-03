@@ -92,7 +92,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             <ThemeToggle className={cn('hidden sm:grid', !solid && 'text-white hover:bg-white/10 hover:text-white')} />
             {!isBroker && !isAdmin && (
               <Button href="/user/post-property" size="sm" variant={solid ? 'accent' : 'accent'} className="hidden sm:inline-flex">
-                <Plus className="size-4" /> Post Property <span className="rounded-md bg-slate-950/10 px-1.5 text-[10px] font-bold">FREE</span>
+                <Plus className="size-4" /> Post Property <span className="rounded-md bg-slate-950/10 px-1.5 text-[10px] font-semibold">FREE</span>
               </Button>
             )}
             {ready && !user && (

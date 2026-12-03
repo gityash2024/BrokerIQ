@@ -48,7 +48,7 @@ function Inner() {
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-brand-800 p-4 text-white">
           <div className="absolute -top-16 -right-10 size-56 rounded-full bg-brand-400/30 blur-3xl" />
           <p className="text-sm text-white/70">Setup progress</p>
-          <p className="mt-1 font-display text-4xl font-extrabold">
+          <p className="mt-1 font-display text-4xl font-semibold">
             {done}
             <span className="text-xl text-white/60"> / {total}</span>
           </p>
@@ -80,7 +80,7 @@ function Inner() {
       <div className="space-y-6">
         {cats.map((c) => (
           <section key={c}>
-            <p className="mb-3 text-xs font-bold tracking-wider text-subtle uppercase">{CATS[c]?.label ?? c}</p>
+            <p className="mb-3 text-xs font-semibold tracking-wider text-subtle uppercase">{CATS[c]?.label ?? c}</p>
             <div className="space-y-3">
               {items
                 .filter((i) => i.category === c)

@@ -72,7 +72,7 @@ export function InventoryOverviewPanel() {
     <section className="card space-y-4 p-4 sm:p-5" aria-label="Firm available inventory">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold">Available inventory</h2>
+          <h2 className="font-display text-lg font-semibold">Available inventory</h2>
           <p className="text-xs text-muted">Your firm's confirmed available properties, sector by sector.</p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls="firm-inventory-overview-details">

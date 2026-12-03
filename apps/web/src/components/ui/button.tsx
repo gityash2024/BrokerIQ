@@ -14,7 +14,7 @@ const variants = {
   danger: 'bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98]',
   success: 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98]',
   whatsapp: 'bg-[#25D366] text-slate-950 hover:bg-[#1fb857] active:scale-[0.98]',
-  link: 'text-brand-600 hover:underline px-0 h-auto',
+  link: 'text-brand-700 hover:underline px-0 h-auto',
 } as const;
 const sizes = {
   xs: 'min-h-7 px-2.5 py-1 text-xs gap-1 rounded-lg',

@@ -84,7 +84,7 @@ export function Empty({
       <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10">
         {icon ?? <Inbox className="size-6" />}
       </div>
-      <h3 className="font-display text-lg font-bold">{title}</h3>
+      <h3 className="font-display text-lg font-semibold">{title}</h3>
       {text && <p className="mt-1 max-w-md text-sm text-muted">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -104,8 +104,8 @@ export function Avatar({ name, src, size = 36, className }: { name?: string | nu
     />
   ) : (
     <span
-      className={cn('grid shrink-0 place-items-center rounded-full font-bold text-white', className)}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: `linear-gradient(135deg, hsl(${hue} 70% 55%), hsl(${(hue + 40) % 360} 70% 45%))` }}
+      className={cn('grid shrink-0 place-items-center rounded-full font-semibold text-white', className)}
+      style={{ width: size, height: size, fontSize: size * 0.38, background: ['#1e1b4b', '#4338CA', '#454540'][hue % 3] }}
     >
       {initials(name)}
     </span>
@@ -118,13 +118,13 @@ export function Logo({ className, light, name = 'BrokerIQ' }: { className?: stri
     <span
       translate="no"
       data-no-i18n
-      className={cn('inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-fg', className)}
+      className={cn('inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight', light ? 'text-white' : 'text-fg', className)}
     >
       <svg viewBox="0 0 64 64" className="size-8 drop-shadow-sm" aria-hidden>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#14b8a6" />
-            <stop offset="1" stopColor="#0f766e" />
+            <stop offset="0" stopColor="#6366f1" />
+            <stop offset="1" stopColor="#4338ca" />
           </linearGradient>
         </defs>
         <rect width="64" height="64" rx="16" fill={`url(#${gradientId})`} />
@@ -170,7 +170,7 @@ export function Stat({
       {icon && <div className={cn('grid size-10 shrink-0 place-items-center rounded-xl', bg)}>{icon}</div>}
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted">{label}</p>
-        <p className="mt-0.5 font-display text-2xl font-bold tracking-tight">{value}</p>
+        <p className="mt-0.5 font-display text-2xl font-semibold tracking-tight">{value}</p>
         {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
       </div>
     </div>

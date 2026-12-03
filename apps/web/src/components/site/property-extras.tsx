@@ -118,8 +118,8 @@ export function MoveInCard({ l }: { l: any }) {
   return (
     <section className="card p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-lg font-bold">पहले महीने का कुल खर्च</h2>
-        <p className="font-display text-2xl font-extrabold">{formatINR(c.total)}</p>
+        <h2 className="font-display text-lg font-semibold">पहले महीने का कुल खर्च</h2>
+        <p className="font-display text-2xl font-semibold">{formatINR(c.total)}</p>
       </div>
       <dl className="mt-3 space-y-1.5 text-sm">
         {c.lines.map((x) => (
@@ -154,7 +154,7 @@ function CommuteCardInner({ l }: { l: any }) {
   return (
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-bold">Office से दूरी</h2>
+        <h2 className="font-display text-lg font-semibold">Office से दूरी</h2>
         <Select className="h-9 w-48" value={hub} onChange={(ev) => (setHub(ev.target.value), localStorage.setItem('biq.officeHub', ev.target.value))}>
           {OFFICE_HUBS.map((x) => (
             <option key={x.key} value={x.key}>
@@ -168,13 +168,13 @@ function CommuteCardInner({ l }: { l: any }) {
           <p className="flex items-center gap-1.5 text-muted">
             <Car className="size-4" /> Car / cab
           </p>
-          <p className="mt-1 font-display text-xl font-bold">~{e.carMin} मिनट</p>
+          <p className="mt-1 font-display text-xl font-semibold">~{e.carMin} मिनट</p>
         </div>
         <div className={cn('rounded-xl border p-3', e.mode === 'metro' ? 'border-brand-500' : 'border-line')}>
           <p className="flex items-center gap-1.5 text-muted">
             <TrainFront className="size-4" /> Metro
           </p>
-          <p className="mt-1 font-display text-xl font-bold">{e.metroMin != null ? `~${e.metroMin} मिनट` : '—'}</p>
+          <p className="mt-1 font-display text-xl font-semibold">{e.metroMin != null ? `~${e.metroMin} मिनट` : '—'}</p>
         </div>
       </div>
       <p className="mt-2 text-xs text-subtle">अनुमानित, peak hours में · {e.km} km सीधी दूरी</p>
@@ -220,7 +220,7 @@ function ResidentReviewsInner({ localitySlug, society, title }: { localitySlug: 
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold">{title ?? (society ? `${society} — रहने वालों की राय` : 'रहने वालों की राय')}</h2>
+        <h2 className="font-display text-xl font-semibold">{title ?? (society ? `${society} — रहने वालों की राय` : 'रहने वालों की राय')}</h2>
         {user && (
           <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
             Review लिखें

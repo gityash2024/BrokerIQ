@@ -268,7 +268,7 @@ function AdminKycManagementView({ user }: { user: any }) {
               )}
             >
               <p className="text-xs font-semibold text-muted">कुल टीम मेंबर्स</p>
-              <p className="mt-0.5 text-xl font-black">{members.length}</p>
+              <p className="mt-0.5 text-xl font-semibold">{members.length}</p>
             </div>
             <div
               onClick={() => setFilter('PENDING')}
@@ -281,7 +281,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">लंबित (Pending)</p>
                 {pendingCount > 0 && <span className="size-2 rounded-full bg-amber-500 animate-ping" />}
               </div>
-              <p className="mt-0.5 text-xl font-black text-amber-600 dark:text-amber-400">{pendingCount}</p>
+              <p className="mt-0.5 text-xl font-semibold text-amber-600 dark:text-amber-400">{pendingCount}</p>
             </div>
             <div
               onClick={() => setFilter('VERIFIED')}
@@ -291,7 +291,7 @@ function AdminKycManagementView({ user }: { user: any }) {
               )}
             >
               <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">प्रमाणित (Verified)</p>
-              <p className="mt-0.5 text-xl font-black text-emerald-600 dark:text-emerald-400">{verifiedCount}</p>
+              <p className="mt-0.5 text-xl font-semibold text-emerald-600 dark:text-emerald-400">{verifiedCount}</p>
             </div>
             <div
               onClick={() => setFilter('REJECTED')}
@@ -301,7 +301,7 @@ function AdminKycManagementView({ user }: { user: any }) {
               )}
             >
               <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">अस्वीकृत (Rejected)</p>
-              <p className="mt-0.5 text-xl font-black text-rose-600 dark:text-rose-400">{rejectedCount}</p>
+              <p className="mt-0.5 text-xl font-semibold text-rose-600 dark:text-rose-400">{rejectedCount}</p>
             </div>
             <div
               onClick={() => setFilter('NOT_SUBMITTED')}
@@ -311,7 +311,7 @@ function AdminKycManagementView({ user }: { user: any }) {
               )}
             >
               <p className="text-xs font-semibold text-muted">जमा नहीं (Not Submitted)</p>
-              <p className="mt-0.5 text-xl font-black text-subtle">{notSubmittedCount}</p>
+              <p className="mt-0.5 text-xl font-semibold text-subtle">{notSubmittedCount}</p>
             </div>
           </div>
 
@@ -407,7 +407,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                 </label>
 
                 {selectedIds.size > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2.5 py-0.5 text-xs font-bold text-brand-600 dark:text-brand-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2.5 py-0.5 text-xs font-semibold text-brand-600 dark:text-brand-400">
                     <span>{selectedIds.size} चयनित (Selected)</span>
                     {selectedDocIds.length === 0 ? (
                       <span className="font-normal text-amber-600 dark:text-amber-400 text-[11px] ml-1">(0 दस्तावेज़ / No Docs)</span>
@@ -426,7 +426,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
               <div className="flex items-center gap-2.5">
                 <span className="font-semibold text-muted">
-                  दिखे <span className="font-bold text-fg">{filteredMembers.length}</span> / {members.length} मेंबर्स
+                  दिखे <span className="font-semibold text-fg">{filteredMembers.length}</span> / {members.length} मेंबर्स
                 </span>
 
                 {!delegated && (
@@ -496,7 +496,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                         <Avatar name={member.name} src={member.avatarUrl} size={48} />
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-bold text-base">{member.name}</p>
+                            <p className="font-semibold text-base">{member.name}</p>
                             <Badge tone={member.role === 'BROKER_ADMIN' ? 'brand' : 'neutral'}>
                               {member.role === 'BROKER_ADMIN' ? 'Admin' : member.role === 'SUB_BROKER_ADMIN' ? 'Sub-Broker Admin' : 'Agent'}
                             </Badge>
@@ -519,15 +519,15 @@ function AdminKycManagementView({ user }: { user: any }) {
                           </p>
                           <div className="mt-2 flex items-center gap-2">
                             {member.kycStatus === 'VERIFIED' ? (
-                              <Badge tone="success" className="font-bold">
+                              <Badge tone="success" className="font-semibold">
                                 <ShieldCheck className="size-3.5 mr-1" /> Verified • प्रमाणित
                               </Badge>
                             ) : member.kycStatus === 'PENDING' ? (
-                              <Badge tone="warning" className="font-bold animate-pulse">
+                              <Badge tone="warning" className="font-semibold animate-pulse">
                                 <Clock className="size-3.5 mr-1" /> Pending Review • समीक्षा लंबित
                               </Badge>
                             ) : member.kycStatus === 'REJECTED' ? (
-                              <Badge tone="danger" className="font-bold">
+                              <Badge tone="danger" className="font-semibold">
                                 <ShieldAlert className="size-3.5 mr-1" /> Rejected • अस्वीकृत
                               </Badge>
                             ) : (
@@ -565,7 +565,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                           <Button
                             access={canApprove}
                             size="sm"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                             loading={
                               reviewMutation.isPending && reviewMutation.variables?.agentId === member.id && reviewMutation.variables?.status === 'VERIFIED'
                             }
@@ -603,13 +603,13 @@ function AdminKycManagementView({ user }: { user: any }) {
                         {/* Aadhaar */}
                         <div className="rounded-xl border border-line bg-surface p-3 flex flex-col justify-between">
                           <div>
-                            <div className="flex items-center justify-between text-xs font-bold text-muted mb-1">
+                            <div className="flex items-center justify-between text-xs font-semibold text-muted mb-1">
                               <span className="flex items-center gap-1">
                                 <CreditCard className="size-3.5 text-saffron-500" /> आधार कार्ड
                               </span>
                               <Badge tone={aadhaar?.status === 'VERIFIED' ? 'success' : 'neutral'}>{aadhaar?.status || 'PENDING'}</Badge>
                             </div>
-                            <p className="font-mono text-xs font-extrabold tracking-wider">
+                            <p className="font-mono text-xs font-semibold tracking-wider">
                               {aadhaar?.docNumber ? aadhaar.docNumber.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3') : 'नंबर दर्ज नहीं'}
                             </p>
                           </div>
@@ -625,7 +625,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                                 alt="Aadhaar Document"
                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                               />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-[11px] font-bold gap-1">
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-[11px] font-semibold gap-1">
                                 <Eye className="size-3" /> फ़ोटो देखें
                               </div>
                             </div>
@@ -652,13 +652,13 @@ function AdminKycManagementView({ user }: { user: any }) {
                         {/* PAN */}
                         <div className="rounded-xl border border-line bg-surface p-3 flex flex-col justify-between">
                           <div>
-                            <div className="flex items-center justify-between text-xs font-bold text-muted mb-1">
+                            <div className="flex items-center justify-between text-xs font-semibold text-muted mb-1">
                               <span className="flex items-center gap-1">
                                 <CreditCard className="size-3.5 text-blue-500" /> पैन कार्ड
                               </span>
                               <Badge tone={pan?.status === 'VERIFIED' ? 'success' : 'neutral'}>{pan?.status || 'PENDING'}</Badge>
                             </div>
-                            <p className="font-mono text-xs font-extrabold tracking-wider">{pan?.docNumber || 'नंबर दर्ज नहीं'}</p>
+                            <p className="font-mono text-xs font-semibold tracking-wider">{pan?.docNumber || 'नंबर दर्ज नहीं'}</p>
                           </div>
 
                           {/* Embedded Photo Thumbnail */}
@@ -672,7 +672,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                                 alt="PAN Document"
                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                               />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-[11px] font-bold gap-1">
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-[11px] font-semibold gap-1">
                                 <Eye className="size-3" /> फ़ोटो देखें
                               </div>
                             </div>
@@ -698,7 +698,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                         {/* Face 1: Straight */}
                         <div className="rounded-xl border border-line bg-surface p-3 flex flex-col justify-between">
-                          <p className="text-xs font-bold text-muted mb-1">फेस: सीधा (Straight)</p>
+                          <p className="text-xs font-semibold text-muted mb-1">फेस: सीधा (Straight)</p>
                           {straight?.fileUrl ? (
                             <div
                               onClick={() => setPreviewPhoto({ title: `${member.name} - फेस लाइवलीनेस (सामने)`, url: straight.fileUrl })}
@@ -710,7 +710,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                                 alt="Straight Face"
                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                               />
-                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-semibold transition-opacity">
                                 <Eye className="size-4 mr-1" /> बड़ा देखें
                               </div>
                             </div>
@@ -721,7 +721,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                         {/* Face 2: Left */}
                         <div className="rounded-xl border border-line bg-surface p-3 flex flex-col justify-between">
-                          <p className="text-xs font-bold text-muted mb-1">फेस: बायाँ (Look Left)</p>
+                          <p className="text-xs font-semibold text-muted mb-1">फेस: बायाँ (Look Left)</p>
                           {left?.fileUrl ? (
                             <div
                               onClick={() => setPreviewPhoto({ title: `${member.name} - फेस लाइवलीनेस (बायाँ)`, url: left.fileUrl })}
@@ -733,7 +733,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                                 alt="Left Face"
                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                               />
-                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-semibold transition-opacity">
                                 <Eye className="size-4 mr-1" /> बड़ा देखें
                               </div>
                             </div>
@@ -744,7 +744,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                         {/* Face 3: Right */}
                         <div className="rounded-xl border border-line bg-surface p-3 flex flex-col justify-between">
-                          <p className="text-xs font-bold text-muted mb-1">फेस: दायाँ (Look Right)</p>
+                          <p className="text-xs font-semibold text-muted mb-1">फेस: दायाँ (Look Right)</p>
                           {right?.fileUrl ? (
                             <div
                               onClick={() => setPreviewPhoto({ title: `${member.name} - फेस लाइवलीनेस (दायाँ)`, url: right.fileUrl })}
@@ -756,7 +756,7 @@ function AdminKycManagementView({ user }: { user: any }) {
                                 alt="Right Face"
                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                               />
-                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                              <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-semibold transition-opacity">
                                 <Eye className="size-4 mr-1" /> बड़ा देखें
                               </div>
                             </div>
@@ -773,7 +773,7 @@ function AdminKycManagementView({ user }: { user: any }) {
 
                     {member.kycStatus === 'REJECTED' && aadhaar?.reviewNote && (
                       <div className="mt-3 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-700 dark:text-rose-300">
-                        <span className="font-bold">अस्वीकृति का कारण: </span> {aadhaar.reviewNote}
+                        <span className="font-semibold">अस्वीकृति का कारण: </span> {aadhaar.reviewNote}
                       </div>
                     )}
                   </div>
@@ -963,7 +963,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold">{org?.name || user?.organization?.name || 'BrokerIQ Firm'}</h3>
+                <h3 className="text-base font-semibold">{org?.name || user?.organization?.name || 'BrokerIQ Firm'}</h3>
                 {isVerified ? (
                   <Badge tone="success">
                     <ShieldCheck className="size-3 mr-1 text-emerald-500" />
@@ -995,7 +995,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           </div>
 
           {isVerified && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
               <Lock className="size-3.5" /> सत्यापित फर्म (Locked)
             </div>
           )}
@@ -1006,7 +1006,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 flex items-start gap-2.5">
             <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs text-emerald-800 dark:text-emerald-200">
-              <p className="font-bold">ब्रोकर फर्म पूरी तरह सत्यापित है</p>
+              <p className="font-semibold">ब्रोकर फर्म पूरी तरह सत्यापित है</p>
               <p className="mt-0.5 text-muted">आपकी फर्म के सभी व्यावसायिक दस्तावेज व RERA लाइसेंस सुपरएडमिन द्वारा जांचे और प्रमाणित किए जा चुके हैं।</p>
             </div>
           </div>
@@ -1016,7 +1016,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 flex items-start gap-2.5">
             <Clock className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 animate-pulse" />
             <div className="text-xs text-amber-800 dark:text-amber-200">
-              <p className="font-bold">सुपरएडमिन समीक्षा लंबित है (Review in Progress)</p>
+              <p className="font-semibold">सुपरएडमिन समीक्षा लंबित है (Review in Progress)</p>
               <p className="mt-0.5">आपके द्वारा सबमिट किए गए फर्म दस्तावेज़ सुपरएडमिन की वेरिफिकेशन कतार में हैं।</p>
             </div>
           </div>
@@ -1026,7 +1026,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="mt-3 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 flex items-start gap-2.5">
             <ShieldAlert className="size-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs text-rose-800 dark:text-rose-200">
-              <p className="font-bold">सुपरएडमिन द्वारा अस्वीकृत (Action Required)</p>
+              <p className="font-semibold">सुपरएडमिन द्वारा अस्वीकृत (Action Required)</p>
               <p className="mt-0.5">
                 {firmData?.reraDocument?.reviewNote ||
                   firmData?.gstDocument?.reviewNote ||
@@ -1044,7 +1044,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div className="flex items-center gap-2">
               <FileCheck className="size-4 text-brand-600" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-muted">1. RERA रजिस्ट्रेशन व सर्टिफिकेट</h4>
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-muted">1. RERA रजिस्ट्रेशन व सर्टिफिकेट</h4>
             </div>
             {firmData?.reraDocument?.status === 'VERIFIED' && <Badge tone="success">Verified RERA</Badge>}
           </div>
@@ -1061,7 +1061,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
             </Field>
 
             <div>
-              <label className="text-xs font-bold text-muted mb-1 block">RERA सर्टिफिकेट दस्तावेज़ (PDF / Image)</label>
+              <label className="text-xs font-semibold text-muted mb-1 block">RERA सर्टिफिकेट दस्तावेज़ (PDF / Image)</label>
               <input
                 type="file"
                 ref={reraInputRef}
@@ -1124,7 +1124,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div className="flex items-center gap-2">
               <CreditCard className="size-4 text-blue-500" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-muted">2. GSTIN / ट्रेड लाइसेंस</h4>
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-muted">2. GSTIN / ट्रेड लाइसेंस</h4>
             </div>
             {firmData?.gstDocument?.status === 'VERIFIED' && <Badge tone="success">Verified GST</Badge>}
           </div>
@@ -1141,7 +1141,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
             </Field>
 
             <div>
-              <label className="text-xs font-bold text-muted mb-1 block">GST / ट्रेड सर्टिफिकेट (PDF / Image)</label>
+              <label className="text-xs font-semibold text-muted mb-1 block">GST / ट्रेड सर्टिफिकेट (PDF / Image)</label>
               <input
                 type="file"
                 ref={gstInputRef}
@@ -1204,7 +1204,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
           <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div className="flex items-center gap-2">
               <CreditCard className="size-4 text-amber-500" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-muted">3. फर्म पैन कार्ड (Company PAN)</h4>
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-muted">3. फर्म पैन कार्ड (Company PAN)</h4>
             </div>
             {firmData?.panDocument?.status === 'VERIFIED' && <Badge tone="success">Verified PAN</Badge>}
           </div>
@@ -1221,7 +1221,7 @@ function FirmKycManagementView({ user, canEdit = true }: { user: any; canEdit?: 
             </Field>
 
             <div>
-              <label className="text-xs font-bold text-muted mb-1 block">कंपनी पैन कार्ड फ़ोटो (PDF / Image)</label>
+              <label className="text-xs font-semibold text-muted mb-1 block">कंपनी पैन कार्ड फ़ोटो (PDF / Image)</label>
               <input
                 type="file"
                 ref={panInputRef}
@@ -1532,7 +1532,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
               <BadgeCheck className="size-8 text-emerald-600 shrink-0" />
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-extrabold text-base">KYC Verified & Locked • पहचान प्रमाणित व सुरक्षित</p>
+                  <p className="font-semibold text-base">KYC Verified & Locked • पहचान प्रमाणित व सुरक्षित</p>
                   <Badge tone="success">Verified</Badge>
                 </div>
                 <p className="text-xs text-muted mt-0.5">आपका KYC एडमिन द्वारा प्रमाणित हो चुका है। सुरक्षा मानकों के कारण अब यह जानकारी बदली नहीं जा सकती।</p>
@@ -1543,7 +1543,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             <div className="flex items-center gap-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 p-5 text-amber-800 dark:text-amber-300">
               <Clock className="size-8 text-amber-600 shrink-0 animate-pulse" />
               <div>
-                <p className="font-extrabold text-base">KYC समीक्षाधीन है (Under Review)</p>
+                <p className="font-semibold text-base">KYC समीक्षाधीन है (Under Review)</p>
                 <p className="text-xs text-muted mt-0.5">आपके दस्तावेज़ और फेस लाइवलीनेस सबमिट हो चुके हैं। ब्रोकर एडमिन द्वारा जल्द ही इसे जाँचा जाएगा।</p>
               </div>
             </div>
@@ -1551,7 +1551,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             <div className="flex items-start gap-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 p-5 text-rose-800 dark:text-rose-300">
               <ShieldAlert className="size-8 text-rose-600 shrink-0" />
               <div className="flex-1">
-                <p className="font-extrabold text-base">KYC Rejected • अस्वीकृत</p>
+                <p className="font-semibold text-base">KYC Rejected • अस्वीकृत</p>
                 <p className="text-xs mt-1 font-semibold">कारण: {kyc?.reviewNote || 'दस्तावेज़ साफ़ नहीं थे या जानकारी मेल नहीं खाती।'}</p>
                 <p className="text-xs text-muted mt-0.5">कृपया नीचे सही आधार व पैन नंबर दर्ज करें और नए सिरे से सबमिट करें।</p>
               </div>
@@ -1560,7 +1560,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             <div className="flex items-center gap-3 rounded-2xl bg-surface-2 p-5 border border-line">
               <Shield className="size-8 text-brand shrink-0" />
               <div>
-                <p className="font-bold text-sm">पहचान सत्यापन आवश्यक</p>
+                <p className="font-semibold text-sm">पहचान सत्यापन आवश्यक</p>
                 <p className="text-xs text-muted mt-0.5">अपनी पहचान की review के लिए नीचे आधार, पैन और कैमरा captures सबमिट करें।</p>
               </div>
             </div>
@@ -1573,7 +1573,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <CreditCard className="size-5 text-saffron-500" />
-                  <h3 className="font-bold text-base">1. Aadhaar Card • आधार कार्ड</h3>
+                  <h3 className="font-semibold text-base">1. Aadhaar Card • आधार कार्ड</h3>
                 </div>
                 {isVerified && (
                   <Badge tone="success">
@@ -1657,7 +1657,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <CreditCard className="size-5 text-blue-500" />
-                  <h3 className="font-bold text-base">2. PAN Card • पैन कार्ड</h3>
+                  <h3 className="font-semibold text-base">2. PAN Card • पैन कार्ड</h3>
                 </div>
                 {isVerified && (
                   <Badge tone="success">
@@ -1734,7 +1734,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             <div className={cn('card p-4 space-y-4', isVerified && 'opacity-90 bg-surface-2/30')}>
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div>
-                  <h3 className="font-bold text-base">3. Face Liveliness • 3-स्टेप चेहरा सत्यापन</h3>
+                  <h3 className="font-semibold text-base">3. Face Liveliness • 3-स्टेप चेहरा सत्यापन</h3>
                   <p className="text-xs text-muted">कैमरे के सामने चेहरा सीधा, बायाँ और दायाँ घुमाकर 3 फ़ोटो लें</p>
                 </div>
                 {isVerified && (
@@ -1758,7 +1758,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
             {/* Submit or Locked state button */}
             <div className="flex items-center justify-end gap-3 pt-2">
               {isVerified ? (
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                   <ShieldCheck className="size-5" /> KYC Verified & Read-Only • बदलाव की अनुमति नहीं है
                 </div>
               ) : (
@@ -1766,7 +1766,7 @@ function AgentKycSubmissionView({ canViewFirm = true }: { canViewFirm?: boolean 
                   type="submit"
                   size="lg"
                   loading={submitMutation.isPending}
-                  className="bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold px-8 shadow-md shadow-brand-600/25 transition-all"
+                  className="bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold px-8 shadow-md shadow-brand-600/25 transition-all"
                 >
                   <ShieldCheck className="size-5" />
                   {reVerify ? 'Submit for re-verification' : isRejected ? 'KYC पुनः सबमिट करें (Resubmit)' : 'KYC सत्यापन के लिए सबमिट करें'}

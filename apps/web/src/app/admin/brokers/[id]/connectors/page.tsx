@@ -40,7 +40,7 @@ function FirmConnectors() {
         {query.data.connectors.map((connector) =>
           connector.key === 'gmail' ? (
             <section key={connector.key} className="card space-y-2 p-5">
-              <h2 className="font-bold">{connector.name}</h2>
+              <h2 className="font-semibold">{connector.name}</h2>
               <p className="text-sm text-muted">
                 {connector.config.configured ? 'Connected' : 'Not connected'} · Gmail consent इसी firm का Broker Admin अपने business mailbox से पूरा करेगा।
               </p>

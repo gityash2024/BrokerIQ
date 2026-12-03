@@ -29,7 +29,7 @@ export function PhotoGallery({ token }: { token: string }) {
   return (
     <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold">{videos.length ? 'Property photos & videos' : 'Property photos'}</h1>
+        <h1 className="font-display text-2xl font-semibold">{videos.length ? 'Property photos & videos' : 'Property photos'}</h1>
         <Button variant="secondary" href={`brokeriq://photos/${token}`}>
           Open in BrokerIQ app
         </Button>

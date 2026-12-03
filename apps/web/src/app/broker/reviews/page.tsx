@@ -44,7 +44,7 @@ export default function ReviewsPage() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
           <div className="card h-fit p-4 text-center">
-            <p className="font-display text-5xl font-extrabold">{avg.toFixed(1)}</p>
+            <p className="font-display text-5xl font-semibold">{avg.toFixed(1)}</p>
             <div className="mt-2 flex justify-center">
               <Stars n={avg} size="size-5" />
             </div>
@@ -95,7 +95,7 @@ function ReviewItem({ r }: { r: any }) {
           {r.comment && <p className="mt-1.5 text-sm leading-6">{r.comment}</p>}
           {r.reply && !open && (
             <div className="mt-3 rounded-xl border-l-4 border-brand-500 bg-surface-2 px-4 py-2.5 text-sm">
-              <p className="text-xs font-bold text-brand-600">आपका जवाब</p>
+              <p className="text-xs font-semibold text-brand-600">आपका जवाब</p>
               <p className="mt-0.5">{r.reply}</p>
             </div>
           )}

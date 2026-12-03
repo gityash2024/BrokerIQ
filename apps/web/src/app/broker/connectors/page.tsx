@@ -92,7 +92,7 @@ function ConnectorsInner() {
         <div className="absolute -top-20 -right-20 size-72 rounded-full bg-white/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center">
           <div className="shrink-0 lg:w-80">
-            <p className="font-display text-3xl font-extrabold">{totalImported.toLocaleString('en-IN')}</p>
+            <p className="font-display text-3xl font-semibold">{totalImported.toLocaleString('en-IN')}</p>
             <p className="text-sm text-white/80">connectors से अब तक आई leads · duplicate phone अपने आप merge होते हैं</p>
           </div>
           <div className="flex flex-1 flex-wrap gap-2 lg:justify-end">
@@ -117,7 +117,7 @@ function ConnectorsInner() {
           {(d.portalStats as any[]).map((p) => (
             <div key={p.source} className="card p-4">
               <p className="truncate text-xs font-semibold text-muted">{LEAD_SOURCE_LABELS[p.source as LeadSource] ?? p.source}</p>
-              <p className="mt-1 font-display text-2xl font-extrabold">{p.week}</p>
+              <p className="mt-1 font-display text-2xl font-semibold">{p.week}</p>
               <p className="text-xs text-muted">7 दिन में leads · आज {p.today}</p>
               {p.medianResponseMin != null && (
                 <p className="mt-1 text-xs text-muted">
@@ -140,7 +140,7 @@ function ConnectorsInner() {
           if (c.key === 'gmail')
             return (
               <div key="gmail" className="card space-y-3 p-5">
-                <h2 className="font-bold">Gmail · client Inbox</h2>
+                <h2 className="font-semibold">Gmail · client Inbox</h2>
                 <p className="text-sm text-muted">{c.description}</p>
                 <p className="text-sm">{c.config?.configured ? `Connected: ${c.config.fields?.mailboxEmail || ''}` : 'Business Gmail connect करें।'}</p>
                 <div className="flex gap-2">
@@ -267,7 +267,7 @@ function ConnectorsInner() {
                 {ICONS[c.key]}
               </div>
               <div className="flex-1">
-                <p className="font-bold">{c.name}</p>
+                <p className="font-semibold">{c.name}</p>
                 <p className="text-sm text-muted">{c.description}</p>
               </div>
               {c.config?.configured ? (
@@ -288,7 +288,7 @@ function ConnectorsInner() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display font-bold">Universal lead webhook</p>
+                <p className="font-display font-semibold">Universal lead webhook</p>
                 {d.webhook.state ? <Badge tone="success">{d.webhook.state.leadsImported} leads</Badge> : <Badge>Ready</Badge>}
               </div>
               <p className="mt-0.5 text-sm text-muted">
@@ -364,7 +364,7 @@ function PreviewDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v
         {res !== undefined &&
           (res?.phone ? (
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-500/30 dark:bg-emerald-500/10">
-              <p className="mb-2 flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
+              <p className="mb-2 flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="size-4" /> Lead मिली — {LEAD_SOURCE_LABELS[res.source as LeadSource] ?? res.source ?? 'Generic email'}
               </p>
               <dl className="grid grid-cols-[120px_1fr] gap-y-1">

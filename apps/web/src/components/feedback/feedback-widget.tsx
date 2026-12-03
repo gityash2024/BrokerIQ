@@ -151,7 +151,7 @@ export function FeedbackWidget() {
             >
               <div className="mb-4 flex items-start justify-between">
                 <div>
-                  <h3 className="font-display text-lg font-bold">आपकी राय ज़रूरी है 💬</h3>
+                  <h3 className="font-display text-lg font-semibold">आपकी राय ज़रूरी है 💬</h3>
                   <p className="text-sm text-muted">
                     Bug, नया feature या सुझाव —{' '}
                     <a href="/feedback" className="text-brand-600">

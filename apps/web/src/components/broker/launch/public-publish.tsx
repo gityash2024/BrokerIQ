@@ -176,7 +176,7 @@ export function PublicPublish({ item, onDone }: { item: LedgerItem; onDone: () =
           {preview && (
             <section className="card space-y-3 p-5">
               <p className="section-kicker">CUSTOMER PREVIEW</p>
-              <h3 className="font-display text-xl font-bold">{value.title}</h3>
+              <h3 className="font-display text-xl font-semibold">{value.title}</h3>
               <p className="text-sm">
                 ₹{Number(value.price).toLocaleString('en-IN')}
                 {item.purpose === 'RENT' ? '/month' : ''} · {locs.data?.find((l) => l.id === value.localityId)?.name}

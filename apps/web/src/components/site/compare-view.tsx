@@ -55,7 +55,7 @@ export function CompareView() {
                   </p>
                 </Link>
                 <p className="text-xs text-muted">{l.locality?.name}</p>
-                {l.price === cheapest && <p className="text-xs font-bold text-emerald-600">सबसे कम किराया</p>}
+                {l.price === cheapest && <p className="text-xs font-semibold text-emerald-600">सबसे कम किराया</p>}
               </th>
             ))}
           </tr>

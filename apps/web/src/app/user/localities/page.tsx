@@ -15,7 +15,7 @@ export default async function LocalitiesPage() {
     <PageShell>
       <section className="mesh-hero relative -mt-px overflow-hidden py-16 text-white">
         <div className="container-x relative">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Gurgaon, sector by sector</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">Gurgaon, sector by sector</h1>
           <p className="mt-2 max-w-2xl text-white/75">{locs.length} localities — हर sector की live listings, औसत ₹/sq.ft और neighbourhood guide।</p>
         </div>
       </section>

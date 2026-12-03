@@ -98,7 +98,7 @@ export function ContactCard({ listing }: { listing: any }) {
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">
             {org ? 'Broker' : listing.postedByType === 'BUILDER' ? 'Builder' : 'Owner'}
           </p>
-          <p className="flex items-center gap-1 truncate font-display text-lg font-bold">
+          <p className="flex items-center gap-1 truncate font-display text-lg font-semibold">
             {org ? (
               <a href={`/brokers/${org.slug}`} className="hover:text-brand-600">
                 {org.name}
@@ -195,7 +195,7 @@ export function ContactCard({ listing }: { listing: any }) {
                 enquire();
               }}
             >
-              <p className="font-display font-bold">Details मँगाएँ</p>
+              <p className="font-display font-semibold">Details मँगाएँ</p>
               <Input placeholder="आपका नाम" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
               <Input placeholder="Mobile number" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
               <Textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />

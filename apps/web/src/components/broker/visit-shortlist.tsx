@@ -10,7 +10,7 @@ export function VisitShortlist({ visits, canEdit, onChange }: { visits: VisitPro
   const completed = visits.filter((visit) => visit.status === 'COMPLETED' && visitShortlistStops(visit.propertySnapshot).length);
   return (
     <section className="card space-y-4 p-5" aria-label="Shortlisted properties">
-      <h3 className="font-display font-bold">Shortlisted properties</h3>
+      <h3 className="font-display font-semibold">Shortlisted properties</h3>
       {!completed.length && <p className="text-sm text-muted">There are no properties on this lead’s completed visits.</p>}
       {completed.map((visit) => (
         <ShortlistVisit key={visit.id + ':' + visit.updatedAt} visit={visit} canEdit={canEdit} onChange={onChange} />

@@ -268,7 +268,7 @@ export default function FollowUpsPage() {
         <div className="space-y-7">
           {groups.map(([k, items]) => (
             <section key={k}>
-              <p className={cn('mb-2.5 text-xs font-bold tracking-wider uppercase', k === 'Overdue' ? 'text-rose-600' : 'text-subtle')}>
+              <p className={cn('mb-2.5 text-xs font-semibold tracking-wider uppercase', k === 'Overdue' ? 'text-rose-600' : 'text-subtle')}>
                 {k} · {items.length}
               </p>
               <div className="space-y-2.5">

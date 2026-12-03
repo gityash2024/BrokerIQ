@@ -26,7 +26,7 @@ export default function InvitePage() {
       ) : (
         <div className="grid max-w-4xl gap-5 lg:grid-cols-[1.4fr_1fr]">
           <div className="card space-y-4 p-4">
-            <p className="flex items-center gap-2 font-display font-bold">
+            <p className="flex items-center gap-2 font-display font-semibold">
               <Gift className="size-5 text-brand-600" /> आपका invite link
             </p>
             <CopyField label="Link" value={r.url} />

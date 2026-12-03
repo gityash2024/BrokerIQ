@@ -28,7 +28,7 @@ export default async function PostPage({ params }: Props) {
         <p className="text-sm text-muted">
           {formatDate(p.publishedAt)} {p.author?.name ? `· ${p.author.name}` : ''}
         </p>
-        <h1 className="mt-2 font-display text-4xl leading-tight font-extrabold tracking-tight">{p.title}</h1>
+        <h1 className="mt-2 font-display text-4xl leading-tight font-semibold tracking-tight">{p.title}</h1>
         {p.coverUrl && <img src={img(p.coverUrl, 1400)} alt="" className="mt-8 w-full rounded-3xl" />}
         <div className="prose-cms mt-8" dangerouslySetInnerHTML={{ __html: p.content }} />
       </article>

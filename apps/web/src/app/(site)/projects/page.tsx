@@ -28,7 +28,7 @@ export default function ProjectsPage({ searchParams }: { searchParams?: Promise<
     <PageShell>
       <section className="mesh-hero py-16 text-white">
         <div className="container-x">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">New projects in Gurgaon</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">New projects in Gurgaon</h1>
           <p className="mt-2 text-white/75">RERA registered launches — prices, configurations, possession और brochures।</p>
         </div>
       </section>

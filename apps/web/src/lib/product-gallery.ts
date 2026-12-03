@@ -1,46 +1,42 @@
 const web = (file: string, label: string) => ({
-  src: `/product/web57-${file}.jpg`,
+  src: `/product/ui123-web-${file}.webp`,
   label,
-  caption: 'Web 2.3.16 · Isolated QA workspace',
+  caption: 'Current Web interface · Private details concealed',
 });
 
 const android = (file: string, label: string) => ({
-  src: `/product/android57-${file}.png`,
+  src: `/product/ui123-native-${file}.webp`,
   label,
-  caption: 'Android Build 57 UI · Isolated QA emulator',
+  caption: 'Current Android interface · Blank workflow form',
 });
 
+// Actual current UI captures; provenance: docs/ui-redesign-20261203/GALLERY-PROVENANCE.json.
+// Download and release information continues to come from the verified release manifest.
 export const productGalleries = [
-  { title: 'Customer portal', screenshots: [web('customer', 'Explore the property marketplace')] },
+  { title: 'Customer portal', screenshots: [web('customer', 'Fair-rent calculator')] },
   {
     title: 'Broker workspace',
     screenshots: [
-      web('broker-access', 'Today’s Focus dashboard'),
-      web('broker-inventory', 'Inventory and filters'),
-      web('broker-leads', 'Lead inbox and actions'),
-      web('broker-inbox', 'Inbox channels'),
+      web('broker-inventory', 'Add property and organise inventory'),
+      web('broker-capture', 'Capture and review source documents'),
+      web('broker-requirement', 'Record a client requirement'),
     ],
   },
   {
     title: 'Android app',
     mobile: true,
     screenshots: [
-      android('login', 'Sign in and password visibility'),
-      android('access', 'Today’s Focus'),
-      android('inventory', 'Mobile inventory'),
-      android('leads', 'Leads and compact header'),
-      android('lead-detail', 'Lead contact actions'),
-      android('inbox', 'Inbox channels'),
-      android('notifications', 'Notification centre'),
+      android('000-add-property', 'Native property form'),
+      android('001-capture', 'Mobile document capture'),
+      android('002-features', 'Workspace navigation and tools'),
+      android('003-privacy', 'Privacy and permission choices'),
     ],
   },
   {
     title: 'Super Admin',
     screenshots: [
-      web('admin-access', 'Platform overview and sidebar'),
-      web('admin-records', 'Business records by firm'),
-      web('admin-policy', 'Modules and role permissions'),
-      web('admin-operations', 'System workspace'),
+      web('admin-modules', 'Modules and role permissions'),
+      web('admin-system', 'System workspace'),
     ],
   },
 ];

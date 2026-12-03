@@ -35,8 +35,8 @@ export default function InviteBrokersPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-600 p-4 text-white">
               <div className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10 blur-3xl" />
               <Gift className="size-8" />
-              <p className="mt-3 font-display text-2xl font-extrabold">आपका invite code</p>
-              <p className="mt-1 font-mono text-3xl font-black tracking-widest" data-no-i18n>
+              <p className="mt-3 font-display text-2xl font-semibold">आपका invite code</p>
+              <p className="mt-1 font-mono text-3xl font-semibold tracking-widest" data-no-i18n>
                 {d.code}
               </p>
               {d.grant && (
@@ -55,7 +55,7 @@ export default function InviteBrokersPage() {
               </div>
             </div>
             <div className="card p-5">
-              <p className="font-display font-bold">आपके जोड़े हुए brokers ({d.joined.length})</p>
+              <p className="font-display font-semibold">आपके जोड़े हुए brokers ({d.joined.length})</p>
               {d.joined.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">अभी कोई नहीं — link share कीजिए।</p>
               ) : (
@@ -77,7 +77,7 @@ export default function InviteBrokersPage() {
             </div>
           </div>
           <div className="card h-fit p-5">
-            <p className="flex items-center gap-2 font-display font-bold">
+            <p className="flex items-center gap-2 font-display font-semibold">
               <Trophy className="size-5 text-saffron-500" /> Top inviters
             </p>
             {d.leaderboard.length === 0 ? (
@@ -86,7 +86,7 @@ export default function InviteBrokersPage() {
               <ol className="mt-3 space-y-2">
                 {d.leaderboard.map((r: any, i: number) => (
                   <li key={r.org.id} className="flex items-center gap-3">
-                    <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs font-bold">{i + 1}</span>
+                    <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs font-semibold">{i + 1}</span>
                     <Avatar name={r.org.name} src={r.org.logoUrl} size={30} />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold" data-no-i18n>
                       {r.org.name}

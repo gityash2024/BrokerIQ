@@ -57,7 +57,7 @@ export function HeroSection({ s }: { s: any }) {
           </span>
           <h1
             data-no-i18n={lang ? '' : undefined}
-            className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-white sm:text-6xl"
+            className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-white sm:text-6xl"
           >
             {title?.includes(city) ? (
               <>
@@ -97,7 +97,7 @@ export function HeroSection({ s }: { s: any }) {
               .filter(([n]) => showStat(n))
               .map(([n, label]) => (
                 <div key={label as string}>
-                  <p className="font-display text-3xl font-extrabold">
+                  <p className="font-display text-3xl font-semibold">
                     <CountUp to={Number(n)} suffix="+" />
                   </p>
                   <p className="text-sm text-white/60">{label}</p>
@@ -278,7 +278,7 @@ export function ToolsSection({ s }: { s: any }) {
               <span className={`grid size-12 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-lg ${t.c}`}>
                 <t.icon className="size-6" />
               </span>
-              <h3 className="mt-4 font-display text-lg font-bold">{t.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-semibold">{t.title}</h3>
               <p className="mt-1 text-sm text-muted">{t.text}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
                 Calculate <ArrowRight className="size-4 transition group-hover:translate-x-1" />
@@ -301,7 +301,7 @@ export function WhyUsSection({ s }: { s: any }) {
           <div className="absolute -top-24 -right-24 size-72 rounded-full bg-brand-600/40 blur-3xl" />
           <div className="absolute -bottom-24 -left-24 size-72 rounded-full bg-saffron-500/20 blur-3xl" />
           <div className="relative">
-            <h2 className="font-display text-3xl font-extrabold">{s.title}</h2>
+            <h2 className="font-display text-3xl font-semibold">{s.title}</h2>
             {s.subtitle && <p className="mt-2 text-white/60">{s.subtitle}</p>}
             <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {items.map((it, i) => {
@@ -310,7 +310,7 @@ export function WhyUsSection({ s }: { s: any }) {
                   <StaggerItem key={i}>
                     <div className="h-full rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
                       <Icon className="size-7 text-saffron-400" />
-                      <h3 className="mt-3 font-display font-bold">{it.title}</h3>
+                      <h3 className="mt-3 font-display font-semibold">{it.title}</h3>
                       <p className="mt-1 text-sm text-white/65">{it.text}</p>
                     </div>
                   </StaggerItem>
@@ -359,7 +359,7 @@ export function AppDownloadSection({ s }: { s: any }) {
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <div>
               <Smartphone className="size-10 text-saffron-400" />
-              <h2 className="mt-4 font-display text-3xl font-extrabold">{s.title}</h2>
+              <h2 className="mt-4 font-display text-3xl font-semibold">{s.title}</h2>
               <p className="mt-2 text-white/75">{s.subtitle}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 {app.playStoreUrl && (
@@ -406,7 +406,7 @@ export function BlogSection({ s }: { s: any }) {
                 {p.coverUrl && <img src={p.coverUrl} alt={p.title} loading="lazy" className="h-full w-full object-cover" />}
               </div>
               <div className="p-5">
-                <h3 className="font-display font-bold group-hover:text-brand-600">{p.title}</h3>
+                <h3 className="font-display font-semibold group-hover:text-brand-600">{p.title}</h3>
                 {p.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.excerpt}</p>}
               </div>
             </Link>
@@ -425,10 +425,10 @@ export function CtaBannerSection({ s }: { s: any }) {
           <div className="absolute -top-20 -right-10 size-64 rounded-full bg-saffron-400/30 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                 <IndianRupee className="size-3.5" /> Brokers के लिए
               </span>
-              <h2 className="mt-3 font-display text-3xl font-extrabold">{s.title}</h2>
+              <h2 className="mt-3 font-display text-3xl font-semibold">{s.title}</h2>
               <p className="mt-2 text-muted">{s.subtitle}</p>
             </div>
             <Button href={s.config?.ctaLink ?? '/for-brokers'} size="lg">
@@ -452,7 +452,7 @@ export function BannerSection({ s }: { s: any }) {
       {(s.title || s.subtitle) && (
         <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-black/10 to-transparent p-6 sm:p-10">
           <div>
-            {s.title && <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">{s.title}</h2>}
+            {s.title && <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">{s.title}</h2>}
             {s.subtitle && <p className="mt-1 max-w-xl text-white/85">{s.subtitle}</p>}
           </div>
         </div>

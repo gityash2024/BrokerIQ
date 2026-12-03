@@ -107,7 +107,7 @@ function Editor({ member }: { member: Member }) {
           <div className="card flex flex-wrap items-center gap-4 p-5">
             <Avatar name={member.name} src={member.avatarUrl} size={56} />
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">{member.name}</h1>
+              <h1 className="text-2xl font-semibold">{member.name}</h1>
               <p className="text-sm text-muted">
                 {member.email} · {member.phone || 'फोन उपलब्ध नहीं'}
               </p>
@@ -145,7 +145,7 @@ function Editor({ member }: { member: Member }) {
           {!owner && (
             <div className="grid gap-5 md:grid-cols-2">
               <section className="card space-y-3 p-5">
-                <h2 className="flex items-center gap-2 font-bold">
+                <h2 className="flex items-center gap-2 font-semibold">
                   <MapPin className="size-4" /> पिछली दर्ज लोकेशन
                 </h2>
                 {loc ? (
@@ -164,7 +164,7 @@ function Editor({ member }: { member: Member }) {
                 )}
               </section>
               <section className="card space-y-3 p-5">
-                <h2 className="flex items-center gap-2 font-bold">
+                <h2 className="flex items-center gap-2 font-semibold">
                   <ShieldCheck className="size-4" /> KYC और समय
                 </h2>
                 <Badge>{member.kycStatus}</Badge>
@@ -199,7 +199,7 @@ function Editor({ member }: { member: Member }) {
               });
             }}
           >
-            <h2 className="font-bold">{owner ? 'Owner profile' : 'प्रोफाइल और मासिक लक्ष्य'}</h2>
+            <h2 className="font-semibold">{owner ? 'Owner profile' : 'प्रोफाइल और मासिक लक्ष्य'}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="नाम">
                 <Input value={name} minLength={2} required disabled={!canEdit} onChange={(e) => setName(e.target.value)} />

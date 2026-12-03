@@ -10,7 +10,7 @@ export function AuthShell({ children, title, subtitle }: { children: React.React
           <Logo light />
         </Link>
         <div className="my-auto max-w-md">
-          <h2 className="font-display text-4xl leading-tight font-extrabold">
+          <h2 className="font-display text-4xl leading-tight font-semibold">
             Gurgaon की हर property, <span className="text-saffron-300">एक ही जगह</span>
           </h2>
           <ul className="mt-8 space-y-5">
@@ -39,7 +39,7 @@ export function AuthShell({ children, title, subtitle }: { children: React.React
           <Link href="/" className="mb-8 inline-block lg:hidden">
             <Logo />
           </Link>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-muted">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>

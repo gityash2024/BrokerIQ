@@ -94,7 +94,7 @@ export async function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h4 className="font-display text-sm font-bold tracking-wide uppercase">{title}</h4>
+      <h4 className="font-display text-sm font-semibold tracking-wide uppercase">{title}</h4>
       <ul className="mt-4 space-y-2.5">
         {links.map(([href, label]) => (
           <li key={href}>

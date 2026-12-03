@@ -222,7 +222,7 @@ export function ListingForm({
             >
               <span
                 className={cn(
-                  'grid size-9 place-items-center rounded-full text-sm font-bold transition',
+                  'grid size-9 place-items-center rounded-full text-sm font-semibold transition',
                   i < step ? 'bg-emerald-500 text-white' : i === step ? 'bg-brand-600 text-white ring-4 ring-brand-500/20' : 'bg-surface-2 text-subtle',
                 )}
               >
@@ -253,7 +253,7 @@ export function ListingForm({
         >
           {step === 0 && (
             <>
-              <h2 className="font-display text-2xl font-bold">किराये पर क्या देना है?</h2>
+              <h2 className="font-display text-2xl font-semibold">किराये पर क्या देना है?</h2>
               <div>
                 <p className="mb-2 text-sm font-semibold">Category</p>
                 <div className="grid grid-cols-2 gap-3">
@@ -293,7 +293,7 @@ export function ListingForm({
 
           {step === 1 && (
             <>
-              <h2 className="font-display text-2xl font-bold">Property कहाँ है?</h2>
+              <h2 className="font-display text-2xl font-semibold">Property कहाँ है?</h2>
               <Field label="Sector / Locality" required>
                 <Input
                   icon={<MapPin className="size-4" />}
@@ -354,7 +354,7 @@ export function ListingForm({
 
           {step === 2 && (
             <>
-              <h2 className="font-display text-2xl font-bold">Property details</h2>
+              <h2 className="font-display text-2xl font-semibold">Property details</h2>
               {cat === 'RESIDENTIAL' && v.propertyType !== 'PG' && (
                 <div>
                   <p className="mb-2 text-sm font-semibold">
@@ -473,7 +473,7 @@ export function ListingForm({
 
           {step === 3 && (
             <>
-              <h2 className="font-display text-2xl font-bold">Price और photos</h2>
+              <h2 className="font-display text-2xl font-semibold">Price और photos</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label={v.purpose === 'RENT' ? 'Monthly rent (₹)' : 'Expected price (₹)'}
@@ -534,7 +534,7 @@ export function ListingForm({
 
           {step === 4 && (
             <>
-              <h2 className="font-display text-2xl font-bold">Review और description</h2>
+              <h2 className="font-display text-2xl font-semibold">Review और description</h2>
               <Field label="Title" hint="खाली छोड़ें तो अपने-आप बनेगा">
                 <Input
                   value={v.title ?? ''}

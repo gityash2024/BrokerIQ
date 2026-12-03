@@ -32,7 +32,7 @@ export default function InspectionPage({ params }: { params: Promise<{ token: st
           <>
             <div className="card p-5">
               <p className="text-xs text-muted">{v.kind === 'MOVE_IN' ? 'Move-in' : 'Move-out'} checklist</p>
-              <h1 className="font-display text-xl font-extrabold" data-no-i18n>
+              <h1 className="font-display text-xl font-semibold" data-no-i18n>
                 {v.property}
               </h1>
               <p className="text-sm text-muted">
@@ -99,7 +99,7 @@ export default function InspectionPage({ params }: { params: Promise<{ token: st
                       − <span data-no-i18n>{d.reason}</span>: {formatINR(d.amount)}
                     </p>
                   ))}
-                  <p className="font-bold">Refund: {formatINR(v.refundAmount ?? 0)}</p>
+                  <p className="font-semibold">Refund: {formatINR(v.refundAmount ?? 0)}</p>
                 </div>
               )}
               <p className="text-xs text-muted">आख़िरी बदलाव: {formatDate(v.updatedAt)}</p>

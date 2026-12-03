@@ -349,7 +349,7 @@ export default function ScannerPage() {
           ) : (
             <div className="card overflow-hidden">
               <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
-                <p className="font-display font-bold">
+                <p className="font-display font-semibold">
                   {rows.length} {rows.length === 1 ? 'row' : 'rows'}
                 </p>
                 <p className="text-xs text-muted">Locality और price हर row में ज़रूरी हैं</p>
@@ -370,7 +370,7 @@ export default function ScannerPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[1320px] text-sm">
-                  <thead className="bg-surface-2/60 text-left text-[11px] font-bold tracking-wide text-subtle uppercase">
+                  <thead className="bg-surface-2/60 text-left text-[11px] font-semibold tracking-wide text-subtle uppercase">
                     <tr>
                       {[
                         '',

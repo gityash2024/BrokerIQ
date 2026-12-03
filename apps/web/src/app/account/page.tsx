@@ -36,7 +36,7 @@ export default function AccountHome() {
       {recent.data && recent.data.length > 0 && (
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
               <Clock className="size-5 text-brand-600" /> Recently viewed
             </h2>
           </div>
@@ -49,14 +49,14 @@ export default function AccountHome() {
       )}
       <section className="grid gap-5 lg:grid-cols-2">
         <div className="card p-4">
-          <h3 className="font-display text-lg font-bold">Property खोज रहे हैं?</h3>
+          <h3 className="font-display text-lg font-semibold">Property खोज रहे हैं?</h3>
           <p className="mt-1 text-sm text-muted">अपनी requirement के हिसाब से search save करें — नई property आते ही alert मिलेगा।</p>
           <Button href="/rent" className="mt-4">
             Search properties <ArrowRight className="size-4" />
           </Button>
         </div>
         <div className="card bg-gradient-to-br from-saffron-50 to-transparent p-4 dark:from-saffron-500/10">
-          <h3 className="font-display text-lg font-bold">Property बेचनी या किराये पर देनी है?</h3>
+          <h3 className="font-display text-lg font-semibold">Property बेचनी या किराये पर देनी है?</h3>
           <p className="mt-1 text-sm text-muted">Free में post करें और सीधे buyers/tenants से enquiries पाएँ।</p>
           <Button href="/post-property" variant="accent" className="mt-4">
             Post property FREE

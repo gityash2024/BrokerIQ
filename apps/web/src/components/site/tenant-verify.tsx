@@ -33,7 +33,7 @@ export function TenantVerifyCard() {
   return (
     <div className="card mt-6 space-y-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 font-display text-lg font-bold">
+        <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
           <Briefcase className="size-5 text-brand-600" /> Verified tenant
         </h3>
         {d?.tenantVerifiedAt ? (

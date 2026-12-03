@@ -656,7 +656,7 @@ export function PropertyForm({
           {error}
         </p>
       )}
-      <div className="sticky -bottom-6 -mx-6 border-t border-line bg-surface/95 p-4 backdrop-blur">
+      <div className="workspace-savebar sticky -bottom-6 -mx-6 border-t border-line bg-surface/95 p-4 backdrop-blur">
         <button
           disabled={busy || uploading || readingLocation}
           className="min-h-11 w-full rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"

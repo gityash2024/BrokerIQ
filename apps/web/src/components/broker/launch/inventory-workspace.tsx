@@ -11,7 +11,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle } from 'lucide-react';
+import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle, UserRound, Flame } from 'lucide-react';
 import { type LedgerItem, type PagedLedger, INVENTORY_FILTER_LABELS, formatINR } from '@brokeriq/shared';
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
@@ -167,7 +167,7 @@ function LedgerInner() {
   const count = Object.values(filters).filter(Boolean).length;
   const availableView = !isSuper && filters.folderMode === 'AVAILABLE';
   return (
-    <>
+    <div className="inventory-ledger-studio">
       <PageHeader
         title={isSuper ? 'All firms · Inventory' : availableView ? 'Available Inventory' : 'All Inventory'}
         subtitle={
@@ -175,7 +175,7 @@ function LedgerInner() {
             ? undefined
             : availableView
               ? 'Confirmed available properties matching your selected sector and filters.'
-              : 'Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.'
+              : 'All records, including older and incomplete entries.'
         }
         actions={
           <>
@@ -202,7 +202,7 @@ function LedgerInner() {
         }
       />
       {!isSuper && <InventoryTabs active={availableView ? "/broker/inventory" : "/broker/inventory/data"} />}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/80 px-4 py-2 text-xs shadow-sm">
+      <div className="inventory-ledger-summary">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="font-semibold text-fg">
             <b>{stats.data?.total == null ? '—' : Number(stats.data.total).toLocaleString('en-IN')}</b>{' '}
@@ -271,7 +271,7 @@ function LedgerInner() {
             filters.onlyMine === 'true' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted hover:text-fg'
           }`}
         >
-          👤 My Properties
+          <UserRound className="size-4" /> My Properties
         </button>
         {user?.role !== 'BROKER_AGENT' && teamMembers.length > 0 && (
           <select
@@ -377,7 +377,7 @@ function LedgerInner() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700">
+                    <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-700">
                       {item.purpose || 'Unknown'}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -394,17 +394,17 @@ function LedgerInner() {
                       </span>
                       {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && (
                         <span
-                          className="inline-flex items-center rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700"
+                          className="inline-flex items-center rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700"
                           title={`${item.matchingLeadsCount} leads match`}
                         >
-                          🔥 {item.matchingLeadsCount}
+                          <Flame className="mr-1 size-3" /> {item.matchingLeadsCount}
                         </span>
                       )}
                     </div>
                   </div>
 
                   <div className="mt-2.5">
-                    <h3 className="font-display text-base font-bold text-fg group-hover:text-brand-600 transition-colors">
+                    <h3 className="font-display text-base font-semibold text-fg group-hover:text-brand-600 transition-colors">
                       {inventoryTitle(item)}
                       {isSuper && <span className="mt-1 block text-xs font-normal text-muted">{item.organization?.name || item.organizationId}</span>}
                     </h3>
@@ -418,7 +418,7 @@ function LedgerInner() {
                     <p className="mt-2 text-xs text-muted">Available from: {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</p>
                   )}
                   <div className="mt-2.5 flex items-baseline gap-1.5">
-                    <span className="font-display text-lg font-bold tracking-tight text-fg">{inventoryPrice(item)}</span>
+                    <span className="font-display text-lg font-semibold tracking-tight text-fg">{inventoryPrice(item)}</span>
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -437,7 +437,7 @@ function LedgerInner() {
                   </div>
 
                   <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand-100 text-[9px] font-bold text-brand-700">
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand-100 text-[9px] font-semibold text-brand-700">
                       {(item.assignedTo?.name || item.createdBy?.name || 'U').charAt(0).toUpperCase()}
                     </span>
                     <span className="truncate font-medium">
@@ -600,7 +600,7 @@ function LedgerInner() {
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">
+                        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-semibold text-brand-700">
                           {(item.assignedTo?.name || item.createdBy?.name || 'U').charAt(0).toUpperCase()}
                         </div>
                         <span className="truncate max-w-[110px] text-xs font-medium" title={item.assignedTo?.name || item.createdBy?.name || 'Unassigned'}>
@@ -623,10 +623,10 @@ function LedgerInner() {
                         </span>
                         {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && (
                           <span
-                            className="inline-flex items-center rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700"
+                            className="inline-flex items-center rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700"
                             title={`${item.matchingLeadsCount} leads match`}
                           >
-                            🔥 {item.matchingLeadsCount}
+                            <Flame className="mr-1 size-3" /> {item.matchingLeadsCount}
                           </span>
                         )}
                       </div>
@@ -701,6 +701,6 @@ function LedgerInner() {
           Show results
         </button>
       </Dialog>
-    </>
+    </div>
   );
 }

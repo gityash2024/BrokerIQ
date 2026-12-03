@@ -57,7 +57,7 @@ export function ProfileForm() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="card min-w-0 p-6">
-        <h2 className="font-display text-lg font-bold">Profile</h2>
+        <h2 className="font-display text-lg font-semibold">Profile</h2>
         <div className="mt-5 flex items-center gap-4">
           <label className="group relative cursor-pointer">
             <Avatar name={user?.name} src={user?.avatarUrl} size={72} />
@@ -91,7 +91,7 @@ export function ProfileForm() {
       </div>
       <div className="space-y-6">
         <div className="card p-6">
-          <h2 className="font-display text-lg font-bold">Password</h2>
+          <h2 className="font-display text-lg font-semibold">Password</h2>
           <div className="mt-4 space-y-3">
             <Input
               type="password"
@@ -136,7 +136,7 @@ export function KycCard({ broker }: { broker?: boolean }) {
   };
   return (
     <div className="card p-6">
-      <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+      <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
         <ShieldCheck className="size-5 text-emerald-500" /> Verification (KYC)
       </h2>
       <p className="mt-1 text-sm text-muted">

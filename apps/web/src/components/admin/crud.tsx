@@ -198,7 +198,7 @@ export function FieldInput({
           <input
             type="color"
             aria-label={`${f.label} picker`}
-            value={value || '#0f766e'}
+            value={value || '#4f46e5'}
             onChange={(e) => onChange(e.target.value)}
             className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface"
           />
@@ -376,7 +376,7 @@ function AdminCrudContent({
 
   if (editor)
     return (
-      <div className="space-y-5">
+      <div className="admin-crud-studio admin-editor-studio">
         <PageHeader
           title={editor === 'new' ? `New ${title}` : itemTitle(editing) || `Edit ${title}`}
           actions={
@@ -423,7 +423,7 @@ function AdminCrudContent({
                   </fieldset>
                 )}
               </div>
-              <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface p-4">
+              <div className="workspace-savebar sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface p-4">
                 {dirty && <span className="mr-auto text-xs text-amber-700 dark:text-amber-300">Unsaved changes</span>}
                 <Button variant="secondary" disabled={save.isPending} onClick={close}>
                   Cancel
@@ -443,7 +443,7 @@ function AdminCrudContent({
       </div>
     );
   return (
-    <>
+    <div className="admin-crud-studio">
       <PageHeader
         title={title}
         subtitle={subtitle}
@@ -458,7 +458,7 @@ function AdminCrudContent({
           </>
         }
       />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+      <div className="admin-crud-toolbar">
         <div className="w-full sm:max-w-sm">
           <Input
             aria-label={`Search ${title}`}
@@ -479,10 +479,11 @@ function AdminCrudContent({
       ) : (
         <>
           <div className="space-y-3 md:hidden">
-            {filtered.map((row, index) => (
-              <article key={row.id ?? index} className="card p-5">
+            {filtered.map((row, index) => {
+              const identityColumn = columns.find((column) => String(get(row, column.key) ?? '') === String(itemTitle(row) ?? ''));
+              return <article key={row.id ?? index} className="admin-record-mobile">
                 <div className="mb-4 flex items-start justify-between gap-3">
-                  <h2 className="font-display text-base font-bold">{itemTitle(row) || title}</h2>
+                  <div role="heading" aria-level={2} className="font-display text-base font-semibold">{identityColumn?.render ? identityColumn.render(row) : itemTitle(row) || title}</div>
                   <div className="flex gap-1">
                     <Button size="icon-sm" variant="secondary" href={editorUrl(row.id)} aria-label={`Edit ${itemTitle(row) || title}`}>
                       <Pencil className="size-4" />
@@ -500,19 +501,19 @@ function AdminCrudContent({
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-                  {columns.map((column) => (
+                  {columns.filter((column) => column !== identityColumn && (column.render || String(get(row, column.key) ?? '') !== String(itemTitle(row) ?? ''))).map((column) => (
                     <div key={column.key} className="min-w-0 break-words">
-                      <dt className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">{column.label || 'Details'}</dt>
+                      <dt className="mb-1 text-xs font-medium text-muted">{column.label || 'Details'}</dt>
                       <dd className="text-xs leading-5">{column.render ? column.render(row) : String(get(row, column.key) ?? '—')}</dd>
                     </div>
                   ))}
                 </dl>
-              </article>
-            ))}
+              </article>;
+            })}
           </div>
-          <div className="card hidden overflow-x-auto md:block">
+          <div className="admin-record-table hidden overflow-x-auto md:block">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold tracking-wide text-subtle uppercase">
+              <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold tracking-wide text-subtle uppercase">
                 <tr>
                   {columns.map((c) => (
                     <th key={c.key} className={cn('px-4 py-3', c.className)}>
@@ -558,7 +559,7 @@ function AdminCrudContent({
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }
 

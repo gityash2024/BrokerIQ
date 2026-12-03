@@ -19,7 +19,7 @@ export default async function BlogPage() {
   return (
     <PageShell>
       <div className="container-x py-12">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">Guides & news</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">Guides & news</h1>
         <p className="mt-2 text-muted">Gurgaon real estate की ताज़ा जानकारी</p>
         {!items.length ? (
           <Empty className="mt-10" icon={<Newspaper className="size-6" />} title="जल्द ही articles आएँगे" text="Super Admin → CMS → Blog से posts लिखें।" />
@@ -31,7 +31,7 @@ export default async function BlogPage() {
               </div>
               <div className="flex flex-col justify-center p-8">
                 <p className="text-xs text-muted">{formatDate(first.publishedAt)}</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold group-hover:text-brand-600">{first.title}</h2>
+                <h2 className="mt-2 font-display text-2xl font-semibold group-hover:text-brand-600">{first.title}</h2>
                 {first.excerpt && <p className="mt-3 text-muted">{first.excerpt}</p>}
               </div>
             </Link>
@@ -43,7 +43,7 @@ export default async function BlogPage() {
                   </div>
                   <div className="p-5">
                     <p className="text-xs text-muted">{formatDate(p.publishedAt)}</p>
-                    <h3 className="mt-1 font-display font-bold group-hover:text-brand-600">{p.title}</h3>
+                    <h3 className="mt-1 font-display font-semibold group-hover:text-brand-600">{p.title}</h3>
                   </div>
                 </Link>
               ))}

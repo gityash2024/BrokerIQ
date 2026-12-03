@@ -31,9 +31,9 @@ export function TodayActions() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-sm text-fg">Agent KYC Verification</h3>
+                  <h3 className="font-semibold text-sm text-fg">Agent KYC Verification</h3>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                       kycStatus === 'PENDING'
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
                         : kycStatus === 'REJECTED'
@@ -55,7 +55,7 @@ export function TodayActions() {
             </div>
             <Link
               href="/broker/kyc"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shrink-0 self-start sm:self-center"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shrink-0 self-start sm:self-center"
             >
               {kycStatus === 'PENDING' ? 'View KYC Status' : 'Complete Verification'} <ArrowRight className="size-3.5" />
             </Link>
@@ -63,14 +63,14 @@ export function TodayActions() {
         </div>
       )}
 
-      <h2 className="font-display text-lg font-bold">Today’s next actions</h2>
+      <h2 className="font-display text-lg font-semibold">Today’s next actions</h2>
       {typeof q.data?.surveyPending === 'number' && (
         <Link href="/broker/inventory?survey=1" className="card flex items-center justify-between gap-3 p-4 hover:border-brand-500">
           <span>
             <span className="block font-semibold">Survey pending</span>
             <span className="text-sm text-muted">Waiting for calling or confirmation</span>
           </span>
-          <span className="flex items-center gap-2 font-bold tabular-nums">
+          <span className="flex items-center gap-2 font-semibold tabular-nums">
             {q.data.surveyPending}
             <ArrowRight className="size-4 text-brand-600" />
           </span>
@@ -86,7 +86,7 @@ export function TodayActions() {
           ].map(([label, items, href]) => (
             <section key={String(label)} className="card p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-bold">{String(label)}</h3>
+                <h3 className="text-sm font-semibold">{String(label)}</h3>
                 <Link className="text-xs font-semibold text-brand-600" href={String(href)}>
                   View all ↗
                 </Link>

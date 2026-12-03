@@ -108,7 +108,7 @@ export default function ReportsPage() {
           </div>
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="border-b border-line bg-surface-2 text-left text-xs font-bold text-subtle uppercase">
+              <thead className="border-b border-line bg-surface-2 text-left text-xs font-semibold text-subtle uppercase">
                 <tr>
                   <SortableTh column="month" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>
                     Month
@@ -158,7 +158,7 @@ export default function ReportsPage() {
           </div>
           {q.data.agents.length > 0 && (
             <div className="card p-5">
-              <p className="mb-3 font-display font-bold">Agent-wise</p>
+              <p className="mb-3 font-display font-semibold">Agent-wise</p>
               <ul className="divide-y divide-line text-sm">
                 {q.data.agents.map((a: any) => (
                   <li key={a.agent} className="flex justify-between py-2">

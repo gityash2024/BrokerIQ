@@ -87,7 +87,7 @@ function RequirementsInner() {
             ))}
           </div>
           <div>
-            <p className="mb-3 font-display font-bold">Matching properties {matches.data ? `(${matches.data.length})` : ''}</p>
+            <p className="mb-3 font-display font-semibold">Matching properties {matches.data ? `(${matches.data.length})` : ''}</p>
             {matches.isLoading ? (
               <LoadingArtwork className="h-64" />
             ) : matches.isError ? (

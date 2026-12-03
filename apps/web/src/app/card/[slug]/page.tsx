@@ -41,7 +41,7 @@ export default async function CardPage({ params, searchParams }: Props) {
           <div className="mesh-hero h-24" />
           <div className="-mt-12 px-6 pb-6 text-center">
             <Avatar name={agent?.name ?? org.name} src={agent?.avatarUrl ?? org.logoUrl} size={96} className="mx-auto ring-4 ring-surface" />
-            <h1 className="mt-3 flex items-center justify-center gap-1.5 font-display text-2xl font-extrabold" data-no-i18n>
+            <h1 className="mt-3 flex items-center justify-center gap-1.5 font-display text-2xl font-semibold" data-no-i18n>
               {agent?.name ?? org.name}
               {org.verification === 'VERIFIED' && <BadgeCheck className="size-6 text-emerald-500" />}
             </h1>
@@ -61,7 +61,7 @@ export default async function CardPage({ params, searchParams }: Props) {
             </div>
             <div className="mt-5 grid grid-cols-2 gap-2">
               {phone && (
-                <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white">
+                <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white">
                   <Phone className="size-4" /> Call
                 </a>
               )}
@@ -70,14 +70,14 @@ export default async function CardPage({ params, searchParams }: Props) {
                   href={whatsappLink(wa, 'नमस्ते, आपका visiting card देखा — मुझे property चाहिए।')}
                   target="_blank"
                   rel="noopener"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-semibold text-white"
                 >
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               )}
               <a
                 href={`${API_URL}/api/public/card/${org.slug}/vcf${qs}`}
-                className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-bold"
+                className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-semibold"
               >
                 <UserPlus className="size-4" /> Contact save करें
               </a>
@@ -116,7 +116,7 @@ export default async function CardPage({ params, searchParams }: Props) {
         {c.listings.length > 0 && (
           <div className="mt-6">
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="font-display text-lg font-bold">Properties</h2>
+              <h2 className="font-display text-lg font-semibold">Properties</h2>
               <Link href={`/brokers/${org.slug}`} className="text-sm font-semibold text-brand-600">
                 सभी {c.liveCount} देखें →
               </Link>

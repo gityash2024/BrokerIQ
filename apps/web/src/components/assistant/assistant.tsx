@@ -238,7 +238,7 @@ function AssistantSession() {
                 <Sparkles className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-display font-bold">BrokerIQ Assistant</p>
+                <p className="font-display font-semibold">BrokerIQ Assistant</p>
                 <p className="truncate text-xs text-white/70">बोलकर या लिखकर — आपके account में, आपकी अनुमति से</p>
               </div>
               <button onClick={() => setSpeak(!speak)} className="grid size-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Voice replies">

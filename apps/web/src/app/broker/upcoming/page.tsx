@@ -11,7 +11,7 @@ export default function Upcoming() {
         {PLATFORM_MODULES.filter((m) => modules[m.key]?.state === 'COMING_SOON' && m.key !== 'legacy').map((m) => (
           <div key={m.key} aria-disabled="true" className="rounded-2xl border border-line bg-surface p-5">
             <p className="text-xs font-semibold text-muted">COMING SOON</p>
-            <h2 className="mt-2 font-bold">{m.name}</h2>
+            <h2 className="mt-2 font-semibold">{m.name}</h2>
             <p className="mt-2 text-sm text-muted">{m.description}</p>
           </div>
         ))}

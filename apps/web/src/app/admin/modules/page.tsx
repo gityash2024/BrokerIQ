@@ -68,7 +68,7 @@ export default function Modules() {
           return (
             <section key={m.key} className="card flex flex-col gap-4 p-5">
               <div className="min-w-0 flex-1">
-                <h2 className="flex items-start gap-2 font-display font-bold">
+                <h2 className="flex items-start gap-2 font-display font-semibold">
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />
                   {m.name}
                 </h2>

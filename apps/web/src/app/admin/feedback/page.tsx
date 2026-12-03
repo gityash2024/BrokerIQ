@@ -103,14 +103,14 @@ export default function FeedbackAdmin() {
               >
                 <div className="grid w-12 shrink-0 place-items-center rounded-xl bg-surface-2 py-2">
                   <ThumbsUp className="size-4 text-brand-600" />
-                  <span className="text-sm font-bold">{it.voteCount}</span>
+                  <span className="text-sm font-semibold">{it.voteCount}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{it.title}</p>
                     <Badge>{FEEDBACK_TYPE_LABELS[it.type]}</Badge>
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold"
                       style={{ background: `${FEEDBACK_STATUS_COLORS[it.status]}1a`, color: FEEDBACK_STATUS_COLORS[it.status] }}
                     >
                       {FEEDBACK_STATUS_LABELS[it.status]}
@@ -152,7 +152,7 @@ function FeedbackSheet({ item, onClose }: { item: any; onClose: () => void }) {
       {item && (
         <div className="flex h-full flex-col">
           <div className="flex-1 overflow-y-auto p-4">
-            <p className="font-display text-xl font-bold">{item.title}</p>
+            <p className="font-display text-xl font-semibold">{item.title}</p>
             <p className="mt-1 text-xs text-subtle">
               {item.user?.email ?? item.contactEmail ?? 'Guest'} · {item.platform}
               {item.appVersion ? ` v${item.appVersion}` : ''}

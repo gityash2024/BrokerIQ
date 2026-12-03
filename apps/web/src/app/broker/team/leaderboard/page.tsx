@@ -38,7 +38,7 @@ export default function TeamLeaderboardPage() {
             टीम व एजेंट्स
           </Link>
           <span>/</span>
-          <span className="font-bold text-fg flex items-center gap-1.5">
+          <span className="font-semibold text-fg flex items-center gap-1.5">
             <Trophy className="size-3.5 text-amber-500" /> टीम लीडरबोर्ड
           </span>
         </div>

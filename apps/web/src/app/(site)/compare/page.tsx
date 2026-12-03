@@ -17,7 +17,7 @@ export default function ComparePage() {
   return (
     <PageShell>
       <div className="container-x py-10">
-        <h1 className="mb-6 font-display text-3xl font-extrabold">घरों की तुलना</h1>
+        <h1 className="mb-6 font-display text-3xl font-semibold">घरों की तुलना</h1>
         <Suspense>
           <CompareView />
         </Suspense>

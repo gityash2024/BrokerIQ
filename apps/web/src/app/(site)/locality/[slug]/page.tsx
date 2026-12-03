@@ -42,7 +42,7 @@ export default async function LocalityPage({ params }: Props) {
             <p className="flex items-center gap-1.5 text-sm font-semibold text-white/70">
               <MapPin className="size-4" /> {l.zone ?? 'Gurgaon'}
             </p>
-            <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{l.name}</h1>
+            <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{l.name}</h1>
             {l.description ? (
               <p className="mt-3 max-w-2xl text-white/75">{l.description}</p>
             ) : (
@@ -98,7 +98,7 @@ export default async function LocalityPage({ params }: Props) {
         <section className="container-x mt-14 grid gap-6 lg:grid-cols-2">
           {l.priceTrend?.length > 1 && (
             <div className="card p-6">
-              <h2 className="font-display text-lg font-bold">Rent trend (₹/sq.ft per month)</h2>
+              <h2 className="font-display text-lg font-semibold">Rent trend (₹/sq.ft per month)</h2>
               <p className="text-sm text-muted">पिछले 12 महीने की listings पर आधारित</p>
               <div className="mt-4">
                 <PriceTrendChart data={l.priceTrend} />
@@ -107,7 +107,7 @@ export default async function LocalityPage({ params }: Props) {
           )}
           {l.rentByBhk?.length > 0 && (
             <div className="card p-6">
-              <h2 className="font-display text-lg font-bold">Average rent by BHK</h2>
+              <h2 className="font-display text-lg font-semibold">Average rent by BHK</h2>
               <p className="text-sm text-muted">Live rental listings से</p>
               <div className="mt-4">
                 <RentBarChart data={l.rentByBhk} />

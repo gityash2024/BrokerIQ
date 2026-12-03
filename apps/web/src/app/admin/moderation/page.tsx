@@ -136,13 +136,13 @@ function ModerationQueue() {
                   <div className="flex flex-col p-5">
                     <div className="flex flex-wrap items-start gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="font-display text-lg font-bold">{l.title}</p>
+                        <p className="font-display text-lg font-semibold">{l.title}</p>
                         <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
                           <MapPin className="size-3.5" /> {l.societyName ? `${l.societyName}, ` : ''}
                           {l.locality.name} · {PROPERTY_TYPE_LABELS[l.propertyType as PropertyType]} · {l.purpose}
                         </p>
                       </div>
-                      <p className="font-display text-xl font-extrabold text-brand-600">
+                      <p className="font-display text-xl font-semibold text-brand-600">
                         {formatPriceShort(l.price)}
                         {l.purpose === 'RENT' && <span className="text-sm text-muted">/mo</span>}
                       </p>

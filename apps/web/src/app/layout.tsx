@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './property-fonts.css';
 import './globals.css';
+import './workspace-redesign.css';
 import { I18N_BOOT_SCRIPT } from '@/lib/i18n-boot';
 import { Providers } from './providers';
 import { getConfig } from '@/lib/server';
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#071d1c' },
+    { media: '(prefers-color-scheme: dark)', color: '#080b16' },
   ],
   width: 'device-width',
   initialScale: 1,

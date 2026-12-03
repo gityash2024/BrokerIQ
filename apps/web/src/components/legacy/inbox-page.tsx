@@ -251,17 +251,17 @@ function InboxInner() {
   if (leadTarget && resolve.isError) return <ApiErrorState error={resolve.error} onRetry={() => resolve.refetch()} />;
   if (leadTarget) return <PageLoader />;
   return (
-    <div className="-mx-3.5 -my-3.5 flex h-[calc(100dvh-64px)] sm:-mx-6 sm:-my-4 lg:-mx-5 bg-surface overflow-hidden">
+    <div className="inbox-workbench flex h-[calc(100dvh-96px)] bg-surface overflow-hidden">
       {/* Left Conversations Sidebar */}
-      <aside className={cn('flex w-full flex-col border-r border-line bg-surface md:w-[360px] lg:w-[380px] md:shrink-0', active && 'hidden md:flex')}>
+      <aside className={cn('inbox-conversations flex w-full flex-col border-r border-line bg-surface md:w-[340px] lg:w-[360px] md:shrink-0', active && 'hidden md:flex')}>
         {/* Header Block */}
-        <div className="space-y-3.5 border-b border-line p-4">
+        <div className="inbox-list-header space-y-3.5 border-b border-line p-4">
           <div className="flex flex-col gap-2.5">
             <div className="flex min-w-0 items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <h1 className="font-display text-xl font-extrabold tracking-tight text-fg">Inbox</h1>
+                <h1 className="font-display text-xl font-semibold tracking-tight text-fg">Inbox</h1>
                 {totalUnreadCount > 0 && (
-                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-bold">
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-semibold">
                     {totalUnreadCount} unread
                   </span>
                 )}
@@ -305,9 +305,10 @@ function InboxInner() {
           </div>
 
           {/* Channel Selector with Beautiful Tabs & Live Badges */}
-          <div className="grid grid-cols-2 rounded-xl bg-surface-2 p-1 border border-line">
+          <div className="inbox-channel-tabs" role="group" aria-label="Inbox channels">
             <button
               type="button"
+              aria-pressed={channel === 'WHATSAPP'}
               onClick={() => setParam({ channel: 'WHATSAPP', c: null })}
               className={cn(
                 'flex items-center justify-center gap-2 rounded-lg py-2 px-3 text-xs font-semibold transition-all',
@@ -317,13 +318,14 @@ function InboxInner() {
               <MessageSquare className="size-3.5 text-emerald-600" />
               <span>WhatsApp</span>
               {waUnreadCount > 0 && (
-                <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-[10px] font-bold text-white shadow-2xs">
+                <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-[10px] font-semibold text-white shadow-2xs">
                   {waUnreadCount}
                 </span>
               )}
             </button>
             <button
               type="button"
+              aria-pressed={channel === 'CHAT'}
               onClick={() => setParam({ channel: 'CHAT', c: null })}
               className={cn(
                 'flex items-center justify-center gap-2 rounded-lg py-2 px-3 text-xs font-semibold transition-all',
@@ -333,22 +335,24 @@ function InboxInner() {
               <Globe className="size-3.5 text-brand-600" />
               <span>Website chat</span>
               {chatUnreadCount > 0 && (
-                <span className="grid min-w-5 place-items-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white shadow-2xs">
+                <span className="grid min-w-5 place-items-center rounded-full bg-brand-600 px-1.5 text-[10px] font-semibold text-white shadow-2xs">
                   {chatUnreadCount}
                 </span>
               )}
             </button>
             <button
               type="button"
+              aria-pressed={channel === 'SMS'}
               onClick={() => setParam({ channel: 'SMS', c: null, lead: null })}
-              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-bold', channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
             >
               SMS {unreadStats.data?.sms?.unreadConversations > 0 ? `(${unreadStats.data.sms.unreadConversations})` : ''}
             </button>
             <button
               type="button"
+              aria-pressed={channel === 'EMAIL'}
               onClick={() => setParam({ channel: 'EMAIL', c: null, lead: null })}
-              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-bold', channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
             >
               Gmail
             </button>
@@ -380,7 +384,7 @@ function InboxInner() {
             >
               <span>Unread</span>
               {currentChannelUnread > 0 && (
-                <span className={cn('rounded-full px-1.5 text-[10px] font-bold', unreadOnly ? 'bg-white/20 text-white' : 'bg-emerald-600 text-white')}>
+                <span className={cn('rounded-full px-1.5 text-[10px] font-semibold', unreadOnly ? 'bg-white/20 text-white' : 'bg-emerald-600 text-white')}>
                   {currentChannelUnread}
                 </span>
               )}
@@ -435,7 +439,7 @@ function InboxInner() {
                 {...folders.rowDragProps(c.id)}
                 onClick={() => (folders.selecting ? folders.toggle(c.id) : handleSelectChat(c))}
                 className={cn(
-                  'group relative flex w-full cursor-pointer items-start gap-3 px-3 py-3 text-left transition-colors',
+                  'inbox-conversation-row group relative flex w-full cursor-pointer items-start gap-3 px-3 py-3 text-left transition-colors',
                   isSelected ? 'bg-brand-50 dark:bg-brand-500/15 ring-1 ring-inset ring-brand-300 dark:ring-brand-700' : 'hover:bg-surface-2',
                 )}
               >
@@ -451,7 +455,7 @@ function InboxInner() {
                 )}
                 <div
                   className={cn(
-                    'size-10 rounded-full flex items-center justify-center font-bold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
+                    'size-10 rounded-full flex items-center justify-center font-semibold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
                     gradient,
                   )}
                 >
@@ -459,14 +463,14 @@ function InboxInner() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className={cn('truncate text-sm text-fg', c.unreadCount ? 'font-bold' : 'font-semibold')}>{displayName}</p>
+                    <p className={cn('truncate text-sm text-fg', c.unreadCount ? 'font-semibold' : 'font-semibold')}>{displayName}</p>
                     <span className="shrink-0 text-[11px] text-subtle font-medium">{conversationMessageTime(c.lastMessageAt)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 mt-0.5">
                     <p className={cn('truncate text-xs', c.unreadCount ? 'font-semibold text-fg' : 'text-muted')}>{c.lastPreview ?? '—'}</p>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {c.unreadCount > 0 && (
-                        <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-[10px] font-bold text-white shadow-2xs">
+                        <span className="grid min-w-5 place-items-center rounded-full bg-emerald-600 px-1.5 text-[10px] font-semibold text-white shadow-2xs">
                           {c.unreadCount}
                         </span>
                       )}
@@ -513,12 +517,12 @@ function InboxInner() {
         {!active ? (
           <div className="grid flex-1 place-items-center p-8 text-center bg-surface">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-              <div className="mx-auto grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xl shadow-emerald-500/25">
+              <div className="mx-auto grid size-14 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                 <MessageCircle className="size-10" />
               </div>
-              <p className="mt-4 font-display text-xl font-bold text-fg">Team Messaging Hub</p>
+              <p className="mt-4 font-display text-xl font-semibold text-fg">Your conversations</p>
               <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
-                WhatsApp, Website Chat, SMS और Gmail — ग्राहक संवाद एक जगह। किसी भी चैट पर क्लिक करके वार्तालाप शुरू करें।
+                Select a conversation to read and reply.
               </p>
             </motion.div>
           </div>
@@ -537,7 +541,7 @@ function InboxInner() {
               {/* Contact Avatar & Info */}
               <div
                 className={cn(
-                  'size-10 rounded-full flex items-center justify-center font-bold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
+                  'size-10 rounded-full flex items-center justify-center font-semibold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
                   getAvatarGradient(current?.contactName || current?.lead?.name || current?.contactPhone || 'Contact'),
                 )}
               >
@@ -546,7 +550,7 @@ function InboxInner() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate font-bold text-base text-fg">{current?.contactName || current?.lead?.name || current?.contactPhone || 'Customer'}</p>
+                  <p className="truncate font-semibold text-base text-fg">{current?.contactName || current?.lead?.name || current?.contactPhone || 'Customer'}</p>
                   {channel === 'WHATSAPP' ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
                       WhatsApp
@@ -629,7 +633,7 @@ function InboxInner() {
       >
         <div className="space-y-3">
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 text-xs text-emerald-800 dark:text-emerald-300">
-            <p className="font-bold flex items-center gap-1.5 text-sm">
+            <p className="font-semibold flex items-center gap-1.5 text-sm">
               <Check className="size-4 text-emerald-600" /> आपकी Lead 100% सुरक्षित रहेगी!
             </p>
             <p className="mt-1.5 leading-relaxed">
@@ -863,7 +867,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                       {m.templateName && (
                         <p
                           className={cn(
-                            'mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider',
+                            'mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider',
                             out ? 'text-emerald-100/90' : 'text-subtle',
                           )}
                         >

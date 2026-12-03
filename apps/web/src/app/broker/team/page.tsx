@@ -122,6 +122,8 @@ export default function TeamPage() {
 
   // Teams & Agents Filters State
   const [searchQuery, setSearchQuery] = useRouteState('team.searchQuery', '');
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [performanceExpanded, setPerformanceExpanded] = useState(false);
   const [roleFilter, setRoleFilter] = useRouteState<'ALL' | 'BROKER_ADMIN' | 'SUB_BROKER_ADMIN' | 'BROKER_AGENT' | 'PROPERTY_OWNER'>('team.roleFilter', 'ALL');
   const [statusFilter, setStatusFilter] = useRouteState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('team.statusFilter', 'ALL');
   const [locationFilter, setLocationFilter] = useRouteState<'ALL' | 'LIVE' | 'OFFLINE'>('team.locationFilter', 'ALL');
@@ -291,7 +293,7 @@ export default function TeamPage() {
   }
 
   return (
-    <>
+    <div className="team-workspace">
       <PageHeader
         title={canViewTeam ? 'Team & Agents' : 'My team profile'}
         subtitle={canViewTeam ? 'सदस्य, roles, targets और working history देखें' : 'अपना profile, targets और performance देखें'}
@@ -301,7 +303,7 @@ export default function TeamPage() {
               size="sm"
               variant="secondary"
               onClick={() => router.push(`${teamBase}/leaderboard`)}
-              className="border-amber-300/40 hover:border-amber-400 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold"
+              className="border-amber-300/40 hover:border-amber-400 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold"
             >
               <Trophy className="size-4 mr-1.5 text-amber-500" /> Leaderboard
             </Button>
@@ -315,7 +317,9 @@ export default function TeamPage() {
       />
 
       {ranked.length > 1 && (
-        <div className="mb-4 grid gap-2.5 md:grid-cols-3">
+        <div className="team-performance-snapshot">
+        <button type="button" className="team-performance-toggle" aria-expanded={performanceExpanded} onClick={() => setPerformanceExpanded(!performanceExpanded)}><Trophy className="size-4" /> Performance snapshot</button>
+        <div className="team-top-performers grid gap-2.5 md:grid-cols-3" data-open={performanceExpanded}>
           {ranked.slice(0, 3).map((m, i) => (
             <motion.div
               key={m.id}
@@ -330,7 +334,7 @@ export default function TeamPage() {
                   <Avatar name={m.name} src={m.avatarUrl} size={42} />
                   <span
                     className={cn(
-                      'absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full text-[10px] font-extrabold text-white ring-2 ring-surface',
+                      'absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full text-[10px] font-semibold text-white ring-2 ring-surface',
                       ['bg-saffron-500', 'bg-slate-400', 'bg-amber-700'][i],
                     )}
                   >
@@ -338,7 +342,7 @@ export default function TeamPage() {
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold text-sm">{m.name}</p>
+                  <p className="truncate font-semibold text-sm">{m.name}</p>
                   {isSuper && <p className="text-xs text-muted">{(m as any).organization?.name}</p>}
                   <p className="text-xs text-muted">
                     {m.stats.won30d} won · {m.stats.activities30d} activities (30 दिन)
@@ -348,7 +352,7 @@ export default function TeamPage() {
               </div>
             </motion.div>
           ))}
-        </div>
+        </div></div>
       )}
 
       {isSuper && (
@@ -374,11 +378,11 @@ export default function TeamPage() {
         </label>
       )}
       {/* Filter Toolbar for Teams & Agents */}
-      <div className="card mb-3.5 p-3 space-y-2.5">
+      <div className="team-roster-controls card mb-3.5 p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <div className="team-filter-fields flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
             {/* Instant Search */}
-            <div className="relative flex-1 min-w-[180px] max-w-xs">
+            <div className="team-search-field relative flex-1 min-w-[180px] max-w-xs">
               <Search className="size-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 value={searchQuery}
@@ -395,7 +399,7 @@ export default function TeamPage() {
             </div>
 
             {/* Role Filter */}
-            <div className="w-32">
+            <div className="team-role-field w-32">
               <Select aria-label="Filter team roles" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)} className="h-9 text-xs">
                 <option value="ALL">सभी रोल्स (Role)</option>
                 <option value="BROKER_ADMIN">Admin</option>
@@ -405,6 +409,8 @@ export default function TeamPage() {
               </Select>
             </div>
 
+            <button type="button" className="team-secondary-filters-toggle" aria-expanded={filtersExpanded} onClick={() => setFiltersExpanded(!filtersExpanded)}><SlidersHorizontal className="size-4" /> More filters</button>
+            <div className="team-secondary-filters" data-open={filtersExpanded}>
             {/* Account Status Filter */}
             <div className="w-32">
               <Select aria-label="Filter account status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 text-xs">
@@ -457,6 +463,7 @@ export default function TeamPage() {
               </Select>
             </div>
 
+            </div>
             {/* Clear Filter button */}
             {hasActiveFilters && (
               <Button size="sm" variant="ghost" onClick={handleResetFilters} className="h-9 text-xs text-muted hover:text-fg">
@@ -466,7 +473,7 @@ export default function TeamPage() {
           </div>
 
           {/* Right Action: Export Toolbar & Roster Count */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="team-export-controls flex items-center gap-2 shrink-0">
             {
               <ExportToolbar
                 access={hasDelegatedAccess(user, 'team', 'export')}
@@ -489,7 +496,7 @@ export default function TeamPage() {
             }
 
             <div className="text-xs font-semibold text-muted">
-              दिखे <span className="font-bold text-fg">{filteredMembers.length}</span> / {members.length} सदस्य
+              दिखे <span className="font-semibold text-fg">{filteredMembers.length}</span> / {members.length} सदस्य
             </div>
           </div>
         </div>
@@ -501,7 +508,7 @@ export default function TeamPage() {
               <span className="inline-flex size-2 rounded-full bg-brand animate-pulse" />
               <span>{selectedIds.size} सदस्य चयनित (Selected for Export)</span>
             </div>
-            <button type="button" onClick={() => setSelectedIds(new Set())} className="text-xs font-bold text-brand hover:underline">
+            <button type="button" onClick={() => setSelectedIds(new Set())} className="text-xs font-semibold text-brand hover:underline">
               चयन हटाएं (Clear Selection)
             </button>
           </div>
@@ -518,8 +525,8 @@ export default function TeamPage() {
         />
       ) : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[920px] text-sm">
-            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-bold tracking-wide text-subtle uppercase">
+          <table className="team-roster-table w-full min-w-[1280px] text-sm">
+            <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold tracking-wide text-subtle uppercase">
               <tr>
                 {/* Header Checkbox (Select All / Indeterminate) */}
                 <th className="w-10 px-3 py-3 text-center">
@@ -643,11 +650,11 @@ export default function TeamPage() {
                     {/* KYC Status */}
                     <td className="px-4 py-3">
                       {kycStatus === 'VERIFIED' ? (
-                        <Badge tone="success" className="font-bold">
+                        <Badge tone="success" className="font-semibold">
                           <ShieldCheck className="size-3 mr-1" /> Verified
                         </Badge>
                       ) : kycStatus === 'PENDING' ? (
-                        <Badge tone="warning" className="font-bold animate-pulse">
+                        <Badge tone="warning" className="font-semibold animate-pulse">
                           Pending
                         </Badge>
                       ) : kycStatus === 'REJECTED' ? (
@@ -727,7 +734,7 @@ export default function TeamPage() {
 
       {visibleInvites.length > 0 && (
         <div className="mt-6">
-          <p className="mb-3 text-sm font-bold">लंबित इनवाइट्स (Pending invites)</p>
+          <p className="mb-3 text-sm font-semibold">लंबित इनवाइट्स (Pending invites)</p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {visibleInvites.map((i: any) => (
               <div key={i.id} className="card flex min-w-0 items-center gap-3 p-4">
@@ -752,7 +759,7 @@ export default function TeamPage() {
       )}
 
       <AgentDetailsAndTargetModal agent={selectedAgent} open={!!selectedAgent} onOpenChange={(v) => !v && setSelectedAgent(null)} />
-    </>
+    </div>
   );
 }
 
@@ -833,7 +840,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               बंद करें
             </Button>
-            <Button access={isAdmin} loading={saveMutation.isPending} onClick={handleSave} className="bg-brand text-white font-bold">
+            <Button access={isAdmin} loading={saveMutation.isPending} onClick={handleSave} className="bg-brand text-white font-semibold">
               <Save className="size-4" /> बदलाव सेव करें
             </Button>
           </div>
@@ -846,7 +853,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
           <div className="flex items-center gap-3">
             <Avatar name={agent.name} src={agent.avatarUrl} size={48} />
             <div>
-              <p className="font-bold text-base">{agent.name}</p>
+              <p className="font-semibold text-base">{agent.name}</p>
               <p className="text-xs text-muted">
                 {agent.email} {agent.phone ? `· ${agent.phone}` : ''}
               </p>
@@ -863,12 +870,12 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
         {/* 1. Live Location Tracker Section */}
         <div className="rounded-2xl border border-line bg-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-sm">
+            <div className="flex items-center gap-2 font-semibold text-sm">
               <InlineLoader className="size-4" />
               <span>लाइव लोकेशन ट्रैकर (Live Location)</span>
             </div>
             {loc ? (
-              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
                 एक्टिव ({safeTimeAgo(loc.capturedAt)})
               </span>
@@ -880,7 +887,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
           {loc ? (
             <div className="rounded-xl bg-surface-2/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div>
-                <p className="font-mono font-bold text-fg">
+                <p className="font-mono font-semibold text-fg">
                   Lat: {loc.latitude.toFixed(6)}, Lng: {loc.longitude.toFixed(6)}
                 </p>
                 <p className="text-muted mt-0.5">
@@ -891,7 +898,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
                 href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 font-bold shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 font-semibold shrink-0 transition-colors"
               >
                 <Navigation className="size-3.5" /> Google Maps पर देखें
               </a>
@@ -906,7 +913,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
         {/* 2. Agent Targets & Fulfillment */}
         <div className="rounded-2xl border border-line bg-surface p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-line pb-2">
-            <div className="flex items-center gap-2 font-bold text-sm">
+            <div className="flex items-center gap-2 font-semibold text-sm">
               <Target className="size-4 text-saffron-500" />
               <span>मासिक लक्ष्य व पूर्ति (Targets & Fulfillment)</span>
             </div>
@@ -916,7 +923,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
           {/* Fulfillment Progress bars */}
           <div className="space-y-3">
             <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
+              <div className="flex justify-between text-xs font-semibold mb-1">
                 <span>
                   Deals Won: {wonThisMonth} / {dealsTarget}
                 </span>
@@ -931,7 +938,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
+              <div className="flex justify-between text-xs font-semibold mb-1">
                 <span>
                   Leads Handled: {openLeads} / {leadsTarget}
                 </span>
@@ -988,7 +995,7 @@ function AgentDetailsAndTargetModal({ agent, open, onOpenChange }: { agent: any 
 
         {/* 3. Editable Profile Fields */}
         <div className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <h4 className="font-bold text-sm text-fg">एजेंट प्रोफाइल विवरण (Edit Profile)</h4>
+          <h4 className="font-semibold text-sm text-fg">एजेंट प्रोफाइल विवरण (Edit Profile)</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="नाम">
               <Input disabled={!isAdmin} value={editName} onChange={(e) => setEditName(e.target.value)} />

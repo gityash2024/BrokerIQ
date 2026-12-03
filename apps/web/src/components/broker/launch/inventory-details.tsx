@@ -57,7 +57,7 @@ export function InventoryDetails({
         <section className="card relative overflow-hidden p-4">
           <Building2 className="absolute -right-5 -top-4 size-36 text-brand-500/5" aria-hidden />
           {(survey || item.availability === 'AVAILABLE') && <p className="text-sm font-semibold text-brand-600">{inventoryPossessionLabel(item)}</p>}
-          {!survey && <h2 className="mt-1 font-display text-2xl font-bold text-fg">{inventoryPrice(item)}</h2>}
+          {!survey && <h2 className="mt-1 font-display text-2xl font-semibold text-fg">{inventoryPrice(item)}</h2>}
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             <MapPin className="size-4 shrink-0" />
             {item.sector || 'Locality not recorded'}
@@ -159,7 +159,7 @@ export function InventoryDetails({
         <div className="grid gap-3 md:grid-cols-2">
           {inventoryFactGroups(item).map((group) => (
             <section key={group.title} className="min-w-0 rounded-2xl border border-line p-4">
-              <h3 className="mb-3 font-display text-base font-bold">{group.title}</h3>
+              <h3 className="mb-3 font-display text-base font-semibold">{group.title}</h3>
               <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
                 {group.facts.map((fact) => (
                   <div key={fact.label} className="min-w-0">
@@ -172,7 +172,7 @@ export function InventoryDetails({
           ))}
           {!!item.amenities?.length && (
             <section className="rounded-2xl border border-line p-4 md:col-span-2">
-              <h3 className="mb-3 font-bold">Amenities</h3>
+              <h3 className="mb-3 font-semibold">Amenities</h3>
               <div className="flex flex-wrap gap-2">
                 {item.amenities.map((value) => (
                   <span key={value} className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs">
@@ -185,7 +185,7 @@ export function InventoryDetails({
         </div>
         <aside className="grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-1">
           <section className="min-w-0 rounded-2xl border border-line p-4">
-            <h3 className="mb-3 flex items-center gap-2 font-bold">
+            <h3 className="mb-3 flex items-center gap-2 font-semibold">
               <Phone className="size-4 text-brand-600" />
               Contacts
             </h3>
@@ -255,7 +255,7 @@ export function InventoryDetails({
       </div>
       {!!item.notes && (
         <section className="rounded-2xl bg-surface-2 p-5">
-          <h3 className="mb-3 font-bold">Internal notes</h3>
+          <h3 className="mb-3 font-semibold">Internal notes</h3>
           <p className="whitespace-pre-wrap text-sm leading-6 text-muted">{item.notes}</p>
         </section>
       )}
@@ -270,7 +270,7 @@ export function InventoryDetails({
       )}
       {item.sourceEntry && (
         <section className="rounded-2xl border border-line p-5">
-          <h3 className="mb-3 flex items-center gap-2 font-bold">
+          <h3 className="mb-3 flex items-center gap-2 font-semibold">
             <FileCheck2 className="size-5 text-brand-600" />
             Original source & audit
           </h3>

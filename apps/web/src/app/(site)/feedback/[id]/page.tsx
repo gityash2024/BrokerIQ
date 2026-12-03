@@ -52,7 +52,7 @@ export default function FeedbackDetail({ params }: { params: Promise<{ id: strin
                     {FEEDBACK_TYPE_LABELS[f.type]} · {timeAgo(f.createdAt)}
                   </span>
                 </div>
-                <h1 className="mt-2 font-display text-3xl font-extrabold">{f.title}</h1>
+                <h1 className="mt-2 font-display text-3xl font-semibold">{f.title}</h1>
               </div>
             </div>
             <p className="mt-6 leading-7 whitespace-pre-line text-muted">{f.description}</p>
@@ -68,11 +68,11 @@ export default function FeedbackDetail({ params }: { params: Promise<{ id: strin
             )}
             {f.adminReply && (
               <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-500/30 dark:bg-brand-500/10">
-                <p className="text-sm font-bold text-brand-700 dark:text-brand-300">BrokerIQ team</p>
+                <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">BrokerIQ team</p>
                 <p className="mt-1 text-sm">{f.adminReply}</p>
               </div>
             )}
-            <h2 className="mt-10 font-display text-lg font-bold">Discussion ({f.comments.length})</h2>
+            <h2 className="mt-10 font-display text-lg font-semibold">Discussion ({f.comments.length})</h2>
             <div className="mt-4 space-y-3">
               {f.comments.map((c: any) => (
                 <div key={c.id} className="card flex gap-3 p-4">

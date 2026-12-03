@@ -12,12 +12,12 @@ export default function AccountDeletionPage() {
   return (
     <PageShell>
       <div className="container-x max-w-3xl py-14">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">Account delete करें</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">Account delete करें</h1>
         <p className="mt-2 text-muted">BrokerIQ में sign in करके आप अपना account बंद कर सकते हैं।</p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="card p-5">
-            <p className="font-display font-bold">📱 App से</p>
+            <p className="font-display font-semibold">📱 App से</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
               <li>Login करें</li>
               <li>Profile → Edit profile खोलें</li>
@@ -25,7 +25,7 @@ export default function AccountDeletionPage() {
             </ol>
           </div>
           <div className="card p-5">
-            <p className="font-display font-bold">💻 Website से</p>
+            <p className="font-display font-semibold">💻 Website से</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
               <li>Login करें</li>
               <li>Account → Profile & KYC खोलें</li>
@@ -38,12 +38,12 @@ export default function AccountDeletionPage() {
         </div>
 
         <div className="card mt-6 p-5 text-sm">
-          <p className="font-display font-bold">क्या हटता है</p>
+          <p className="font-display font-semibold">क्या हटता है</p>
           <p className="mt-1 text-muted">
             Account बंद होता है और profile की पहचान हटती है। Saved items, notifications, personal location और contacts entries, push tokens और व्यक्तिगत KYC
             record हटते हैं। आपकी निजी owner listings archive होती हैं।
           </p>
-          <p className="mt-3 font-display font-bold">क्या रहता है</p>
+          <p className="mt-3 font-display font-semibold">क्या रहता है</p>
           <p className="mt-1 text-muted">
             Firm के CRM records, chats, invoices और shift history रह सकते हैं। Uploaded files या backup copies की समीक्षा या deletion के लिए support से संपर्क
             करें।

@@ -212,7 +212,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
           <Avatar name={l.name} size={64} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold">{l.name}</h1>
+              <h1 className="font-display text-2xl font-semibold">{l.name}</h1>
               <TempBadge t={l.temperature} />
               {l.scoredAt && (
                 <span title={(l.scoreReasons ?? []).join(' · ')}>
@@ -302,7 +302,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                         toast.info('Ask your Broker Admin for permission to share photos.');
                       }
                     }}
-                    className="flex min-w-28 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-3 text-xs font-bold text-brand-600 transition hover:bg-surface-2"
+                    className="flex min-w-28 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-3 text-xs font-semibold text-brand-600 transition hover:bg-surface-2"
                   >
                     <Share2 className="size-3.5 shrink-0" /> Share photos
                   </Link>
@@ -322,7 +322,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                     else stage.mutate({ stage: s });
                   }}
                   className={cn(
-                    'relative flex min-w-28 flex-1 items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition',
+                    'relative flex min-w-28 flex-1 items-center justify-center gap-1.5 px-3 py-3 text-xs font-semibold transition',
                     active ? 'text-white' : past ? 'text-fg' : 'text-subtle hover:bg-surface-2',
                   )}
                 >
@@ -345,7 +345,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                     type="button"
                     aria-controls="lead-tasks"
                     onClick={openFollowUpStage}
-                    className="flex min-w-28 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-3 text-xs font-bold text-brand-600 transition hover:bg-surface-2"
+                    className="flex min-w-28 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-3 text-xs font-semibold text-brand-600 transition hover:bg-surface-2"
                   >
                     <CalendarPlus className="size-3.5 shrink-0" /> Schedule follow-up
                   </button>
@@ -399,7 +399,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
           )}
           {allowed('deals') && <DealsCard lead={l} onChange={refresh} />}
           <div className="card space-y-3 p-5 text-sm">
-            <h3 className="font-display font-bold">Details</h3>
+            <h3 className="font-display font-semibold">Details</h3>
             <Row k="Owner" v={l.assignedTo?.name ?? 'Unassigned'} />
             <Row k="Created" v={formatDateTime(l.createdAt)} />
             <Row k="Last activity" v={l.lastActivityAt ? timeAgo(l.lastActivityAt) : '—'} />
@@ -633,13 +633,13 @@ function Matches({ lead }: { lead: any }) {
           <div key={m.id} className="card flex items-center gap-4 p-3">
             <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-surface-2">
               {m.coverUrl && <img src={img(m.coverUrl, 240)} alt="" className="h-full w-full object-cover" />}
-              <span className="absolute top-1 left-1 rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">{m.matchScore}%</span>
+              <span className="absolute top-1 left-1 rounded-full bg-emerald-500 px-1.5 text-[10px] font-semibold text-white">{m.matchScore}%</span>
             </div>
             <div className="min-w-0 flex-1">
               <Link href={`/property/${m.slug}`} target="_blank" className="line-clamp-1 font-semibold hover:text-brand-600">
                 {m.title}
               </Link>
-              <p className="text-sm font-bold">
+              <p className="text-sm font-semibold">
                 {formatPriceShort(m.price)}
                 {m.purpose === 'RENT' ? '/mo' : ''}
               </p>
@@ -714,7 +714,7 @@ function Tasks({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="card space-y-3 p-5">
-        <h3 className="flex items-center gap-2 font-display font-bold">
+        <h3 className="flex items-center gap-2 font-display font-semibold">
           <CalendarPlus className="size-5 text-brand-600" /> Follow-up
         </h3>
         <>
@@ -772,7 +772,7 @@ function Tasks({
         </div>
       </div>
       <div className="card space-y-3 p-5">
-        <h3 className="flex items-center gap-2 font-display font-bold">
+        <h3 className="flex items-center gap-2 font-display font-semibold">
           <CalendarCheck className="size-5 text-brand-600" /> Site visit
         </h3>
         <Button access={canCreate} href={`/broker/visits/new?lead=${encodeURIComponent(lead.id)}`}>
@@ -982,7 +982,7 @@ function AiCard({ lead, onChange }: { lead: any; onChange: () => void }) {
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-600 p-4 text-white">
-        <p className="flex items-center gap-2 font-display font-bold">
+        <p className="flex items-center gap-2 font-display font-semibold">
           <Sparkles className="size-5" /> AI insights
         </p>
         <Button size="xs" variant="secondary" className="border-white/30 bg-white/15 text-white hover:bg-white/25" onClick={run} loading={loading}>
@@ -1010,7 +1010,7 @@ function AiCard({ lead, onChange }: { lead: any; onChange: () => void }) {
         )}
         {data?.suggestedReply && (
           <div className="rounded-xl border border-line p-3">
-            <p className="text-xs font-bold text-muted">Suggested WhatsApp reply</p>
+            <p className="text-xs font-semibold text-muted">Suggested WhatsApp reply</p>
             <p className="mt-1">{data.suggestedReply}</p>
             <Button size="xs" variant="whatsapp" className="mt-2" onClick={() => openLeadInbox(lead.id, data.suggestedReply)}>
               Use
@@ -1040,7 +1040,7 @@ function DealsCard({ lead, onChange }: { lead: any; onChange: () => void }) {
   return (
     <div className="card p-5">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-display font-bold">
+        <h3 className="flex items-center gap-2 font-display font-semibold">
           <Handshake className="size-5 text-emerald-600" /> Deals
         </h3>
         <Button size="xs" variant="success" onClick={() => setOpen(true)}>
@@ -1165,7 +1165,7 @@ function CallsCard({ leadId }: { leadId: string }) {
   };
   return (
     <div className="card space-y-2 p-5 text-sm">
-      <h3 className="font-display font-bold">Calls</h3>
+      <h3 className="font-display font-semibold">Calls</h3>
       {q.data.slice(0, 8).map((c) => (
         <div key={c.id} className="space-y-1.5 border-b border-line pb-2 last:border-0">
           <div className="flex items-center justify-between gap-2">

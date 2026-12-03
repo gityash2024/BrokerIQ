@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
-@import './workspace-redesign.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -8,18 +7,18 @@
   --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #0f766e;
-  --color-brand-50: #ecfdf9;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #115e59;
-  --color-brand-800: #134e4a;
-  --color-brand-900: #0f3f3d;
-  --color-brand-950: #062f2d;
+  --color-brand: #4f46e5;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
 
   --color-saffron-50: #fffbeb;
   --color-saffron-100: #fef3c7;
@@ -40,8 +39,8 @@
   --radius-2xl: 16px;
   --radius-3xl: 22px;
 
-  --shadow-card: 0 1px 1px rgb(9 45 43 / 0.04), 0 5px 18px -10px rgb(9 73 69 / 0.22);
-  --shadow-lift: 0 4px 8px rgb(9 45 43 / 0.08), 0 22px 42px -18px rgb(9 118 110 / 0.28);
+  --shadow-card: 0 1px 1px rgb(32 32 32 / 0.04), 0 5px 18px -10px rgb(32 32 32 / 0.22);
+  --shadow-lift: 0 4px 8px rgb(32 32 32 / 0.08), 0 22px 42px -18px rgb(32 32 32 / 0.28);
 
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -77,19 +76,19 @@
 }
 
 :root {
-  --bg: #eef5f4;
-  --surface: #fbfefd;
-  --surface-2: #e5efed;
-  --line: #c9ddda;
-  --fg: #102c2b;
-  --muted: #496564;
-  --subtle: #587371;
-  --action-gradient: linear-gradient(135deg, #0f766e, #0c4a6e);
-  --action-hover-gradient: linear-gradient(135deg, #115e59, #075985);
-  --action-line: #b8d2ce;
-  --action-icon: #0f766e;
-  --action-shadow: 0 2px 4px rgb(9 45 43 / 0.08), 0 5px 12px -7px rgb(9 73 69 / 0.26);
-  --action-primary-shadow: 0 4px 10px rgb(15 118 110 / 0.24);
+  --bg: #f7f8fc;
+  --surface: #ffffff;
+  --surface-2: #f1f3f9;
+  --line: #e4e7f0;
+  --fg: #0f172a;
+  --muted: #475569;
+  --subtle: #64748b;
+  --action-gradient: linear-gradient(145deg, #6728ed, #3e10ba);
+  --action-hover-gradient: linear-gradient(145deg, #5920d4, #32109c);
+  --action-line: #dfe0ee;
+  --action-icon: #4b22ba;
+  --action-shadow: 0 2px 4px rgb(15 23 42 / 0.06), 0 5px 10px -6px rgb(34 18 83 / 0.24);
+  --action-primary-shadow: 0 3px 7px rgb(72 24 198 / 0.22);
   --action-danger-bg: #fff4f4;
   --action-danger-line: #ffc6cb;
   --action-danger-fg: #b51a25;
@@ -97,16 +96,16 @@
 }
 
 .dark {
-  --bg: #071d1c;
-  --surface: #0c2927;
-  --surface-2: #123b37;
-  --line: #24514c;
-  --fg: #effcf9;
-  --muted: #a6c6c0;
-  --subtle: #84aaa3;
-  --action-line: #356b65;
-  --action-icon: #5eead4;
-  --action-shadow: 0 2px 5px rgb(0 0 0 / 0.22);
+  --bg: #080b16;
+  --surface: #0f1424;
+  --surface-2: #161d31;
+  --line: #232b43;
+  --fg: #e8ecf6;
+  --muted: #a3adc4;
+  --subtle: #9aa8c0;
+  --action-line: #37324e;
+  --action-icon: #c4b5fd;
+  --action-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
   --action-danger-bg: #321b29;
   --action-danger-line: #743541;
   --action-danger-fg: #fda4af;
@@ -138,11 +137,11 @@ body {
 
 @layer components {
   .action-primary {
-    background-image: var(--action-gradient);
+    background: var(--action-gradient);
     box-shadow: var(--action-primary-shadow);
   }
   .action-primary:not(:disabled, [aria-disabled='true']):hover {
-    background-image: var(--action-hover-gradient);
+    background: var(--action-hover-gradient);
   }
   .action-secondary,
   .action-danger-outline {
@@ -190,13 +189,13 @@ body {
   }
   .mesh-hero {
     background:
-      radial-gradient(60% 80% at 10% 10%, rgb(15 118 110 / 0.55) 0, transparent 60%),
+      radial-gradient(60% 80% at 10% 10%, rgb(79 70 229 / 0.55) 0, transparent 60%),
       radial-gradient(50% 60% at 90% 20%, rgb(245 158 11 / 0.35) 0, transparent 60%),
-      radial-gradient(60% 70% at 60% 100%, rgb(14 165 233 / 0.35) 0, transparent 60%), linear-gradient(135deg, #0b2927 0%, #134e4a 45%, #0f172a 100%);
+      radial-gradient(60% 70% at 60% 100%, rgb(14 165 233 / 0.35) 0, transparent 60%), linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #0f172a 100%);
   }
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(90deg, #fbbf24, #f59e0b 30%, #f472b6 70%, #99f6e4);
+    background-image: linear-gradient(90deg, #fbbf24, #f59e0b 30%, #f472b6 70%, #a5b4fc);
   }
   .scrollbar-none {
     scrollbar-width: none;
@@ -232,7 +231,7 @@ body {
   background: var(--surface-2);
 }
 .biq-price-pin {
-  background: #0f766e;
+  background: #4f46e5;
   color: white;
   font-weight: 700;
   font-size: 11px;
@@ -261,7 +260,7 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #0f766e;
+  background: #4f46e5;
   border: 3px solid white;
   box-shadow: 0 0 0 4px rgb(79 70 229 / 0.25);
   transform: translate(-50%, -50%);
@@ -297,7 +296,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 3px solid #5eead4;
+    outline: 3px solid #818cf8;
     outline-offset: 3px;
   }
   h1,
@@ -359,7 +358,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   width: 42%;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #0f766e, #2dd4bf 75%, #f59e0b);
+  background: linear-gradient(90deg, #4f46e5, #818cf8 75%, #f59e0b);
   animation: biq-request-progress 1.2s ease-in-out infinite;
 }
 
@@ -467,3 +466,7 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
     height: auto;
   }
 }
+
+.biq-spinner { animation: biq-spin 800ms linear infinite; }
+@keyframes biq-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .biq-spinner { animation: none; } }

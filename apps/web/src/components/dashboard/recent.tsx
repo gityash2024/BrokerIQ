@@ -7,7 +7,7 @@ export function RecentlyViewed() {
   const q = useQuery({ queryKey: ['recent'], queryFn: () => api<any[]>('/listings/recent') });
   return (
     <section>
-      <h2 className="mb-4 font-display text-lg font-bold">Recently viewed</h2>
+      <h2 className="mb-4 font-display text-lg font-semibold">Recently viewed</h2>
       {q.error ? (
         <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : q.data?.length ? (

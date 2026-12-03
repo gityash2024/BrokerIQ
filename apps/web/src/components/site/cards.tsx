@@ -36,7 +36,7 @@ export function LocalityCard({ l, i = 0 }: { l: any; i?: number }) {
         </svg>
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <p className="text-[11px] font-semibold tracking-wide uppercase opacity-80">{l.zone}</p>
-          <h3 className="font-display text-lg leading-tight font-bold">{l.name}</h3>
+          <h3 className="font-display text-lg leading-tight font-semibold">{l.name}</h3>
           <div className="mt-2 flex items-center gap-3 text-xs font-medium">
             {l.avgPsf ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 backdrop-blur">
@@ -62,7 +62,7 @@ export function BrokerCard({ b }: { b: any }) {
         <Avatar name={b.name} src={b.logoUrl} size={64} className="ring-4 ring-brand-50 dark:ring-brand-500/10" />
         {b.verification === 'VERIFIED' && <BadgeCheck className="absolute -right-1 -bottom-1 size-6 fill-white text-emerald-500 dark:fill-surface" />}
       </div>
-      <h3 className="mt-3 line-clamp-1 font-display font-bold group-hover:text-brand-600">{b.name}</h3>
+      <h3 className="mt-3 line-clamp-1 font-display font-semibold group-hover:text-brand-600">{b.name}</h3>
       <div className="mt-1 flex items-center gap-1 text-xs text-muted">
         <Star className={cn('size-3.5', b.reviewCount ? 'fill-amber-400 text-amber-400' : 'text-subtle')} />
         {b.reviewCount ? `${b.rating.toFixed(1)} (${b.reviewCount})` : 'New'}
@@ -95,13 +95,13 @@ export function ProjectCard({ p }: { p: any }) {
         </div>
       </div>
       <div className="p-4">
-        <h3 className="font-display font-bold group-hover:text-brand-600">{p.name}</h3>
+        <h3 className="font-display font-semibold group-hover:text-brand-600">{p.name}</h3>
         <p className="text-xs text-muted">by {p.builder?.name}</p>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted">
           <MapPin className="size-3.5" /> {p.locality?.name}
         </p>
         {(p.minPrice || p.maxPrice) && (
-          <p className="mt-3 font-display text-lg font-bold">
+          <p className="mt-3 font-display text-lg font-semibold">
             {formatPriceShort(p.minPrice)}
             {p.maxPrice && p.maxPrice !== p.minPrice ? ` – ${formatPriceShort(p.maxPrice)}` : ''}
           </p>

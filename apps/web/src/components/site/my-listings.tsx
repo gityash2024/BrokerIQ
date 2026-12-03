@@ -149,7 +149,7 @@ export function MyListings({ base, newHref, activeOnly = false }: { base: string
                 <Link href={`/user/property/${l.slug}`} className="mt-1 block truncate font-semibold hover:text-brand-600">
                   {l.title}
                 </Link>
-                <p className="text-sm font-bold">
+                <p className="text-sm font-semibold">
                   {formatPriceShort(l.price)}
                   {l.purpose === 'RENT' ? '/mo' : ''}
                 </p>
@@ -262,10 +262,10 @@ export function MyListings({ base, newHref, activeOnly = false }: { base: string
               onClick={() => doBoost(w)}
               className={cn('rounded-2xl border-2 p-4 text-left transition hover:border-brand-500', w === 2 ? 'border-brand-600' : 'border-line')}
             >
-              <p className="font-display text-lg font-bold">
+              <p className="font-display text-lg font-semibold">
                 {w} week{w > 1 ? 's' : ''}
               </p>
-              <p className="mt-1 text-2xl font-extrabold">₹{(app.monetization.boostPricePerWeek * w).toLocaleString('en-IN')}</p>
+              <p className="mt-1 text-2xl font-semibold">₹{(app.monetization.boostPricePerWeek * w).toLocaleString('en-IN')}</p>
               <p className="text-xs text-muted">+ GST</p>
             </button>
           ))}

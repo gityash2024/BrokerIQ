@@ -20,7 +20,7 @@ export function SourceBadge({ source, className }: { source: string; className?:
   const c = LEAD_SOURCE_COLORS[source as LeadSource] ?? '#64748b';
   return (
     <span
-      className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap', className)}
+      className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap', className)}
       style={{ background: `${c}1a`, color: c }}
     >
       {LEAD_SOURCE_LABELS[source as LeadSource] ?? source}
@@ -32,7 +32,7 @@ export function StageBadge({ stage }: { stage: string }) {
   const c = LEAD_STAGE_COLORS[stage as LeadStage] ?? '#64748b';
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap"
       style={{ background: `${c}1a`, color: c }}
     >
       <span className="size-1.5 rounded-full" style={{ background: c }} />
@@ -50,7 +50,7 @@ export function TempBadge({ t }: { t?: string | null }) {
   } as const;
   const [cls, Icon] = m[t as keyof typeof m];
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold', cls)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', cls)}>
       <Icon className="size-3" /> {t[0] + t.slice(1).toLowerCase()}
     </span>
   );

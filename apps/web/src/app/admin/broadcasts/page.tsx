@@ -86,7 +86,7 @@ export default function Page() {
         </div>
         <div>
           <div className="card mb-5 p-5">
-            <p className="mb-3 text-xs font-bold tracking-wider text-subtle uppercase">Preview</p>
+            <p className="mb-3 text-xs font-semibold tracking-wider text-subtle uppercase">Preview</p>
             <motion.div
               key={f.title + f.body}
               initial={{ scale: 0.98, opacity: 0.6 }}
@@ -102,7 +102,7 @@ export default function Page() {
               </div>
             </motion.div>
           </div>
-          <p className="mb-2 text-sm font-bold">History</p>
+          <p className="mb-2 text-sm font-semibold">History</p>
           {!list.data ? (
             <LoadingArtwork className="h-40" />
           ) : !list.data.length ? (

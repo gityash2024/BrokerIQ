@@ -350,7 +350,7 @@ function TimeLoggingContent() {
 
           {/* Agent Dropdown Selector for Admin, or User Indicator for Agent */}
           {isAgent ? (
-            <div className="flex items-center gap-2 h-10 px-3.5 rounded-xl border border-line bg-surface-2 text-xs font-bold text-fg">
+            <div className="flex items-center gap-2 h-10 px-3.5 rounded-xl border border-line bg-surface-2 text-xs font-semibold text-fg">
               <User className="size-3.5 text-brand-600" />
               <span>{user?.name || 'Agent'} (My Duty & Location)</span>
             </div>
@@ -425,7 +425,7 @@ function TimeLoggingContent() {
             {/* Card 1: Duty Status */}
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Current Duty Status</span>
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">Current Duty Status</span>
                 <div className="grid size-8 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10">
                   <User className="size-4" />
                 </div>
@@ -435,17 +435,17 @@ function TimeLoggingContent() {
                   {statusQuery.isLoading ? (
                     <LoadingArtwork className="h-6 w-24 rounded-full" />
                   ) : statusData?.status === 'ACTIVE' ? (
-                    <Badge tone="success" className="px-3 py-1 text-xs uppercase font-bold tracking-wide">
+                    <Badge tone="success" className="px-3 py-1 text-xs uppercase font-semibold tracking-wide">
                       <span className="size-2 rounded-full bg-emerald-500 animate-ping inline-block mr-1.5" />
                       ON DUTY
                     </Badge>
                   ) : statusData?.status === 'PAUSED' ? (
-                    <Badge tone="warning" className="px-3 py-1 text-xs uppercase font-bold tracking-wide">
+                    <Badge tone="warning" className="px-3 py-1 text-xs uppercase font-semibold tracking-wide">
                       <Pause className="size-3 mr-1" />
                       PAUSED ({statusData.activeShift?.pauseReason || 'GPS Lost'})
                     </Badge>
                   ) : (
-                    <Badge tone="neutral" className="px-3 py-1 text-xs uppercase font-bold tracking-wide">
+                    <Badge tone="neutral" className="px-3 py-1 text-xs uppercase font-semibold tracking-wide">
                       OFF DUTY
                     </Badge>
                   )}
@@ -460,7 +460,7 @@ function TimeLoggingContent() {
                         variant="danger"
                         loading={punchLoading}
                         onClick={handleWebPunchOut}
-                        className="h-7 text-[11px] font-bold gap-1 rounded-lg"
+                        className="h-7 text-[11px] font-semibold gap-1 rounded-lg"
                       >
                         <LogOut className="size-3" /> Punch Out
                       </Button>
@@ -471,7 +471,7 @@ function TimeLoggingContent() {
                           variant="primary"
                           loading={punchLoading}
                           onClick={handleWebResume}
-                          className="h-7 text-[11px] font-bold gap-1 rounded-lg"
+                          className="h-7 text-[11px] font-semibold gap-1 rounded-lg"
                         >
                           <PlayCircle className="size-3" /> Resume
                         </Button>
@@ -480,7 +480,7 @@ function TimeLoggingContent() {
                           variant="danger"
                           loading={punchLoading}
                           onClick={handleWebPunchOut}
-                          className="h-7 text-[11px] font-bold gap-1 rounded-lg"
+                          className="h-7 text-[11px] font-semibold gap-1 rounded-lg"
                         >
                           <LogOut className="size-3" /> Punch Out
                         </Button>
@@ -491,7 +491,7 @@ function TimeLoggingContent() {
                         variant="whatsapp"
                         loading={punchLoading}
                         onClick={handleWebPunchIn}
-                        className="h-7 text-[11px] font-bold gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="h-7 text-[11px] font-semibold gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"
                       >
                         <LogIn className="size-3" /> Punch In
                       </Button>
@@ -505,7 +505,7 @@ function TimeLoggingContent() {
             {/* Card 2: Total Active Hours */}
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Working Hours</span>
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">Active Working Hours</span>
                 <div className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/10">
                   <Clock className="size-4" />
                 </div>
@@ -514,7 +514,7 @@ function TimeLoggingContent() {
                 {timelineQuery.isLoading ? (
                   <LoadingArtwork className="h-7 w-20" />
                 ) : (
-                  <p className="text-2xl font-bold font-display text-fg">{formatMinutes(timelineData?.summary?.activeMinutes ?? 0)}</p>
+                  <p className="text-2xl font-semibold font-display text-fg">{formatMinutes(timelineData?.summary?.activeMinutes ?? 0)}</p>
                 )}
               </div>
               <p className="mt-1 text-xs text-subtle">Total accumulated active shift time</p>
@@ -523,7 +523,7 @@ function TimeLoggingContent() {
             {/* Card 3: Total Paused Duration */}
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Paused / Suspended</span>
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">Paused / Suspended</span>
                 <div className="grid size-8 place-items-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/10">
                   <PauseCircle className="size-4" />
                 </div>
@@ -532,7 +532,7 @@ function TimeLoggingContent() {
                 {timelineQuery.isLoading ? (
                   <LoadingArtwork className="h-7 w-20" />
                 ) : (
-                  <p className="text-2xl font-bold font-display text-amber-600 dark:text-amber-400">
+                  <p className="text-2xl font-semibold font-display text-amber-600 dark:text-amber-400">
                     {formatMinutes(timelineData?.summary?.pausedMinutes ?? 0)}
                   </p>
                 )}
@@ -543,7 +543,7 @@ function TimeLoggingContent() {
             {/* Card 4: Punch In & Out Timestamps */}
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Punches & GPS Points</span>
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">Punches & GPS Points</span>
                 <div className="grid size-8 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10">
                   <MapPin className="size-4" />
                 </div>
@@ -551,11 +551,11 @@ function TimeLoggingContent() {
               <div className="mt-3 flex items-center justify-between text-xs">
                 <div>
                   <span className="text-subtle block">Punch In</span>
-                  <span className="font-bold text-fg">{formatTimeOnly(firstPunchIn)}</span>
+                  <span className="font-semibold text-fg">{formatTimeOnly(firstPunchIn)}</span>
                 </div>
                 <div className="text-right">
                   <span className="text-subtle block">Punch Out</span>
-                  <span className="font-bold text-fg">
+                  <span className="font-semibold text-fg">
                     {lastPunchOut ? formatTimeOnly(lastPunchOut) : statusData?.status === 'ACTIVE' ? 'In Progress' : '—'}
                   </span>
                 </div>
@@ -570,7 +570,7 @@ function TimeLoggingContent() {
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm lg:col-span-5 flex flex-col">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div>
-                  <h3 className="font-display font-bold text-fg">Daily Timeline</h3>
+                  <h3 className="font-display font-semibold text-fg">Daily Timeline</h3>
                   <p className="text-xs text-muted">Shift events and recorded locations</p>
                 </div>
                 <Badge tone="brand" className="text-[11px]">
@@ -629,7 +629,7 @@ function TimeLoggingContent() {
                             )}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-fg">{isCheckpoint ? 'Location recorded' : evt.label}</span>
+                              <span className="text-xs font-semibold text-fg">{isCheckpoint ? 'Location recorded' : evt.label}</span>
                               <span className="text-[11px] font-semibold text-subtle">{formatTimeOnly(evt.timestamp)}</span>
                             </div>
 
@@ -681,7 +681,7 @@ function TimeLoggingContent() {
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm lg:col-span-7 flex flex-col">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div>
-                  <h3 className="font-display font-bold text-fg">Location History Map</h3>
+                  <h3 className="font-display font-semibold text-fg">Location History Map</h3>
                   <p className="text-xs text-muted">Recorded route and numbered locations</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -725,7 +725,7 @@ function TimeLoggingContent() {
                     <div className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 mb-3">
                       <Navigation className="size-6" />
                     </div>
-                    <h4 className="font-display font-bold text-fg">No GPS breadcrumbs recorded</h4>
+                    <h4 className="font-display font-semibold text-fg">No GPS breadcrumbs recorded</h4>
                     <p className="mt-1 max-w-sm text-xs text-muted">No location points were recorded for this agent on {formatUiDate(selectedDate)}.</p>
                   </div>
                 ) : (

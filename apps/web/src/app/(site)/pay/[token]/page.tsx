@@ -23,10 +23,10 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
         <div className="card overflow-hidden">
           <div className="bg-gradient-to-br from-brand-700 to-brand-600 p-6 text-white">
             <p className="text-sm text-white/80">Invoice {inv.number}</p>
-            <p className="mt-1 font-display text-2xl font-extrabold" data-no-i18n>
+            <p className="mt-1 font-display text-2xl font-semibold" data-no-i18n>
               {inv.org.name}
             </p>
-            <p className="mt-4 font-display text-4xl font-black">{formatINR(inv.total)}</p>
+            <p className="mt-4 font-display text-4xl font-semibold">{formatINR(inv.total)}</p>
             {inv.dueDate && !paid && <p className="mt-1 text-sm text-white/80">Due {formatUiDate(new Date(inv.dueDate))}</p>}
           </div>
           <div className="space-y-4 p-6">
@@ -48,12 +48,12 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
               )}
             </div>
             {paid ? (
-              <p className="rounded-xl bg-emerald-50 p-4 text-center font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <p className="rounded-xl bg-emerald-50 p-4 text-center font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                 ✓ Paid{inv.paidAt ? ` on ${formatUiDate(new Date(inv.paidAt))}` : ''}
               </p>
             ) : inv.upi ? (
               <div className="space-y-3 text-center">
-                <a href={inv.upi} className="block rounded-2xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg hover:bg-emerald-700">
+                <a href={inv.upi} className="block rounded-2xl bg-emerald-600 px-5 py-4 font-semibold text-white shadow-lg hover:bg-emerald-700">
                   UPI app से pay करें
                 </a>
                 {}
