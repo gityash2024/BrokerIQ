@@ -12,7 +12,7 @@ Retain the original BrokerIQ purple/indigo/lavender/saffron palette, exact Web/n
 - Hero `/product/brokeriq-property-workspace-v2.webp` is generated conceptual architecture, not a listed property. Existing logo/photos and product facts remain.
 
 ## Current source audit
-`functional-call-audit.json` records 779 preserved API/query/mutation/permission/auth/navigation expressions across 216 changed TypeScript files against `b90d18b1574a6e72a4e6965229d7b0ed9fa62b6e` (Build 122), excluding whitespace: zero differences. This is source preservation evidence, not exhaustive runtime-action acceptance.
+`functional-call-audit.json` records 779 preserved API/query/mutation/permission/auth/navigation expressions across 217 changed TypeScript files against `b90d18b1574a6e72a4e6965229d7b0ed9fa62b6e` (Build 122), excluding whitespace: zero differences. This is source preservation evidence, not exhaustive runtime-action acceptance.
 
 ## Tests and delivery state
 - Recorded tests: 122 shared, 195 native, 25 Web storage/privacy and 282 API checks passed. The API run first exceeded a timing threshold under concurrent load; all 282 passed on the subsequent isolated, low-load run. Do not describe this as a first-run clean pass.
