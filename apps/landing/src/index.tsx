@@ -347,7 +347,7 @@ export function BrokerIQLanding({
           <div className="biq-footer-bottom">
             <span>© {new Date().getFullYear()} BrokerIQ</span>
             <span>
-              {BROKERIQ_COMPANY.name} · CIN {BROKERIQ_COMPANY.cin}
+              <a href={BROKERIQ_COMPANY.website} target="_blank" rel="noopener noreferrer" className="company-credit-link">{BROKERIQ_COMPANY.name}</a> · CIN {BROKERIQ_COMPANY.cin}
             </span>
           </div>
         </div>

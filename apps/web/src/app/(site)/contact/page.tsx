@@ -33,7 +33,7 @@ export default function ContactPage() {
           <h1 className="font-display text-4xl font-semibold tracking-tight">हमसे बात करें</h1>
           <p className="mt-2 text-muted">Listing, account, partnership या कोई भी सवाल — हम मदद के लिए यहाँ हैं।</p>
           <p className="mt-3 text-sm text-muted">
-            {BROKERIQ_COMPANY.name} · CIN {BROKERIQ_COMPANY.cin}
+            <a href={BROKERIQ_COMPANY.website} target="_blank" rel="noopener noreferrer" className="company-credit-link">{BROKERIQ_COMPANY.name}</a> · CIN {BROKERIQ_COMPANY.cin}
           </p>
           <div className="mt-8 space-y-4">
             {app.supportPhone && (

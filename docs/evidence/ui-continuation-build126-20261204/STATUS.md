@@ -33,3 +33,7 @@ The requested skyline background is integrated into the same footer. Original ge
 ## Fresh release backup
 
 A fresh scoped encrypted backup was restored into a new local scratch database with no application/jobs started: 127 tables and row digests, 3,757 media files and 35 private KYC documents verified. Schema migration set is unchanged for this release. No live credential is decrypted for QA.
+
+## Company credit follow-up
+
+Yarvix company credit in the landing footer, marketplace footer and Contact page links to https://yarvixhq.com in a separate tab. Native Privacy shows an accessible company link opening the system browser. Support email remains a mail action; CIN and all existing legal content are preserved. The earlier 3603b5f APK is retained as an unpublished intermediate; final delivery must contain this follow-up commit.

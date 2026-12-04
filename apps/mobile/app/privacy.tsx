@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Linking, Switch, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { Contact, Lock, MapPin, RefreshCw } from 'lucide-react-native';
-import { DATA_CONSENT_TEXT as T, plural, type ConsentKind } from '@brokeriq/shared';
+import { BROKERIQ_COMPANY, DATA_CONSENT_TEXT as T, plural, type ConsentKind } from '@brokeriq/shared';
 import { showError } from '@/lib/hooks';
 import { setConsent, syncContacts, usePrivacyStatus } from '@/lib/privacy';
 import { useTheme } from '@/lib/theme';
@@ -130,6 +130,7 @@ export default function PrivacyScreen() {
           </Txt>
         </Card>
       </View>
+    <Txt accessibilityRole="link" color="brand" v="small" style={{paddingVertical:12}} onPress={() => void Linking.openURL(BROKERIQ_COMPANY.website).catch(showError)}>{BROKERIQ_COMPANY.name}</Txt>
     </Screen>
   );
 }

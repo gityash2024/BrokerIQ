@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const BROKERIQ_COMPANY = {
   name: 'YARVIX TECHNOLOGIES PRIVATE LIMITED',
+  website: 'https://yarvixhq.com',
   cin: 'U62090RJ2026PTC118558',
   registeredOffice: 'Flat No 14, Nangal Crossi, Vardhman Swapan Lok, Jhotwara, Jaipur, Rajasthan 302012, India',
   supportEmail: 'hello@yarvixhq.com',

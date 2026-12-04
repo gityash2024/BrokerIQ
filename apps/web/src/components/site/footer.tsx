@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BROKERIQ_COMPANY } from '@brokeriq/shared';
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { Logo } from '../ui/misc';
 import { sget } from '@/lib/server';
@@ -82,7 +83,7 @@ export async function SiteFooter() {
       <div className="border-t border-line">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-5 text-xs text-subtle sm:flex-row">
           <p>
-            © {year} {app?.siteName ?? 'BrokerIQ'}. Made with ❤️ in Gurgaon.
+            © {year} {app?.siteName ?? 'BrokerIQ'}. Made with ❤️ in Gurgaon.{' '}<a href={BROKERIQ_COMPANY.website} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{BROKERIQ_COMPANY.name}</a>
           </p>
           <p>Prices and details are provided by listers. Verify before transacting.</p>
         </div>

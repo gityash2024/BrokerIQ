@@ -168,4 +168,5 @@ export const styles = `
  .biq-footer nav a{min-height:44px;font-size:12px}.biq-footer nav strong{margin-bottom:6px}.biq-footer-bottom{margin-top:28px;font-size:10px;gap:10px}.biq-footer-contact>a{min-height:36px}
 }
 @media(prefers-reduced-motion:reduce){.biq-landing [data-biq-ready]{transition:none;transform:none!important;opacity:1!important}.biq-landing :is(a,button,summary span){transition:none}.biq-button:hover,.biq-secondary:hover,.biq-hero-art,.biq-hero-scene{transform:none!important}.biq-tour-stage img{animation:none}}
+.biq-footer .company-credit-link:hover{text-decoration:underline;color:#fff}
 `;
