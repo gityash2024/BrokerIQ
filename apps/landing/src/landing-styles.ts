@@ -163,6 +163,6 @@ export const styles = `
 .biq-portal-entry--android{grid-template-columns:44px minmax(0,1fr)}.biq-portal-entry--android .biq-portal-action{grid-column:2;grid-row:2;justify-self:start;padding:10px 14px}
 .biq-faq-section .biq-section-heading{margin-bottom:24px}.biq-faq summary{gap:16px}.biq-faq summary span{flex-shrink:0}
 }
-@media(prefers-reduced-motion:reduce){.biq-landing [data-biq-ready]{transition:none;transform:none!important;opacity:1!important;clip-path:none!important}.biq-landing :is(a,button,summary span){transition:none}.biq-button:hover,.biq-secondary:hover,.biq-hero-art,.biq-hero-scene{transform:none!important}.biq-workflow-scene img,.biq-footer-scene{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.biq-landing [data-biq-ready]{transition:none;transform:none!important;opacity:1!important;clip-path:none!important}.biq-landing :is(a,button,summary span){transition:none}.biq-button:hover,.biq-secondary:hover,.biq-hero-art,.biq-hero-scene{transform:none!important}.biq-landing .biq-portal-entry:hover .biq-portal-action svg{transform:none!important}.biq-workflow-scene img,.biq-footer-scene{transform:none!important}}
 .biq-footer .company-credit-link:hover{text-decoration:underline;color:#fff}
 `;
