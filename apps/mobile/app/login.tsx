@@ -199,7 +199,7 @@ export default function Login() {
       >
         <Image source={require('../assets/backgrounds/brokeriq-architecture-v1.webp')} accessible={false} contentFit="cover" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '100%', opacity: 0.2 }} />
         <Row style={{ justifyContent: 'space-between' }}>
-          <Row gap={8}><Image source={require('../assets/icon.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h3" color="white">{app.siteName}</Txt></Row>
+          <Row gap={8}><Image source={require('../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h3" color="white">{app.siteName}</Txt></Row>
           <IconBtn onPress={() => (router.canGoBack() ? router.back() : router.replace('/(user)/home'))} style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
             <X size={20} color="#fff" />
           </IconBtn>

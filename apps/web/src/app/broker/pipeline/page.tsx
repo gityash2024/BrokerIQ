@@ -126,7 +126,7 @@ export default function PipelinePage() {
       {q.isError ? (
         <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
-        <div data-route-scroll="pipeline-board" className="-mx-3.5 overflow-x-auto px-3.5 pb-4 sm:-mx-6 sm:px-6 lg:-mx-5 lg:px-5">
+        <div data-route-scroll="pipeline-board" className="min-w-0 max-w-full overflow-x-auto pb-4" style={{ contain: 'layout paint' }}>
           <div className="flex min-w-max gap-4">
             {(q.data ?? Array.from({ length: 7 }, (_, i) => ({ stage: String(i) as LeadStage, label: '', count: 0, items: [] }))).map((col) => {
               const c = LEAD_STAGE_COLORS[col.stage] ?? '#94a3b8';

@@ -249,3 +249,6 @@ Web loading uses a CSS spinner and the existing request-progress track with prog
 - **Don't** copy factual content from an unrelated visual reference.
 - **Don't** alter routes, permissions, drafts, data or API behaviour through presentation changes.
 - **Don't** turn every operating group into a large floating card.
+
+## Approved identity and reflow — 4 December 2026
+The latest supplied purple house/chart/orange-swoosh reference supersedes the old house/sun mark; see ../../docs/brand/README.md. Desktop navigation expands from 72px to 248px and reserves the same width for header/content, with matching 180ms transitions and no reduced-motion transition. Initial data loading uses structured skeletons; background requests use a non-interactive top edge indicator. The product landing leads with real concealed Web/native interface proof and retains all portal/support/legal/download paths.

@@ -630,22 +630,27 @@ export function Segmented<T extends string>({
   const { c } = useTheme();
   const t = useT();
   const dir = useTextDir();
+  const fitted = options.length <= 3;
+  const Container = fitted ? View : ScrollView;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: 0 }}
-      contentContainerStyle={{ flexGrow: 1, gap: 6, padding: 3, backgroundColor: c.surface2, borderRadius: 10 }}
+    <Container
+      {...(fitted ? {} : { horizontal: true, showsHorizontalScrollIndicator: true, contentContainerStyle: { flexGrow: 1, gap: 6, padding: 3 } })}
+      style={{ flexGrow: 0, flexDirection: 'row', gap: 4, padding: fitted ? 3 : 0, backgroundColor: c.surface2, borderRadius: 10 }}
     >
       {options.map((o) => {
         const on = o.value === value;
         return (
           <PressableScale
             key={o.value}
+            accessibilityLabel={t(o.label)}
+            accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
             style={{
-              flexGrow: 1,
-              paddingHorizontal: 14,
+              flexGrow: fitted ? Math.max(...t(o.label).split(/\s+/).map((word) => word.length), 4) : 1,
+              flexBasis: fitted ? 0 : undefined,
+              minWidth: 0,
+              paddingHorizontal: fitted ? 6 : 14,
+              paddingVertical: 5,
               minHeight: 44,
               borderRadius: 8,
               alignItems: 'center',
@@ -659,12 +664,12 @@ export function Segmented<T extends string>({
               elevation: on ? 1 : 0,
             }}
           >
-            <Text style={[{ fontFamily: fonts.semibold, fontSize: 13, color: on ? c.fg : c.muted }, dir]}>{t(o.label)}</Text>
+            <Text style={[{ fontFamily: fonts.semibold, fontSize: fitted ? 12 : 13, lineHeight: 17, textAlign: 'center', flexShrink: 1, color: on ? c.fg : c.muted }, dir]}>{t(o.label)}</Text>
             {!!o.count && <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: c.brand }}>{o.count}</Text>}
           </PressableScale>
         );
       })}
-    </ScrollView>
+    </Container>
   );
 }
 

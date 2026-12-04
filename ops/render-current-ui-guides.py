@@ -17,11 +17,11 @@ OUT = ROOT / 'apps/web/public/guides'
 ASSETS = ROOT / 'apps/web/public/product'
 INK, MUTED, BRAND = '#0F172A', '#475569', '#4F46E5'
 SCREENSHOTS = {
-    ('broker', 'inventory'): 'ui123-web-broker-inventory.webp',
-    ('broker', 'requirements'): 'ui123-web-broker-requirement.webp',
-    ('super-admin', 'access'): 'ui123-web-admin-system.webp',
-    ('super-admin', 'operations'): 'ui123-web-admin-system.webp',
-    ('super-admin', 'policy'): 'ui123-web-admin-modules.webp',
+    ('broker', 'inventory'): 'ui125-web-broker-inventory.webp',
+    ('broker', 'requirements'): 'ui125-web-broker-requirement.webp',
+    ('super-admin', 'access'): 'ui125-web-admin-system.webp',
+    ('super-admin', 'operations'): 'ui125-web-admin-system.webp',
+    ('super-admin', 'policy'): 'ui125-web-admin-modules.webp',
 }
 
 
@@ -41,7 +41,7 @@ def render(data, lang):
 
     title = data['title'][lang]
     edition = 'Current interface guide · 04 December 2026' if lang == 'en' else 'मौजूदा interface की गाइड · 04 दिसंबर 2026'
-    story = [Spacer(1, 30), p('BrokerIQ', 'Title'), p(title, 'Title'), p(data['subtitle'][lang]), p(edition), Spacer(1, 18)]
+    story = [Image(str(ROOT / 'apps/mobile/assets/icon.png'), width=60, height=60), Spacer(1, 18), p('BrokerIQ', 'Title'), p(title, 'Title'), p(data['subtitle'][lang]), p(edition), Spacer(1, 18)]
     note = ('Screenshots show the current UI with private identity values concealed. Blank forms contain no sample records. '
             'For the signed Android version and checksum, use the published release information on the BrokerIQ website. '
             '')
@@ -60,7 +60,7 @@ def render(data, lang):
     if data['role'] == 'broker':
         story += [PageBreak(), p('Native Android workflows' if lang == 'en' else 'Native Android workflows', 'Heading1')]
         for name, label in [('000-add-property', 'Property form'), ('001-capture', 'Document capture'), ('003-privacy', 'Privacy choices')]:
-            story += [KeepTogether([p(label, 'Heading2'), Image(str(ASSETS / f'ui123-native-{name}.webp'), width=186, height=413.33, kind='proportional')])]
+            story += [KeepTogether([p(label, 'Heading2'), Image(str(ASSETS / f'ui125-native-{name}.webp'), width=186, height=413.33, kind='proportional')])]
     destination = OUT / f"BrokerIQ-{data['role']}-{lang}.pdf"
 
     def footer(canvas, doc):

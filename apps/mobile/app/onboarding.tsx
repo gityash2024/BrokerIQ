@@ -55,7 +55,7 @@ export default function Onboarding() {
     <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Image source={require('../assets/icon.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h3" color="white">{app.siteName}</Txt></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Image source={require('../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h3" color="white">{app.siteName}</Txt></View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <LanguagePill light />
             <Txt v="bodyStrong" color="rgba(255,255,255,0.8)" onPress={() => finish('/(user)/home')}>

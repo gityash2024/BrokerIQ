@@ -1,92 +1,112 @@
 [
   {
-    "asset": "apps/web/public/product/ui123-web-customer.webp",
-    "sha256": "02520cb7b653aa9c25a4c7d956d8aea8ded5b99ac6de05eea9041ed48c131139",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Actual empty rental-search state; no invented listings.",
+    "asset": "apps/web/public/product/ui125-web-customer.webp",
+    "sha256": "2eeaaa484361072f6e59ad0795c73b87867112d44fb4061702776ccaa605e61e",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/user/search",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.504Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-web-broker-inventory.webp",
-    "sha256": "23575603f6324f7ef25839fb626951ec0d1862087726eb8c6587df85cd91772d",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "asset": "apps/web/public/product/ui125-web-broker-inventory.webp",
+    "sha256": "72cfa499f3039ac26e35254abba6864023155238995b17f88649a24a08e8405c",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/broker/inventory/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.550Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-web-broker-capture.webp",
-    "sha256": "6cec711f2c63fa0922db9c1dc1c6815660efe7e737cd2d9b4e8d6808e442d3ff",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "asset": "apps/web/public/product/ui125-web-broker-capture.webp",
+    "sha256": "472dc3cbc04fbbea7da95c7a7ca127f08594e2efdc51f9798c3e1cc58affd46d",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/broker/scanner",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.601Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-web-broker-requirement.webp",
-    "sha256": "1c002f2d8320f67695b63a04d9ecd3c61a41d5dc44eabcd2486a4c9546d1e7df",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "asset": "apps/web/public/product/ui125-web-broker-requirement.webp",
+    "sha256": "30b22e5767d18f938c0ba167a5a5a3bf3a46cc20b7eed88363dffdb8f9329ccc",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/broker/leads/requirements/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.649Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-web-admin-modules.webp",
-    "sha256": "7019c5e82949dd5c536558e54b5331fe07e652d52bd74e3bc843c169139e6f8b",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "asset": "apps/web/public/product/ui125-web-admin-modules.webp",
+    "sha256": "7d5aba1bebba6892a1631a6b7e347599b6dace030d7656787b8417b00d9c0b54",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/admin/modules",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.689Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-web-admin-system.webp",
-    "sha256": "ae685c1439e8bc342b540014aea6de19133b58b0809be31338e92cab07e68704",
-    "origin": "Actual BrokerIQ Web browser capture, 2026-12-03. Current original-colour Montserrat UI. Private account/avatar identity concealed in DOM before capture. Blank forms and module controls; no invented records.",
+    "asset": "apps/web/public/product/ui125-web-admin-system.webp",
+    "sha256": "4c9a5c7013c0e74c6b8e24a42a39da418b40eb8efedd696b0cc26a167ee91fd2",
+    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
     "route": "/admin/system",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "capturedAt": "2026-12-04T06:23:46.743Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-native-000-add-property.webp",
-    "sha256": "f6bbef841238fa387932744e8f1ff7a7d20be3263beed67f1bbae59ad92ec624",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "asset": "apps/web/public/product/ui125-native-000-add-property.webp",
+    "sha256": "f5364e4a5fa251143cff8a76604e614fb972a10230c8325e3ca1bb513597fbe2",
+    "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/inventory-edit",
-    "width": 1080,
-    "height": 2400,
-    "capturedAt": "2026-12-03T16:04:06.317678+00:00"
+    "width": 720,
+    "height": 1600,
+    "capturedAt": "2026-12-04T06:23:46.787Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-native-001-capture.webp",
-    "sha256": "47464de598469e4ee239c6dc93b49ff75765d0457ead752d1cf9d79bbe5e48c4",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "asset": "apps/web/public/product/ui125-native-001-capture.webp",
+    "sha256": "b9b0e74bf32ddc13661b51bdd27bdd83d84b733aa8d79d80b55c21c5e4596c3e",
+    "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/capture",
-    "width": 1080,
-    "height": 2400,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "width": 720,
+    "height": 1600,
+    "capturedAt": "2026-12-04T06:23:46.829Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-native-002-features.webp",
-    "sha256": "8aa5f8a77e7a294e543747bdf82fba775ffeca5b4a496522fe8928ee6735824a",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "asset": "apps/web/public/product/ui125-native-002-features.webp",
+    "sha256": "4ccf39e7b2afea4e6c1e0f19c99ac8089c96aa482f9ea5e4b02e059e67678f97",
+    "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/product-tools",
-    "width": 1080,
-    "height": 2400,
-    "capturedAt": "2026-12-03T16:04:06.317678+00:00"
+    "width": 720,
+    "height": 1600,
+    "capturedAt": "2026-12-04T06:23:46.870Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   },
   {
-    "asset": "apps/web/public/product/ui123-native-003-privacy.webp",
-    "sha256": "6a3c483badfca8389c75d7461a4435dddd5b7eb0c92c59cd7a27cdea7d1b10f6",
-    "origin": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
+    "asset": "apps/web/public/product/ui125-native-003-privacy.webp",
+    "sha256": "8d61654b38ecf84fe6951373434380bb45e9e76f4d455968655f1a2c406fa91a",
+    "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/data-consent",
-    "width": 1080,
-    "height": 2400,
-    "capturedAt": "2026-12-03T15:59:43.196774+00:00"
+    "width": 720,
+    "height": 1600,
+    "capturedAt": "2026-12-04T06:23:46.911Z",
+    "sourceCommit": "37dd1ec",
+    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
   }
 ]

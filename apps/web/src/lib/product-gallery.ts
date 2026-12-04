@@ -1,11 +1,11 @@
 const web = (file: string, label: string) => ({
-  src: `/product/ui123-web-${file}.webp`,
+  src: `/product/ui125-web-${file}.webp`,
   label,
   caption: 'Current Web interface · Private details concealed',
 });
 
 const android = (file: string, label: string) => ({
-  src: `/product/ui123-native-${file}.webp`,
+  src: `/product/ui125-native-${file}.webp`,
   label,
   caption: 'Current Android interface · Blank workflow form',
 });

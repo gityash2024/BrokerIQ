@@ -236,3 +236,6 @@ Possession date keeps manual entry and a 48dp calendar button beside it; custom 
 
 ### Small Phone Detail Actions
 The property footer preserves system bottom insets and uses intrinsic label widths on normal phones. Below effective width320 its Share/Edit controls retain accessible labels and show icons. Assignee and lead-match panels stack below effective width360; the footer uses an opaque themed surface. Existing dates keep their inline accessible clear control rather than adding a full-width action row.
+
+## Approved identity and loading — 4 December 2026
+The latest supplied purple house/chart/orange-swoosh reference supersedes the old house/sun mark. Canonical display variants retain the supplied emblem geometry; ImageGen supplies the matching launch background. See ../../docs/brand/README.md. App bars use the close mark crop; adaptive launchers retain safe padding. Loading uses theme-aware rows/forms/metrics/media skeletons, with compact action indicators. Initial and background loading remain distinct. Keep readable solid record surfaces over subtle branded dust and respect reduced motion.

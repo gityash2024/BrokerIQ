@@ -78,7 +78,7 @@ export function BrokerScreen({
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            {!back && <Image source={require('../../assets/icon.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
+            {!back && <Image source={require('../../assets/splash-logo.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
             <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 21, lineHeight: 27 }} numberOfLines={1}>{title}</Txt>
           </View>
           {subtitle && !back && (

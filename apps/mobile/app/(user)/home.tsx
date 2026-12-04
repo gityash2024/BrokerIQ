@@ -52,7 +52,7 @@ function Hero({ s }: { s: any }) {
             <Txt v="caption" color="rgba(255,255,255,0.7)">
               {user ? `नमस्ते, ${user.name.split(' ')[0]} 👋` : `${app.city} में आपका स्वागत है`}
             </Txt>
-            <Row gap={8}><Image source={require('../../assets/icon.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h2" color="white">{app.siteName}</Txt></Row>
+            <Row gap={8}><Image source={require('../../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h2" color="white">{app.siteName}</Txt></Row>
           </View>
           <IconBtn
             onPress={() => router.push(user ? '/notifications' : '/login')}

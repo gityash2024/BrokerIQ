@@ -136,9 +136,9 @@ export function BrokerIQLanding({
           <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
             <div className="biq-hero-browser">
               <div className="biq-browser-bar"><img src="/icon.svg" width="18" height="18" alt="" /><span>BrokerIQ workspace</span><span>Web</span></div>
-              <img src="/product/ui123-web-broker-inventory.webp" alt="BrokerIQ property entry in the Web workspace; private details concealed" width="1440" height="1000" fetchPriority="high" />
+              <img src="/product/ui125-web-broker-inventory.webp" alt="BrokerIQ property entry in the Web workspace; private details concealed" width="1440" height="1000" fetchPriority="high" />
             </div>
-            <div className="biq-hero-phone"><img src="/product/ui123-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" /></div>
+            <div className="biq-hero-phone"><img src="/product/ui125-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" /></div>
             <figcaption>One workspace. Web and native Android.</figcaption>
           </figure>
         </section></div>
