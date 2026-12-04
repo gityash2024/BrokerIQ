@@ -1,5 +1,6 @@
 'use client';
 import { formatUiDateTime } from '@brokeriq/shared';
+import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorMessage } from '@/lib/api';
@@ -37,6 +38,7 @@ export function SmsThread({ id, onRead, channel = 'SMS' }: { id: string; onRead:
     ),
   };
   const draft = useInboxDraft(id);
+  const messageScroll = useThreadScroll(id, thread.data?.items?.at(-1)?.id);
   const { text, setText, ready, legacy, owner } = draft;
   const sendLock = useRef(false);
   const [sending, setSending] = useState(false);
@@ -82,7 +84,11 @@ export function SmsThread({ id, onRead, channel = 'SMS' }: { id: string; onRead:
   if (thread.data?.conversation?.channel !== channel) return <p className="p-5">इस बातचीत के सही channel पर जाएँ।</p>;
   return (
     <>
-      <div className="flex-1 space-y-3 overflow-y-auto bg-bg/50 p-4">
+      <div
+        {...messageScroll}
+        data-thread-messages={email ? 'email' : 'sms'}
+        className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto bg-bg/50 p-4"
+      >
         {email && (
           <div className="flex gap-2">
             <Button
@@ -146,7 +152,8 @@ export function SmsThread({ id, onRead, channel = 'SMS' }: { id: string; onRead:
         {!thread.data?.items?.length && <p className="py-10 text-center text-muted">अभी कोई संदेश नहीं है।</p>}
       </div>
       <form
-        className="space-y-2 border-t border-line p-4"
+        data-thread-composer={email ? 'email' : 'sms'}
+        className="shrink-0 space-y-2 border-t border-line p-4"
         onSubmit={(event) => {
           event.preventDefault();
           void send();

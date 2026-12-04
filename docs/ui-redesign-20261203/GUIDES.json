@@ -1,18 +1,18 @@
 [
   {
     "file": "apps/web/public/guides/BrokerIQ-broker-en.pdf",
-    "sha256": "86cb5700b63f30d0dcac5febe61eeae57b1a816b29ccfc8618e8fa3193665f7f"
+    "sha256": "8cfd13d80f56401fd0896b9f483cf9e03d8585b1c263f82c1d86efea6ced1ceb"
   },
   {
     "file": "apps/web/public/guides/BrokerIQ-broker-hi.pdf",
-    "sha256": "6373ca0a07d5e359b078b5358467b15b5b4d3fdced8bd6e10309a0f5e5dc0a9c"
+    "sha256": "4f1676f8b7e436ede6a066a84f2a2a0bea63b2e9497375a9da18111b199cec1f"
   },
   {
     "file": "apps/web/public/guides/BrokerIQ-super-admin-en.pdf",
-    "sha256": "02a12d3cf73d963c1169137a154661a8125182ee3be48ffbc4b242f61bbde353"
+    "sha256": "5f577578deeda81ba861c2ef138858376abd0582ee8b451139c6fc262eefa4c6"
   },
   {
     "file": "apps/web/public/guides/BrokerIQ-super-admin-hi.pdf",
-    "sha256": "d5bc81dc616ce2d38d4ed9cc63e3d5c72babe76e06bdf3ec3cd5513ef5ac851d"
+    "sha256": "20871c8a7186561056a5c7fc7d8fa0c351da88f1456a1477eece0d6f94fdb68c"
   }
 ]

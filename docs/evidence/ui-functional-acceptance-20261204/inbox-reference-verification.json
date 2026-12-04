@@ -1,0 +1,699 @@
+{
+  "scope": "Local restored real data; no message sends, provider sync, chat deletion or grants. Screenshots stay private. Latest narrow-contact-header cases supplement the full width/channel matrix.",
+  "checks": [
+    {
+      "check": "inbox-interaction-acceptance",
+      "uniqueCases": 50,
+      "blockedWrites": 0,
+      "results": [
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 1920,
+          "height": 1080,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 1920,
+          "height": 1080,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1920,
+          "height": 1080,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1920,
+          "height": 1080,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1920,
+          "height": 1080,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 3440,
+          "height": 1440,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 3440,
+          "height": 1440,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 3440,
+          "height": 1440,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 3440,
+          "height": 1440,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 3440,
+          "height": 1440,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 4
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 2
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "check": "inbox-contact-header-check",
+      "uniqueCases": 35,
+      "blockedWrites": 0,
+      "results": [
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 768,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "chrome",
+          "width": 1440,
+          "height": 640,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "firefox",
+          "width": 1440,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 390,
+          "height": 844,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "WHATSAPP",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "CHAT",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "SMS",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "channel": "EMAIL",
+          "passed": true,
+          "openedExistingChats": 1
+        },
+        {
+          "engine": "webkit",
+          "width": 1440,
+          "height": 1000,
+          "passed": true,
+          "keyboardOpenAndAssistantOpenClose": true,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

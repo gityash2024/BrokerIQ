@@ -8,7 +8,24 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
 import * as DM from '@radix-ui/react-dropdown-menu';
-import { Bell, LogOut, Menu, Building2, SlidersHorizontal, Compass, ChevronRight, Settings, Search, Clock3, type LucideIcon } from 'lucide-react';
+import {
+  Bell,
+  LogOut,
+  Menu,
+  Building2,
+  SlidersHorizontal,
+  Compass,
+  ChevronRight,
+  Settings,
+  Search,
+  Clock3,
+  UsersRound,
+  ClipboardList,
+  ShieldCheck,
+  FileText,
+  MessageSquare,
+  type LucideIcon,
+} from 'lucide-react';
 import { timeAgo, type NotificationsResponse } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -164,7 +181,9 @@ function NavEntry({
         )}
         <NavIcon item={item} active={isSelfActive} />
         <span className="panel-nav-label relative flex-1">{item.label}</span>
-        {item.badge ? <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span> : null}
+        {item.badge ? (
+          <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span>
+        ) : null}
       </Link>
     );
   }
@@ -191,7 +210,9 @@ function NavEntry({
         )}
         <NavIcon item={item} active={isItemActive} />
         <span className="panel-nav-label relative flex-1">{item.label}</span>
-        {item.badge ? <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span> : null}
+        {item.badge ? (
+          <span className="panel-nav-badge relative rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">{item.badge}</span>
+        ) : null}
         <ChevronRight
           className={cn(
             'panel-nav-chevron relative size-4 shrink-0 text-subtle transition-transform duration-200 group-hover:text-fg',
@@ -220,7 +241,9 @@ function NavEntry({
                 aria-current={childActive ? 'page' : undefined}
                 className={cn(
                   'group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition',
-                  childActive ? 'bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/15 dark:text-brand-300' : 'text-muted hover:bg-surface-2 hover:text-fg',
+                  childActive
+                    ? 'bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/15 dark:text-brand-300'
+                    : 'text-muted hover:bg-surface-2 hover:text-fg',
                 )}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -458,7 +481,9 @@ export function PanelShell({
         {user?.role === 'USER' && <ProductCatalog />}
       </div>
       <div className="panel-account p-3">
-        <div className="panel-connect-profile"><ConnectProfile /></div>
+        <div className="panel-connect-profile">
+          <ConnectProfile />
+        </div>
         <div className="panel-account-row flex items-center gap-3 rounded-xl p-2">
           <Avatar name={user?.name} src={user?.avatarUrl} size={36} />
           <div className="min-w-0 flex-1">
@@ -474,7 +499,9 @@ export function PanelShell({
   );
   return (
     <div className={cn('workspace-shell min-h-dvh', ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && 'broker-workspace')}>
-      <aside aria-label="Workspace sidebar" className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">{sidebar}</aside>
+      <aside aria-label="Workspace sidebar" className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">
+        {sidebar}
+      </aside>
       <Sheet open={open} onOpenChange={setOpen} title="Workspace navigation" side="left" className="panel-drawer max-w-[280px]">
         {sidebar}
       </Sheet>
@@ -484,6 +511,7 @@ export function PanelShell({
             <Menu className="size-5" />
           </button>
           <div className="min-w-0 flex-1">{headerExtra}</div>
+          <div id="workspace-assistant-slot" className="flex shrink-0 items-center" />
           <LanguagePicker />
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />
@@ -522,11 +550,33 @@ export function PanelShell({
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+  const path = usePathname();
+  const Icon = /team|agent/.test(path)
+    ? UsersRound
+    : /kyc|privacy|consent|permission/.test(path)
+      ? ShieldCheck
+      : /requirement|lead|task|review/.test(path)
+        ? ClipboardList
+        : /chat|inbox|message/.test(path)
+          ? MessageSquare
+          : /capture|import|agreement|pdf/.test(path)
+            ? FileText
+            : /setting|integration|automation/.test(path)
+              ? Settings
+              : Building2;
   return (
     <div className="workspace-page-header mb-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <h1 className="[overflow-wrap:anywhere] font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-0.5 max-w-3xl [overflow-wrap:anywhere] text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-200/50 bg-brand-100/60 text-brand-700 dark:border-brand-700/40 dark:bg-brand-900/40 dark:text-brand-300"
+        >
+          <Icon className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="[overflow-wrap:anywhere] font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+          {subtitle && <p className="mt-0.5 max-w-3xl [overflow-wrap:anywhere] text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="workspace-page-actions flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}
     </div>

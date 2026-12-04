@@ -3,6 +3,7 @@ import { AssistantActivity, AssistantText } from './presentation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Mic, Send, Sparkles, Square, Volume2, VolumeX, X } from 'lucide-react';
 import { assistantDestination, languageOf, type AssistantPhase, type AssistantProgress } from '@brokeriq/shared';
@@ -61,6 +62,26 @@ function AssistantSession() {
   const { user, ready } = useAuth();
   const lang = useLang();
   const [open, setOpen] = useState(false);
+  const onInbox = /^\/broker\/inbox(?:\/|$)/.test(pathname);
+  const [launcherTarget, setLauncherTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!onInbox) {
+      setLauncherTarget(null);
+      return;
+    }
+    const locate = () => {
+      const target = document.getElementById('workspace-assistant-slot');
+      if (target) setLauncherTarget(target);
+      return !!target;
+    };
+    if (locate()) return;
+    // The authenticated shell may mount after the globally mounted assistant.
+    const observer = new MutationObserver(() => {
+      if (locate()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [onInbox, pathname]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -100,7 +121,8 @@ function AssistantSession() {
   );
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const pane = endRef.current?.closest('[data-assistant-messages]');
+    if (pane) pane.scrollTop = pane.scrollHeight;
   }, [msgs, phases, open]);
   if (!ready || HIDDEN.includes(pathname)) return null;
 
@@ -212,19 +234,23 @@ function AssistantSession() {
           ? ['Sector 65 में 3 BHK furnished, 60k तक', '40k rent पर move-in cost कितना होगा?', 'मेरी enquiries दिखाओ']
           : ['आज का agenda बताओ', 'Hot leads दिखाओ', 'नई lead जोड़ो: Rahul 98xxxxxxx'];
 
+  const launcher = (
+    <button
+      onClick={() => setOpen(true)}
+      aria-label="AI assistant"
+      className={cn(
+        'assistant-launcher grid shrink-0 place-items-center text-white transition hover:scale-105',
+        onInbox ? 'size-9 rounded-xl bg-brand-600' : 'fixed right-4 z-40 size-12 rounded-full bg-brand-600 shadow-xl shadow-brand-600/20',
+        !onInbox && (onProperty ? 'bottom-24 md:bottom-6' : 'bottom-4 lg:bottom-6'),
+        open && 'pointer-events-none opacity-0',
+      )}
+    >
+      <Sparkles className="size-6" />
+    </button>
+  );
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="AI assistant"
-        className={cn(
-          'assistant-launcher fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-2xl shadow-brand-600/40 transition hover:scale-105',
-          onProperty ? 'bottom-24 md:bottom-6' : 'bottom-4 lg:bottom-6',
-          open && 'pointer-events-none opacity-0',
-        )}
-      >
-        <Sparkles className="size-6" />
-      </button>
+      {onInbox ? launcherTarget && createPortal(launcher, launcherTarget) : launcher}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -249,7 +275,7 @@ function AssistantSession() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div data-assistant-messages className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
               {!user ? (
                 <div className="grid h-full place-items-center text-center">
                   <div>

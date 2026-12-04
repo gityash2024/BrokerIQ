@@ -4,6 +4,7 @@ import { hasPreviousPage, useRouteState } from '@/lib/navigation';
 import { broadcastMediaType, whatsappComposerMode, whatsappLink, privateMediaPath } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useInboxFolders } from '@/lib/inbox-folders';
+import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { InboxFolderBar } from '@/components/broker/inbox-folders';
 import { SmsThread } from '@/components/broker/sms-thread';
 import Link from 'next/link';
@@ -253,7 +254,12 @@ function InboxInner() {
   return (
     <div className="inbox-workbench flex h-[calc(100dvh-96px)] bg-surface overflow-hidden">
       {/* Left Conversations Sidebar */}
-      <aside className={cn('inbox-conversations flex w-full flex-col border-r border-line bg-surface md:w-[340px] lg:w-[360px] md:shrink-0', active && 'hidden md:flex')}>
+      <aside
+        className={cn(
+          'inbox-conversations flex w-full flex-col border-r border-line bg-surface md:w-[340px] lg:w-[360px] md:shrink-0',
+          active && 'hidden md:flex',
+        )}
+      >
         {/* Header Block */}
         <div className="inbox-list-header space-y-3.5 border-b border-line p-4">
           <div className="flex flex-col gap-2.5">
@@ -370,7 +376,12 @@ function InboxInner() {
                 onChange={(e) => setSearch(e.target.value)}
               />
               {search && (
-                <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle hover:text-fg">
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle hover:text-fg"
+                >
                   <X className="size-3.5" />
                 </button>
               )}
@@ -394,7 +405,8 @@ function InboxInner() {
         </div>
 
         {channel === 'WHATSAPP' && status.data && !status.data.connected && (
-          <div className="border-b border-line p-3">
+          <details className="inbox-connection-notice border-b border-line px-3 py-2">
+            <summary className="cursor-pointer text-xs font-medium text-muted">WhatsApp connection required · Details</summary>
             <IntegrationBanner
               compact
               name="WhatsApp"
@@ -405,7 +417,7 @@ function InboxInner() {
               }
               href="/broker/connectors?key=whatsapp"
             />
-          </div>
+          </details>
         )}
 
         {/* Conversation List */}
@@ -437,6 +449,17 @@ function InboxInner() {
             return (
               <div
                 key={c.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open conversation with ${displayName}`}
+                aria-pressed={isSelected}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    folders.selecting ? folders.toggle(c.id) : handleSelectChat(c);
+                  }
+                }}
                 {...folders.rowDragProps(c.id)}
                 onClick={() => (folders.selecting ? folders.toggle(c.id) : handleSelectChat(c))}
                 className={cn(
@@ -522,15 +545,13 @@ function InboxInner() {
                 <MessageCircle className="size-10" />
               </div>
               <p className="mt-4 font-display text-xl font-semibold text-fg">Your conversations</p>
-              <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
-                Select a conversation to read and reply.
-              </p>
+              <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">Select a conversation to read and reply.</p>
             </motion.div>
           </div>
         ) : (
           <>
             {/* Active Chat Header */}
-            <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3 shadow-2xs z-10">
+            <header className="inbox-thread-header flex items-center gap-3 border-b border-line bg-surface px-5 py-3 shadow-2xs z-10">
               <button
                 className="md:hidden rounded-lg p-1.5 -ml-1 text-muted hover:text-fg hover:bg-surface-2"
                 onClick={() => (hasPreviousPage({ samePath: true }) ? router.back() : setParam({ c: null }))}
@@ -542,16 +563,18 @@ function InboxInner() {
               {/* Contact Avatar & Info */}
               <div
                 className={cn(
-                  'size-10 rounded-full flex items-center justify-center font-semibold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
+                  'inbox-contact-avatar size-10 rounded-full flex items-center justify-center font-semibold text-white text-sm shadow-2xs shrink-0 bg-gradient-to-tr',
                   getAvatarGradient(current?.contactName || current?.lead?.name || current?.contactPhone || 'Contact'),
                 )}
               >
                 {(current?.contactName || current?.lead?.name || current?.contactPhone || 'C').charAt(0).toUpperCase()}
               </div>
 
-              <div className="min-w-0 flex-1">
+              <div className="inbox-contact-summary min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate font-semibold text-base text-fg">{current?.contactName || current?.lead?.name || current?.contactPhone || 'Customer'}</p>
+                  <p className="inbox-contact-name min-w-0 truncate font-semibold text-base text-fg">
+                    {current?.contactName || current?.lead?.name || current?.contactPhone || 'Customer'}
+                  </p>
                   {channel === 'WHATSAPP' ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
                       WhatsApp
@@ -578,7 +601,7 @@ function InboxInner() {
               </div>
 
               {/* Action Buttons in Header */}
-              <div className="flex items-center gap-2">
+              <div className="inbox-thread-actions flex items-center gap-2">
                 {current?.lead && (
                   <Link
                     href={`/broker/leads/${current.lead.id}`}
@@ -696,16 +719,12 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
     windowOpen: !!q.data?.windowOpen,
     preferDraft: draftInbound === lastInbound,
   });
-  const end = useRef<HTMLDivElement>(null);
+  const messageScroll = useThreadScroll(id, q.data?.items?.at(-1)?.id);
   const onReadRef = useRef(onRead);
   onReadRef.current = onRead;
 
   useRealtime<any>('wa:message', (d) => d?.conversationId === id && qc.invalidateQueries({ queryKey: ['wa-thread', id] }));
   useRealtime<any>('wa:status', (d) => d?.conversationId === id && qc.invalidateQueries({ queryKey: ['wa-thread', id] }));
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [q.data?.items?.length]);
 
   const send = async (body: Record<string, unknown>, preserveDraft = false) => {
     if (!ready || !canSend || conversation?.blockedAt || sendLock.current) return false;
@@ -831,7 +850,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   return (
     <>
       {/* Message List Canvas */}
-      <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
+      <div {...messageScroll} data-thread-messages="whatsapp" className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
         {grouped.map((g) => (
           <div key={g.day} className="space-y-3">
             <div className="flex justify-center sticky top-0 z-10 my-2">
@@ -892,11 +911,10 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           </div>
         ))}
         {!q.data?.items.length && <p className="py-12 text-center text-sm text-subtle">अभी कोई संदेश नहीं है</p>}
-        <div ref={end} />
       </div>
 
       {/* Modern Composer Dock */}
-      <div className="border-t border-line bg-surface p-3 sm:p-4 space-y-2.5 shadow-2xs">
+      <div data-thread-composer="whatsapp" className="shrink-0 border-t border-line bg-surface p-3 sm:p-4 space-y-2.5 shadow-2xs">
         {notConfigured?.body.integration && (
           <div className="mb-2">
             <IntegrationBanner compact name={notConfigured.body.integration.name} message={notConfigured.body.message} />

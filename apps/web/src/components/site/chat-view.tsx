@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Flag, Send } from 'lucide-react';
 import { toast } from 'sonner';
@@ -77,7 +78,7 @@ export function ChatThread({ id, side, onRead }: { id: string; side: 'user' | 'b
   const q = useQuery({ queryKey: ['chat', id], queryFn: () => api<ChatThreadResponse>(`/chat/threads/${id}`) });
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const messageScroll = useThreadScroll(id, q.data?.items?.at(-1)?.id);
   const onReadRef = useRef(onRead);
   onReadRef.current = onRead;
 
@@ -88,9 +89,6 @@ export function ChatThread({ id, side, onRead }: { id: string; side: 'user' | 'b
       onReadRef.current();
     }
   }, [id, side]);
-  useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [q.data?.items?.length]);
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -109,11 +107,11 @@ export function ChatThread({ id, side, onRead }: { id: string; side: 'user' | 'b
   const mine = (m: any) => (side === 'user' ? m.direction === 'INBOUND' : m.direction === 'OUTBOUND');
   const blocked = !!q.data?.conversation?.blockedAt;
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       <div className="flex justify-end border-b border-line px-3 py-1">
         <ReportChat id={id} />
       </div>
-      <div className="flex-1 space-y-2 overflow-y-auto p-4">
+      <div {...messageScroll} data-thread-messages="website" className="inbox-message-pane min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
         {q.data?.items.map((m: any) => (
           <div key={m.id} className={cn('flex', mine(m) ? 'justify-end' : 'justify-start')}>
             <div
@@ -127,12 +125,11 @@ export function ChatThread({ id, side, onRead }: { id: string; side: 'user' | 'b
             </div>
           </div>
         ))}
-        <div ref={end} />
       </div>
       {blocked ? (
         <p className="border-t border-line p-3 text-center text-sm text-muted">यह chat BrokerIQ team ने बंद कर दी है।</p>
       ) : (
-        <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
+        <form data-thread-composer="website" onSubmit={send} className="flex shrink-0 gap-2 border-t border-line p-3">
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message लिखें…" />
           <Button type="submit" size="icon" loading={sending} aria-label="Send">
             {!sending && <Send className="size-4" />}

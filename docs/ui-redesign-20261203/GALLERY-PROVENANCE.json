@@ -1,112 +1,112 @@
 [
   {
     "asset": "apps/web/public/product/ui125-web-customer.webp",
-    "sha256": "ee085b59d6de9c83f60aaf54822b6c6663ed50642e614497b27833b99bab51ee",
+    "sha256": "976e61f676fd29b176e0d01f697d8af4c647065239c99bd3882990e6a6f51164",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/user/search",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:35.839005+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:50.198997+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-inventory.webp",
-    "sha256": "4b76f2864a981e8ba9495c73668d925c317fe55eafc6c4045cf713b71da20f88",
+    "sha256": "f0064d319cfbc0d08c42e8ffaa82560d5af84ebaee2de9a7c6db6dc6b04e62ca",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/inventory/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:37.501883+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:52.375438+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-capture.webp",
-    "sha256": "1864f1c29f28bb08746dc465ce7bba277a3f3ab127c7cca5af3b32ead8fe519b",
+    "sha256": "9b0b37f3f5f01fe28d2e561b8c11504b5b5628db4b68c75bcc0477343a9ce3ba",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/scanner",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:39.758884+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:54.113106+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-requirement.webp",
-    "sha256": "8e40df1e7e4a4957e3567ffdf9bc6d4e6b629874b5876892bcf30742b5305b6b",
+    "sha256": "809f0f12a73a2fa2cd78b763dd20beb6ee5b6088d23dd3ad05084e271a3b515e",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/leads/requirements/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:41.346611+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:55.972925+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-web-admin-modules.webp",
-    "sha256": "940df6fd8593c0119d7d5f40bdc49c4a7d5c69573febe78a7dc8873aac851720",
+    "sha256": "e6f68ff33255644cb3e530c44701ab2f0dce721a064a974cb3bd9725f8f0c4cb",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/admin/modules",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:42.964041+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:57.845137+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-web-admin-system.webp",
-    "sha256": "8992860e9331f60478dbddb6215993da2193aee07d0167a0db76081e665badad",
+    "sha256": "28f333130d682c032b73f0282becdeafcaf9aff8758257f4d1cfecfac017abdf",
     "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/admin/system",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:35:45.131168+00:00",
-    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
-    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
+    "capturedAt": "2026-12-04T07:35:59.477785+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Reference-led semantic headers and lavender form sections; actual connected loaded workflow, private identity concealed."
   },
   {
     "asset": "apps/web/public/product/ui125-native-000-add-property.webp",
-    "sha256": "f5364e4a5fa251143cff8a76604e614fb972a10230c8325e3ca1bb513597fbe2",
+    "sha256": "c95b07eff2bca1ff6ede617e5316057b8c8ea72ac1c631e637f91b3c206bbcfc",
     "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/inventory-edit",
     "width": 720,
     "height": 1600,
-    "capturedAt": "2026-12-04T06:23:46.787Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T07:39:29.491259+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Actual native source from compact, reference-led forms; approved exact brand; private identity check and visual review passed."
   },
   {
     "asset": "apps/web/public/product/ui125-native-001-capture.webp",
-    "sha256": "b9b0e74bf32ddc13661b51bdd27bdd83d84b733aa8d79d80b55c21c5e4596c3e",
+    "sha256": "09e102bc7968722cd458241f199c1dd3d96ecdc124a8e1b7138adb2b0a2657b3",
     "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/capture",
     "width": 720,
     "height": 1600,
-    "capturedAt": "2026-12-04T06:23:46.829Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T07:37:13.827459+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Actual native source from compact, reference-led forms; approved exact brand; private identity check and visual review passed."
   },
   {
     "asset": "apps/web/public/product/ui125-native-002-features.webp",
-    "sha256": "4ccf39e7b2afea4e6c1e0f19c99ac8089c96aa482f9ea5e4b02e059e67678f97",
+    "sha256": "806d91cbbcd98963d0f1d3f06404a7479e54811c6dbba70eaae35ff36f334c20",
     "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/product-tools",
     "width": 720,
     "height": 1600,
-    "capturedAt": "2026-12-04T06:23:46.870Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T07:44:36.260423+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Actual native source from compact, reference-led forms; approved exact brand; private identity check and visual review passed."
   },
   {
     "asset": "apps/web/public/product/ui125-native-003-privacy.webp",
-    "sha256": "8d61654b38ecf84fe6951373434380bb45e9e76f4d455968655f1a2c406fa91a",
+    "sha256": "a1d01c48e0c036b8b0ef32f246ee5344eb59e2176d7eb73929d9a72eb82571ef",
     "origin": "Actual owned Android UIQA capture; blank workflow forms and privacy/tool screens; no fabricated records.",
     "route": "/data-consent",
     "width": 720,
     "height": 1600,
-    "capturedAt": "2026-12-04T06:23:46.911Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T07:38:00.236614+00:00",
+    "sourceCommit": "62ae218d002da0f6d95680fccb6bd49d70eebdea",
+    "workingTreeRefinement": "Actual native source from compact, reference-led forms; approved exact brand; private identity check and visual review passed."
   }
 ]
