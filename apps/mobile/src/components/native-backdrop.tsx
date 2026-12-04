@@ -79,7 +79,7 @@ export function NativeBackdrop() {
       <Image
         source={require('../../assets/backgrounds/brokeriq-dust-v1.webp')}
         contentFit="cover"
-        style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.35 : 0.5 }]}
+        style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.04 : 0.5 }]}
         accessible={false}
       />
     </Animated.View>
