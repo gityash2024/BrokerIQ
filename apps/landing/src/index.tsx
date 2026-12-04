@@ -38,7 +38,7 @@ const portalCards = [
     title: 'Broker Portal',
     description: 'Inventory, clients and your team.',
     action: 'Open Broker Portal',
-    href: '/admin',
+    href: '/login?next=/broker',
     icon: 'M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12a23 23 0 0 0 18 0M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z',
   },
   {
@@ -107,7 +107,7 @@ export function BrokerIQLanding({
           <a href="/guides">User guides</a>
           <a href="/user">Find a property</a>
           <a href="/login?next=/broker" className="biq-button" aria-label="Broker workspace">
-            <span className="biq-nav-cta-label">Broker</span> <span aria-hidden>↗</span>
+            <span className="biq-nav-cta-label">Open workspace</span>
           </a>
           {preferences && (
             <div className="biq-preferences" role="group" aria-label="Display preferences">
@@ -117,7 +117,7 @@ export function BrokerIQLanding({
         </nav>
       </header>
       <main>
-        <section className="biq-hero biq-wrap">
+        <div className="biq-hero-canvas"><section className="biq-hero biq-wrap">
           <div className="biq-hero-copy" data-biq-reveal>
             <h1>
               Your brokerage,
@@ -128,21 +128,20 @@ export function BrokerIQLanding({
               Inventory, leads and conversations, together on Web and Android.
             </p>
             <div className="biq-actions">
-              <a className="biq-button" href="/login?next=/broker">Open workspace <span aria-hidden="true">↗</span></a>
-              <a className="biq-secondary" href="/user">Explore rentals <span aria-hidden="true">→</span></a>
+              <a className="biq-button" href="/login?next=/broker">Open workspace</a>
+              <a className="biq-secondary" href="/user">Explore rentals</a>
             </div>
             <p className="biq-small">For Gurugram real estate · हिंदी & English</p>
           </div>
           <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
-            <img
-              src="/product/brokeriq-property-workspace-v2.webp"
-              alt="Conceptual Gurugram architectural illustration; not an actual listed property"
-              width="1440"
-              height="960"
-              fetchPriority="high"
-            />
+            <div className="biq-hero-browser">
+              <div className="biq-browser-bar"><img src="/icon.svg" width="18" height="18" alt="" /><span>BrokerIQ workspace</span><span>Web</span></div>
+              <img src="/product/ui123-web-broker-inventory.webp" alt="BrokerIQ property entry in the Web workspace; private details concealed" width="1440" height="1000" fetchPriority="high" />
+            </div>
+            <div className="biq-hero-phone"><img src="/product/ui123-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" /></div>
+            <figcaption>One workspace. Web and native Android.</figcaption>
           </figure>
-        </section>
+        </section></div>
         <section className="biq-portals biq-wrap" aria-label="Choose your experience">
           {portalCards.map(({ key, title, description, action, href, icon }, index) => (
             <a
@@ -164,7 +163,7 @@ export function BrokerIQLanding({
               <h2>{title}</h2>
               <p>{description}</p>
               <span className="biq-portal-action">
-                {action} <span aria-hidden="true">{key === 'android' ? '↓' : '↗'}</span>
+                {action}
               </span>
             </a>
           ))}
@@ -179,14 +178,14 @@ export function BrokerIQLanding({
             </div>
             <p>Find the record. Take the next step.</p>
           </div>
-          <div className="biq-workflows">
+          <div className="biq-workflow-composition"><figure className="biq-workflow-scene"><img src="/product/brokeriq-property-workspace-v2.webp" alt="Conceptual architectural illustration, not a property listing" width="1440" height="960" loading="lazy" /><figcaption>Made for Gurugram property teams.</figcaption></figure><div className="biq-workflows">
             {workflows.map(([n, title, text], index) => (
               <article key={n} data-biq-reveal data-biq-delay={index}>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>
             ))}
-          </div>
+          </div></div>
         </section>
         <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
           <div className="biq-section-heading">
@@ -216,11 +215,11 @@ export function BrokerIQLanding({
             <div className="biq-actions">
               {apkUrl && (
                 <a href={apkUrl} className="biq-button" download>
-                  Download Android <span aria-hidden>↓</span>
+                  Download Android
                 </a>
               )}
               <a href="/user" className="biq-secondary">
-                Open User Portal →
+                Open User Portal
               </a>
             </div>
           </div>
@@ -228,7 +227,7 @@ export function BrokerIQLanding({
             <h3>Install or update</h3>
             <p>Download the signed Android app, then open it and sign in with your existing account. Keep the installed app in place when upgrading.</p>
             <p>
-              <a href="/guides">Read the broker setup guide →</a>
+              <a href="/guides">Read the broker setup guide</a>
             </p>
             {checksum && (
               <details>
@@ -253,12 +252,12 @@ export function BrokerIQLanding({
             <article>
               <h3>Learn the workspace</h3>
               <p>Sign-in, leads, inventory, Inbox and administration.</p>
-              <a href="/guides">Open user guides →</a>
+              <a href="/guides">Open user guides</a>
             </article>
             <article>
               <h3>Get help</h3>
               <p>Help with your account, listing or firm setup.</p>
-              <a href="/help">Help centre →</a> <a href="/contact">Contact →</a>
+              <a href="/help">Help centre</a> <a href="/contact">Contact</a>
             </article>
             <article>
               <h3>Your data and account</h3>
@@ -278,10 +277,10 @@ export function BrokerIQLanding({
             </h2>
             <div className="biq-actions">
               <a href="/user" className="biq-button">
-                Find a rental ↗
+                Find a rental
               </a>
               <a href="/login?next=/broker" className="biq-secondary">
-                Open your workspace →
+                Open your workspace
               </a>
             </div>
           </div>
@@ -307,7 +306,7 @@ export function BrokerIQLanding({
               <a href="/login?next=/admin">Admin Login</a>
               {apkUrl && (
                 <a href={apkUrl} download>
-                  Android App ↗
+                  Android App
                 </a>
               )}
             </nav>
@@ -392,6 +391,44 @@ const styles = `
 .biq-release-info{margin-top:12px}.biq-release-info summary{font-size:12px;cursor:pointer;color:var(--muted)}.biq-release-info dl{display:flex;flex-wrap:wrap;gap:20px;font-size:12px;margin-top:10px}.biq-release-info dt{font-weight:500}.biq-release-info dd{margin:4px 0 0}.biq-release-updated{font-size:12px}
 @media(max-width:600px){.biq-tour-tabs{display:grid;grid-template-columns:1fr 1fr}.biq-tour-tabs button{white-space:normal;text-align:center}.biq-tour-screens{display:grid;overflow:visible}.biq-tour-screens button{min-width:0}.biq-portal-card p{min-height:0}}
 @media(max-width:359px){.biq-portals{grid-template-columns:1fr}.biq-portal-card{border-right:0;border-bottom:1px solid var(--line,#e4e7f0)}.biq-hero{padding:24px 20px}.biq-hero h1{font-size:30px}.biq-hero .biq-actions{align-items:stretch;flex-direction:column}.biq-workflows{grid-template-columns:1fr}}
+
+/* Product-led opening: original identity, real interface proof and distinct workflow story. */
+.biq-nav { height: 84px; }
+.biq-hero-canvas { background: #1e1b4b; color: #fff; overflow: hidden; }
+.biq-hero { min-height: 550px; grid-template-columns: .85fr 1.15fr; padding: 52px 0 48px; margin-top: 0; border-radius: 0; background: transparent; gap: 48px; }
+.biq-hero h1 { font-size: clamp(38px,4.5vw,62px); letter-spacing: -.04em; line-height: 1.08; max-width: 11ch; }
+.biq-hero .biq-intro { max-width: 33ch; margin-top: 24px; }
+.biq-hero .biq-small { margin-top: 24px; }
+.biq-hero .biq-button { background: #fff; color: #312e81!important; }
+.biq-hero .biq-button:hover { background: #e0e7ff; }
+.biq-hero-art { position: relative; overflow: visible; min-height: 390px; line-height: 1.4; border-radius: 0; margin-right: 30px; padding-bottom: 35px; }
+.biq-hero-browser { position: absolute; top: 12px; left: 0; right: 0; border: 1px solid #7370b0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 54px -24px rgb(0 0 0 / .55); }
+.biq-browser-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #eeedf8; color: #413d67; font-size: 11px; }
+.biq-browser-bar span:last-child { margin-left: auto; }
+.biq-hero-browser > img { display: block; width: 100%; height: 315px; object-fit: cover; object-position: top left; }
+.biq-hero-phone { position: absolute; right: -34px; top: 116px; width: 142px; height: 294px; padding: 5px; border-radius: 23px; border: 1px solid #8785b3; background: #15132a; overflow: hidden; box-shadow: 0 14px 32px -12px rgb(0 0 0 / .6); }
+.biq-hero-phone > img { width: 100%; height: 100%; border-radius: 18px; object-fit: cover; object-position: top; }
+.biq-hero-art figcaption { position: absolute; left: 4px; bottom: 4px; font-size: 12px; color: #c7d2fe; max-width: calc(100% - 125px); }
+.biq-portals { margin-top: 0; border-radius: 0 0 16px 16px; border-top: 0; }
+.biq-portal-card { padding: 24px; }
+.biq-portal-card p { min-height: 0; }
+.biq-section { padding-block: 64px; }
+.biq-workflow-composition { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.biq-workflow-scene { position: relative; border-radius: 20px; overflow: hidden; background: #1e1b4b; margin: 0; }
+.biq-workflow-scene img { width: 100%; height: 370px; object-fit: cover; }
+.biq-workflow-scene figcaption { padding: 0 22px 18px; color: #e0e7ff; font-size: 13px; }
+.biq-workflows { display: flex; flex-direction: column; gap: 0; }
+.biq-workflows article { padding: 18px 0; border: 0; border-bottom: 1px solid var(--line,#e4e7f0); }
+.biq-workflows article:first-child { padding-top: 0; }
+.biq-workflows h3 { font-size: 20px; }
+.biq-workflows p { margin-top: 8px; font-size: 16px; }
+.biq-mobile { padding: 36px; background: var(--surface,#fff); border: 1px solid var(--line,#e4e7f0); border-radius: 20px; margin-block: 32px; }
+.biq-android-details { padding: 0; background: transparent; border: 0; }
+.biq-nav nav > a, .biq-footer nav a { text-underline-offset: 5px; }
+.biq-nav nav > a:not(.biq-button):hover, .biq-footer nav a:hover { text-decoration: underline; }
+@media(max-width:1100px) { .biq-hero { gap: 30px; min-height: 520px; } .biq-hero-art { margin-right: 20px; } .biq-hero-browser > img { height: 290px; } .biq-hero-phone { width: 125px; height: 264px; top: 125px; } .biq-workflow-composition { gap: 28px; } }
+@media(max-width:800px) { .biq-hero { grid-template-columns: 1fr; padding: 36px 0; gap: 30px; } .biq-hero h1 { max-width: 16ch; font-size: 46px; } .biq-hero-copy { max-width: 560px; } .biq-hero-art { min-height: 410px; margin-right: 38px; } .biq-hero-browser > img { height: 320px; } .biq-hero-phone { width: 142px; height: 294px; top: 110px; } .biq-workflow-composition { grid-template-columns: 1fr; gap: 28px; } .biq-workflow-scene img { height: 300px; } .biq-section { padding-block: 40px; } .biq-mobile { padding: 24px; } }
+@media(max-width:600px) { .biq-nav { height: 72px; } .biq-nav .biq-nav-cta-label { font-size: 11px; } .biq-hero { padding: 32px 0 24px; gap: 24px; } .biq-hero h1 { font-size: 40px; max-width: 12ch; } .biq-hero .biq-intro { font-size: 17px; margin-top: 16px; } .biq-hero-art { margin-right: 22px; min-height: 284px; } .biq-hero-browser > img { height: 205px; } .biq-browser-bar { padding: 8px; font-size: 9px; } .biq-hero-phone { width: 98px; height: 202px; right: -20px; top: 76px; padding: 4px; border-radius: 17px; } .biq-hero-phone > img { border-radius: 13px; } .biq-hero-art figcaption { font-size: 10px; max-width: calc(100% - 80px); bottom: 6px; } .biq-portal-card { padding: 18px 14px; } .biq-portal-card p { font-size: 14px; } .biq-portals { border-radius: 0 0 12px 12px; } .biq-mobile { width: calc(100% - 32px); padding: 22px; } .biq-workflows h3 { font-size: 19px; } .biq-workflows p { font-size: 16px; } }
 @media(prefers-reduced-motion:reduce){.biq-landing *{transition:none!important;animation:none!important;scroll-behavior:auto!important}.biq-hero-art{clip-path:none!important}}
 
 `;
