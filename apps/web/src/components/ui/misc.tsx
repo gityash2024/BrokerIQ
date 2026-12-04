@@ -118,7 +118,7 @@ export function Logo({ className, light, name = 'BrokerIQ' }: { className?: stri
       data-no-i18n
       className={cn('inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight', light ? 'text-white' : 'text-fg', className)}
     >
-      <img src="/brand/mark.png" width="32" height="32" className="size-8 shrink-0 rounded-lg" alt="" aria-hidden="true" />
+      <img src="/brand/mark-transparent-v2.png" width="32" height="32" className="size-8 shrink-0 object-contain" alt="" aria-hidden="true" />
       {name.endsWith('IQ') ? (
         <span>
           {name.slice(0, -2)}

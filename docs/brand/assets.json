@@ -1,26 +1,26 @@
 {
   "reference": "docs/brand/brokeriq-approved-reference.png",
   "referenceSha256": "cc6033cbb6cd40853c3b5e527a444cbe1c30941ab6ebdfae40388e517fc73be2",
-  "master": "docs/brand/brokeriq-app-icon-master.png",
-  "masterSha256": "0c28acd3c786f89834a751b1147eff33d421580378c68cd4e7d5f7fbee464ebd",
+  "master": "docs/brand/brokeriq-mark-transparent.png",
+  "masterSha256": "9a0c50fa3ae6abc7ef61164187f9811900425caf0563fe31db67e2d89bfb81c0",
   "generatedFromUserReference": true,
-  "canonicalMark": "Exact supplied emblem crop; ImageGen derivative retained separately",
+  "canonicalMark": "Transparent ImageGen edit of approved emblem; original reference retained unchanged",
   "assets": [
     {
       "file": "apps/mobile/assets/icon.png",
-      "sha256": "e19f986eb40aaf5b936287a9e13ec35c6116c8e9a20155b030df3c4b7d1daf41"
+      "sha256": "b89c8f364746aabbc0f675c79040b0d213e00d8c5117880e4d61eb1db7bb9315"
     },
     {
       "file": "apps/mobile/assets/adaptive-icon.png",
-      "sha256": "e19f986eb40aaf5b936287a9e13ec35c6116c8e9a20155b030df3c4b7d1daf41"
+      "sha256": "b89c8f364746aabbc0f675c79040b0d213e00d8c5117880e4d61eb1db7bb9315"
     },
     {
       "file": "apps/mobile/assets/favicon.png",
-      "sha256": "dc084c26ae87c7cfb29141dd5b62e04ea88365e65c90ce0c602bae87176e9760"
+      "sha256": "d2810919aef8aade2e0623b05b6f211451a73be2ca637b580c986ce87b9530c9"
     },
     {
       "file": "apps/mobile/assets/splash-logo.png",
-      "sha256": "7156b9421c7e30362b705944c72b0e2859335c6b8fe018c9e438994ae908b715"
+      "sha256": "9ccefdf37de1d5128ad2718a8b5581ec1fb313ff8f8aed2f215dcebd3aae0f29"
     },
     {
       "file": "apps/mobile/assets/splash.png",
@@ -28,39 +28,43 @@
     },
     {
       "file": "apps/mobile/assets/notification-icon.png",
-      "sha256": "f9e6e5ca23d891f22f439eec8e068c4baad016d7e6c763696714ca6121e9b688"
+      "sha256": "cd37a69009b67a29d4e91b0d10f9514d7e0f7255ad9691ca92742deddf7daf65"
     },
     {
       "file": "apps/web/public/icon.svg",
-      "sha256": "9e603298b762909f568697f08ac0d8cd44cf561f6747684da895aaaa7b4b2f6f"
+      "sha256": "06fa9afa0da9dc2395877d24350deb1add721986a250ab41ed19b39c1ec47c21"
     },
     {
       "file": "apps/web/public/brand/apple-touch-icon.png",
-      "sha256": "eb493cb253062d9edb0c8fdd3d86482f6be69a9c29731d2f84aab37ba499efde"
+      "sha256": "79802519944e9ba6fd361cb4828a009e06ed220682a81aafcb40d8e62bd35fb5"
     },
     {
       "file": "apps/web/public/brand/icon-192.png",
-      "sha256": "da00bcb456360dccb4b2de98c4e1fd2fb48769589ad964ad0510e418b521cec8"
+      "sha256": "e55c1fa2babfdd1f37debf459520bc8efa845ada482be1615b7d0687c7f6fd56"
     },
     {
       "file": "apps/web/public/brand/icon-512.png",
-      "sha256": "02baa55cadfed608826314ee9f2fc57703a02bf1b58f527515df7b6408e4cfad"
+      "sha256": "f79685a1b1bc2aed5b7882d22749aa8a749e4ce131e8c1bbd0c6b680d77571a7"
     },
     {
       "file": "apps/web/public/brand/logo-dark.svg",
-      "sha256": "539ff9296a65302b45c5dbb77b6c35d3908f4fe590a1d59fec177bbdd3a7ea00"
+      "sha256": "7aa34583c76e48ec5030bab052af1127ab3ceae7f8c5928506902cc47a91f3c6"
     },
     {
       "file": "apps/web/public/brand/logo-light.svg",
-      "sha256": "7e8b2adb25b7041c2b3afa386aafb245b09ce041f29a93afcf71328c22533bef"
+      "sha256": "607588e6caa4ebf388d2eb69568f0983a38386eb797e08472e9cc6d408c408b6"
     },
     {
       "file": "apps/web/public/brand/logo-original.png",
       "sha256": "b201ce6b82ac3827aa3fd9ceb763629251a64e7c7d2b7330751dadb2a9a68a75"
     },
     {
+      "file": "apps/web/public/brand/mark-transparent-v2.png",
+      "sha256": "9ccefdf37de1d5128ad2718a8b5581ec1fb313ff8f8aed2f215dcebd3aae0f29"
+    },
+    {
       "file": "apps/web/public/brand/mark.png",
-      "sha256": "7156b9421c7e30362b705944c72b0e2859335c6b8fe018c9e438994ae908b715"
+      "sha256": "9ccefdf37de1d5128ad2718a8b5581ec1fb313ff8f8aed2f215dcebd3aae0f29"
     }
   ]
 }

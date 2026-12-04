@@ -81,7 +81,8 @@
 .dashboard-metric .metric-label { font-size: 14px; line-height: 1.5; font-weight: 500; letter-spacing: 0; }
 .dashboard-metric .metric-value { margin-top: 6px; font-size: 28px; line-height: 1.2; letter-spacing: -0.035em; font-weight: 500; }
 .dashboard-metric .metric-definition { font-size: 12px; }
-.dashboard-overview > :is(div, section) { margin: 0; height: 100%; }
+.dashboard-overview { align-items: start; }
+.dashboard-overview > :is(div, section) { margin: 0; height: auto; align-self: start; }
 .dashboard-chart { box-shadow: none; }
 .workspace-content :is(td, th, [data-numeric], .metric-value) { font-variant-numeric: tabular-nums; }
 .workspace-dialog { box-shadow: 0 24px 80px rgb(32 32 32 / 0.25); }
@@ -558,3 +559,29 @@ body:has(.workspace-savebar) .assistant-launcher { bottom: calc(88px + env(safe-
  .inbox-thread-actions > a { grid-column: 3; grid-row: 2; }
  .inbox-thread-actions > button { grid-column: 4; grid-row: 1; }
 }
+/* Independent dashboard widgets: expanding inventory never stretches its neighbour. */
+.dashboard-workspace .dashboard-metrics{gap:12px;border:0;border-radius:0;background:transparent;overflow:visible}
+.dashboard-workspace .dashboard-metric{border:1px solid var(--line)!important;border-radius:14px;background:var(--surface);padding:18px;transition:border-color .18s,box-shadow .18s}
+.dashboard-workspace .dashboard-metric:hover{border-color:#a5b4fc!important;box-shadow:0 10px 24px -20px #312e8166}
+.dashboard-metric-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--color-brand-700);background:var(--color-brand-50);flex-shrink:0}
+.dark .dashboard-metric-icon{color:#c7d2fe;background:#272244}
+.dashboard-metric .metric-label{flex:1;margin-top:4px}
+.dashboard-workspace .dashboard-metric .metric-value{font-size:32px;font-weight:600;margin-top:14px}
+.dashboard-workspace .dashboard-chart{border-radius:16px;padding:20px;align-self:start}
+.dashboard-workspace .dashboard-chart>div:first-child h2{font-size:16px}
+.dashboard-workspace .dashboard-charts{align-items:start}
+@media(max-width:600px){.dashboard-workspace .dashboard-metric{padding:12px}.dashboard-workspace .dashboard-metric .metric-value{font-size:26px}.dashboard-metric-icon{width:26px;height:26px}.dashboard-metric .metric-label{font-size:12px}.dashboard-workspace .dashboard-chart{padding:16px}}
+.biq-product-tour.driver-popover{background:var(--surface);color:var(--fg);font-family:var(--font-inter),sans-serif;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 60px -22px #130c3e88;max-width:min(340px,calc(100vw - 32px))}
+.biq-product-tour .driver-popover-title{font-size:18px;font-weight:600;line-height:1.3}.biq-product-tour .driver-popover-description{font-size:14px;line-height:1.65;color:var(--muted)}
+.biq-product-tour button{min-height:40px;border-radius:8px;text-shadow:none;font-family:inherit}.biq-product-tour .driver-popover-next-btn{background:#4f46e5;color:white;border:0}.biq-product-tour .driver-popover-prev-btn{background:var(--surface-2);color:var(--fg);border-color:var(--line)}
+.tour-welcome{position:absolute;right:0;top:52px;width:min(280px,calc(100vw - 32px));padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 16px 40px -20px #1e1b4b66;z-index:40}.tour-welcome strong{font-size:14px}.tour-welcome p{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 12px}
+.inbox-channel-tabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;position:relative;min-width:0}.inbox-channel-tabs button>svg{width:18px;height:18px;flex-shrink:0}.inbox-channel-tabs button>span:last-child:not(:first-child){white-space:normal}
+.inbox-message-pane{overscroll-behavior:contain;background-image:radial-gradient(var(--line) .6px,transparent .6px);background-size:18px 18px}.inbox-message-pane [class*="rounded"]{overflow-wrap:anywhere}.inbox-assist-tools{font-size:12px}.inbox-assist-tools button{min-height:36px}.inbox-workbench>section [data-thread-composer]{background:var(--surface)}
+
+@media(max-width:639px){
+  .panel-topbar .workspace-quick-search:not(:focus-within) input{padding-right:0;color:transparent;cursor:text}
+  .panel-topbar .workspace-quick-search:not(:focus-within) input::placeholder{color:transparent}
+  .panel-topbar .workspace-quick-search:focus-within{position:absolute;inset:12px 16px auto;z-index:45;width:auto;max-width:none;background:var(--surface)}
+}
+
+@media(max-width:639px){.tour-welcome{position:fixed;top:76px;left:12px;right:12px;width:auto;max-width:none;z-index:60}}

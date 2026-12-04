@@ -1,4 +1,5 @@
 'use client';
+import { InboxAssist } from './inbox-assist';
 import { formatUiDateTime } from '@brokeriq/shared';
 import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -170,6 +171,7 @@ export function SmsThread({ id, onRead, channel = 'SMS' }: { id: string; onRead:
         {legacy && (
           <p className="text-xs text-muted">An older message draft is preserved. Its firm and role need review; this composer creates a separate draft.</p>
         )}
+        <InboxAssist key={id} id={id} text={text} onChange={setText} disabled={sending || !ready} leadId={thread.data?.conversation?.lead?.id} />
         <Textarea
           value={text}
           maxLength={email ? 20_000 : 1600}

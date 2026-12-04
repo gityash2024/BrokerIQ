@@ -1,4 +1,5 @@
 'use client';
+import { WorkspaceProductTour } from './product-tour';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { ConnectProfile } from './connect-profile';
 import Link from 'next/link';
@@ -512,6 +513,7 @@ export function PanelShell({
           </button>
           <div className="min-w-0 flex-1">{headerExtra}</div>
           <div id="workspace-assistant-slot" className="flex shrink-0 items-center" />
+          <WorkspaceProductTour />
           <LanguagePicker />
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />

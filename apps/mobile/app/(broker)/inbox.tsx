@@ -14,7 +14,7 @@ import { useDebounced } from '@/lib/hooks';
 import { hasDelegatedAccess, type InboxPage } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { useRealtime } from '@/lib/realtime';
-import { MessagesSquare, MessageCircle, Globe, Search, CheckCheck, Check, User, Clock, Sparkles, Send } from 'lucide-react-native';
+import { MessagesSquare, MessageCircle, Globe, Mail, Smartphone, Search, CheckCheck, Check, User, Clock, Sparkles, Send } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { Txt, Button, ErrorView, IconBtn, Segmented } from '@/ui';
@@ -92,10 +92,10 @@ export default function Inbox() {
           value={channel}
           onChange={(v) => setChannel(v as Channel)}
           options={[
-            { value: 'WHATSAPP', label: 'WhatsApp' },
-            { value: 'CHAT', label: 'Website Chat' },
-            { value: 'SMS', label: 'SMS' },
-            { value: 'EMAIL', label: 'Gmail' },
+            { value: 'WHATSAPP', label: 'WhatsApp', icon: <MessageCircle size={16} color={c.brand} /> },
+            { value: 'CHAT', label: 'Website Chat', icon: <Globe size={16} color={c.brand} /> },
+            { value: 'SMS', label: 'SMS', icon: <Smartphone size={16} color={c.brand} /> },
+            { value: 'EMAIL', label: 'Gmail', icon: <Mail size={16} color={c.brand} /> },
           ]}
         />
 
@@ -186,7 +186,7 @@ export default function Inbox() {
             <LoadingArtwork h={256} />
           ) : (
             <NativeCard style={{ alignItems: 'center', paddingVertical: 40, gap: 10 }}>
-              {channel === 'WHATSAPP' ? <MessageCircle size={38} color="#25D366" /> : <Globe size={38} color={c.brand} />}
+              {channel === 'WHATSAPP' ? <MessageCircle size={38} color="#25D366" /> : channel === 'SMS' ? <Smartphone size={38} color={c.brand} /> : channel === 'EMAIL' ? <Mail size={38} color={c.brand} /> : <Globe size={38} color={c.brand} />}
               <Txt v="title">
                 No {channel === 'WHATSAPP' ? 'WhatsApp' : channel === 'SMS' ? 'SMS' : channel === 'EMAIL' ? 'Gmail' : 'Website'} conversations
               </Txt>

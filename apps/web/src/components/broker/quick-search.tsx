@@ -77,12 +77,13 @@ export function QuickLeadSearch() {
   return (
     <Pop.Root open={open && dq.length >= 2} onOpenChange={setOpen}>
       <Pop.Anchor asChild>
-        <div className="relative w-full max-w-lg">
+        <div className="workspace-quick-search relative w-full max-w-lg">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
           <input
             aria-label="Search your workspace"
             value={q}
             onFocus={() => setOpen(true)}
+            onKeyDown={e => { if(e.key==='Escape'){setOpen(false);e.currentTarget.blur()} }}
             onChange={(e) => {
               setQ(e.target.value);
               setOpen(true);

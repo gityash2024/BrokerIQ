@@ -1,3 +1,4 @@
+import { NativeInboxAssist } from '@/components/inbox-assist';
 import { NativeBackdrop } from '@/components/native-backdrop';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { InboxPropertyShare } from '@/components/inbox-property-share';
@@ -404,6 +405,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
             )}
           </ScrollView>
         )}
+        <NativeInboxAssist key={id} id={id} text={text} onChange={(value) => { edited.current = true; setText(value); saveInboxDraft(id, value, owner).catch(showError); }} disabled={!canSend || !canCompose || sending} leadId={conv.lead?.id} />
         {attachment && <Row style={{ paddingHorizontal: 14, justifyContent: 'space-between' }}>
           <Txt numberOfLines={1} style={{ flex: 1 }}>{attachment.name}</Txt>
           <Button title="Remove" size="sm" variant="ghost" disabled={attachmentBusy} onPress={() => setAttachment(null)} />

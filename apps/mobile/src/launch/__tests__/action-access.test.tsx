@@ -1,3 +1,4 @@
+jest.mock('@/components/product-tour', () => ({ NativeProductTour: () => null }));
 import React from 'react';
 import { Button, IconBtn, Chip } from '@/ui';
 import { ChoiceField } from '../form';

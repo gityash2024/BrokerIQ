@@ -6,6 +6,7 @@ import Svg, { Path, Rect, Line, Circle, Text as SvgText } from 'react-native-svg
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { WorkspaceHero } from './workspace';
+import { workspaceIcon } from '@/lib/workspace-icon';
 import { ArrowUpRight, BarChart3, ChevronDown } from 'lucide-react-native';
 import {
   type DashboardData,
@@ -185,6 +186,7 @@ function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metr
   const { c } = useTheme();
   const destination = useDashboardDestination()(m.href);
   const { width, fontScale } = useWindowDimensions();
+  const MetricIcon = workspaceIcon(m.label);
   return (
     <Pressable
       accessibilityRole={destination ? 'button' : undefined}
@@ -192,10 +194,10 @@ function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metr
       accessibilityLabel={`${m.label}: ${m.value ?? 'Unavailable'}. ${m.definition}`}
       onPress={destination ? () => router.push(destination as any) : undefined}
       style={{
-        ...(compact ? { width: 156 } : { flexGrow: 1, flexBasis: columns === 4 ? '25%' : '50%' }),
+        ...(compact ? { width: 164 } : { flexGrow: 1, flexBasis: columns === 4 ? '23%' : '46%' }),
         padding: 12,
-        borderRadius: compact ? 10 : 0,
-        borderWidth: compact ? 1 : 0,
+        borderRadius: 14,
+        borderWidth: 1,
         borderBottomWidth: 1,
         borderColor: c.line,
         backgroundColor: c.surface,
@@ -203,10 +205,11 @@ function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metr
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>
+        <View style={{ padding: 6, backgroundColor: c.surface2, borderRadius: 8 }}><MetricIcon size={16} color={c.brand} /></View>
         <Txt v="caption" color="muted" style={{ flex: 1 }}>{m.label}</Txt>
         <ArrowUpRight size={14} color={c.brand} />
       </View>
-      <Txt v="h2" style={{ fontSize: 25, lineHeight: 31 }}>
+      <Txt v="h2" style={{ fontSize: 27, lineHeight: 34, marginTop: 6 }}>
         {m.value === null ? '—' : m.value.toLocaleString('en-IN')}
       </Txt>
     </Pressable>
@@ -287,7 +290,7 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
       {q.isPending && <Txt color="muted">Loading your dashboard…</Txt>}
       {q.data && (
         <>
-          <View style={{ flexDirection: 'row', gap: 0, flexWrap: 'wrap', borderRadius: 10, overflow: 'hidden', backgroundColor: c.surface2 }}>
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {q.data.metrics.slice(0, 4).map((metric, index) => (
               <NativeMetric key={metric.key} metric={metric} index={index} columns={metricColumns} />
             ))}

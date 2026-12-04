@@ -1,4 +1,5 @@
 'use client';
+import { InboxAssist } from '@/components/broker/inbox-assist';
 import { useEffect, useRef, useState } from 'react';
 import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -129,12 +130,12 @@ export function ChatThread({ id, side, onRead }: { id: string; side: 'user' | 'b
       {blocked ? (
         <p className="border-t border-line p-3 text-center text-sm text-muted">यह chat BrokerIQ team ने बंद कर दी है।</p>
       ) : (
-        <form data-thread-composer="website" onSubmit={send} className="flex shrink-0 gap-2 border-t border-line p-3">
+        <div className="shrink-0 border-t border-line p-3"><InboxAssist key={id} id={id} text={text} onChange={setText} disabled={sending} leadId={side==='broker'?q.data?.conversation.leadId??undefined:undefined} /><form data-thread-composer="website" onSubmit={send} className="mt-2 flex gap-2">
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message लिखें…" />
           <Button type="submit" size="icon" loading={sending} aria-label="Send">
             {!sending && <Send className="size-4" />}
           </Button>
-        </form>
+        </form></div>
       )}
     </div>
   );

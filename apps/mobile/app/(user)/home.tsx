@@ -1,3 +1,4 @@
+import { NativeProductTour } from '@/components/product-tour';
 import { LoadingArtwork } from '@/components/request-loader';
 import { FlatList, Linking, View } from 'react-native';
 import { router } from 'expo-router';
@@ -54,13 +55,14 @@ function Hero({ s }: { s: any }) {
             </Txt>
             <Row gap={8}><Image source={require('../../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h2" color="white">{app.siteName}</Txt></Row>
           </View>
-          <IconBtn
+          <Row gap={4}><NativeProductTour iconColor="#fff" /><IconBtn
+            accessibilityLabel="Notifications"
             onPress={() => router.push(user ? '/notifications' : '/login')}
             badge={notif.data?.unreadCount}
             style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
           >
             <Bell size={20} color="#fff" />
-          </IconBtn>
+          </IconBtn></Row>
         </Row>
         <Animated.View entering={FadeInDown.duration(500)}>
           <Txt v="display" color="white" style={{ marginTop: 16 }}>

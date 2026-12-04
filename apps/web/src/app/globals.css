@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
+@import 'driver.js/dist/driver.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -11,6 +11,9 @@ export function LandingMotion() {
     if (!root || !('IntersectionObserver' in window)) return;
 
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const hero = root.querySelector<HTMLElement>('.biq-hero-canvas');
+    const preview = root.querySelector<HTMLElement>('.biq-hero-art');
     const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-biq-reveal]'));
     let observer: IntersectionObserver | undefined;
     let frame = 0;
@@ -23,10 +26,14 @@ export function LandingMotion() {
       const distance = Math.max(1, bounds.height - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -bounds.top / distance));
       root.style.setProperty('--biq-progress', String(progress));
+      const heroBounds = hero?.getBoundingClientRect();
+      const depth = heroBounds && !preference.matches && !document.hidden
+        ? Math.max(0, Math.min(1, -heroBounds.top / heroBounds.height)) : 0;
+      root.style.setProperty('--biq-hero-depth', String(depth));
     }
 
     function scheduleProgress() {
-      if (!frame) frame = window.requestAnimationFrame(updateProgress);
+      if (!frame && !document.hidden) frame = window.requestAnimationFrame(updateProgress);
     }
 
     function configureMotion() {
@@ -77,11 +84,43 @@ export function LandingMotion() {
       section.scrollIntoView({ behavior: preference.matches ? 'instant' : 'smooth', block: 'start' });
       window.history.pushState(null, '', href);
       section.focus({ preventScroll: true });
+      link?.closest('details.biq-mobile-menu')?.removeAttribute('open');
+    }
+
+    function tiltPreview(event: PointerEvent) {
+      if (!preview || preference.matches || !finePointer.matches) return;
+      const box = preview.getBoundingClientRect();
+      preview.style.setProperty('--biq-tilt-x', `${((event.clientY - box.top) / box.height - .5) * -3}deg`);
+      preview.style.setProperty('--biq-tilt-y', `${((event.clientX - box.left) / box.width - .5) * 3}deg`);
+    }
+    function resetPreview() {
+      preview?.style.removeProperty('--biq-tilt-x');
+      preview?.style.removeProperty('--biq-tilt-y');
+    }
+    function resetMotion() {
+      resetPreview();
+      if (document.hidden || preference.matches) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+        root?.style.setProperty('--biq-hero-depth', '0');
+      } else scheduleProgress();
+    }
+    function closeMenu(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      const menu = root?.querySelector<HTMLDetailsElement>('.biq-mobile-menu[open]');
+      menu?.removeAttribute('open');
+      menu?.querySelector<HTMLElement>('summary')?.focus();
     }
 
     configureMotion();
     updateProgress();
     preference.addEventListener('change', configureMotion);
+    preference.addEventListener('change', resetMotion);
+    document.addEventListener('visibilitychange', resetMotion);
+    preview?.addEventListener('pointermove', tiltPreview);
+    preview?.addEventListener('pointerleave', resetPreview);
+    preview?.addEventListener('focusin', resetPreview);
+    root.addEventListener('keydown', closeMenu);
     window.addEventListener('scroll', scheduleProgress, { passive: true });
     window.addEventListener('resize', scheduleProgress);
     root.addEventListener('focusin', revealFocusedContent);
@@ -91,6 +130,13 @@ export function LandingMotion() {
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(entranceFrame);
       preference.removeEventListener('change', configureMotion);
+      preference.removeEventListener('change', resetMotion);
+      document.removeEventListener('visibilitychange', resetMotion);
+      preview?.removeEventListener('pointermove', tiltPreview);
+      preview?.removeEventListener('pointerleave', resetPreview);
+      preview?.removeEventListener('focusin', resetPreview);
+      root.removeEventListener('keydown', closeMenu);
+      resetPreview();
       window.removeEventListener('scroll', scheduleProgress);
       window.removeEventListener('resize', scheduleProgress);
       root.removeEventListener('focusin', revealFocusedContent);
@@ -100,6 +146,7 @@ export function LandingMotion() {
         target.removeAttribute('data-biq-visible');
       }
       root.style.removeProperty('--biq-progress');
+      root.style.removeProperty('--biq-hero-depth');
     };
   }, []);
 

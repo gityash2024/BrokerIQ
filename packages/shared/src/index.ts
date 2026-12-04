@@ -78,3 +78,5 @@ export * from './kyc-workflow';
 export * from './inbox-folders';
 export * from './inventory-access';
 export * from './lead-activity-context';
+export * from './inbox-assist';
+export * from './product-guidance';

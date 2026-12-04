@@ -1,4 +1,5 @@
 'use client';
+import { WorkspaceProductTour } from '@/components/panel/product-tour';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -88,7 +89,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <LanguagePicker light={!solid} />
+            <WorkspaceProductTour /><LanguagePicker light={!solid} />
             <ThemeToggle className={cn('hidden sm:grid', !solid && 'text-white hover:bg-white/10 hover:text-white')} />
             {!isBroker && !isAdmin && (
               <Button href="/user/post-property" size="sm" variant={solid ? 'accent' : 'accent'} className="hidden sm:inline-flex">
@@ -170,7 +171,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           </div>
           <div className="mt-4 flex items-center justify-between px-4">
             <span className="text-sm text-muted">Theme</span>
-            <ThemeToggle />
+            <WorkspaceProductTour /><ThemeToggle />
           </div>
         </div>
       </Sheet>

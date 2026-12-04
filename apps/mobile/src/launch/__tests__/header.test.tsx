@@ -1,3 +1,4 @@
+jest.mock('@/components/product-tour', () => ({ NativeProductTour: () => null }));
 jest.mock('@/components/assistant-menu-action', () => ({ AssistantMenuAction: () => null }));
 jest.mock('@/components/native-backdrop', () => ({ NativeBackdrop: () => null }));
 import React from 'react';

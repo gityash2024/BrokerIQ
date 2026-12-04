@@ -1,4 +1,5 @@
 'use client';
+import { WorkspaceProductTour } from '@/components/panel/product-tour';
 import { DateInput } from '@/components/ui/date-input';
 
 import { hasPreviousPage, pushRouteView, useRouteState } from '@/lib/navigation';
@@ -56,7 +57,8 @@ function OwnerProperties() {
       <header className="owner-appbar">
         <Link href="/" aria-label="BrokerIQ home"><Logo /></Link>
         <span className="owner-account-name">{user?.name}</span>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <WorkspaceProductTour />
           {editor === null && (
             <Button size="sm" onClick={() => openEditor('new')}>
               Add property

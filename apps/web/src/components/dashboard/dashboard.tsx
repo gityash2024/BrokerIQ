@@ -11,7 +11,7 @@ import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowUpRight, CalendarDays, RefreshCw, ShieldCheck, Activity } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, RefreshCw, ShieldCheck, Activity, Building2, Users, Inbox, ClipboardList, Clock3 } from 'lucide-react';
 import { workspaceHrefAllowed, type DashboardData, type DashboardChart, dashboardQuerySchema } from '@brokeriq/shared';
 import { useConfig } from '@/lib/config';
 import { api } from '@/lib/api';
@@ -30,6 +30,10 @@ function Link({ href, children, ...props }: { href: string; children: React.Reac
   );
 }
 const COLORS = ['#4f46e5', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768', '#667b80'];
+function MetricIcon({ name }: { name: string }) {
+  const Icon = /visit|schedule/i.test(name) ? CalendarDays : /follow|overdue/i.test(name) ? Clock3 : /lead|user|member|agent/i.test(name) ? Users : /message|chat|enquir/i.test(name) ? Inbox : /source|review|requirement/i.test(name) ? ClipboardList : Building2;
+  return <Icon className="size-4" aria-hidden="true" />;
+}
 function Chart({ chart }: { chart: DashboardChart }) {
   const router = useRouter();
   const { modules } = useConfig();
@@ -296,6 +300,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
               {d.metrics.map((m) => (
                 <Link key={m.key} href={m.href} title={m.definition} className="dashboard-metric group relative">
                   <div className="flex items-start justify-between gap-2">
+                    <span className="dashboard-metric-icon"><MetricIcon name={m.key + ' ' + m.label} /></span>
                     <p className="metric-label">{m.label}</p>
                     <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5" />
                   </div>

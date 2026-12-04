@@ -72,7 +72,7 @@ export function delegatedEndpoint(
     return { module: 'inventory', actions: ['view', 'edit'] };
   if (path === '/inventory/:id/owner' && method === 'PATCH') return { module: 'inventory', actions: ['view', 'assign'] };
   if (path === '/inventory/assignees' && method === 'GET') return { module: 'inventory', actions: ['assign'] };
-  if (method === 'POST' && /^\/assistant\/(chat|cancel|confirm|transcribe)$/.test(path))
+  if (method === 'POST' && /^\/assistant\/(chat|cancel|confirm|transcribe|inbox-draft)$/.test(path))
     return { module: 'assistant', actions: [path.endsWith('/confirm') ? 'edit' : 'view'] };
   if (!module || ['legacy', 'legacy_ai', 'assistant', 'today', 'consumer'].includes(module)) return null;
   if (path === '/broker/connectors' && ['GET', 'HEAD'].includes(method)) return { module: 'automation', actions: ['connection_status'] };

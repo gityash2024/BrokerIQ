@@ -84,6 +84,6 @@ export interface ChatMessage {
 
 /** GET /chat/threads/:id */
 export interface ChatThreadResponse {
-  conversation: ChatThreadSummary & { userId: string | null; blockedReason: string | null };
+  conversation: ChatThreadSummary & { userId: string | null; blockedReason: string | null; leadId?: string | null };
   items: ChatMessage[];
 }

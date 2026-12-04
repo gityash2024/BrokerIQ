@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-04",
+  "sourceChecks": {
+    "workspaceTypechecks": "PASS",
+    "sharedTests": 135,
+    "apiTests": 287,
+    "apiSuites": 33,
+    "mobileTests": 233,
+    "mobileSuites": 45
+  },
+  "web": {
+    "roleViewports": 12,
+    "roles": [
+      "BROKER_ADMIN",
+      "SUB_BROKER_ADMIN",
+      "BROKER_AGENT",
+      "SUPER_ADMIN",
+      "USER",
+      "PROPERTY_OWNER"
+    ],
+    "widths": [
+      390,
+      1440
+    ],
+    "sectorNeighbourHeights": [
+      72,
+      72
+    ],
+    "inboxWidths": [
+      390,
+      768,
+      1440
+    ],
+    "inboxChannelIcons": 4,
+    "documentOverflow": false,
+    "mobileSearchFocusedWidth": 358,
+    "tourEscapeAndReplay": true,
+    "footerImageLoadedAtWidths": [
+      390,
+      1440
+    ]
+  },
+  "native": {
+    "roleSurfaces": 6,
+    "reportSurfaces": 3,
+    "tourOpenNextSkipReplay": true,
+    "consumerHomeTour": true
+  },
+  "backupRestore": {
+    "tables": 127,
+    "mediaFiles": 3757,
+    "privateKycDocuments": 35,
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED"
+  },
+  "boundaries": [
+    "No external messages/invitations/grants sent",
+    "Missing-record and policy gates are not populated flow acceptance",
+    "Physical-phone and live microphone/provider acceptance remain separate",
+    "Build125 breadth evidence is historical, not Build126 retesting"
+  ]
+}

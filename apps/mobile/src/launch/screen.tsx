@@ -1,3 +1,4 @@
+import { NativeProductTour } from '@/components/product-tour';
 import { workspaceIcon } from '@/lib/workspace-icon';
 import { AssistantMenuAction } from '@/components/assistant-menu-action';
 import { NativeFormContext } from '@/lib/native-form';
@@ -101,6 +102,7 @@ export function BrokerScreen({
             }}
           >
             {toolbar}
+            <NativeProductTour />
             {!back && !toolbar && <NotificationBell />}
             {compact || back ? (
               <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: 'transparent' }}>
@@ -174,6 +176,7 @@ export function BrokerScreen({
         )}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Quick settings">
           <AssistantMenuAction onOpen={() => setSettingsOpen(false)} />
+          <NativeProductTour menu />
           {(back || !!toolbar) && <NotificationBell />}
           {subtitle && (
             <Txt v="caption" color="muted">

@@ -6,6 +6,7 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useInboxFolders } from '@/lib/inbox-folders';
 import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { InboxFolderBar } from '@/components/broker/inbox-folders';
+import { InboxAssist } from '@/components/broker/inbox-assist';
 import { SmsThread } from '@/components/broker/sms-thread';
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +25,8 @@ import {
   Globe,
   Image as ImageIcon,
   MessageCircle,
+  Mail,
+  Smartphone,
   Megaphone,
   MessagesSquare,
   MessageSquare,
@@ -350,17 +353,17 @@ function InboxInner() {
               type="button"
               aria-pressed={channel === 'SMS'}
               onClick={() => setParam({ channel: 'SMS', c: null, lead: null })}
-              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn('flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
             >
-              SMS {unreadStats.data?.sms?.unreadConversations > 0 ? `(${unreadStats.data.sms.unreadConversations})` : ''}
+              <Smartphone className="size-3.5 text-brand-600" /><span>SMS</span> {unreadStats.data?.sms?.unreadConversations > 0 ? `(${unreadStats.data.sms.unreadConversations})` : ''}
             </button>
             <button
               type="button"
               aria-pressed={channel === 'EMAIL'}
               onClick={() => setParam({ channel: 'EMAIL', c: null, lead: null })}
-              className={cn('flex-1 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn('flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
             >
-              Gmail
+              <Mail className="size-3.5 text-brand-600" /><span>Gmail</span>
             </button>
           </div>
 
@@ -853,7 +856,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
       <div {...messageScroll} data-thread-messages="whatsapp" className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
         {grouped.map((g) => (
           <div key={g.day} className="space-y-3">
-            <div className="flex justify-center sticky top-0 z-10 my-2">
+            <div className="flex justify-center my-3">
               <span className="rounded-full bg-surface/90 backdrop-blur-md px-4 py-1 text-[11px] font-semibold text-muted shadow-xs border border-line">
                 {g.day}
               </span>
@@ -968,6 +971,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           </div>
         )}
         {/* Modern Rounded Input Box */}
+        <InboxAssist key={id} id={id} text={text} onChange={setText} disabled={!ready || !canCompose || sending} leadId={conversation?.lead?.id} />
         <form
           onSubmit={(e) => {
             e.preventDefault();

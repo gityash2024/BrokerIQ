@@ -1,3 +1,4 @@
+import { NativeProductTour } from '@/components/product-tour';
 import { workspaceIcon } from '@/lib/workspace-icon';
 import { NativeFormContext, useNativeForm } from '@/lib/native-form';
 import { NativeBackdrop } from '@/components/native-backdrop';
@@ -188,6 +189,7 @@ export function Header({
           </Txt>
         )}
       </View>
+      <NativeProductTour />
       <NotificationBell />
       {right}
     </View>
@@ -677,7 +679,7 @@ export function Segmented<T extends string>({
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: { value: T; label: string; count?: number }[];
+  options: { value: T; label: string; count?: number; icon?: React.ReactNode }[];
 }) {
   const { c } = useTheme();
   const t = useT();
@@ -723,6 +725,7 @@ export function Segmented<T extends string>({
               elevation: on ? 1 : 0,
             }}
           >
+            {o.icon}
             <Text
               style={[
                 { fontFamily: fonts.semibold, fontSize: fitted ? 12 : 13, lineHeight: 17, textAlign: 'center', flexShrink: 1, color: on ? c.fg : c.muted },
