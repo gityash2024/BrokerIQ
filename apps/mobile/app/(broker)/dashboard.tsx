@@ -1,3 +1,5 @@
+import { LoadingArtwork } from '@/components/request-loader';
+import { Image } from 'expo-image';
 import { NativeInventoryOverview } from '@/launch/inventory-overview';
 import { OwnerSubmissions } from '@/launch/owner-submissions';
 import { AgentAssignments } from '@/launch/agent-assignments';
@@ -7,7 +9,7 @@ import { View, RefreshControl, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock, BarChart3 } from 'lucide-react-native';
+import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock, BarChart3, Plus, Camera } from 'lucide-react-native';
 import { api, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
@@ -51,7 +53,15 @@ export default function Today() {
           />
         }
       >
-        {q.isPending && <Txt v="caption" color="muted" accessibilityRole="progressbar">Loading today’s work…</Txt>}
+        <View style={{ backgroundColor: '#1E1B4B', borderRadius: 20, minHeight: 150, overflow: 'hidden', padding: 20, justifyContent: 'center' }}>
+          <Image source={require('../../assets/backgrounds/brokeriq-architecture-v1.webp')} accessible={false} contentFit="cover" style={{ position: 'absolute', top: 0, bottom: 0, right: -95, width: 300, opacity: 0.28 }} />
+          <View style={{ width: '76%', gap: 8 }}>
+            <Txt v="h2" color="white">Your day, in focus.</Txt>
+            <Txt v="small" color="#D2D6F1">Inventory, clients and your next move.</Txt>
+            <Txt v="caption" color="#C7D2FE">{user?.organization?.name ?? 'BrokerIQ'}</Txt>
+          </View>
+        </View>
+        {q.isPending && <LoadingArtwork h={128} variant="metrics" />}
         {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
         <View style={{ flexDirection: expanded ? 'row' : 'column', gap: 16 }}>
           <View style={{ flex: 1, minWidth: 0, gap: 12 }}>
@@ -133,12 +143,13 @@ export default function Today() {
         )}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Button access={hasDelegatedAccess(user, 'inventory', 'view', 'create')} title="Add property" onPress={() => router.push('/inventory-edit')} />
+            <Button access={hasDelegatedAccess(user, 'inventory', 'view', 'create')} title="Add property" icon={<Plus size={18} color="white" />} onPress={() => router.push('/inventory-edit')} />
           </View>
           <View style={{ flex: 1 }}>
             <Button
               access={hasDelegatedAccess(user, 'inbox', 'view', 'create')}
               title="Capture"
+              icon={<Camera size={18} color={c.brand} />}
               variant="secondary"
               onPress={() => router.push('/capture')}
             />

@@ -54,9 +54,9 @@ export function BrokerScreen({
       <NativeBackdrop />
       <View
         style={{
-          paddingHorizontal: 12,
-          paddingVertical: 3,
-          minHeight: 54,
+          paddingHorizontal: 16,
+          paddingVertical: 6,
+          minHeight: 60,
           marginBottom: 0,
           flexDirection: 'row',
           flexWrap: 'nowrap',
@@ -71,17 +71,17 @@ export function BrokerScreen({
           <IconBtn
             accessibilityLabel="Back"
             onPress={() => goBack()}
-            style={{ backgroundColor: c.surface2, flexShrink: 0 }}
+            style={{ backgroundColor: 'transparent', flexShrink: 0 }}
           >
             <ChevronLeft size={20} color={c.fg} />
           </IconBtn>
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            {!back && <Image source={require('../../assets/icon.png')} style={{ width: 21, height: 21, borderRadius: 5 }} />}
-            <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 20, lineHeight: 26 }} numberOfLines={1}>{title}</Txt>
+            {!back && <Image source={require('../../assets/icon.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
+            <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 21, lineHeight: 27 }} numberOfLines={1}>{title}</Txt>
           </View>
-          {subtitle && !back && width >= 600 && (
+          {subtitle && !back && (
             <Txt v="caption" color="muted" numberOfLines={1} style={{ marginTop: 2 }}>
               {subtitle}
             </Txt>
@@ -217,7 +217,7 @@ export function BrokerScreen({
 export function NativeCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
   const { c } = useTheme();
   return (
-    <Card onPress={onPress} style={[{ padding: 16, gap: 10, borderRadius: onPress ? 0 : 10, borderWidth: 0, borderBottomWidth: onPress ? 1 : 0, shadowOpacity: 0, backgroundColor: onPress ? c.surface : c.surface2 }, style]}>
+    <Card onPress={onPress} style={[{ padding: 16, gap: 10, borderRadius: 14, borderWidth: 1, borderColor: c.line, shadowOpacity: 0.025, backgroundColor: c.surface }, style]}>
       {children}
     </Card>
   );

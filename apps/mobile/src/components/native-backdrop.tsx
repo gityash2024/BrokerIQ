@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/lib/theme';
 
@@ -24,7 +25,8 @@ export function NativeBackdrop() {
     return () => cancelAnimation(drift);
   }, [motion, drift]);
   const animated = useAnimatedStyle(() => ({ transform: [{ translateY: drift.value * 5 }] }));
-  return <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { top: -8, bottom: -8, opacity: isDark ? 0.045 : 0.55 }, animated]}>
-    <Image source={require('../../assets/backgrounds/brokeriq-dust-v1.webp')} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
+  return <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { top: -8, bottom: -8, opacity: isDark ? 0.7 : 0.65 }, animated]}>
+    <LinearGradient colors={isDark ? ['#18152F', '#0B0D17', '#0B0D17'] : ['#EEE9FF', '#FAFAFF', '#FAFAFF']} locations={[0, 0.42, 1]} style={StyleSheet.absoluteFill} />
+    <Image source={require('../../assets/backgrounds/brokeriq-dust-v1.webp')} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.35 : 0.5 }]} accessible={false} />
   </Animated.View>;
 }

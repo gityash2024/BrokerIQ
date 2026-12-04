@@ -1,0 +1,61 @@
+{
+  "reference": "docs/brand/brokeriq-approved-reference.png",
+  "referenceSha256": "cc6033cbb6cd40853c3b5e527a444cbe1c30941ab6ebdfae40388e517fc73be2",
+  "master": "docs/brand/brokeriq-app-icon-master.png",
+  "masterSha256": "0c28acd3c786f89834a751b1147eff33d421580378c68cd4e7d5f7fbee464ebd",
+  "generatedFromUserReference": true,
+  "assets": [
+    {
+      "file": "apps/mobile/assets/icon.png",
+      "sha256": "0b25614dedd03ff4e9fd52131fa295e34be9848d7b26cb0e2501aa5e9ccabf5e"
+    },
+    {
+      "file": "apps/mobile/assets/adaptive-icon.png",
+      "sha256": "0b25614dedd03ff4e9fd52131fa295e34be9848d7b26cb0e2501aa5e9ccabf5e"
+    },
+    {
+      "file": "apps/mobile/assets/favicon.png",
+      "sha256": "86f59a0747200632b4661d2d49272cbfb1f9fc45813dd595772a2e59321546a9"
+    },
+    {
+      "file": "apps/mobile/assets/splash-logo.png",
+      "sha256": "ef97a6238ade8c37e1783869184f9d909be4d2ae433390a29174a49098bf3856"
+    },
+    {
+      "file": "apps/mobile/assets/splash.png",
+      "sha256": "5dfdcac93f5e236677672bf64a67c03f801bd803abf28dfe0fc806b50b6619d0"
+    },
+    {
+      "file": "apps/mobile/assets/notification-icon.png",
+      "sha256": "e461ad4f033dd9806ec7af2433180293005279b0c75180597607780083ae2fff"
+    },
+    {
+      "file": "apps/web/public/icon.svg",
+      "sha256": "0f3f498c70e52d4bc51b23bb5084cf341231633aa64b727a66e12d5c6a6f1c81"
+    },
+    {
+      "file": "apps/web/public/brand/apple-touch-icon.png",
+      "sha256": "21330e26deef34c41f321e35f6ecbbdb1504e7e54077b34ebba73fcf04f1f890"
+    },
+    {
+      "file": "apps/web/public/brand/icon-192.png",
+      "sha256": "c6385d3c42d03404de56e795409592e7c9e9db0ececf868a716cedf0a31c568b"
+    },
+    {
+      "file": "apps/web/public/brand/icon-512.png",
+      "sha256": "654e969d069a4e981b1fa8d5abe178965b82c7a96c986a0e03319e1a97457394"
+    },
+    {
+      "file": "apps/web/public/brand/logo-dark.svg",
+      "sha256": "23c2815f3cc5df59d77a99a59a11b16e8a7690ff506d2c9d1259e0105332da02"
+    },
+    {
+      "file": "apps/web/public/brand/logo-light.svg",
+      "sha256": "ad6ce6b6d1b76d23581eae56ebbd016b5c3402b0e404c3c97df5c64f89743ce3"
+    },
+    {
+      "file": "apps/web/public/brand/mark.png",
+      "sha256": "ef97a6238ade8c37e1783869184f9d909be4d2ae433390a29174a49098bf3856"
+    }
+  ]
+}

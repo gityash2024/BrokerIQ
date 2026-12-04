@@ -31,6 +31,7 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  useReducedMotion,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -307,6 +308,7 @@ export function PressableScale({
   disabled,
   ...p
 }: PressableProps & { style?: StyleProp<ViewStyle>; haptic?: boolean; children: React.ReactNode }) {
+  const reducedMotion = useReducedMotion();
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   const { outer, inner } = splitPressStyle(style);
@@ -316,8 +318,8 @@ export function PressableScale({
       accessibilityRole={p.accessibilityRole ?? 'button'}
       style={outer}
       disabled={disabled}
-      onPressIn={() => (s.value = withTiming(0.985, { duration: 100 }))}
-      onPressOut={() => (s.value = withTiming(1, { duration: 140 }))}
+      onPressIn={() => (s.value = withTiming(reducedMotion ? 1 : 0.985, { duration: reducedMotion ? 0 : 100 }))}
+      onPressOut={() => (s.value = withTiming(1, { duration: reducedMotion ? 0 : 140 }))}
       onPress={(e) => {
         if (haptic) Haptics.selectionAsync().catch(() => undefined);
         onPress?.(e);

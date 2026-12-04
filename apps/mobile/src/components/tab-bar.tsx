@@ -60,7 +60,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
   return (
     <View
       style={{
-        backgroundColor: 'transparent',
+        backgroundColor: c.surface,
         width: rail ? 112 : undefined,
         paddingBottom: insets.bottom,
         paddingTop: rail ? insets.top + 8 : 0,
@@ -107,21 +107,21 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 style={{
                   flexGrow: rail ? 0 : 1,
                   flexBasis: rail ? undefined : 0,
-                  minHeight: rail ? 68 : largeText ? 64 : 56,
+                  minHeight: rail ? 72 : largeText ? 74 : 64,
                   minWidth: 0,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  paddingVertical: 4,
+                  paddingVertical: 6,
                   paddingHorizontal: 0,
-                  gap: 2,
+                  gap: 3,
                 }}
               >
                 {/* Active Capsule Dock */}
                 <View
                   style={{
-                    paddingHorizontal: 12,
-                    paddingVertical: 3,
-                    borderRadius: 12,
+                    paddingHorizontal: 14,
+                    paddingVertical: 5,
+                    borderRadius: 16,
                     backgroundColor: focused ? c.brandSoft : 'transparent',
                     borderWidth: 1,
                     borderColor: 'transparent',
@@ -157,8 +157,8 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 <Txt
                   v="caption"
                   style={{
-                    fontSize: 10.5,
-                    lineHeight: 14,
+                    fontSize: 11,
+                    lineHeight: 15,
                     textAlign: 'center',
                     alignSelf: 'stretch',
                     paddingHorizontal: 1,
@@ -173,9 +173,9 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
               </Pressable>
             );
           })}
-        {overflow && <Pressable accessibilityRole="button" accessibilityLabel="Workspace menu" accessibilityState={{ expanded: workspaceOpen, selected: secondaryRoutes.some((route: any) => route.name === focusedTab) }} onPress={() => setWorkspaceOpen(true)} style={{ flex: 1, minHeight: largeText ? 64 : 56, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+        {overflow && <Pressable accessibilityRole="button" accessibilityLabel="Workspace menu" accessibilityState={{ expanded: workspaceOpen, selected: secondaryRoutes.some((route: any) => route.name === focusedTab) }} onPress={() => setWorkspaceOpen(true)} style={{ flex: 1, minHeight: largeText ? 74 : 64, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <MoreHorizontal size={21} color={secondaryRoutes.some((route: any) => route.name === focusedTab) ? c.brand : c.muted} />
-          <Txt v="caption" numberOfLines={2} style={{ fontSize: 10.5, lineHeight: 14, textAlign: 'center' }}>More</Txt>
+          <Txt v="caption" numberOfLines={2} style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>More</Txt>
         </Pressable>}
       </View>
       <Sheet open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} title="Workspace">

@@ -33,7 +33,7 @@ const config: ExpoConfig = {
     package: process.env.ANDROID_PACKAGE ?? 'com.brokeriq.app',
     versionCode: androidVersionCode,
     googleServicesFile: process.env.GOOGLE_SERVICES_FILE ?? './google-services.json',
-    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#4F46E5' },
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#10043D' },
     permissions: [
       'CAMERA',
       'RECORD_AUDIO',
@@ -96,8 +96,8 @@ const config: ExpoConfig = {
       'expo-contacts',
       { contactsPermission: 'आपकी अनुमति से BrokerIQ admin आपके contacts तक rental services पहुँचा सके — कोई broker या user इन्हें नहीं देख सकता।' },
     ],
-    ['expo-notifications', { color: '#4F46E5' }],
-    ['expo-splash-screen', { image: './assets/splash-logo.png', imageWidth: 220, resizeMode: 'contain', backgroundColor: '#4F46E5' }],
+    ['expo-notifications', { color: '#4F46E5', icon: './assets/notification-icon.png' }],
+    ['expo-splash-screen', { image: './assets/splash-logo.png', imageWidth: 112, resizeMode: 'contain', backgroundColor: '#10043D', dark: { backgroundColor: '#10043D' } }],
     'expo-font',
     // Voice input for the in-app AI assistant.
     [

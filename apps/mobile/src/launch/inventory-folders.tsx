@@ -428,9 +428,10 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   paddingVertical: 12,
                   minHeight: 72,
                   paddingHorizontal: 12,
-                  borderRadius: 0,
-                  borderWidth: 0,
-                  borderBottomWidth: 1,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: c.line,
+                  marginTop: 10,
                   backgroundColor: c.surface,
                   shadowOpacity: 0,
                   elevation: 0,
@@ -438,7 +439,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 onPress={() => setPath([...path, item])}
               >
                 <Row gap={12}>
-                  <View style={{ width: 36, height: 36, backgroundColor: c.brandSoft, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }}>
+                  <View style={{ width: 42, height: 42, backgroundColor: c.brandSoft, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
                     <Folder size={20} color={c.brand} />
                   </View>
                   <View style={{ flex: 1 }}>

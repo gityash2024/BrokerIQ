@@ -14,3 +14,15 @@ The public hero is compact: short two-line headline capped at 50px, 330px unfram
 
 ## FORM
 Landing styling is one authoritative stylesheet. The Product Tour provides keyboard role tabs and screen selection over ten existing real UI images. On phones all four roles form a 2x2 grid and screen choices stack. Repeated timestamps move into one Release information disclosure. Original palette and Montserrat remain; the earlier green and white/orange proposals are obsolete. Current final-source rendering and optimized-server sweeps remain release evidence to complete. The finite module review scored Team controls F2 and CMS identity F5 resolved and the Owner phone capture valid; this scoped verdict is not whole-product approval.
+
+## 2026-12-04 — superseding user corrections
+The user rejected overlay navigation. Desktop hover/focus now expands the sidebar and reserves the same width for both header and content, with a matched 180ms transition and an immediate reduced-motion path. Mobile/tablet drawers remain separate.
+
+The user requires the original purple/indigo/lavender/saffron palette throughout. The old teal `assets/splash.png` was unused by the native splash plugin and is replaced with themed artwork using the existing house/sun identity. The OS splash uses the existing logo on indigo; a local readiness-bound launch cover hands off with a short fade. No artificial launch timeout or network-dependent splash is added.
+
+Native refinement includes softly tinted dust backgrounds, rounded grouped records, a more legible touch dock, a branded Today surface, architectural imagery in sign-in, and reduced-motion-aware navigation/press feedback. Housing.com and CRED are references for hierarchy and craft only; their branding, claims and assets are not copied.
+
+The landing opening now uses actual concealed Web/native interface captures in the indigo field; the conceptual architecture moves to the workflow story. All portal/download/help/legal/gallery functionality remains. Sites registration failed with Transport closed; a following list returned zero Sites, so no Sites project ID or publication is claimed. Local source and the existing deployment workflow continue.
+
+## Latest identity reference — 2026-12-04
+The user's subsequently supplied purple ribbon house with four panes, ascending lavender chart and orange swoosh is the new explicit identity authority. Use the clean master and recorded variants under docs/brand; remove active house/sun logo renderers. This supersedes earlier paragraphs requiring that old mark. Colour/theme commitments and all functional preservation requirements remain.

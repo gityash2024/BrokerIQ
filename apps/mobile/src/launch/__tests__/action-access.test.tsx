@@ -21,7 +21,7 @@ jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: require('reac
 jest.mock('expo-router', () => ({ router: {} }));
 jest.mock('react-native-reanimated', () => {
   const { View, ScrollView } = require('react-native');
-  return { __esModule: true, default: { View, ScrollView }, useSharedValue: () => ({ value: 1 }), useAnimatedStyle: () => ({}), withSpring: (v: number) => v };
+  return { __esModule: true, default: { View, ScrollView }, useReducedMotion: () => true, useSharedValue: () => ({ value: 1 }), useAnimatedStyle: () => ({}), withSpring: (v: number) => v };
 });
 let tree: any;
 afterEach(() => {

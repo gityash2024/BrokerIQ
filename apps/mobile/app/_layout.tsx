@@ -1,11 +1,13 @@
+import { LaunchCover } from '@/components/launch-cover';
 import { AssistantButton } from '@/components/assistant';
 import { RequestLoader } from '@/components/request-loader';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import '@/lib/background-shift-tracking';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 import { SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 import { Stack } from 'expo-router';
+import { useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -74,6 +76,8 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+  const reducedMotion = useReducedMotion();
+  const [launchComplete, setLaunchComplete] = useState(false);
   const [fontsLoaded] = useFonts({
     Montserrat_400Regular: require('../assets/fonts/Montserrat-Regular.ttf'),
     Montserrat_500Medium: require('../assets/fonts/Montserrat-Medium.ttf'),
@@ -94,9 +98,6 @@ export default function RootLayout() {
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(c.bg).catch(() => undefined);
   }, [c.bg]);
-  useEffect(() => {
-    if (fontsLoaded && ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, ready]);
   useEffect(() => {
     if (!loggedInUserId) return;
     let registering = false;
@@ -178,25 +179,25 @@ export default function RootLayout() {
       for (const key of ['ledger', 'ledger-item', 'inventory-folder-items', 'inventory-access']) void qc.invalidateQueries({ queryKey: [key] });
     }
   });
-  if (!fontsLoaded || !ready) return null;
+  if (!fontsLoaded || !ready) return <View style={{ flex: 1, backgroundColor: '#10043D' }}><StatusBar style="light" /><LaunchCover ready={false} /></View>;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <KeyboardProvider preload={false}>
           <QueryClientProvider client={qc}>
-            <StatusBar style={isDark ? 'light' : 'dark'} />
+            <StatusBar style={!launchComplete || isDark ? 'light' : 'dark'} />
             <Gate>
               <Stack
                 screenLayout={NativeScreenLayout}
-                screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}
+                screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'slide_from_right', animationDuration: 220 }}
               >
                 <Stack.Screen name="index" />
-                <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-                <Stack.Screen name="login" options={{ animation: 'slide_from_bottom' }} />
-                <Stack.Screen name="data-consent" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-                <Stack.Screen name="(user)" options={{ animation: 'fade' }} />
-                <Stack.Screen name="(broker)" options={{ animation: 'fade' }} />
-                <Stack.Screen name="agent-assignments/[id]" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+                <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
+                <Stack.Screen name="login" options={{ animation: reducedMotion ? 'none' : 'slide_from_bottom' }} />
+                <Stack.Screen name="data-consent" options={{ animation: reducedMotion ? 'none' : 'slide_from_bottom', gestureEnabled: false }} />
+                <Stack.Screen name="(user)" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
+                <Stack.Screen name="(broker)" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
+                <Stack.Screen name="agent-assignments/[id]" options={{ presentation: 'transparentModal', animation: reducedMotion ? 'none' : 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
               </Stack>
               <AssistantButton key={assistantScope} />
             </Gate>
@@ -208,6 +209,7 @@ export default function RootLayout() {
           </QueryClientProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      {!launchComplete && <LaunchCover ready onComplete={() => setLaunchComplete(true)} />}
     </GestureHandlerRootView>
   );
 }

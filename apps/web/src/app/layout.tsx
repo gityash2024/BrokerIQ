@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: app?.siteName ?? 'BrokerIQ',
     openGraph: { type: 'website', siteName: app?.siteName ?? 'BrokerIQ', images: app?.seo.ogImage ? [app.seo.ogImage] : undefined, locale: 'en_IN' },
     twitter: { card: 'summary_large_image' },
-    icons: { icon: '/icon.svg' },
+    icons: { icon: '/icon.svg', apple: '/brand/apple-touch-icon.png' },
   };
 }
 

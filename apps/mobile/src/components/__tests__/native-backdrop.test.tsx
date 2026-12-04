@@ -6,6 +6,7 @@ import { NativeBackdrop } from '../native-backdrop';
 const { act, create } = require('react-test-renderer');
 
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ isDark: false }) }));
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: require('react-native').View }));
 jest.mock('expo-image', () => ({ Image: require('react-native').View }));
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
