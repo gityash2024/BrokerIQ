@@ -1,0 +1,159 @@
+{
+  "verifiedAt": "2026-12-04",
+  "release": {
+    "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+    "commit": "887aeda89e40b2e409e2a44238eae809fa5b5b18",
+    "versionCode": 125,
+    "sha256": "5098a0287cee0998ebfd2e098bf5487a813794017a5e5fd1367ed407f7fadcb8",
+    "bytes": 190340782,
+    "publishedAt": "2026-12-04T08:21:53.147Z",
+    "pm2CandidateVerified": true,
+    "installedDeviceAcceptance": false,
+    "fullProductSignoff": false
+  },
+  "artifact": {
+    "version": "2.3.84",
+    "versionCode": 125,
+    "commit": "887aeda89e40b2e409e2a44238eae809fa5b5b18",
+    "builtAt": "2026-12-04T07:59:45.085Z",
+    "url": "/downloads/BrokerIQ-v2.3.84-build125.apk",
+    "sha256": "5098a0287cee0998ebfd2e098bf5487a813794017a5e5fd1367ed407f7fadcb8",
+    "bytes": 190340782,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce"
+  },
+  "nativeArtifact": {
+    "checked64BitLibraries": 62,
+    "alignmentFailures": [],
+    "zipAlignmentExitCode": 0,
+    "secureActivityBytecode": {
+      "Class descriptor  : 'Lcom/brokeriq/app/MainActivity;'": {
+        "hasWindowFlagCall": true,
+        "hasSecure8192Constant": true
+      },
+      "Class descriptor  : 'Lcom/brokeriq/facecapture/FaceCaptureActivity;'": {
+        "hasWindowFlagCall": true,
+        "hasSecure8192Constant": true
+      }
+    },
+    "requiredPermissions": [
+      "CAMERA",
+      "RECORD_AUDIO",
+      "POST_NOTIFICATIONS",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_BACKGROUND_LOCATION",
+      "FOREGROUND_SERVICE_LOCATION"
+    ],
+    "backgroundAudioServicesAbsent": true,
+    "installedDeviceAcceptance": false
+  },
+  "web": {
+    "routePatterns": 217,
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "observations": 651,
+    "javascriptErrors": 0,
+    "horizontalOverflows": 0,
+    "unavailableRecordNegativePatterns": 17,
+    "actualOwnerEditorObservations": 6
+  },
+  "inbox": {
+    "uniqueInteractionCases": 50,
+    "additionalContactHeaderObservations": 35,
+    "browserEngines": [
+      "Chrome",
+      "Firefox",
+      "WebKit"
+    ],
+    "channels": [
+      "WHATSAPP",
+      "CHAT",
+      "SMS",
+      "EMAIL"
+    ],
+    "wholeDocumentScrollOnSelect": false,
+    "noExternalMessagesSent": true,
+    "readReceiptsIsolatedToRestoredQaDatabase": true
+  },
+  "native": {
+    "native-reference-final": {
+      "observations": 107,
+      "failed": 0
+    },
+    "native-reference-targeted": {
+      "observations": 25,
+      "failed": 0
+    },
+    "native-reference-controls": {
+      "observations": 15,
+      "failed": 0
+    },
+    "native-keyboard-reference-final": {
+      "observations": 2,
+      "failed": 0
+    },
+    "native-reference-dark": {
+      "observations": 9,
+      "failed": 0
+    },
+    "native-edge-route-recaptures": {
+      "observations": 7,
+      "failed": 0
+    },
+    "actualOwnerListingReplacementPassed": true,
+    "existingLeadComposerOpenedWithoutNewConversation": true,
+    "sourceSpecificActivityEdgeChecks": 4,
+    "phoneLargeTextTabletFormChecks": 9,
+    "mobileUnitSuites": 43,
+    "mobileUnitTests": 224,
+    "negativeDynamicPatterns": 3,
+    "bareComposerRouteWithoutLeadId": "not populated workflow acceptance",
+    "restrictedBrokerAgentInbox": "policy redirect; not chat acceptance"
+  },
+  "livePublic": {
+    "responsiveThemeObservations": 40,
+    "overflows": 0,
+    "pageErrors": 0,
+    "exactAssetChecks": 14,
+    "keyboardChecks": 12
+  },
+  "dataPreservation": {
+    "migration": "20261204093000_inventory_temporary_edit_access",
+    "rowsAtMigration": 94,
+    "existingValuesPreserved": true,
+    "allNewFlagsDefaultFalse": true,
+    "oldClientCompatible": true,
+    "freshEncryptedBackupScratchRestoreVerified": true
+  },
+  "boundaries": {
+    "screenshotsAreNotAllActionAcceptance": true,
+    "physicalAndroidIosAcceptance": false,
+    "externalProviderDeliveryReceiptAcceptance": false,
+    "sitesPluginHostedPublication": false,
+    "productionPromotion": "HOLD"
+  },
+  "provenance": {
+    "runtimeCommit": "887aeda89e40b2e409e2a44238eae809fa5b5b18",
+    "webSourceAndSharedTreesVerifiedIdenticalToServerBuild": true,
+    "privateSnapshotsAndTokensExcluded": true,
+    "obsoleteDevFrames": "Rejected and corrected captures retained privately",
+    "ownerSessionIssue": "Expired isolated QA session reissued; actual owner listing confirmed loaded"
+  },
+  "releaseEmulator": {
+    "package": "com.brokeriq.app",
+    "version": "2.3.84",
+    "versionCode": 125,
+    "dnsResolved": true,
+    "coldLaunchSucceeded": true,
+    "publicNetworkContentLoaded": true,
+    "networkErrorPresent": false,
+    "noUninstallOrDataClear": true,
+    "physicalDeviceAcceptance": false,
+    "upgradeFromVersionCode": 123,
+    "firstInstallTimestampPreserved": true,
+    "dataDirectoryPreserved": true,
+    "completeAccountDataAcceptance": false
+  }
+}

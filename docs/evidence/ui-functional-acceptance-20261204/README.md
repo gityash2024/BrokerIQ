@@ -2,6 +2,12 @@
 
 User-reported recordings were reviewed locally. Original media and sensitive screenshots, record IDs, tokens and restored data remain private.
 
+## Final staging release
+
+Staging now serves 2.3.84 / Build125, source `887aeda89e40b2e409e2a44238eae809fa5b5b18`. See [sanitized final verification](build125-final-verification.json) and [Inbox interaction evidence](INBOX.md). Earlier figures below describe their original check batches; current Mobile regression is 43 suites / 224 tests, current Web breadth is 651 observations, and native final capture/control/IME/dark/owner replacements are itemized in the final JSON. Screenshot coverage does not claim every possible action is verified.
+
+The fresh pre-release backup scratch rehearsal preserved 92 access rows. At actual migration time, the live table contained 94 rows; all 94 retained their old-column values exactly, and every new flag was false. Strict public APK/API/Web/PM2 identity checks passed. Physical-device, provider-receipt and Sites-hosting limitations remain open; production promotion stays HOLD.
+
 ## Source and checks
 
 - Web: all217source page patterns accounted for;200eligible/static contexts checked at390/768/1440 and17unavailable-record patterns checked only as explicit negative/gated states. Parameter variants and current Sub-Broker/Agent contexts are separate observations.

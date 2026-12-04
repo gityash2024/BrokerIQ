@@ -1,5 +1,22 @@
 # BrokerIQ redesign - current acceptance state
 
+Updated: 2026-12-04, 13:51 IST. **Staging 2.3.84 / Build125 is active**, from `887aeda89e40b2e409e2a44238eae809fa5b5b18`. Production promotion remains HOLD.
+
+- Web Inbox uses bounded conversation/list panes, independent scrolling, a visible composer, keyboard conversation entry and a header Assistant action. Real restored conversations passed 50 distinct interaction cases across Chrome/Firefox/WebKit and 35 additional contact-header observations. No external messages, deletion, provider sync or grants were submitted.
+- Fresh Web breadth: 217 route patterns at 390/768/1440 = 651 observations, no JavaScript errors or horizontal overflow. Seventeen unavailable-record patterns are negative/gated coverage. Actual owner listing editors have six separate loaded observations.
+- Native: 107 route/role captures, 25 targeted contexts (three negative), 15 control checks, two real IME/autosave checks, nine dark screens, nine phone/large-text/tablet form checks and seven final activity-edge recaptures. The targeted customer editor was replaced by a confirmed actual-owner loaded capture after reissuing its expired isolated QA session. The parameterized lead composer opened an existing conversation without creating another or sending. A bare composer URL without `leadId` is not populated-workflow acceptance.
+- Native compact forms, purple introductions, lavender semantic headings, original-colour backgrounds, exact approved replacement identity and light skeletons are included. The activity indicator stays at the window edge; dark backdrop texture no longer washes out the palette. Mobile typecheck and 43 suites / 224 tests passed. Shared/API functional checks and earlier limitations are recorded in the linked acceptance evidence.
+- A verified encrypted backup was restored before the sole additive access migration. All 94 grant records present at migration retained their old-column values exactly; the new `editAllowed` flag defaults false. Existing client compatibility, minimum app version and email OTP requirement were preserved.
+- Strict internal/public API, Web manifest, PM2 source paths and all public APK bytes match the release. Live landing passed 40 responsive/theme observations, 12 keyboard checks and 14 exact image/PDF byte checks. Four regenerated guides contain 42 rendered and visually reviewed pages.
+- Signed APK: [Build125](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.84-build125.apk), 190340782 bytes, SHA256 `5098a0287cee0998ebfd2e098bf5487a813794017a5e5fd1367ed407f7fadcb8`. Its embedded commit/version, signing certificate, six required permissions, 62 64-bit libraries, 16KB alignment and secure-activity bytecode passed inspection.
+- The release APK upgraded the owned emulator from 123 to 125 without uninstall/data clear, preserving first-install time and data directory. After correcting the emulator's DNS, cold launch loaded actual staging content without a native crash. This does not establish physical-device or complete account-data acceptance.
+
+Physical Android/iOS, provider delivery receipt and unavailable populated workflows remain explicitly unverified. Sites plugin hosted publication did not succeed because its creation request returned a transport error; the existing repository-based staging landing is live. No production promotion occurred.
+
+Current detailed proof: [Build125 final verification](../evidence/ui-functional-acceptance-20261204/build125-final-verification.json) and [functional acceptance](../evidence/ui-functional-acceptance-20261204/README.md). The entries below retain the historical progression and are superseded by this current release summary.
+
+## Build123 archived acceptance snapshot
+
 Updated: 2026-12-04. Build123 staging activation and live verification complete. Production HOLD.
 
 ## Authority
