@@ -21,7 +21,7 @@ import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shar
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = mod.createNestApplication();
     configureApp(app);
-    await app.init();
+    await app.listen(0, '127.0.0.1');
     prisma = app.get(PrismaService);
     await prisma.systemSetting.deleteMany({ where: { key: 'platform.modules' } });
     const login = await request(app.getHttpServer())

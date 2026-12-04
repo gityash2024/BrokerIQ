@@ -1,0 +1,8 @@
+{
+  "scope": "Isolated restored QA only; additive defaultfalse column migration",
+  "beforeRows": 86,
+  "afterRows": 86,
+  "beforeRowHashExcludingNewColumn": "edb1fdbdbdda666850060d7e4f99a18e21b23da1813dc379688621f780af8fa6",
+  "afterRowHashExcludingNewColumn": "edb1fdbdbdda666850060d7e4f99a18e21b23da1813dc379688621f780af8fa6",
+  "identicalExistingValues": true
+}

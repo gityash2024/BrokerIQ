@@ -27,6 +27,13 @@ import {
   type SurveyPhotoInput,
   type SurveyPropertyLookup,
   type SurveyReopenInput,
+  inventoryAccessGrantSchema,
+  inventoryAccessReviewSchema,
+  inventorySectorAccessPreviewSchema,
+  inventorySectorAccessGrantSchema,
+  type InventoryAccessGrant,
+  type InventoryAccessReview,
+  type InventorySectorAccessGrant,
 } from '@brokeriq/shared';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
@@ -119,6 +126,19 @@ export class InventoryController {
     return this.access.requests(id, user);
   }
 
+  @Roles('BROKER_ADMIN')
+  @Get('access/sector-preview')
+  @Header('Cache-Control', 'private, no-store')
+  sectorAccessPreview(@Query(new ZodPipe(inventorySectorAccessPreviewSchema)) input: { sector: string }, @CurrentUser() user: RequestUser) {
+    return this.access.sectorPreview(input.sector, user);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('access/sector-grant')
+  grantSectorAccess(@Body(new ZodPipe(inventorySectorAccessGrantSchema)) input: InventorySectorAccessGrant, @CurrentUser() user: RequestUser) {
+    return this.access.grantSector(input, user);
+  }
+
   @Get(':id/access/agents')
   detailAccessAgents(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.access.agents(id, user);
@@ -128,9 +148,9 @@ export class InventoryController {
   grantDetailAccess(
     @Param('id') id: string,
     @CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(z.object({ agentIds: z.array(z.string().min(1).max(100)).min(1).max(30) }))) body: { agentIds: string[] },
+    @Body(new ZodPipe(inventoryAccessGrantSchema)) body: InventoryAccessGrant,
   ) {
-    return this.access.grant(id, body.agentIds, user);
+    return this.access.grant(id, body.agentIds, user, body);
   }
 
   @Post(':id/access/request')
@@ -143,8 +163,7 @@ export class InventoryController {
     @Param('id') id: string,
     @Param('agentId') agentId: string,
     @CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(z.object({ action: z.enum(['approve', 'reject', 'revoke']), expectedUpdatedAt: z.string().datetime() })))
-    body: { action: 'approve' | 'reject' | 'revoke'; expectedUpdatedAt: string },
+    @Body(new ZodPipe(inventoryAccessReviewSchema)) body: InventoryAccessReview,
   ) {
     return this.access.review(id, agentId, body, user);
   }

@@ -368,9 +368,9 @@ export function AdminBusinessDetail({ resource, id, back }: { resource: AdminBus
       ) : (
         <dl className="grid gap-3 md:grid-cols-2">
           {Object.entries(data.data).map(([key, value]) => (
-            <div key={key} className="rounded-xl border border-line bg-surface p-4">
+            <div key={key} className="min-w-0 rounded-xl border border-line bg-surface p-4">
               <dt className="mb-1 text-xs font-semibold text-muted">{label(key)}</dt>
-              <dd className="max-h-96 overflow-auto whitespace-pre-wrap break-words text-sm">
+              <dd className="max-h-96 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-sm">
                 {value === null ? (
                   '—'
                 ) : related[key] && typeof value === 'string' ? (
@@ -387,7 +387,7 @@ export function AdminBusinessDetail({ resource, id, back }: { resource: AdminBus
           ))}
         </dl>
       )}
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         <BackButton href={`/admin/business${back}`} variant="secondary">
           Back to records
         </BackButton>

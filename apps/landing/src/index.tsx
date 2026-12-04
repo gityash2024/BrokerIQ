@@ -19,7 +19,7 @@ const capabilities = [
 ];
 const questions = [
   ['Which portal should I use?', 'Use the Broker Portal for firm operations, the Owner Portal for your properties and submissions, and the User Portal to explore published rentals.'],
-  ['Can agents see every inventory detail?', 'Agent access follows the firm’s permissions and inventory detail approval controls.'],
+  ['Can agents see every inventory detail?', 'Broker Admins choose Agent permissions and can grant property or sector access for a set duration, with optional detail updates. Export needs an explicit grant.'],
   ['How do I bring in inventory?', 'Use Add property, Survey, document capture or PDF Inventory. Review extracted records through the existing approval workflow.'],
   ['Where do I check messaging setup?', 'Your firm’s Settings and Connections show integration configuration and connection status. Access depends on your role.'],
   ['Do Web and Android use separate inventories?', 'Both connect to the same workspace and account permissions. Mobile provides native lists, forms and field-work controls.'],

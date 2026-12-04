@@ -1,7 +1,7 @@
 'use client';
 import { BackButton } from '@/components/ui/back-button';
 import { useState } from 'react';
-import { roleModulePermissions, delegatedGrant } from '@brokeriq/shared';
+import { defaultRoleModuleGrants } from '@brokeriq/shared';
 import { useConfig, useConfigStatus } from '@/lib/config';
 import { Link2, Send } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,8 +19,7 @@ export default function InvitePage() {
   const [selection, setPermissions] = useState<string[] | null>(null);
   const { modules } = useConfig();
   const { loaded } = useConfigStatus();
-  const permissions = selection ?? roleModulePermissions(modules, f.role).flatMap(({ key, actions }) =>
-    actions.map((action) => delegatedGrant(key, action)));
+  const permissions = selection ?? defaultRoleModuleGrants(modules, f.role);
   const [result, setResult] = useState<{ link: string; emailed: boolean } | null>(null);
   const send = useApiMutation(
     () =>

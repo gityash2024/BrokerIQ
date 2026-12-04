@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
+import { defaultRoleModuleGrants, ROLE_PERMISSIONS_MARKER } from '@brokeriq/shared';
 
 describe('Lead filters and complete scoped CSV (real PostgreSQL)', () => {
   let app: INestApplication, db: PrismaService, token: string;
@@ -21,7 +22,7 @@ describe('Lead filters and complete scoped CSV (real PostgreSQL)', () => {
     db = app.get(PrismaService);
     orgId = (await db.organization.create({ data: { name: 'Lead export fixture', slug: 'lead-export-' + uid } })).id;
     const actor = await db.user.create({
-      data: { organizationId: orgId, role: 'BROKER_AGENT', name: 'Export Agent', email: 'lead-export-' + uid + '@e2e.test' },
+      data: { organizationId: orgId, role: 'BROKER_AGENT', name: 'Export Agent', email: 'lead-export-' + uid + '@e2e.test', delegatedPermissions: [ROLE_PERMISSIONS_MARKER, ...defaultRoleModuleGrants(undefined, 'BROKER_AGENT'), 'leads:export'] },
       include: { organization: true },
     });
     agentId = actor.id;

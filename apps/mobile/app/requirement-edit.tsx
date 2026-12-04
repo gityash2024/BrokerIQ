@@ -100,7 +100,7 @@ export default function RequirementEditor() {
     <BrokerScreen title={recordId ? 'Review requirement' : 'Add requirement'} subtitle="Independent source records; conversion is a separate review." back>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 15, paddingBottom: 40 }}>
-          {!!status && <Txt v="caption" color="muted">{status}</Txt>}
+          <Txt v="caption" color="muted" numberOfLines={1} accessibilityLabel={status} style={{ minHeight: 18 }}>{status || ' '}</Txt>
           {!allowed && <Txt color="danger">Ask your Broker Admin for permission to change requirements.</Txt>}
           {ready && allowed && <EntityFields value={value} requirement onChange={change} />}
           <LegacyDraftRecovery

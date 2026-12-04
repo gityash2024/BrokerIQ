@@ -17,6 +17,12 @@ export class ModuleGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
+    if (user?.role === 'BROKER_AGENT') {
+      const route = String(req.route?.path ?? requestPath).replace(/^\/api(?=\/|$)/i, '').replace(/\/+$/, '').toLowerCase();
+      const permission = delegatedEndpoint(route, req.method, req.body);
+      if (permission?.actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(permission.module, 'export')))
+        throw new ForbiddenException('Export requires an explicit grant from your Broker Admin');
+    }
     // Authorized firm catalogue exposes only sector aggregates, independently of detail grants.
     if (
       user?.orgId &&

@@ -100,8 +100,7 @@ describe('Agent catalogue privacy, shared galleries and lead acceptance', () => 
     expect(serialized).not.toMatch(/PRIVATE-HOUSE|Private owner|9876543210|28\.45|sourceLayout|property\.jpg/);
     const rows = (await api().get('/api/inventory').query({ folderMode: 'AVAILABLE', currentInventory: 'true' }).set(h('agent')).expect(200)).body;
     expect(rows.items).toEqual(expect.arrayContaining([expect.objectContaining({ id: propertyId, detailAccess: 'LOCKED' })]));
-    const csv = await api().get('/api/inventory/export').set(h('agent')).expect(200);
-    expect(csv.text).not.toMatch(/PRIVATE-HOUSE|Private owner|9876543210/);
+    await api().get('/api/inventory/export').set(h('agent')).expect(403);
     expect((await api().get('/api/inventory').query({ search: 'PRIVATE-HOUSE-81' }).set(h('agent')).expect(200)).body.items).toEqual([]);
     await api()
       .patch('/api/inventory/' + propertyId)

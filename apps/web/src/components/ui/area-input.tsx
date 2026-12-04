@@ -73,6 +73,8 @@ export function AreaInput({ unit, value, defaultValue, onChange, ...props }: Inp
       {manual && (
         <input
           {...props}
+          id={props.id ? `${props.id}-manual` : undefined}
+          aria-label={props['aria-label'] || props.placeholder || 'Exact area'}
           name={undefined}
           type="number"
           min={0}

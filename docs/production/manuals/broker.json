@@ -118,6 +118,10 @@
         {
           "en": "Schedule a Site Visit with the exact property unit or a custom address. Check the date and time, then reopen Visits to confirm its status.",
           "hi": "सही unit या custom address से Site Visit तय करें। तारीख और समय जाँचें, फिर Visits में उसकी स्थिति देखें।"
+        },
+        {
+          "en": "Tap a Timeline stage, assignment, follow-up or visit activity to review its context directly. Task links stay within this lead; opening a card does not change its stage or assignment.",
+          "hi": "संबंधित जानकारी सीधे देखने के लिए Timeline की stage, assignment, follow-up या visit activity दबाएँ। Task उसी lead तक सीमित रहता है; card खोलने से stage या assignment नहीं बदलता।"
         }
       ],
       "tip": {
@@ -166,8 +170,12 @@
       },
       "steps": [
         {
-          "en": "As Broker Admin, open Team & Agents. Invite a member, check the invite status and use their member page for permitted edits and assignments.",
-          "hi": "Broker Admin के रूप में Team & Agents खोलें। सदस्य को invite करें, उसकी स्थिति देखें और अनुमत बदलाव व assignments के लिए member page खोलें।"
+          "en": "As Broker Admin, open Team & Agents. Invite a member, check the invite status and use their member page for permitted edits and assignments. Use Edit module permissions to choose individual Agent actions without changing their role. Export starts disabled and requires an explicit grant.",
+          "hi": "Broker Admin के रूप में Team & Agents खोलें। सदस्य को invite करें, उसकी स्थिति देखें और अनुमत बदलाव व assignments के लिए member page खोलें। Agent की role बदले बिना अलग-अलग actions चुनने के लिए Edit module permissions खोलें। Export शुरू में बंद रहता है और अलग अनुमति चाहिए।"
+        },
+        {
+          "en": "From a property’s detail-access panel, choose this property or its whole sector, select Agents and set 5, 10 or custom hours. Allow detail updates only when needed. Review the property count and confirm. Access expires automatically; permanent assignments stay separate.",
+          "hi": "Property के detail-access panel में उसी property या पूरे sector को चुनें, Agents चुनें और 5, 10 या custom घंटे भरें। ज़रूरत हो तभी detail updates की अनुमति दें। Property count जाँचकर पुष्टि करें। Access अपने-आप समाप्त होगा; permanent assignments अलग रहेंगे।"
         },
         {
           "en": "As Agent, open KYC to submit your own documents. Follow the camera prompts, review each required photo and use retake when needed.",

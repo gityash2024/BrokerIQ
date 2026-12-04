@@ -2,14 +2,14 @@ import { formatUiDateTime } from '@brokeriq/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { hasDelegatedAccess, type LedgerItem } from '@brokeriq/shared';
+import { hasDelegatedAccess, type LedgerItem, type InventorySectorAccessPreview } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useApiMutation } from '@/lib/hooks';
-import { Button, Chip, ErrorView, Row, Sheet, Txt } from '@/ui';
+import { Button, Chip, ErrorView, Input, Row, Sheet, Txt } from '@/ui';
 import { NativeCard } from '@/launch/screen';
 
-type AccessRequest = { agentId: string; status: string; updatedAt: string; expiresAt?: string | null; agent: { name: string } };
+type AccessRequest = { agentId: string; status: string; updatedAt: string; expiresAt?: string | null; editAllowed?: boolean; agent: { name: string } };
 
 export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
   const { user } = useAuth();
@@ -17,6 +17,13 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
   const [open, setOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [scope, setScope] = useState<'property' | 'sector'>('property');
+  const [hours, setHours] = useState('12');
+  const [editAllowed, setEditAllowed] = useState(false);
+  const durationHours = Number(hours);
+  const validDuration = Number.isInteger(durationHours) && durationHours >= 1 && durationHours <= 168;
+  const canGrantSector = user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'approve_details');
+  const canGrantEdit = hasDelegatedAccess(user, 'inventory', 'view', 'edit');
   const canReview =
     user?.role === 'BROKER_ADMIN' ||
     user?.role === 'SUPER_ADMIN' ||
@@ -39,15 +46,22 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
   });
   const review = useApiMutation(
     ({ row, action }: { row: AccessRequest; action: 'approve' | 'reject' | 'revoke' }) =>
-      api(`/inventory/${item.id}/access/${row.agentId}/review`, { method: 'POST', body: { action, expectedUpdatedAt: row.updatedAt } }),
+      api(`/inventory/${item.id}/access/${row.agentId}/review`, { method: 'POST', body: { action, expectedUpdatedAt: row.updatedAt, ...(action === 'approve' ? { durationHours, editAllowed } : {}) } }),
     { success: 'Property access updated', onSuccess: refresh },
   );
   const agents = useQuery({
     queryKey: ['inventory-access-agents', item.id, user?.id],
     queryFn: () => api<{ id: string; name: string }[]>(`/inventory/${item.id}/access/agents`),
-    enabled: canReview && selecting,
+    enabled: canReview && selecting && scope === 'property',
   });
-  const grant = useApiMutation(() => api(`/inventory/${item.id}/access/grant`, { method: 'POST', body: { agentIds: selected } }), {
+  const sectorPreview = useQuery({
+    queryKey: ['inventory-access-sector-preview', item.sector, user?.id],
+    queryFn: () => api<InventorySectorAccessPreview>(`/inventory/access/sector-preview?sector=${encodeURIComponent(item.sector ?? '')}`),
+    enabled: canGrantSector && selecting && scope === 'sector' && !!item.sector,
+  });
+  const grant = useApiMutation(() => scope === 'sector'
+    ? api('/inventory/access/sector-grant', { method: 'POST', body: { sector: item.sector, selectionVersion: sectorPreview.data?.selectionVersion, agentIds: selected, durationHours, editAllowed } })
+    : api(`/inventory/${item.id}/access/grant`, { method: 'POST', body: { agentIds: selected, durationHours, editAllowed } }), {
     success: 'Property access updated',
     onSuccess: async () => {
       setSelected([]);
@@ -62,7 +76,7 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
     const until = formatUiDateTime(new Date(item.detailAccessExpiresAt), { hour: '2-digit', minute: '2-digit' });
     return (
       <Txt v="caption" color="muted">
-        Full details available until {until}
+        {item.canEdit ? 'View and update details until ' : 'Full details available until '}{until}
       </Txt>
     );
   }
@@ -72,22 +86,32 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
       {canReview && (
         <View style={{ gap: 8 }}>
           <Button
-            title={selecting ? 'Close agent selection' : 'Give agents 12-hour access'}
+            title={selecting ? 'Close agent selection' : 'Give agents temporary access'}
             size="sm"
             variant={selecting ? 'secondary' : 'primary'}
             onPress={() => setSelecting(!selecting)}
           />
           {selecting && (
             <>
-              {agents.error && <ErrorView error={agents.error} onRetry={() => agents.refetch()} />}
-              {agents.isLoading && <Txt color="muted">Loading agents…</Txt>}
-              {agents.data?.length === 0 && <Txt color="muted">No eligible agents.</Txt>}
+              {canGrantSector && !!item.sector && <Row wrap>
+                <Chip label="This property" active={scope === 'property'} onPress={() => { setScope('property'); setSelected([]); }} />
+                <Chip label={`Whole ${item.sector}`} active={scope === 'sector'} onPress={() => { setScope('sector'); setSelected([]); }} />
+              </Row>}
+              <Row wrap>{[5, 10, 12].map((value) => <Chip key={value} label={`${value} hours`} active={durationHours === value} onPress={() => setHours(String(value))} />)}</Row>
+              <Input label="Access duration (hours, 1–168)" keyboardType="number-pad" value={hours} onChangeText={setHours} />
+              {canGrantEdit && <Chip label="Allow property detail updates" active={editAllowed} onPress={() => setEditAllowed(!editAllowed)} />}
+              <Txt v="caption" color="muted">Access expires automatically. Agents also need Inventory view/edit module permissions. Permanent assignments and export permissions stay separate.</Txt>
+              {scope === 'sector' && sectorPreview.data && <Txt>{sectorPreview.data.inventoryCount} current properties · {sectorPreview.data.sector}</Txt>}
+              {(scope === 'sector' ? sectorPreview.error : agents.error) && <ErrorView error={scope === 'sector' ? sectorPreview.error : agents.error} onRetry={() => scope === 'sector' ? sectorPreview.refetch() : agents.refetch()} />}
+              {(scope === 'sector' ? sectorPreview.isLoading : agents.isLoading) && <Txt color="muted">Loading agents…</Txt>}
+              {(scope === 'sector' ? sectorPreview.data?.agents : agents.data)?.length === 0 && <Txt color="muted">No eligible agents.</Txt>}
               <Row wrap>
-                {agents.data?.map((agent) => (
+                {(scope === 'sector' ? sectorPreview.data?.agents : agents.data)?.map((agent) => (
                   <Chip key={agent.id} label={agent.name} active={selected.includes(agent.id)} onPress={() => toggleAgent(agent.id)} />
                 ))}
               </Row>
-              <Button title="Grant 12-hour access" size="sm" disabled={!selected.length} loading={grant.isPending} onPress={() => grant.mutate(undefined)} />
+              <Button title={`Grant ${validDuration ? durationHours : 'selected'}-hour access`} size="sm" disabled={!selected.length || !validDuration || (scope === 'sector' && (!sectorPreview.data?.inventoryCount || sectorPreview.isFetching))} loading={grant.isPending} onPress={() => grant.mutate(undefined)} />
+              {scope === 'sector' && grant.error && <Button title="Reload sector preview" variant="secondary" size="sm" onPress={() => void sectorPreview.refetch().then(() => grant.reset())} />}
             </>
           )}
         </View>
@@ -111,12 +135,13 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
           <View key={row.agentId} style={{ gap: 8 }}>
             <Txt>
               {row.agent.name} · {row.status.toLowerCase()}
+              {row.status === 'APPROVED' ? row.editAllowed ? ' · detail updates allowed' : ' · view only' : ''}
               {row.status === 'APPROVED' && row.expiresAt ? ' · until ' + formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' }) : ''}
             </Txt>
             <Row wrap>
               {row.status === 'PENDING' && (
                 <>
-                  <Button title="Approve details" size="sm" loading={review.isPending} onPress={() => review.mutate({ row, action: 'approve' })} />
+                  <Button title="Approve details" size="sm" disabled={!validDuration} loading={review.isPending} onPress={() => review.mutate({ row, action: 'approve' })} />
                   <Button title="Decline" variant="secondary" size="sm" disabled={review.isPending} onPress={() => review.mutate({ row, action: 'reject' })} />
                 </>
               )}

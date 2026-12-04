@@ -1,0 +1,1851 @@
+{
+  "sourceScreens": 106,
+  "staticRoutes": 91,
+  "dynamicRoutes": 15,
+  "staticRoleObservations": 107,
+  "targetedObservations": 25,
+  "unavailableDynamicPatterns": [
+    "/campaigns/[id]",
+    "/inspection/[tenancyId]",
+    "/project/[slug]"
+  ],
+  "routes": [
+    {
+      "route": "/automations",
+      "sourceFile": "apps/mobile/app/(broker)/automations.tsx",
+      "sourceSha256": "95c61e33c9ae99a96e11917c37ff6f83f4e148266eb657161c284661d8606b6b",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/automations",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/dashboard",
+      "sourceFile": "apps/mobile/app/(broker)/dashboard.tsx",
+      "sourceSha256": "05aa40bf19c4edbea2129d1a0e1e928c7d65f60223e287e4131449397253d2d5",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inbox",
+      "sourceFile": "apps/mobile/app/(broker)/inbox.tsx",
+      "sourceSha256": "0ab779257c0911043d4bb58191ad00f663e27be034acf17ddf62cdd451f3290d",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inbox",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/inbox",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory-ledger",
+      "sourceFile": "apps/mobile/app/(broker)/inventory-ledger.tsx",
+      "sourceSha256": "c64d762641be3e69329f94be7b006cc28868d23363918349ad093dab75919403",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory-ledger",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory-survey",
+      "sourceFile": "apps/mobile/app/(broker)/inventory-survey.tsx",
+      "sourceSha256": "c819e9d6d35c8268a7fd71519a51b0b8ee6f01c4ce5ed2760649161ed1b07f58",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory-survey",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory",
+      "sourceFile": "apps/mobile/app/(broker)/inventory.tsx",
+      "sourceSha256": "7f1b6e5550caf0b20425835ce4d3afeafb181aae3330b42227c0f54b6d07221e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/inventory",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/inventory",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/kyc",
+      "sourceFile": "apps/mobile/app/(broker)/kyc.tsx",
+      "sourceSha256": "13ffc358a597af08f26d9d77953870b2555e59772ca717048cc523ed0a8f46d1",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/kyc",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/kyc",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/kyc",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/leads",
+      "sourceFile": "apps/mobile/app/(broker)/leads.tsx",
+      "sourceSha256": "794c8c00ed8deb05853b7ba89e2caac3356e71ab8f53721ef961cad292b21349",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/leads",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/leads",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/leads",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/more",
+      "sourceFile": "apps/mobile/app/(broker)/more.tsx",
+      "sourceSha256": "d66d0316d356b9f64707a0f287009120b31479f381d6c09556a9da3b64e86ffc",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/more",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/home",
+      "sourceFile": "apps/mobile/app/(user)/home.tsx",
+      "sourceSha256": "7bef711219448b59ad825ec10cca95fb6a971996653106dd520767d1e39857ed",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/home",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "PUBLIC",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/messages",
+      "sourceFile": "apps/mobile/app/(user)/messages.tsx",
+      "sourceSha256": "c1b895901b8b7ee9a66aa12865039ac1c18fcc41511541c85f419b1783dbe0da",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/messages",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/profile",
+      "sourceFile": "apps/mobile/app/(user)/profile.tsx",
+      "sourceSha256": "e671c147ca1bd82543629d93eee41d1efb9b5984ee0197c0b0445447635a46e8",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/profile",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "PUBLIC",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/saved",
+      "sourceFile": "apps/mobile/app/(user)/saved.tsx",
+      "sourceSha256": "0f55e7370890190d71adb12db34d4c910ad946eb690fdf680a00329c5d382850",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/saved",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/search",
+      "sourceFile": "apps/mobile/app/(user)/search.tsx",
+      "sourceSha256": "c0ff3105a567d249e83c79504bdf656d0ea39b691ca8c7aba279c56536563ce0",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/search",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "PUBLIC",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/add-lead",
+      "sourceFile": "apps/mobile/app/add-lead.tsx",
+      "sourceSha256": "0c7ba1a1dcdd21684a4e59091dc42a44d024c8813e440c9402e163608493ed3a",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/add-lead",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/admin",
+      "sourceFile": "apps/mobile/app/admin.tsx",
+      "sourceSha256": "4ab44bee1b5d2ff584a2cd55227595334cf749d9840b139c6b9c450cba801139",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "SUPER_ADMIN",
+          "actualRoute": "/admin",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/agent-assignments/[id]",
+      "sourceFile": "apps/mobile/app/agent-assignments/[id].tsx",
+      "sourceSha256": "81df9cd6af651b0e2a1802050f3d4d7c8dd20da0383977283e97c858e43abeb7",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/agent-kyc",
+      "sourceFile": "apps/mobile/app/agent-kyc.tsx",
+      "sourceSha256": "1798722d1777c30a6d111a5a921280c55671324de4809d4d4cf7869d0f3b53ea",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/agent-kyc",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/agreements/new",
+      "sourceFile": "apps/mobile/app/agreements/new.tsx",
+      "sourceSha256": "7ac1d0ff98363929bf01eb68cc1b6de7d81cb542225fc2bf8a0358835712c0f6",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/agreements/new",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/agreements",
+      "sourceFile": "apps/mobile/app/agreements.tsx",
+      "sourceSha256": "0c4eff15dc7a376bc9aa6461392c5a31f0bc5ef66f73bcfebada27dece55f6a4",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/agreements",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/analytics",
+      "sourceFile": "apps/mobile/app/analytics.tsx",
+      "sourceSha256": "c4d478dd42c93aa30b8d9c3b38469e5befded2f71ee938e3094eff2d2534ec76",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/analytics",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/area-directory",
+      "sourceFile": "apps/mobile/app/area-directory.tsx",
+      "sourceSha256": "7308d5f62e19b00d9966ec291591b70e5a9c213121d6d8ff9a49e9b87aad0f2e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/billing",
+      "sourceFile": "apps/mobile/app/billing.tsx",
+      "sourceSha256": "57a16cb52614164005b1513486d3d0e003876879dcacc72a2573d0a0a6c1d354",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/billing",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/boost",
+      "sourceFile": "apps/mobile/app/boost.tsx",
+      "sourceSha256": "b62dbc1cb419126b303ce51210d83ef704c6479c1e1f25a434b4b00523b14392",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/boost",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/broker/[slug]",
+      "sourceFile": "apps/mobile/app/broker/[slug].tsx",
+      "sourceSha256": "ee4f8f8eb0178e51a703d1522bdf7e0901bb2a622ab3fcb08347ea08ff4c9897",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/broker-onboarding",
+      "sourceFile": "apps/mobile/app/broker-onboarding.tsx",
+      "sourceSha256": "5b256235bde01ec73c127e0318fb9a520497ad504a5a935a63f41ee22286ccce",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/broker-onboarding",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/broker-settings",
+      "sourceFile": "apps/mobile/app/broker-settings.tsx",
+      "sourceSha256": "c1040d7a1803ce7df99f10ea253ba38958691324bed12d84a91a5cc8989f4249",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/broker-settings",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/broker-settings",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/broker-settings",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/campaigns/[id]",
+      "sourceFile": "apps/mobile/app/campaigns/[id].tsx",
+      "sourceSha256": "c36e6ce7d5005978229391ab743b2cb2096e5387eef53ee11fe4842c111eb571",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": true
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/campaigns/new",
+      "sourceFile": "apps/mobile/app/campaigns/new.tsx",
+      "sourceSha256": "f3bdf64e59ac1e9eef9d08f61d3abce8dde95f9a2a318c924f1194d57fac1e70",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/campaigns/new",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/campaigns",
+      "sourceFile": "apps/mobile/app/campaigns.tsx",
+      "sourceSha256": "3537b10748d4958db7e8b254b98df9121b4ebfc3441ec85176f5f89a4949f177",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/campaigns",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/capture",
+      "sourceFile": "apps/mobile/app/capture.tsx",
+      "sourceSha256": "987ccc24f2f2a9426329b596df9f1087c076e6d87c0b9d89cf5e88dc350a8bc9",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/capture",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/chat/[id]",
+      "sourceFile": "apps/mobile/app/chat/[id].tsx",
+      "sourceSha256": "efc464552e3ba95970cd3bc6f5419b5bf493cf02027031ec9267604996b1d8ec",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/compare",
+      "sourceFile": "apps/mobile/app/compare.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/compare",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/connect-approve",
+      "sourceFile": "apps/mobile/app/connect-approve.tsx",
+      "sourceSha256": "97c8efc15f2eee267237ddec2adb90d52ec6ebfbd604349568c6a9641a604c70",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/connect-approve",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/connectors",
+      "sourceFile": "apps/mobile/app/connectors.tsx",
+      "sourceSha256": "7bf865f85da093fafd2028e97187b9fa64042200242932032f0aa9644fc85fc6",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/connectors",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/customer-overview",
+      "sourceFile": "apps/mobile/app/customer-overview.tsx",
+      "sourceSha256": "78f73af79ea4a9d807758919590ce2f90343f9b06698413d09fe90754beef922",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/customer-overview",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/customer-requirements/new",
+      "sourceFile": "apps/mobile/app/customer-requirements/new.tsx",
+      "sourceSha256": "447a5a8cf4733ca216385321467f5925cdf4642e503830be6babc733e4903ce2",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/customer-requirements/new",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/customer-requirements",
+      "sourceFile": "apps/mobile/app/customer-requirements.tsx",
+      "sourceSha256": "2d9586ac5262944e2594e52e80c3ee542df299768ee3604ea421951908e3beed",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/customer-requirements",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/dashboard-records",
+      "sourceFile": "apps/mobile/app/dashboard-records.tsx",
+      "sourceSha256": "ab6ca2d595b270253f8157a53786c8bf773ca3a158a786de9fdbac985b5cff88",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/dashboard-records",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/data-consent",
+      "sourceFile": "apps/mobile/app/data-consent.tsx",
+      "sourceSha256": "176bba3b441f7ba1d9f5e50d0c904703d64c075922d4b98d5577ee749cade172",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/data-consent",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/deals",
+      "sourceFile": "apps/mobile/app/deals.tsx",
+      "sourceSha256": "9eda6bc6bd4092fed213c543abe2cc768c341e3b06cee310c4666e0fc046630c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/deals",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/drafts",
+      "sourceFile": "apps/mobile/app/drafts.tsx",
+      "sourceSha256": "46dba7253665eaa4f781ccab378620f15d4469bbb73f07bdc7911e47bb6f7629",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/drafts",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/edit-profile",
+      "sourceFile": "apps/mobile/app/edit-profile.tsx",
+      "sourceSha256": "e41fabc5852ad0e5f771b5191b44d5c41dd5f2f02ea876845c1e935a58ce3734",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/edit-profile",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/enquiries",
+      "sourceFile": "apps/mobile/app/enquiries.tsx",
+      "sourceSha256": "4d8b3b0e7cc3921ddf2b89d8bcf3c2c8daee0d6dd39d9687d828ece3a9ef77ef",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/enquiries",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "USER",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/feedback",
+      "sourceFile": "apps/mobile/app/feedback.tsx",
+      "sourceSha256": "b6252d5e0eb31d72d66b2f89c97440a385f828575b76fca721bad79f8f4cd345",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/feedback",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/field-verify",
+      "sourceFile": "apps/mobile/app/field-verify.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/field-verify",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/flatmates",
+      "sourceFile": "apps/mobile/app/flatmates.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/flatmates",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/follow-ups",
+      "sourceFile": "apps/mobile/app/follow-ups.tsx",
+      "sourceSha256": "63f259783cd3c8a8709730653810c9122386e00304e481a85adce226d84c8adc",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/follow-ups",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/handle-share",
+      "sourceFile": "apps/mobile/app/handle-share.tsx",
+      "sourceSha256": "72ccc7724b11d0e15c54bc9796b53aafba95bb9ebdea029b3a5f3d0671ac7266",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/handle-share",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/import-review/[id]",
+      "sourceFile": "apps/mobile/app/import-review/[id].tsx",
+      "sourceSha256": "23a17925efc4544004349992187107eeceda412897eec846ca422552741f2c1d",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/",
+      "sourceFile": "apps/mobile/app/index.tsx",
+      "sourceSha256": "3861bfbf5bc0060f3e309cff636f3324e7c260107b48f077804736592ac30220",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inspection/[tenancyId]",
+      "sourceFile": "apps/mobile/app/inspection/[tenancyId].tsx",
+      "sourceSha256": "605be9e4c49386ec213745b32ff9c65aae31ca9fdf318278c5d665e2e4c195af",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": true
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory/[id]",
+      "sourceFile": "apps/mobile/app/inventory/[id].tsx",
+      "sourceSha256": "c99bc593956594a929e83b9db437a0a1910a8f39bf4498a9c48db3a4f082ef62",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory-edit",
+      "sourceFile": "apps/mobile/app/inventory-edit.tsx",
+      "sourceSha256": "05444e6f49bfadd0e2b1abffc0f321c34fc11486e1b08662f7a7b2c8abf54896",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory-edit",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/inventory-listings",
+      "sourceFile": "apps/mobile/app/inventory-listings.tsx",
+      "sourceSha256": "1442578f53f5dd70dd1405a99270e862dfe0f42a4d8b2c634ebd15fa4bb20045",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/inventory-listings",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/invite-brokers",
+      "sourceFile": "apps/mobile/app/invite-brokers.tsx",
+      "sourceSha256": "93b7b1e2cbfc69aab796cad2da453eab588ca8f052b8f70dd30b878333854616",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/invite-brokers",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/invite",
+      "sourceFile": "apps/mobile/app/invite.tsx",
+      "sourceSha256": "ad7e0ee59242c4b82b23a661a16a2564a8f3bfd9db1965cb4e8065e698b590b9",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/invite",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/invoices/new",
+      "sourceFile": "apps/mobile/app/invoices/new.tsx",
+      "sourceSha256": "4cbb1f3fc7474066b3f29e22d9e4645fbe066620c07957f63d1f498e3dc132e7",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/invoices/new",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/invoices",
+      "sourceFile": "apps/mobile/app/invoices.tsx",
+      "sourceSha256": "cb586db56e531a5af38d4a75614c12d6c4ff673423245d902ea6309da832c36f",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/invoices",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/lead/[id]",
+      "sourceFile": "apps/mobile/app/lead/[id].tsx",
+      "sourceSha256": "712ff4c2f6d3eea436be1286f92a9683328af3acdc23fd45494c474da21bc94c",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/lead-share-photos",
+      "sourceFile": "apps/mobile/app/lead-share-photos.tsx",
+      "sourceSha256": "777d5e7dd92d1a004c71425d647972031ea0324b9a3ad2fa8a6f5ea165099ae6",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/lead-share-photos",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/leaderboard",
+      "sourceFile": "apps/mobile/app/leaderboard.tsx",
+      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/leaderboard",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/listing-scanner",
+      "sourceFile": "apps/mobile/app/listing-scanner.tsx",
+      "sourceSha256": "955f25249a799f3d76bfa022137f46ca4ac27a75f5e7c64d1067203cf6de481a",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/listing-scanner",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/locality/[slug]",
+      "sourceFile": "apps/mobile/app/locality/[slug].tsx",
+      "sourceSha256": "28deb793c8ea83c3b0af0a4aea953515c55987d33fe0a52b44979d493ccede27",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/login",
+      "sourceFile": "apps/mobile/app/login.tsx",
+      "sourceSha256": "333d2eaf6bcb7420b4a70f6a20d0065e7059aa17d6f0974646579d4ebafb139a",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/login",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "PUBLIC",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/my-listings",
+      "sourceFile": "apps/mobile/app/my-listings.tsx",
+      "sourceSha256": "1f7023034b51cde2e40096e0e594fd2311827a1c8ba03959ebb94dac4297a38b",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/my-listings",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/my-rent",
+      "sourceFile": "apps/mobile/app/my-rent.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/my-rent",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/my-visits",
+      "sourceFile": "apps/mobile/app/my-visits.tsx",
+      "sourceSha256": "f5be1259e0491ad0698323e47ae8b38018b86204f43ca1726b4c9663584c601c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/my-visits",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/network",
+      "sourceFile": "apps/mobile/app/network.tsx",
+      "sourceSha256": "03b62798a0b19d035579640912d9d508eb85ffcb3d84df64e59db100a8e6b10e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/network",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/notifications",
+      "sourceFile": "apps/mobile/app/notifications.tsx",
+      "sourceSha256": "4cf77a6b632479f2deffe3fe5cea5a516ee1dbf09f37922d0b4df5967b63353f",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/notifications",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/notifications",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/notifications",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/onboarding",
+      "sourceFile": "apps/mobile/app/onboarding.tsx",
+      "sourceSha256": "a092407b6428e190b1f3e0f16de4898bbbd28f69975b89163d493edc637cb6ac",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/onboarding",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/owner-properties",
+      "sourceFile": "apps/mobile/app/owner-properties.tsx",
+      "sourceSha256": "dcbb49e8a1b72321980e18bb61949b12ab0358c5521c8dc012836fbc39efc82c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "PROPERTY_OWNER",
+          "actualRoute": "/owner-properties",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/owner-property-edit",
+      "sourceFile": "apps/mobile/app/owner-property-edit.tsx",
+      "sourceSha256": "a27d586179d82594a6289b39dc3428e274db32227026cd36a41ac22afca620a5",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "PROPERTY_OWNER",
+          "actualRoute": "/owner-property-edit",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "PROPERTY_OWNER",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/owners",
+      "sourceFile": "apps/mobile/app/owners.tsx",
+      "sourceSha256": "4dd56e827e12c851030ada6f229599a29087a352d6020d8323238c703c85a5cd",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/owners",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/pdf-inventory",
+      "sourceFile": "apps/mobile/app/pdf-inventory.tsx",
+      "sourceSha256": "c49bedc46f5ee857102e8073a8c01fdbab2074e8f608cc9b9e9f39587bc35650",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/pdf-inventory",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/performance",
+      "sourceFile": "apps/mobile/app/performance.tsx",
+      "sourceSha256": "56751d62429ea9349759352678d53440032f6de7664c04628aa2c9b26e6699b7",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/performance",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/photo-branding",
+      "sourceFile": "apps/mobile/app/photo-branding.tsx",
+      "sourceSha256": "230332999c3a64b8703c97448b39358eaac47e43eadfe9b5a153b07ba71f9c5c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/photo-branding",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/photos/[token]",
+      "sourceFile": "apps/mobile/app/photos/[token].tsx",
+      "sourceSha256": "af558431092f7e99b9b3b522a0cfb027b25deb86d247dba293581a427c4876f7",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/pipeline",
+      "sourceFile": "apps/mobile/app/pipeline.tsx",
+      "sourceSha256": "24bbb5ea7a5dfc5bde8c9f1270fd894d755c37f7d47bcf38bb48f28971cd09b1",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/pipeline",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/post-property",
+      "sourceFile": "apps/mobile/app/post-property.tsx",
+      "sourceSha256": "f14093781fb8082c8e5c9c301265cab9d161ea50eee76cc0f579de15cc2edd20",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/post-property",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "USER",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/privacy",
+      "sourceFile": "apps/mobile/app/privacy.tsx",
+      "sourceSha256": "f02949d6fa3dcfa7486bb12080f2ad823d890c1c6da5a8c112125e3dbb93f8f6",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/privacy",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/product-tools",
+      "sourceFile": "apps/mobile/app/product-tools.tsx",
+      "sourceSha256": "e559126d79fd057097e51a412100732477f8be0aba642012f653e28bfe3bb117",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/product-tools",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/project/[slug]",
+      "sourceFile": "apps/mobile/app/project/[slug].tsx",
+      "sourceSha256": "9b078e46c427d0be1b1c14f653cd88baae190f920bc1c7ccd4990abefbcd6bf2",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": true
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/property/[slug]",
+      "sourceFile": "apps/mobile/app/property/[slug].tsx",
+      "sourceSha256": "1aa079032cf694f32c5f482fa0883d491b880a4016e2a5d5e31b6030d17789af",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/publication-reviews",
+      "sourceFile": "apps/mobile/app/publication-reviews.tsx",
+      "sourceSha256": "37318073d7ccd8c763519f5264eff5f779fa9dcce5ea95a9a39df4f222d2e03f",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/publication-reviews",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/publish-rental",
+      "sourceFile": "apps/mobile/app/publish-rental.tsx",
+      "sourceSha256": "db324b2ff6c9409456acd7e86836450f515e1a83d910b083f92a6b5fb66669ef",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/publish-rental",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/reports",
+      "sourceFile": "apps/mobile/app/reports.tsx",
+      "sourceSha256": "07dce9d5b0622c128c0789a9f541c5ed4b2c38a734fce57d6788a314b7591899",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/reports",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/requirement-edit",
+      "sourceFile": "apps/mobile/app/requirement-edit.tsx",
+      "sourceSha256": "f333d2b2c5a689e089a921ca037868065c999e4b32449d042edea727c0c652ee",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/requirement-edit",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/requirements",
+      "sourceFile": "apps/mobile/app/requirements.tsx",
+      "sourceSha256": "4c9db0a71e6e77d8feb06274dc5cf36726ae65f71d08b2d372c546e8370d7453",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/requirements",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/scanner",
+      "sourceFile": "apps/mobile/app/scanner.tsx",
+      "sourceSha256": "87800c8b6faaf358c465f8b486ee0817f8b140e1d594c6497cd98680beab84c2",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/scanner",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/schedule-visit",
+      "sourceFile": "apps/mobile/app/schedule-visit.tsx",
+      "sourceSha256": "aa94e4ee918737c366fc206942aff8fbc5056965234cff88ee44b0faf2b59fb3",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/schedule-visit",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/services",
+      "sourceFile": "apps/mobile/app/services.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/services",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/team-invite",
+      "sourceFile": "apps/mobile/app/team-invite.tsx",
+      "sourceSha256": "a5a1a35ea365800c9d45fc68f791c0d190011d9e499c9986805827f2b63fcc4c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/team-invite",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/team-member/[id]/permissions",
+      "sourceFile": "apps/mobile/app/team-member/[id]/permissions.tsx",
+      "sourceSha256": "35a615409f746a3b15f336a0c7fac89c45260b5e56715677ed46dc9d414e347a",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/team-member/[id]",
+      "sourceFile": "apps/mobile/app/team-member/[id].tsx",
+      "sourceSha256": "0bb0e4db6655227dde9f93909de3506d0a8f535a28f7e8ff70cdcec8c0414e79",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/team",
+      "sourceFile": "apps/mobile/app/team.tsx",
+      "sourceSha256": "a20f401991369dea2d992f67dff35f8037a959a72d821e358de3977e4da97704",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/team",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "SUB_BROKER_ADMIN",
+          "actualRoute": "/team",
+          "captured": true,
+          "runtimeError": false
+        },
+        {
+          "role": "BROKER_AGENT",
+          "actualRoute": "/team",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/time-logging",
+      "sourceFile": "apps/mobile/app/time-logging.tsx",
+      "sourceSha256": "7b93d8ed0669308ecb0b3880955fb4ea38141b9fdad62c3aa2bf25fab796bf70",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/time-logging",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [
+        {
+          "role": "SUPER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/tokens",
+      "sourceFile": "apps/mobile/app/tokens.tsx",
+      "sourceSha256": "56ae3d4c9becc545858f2f5de8aad12de83d22ff22033b39a30e5bc77a0c0288",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/dashboard",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/tools",
+      "sourceFile": "apps/mobile/app/tools.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "USER",
+          "actualRoute": "/tools",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/verify-tenant",
+      "sourceFile": "apps/mobile/app/verify-tenant.tsx",
+      "sourceSha256": "974f3405632aa1f606dee48c5640f665c00e8b3146e707cb68075d2c8a703f3e",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/verify-tenant",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/visiting-card",
+      "sourceFile": "apps/mobile/app/visiting-card.tsx",
+      "sourceSha256": "ca599371384c4ff0632247057eae6c82572b920aced602906ce02190670f385c",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/visiting-card",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/visits-maps",
+      "sourceFile": "apps/mobile/app/visits-maps.tsx",
+      "sourceSha256": "0ef431cbb0ef47ae6680d784f7c0ae4fb57cb37a88e08cddf8186477a0fdd5d7",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/visits-maps",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/visits",
+      "sourceFile": "apps/mobile/app/visits.tsx",
+      "sourceSha256": "3584df8b48664efd16569608d5a486b955e1c9f4b83aacffc4ffab1172ddc0d7",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/visits",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/wa/[id]",
+      "sourceFile": "apps/mobile/app/wa/[id].tsx",
+      "sourceSha256": "4c07f6a5b4f26f5b0260f81a3b686dc47d5d62158645139f07800a6fae71b705",
+      "dynamic": true,
+      "staticObservations": [],
+      "targetedObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "passed": true,
+          "negativeOnly": false
+        }
+      ],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/wa/compose",
+      "sourceFile": "apps/mobile/app/wa/compose.tsx",
+      "sourceSha256": "d8bc66492a06232a03e30824b9f2533779a73416c44e4a1972166d35250d0ec0",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/wa/compose",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    },
+    {
+      "route": "/whatsapp-broadcast",
+      "sourceFile": "apps/mobile/app/whatsapp-broadcast.tsx",
+      "sourceSha256": "cf5758d262ddeb602d89ab89d875f8a7bf16b825b1b54b1e052434e2c82142dc",
+      "dynamic": false,
+      "staticObservations": [
+        {
+          "role": "BROKER_ADMIN",
+          "actualRoute": "/whatsapp-broadcast",
+          "captured": true,
+          "runtimeError": false
+        }
+      ],
+      "targetedObservations": [],
+      "scope": "Populated render, empty, disabled, restricted and aliases retained separately; actions not inferred from a screenshot."
+    }
+  ]
+}

@@ -85,6 +85,8 @@ export function BudgetInput({ purpose, value, defaultValue, onChange, ...props }
       {manual && (
         <input
           {...props}
+          id={props.id ? `${props.id}-manual` : undefined}
+          aria-label={props['aria-label'] || props.placeholder || 'Exact budget'}
           name={undefined}
           type="number"
           min={0}

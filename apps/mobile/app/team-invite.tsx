@@ -1,6 +1,6 @@
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useState } from 'react';
-import { roleModulePermissions, delegatedGrant } from '@brokeriq/shared';
+import { defaultRoleModuleGrants } from '@brokeriq/shared';
 import { useConfig } from '@/lib/config';
 import { Share, View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -21,8 +21,7 @@ export default function TeamInvite() {
   const roleLabels: Record<string, string> = { BROKER_AGENT: 'Agent', BROKER_ADMIN: 'Admin', SUB_BROKER_ADMIN: 'Sub-Broker Admin', PROPERTY_OWNER: 'Property Owner' };
   const [selection, setPermissions] = useState<string[] | null>(null);
   const { modules, loaded } = useConfig();
-  const permissions = selection ?? roleModulePermissions(modules, form.role).flatMap(({ key, actions }) =>
-    actions.map((action) => delegatedGrant(key, action)));
+  const permissions = selection ?? defaultRoleModuleGrants(modules, form.role);
   const invite = useApiMutation(
     () =>
       post<{ link: string; emailed: boolean }>('/broker/team/invite', {

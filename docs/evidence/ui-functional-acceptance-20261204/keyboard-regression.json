@@ -1,0 +1,74 @@
+{
+  "scope": "Android emulator IME and focused fields, no Save/Submit and no persisted server-record mutation",
+  "results": [
+    {
+      "name": "client-typing-focus-and-position",
+      "passed": true,
+      "positions": [
+        {
+          "text": "1",
+          "bounds": [
+            58,
+            535,
+            662,
+            613
+          ]
+        },
+        {
+          "text": "12",
+          "bounds": [
+            58,
+            535,
+            662,
+            613
+          ]
+        },
+        {
+          "text": "123",
+          "bounds": [
+            58,
+            535,
+            662,
+            613
+          ]
+        }
+      ],
+      "originalEmptyValueRestored": true
+    },
+    {
+      "name": "property-typing-autosave-focus-position",
+      "passed": true,
+      "positions": [
+        {
+          "suffix": "x",
+          "bounds": [
+            82,
+            443,
+            638,
+            521
+          ]
+        },
+        {
+          "suffix": "xy",
+          "bounds": [
+            82,
+            443,
+            638,
+            521
+          ]
+        },
+        {
+          "suffix": "xyz",
+          "bounds": [
+            82,
+            443,
+            638,
+            521
+          ]
+        }
+      ],
+      "originalValueRestored": true,
+      "visibleAfterKeyboardDismiss": true
+    }
+  ]
+}

@@ -3143,6 +3143,7 @@ model InventoryDetailAccess {
   requestedAt DateTime @default(now())
   reviewedAt DateTime?
   expiresAt DateTime?
+  editAllowed Boolean @default(false)
   updatedAt DateTime @updatedAt
   inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
   agent User @relation("InventoryAccessAgent", fields: [agentId], references: [id], onDelete: Cascade)

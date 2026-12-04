@@ -1,0 +1,25 @@
+{
+  "source": "Five supplied videos/voice notes Dec3; original recordings and customer-context evidence retained privately",
+  "issues": [
+    {
+      "id": "MEDIA-01",
+      "fix": "Repeated Sector prefix normalized at read time; all existing properties retained; counts,filters,drilldown and selected-sector preview agree.",
+      "proof": "Real copied data51+1\u2192single52; all52IDs identical, original-row hashes unchanged;19HTTP fixture tests pass."
+    },
+    {
+      "id": "MEDIA-02",
+      "fix": "Agent module save retains role; default export denied unless explicitly granted; temporary property/sector grants5/10/custom hours with optional editing and enforced expiry.",
+      "proof": "33API+6Mobile tests; cross-firm, stale selection, same-token revocation, expiry, ownership and defaultviewonly checks."
+    },
+    {
+      "id": "MEDIA-03-04",
+      "fix": "Keep keyboard-dismiss scroll position and reserve draft-status height in property/requirement editors.",
+      "proof": "Actual Android emulator client/property typing retained focus, positions and original values; no server save."
+    },
+    {
+      "id": "MEDIA-05",
+      "fix": "Timeline activity cards open lead-scoped task/context; exact existingrecord metadata used where available; assignment/stage reviewed without mutation.",
+      "proof": "Shared3tests, Web18real-context interactions; native targeted interactions recorded separately."
+    }
+  ]
+}

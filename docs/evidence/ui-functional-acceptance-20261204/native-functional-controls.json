@@ -1,0 +1,65 @@
+{
+  "scope": "Read-only native controls against existing records; no record IDs/screenshots published",
+  "checks": [
+    {
+      "name": "timeline-follow_up",
+      "passed": true
+    },
+    {
+      "name": "timeline-follow_up-show-all",
+      "passed": true
+    },
+    {
+      "name": "timeline-site_visit",
+      "passed": true
+    },
+    {
+      "name": "timeline-site_visit-show-all",
+      "passed": true
+    },
+    {
+      "name": "timeline-stage_change",
+      "passed": true
+    },
+    {
+      "name": "timeline-assignment",
+      "passed": true
+    },
+    {
+      "name": "module-permissions-role-preserved",
+      "passed": true
+    },
+    {
+      "name": "team-invite-export-explicit",
+      "passed": true
+    },
+    {
+      "name": "temporary-access-options",
+      "passed": true
+    },
+    {
+      "name": "sector-access-preview",
+      "passed": true
+    },
+    {
+      "name": "sector-access-edit-toggle",
+      "passed": true
+    },
+    {
+      "name": "small-large-text-team-invite",
+      "passed": true
+    },
+    {
+      "name": "small-large-text-property",
+      "passed": true
+    },
+    {
+      "name": "tablet-inventory",
+      "passed": true
+    },
+    {
+      "name": "tablet-dashboard",
+      "passed": true
+    }
+  ]
+}

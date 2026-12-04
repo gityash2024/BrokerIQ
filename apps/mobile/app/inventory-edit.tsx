@@ -379,11 +379,9 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     >
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingTop: 0, gap: 8, paddingBottom: 16 }}>
-          {!!draftStatus && (
-            <Txt v="caption" color="muted">
-              {draftStatus}
-            </Txt>
-          )}
+          <Txt v="caption" color="muted" numberOfLines={1} accessibilityLabel={draftStatus} style={{ minHeight: 18 }}>
+            {draftStatus || ' '}
+          </Txt>
           {move === '1' && (
             <Txt color="muted">
               Choose Rent or Sale and the category. Saving moves this same property to its matching folder; ID, photos and contacts stay attached. Enter the

@@ -186,6 +186,7 @@ export class TasksController {
           userId: user.id,
           type: 'FOLLOW_UP',
           content: `Follow-up scheduled: ${new Date(body.dueAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}${body.note ? ` — ${body.note}` : ''}`,
+          meta: { followUpId: fu.id },
         },
       });
       await this.refreshFollowUp(tx, lead.id);

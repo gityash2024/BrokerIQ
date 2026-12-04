@@ -58,6 +58,13 @@ export function roleModulePermissions(policies: ModulePolicies | undefined, role
   });
 }
 
+/** Export is an explicit Agent grant, including accounts using the default role policy. */
+export function defaultRoleModuleGrants(policies: ModulePolicies | undefined, role: string) {
+  return roleModulePermissions(policies, role).flatMap(({ key, actions }) =>
+    actions.filter((action) => role !== 'BROKER_AGENT' || action !== 'export').map((action) => delegatedGrant(key, action)),
+  );
+}
+
 export function storedRolePermissions(role: string, grants: readonly string[] = []) {
   if (!['BROKER_ADMIN', 'BROKER_AGENT'].includes(role) || !grants.includes(ROLE_PERMISSIONS_MARKER)) return undefined;
   return grants.filter((grant) => grant !== ROLE_PERMISSIONS_MARKER);
@@ -82,6 +89,7 @@ export function hasDelegatedAccess(
   module: string,
   ...actions: DelegatedAction[]
 ) {
+  if (user?.role === 'BROKER_AGENT' && actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(module, 'export'))) return false;
   const grants = user?.role === 'SUB_BROKER_ADMIN' ? user.delegatedPermissions ?? [] : user?.rolePermissions;
   return !grants || actions.every((action) => grants.includes(delegatedGrant(module, action)));
 }

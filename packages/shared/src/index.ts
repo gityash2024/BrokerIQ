@@ -76,3 +76,5 @@ export * from './share-inventory-filters';
 export * from './kyc-review';
 export * from './kyc-workflow';
 export * from './inbox-folders';
+export * from './inventory-access';
+export * from './lead-activity-context';

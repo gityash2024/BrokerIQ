@@ -227,6 +227,58 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     await db.inventoryItem.deleteMany({ where: { id: { in: [rent.id, furnishedRent.id, sale.id, commercialRent.id, commercialSale.id, outsideRecord.id] } } });
   });
 
+  it('merges legacy numeric sector aliases in folders, drilldowns, filters and exports without changing stored properties', async () => {
+    const make = async (name: string, token = admin) =>
+      (await api().post('/api/inventory').set(headers(token)).send({ ...unit, sector: 'Sector 46', houseNo: name, directoryMonth: inventoryMonth() }).expect(201)).body;
+    const canonical = await make('Canonical sector unit');
+    const legacy = await make('Legacy repeated-prefix unit');
+    const repeated = await make('Legacy padded sector unit');
+    const outside = await make('Other firm repeated-prefix unit', outsider);
+    const ids = [canonical.id, legacy.id, repeated.id];
+    const definition = await db.inventoryFolderDefinition.create({
+      data: { organizationId: firmId, kind: 'SECTOR', key: 'sector sector 46', label: 'Sector sector 46' },
+    });
+    // Only the isolated regression database receives legacy fixtures; application reads never rewrite these values.
+    await db.inventoryItem.update({ where: { id: legacy.id }, data: { sector: 'Sector sector 46' } });
+    await db.inventoryItem.update({ where: { id: repeated.id }, data: { sector: 'Sec. Sector 0046' } });
+    await db.inventoryItem.update({ where: { id: outside.id }, data: { sector: 'Sector sector 46' } });
+    const before = await db.inventoryItem.findMany({ where: { id: { in: [...ids, outside.id] } }, orderBy: { id: 'asc' } });
+    try {
+      const view = { folderMode: 'AVAILABLE', currentInventory: 'true', availableView: 'TRANSACTION_SECTOR', availableGroup: 'RENT' };
+      const folders = (await api().get('/api/inventory/folders').set(headers()).query(view).expect(200)).body.folders;
+      expect(folders.filter((folder: any) => folder.key === 'Sector 46')).toEqual([{ key: 'Sector 46', label: 'Sector 46', count: 3 }]);
+      expect(folders.some((folder: any) => /sector sector/i.test(folder.key))).toBe(false);
+      for (const selection of [{ folderSector: 'Sector 46' }, { folderSector: 'Sector sector 46' }, { sector: 'Sector 46' }, { sector: 'Sec. Sector 0046' }, { selectedSectors: 'Sector 46' }]) {
+        const query = { ...view, ...selection };
+        const rows = (await api().get('/api/inventory').set(headers()).query(query).expect(200)).body;
+        expect(rows.total).toBe(3);
+        expect(rows.items.map((row: any) => row.id).sort()).toEqual([...ids].sort());
+        const furnishings = (await api().get('/api/inventory/folders').set(headers()).query(query).expect(200)).body.folders;
+        if ('folderSector' in selection) expect(furnishings).toEqual([{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 3 }]);
+      }
+      const sectors = (await api().get('/api/inventory/sectors').set(headers()).expect(200)).body;
+      expect(sectors.filter((row: any) => row.sector === 'Sector 46')).toEqual([{ sector: 'Sector 46', count: 3 }]);
+      const matches = await api().get('/api/inventory/survey-property-matches').set(headers()).query({ sector: 'Sector 46', houseNo: 'Legacy repeated-prefix unit' }).expect(200);
+      expect(matches.body.map((row: any) => row.id)).toEqual([legacy.id]);
+      const exported = await api().get('/api/inventory/export').set(headers()).query({ ...view, folderSector: 'Sector 46' }).expect(200);
+      expect(exported.text).toContain('Legacy repeated-prefix unit');
+      expect(exported.text).toContain('Legacy padded sector unit');
+      expect(exported.text).not.toContain('Other firm repeated-prefix unit');
+      const preview = await api().post('/api/inventory/bulk/preview').set(headers()).send({
+        action: 'inactive', selection: { mode: 'filtered', filters: { ...view, folderSector: 'Sector 46' } },
+      }).expect(201);
+      expect(preview.body.selected).toBe(3);
+      const normalized = await api().post('/api/inventory/folder-definitions').set(headers()).send({ kind: 'SECTOR', label: 'Sector 46' }).expect(201);
+      expect(normalized.body).toMatchObject({ id: definition.id, kind: 'SECTOR', label: 'Sector 46' });
+      expect(await db.inventoryFolderDefinition.count({ where: { organizationId: firmId, kind: 'SECTOR' } })).toBe(1);
+      expect(await db.inventoryItem.findMany({ where: { id: { in: [...ids, outside.id] } }, orderBy: { id: 'asc' } })).toEqual(before);
+      expect(await db.inventoryFolderDefinition.findUnique({ where: { id: definition.id } })).toMatchObject({ label: 'Sector sector 46' });
+    } finally {
+      await db.inventoryItem.deleteMany({ where: { id: { in: [...ids, outside.id] } } });
+      await db.inventoryFolderDefinition.delete({ where: { id: definition.id } });
+    }
+  });
+
   it('finds matching units in each inventory view and queues the same eligible record for a repeat Survey', async () => {
     const houseNo = 'Revisit 40';
     const address = { ...unit, houseNo, sector: 'Sector 64' };

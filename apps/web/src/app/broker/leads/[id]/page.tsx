@@ -9,7 +9,7 @@ import { leadInboxUrl, openLeadInbox } from '@/lib/inbox-composer';
 import { VisitItinerary } from '@/components/broker/visit-itinerary';
 import { VisitShortlist } from '@/components/broker/visit-shortlist';
 import Link from 'next/link';
-import { Fragment, use, useState } from 'react';
+import { Fragment, use, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'motion/react';
@@ -40,6 +40,8 @@ import {
   FURNISHING_LABELS,
   leadContactChanges,
   leadContactDraft,
+  leadActivityContext,
+  type LeadActivityContext,
   type LeadContactInput,
   futureConnectDate,
   type ConnectActionDraft,
@@ -111,6 +113,31 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
     entryTab === 'shortlist' || entryTab === 'tasks' || entryTab === 'requirement' ? entryTab : 'timeline',
   );
   const [editingContact, setEditingContact] = useRouteState('detail.editContact', false);
+  const [taskContext, setTaskContext] = useState<Extract<LeadActivityContext, { kind: 'follow-ups' | 'visits' }> | null>(null);
+  const [activityReview, setActivityReview] = useState<{ activity: any; kind: 'assignment' | 'stage' } | null>(null);
+  useEffect(() => {
+    setTaskContext(null);
+    setActivityReview(null);
+  }, [id]);
+  function openActivity(activity: any) {
+    const context = leadActivityContext(activity);
+    if (!context) return;
+    if (context.kind === 'follow-ups' || context.kind === 'visits') {
+      setAdvanceFollowUpStage(false);
+      setTaskContext(context);
+      setTab('tasks');
+    } else {
+      setActivityReview({ activity, kind: context.kind });
+    }
+  }
+  function reviewCurrentControl(controlId: string) {
+    setActivityReview(null);
+    requestAnimationFrame(() => {
+      const control = document.getElementById(controlId);
+      control?.scrollIntoView({ block: 'center' });
+      control?.focus({ preventScroll: true });
+    });
+  }
   const returnToLead = useGoBack(`/broker/leads/${id}`, { samePath: true });
   function closeContactEditor() {
     if (hasPreviousPage({ samePath: true })) returnToLead();
@@ -127,10 +154,12 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
       return;
     }
     setAdvanceFollowUpStage(false);
+    setTaskContext(null);
     setConnectDraft((prior) => ({ note: action.note, at, revision: (prior?.revision ?? 0) + 1 }));
     setTab('tasks');
   }
   const openFollowUpStage = () => {
+    setTaskContext(null);
     setAdvanceFollowUpStage(canEdit);
     setTab('tasks');
   };
@@ -273,7 +302,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                 Email
               </Button>
             </>
-            <Select disabled={!canAssign} className="h-11 w-44" value={l.assignedTo?.id ?? ''} onChange={(e) => assign.mutate(e.target.value || null)}>
+            <Select id="lead-assignee" aria-label="Assigned agent" disabled={!canAssign} className="h-11 w-44" value={l.assignedTo?.id ?? ''} onChange={(e) => assign.mutate(e.target.value || null)}>
               <option value="">Unassigned</option>
               {team.data?.members
                 .filter((m: any) => !m.status || m.status === 'ACTIVE')
@@ -286,7 +315,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
           </div>
         </div>
         {/* Stage stepper */}
-        <div role="group" aria-label="Lead progress" className="flex overflow-x-auto border-t border-line scrollbar-none">
+        <div id="lead-stage-controls" tabIndex={-1} role="group" aria-label="Lead progress" className="flex overflow-x-auto border-t border-line scrollbar-none">
           {LEAD_STAGES.map((s, i) => {
             const active = s === l.stage;
             const past = i < stageIdx && s !== 'NOT_INTERESTED' && l.stage !== 'LOST' && l.stage !== 'NOT_INTERESTED';
@@ -362,6 +391,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
             value={tab}
             onChange={(value) => {
               setAdvanceFollowUpStage(false);
+              setTaskContext(null);
               setTab(value);
             }}
             options={[
@@ -373,7 +403,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
             ]}
           />
           {tab === 'shortlist' && <VisitShortlist visits={l.visits} canEdit={canEdit} onChange={refresh} />}
-          {tab === 'timeline' && <Timeline lead={l} onChange={refresh} />}
+          {tab === 'timeline' && <Timeline lead={l} onChange={refresh} onOpenActivity={openActivity} />}
           {tab === 'matches' && (!delegated || allowed('inventory')) && <LeadRequirements lead={l} />}
           {tab === 'tasks' && (
             <section id="lead-tasks" aria-label="Lead follow-ups and visits">
@@ -386,6 +416,8 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                 advanceStage={advanceFollowUpStage}
                 connectDraft={connectDraft}
                 clearConnectDraft={() => setConnectDraft(null)}
+                activityContext={taskContext}
+                clearActivityContext={() => setTaskContext(null)}
               />
             </section>
           )}
@@ -429,6 +461,29 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
       </div>
 
       {canEditContact && editingContact && <EditLeadContact lead={l} onClose={closeContactEditor} onSave={refresh} />}
+      <Dialog
+        open={!!activityReview}
+        onOpenChange={(open) => !open && setActivityReview(null)}
+        title={activityReview?.kind === 'assignment' ? 'Assignment activity' : 'Stage activity'}
+        description={l.name}
+        footer={activityReview?.kind === 'assignment' ? (
+          canAssign && <Button variant="secondary" onClick={() => reviewCurrentControl('lead-assignee')}>Review current assignment</Button>
+        ) : (
+          canEdit && <Button variant="secondary" onClick={() => reviewCurrentControl('lead-stage-controls')}>Review current stage</Button>
+        )}
+      >
+        {activityReview && (
+          <div className="space-y-3 text-sm">
+            <p className="text-xs text-muted">{formatDateTime(activityReview.activity.createdAt)} · {activityReview.activity.user?.name ?? 'System'}</p>
+            {activityReview.activity.content && <p className="whitespace-pre-line break-words">{activityReview.activity.content}</p>}
+            {activityReview.kind === 'stage' && typeof activityReview.activity.meta?.to === 'string' && (
+              <Row k="Recorded stage" v={LEAD_STAGE_LABELS[activityReview.activity.meta.to as keyof typeof LEAD_STAGE_LABELS] ?? activityReview.activity.meta.to} />
+            )}
+            <Row k="Current stage" v={LEAD_STAGE_LABELS[l.stage as keyof typeof LEAD_STAGE_LABELS] ?? l.stage} />
+            <Row k="Current assignment" v={l.assignedTo?.name ?? 'Unassigned'} />
+          </div>
+        )}
+      </Dialog>
       <Dialog
         open={lostOpen}
         onOpenChange={setLostOpen}
@@ -489,7 +544,7 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function Timeline({ lead, onChange }: { lead: any; onChange: () => void }) {
+function Timeline({ lead, onChange, onOpenActivity }: { lead: any; onChange: () => void; onOpenActivity: (activity: any) => void }) {
   const [type, setType] = useState<'NOTE' | 'CALL' | 'WHATSAPP'>('NOTE');
   const [content, setContent] = useState('');
   const [outcome, setOutcome] = useState('CONNECTED');
@@ -566,23 +621,29 @@ function Timeline({ lead, onChange }: { lead: any; onChange: () => void }) {
       <div className="relative space-y-4 pl-6 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-px before:bg-line">
         {lead.activities.map((a: any) => {
           const Icon = ACT_ICON[a.type] ?? Sparkles;
+          const context = leadActivityContext(a);
+          const activityContent = (
+            <>
+              <span className="flex items-center justify-between gap-2 text-xs text-muted">
+                <span className="font-semibold text-fg">
+                  {a.type.replace('_', ' ')}
+                  {a.callOutcome ? ` · ${a.callOutcome.replace('_', ' ').toLowerCase()}` : ''}
+                </span>
+                <span>{a.user?.name ?? 'System'} · {timeAgo(a.createdAt)}</span>
+              </span>
+              {a.content && <span className="mt-1 block text-sm whitespace-pre-line">{a.content}</span>}
+            </>
+          );
           return (
             <motion.div key={a.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="relative">
               <span className="absolute top-1 -left-6 grid size-6 place-items-center rounded-full border-2 border-surface bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
                 {Icon === Avatar ? <Zap className="size-3" /> : <Icon className="size-3" />}
               </span>
-              <div className="card p-3.5">
-                <p className="flex items-center justify-between gap-2 text-xs text-muted">
-                  <span className="font-semibold text-fg">
-                    {a.type.replace('_', ' ')}
-                    {a.callOutcome ? ` · ${a.callOutcome.replace('_', ' ').toLowerCase()}` : ''}
-                  </span>
-                  <span>
-                    {a.user?.name ?? 'System'} · {timeAgo(a.createdAt)}
-                  </span>
-                </p>
-                {a.content && <p className="mt-1 text-sm whitespace-pre-line">{a.content}</p>}
-              </div>
+              {context ? (
+                <button id={`lead-activity-${a.id}`} type="button" onClick={() => onOpenActivity(a)} aria-label={`Open ${a.type.replaceAll('_', ' ').toLowerCase()} activity ${formatDateTime(a.createdAt)}`} className="card block w-full p-3.5 text-left transition hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                  {activityContent}
+                </button>
+              ) : <div className="card p-3.5">{activityContent}</div>}
             </motion.div>
           );
         })}
@@ -673,6 +734,8 @@ function Tasks({
   advanceStage,
   connectDraft,
   clearConnectDraft,
+  activityContext,
+  clearActivityContext,
 }: {
   lead: any;
   onChange: () => void;
@@ -681,7 +744,25 @@ function Tasks({
   advanceStage: boolean;
   connectDraft: { note: string; at: Date | null } | null;
   clearConnectDraft: () => void;
+  activityContext: Extract<LeadActivityContext, { kind: 'follow-ups' | 'visits' }> | null;
+  clearActivityContext: () => void;
 }) {
+  const followUps = activityContext?.kind === 'follow-ups' && activityContext.recordId
+    ? lead.followUps.filter((f: any) => f.id === activityContext.recordId)
+    : lead.followUps;
+  const visits = activityContext?.kind === 'visits' && activityContext.recordId
+    ? lead.visits.filter((v: any) => v.id === activityContext.recordId)
+    : lead.visits;
+  useEffect(() => {
+    if (!activityContext) return;
+    const section = activityContext.kind === 'follow-ups' ? 'lead-follow-ups' : 'lead-site-visits';
+    const row = activityContext.recordId
+      ? document.getElementById(`${activityContext.kind === 'follow-ups' ? 'lead-follow-up' : 'lead-visit'}-${activityContext.recordId}`)
+      : null;
+    const target = row ?? document.getElementById(section);
+    target?.scrollIntoView({ block: 'center' });
+    target?.focus({ preventScroll: true });
+  }, [activityContext]);
   const [fu, setFu] = useState(() => ({
     type: 'CALL',
     dueAt: connectDraft ? (connectDraft.at ? toLocalInput(connectDraft.at) : '') : toLocalInput(new Date(Date.now() + 2 * 3600_000)),
@@ -712,12 +793,19 @@ function Tasks({
   const visitSt = useApiMutation((v: { id: string; status: string }) => patch(`/visits/${v.id}`, { status: v.status }), { onSuccess: onChange });
   const quick = (h: number) => setFu({ ...fu, dueAt: toLocalInput(new Date(Date.now() + h * 3600_000)) });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="card space-y-3 p-5">
+    <div className="space-y-3">
+      {activityContext && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p>{activityContext.recordId ? 'Linked activity' : `${activityContext.kind === 'follow-ups' ? 'Follow-ups' : 'Site visits'} for ${lead.name}`}</p>
+          <Button variant="secondary" size="sm" onClick={clearActivityContext}>Show all tasks</Button>
+        </div>
+      )}
+      <div className={cn('grid gap-4', !activityContext && 'lg:grid-cols-2')}>
+      {(!activityContext || activityContext.kind === 'follow-ups') && <div id="lead-follow-ups" tabIndex={-1} aria-label="Lead follow-ups" className="card space-y-3 p-5">
         <h3 className="flex items-center gap-2 font-display font-semibold">
           <CalendarPlus className="size-5 text-brand-600" /> Follow-up
         </h3>
-        <>
+        {!activityContext && <>
           <div className="flex flex-wrap gap-1.5">
             {[
               ['1 घंटा', 1],
@@ -745,10 +833,11 @@ function Tasks({
           <Button access={canCreate} variant="secondary" className="ml-2" disabled={addFu.isPending} onClick={() => addFu.mutate(true)}>
             Retry saved
           </Button>
-        </>
+        </>}
         <div className="space-y-2 pt-2">
-          {lead.followUps.map((f: any) => (
-            <div key={f.id} className={cn('flex items-center gap-2 rounded-xl border border-line p-2.5 text-sm', f.status !== 'PENDING' && 'opacity-60')}>
+          {activityContext && !followUps.length && <Empty title={activityContext.recordId ? 'Linked follow-up unavailable' : 'No follow-ups for this lead'} text="Show all tasks to review this lead's current follow-ups and visits." />}
+          {followUps.map((f: any) => (
+            <div key={f.id} id={`lead-follow-up-${f.id}`} tabIndex={-1} className={cn('flex items-center gap-2 rounded-xl border border-line p-2.5 text-sm', f.status !== 'PENDING' && 'opacity-60')}>
               <button
                 disabled={!canEdit || f.status !== 'PENDING'}
                 onClick={() => doneFu.mutate(f.id)}
@@ -770,17 +859,18 @@ function Tasks({
             </div>
           ))}
         </div>
-      </div>
-      <div className="card space-y-3 p-5">
+      </div>}
+      {(!activityContext || activityContext.kind === 'visits') && <div id="lead-site-visits" tabIndex={-1} aria-label="Lead site visits" className="card space-y-3 p-5">
         <h3 className="flex items-center gap-2 font-display font-semibold">
           <CalendarCheck className="size-5 text-brand-600" /> Site visit
         </h3>
-        <Button access={canCreate} href={`/broker/visits/new?lead=${encodeURIComponent(lead.id)}`}>
+        {!activityContext && <Button access={canCreate} href={`/broker/visits/new?lead=${encodeURIComponent(lead.id)}`}>
           Schedule visit
-        </Button>
+        </Button>}
         <div className="space-y-2 pt-2">
-          {lead.visits.map((v: any) => (
-            <div key={v.id} className="rounded-xl border border-line p-3 text-sm">
+          {activityContext && !visits.length && <Empty title={activityContext.recordId ? 'Linked site visit unavailable' : 'No site visits for this lead'} text="Show all tasks to review this lead's current follow-ups and visits." />}
+          {visits.map((v: any) => (
+            <div key={v.id} id={`lead-visit-${v.id}`} tabIndex={-1} className="rounded-xl border border-line p-3 text-sm">
               <div className="flex items-center justify-between">
                 <p className="font-medium">{formatDateTime(v.scheduledAt)}</p>
                 <Badge tone={v.status === 'COMPLETED' ? 'success' : v.status === 'CANCELLED' || v.status === 'NO_SHOW' ? 'danger' : 'info'}>
@@ -816,6 +906,7 @@ function Tasks({
             </div>
           ))}
         </div>
+      </div>}
       </div>
     </div>
   );

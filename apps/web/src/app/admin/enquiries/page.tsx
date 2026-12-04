@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/panel/shell';
 import { ApiErrorState } from '@/components/ui/api-error';
+import { Empty } from '@/components/ui/misc';
+import { LoadingArtwork } from '@/components/ui/request-loader';
 export default function Enquiries() {
   const q = useQuery({ queryKey: ['admin-enquiries'], queryFn: () => api<any>('/enquiries/admin/all') });
   return (
@@ -12,6 +14,10 @@ export default function Enquiries() {
       <PageHeader title="Customer enquiries" subtitle="Enquiries sent through public rental listings" />
       {q.error ? (
         <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : q.isPending ? (
+        <LoadingArtwork className="h-36" label="Loading customer enquiries" />
+      ) : !(q.data?.items ?? q.data ?? []).length ? (
+        <Empty title="No customer enquiries yet" text="Enquiries from public rental listings will appear here." />
       ) : (
         <div className="card divide-y divide-line">
           {(q.data?.items ?? q.data ?? []).map((r: any) => (

@@ -1,0 +1,44 @@
+{
+  "recordedDateIST": "2026-12-04",
+  "releaseCandidate": {
+    "version": "2.3.83",
+    "versionCode": 124,
+    "activated": false
+  },
+  "sharedTests": 132,
+  "mobileTests": {
+    "suites": 40,
+    "tests": 215,
+    "passed": true
+  },
+  "apiLaunch": {
+    "executedSuites": 81,
+    "tests": 616,
+    "passedAfterAffectedRetries": true,
+    "skippedTests": 6,
+    "affectedRetrySuites": 7,
+    "affectedRetryTests": 46
+  },
+  "apiHistoricalPlatform": {
+    "suites": 10,
+    "tests": 113,
+    "passed": true
+  },
+  "allProjectTypechecksPassed": true,
+  "eslint": {
+    "errors": 0,
+    "warnings": 84,
+    "scope": "Targeted functional source; existing any/unused patterns"
+  },
+  "webSourcePatterns": 217,
+  "nativeSourceScreens": 106,
+  "nativeStaticRoleObservations": 107,
+  "nativeTargetedExistingAndNegativeObservations": 25,
+  "nativeFunctionalControlChecks": 15,
+  "guides": {
+    "pdfs": 4,
+    "renderedInspectedPages": 42
+  },
+  "noPhysicalDeviceAcceptanceClaimed": true,
+  "productionDeployed": false
+}

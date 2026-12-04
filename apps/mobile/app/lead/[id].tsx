@@ -36,6 +36,8 @@ import {
 } from 'lucide-react-native';
 import {
   LEAD_STAGES,
+  leadActivityContext,
+  type LeadActivityContext,
   leadContactChanges,
   leadContactDraft,
   type LeadContactInput,
@@ -98,6 +100,20 @@ export default function LeadDetail() {
   const [stageOpen, setStageOpen] = useState(false);
   const [assigneeOpen, setAssigneeOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [activityPreview, setActivityPreview] = useState<any>(null);
+  const [taskFocus, setTaskFocus] = useState<Extract<LeadActivityContext, { kind: 'follow-ups' | 'visits' }> | null>(null);
+  const scroll = useRef<ScrollView>(null);
+  const contentOffset = useRef(0);
+  useEffect(() => { setTaskFocus(null); setActivityPreview(null); }, [id]);
+  function openActivity(activity: any) {
+    const target = leadActivityContext(activity);
+    if (!target) return;
+    if (target.kind === 'follow-ups' || target.kind === 'visits') {
+      setTaskFocus(target);
+      setTab('tasks');
+      requestAnimationFrame(() => scroll.current?.scrollTo({ y: contentOffset.current, animated: false }));
+    } else setActivityPreview(activity);
+  }
   const [sheet, setSheet] = useState<null | 'note' | 'call' | 'followup' | 'lost' | 'not_interested' | 'deal' | 'editContact'>(null);
   const [advanceFollowUpStage, setAdvanceFollowUpStage] = useState(false);
   const [connectDraft, setConnectDraft] = useState<ConnectActionDraft | null>(null);
@@ -202,7 +218,7 @@ export default function LeadDetail() {
           <Trash2 size={20} color={c.danger} />
         </IconBtn>
       </Row>
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 }} stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 110 }} stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeIn} style={{ paddingHorizontal: 16, gap: 10 }}>
           {!!l.assignedTo && (
             <Card style={{ padding: 12, gap: 8 }}>
@@ -298,7 +314,7 @@ export default function LeadDetail() {
         <View style={{ backgroundColor: c.bg, paddingHorizontal: 16, paddingVertical: 10 }}>
           <Segmented
             value={tab}
-            onChange={setTab}
+            onChange={(next) => { setTaskFocus(null); setTab(next); }}
             options={[
               { value: 'timeline', label: 'Timeline' },
               { value: 'tasks', label: 'Tasks', count: l.followUps.filter((f: any) => f.status === 'PENDING').length || undefined },
@@ -307,7 +323,7 @@ export default function LeadDetail() {
             ]}
           />
         </View>
-        <View style={{ paddingHorizontal: 16, gap: 10 }}>
+        <View onLayout={(event) => { contentOffset.current = event.nativeEvent.layout.y; }} style={{ paddingHorizontal: 16, gap: 10 }}>
           {tab === 'shortlist' && <VisitShortlist visits={l.visits} canEdit={canEdit} onChange={refresh} />}
           {tab === 'timeline' && (
             <>
@@ -350,7 +366,7 @@ export default function LeadDetail() {
                     <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.brand, marginTop: 6 }} />
                     {i < l.activities.length - 1 && <View style={{ flex: 1, width: 2, backgroundColor: c.line }} />}
                   </View>
-                  <Card style={{ flex: 1, padding: 12, gap: 2, marginBottom: 4 }}>
+                  <Card onPress={leadActivityContext(a) ? () => openActivity(a) : undefined} style={{ flex: 1, padding: 12, gap: 2, marginBottom: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Txt v="caption" color="brand">
                         {a.type.replace(/_/g, ' ')}
@@ -371,12 +387,20 @@ export default function LeadDetail() {
               ))}
             </>
           )}
-          {tab === 'tasks' && <Tasks lead={l} onChange={refresh} openSheet={setSheet} canCreate={canCreateTask} canEdit={canEdit} />}
+          {tab === 'tasks' && <Tasks lead={l} focus={taskFocus} onClearFocus={() => setTaskFocus(null)} onChange={refresh} openSheet={setSheet} canCreate={canCreateTask} canEdit={canEdit} />}
           {tab === 'matches' && canMatch && <Matches lead={l} onShared={refresh} />}
           {tab === 'ai' && assistantOn && <Ai lead={l} onDone={refresh} />}
         </View>
       </ScrollView>
 
+      <Sheet open={!!activityPreview} onClose={() => setActivityPreview(null)} title="Lead activity">
+        <Txt v="bodyStrong">{activityPreview?.type?.replace(/_/g, ' ')}</Txt>
+        {!!activityPreview?.content && <Txt>{activityPreview.content}</Txt>}
+        {!!activityPreview?.createdAt && <Txt color="muted">{formatUiDateTime(new Date(activityPreview.createdAt))}</Txt>}
+        {!!activityPreview?.user?.name && <Txt color="muted">{activityPreview.user.name}</Txt>}
+        {activityPreview?.type === 'STAGE_CHANGE' && canEdit && <Button title="Review current stage" variant="secondary" onPress={() => { setActivityPreview(null); setStageOpen(true); }} />}
+        {activityPreview?.type === 'ASSIGNMENT' && canAssign && <Button title="Review current assignment" variant="secondary" onPress={() => { setActivityPreview(null); setAssigneeOpen(true); }} />}
+      </Sheet>
       <Sheet open={stageOpen} onClose={() => setStageOpen(false)} title="Lead stage">
 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }}>
             {LEAD_STAGES.map((s) => {
@@ -702,18 +726,29 @@ function DealSheet({ open, onClose, lead, onDone }: { open: boolean; onClose: ()
 
 function Tasks({
   lead,
+  focus,
+  onClearFocus,
   onChange,
   openSheet,
   canCreate,
   canEdit,
 }: {
   lead: any;
+  focus: Extract<LeadActivityContext, { kind: 'follow-ups' | 'visits' }> | null;
+  onClearFocus: () => void;
   onChange: () => void;
   openSheet: (s: 'followup') => void;
   canCreate: boolean;
   canEdit: boolean;
 }) {
   const { c } = useTheme();
+  const focusedRows = (kind: 'follow-ups' | 'visits', rows: any[]) => {
+    if (!focus) return rows;
+    if (focus.kind !== kind) return [];
+    return focus.recordId ? rows.filter((row) => row.id === focus.recordId) : rows;
+  };
+  const followUps = focusedRows('follow-ups', lead.followUps);
+  const visits = focusedRows('visits', lead.visits);
   const done = useApiMutation((fid: string) => patch(`/follow-ups/${fid}`, { status: 'DONE' }), {
     success: 'Done ✅',
     onSuccess: () => {
@@ -726,7 +761,11 @@ function Tasks({
   });
   return (
     <>
-      <Row gap={8}>
+      {!!focus && <Row style={{ justifyContent: 'space-between' }}>
+        <Txt v="bodyStrong">{focus.recordId ? (focus.kind === 'visits' ? 'Site visit details' : 'Follow-up details') : (focus.kind === 'visits' ? 'Lead site visits' : 'Lead follow-ups')}</Txt>
+        <Button title="Show all tasks" size="sm" variant="ghost" onPress={onClearFocus} />
+      </Row>}
+      {!focus && <Row gap={8}>
         <Button
           access={canCreate}
           title="Follow-up"
@@ -744,8 +783,8 @@ function Tasks({
           style={{ flex: 1 }}
           onPress={() => router.push({ pathname: '/schedule-visit', params: { id: lead.id } })}
         />
-      </Row>
-      {lead.followUps.map((f: any) => (
+      </Row>}
+      {followUps.map((f: any) => (
         <Card key={f.id} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: f.status === 'PENDING' ? 1 : 0.55 }}>
           <AlarmClock size={18} color={f.status === 'PENDING' && new Date(f.dueAt) < new Date() ? c.danger : c.brand} />
           <View style={{ flex: 1 }}>
@@ -767,7 +806,7 @@ function Tasks({
           )}
         </Card>
       ))}
-      {lead.visits.map((v: any) => (
+      {visits.map((v: any) => (
         <Card key={v.id} style={{ padding: 12, gap: 2 }}>
           <Txt v="bodyStrong">🏠 {formatUiDateTime(new Date(v.scheduledAt), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Txt>
           <Txt v="caption" color="muted">
@@ -803,9 +842,9 @@ function Tasks({
           )}
         </Card>
       ))}
-      {!lead.followUps.length && !lead.visits.length && (
+      {!followUps.length && !visits.length && (
         <Txt v="small" color="muted">
-          अभी कोई task नहीं
+          {focus?.recordId ? 'This activity’s original task is no longer available.' : 'अभी कोई task नहीं'}
         </Txt>
       )}
     </>

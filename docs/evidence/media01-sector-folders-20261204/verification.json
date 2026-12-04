@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "issue": "MEDIA-01",
+  "scope": "Read-time canonical merge of legacy numeric sector aliases. Existing custom-folder semantics, permissions, routes and UI styles retained.",
+  "cause": "One existing property used Sector sector 46, which previously appeared as a second folder after Sector69.",
+  "implementation": {
+    "numericSectorPrefixes": "Repeated Sec/Sector prefixes normalize only when followed by supported numeric sector syntax. Other locality names and out-of-range strings remain intact.",
+    "selectors": "Per-request existing raw-sector aliases are reused for folder drilldowns, direct/multiple sector filters, CSV export and bulk preview. Address matching uses the same canonical sector identity.",
+    "definitions": "Legacy sector definitions deduplicate in reads and idempotent create lookup; stored labels and IDs are retained.",
+    "dataChanges": "No data migration, silent property rewrite, folder deletion or live data merge performed."
+  },
+  "validation": {
+    "sharedCanonicalTests": 3,
+    "allSharedTests": 132,
+    "inventoryFoldersE2eTests": 19,
+    "apiTypecheckPassed": true,
+    "httpSelectorCases": 4,
+    "httpSelectorCounts": [
+      52,
+      52,
+      52,
+      52
+    ],
+    "samePropertyIdsAcrossSelectors": true,
+    "legacyStoredSectorValueRetained": true,
+    "realCopyInventoryUnchanged": true,
+    "realCopyChecks": "GET-only API checks and separate PostgreSQL READ ONLY source diagnostic. CSV export validated only in isolated fixture database because it writes audit metadata.",
+    "webCases": [
+      {
+        "width": 390,
+        "dark": false,
+        "sector46Count": 52,
+        "duplicateAliasFolders": 0,
+        "numericOrderCorrect": true,
+        "furnishingCountSum": 52,
+        "overflow": false,
+        "errors": [],
+        "blockedMutations": [],
+        "passed": true
+      },
+      {
+        "width": 390,
+        "dark": true,
+        "sector46Count": 52,
+        "duplicateAliasFolders": 0,
+        "numericOrderCorrect": true,
+        "furnishingCountSum": 52,
+        "overflow": false,
+        "errors": [],
+        "blockedMutations": [],
+        "passed": true
+      },
+      {
+        "width": 1440,
+        "dark": false,
+        "sector46Count": 52,
+        "duplicateAliasFolders": 0,
+        "numericOrderCorrect": true,
+        "furnishingCountSum": 52,
+        "overflow": false,
+        "errors": [],
+        "blockedMutations": [],
+        "passed": true
+      },
+      {
+        "width": 1440,
+        "dark": true,
+        "sector46Count": 52,
+        "duplicateAliasFolders": 0,
+        "numericOrderCorrect": true,
+        "furnishingCountSum": 52,
+        "overflow": false,
+        "errors": [],
+        "blockedMutations": [],
+        "passed": true
+      }
+    ]
+  },
+  "releaseBoundary": {
+    "testedEnvironment": "isolated local restored real copy plus isolated regression fixture database",
+    "stagingReleaseVerification": "Performed separately after the final application source freeze",
+    "productionDeployed": false,
+    "physicalDeviceTesting": "User-owned"
+  },
+  "sourceFileHashes": {
+    "packages/shared/src/inventory-folders.ts": "cae2c42843c1f076234e1be0f75387c57898b4374a4681034e5fcc66f52c4ed7",
+    "packages/shared/src/__tests__/inventory-folders.test.ts": "6755016dd2c2dac5c1208d70f3ebab6aab9b98a30d04207b6b780c7be333f458",
+    "apps/api/src/modules/inventory/inventory.service.ts": "de630b83c24004ce14e9516a21b0be1253cfe4c932f7e50e2d783564f26a7f99",
+    "apps/api/test/inventory-folders.e2e-spec.ts": "d4c211dffc6777fecb3055e5fbb16bbf64e29a95f63b734860e441579ace9968"
+  }
+}

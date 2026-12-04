@@ -6,7 +6,7 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { reapplySelectionChanges, roleModulePermissions, delegatedGrant, type AssignmentAgentSelection, type BrokerTeamResponse } from '@brokeriq/shared';
+import { reapplySelectionChanges, defaultRoleModuleGrants, type AssignmentAgentSelection, type BrokerTeamResponse } from '@brokeriq/shared';
 import { PageHeader } from '@/components/panel/shell';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { Button } from '@/components/ui/button';
@@ -62,8 +62,7 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
   const router = useRouter();
   const { loaded } = useConfigStatus();
   const { modules } = useConfig();
-  const defaults = (record: Member) => roleModulePermissions(modules, record.role)
-    .flatMap(({ key, actions }) => actions.map((action) => delegatedGrant(key, action)))
+  const defaults = (record: Member) => defaultRoleModuleGrants(modules, record.role)
     .filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
   const current = (record: Member) => roleMode ? record.rolePermissions ?? defaults(record) : record.delegatedPermissions ?? [];
   const { user } = useAuth();

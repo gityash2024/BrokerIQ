@@ -40,7 +40,7 @@ def render(data, lang):
         return Paragraph(escape(value), styles[style])
 
     title = data['title'][lang]
-    edition = 'Current interface guide · 03 December 2026' if lang == 'en' else 'मौजूदा interface की गाइड · 03 दिसंबर 2026'
+    edition = 'Current interface guide · 04 December 2026' if lang == 'en' else 'मौजूदा interface की गाइड · 04 दिसंबर 2026'
     story = [Spacer(1, 30), p('BrokerIQ', 'Title'), p(title, 'Title'), p(data['subtitle'][lang]), p(edition), Spacer(1, 18)]
     note = ('Screenshots show the current UI with private identity values concealed. Blank forms contain no sample records. '
             'For the signed Android version and checksum, use the published release information on the BrokerIQ website. '
@@ -69,7 +69,7 @@ def render(data, lang):
         canvas.line(44, 38, A4[0] - 44, 38)
         canvas.setFont('GuideLatin', 8)
         canvas.setFillColor(colors.HexColor(MUTED))
-        canvas.drawString(44, 25, 'BrokerIQ / UI guide / 03 Dec 2026')
+        canvas.drawString(44, 25, 'BrokerIQ / UI guide / 04 Dec 2026')
         canvas.drawRightString(A4[0] - 44, 25, str(doc.page))
         canvas.restoreState()
 

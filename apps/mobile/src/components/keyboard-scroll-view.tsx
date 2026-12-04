@@ -14,5 +14,5 @@ export const ScrollView = forwardRef<NativeScrollView, ScrollViewProps>(function
     [ref],
   );
   if (props.horizontal) return <NativeScrollView {...props} ref={assignRef} />;
-  return <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={16} {...props} ref={assignRef} />;
+  return <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={16} disableScrollOnKeyboardHide {...props} ref={assignRef} />;
 });

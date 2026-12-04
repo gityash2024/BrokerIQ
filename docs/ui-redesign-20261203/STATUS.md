@@ -21,8 +21,8 @@ Latest Mobile run:38 suites/209tests passed, including the current compact date/
 
 ## Evidence boundaries
 - Earlier498 static and68 dynamic optimized Web observations predate final density changes; they are breadth evidence rather than the last editor render acceptance.
-- Fifteen original Web dynamic patterns lacked eligible copied records. Anonymous active/public listing, two customer-owned edit aliases and offer conversion still lack eligible records. The native listing-detail preview is authenticated Broker Admin access and returns404 anonymously; it does not close that Web publication gap.
-- Five legacy account aliases lead to missing preserved targets. Existing gates/restrictions, unavailable-record states and provider/extraction errors are listed rather than bypassed with fabricated fixtures.
+- Twelve original Web and three Mobile dynamic patterns lacked eligible copied records. Anonymous active/public listing, two customer-owned edit aliases and offer conversion still lack eligible records. The native listing-detail preview is authenticated Broker Admin access and returns404 anonymously; it does not close that Web publication gap.
+- Five legacy account aliases were repaired through canonical re-exports, with existing disabled-module gates preserved. Existing gates/restrictions, unavailable-record states and provider/extraction errors are listed rather than bypassed with fabricated fixtures.
 - Share-existing correctly kept sending disabled for non-shareable media. No external message/delivery is claimed. Physical Android/iOS, live provider receipt and every populated action remain outside this verification.
 
 ## Delivery
@@ -32,3 +32,8 @@ The signed artifact upgraded the owned emulator from Build120 to123 with `adb in
 
 ## Review limit
 Delegated documenter and final follow-through reviewer exhausted workspace credits. Their completed finite reviews are retained; documentation and final eligible/narrow verification were reconciled inline from source and actual tool evidence.
+
+## 04 December functional continuation
+All five supplied recordings were reviewed locally and converted into tracked issues. Duplicate-sector grouping now preserves all source records, Agent permissions retain roles, timed property/sector work expires with optional detail updates, export needs explicit permission, keyboard-dismiss/autosave form movement is stabilized, and Timeline cards open lead-scoped context without mutation. Full final Web inventory217patterns and Native106screens, actual IME interactions, dynamic real-record views and regression results are recorded in [functional acceptance](../evidence/ui-functional-acceptance-20261204/README.md).
+
+Next release candidate:2.3.83/Build124. It is not yet deployed. Build123 remains the last verified staging release until signed build, safe additive-migration rehearsal and final identity checks finish. Production remains HOLD. The earlier983-call equality describes the UI-only freeze; the newly authorized functional changes intentionally add scoped permission/access and navigation contracts, with new tests and no unrelated flow changes.

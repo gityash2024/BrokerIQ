@@ -50,7 +50,7 @@ import {
   type InventoryFolder,
   type InventoryFolders,
 } from '@brokeriq/shared';
-import { InventoryAccessService, activeInventoryGrant } from './inventory-access.service';
+import { InventoryAccessService, activeInventoryGrant, activeInventoryEditGrant } from './inventory-access.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { ModulesService } from '../../core/features/modules.service';
@@ -87,19 +87,33 @@ const bulkListing = { publishedListing: { select: { status: true, deletedAt: tru
 type BulkProperty = Prisma.InventoryItemGetPayload<{ include: typeof bulkListing }>;
 
 const folderDefinition = { id: true, kind: true, label: true } as const;
+const sectorAliases = Symbol('inventorySectorAliases');
+type ResolvedSectorFilters = InventoryFilterQuery & { [sectorAliases]?: Map<string, string[]> };
 
-function sectorSelection(label: string): Prisma.InventoryItemWhereInput {
+function canonicalFolderDefinitions<T extends { kind: string; label: string }>(definitions: T[]): T[] {
+  const sectors = new Set<string>();
+  return definitions.flatMap((folder) => {
+    if (folder.kind !== 'SECTOR') return [folder];
+    const label = canonicalInventorySector(folder.label);
+    const key = label.toLocaleLowerCase('en-IN');
+    if (sectors.has(key)) return [];
+    sectors.add(key);
+    return [{ ...folder, label }];
+  });
+}
+
+function sectorSelection(label: string, aliases: readonly string[] = []): Prisma.InventoryItemWhereInput {
   if (label === '__unset__') return { sector: null };
   const normalized = canonicalInventorySector(label);
   const number = /^Sector (.+)$/.exec(normalized)?.[1];
   return number
     ? {
         sector: {
-          in: [label, normalized, number, 'Sec ' + number, 'Sec-' + number, 'Sec.' + number, 'Sec. ' + number, 'Sector-' + number],
+          in: [...new Set([label, normalized, number, 'Sec ' + number, 'Sec-' + number, 'Sec.' + number, 'Sec. ' + number, 'Sector-' + number, ...aliases])],
           mode: 'insensitive',
         },
       }
-    : { sector: { equals: label, mode: 'insensitive' } };
+    : { sector: { in: [...new Set([label, ...aliases])], mode: 'insensitive' } };
 }
 
 const include = {
@@ -144,6 +158,28 @@ export class InventoryService {
     }
     return base;
   }
+  private editScope(user: RequestUser): Prisma.InventoryItemWhereInput {
+    const scope = this.scope(user);
+    if (user.role === 'BROKER_AGENT') scope.OR = [
+      { createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryEditGrant(user.id) } },
+    ];
+    return scope;
+  }
+  /** Read-time grouping preserves legacy source values while folder counts and selected rows agree. */
+  private async resolveSectorFilters(q: InventoryFilterQuery, user: RequestUser): Promise<ResolvedSectorFilters> {
+    const labels = [q.sector, q.folderSector, ...(q.selectedSectors?.split(',').map((label) => label.trim()).filter(Boolean).slice(0, 100) ?? [])]
+      .filter((label): label is string => !!label && label !== '__unset__');
+    if (!labels.length) return q;
+    const aliases = new Map(labels.map((label) => [canonicalInventorySector(label).toLocaleLowerCase('en-IN'), [] as string[]]));
+    const rows = await this.prisma.inventoryItem.groupBy({
+      by: ['sector'],
+      where: { organizationId: this.orgId(user, q.organizationId, false), sector: { not: null } },
+    });
+    for (const { sector } of rows) {
+      if (sector) aliases.get(canonicalInventorySector(sector).toLocaleLowerCase('en-IN'))?.push(sector);
+    }
+    return { ...q, [sectorAliases]: aliases };
+  }
   private filterWhere(q: InventoryFilterQuery, user: RequestUser, today = inventoryDate(), firmSummary = false): Prisma.InventoryItemWhereInput {
     const where: Prisma.InventoryItemWhereInput = {
       organizationId: this.orgId(user, q.organizationId, false),
@@ -169,8 +205,9 @@ export class InventoryService {
         and.push({ assignedToId: q.assignedToId });
       }
     }
-    if (q.sector) and.push(sectorSelection(q.sector));
-    if (q.folderSector) and.push(sectorSelection(q.folderSector));
+    const aliases = (label: string) => (q as ResolvedSectorFilters)[sectorAliases]?.get(canonicalInventorySector(label).toLocaleLowerCase('en-IN'));
+    if (q.sector) and.push(sectorSelection(q.sector, aliases(q.sector)));
+    if (q.folderSector) and.push(sectorSelection(q.folderSector, aliases(q.folderSector)));
     if (q.customFolderId) and.push({ customFolderId: q.customFolderId });
     if (q.houseNo) {
       where.houseNo = { contains: q.houseNo, mode: 'insensitive' };
@@ -211,7 +248,7 @@ export class InventoryService {
         .map((v) => v.trim())
         .filter(Boolean)
         .slice(0, 100);
-    if (q.selectedSectors) and.push({ OR: csv(q.selectedSectors).map(sectorSelection) });
+    if (q.selectedSectors) and.push({ OR: csv(q.selectedSectors).map((label) => sectorSelection(label, aliases(label))) });
     for (const [key, field] of [
       ['purposes', 'purpose'],
       ['categories', 'category'],
@@ -433,6 +470,7 @@ export class InventoryService {
     };
   }
   async getFolders(q: InventoryFilterQuery, user: RequestUser): Promise<InventoryFolders> {
+    q = await this.resolveSectorFilters(q, user);
     const today = inventoryDate();
     const current = today.slice(0, 7);
     if (q.folderMode === 'AVAILABLE' && q.availableView === 'TRANSACTION_SECTOR') {
@@ -495,13 +533,14 @@ export class InventoryService {
         : null;
     const orgId = this.orgId(user, q.organizationId, false);
     const rootView = !q.folderMonth && !q.folderSector && !q.customFolderId;
-    const [months, photoCounts, definitions] = await Promise.all([
+    const [months, photoCounts, rawDefinitions] = await Promise.all([
       this.prisma.inventoryItem.groupBy({ by: ['directoryMonth'], where: root, _count: { _all: true } }),
       this.countAvailablePhotos(q, user, query),
       orgId && rootView
         ? this.prisma.inventoryFolderDefinition.findMany({ where: { organizationId: orgId }, select: folderDefinition, orderBy: { label: 'asc' } })
         : [],
     ]);
+    const definitions = canonicalFolderDefinitions(rawDefinitions);
     const years = [...new Set([current.slice(0, 4), ...months.flatMap((row) => row.directoryMonth?.slice(0, 4) ?? [])])].sort().reverse();
     const folders: InventoryFolder[] = [];
     if ((q.folderMode === 'RENTED' || q.folderMode === 'SURVEY') && !q.folderSector) {
@@ -583,7 +622,8 @@ export class InventoryService {
       if (q.folderMode === 'AVAILABLE' || q.folderMode === 'RENTED') {
         const sectors = definitions.filter(({ kind, label }) => kind === 'SECTOR' && !folders.some(({ key }) => key === label));
         for (const folder of sectors) {
-          const count = await this.prisma.inventoryItem.count({ where: { AND: [query, sectorSelection(folder.label)] } });
+          const selected = await this.resolveSectorFilters({ ...q, folderSector: folder.label }, user);
+          const count = await this.prisma.inventoryItem.count({ where: this.filterWhere(selected, user, today) });
           extraFolders.push({ key: folder.label, label: folder.label, count, kind: 'SECTOR' });
         }
       }
@@ -599,11 +639,12 @@ export class InventoryService {
 
   async folderDefinitions(user: RequestUser) {
     const organizationId = this.orgId(user);
-    return this.prisma.inventoryFolderDefinition.findMany({
+    const definitions = await this.prisma.inventoryFolderDefinition.findMany({
       where: { organizationId },
       orderBy: [{ kind: 'asc' }, { label: 'asc' }],
       select: folderDefinition,
     });
+    return canonicalFolderDefinitions(definitions).sort((a, b) => a.kind.localeCompare(b.kind) || a.label.localeCompare(b.label, 'en-IN', { numeric: true }));
   }
 
   async createFolder(input: { kind: 'SECTOR' | 'CUSTOM'; label: string }, user: RequestUser) {
@@ -612,6 +653,11 @@ export class InventoryService {
     if (input.kind === 'SECTOR' && !/^Sector \d/.test(label)) throw new BadRequestException('Enter a sector such as Sector 30');
     const identity = { organizationId, kind: input.kind, key: label.toLocaleLowerCase('en-IN') };
     const folder = await this.prisma.$transaction(async (tx) => {
+      if (input.kind === 'SECTOR') {
+        const existing = await tx.inventoryFolderDefinition.findMany({ where: { organizationId, kind: 'SECTOR' }, select: folderDefinition });
+        const sameSector = existing.find((folder) => canonicalInventorySector(folder.label).toLocaleLowerCase('en-IN') === identity.key);
+        if (sameSector) return { ...sameSector, label };
+      }
       const created = await tx.inventoryFolderDefinition.createMany({ data: [{ ...identity, label }], skipDuplicates: true });
       const saved = await tx.inventoryFolderDefinition.findUniqueOrThrow({ where: { organizationId_kind_key: identity }, select: folderDefinition });
       if (created.count)
@@ -654,6 +700,7 @@ export class InventoryService {
     ];
   }
   async findAll(q: InventoryFilterQuery, user: RequestUser) {
+    q = await this.resolveSectorFilters(q, user);
     const where = this.filterWhere(q, user);
     const [items, total, photoCounts] = await Promise.all([
       this.prisma.inventoryItem.findMany({
@@ -728,6 +775,7 @@ export class InventoryService {
   }
   /** All filtered rows in one consistent snapshot; never silently export only the UI page. */
   async exportCsv(q: InventoryFilterQuery, user: RequestUser, ids?: string[]) {
+    q = await this.resolveSectorFilters(q, user);
     const where = this.filterWhere(q, user);
     if (ids) where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), { id: { in: ids } }];
     const rows = await this.prisma.$transaction(
@@ -909,9 +957,13 @@ export class InventoryService {
       _count: { id: true },
       orderBy: { sector: 'asc' },
     });
-    return rows
-      .filter((r) => user.role !== 'BROKER_AGENT' || !/\b(?:house|plot|unit|flat|door)\s+(?:no\.?\s*)?\d/i.test(r.sector ?? ''))
-      .map((r) => ({ sector: r.sector, count: r._count.id }));
+    const sectors = new Map<string, number>();
+    for (const row of rows) {
+      if (!row.sector || (user.role === 'BROKER_AGENT' && /\b(?:house|plot|unit|flat|door)\s+(?:no\.?\s*)?\d/i.test(row.sector))) continue;
+      const sector = canonicalInventorySector(row.sector);
+      sectors.set(sector, (sectors.get(sector) ?? 0) + row._count.id);
+    }
+    return [...sectors].map(([sector, count]) => ({ sector, count })).sort((a, b) => a.sector.localeCompare(b.sector, 'en-IN', { numeric: true }));
   }
   private fields(input: InventoryInput, previous?: any, quickSurvey = false) {
     const { contacts: _contacts, organizationId: _org, expectedRevision: _revision, details: _details, survey: _survey, ...data } = input;
@@ -1090,7 +1142,7 @@ export class InventoryService {
   async recordSurveyNoAnswer(id: string, input: SurveyCallInput, user: RequestUser) {
     const item = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
-      const item = await tx.inventoryItem.findFirst({ where: { id, AND: [this.scope(user), surveyQueue] }, select: { notes: true, revision: true } });
+      const item = await tx.inventoryItem.findFirst({ where: { id, AND: [this.editScope(user), surveyQueue] }, select: { notes: true, revision: true } });
       if (!item) throw new NotFoundException('Pending Survey property not found');
       if (item.revision !== input.expectedRevision) throw new ConflictException('Property changed. Reload before logging a call.');
       const surveyNoAnswerAt = new Date();
@@ -1110,17 +1162,18 @@ export class InventoryService {
     const separator = String.raw`\s*([/-])\s*`;
     const houseNo = input.houseNo.replace(new RegExp(prefix, 'i'), '').replace(new RegExp(separator, 'g'), '$1').trim();
     if (!houseNo) return { items: [], hasRestrictedMatches: false };
-    const candidates = await this.prisma.$queryRaw<{ id: string }[]>`
-      SELECT id FROM "InventoryItem"
+    const candidates = await this.prisma.$queryRaw<{ id: string; sector: string | null }[]>`
+      SELECT id, sector FROM "InventoryItem"
       WHERE "organizationId" = ${organizationId} AND "deletedAt" IS NULL
         AND lower(regexp_replace(regexp_replace(btrim("houseNo"), ${prefix}, '', 'i'), ${separator}, ${String.raw`\1`}, 'g')) = lower(${houseNo})
     `;
-    if (!candidates.length) return { items: [], hasRestrictedMatches: false };
+    const sector = canonicalInventorySector(input.sector).toLocaleLowerCase('en-IN');
+    const matched = candidates.filter((candidate) => candidate.sector && canonicalInventorySector(candidate.sector).toLocaleLowerCase('en-IN') === sector);
+    if (!matched.length) return { items: [], hasRestrictedMatches: false };
     const address: Prisma.InventoryItemWhereInput = {
       organizationId,
       deletedAt: null,
-      id: { in: candidates.map(({ id }) => id), ...(input.excludeId ? { not: input.excludeId } : {}) },
-      AND: [sectorSelection(input.sector)],
+      id: { in: matched.map(({ id }) => id), ...(input.excludeId ? { not: input.excludeId } : {}) },
     };
     const linked: Prisma.InventoryItemWhereInput = {
       OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }],
@@ -1306,7 +1359,7 @@ export class InventoryService {
   async update(id: string, input: InventoryInput, user: RequestUser, ownerReview?: { id: string; accept: boolean }) {
     const item = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
-      const current = await tx.inventoryItem.findFirst({ where: { ...this.scope(user), id } });
+      const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id } });
       if (!current) throw new NotFoundException('Inventory item not found');
       if (input.expectedRevision !== undefined && input.expectedRevision !== current.revision)
         throw new ConflictException('Property changed. Reload before saving.');
@@ -1335,9 +1388,10 @@ export class InventoryService {
       const affectsPublicListing = Object.keys(input).some(
         (key) => !['expectedRevision', 'clientMutationId', 'directionsUrl', 'directoryMonth', 'availableSince'].includes(key),
       );
+      const temporaryEditor = user.role === 'BROKER_AGENT' && current.createdById !== user.id && current.assignedToId !== user.id;
       if (
         affectsPublicListing &&
-        (user.delegatedActor || user.rolePermissions) &&
+        (user.delegatedActor || user.rolePermissions || temporaryEditor) &&
         current.publishedListingId &&
         !(user.rolePermissions ?? user.delegatedPermissions)?.includes('inventory:publish')
       ) {
@@ -1347,7 +1401,10 @@ export class InventoryService {
         }
       }
       if (input.assignedToId !== undefined) {
-        if (user.role === 'BROKER_AGENT' && input.assignedToId !== user.id) throw new ForbiddenException('Only Admins can re-assign properties');
+        if (user.role === 'BROKER_AGENT' && current.createdById !== user.id && current.assignedToId !== user.id && input.assignedToId !== current.assignedToId)
+          throw new ForbiddenException('Temporary access cannot change the property assignment');
+        if (user.role === 'BROKER_AGENT' && input.assignedToId !== current.assignedToId && input.assignedToId !== user.id)
+          throw new ForbiddenException('Only Admins can re-assign properties');
         if (input.assignedToId) {
           const assignee = await tx.user.findFirst({
             where: {
@@ -1392,7 +1449,7 @@ export class InventoryService {
   async addPhotos(id: string, urls: string[], user: RequestUser) {
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
-      const current = await tx.inventoryItem.findFirst({ where: { ...this.scope(user), id, deletedAt: null }, include });
+      const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id, deletedAt: null }, include });
       if (!current) throw new NotFoundException('Inventory item not found');
       const newUrls = [...new Set(urls)].filter((url) => !current.photoUrls.includes(url));
       if (!newUrls.length) return { item: current, changed: false };
@@ -1410,7 +1467,7 @@ export class InventoryService {
   async setAgentCoverPhoto(id: string, input: { url: string | null; expectedRevision: number }, user: RequestUser) {
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
-      const current = await tx.inventoryItem.findFirst({ where: { ...this.scope(user), id, deletedAt: null }, include });
+      const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id, deletedAt: null }, include });
       if (!current) throw new NotFoundException('Inventory item not found');
       const source = input.url === null ? null : this.propertyPhotos.source(input.url, current.propertyCode);
       if (source !== null && (!current.photoUrls.includes(source) || !shareablePropertyPhotoUrls([source]).length))
@@ -1730,9 +1787,10 @@ export class InventoryService {
 
   async previewBulk({ selection, action }: InventoryBulkPreviewInput, user: RequestUser): Promise<InventoryBulkPreview> {
     const ids = selection.mode === 'ids' ? [...new Set(selection.ids)] : null;
+    const filters = selection.mode === 'filtered' ? await this.resolveSectorFilters(selection.filters, user) : null;
     const where =
       selection.mode === 'filtered'
-        ? { AND: [this.filterWhere(selection.filters, user), this.scope(user, selection.filters.organizationId)] }
+        ? { AND: [this.filterWhere(filters!, user), this.scope(user, selection.filters.organizationId)] }
         : { ...this.scope(user), id: { in: ids! } };
     const items = await this.prisma.inventoryItem.findMany({ where, include: bulkListing, take: INVENTORY_BULK_LIMIT + 1, orderBy: { id: 'asc' } });
     if (items.length > INVENTORY_BULK_LIMIT) throw new BadRequestException('Narrow the filters to 2,000 properties per update');

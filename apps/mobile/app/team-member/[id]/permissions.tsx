@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { reapplySelectionChanges, roleModulePermissions, delegatedGrant, type AssignmentAgentSelection, type BrokerTeamResponse } from '@brokeriq/shared';
+import { reapplySelectionChanges, defaultRoleModuleGrants, type AssignmentAgentSelection, type BrokerTeamResponse } from '@brokeriq/shared';
 import { DelegatedPermissions } from '@/components/delegated-permissions';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { ApiError, api, patch } from '@/lib/api';
@@ -55,8 +55,7 @@ function PermissionEditor({ member, onReload, roleMode }: { member: Member; role
   const [reloaded, setReloaded] = useState(false);
   const { user } = useAuth();
   const { modules, loaded } = useConfig();
-  const defaults = (record: Member) => roleModulePermissions(modules, record.role)
-    .flatMap(({ key, actions }) => actions.map((action) => delegatedGrant(key, action)))
+  const defaults = (record: Member) => defaultRoleModuleGrants(modules, record.role)
     .filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
   const current = (record: Member) => roleMode ? record.rolePermissions ?? defaults(record) : record.delegatedPermissions ?? [];
   const [draftGrants, setGrants] = useState<string[] | null>(null);
@@ -76,7 +75,10 @@ function PermissionEditor({ member, onReload, roleMode }: { member: Member; role
     assignmentAgents.data?.agents.filter(({ name, email }) => `${name} ${email}`.toLowerCase().includes(agentSearch.trim().toLowerCase())) ?? [];
   const save = useApiMutation(
     () =>
-      patch(`/broker/team/${member.id}`, {
+      roleMode ? patch(`/broker/team/members/${encodeURIComponent(member.id)}/module-access`, {
+        expectedUpdatedAt: baseline.updatedAt,
+        rolePermissions: grants,
+      }) : patch(`/broker/team/${encodeURIComponent(member.id)}`, {
         expectedUpdatedAt: baseline.updatedAt,
         role: 'SUB_BROKER_ADMIN',
         delegatedPermissions: grants,

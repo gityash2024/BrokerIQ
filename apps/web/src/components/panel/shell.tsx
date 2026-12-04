@@ -525,8 +525,8 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <div className="workspace-page-header mb-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-0.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
+        <h1 className="[overflow-wrap:anywhere] font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-0.5 max-w-3xl [overflow-wrap:anywhere] text-xs sm:text-sm leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="workspace-page-actions flex shrink-0 flex-wrap items-center gap-2 sm:max-w-[50%]">{actions}</div>}
     </div>

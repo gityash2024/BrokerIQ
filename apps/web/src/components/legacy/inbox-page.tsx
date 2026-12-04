@@ -370,12 +370,13 @@ function InboxInner() {
                 onChange={(e) => setSearch(e.target.value)}
               />
               {search && (
-                <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle hover:text-fg">
+                <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle hover:text-fg">
                   <X className="size-3.5" />
                 </button>
               )}
             </div>
             <button
+              aria-pressed={unreadOnly}
               onClick={() => setUnreadOnly(!unreadOnly)}
               className={cn(
                 'shrink-0 flex items-center gap-1.5 rounded-xl border px-3 h-9 text-xs font-semibold transition shadow-2xs',

@@ -11,6 +11,7 @@ import { LocalStorageService } from '../src/core/media/local-storage.service';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { defaultRoleModuleGrants, ROLE_PERMISSIONS_MARKER } from '@brokeriq/shared';
 
 describe('Inventory all-firms hierarchy, complete exports and safe assignment (real PostgreSQL)', () => {
   let app: INestApplication, db: PrismaService;
@@ -38,7 +39,7 @@ describe('Inventory all-firms hierarchy, complete exports and safe assignment (r
     org = (await db.organization.create({ data: { name: 'Inventory firm ' + uid, slug: 'inventory-admin-' + uid } })).id;
     other = (await db.organization.create({ data: { name: 'Other inventory firm ' + uid, slug: 'inventory-other-' + uid } })).id;
     const actor = async (name: string, role: Role, organizationId?: string) => {
-      const user = await db.user.create({ data: { name, role, organizationId, email: name + uid + '@e2e.test' }, include: { organization: true } });
+      const user = await db.user.create({ data: { name, role, organizationId, email: name + uid + '@e2e.test', ...(role === 'BROKER_AGENT' ? { delegatedPermissions: [ROLE_PERMISSIONS_MARKER, ...defaultRoleModuleGrants(undefined, role), 'inventory:export'] } : {}) }, include: { organization: true } });
       return { id: user.id, token: (await app.get(AuthService).issue(user)).accessToken };
     };
     sa = (await actor('inventory-super', 'SUPER_ADMIN')).token;
