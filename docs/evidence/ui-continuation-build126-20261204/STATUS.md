@@ -37,3 +37,7 @@ A fresh scoped encrypted backup was restored into a new local scratch database w
 ## Company credit follow-up
 
 Yarvix company credit in the landing footer, marketplace footer and Contact page links to https://yarvixhq.com in a separate tab. Native Privacy shows an accessible company link opening the system browser. Support email remains a mail action; CIN and all existing legal content are preserved. The earlier 3603b5f APK is retained as an unpublished intermediate; final delivery must contain this follow-up commit.
+
+## Last native visual correction
+
+Actual reports-sheet review found that a long metric label could break within a word beside its icon and arrow at 360dp. The icon/arrow retain their row and the label now uses the complete card width underneath. The same data, value, accessibility label and navigation handler remain. Native typecheck and 45 suites / 233 tests pass. Final native reuse is limited by a hash check over all unchanged platform configuration, assets, plugins, native modules and dependency inputs; the actual signed artifact must still embed the final source commit.

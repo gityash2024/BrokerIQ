@@ -206,9 +206,9 @@ function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metr
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>
         <View style={{ padding: 6, backgroundColor: c.surface2, borderRadius: 8 }}><MetricIcon size={16} color={c.brand} /></View>
-        <Txt v="caption" color="muted" style={{ flex: 1 }}>{m.label}</Txt>
         <ArrowUpRight size={14} color={c.brand} />
       </View>
+      <Txt v="caption" color="muted" style={{ alignSelf: 'stretch', marginTop: 4 }}>{m.label}</Txt>
       <Txt v="h2" style={{ fontSize: 27, lineHeight: 34, marginTop: 6 }}>
         {m.value === null ? '—' : m.value.toLocaleString('en-IN')}
       </Txt>
