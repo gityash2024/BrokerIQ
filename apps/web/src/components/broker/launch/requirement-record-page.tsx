@@ -91,7 +91,7 @@ function RecordContent({ mode }: { mode: Mode }) {
         {record.error || lead.error ? (
           <ApiErrorState error={record.error || lead.error} />
         ) : (id && !item) || (leadId && !lead.data) ? (
-          <LoadingArtwork className="h-16" label="Loading…" />
+          <LoadingArtwork variant="form" className="h-72" label="Loading…" />
         ) : mode !== 'convert' ? (
           leadId && lead.data ? (
             <RequirementForm initial={{ leadId, contactName: lead.data.name, contactPhone: lead.data.phone }} onDirty={() => setDirty(true)} onSave={save} />

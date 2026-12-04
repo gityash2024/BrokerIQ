@@ -91,7 +91,7 @@ export function PublicPublish({ item, onDone }: { item: LedgerItem; onDone: () =
       </p>
       {saved.error && <p role="alert">{errorMessage(saved.error)}</p>}
       {item.publishedListingId && !saved.data ? (
-        <LoadingArtwork className="h-16" label="Loading saved public details…" />
+        <LoadingArtwork variant="form" className="h-72" label="Loading saved public details…" />
       ) : !ready ? (
         <p role="alert" className="text-sm text-amber-700">
           First save this as an active Rent/Sale property and confirm availability.

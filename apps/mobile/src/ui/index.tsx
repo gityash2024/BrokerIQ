@@ -462,7 +462,7 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <InlineLoader size={22} /> : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: fg }) : icon}
+      {loading ? <InlineLoader size={22} color={fg} /> : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: fg }) : icon}
       {!!title && (
         <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
       )}

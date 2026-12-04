@@ -354,47 +354,29 @@ html[lang='ur'] :is(p, h1, h2, h3, h4, h5, h6, span, a, button, label, li, td, t
   user-select: none;
 }
 
+.biq-request-track { background: var(--line); }
 .biq-request-progress {
-  width: 42%;
+  width: 32%;
   height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #4f46e5, #818cf8 75%, #f59e0b);
-  animation: biq-request-progress 1.2s ease-in-out infinite;
+  background: var(--color-brand-500);
+  animation: biq-request-progress 1.6s ease-in-out infinite;
 }
-
 @keyframes biq-request-progress {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(240%);
-  }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(412%); }
 }
-
+.biq-skeleton { container: biq-skeleton / size; }
+.biq-skeleton-content { animation: biq-skeleton-pulse 2s ease-in-out infinite; }
+.biq-skeleton-block { background: var(--line); }
+@keyframes biq-skeleton-pulse { 50% { opacity: .55; } }
+@container biq-skeleton (max-height: 210px) { .biq-skeleton-row:nth-child(n+4), .biq-skeleton-field:nth-child(n+3) { display: none; } }
+@container biq-skeleton (max-height: 145px) { .biq-skeleton-row:nth-child(n+3) { display: none; } }
+@container biq-skeleton (max-height: 90px) { .biq-skeleton-row:nth-child(n+2), .biq-skeleton-field:nth-child(n+2) { display: none; } }
+@container biq-skeleton (max-height: 35px) { .biq-skeleton-row { padding-block: 0; } .biq-skeleton-row > .biq-skeleton-block { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .biq-request-progress {
-    animation: none;
-  }
+  .biq-request-progress, .biq-skeleton-content { animation: none; }
 }
-
-.biq-loader-inline img {
-  animation: biq-loader-image 900ms ease-in-out infinite alternate;
-}
-
-@keyframes biq-loader-image {
-  from {
-    opacity: 0.62;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .biq-loader-inline img {
-    animation: none;
-  }
-}
+@media (scripting: none) { .biq-skeleton-content { animation: none; } }
 
 /* Listing menus retain every action without making the table row a button stack. */
 .inventory-menu-item {

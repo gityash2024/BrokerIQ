@@ -1,6 +1,6 @@
-import { InlineLoader } from '@/components/request-loader';
+import { LoadingArtwork } from '@/components/request-loader';
 import { useEffect, useState } from 'react';
-import { Pressable, View, type StyleProp, type ImageStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ImageStyle } from 'react-native';
 import { RefreshCw } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import { privateMediaPath } from '@brokeriq/shared';
@@ -59,7 +59,7 @@ export function KycMedia({ uri, style, thumbnail = false }: { uri: string; style
           <Button title="Retry" size="sm" variant="secondary" onPress={() => setAttempt(attempt + 1)} />
         </View>
       ) : !current ? (
-        <InlineLoader />
+        <LoadingArtwork variant="media" style={StyleSheet.absoluteFill} />
       ) : (
         <>
           <Image

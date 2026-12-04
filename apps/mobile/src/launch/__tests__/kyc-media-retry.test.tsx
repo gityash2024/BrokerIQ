@@ -7,7 +7,7 @@ jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'reviewer', role:
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { danger: '#b91c1c' } }) }));
 jest.mock('lucide-react-native', () => ({ RefreshCw: () => null }));
 jest.mock('expo-image', () => ({ Image: (p: any) => require('react').createElement('PreviewImage', p) }));
-jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null }));
+jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null, LoadingArtwork: () => null }));
 jest.mock('@/ui', () => ({
   Txt: require('react-native').Text,
   Row: require('react-native').View,

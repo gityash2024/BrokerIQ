@@ -2,7 +2,7 @@ import { NativeWaThread } from '../wa/[id]';
 import { NativeChatThread } from '../chat/[id]';
 import { conversationMessageTime } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
-import { InlineLoader } from '@/components/request-loader';
+import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
 import { View, TouchableOpacity, TextInput, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -183,7 +183,7 @@ export default function Inbox() {
           convs.error ? (
             <ErrorView error={convs.error} onRetry={() => convs.refetch()} />
           ) : convs.isPending ? (
-            <InlineLoader style={{ padding: 40 }} />
+            <LoadingArtwork h={256} />
           ) : (
             <NativeCard style={{ alignItems: 'center', paddingVertical: 40, gap: 10 }}>
               {channel === 'WHATSAPP' ? <MessageCircle size={38} color="#25D366" /> : <Globe size={38} color={c.brand} />}

@@ -288,7 +288,7 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
       {q.error && <ApiErrorState error={q.error} onRetry={() => q.refetch()} />}
       {!d && overview && <div className="dashboard-overview grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">{overview}</div>}
       {!d && !q.error ? (
-        <div className="dashboard-metrics grid grid-cols-2 md:grid-cols-4">{<LoadingArtwork className="col-span-full h-28" />}</div>
+        <div className="dashboard-metrics grid grid-cols-2 md:grid-cols-4">{<LoadingArtwork variant="metrics" className="col-span-full h-52 md:h-28" />}</div>
       ) : (
         d && (
           <>

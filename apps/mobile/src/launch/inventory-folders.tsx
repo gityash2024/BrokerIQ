@@ -25,7 +25,7 @@ import {
   type LedgerItem,
   type PagedLedger,
 } from '@brokeriq/shared';
-import { InlineLoader } from '@/components/request-loader';
+import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { ListJumpControls, resultPage, useListJump } from '@/components/list-jump';
 import { api, errorMessage, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -335,7 +335,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
             active.isError ? (
               <ErrorView error={active.error} onRetry={() => active.refetch()} />
             ) : active.isPending ? (
-              <InlineLoader style={{ padding: 30 }} />
+              <LoadingArtwork h={256} />
             ) : (
               <Txt color="muted" style={{ padding: 12 }}>
                 {leaf ? 'No properties match this view.' : 'No folders match this view.'}

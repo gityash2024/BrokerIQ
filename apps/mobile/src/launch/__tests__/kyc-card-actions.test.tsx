@@ -24,7 +24,7 @@ jest.mock('@/ui', () => {
 });
 jest.mock('../form', () => ({ ChoiceField: (props: any) => require('react').createElement('ChoiceField', props) }));
 jest.mock('../kyc-media', () => ({ KycMedia: () => null }));
-jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null }));
+jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null, LoadingArtwork: () => null }));
 let tree: any;
 const button = (title: string) => tree.root.findAllByType('Button').find((node: any) => node.props.title === title);
 beforeEach(() => {

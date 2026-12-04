@@ -1,4 +1,4 @@
-import { InlineLoader } from '@/components/request-loader';
+import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { useState, useEffect, useRef } from 'react';
 import { View, FlatList, Pressable, Switch } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -419,7 +419,7 @@ export function InventoryLedger() {
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
             query.isLoading ? (
-              <InlineLoader style={{ padding: 40 }} />
+              <LoadingArtwork h={256} />
             ) : (
               <View style={{ paddingVertical: 40, gap: 10 }}>
                 <Txt v="h3" style={{ textAlign: 'center' }}>

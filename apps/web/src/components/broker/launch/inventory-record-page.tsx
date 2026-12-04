@@ -171,7 +171,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
         <ApiErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <>
-          {mode !== 'new' && !item && <LoadingArtwork className="h-16" label="Loading property…" />}
+          {mode !== 'new' && !item && <LoadingArtwork variant="form" className="h-72" label="Loading property…" />}
           {mode === 'edit' && item?.canEdit === false && <p role="alert">Only the property owner or assigned member can edit this record.</p>}
           {(mode === 'new' || (mode === 'edit' && item && !item.deletedAt && item.canEdit !== false)) &&
             (superAdmin && mode === 'new' && !organizationId ? (

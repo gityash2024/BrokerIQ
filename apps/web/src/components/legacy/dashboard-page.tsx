@@ -182,7 +182,7 @@ export default function BrokerDashboard() {
       </div>
 
       {!d ? (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">{<LoadingArtwork className="col-span-full h-24" />}</div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">{<LoadingArtwork variant="metrics" className="col-span-full h-52 md:h-28" />}</div>
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           <Link href="/broker/inventory">
