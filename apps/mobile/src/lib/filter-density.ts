@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
 
-// Filter density is opt-in; ordinary entry forms retain their existing layout.
+// Filter-specific wrapping remains opt-in; both filters and entry forms use compact shared controls.
 export const FilterDensityContext = createContext(false);
 export const useCompactFilters = () => useContext(FilterDensityContext);

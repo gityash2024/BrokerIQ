@@ -25,7 +25,7 @@ export default function NewInvoice() {
   );
   return (
     <BrokerScreen title="New invoice" back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12 }}>
         <NativeCard style={{ gap: 12 }}>
           <View style={{ gap: 10 }}>
             <Input label="Client का नाम" value={f.clientName} onChangeText={(v) => setF({ ...f, clientName: v })} />

@@ -36,9 +36,9 @@ export function BudgetInput({ label, purpose, value = '', onChangeText, editable
   const color = { color: c.fg },
     small = { color: c.muted, fontSize: 12, fontFamily: fonts.body };
   return (
-    <View style={{ gap: compact ? 4 : 7, paddingVertical: compact ? 2 : 6 }}>
+    <View style={{ gap: 4, paddingVertical: 2 }}>
       {!!label && <Text style={small}>{label}</Text>}
-      <View style={{ flexDirection: 'row', flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'center', gap: compact ? 6 : 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'center', gap: 6 }}>
         <Text style={[color, { flex: 1, minWidth: compact ? 55 : undefined, fontSize: compact ? 13 : undefined, fontFamily: fonts.semibold }]}>
           {value === '' ? 'No limit' : formatINR(Number(value))}
         </Text>
@@ -113,7 +113,7 @@ export function BudgetInput({ label, purpose, value = '', onChangeText, editable
           keyboardType="decimal-pad"
           placeholder="Enter exact amount ₹"
           placeholderTextColor={c.muted}
-          style={{ borderWidth: 1, borderColor: c.line, color: c.fg, backgroundColor: c.surface, padding: 12, borderRadius: 12 }}
+          style={{ borderWidth: 1, borderColor: c.line, color: c.fg, backgroundColor: c.surface, paddingHorizontal: 10, paddingVertical: 8, minHeight: 44, borderRadius: 10 }}
         />
       )}
       {Number(value) > scale.max && !manual && <Text style={small}>Saved amount retained. Use + to edit.</Text>}

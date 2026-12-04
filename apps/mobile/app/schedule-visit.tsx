@@ -65,7 +65,7 @@ export default function ScheduleVisit() {
 
   return (
     <BrokerScreen title="Schedule site visit" back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12 }}>
         <NativeCard style={{ gap: 10 }}>
           {!allowed ? (
             <Txt>This action is not assigned to your account.</Txt>

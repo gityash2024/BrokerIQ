@@ -58,3 +58,21 @@ it('preserves the normal button handler when access is granted', () => {
   act(() => press().props.onPress({}));
   expect(action).toHaveBeenCalledTimes(1);
 });
+
+it('keeps the full accessible label and controlled value when an entry uses a native form row', () => {
+  const { Input } = require('@/ui');
+  const { NativeFormContext } = require('@/lib/native-form');
+  const { TextInput } = require('react-native');
+  const changed = jest.fn();
+  function Form() {
+    const [value, setValue] = React.useState('Sector 52');
+    return <NativeFormContext.Provider value><Input label="Preferred localities (comma separated)" value={value} onChangeText={(next: string) => { setValue(next); changed(next); }} /></NativeFormContext.Provider>;
+  }
+  act(() => { tree = create(<Form />); });
+  const field = () => tree.root.findByType(TextInput);
+  expect(field().props.accessibilityLabel).toBe('Preferred localities (comma separated)');
+  expect(field().props.value).toBe('Sector 52');
+  act(() => field().props.onChangeText('Sector 52, Sector 46'));
+  expect(changed).toHaveBeenCalledWith('Sector 52, Sector 46');
+  expect(field().props.value).toBe('Sector 52, Sector 46');
+});

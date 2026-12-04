@@ -30,9 +30,9 @@ typography:
     letterSpacing: "-0.4px"
   body:
     fontFamily: "Montserrat_400Regular"
-    fontSize: "17px"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.5294117647058822
+    lineHeight: 1.4285714285714286
   title:
     fontFamily: "Montserrat_500Medium"
     fontSize: "15px"
@@ -68,25 +68,25 @@ spacing:
   compact: "8px"
   group: "12px"
   section: "16px"
-  gutter: "16px"
+  gutter: "12px"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     rounded: "{rounded.control}"
     padding: "10px 16px"
-    height: "48px"
+    height: "44px"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     padding: "10px 16px"
-    height: "48px"
+    height: "44px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.field}"
-    height: "48px"
+    height: "44px"
   navigation:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -158,9 +158,9 @@ The original native theme values are retained exactly. They intentionally differ
 
 The app loads actual TTF assets from `assets/fonts`: `Montserrat-Regular.ttf`, `Montserrat-Medium.ttf` and `Montserrat-SemiBold.ttf`. Theme names are `Montserrat_400Regular`, `Montserrat_500Medium` and `Montserrat_600SemiBold`.
 
-- Body paragraphs use regular (400) at (17) with line height (26).
+- Workspace body text uses regular (400) at (14) with line height (20); long-form prose retains (17/26).
 - Headings and navigation use medium (500); buttons and emphasis use semibold (600).
-- Display, h1 and h2 use size/line-height pairs (27/34), (23/29) and (19/25); long-form prose retains 17/26 for readability.
+- Display, h1 and h2 use size/line-height pairs (27/34), (23/29) and (18/24); long-form prose retains 17/26 for readability.
 - Titles use (15/21), small text (14/20), compact controls/captions use (12–13/17–19).
 - Metrics use (25/31), while compact data labels retain their separate role.
 - Preserve localisation, existing script fallback, native font scaling and accessibility labels.
@@ -173,7 +173,7 @@ Below (600) viewport width, navigation has at most five destinations. Additional
 
 Dashboard metrics use two columns inside narrow report panes and four columns only when the measured content pane divided by font scale reaches (650). Additional insights retain their horizontal scroller. Inventory sections use a labeled Views sheet on phones and a horizontal strip at widths of at least (900).
 
-**The Touch-Space Rule.** All interactive controls retain at least 48dp touch space. Visual labels are compact while icon buttons, inputs and notification controls remain 48dp. The assistant is secondary to primary actions. Chips retain their visual height and existing hit slop.
+**The Touch-Space Rule.** Native entry and choice rows use a 48dp minimum. Compact buttons and paired fields use a 44dp visual minimum; buttons retain additional hit slop. Font scaling remains active and rows grow for wrapped labels. The Assistant moves into More or the header on editing screens. Chips retain their existing hit slop.
 
 ## Elevation & Depth
 
@@ -189,7 +189,7 @@ Shared radius tokens remain (8), (10), (12) and (16). Buttons use local (9) corn
 Flat primary buttons use `primary`/`onPrimary`: purple fill and white text/icons in both themes. Icon colour follows the primary foreground. Existing loading, disabled, permissions and callbacks remain intact. Small button text is (13); other sizes use (14). Secondary actions use the current surface and line.
 
 ### Inputs / Grouped Forms
-Fields use the themed surface, one-unit line, field corners and (15) text with 48dp touch height. Focus uses the current brand role; errors use danger. Choice rows have minimum height (52) and open native sheets. Existing date, budget, area, draft and validation behaviour is preserved.
+Workspace fields use 14px text. NativeFormContext supplies inset label/value rows with a 48dp minimum and full accessibility labels. Paired fields retain compact stacked labels and 44dp inputs; multiline entries retain 72dp minimum. Filters keep their opt-in compact treatment. Focus uses the current brand role; errors use danger. Choice rows open the existing native sheets. Date, budget, area, draft and validation behaviour is preserved.
 
 ### Chips / Inventory Sections
 Chips and segmented controls retain explicit selected state. Inventory sections open a phone-native Views sheet and use a horizontal strip on expanded layouts rather than wrapping into tiles. Existing permission logic still determines whether a destination can open.
@@ -239,3 +239,15 @@ The property footer preserves system bottom insets and uses intrinsic label widt
 
 ## Approved identity and loading — 4 December 2026
 The latest supplied purple house/chart/orange-swoosh reference supersedes the old house/sun mark. Canonical display variants retain the supplied emblem geometry; ImageGen supplies the matching launch background. See ../../docs/brand/README.md. App bars use the close mark crop; adaptive launchers retain safe padding. Loading uses theme-aware rows/forms/metrics/media skeletons, with compact action indicators. Initial and background loading remain distinct. Keep readable solid record surfaces over subtle branded dust and respect reduced motion.
+
+## Compact workspace density — 04 December follow-up
+
+Use14px/20px body text for operating screens; longer reading copy keeps the17px prose variant. Single-line inputs, choices, date controls and normal buttons use44dp minimum height, with intrinsic growth for system text scaling. Cards use12dp padding and8dp field gaps. The app bar is52dp minimum. Related Transaction/Category fields share a row only when effective width after font scaling is at least360dp; smaller/large-text layouts stack them. Safe areas, sticky actions, selected values, access checks, drafts and callbacks are preserved.
+
+## Native form structure follow-up
+
+Workspace screens provide NativeFormContext. Single-column entry controls use compact inset rows with a full accessible label, supporting hints inside the label column and growing height for large text. Choice rows open the existing bottom sheets; paired fields keep lightweight underline treatment. Requirement and team identity controls sit in white grouped surfaces. Forms bound their content width on tablets. Form screens expose the same permission-checked Assistant through More instead of floating over fields or sticky actions. Existing API/save/draft/permission behavior remains authoritative.
+
+## Reference-led workspace finish — 4 December 2026
+
+The supplied three-phone reference guides hierarchy rather than pixel reproduction. Core property, requirement and invitation editors have compact purple task introductions; lavender section headings pair existing titles with Lucide icons. Shared section titles and permission rows carry the same semantic icon treatment. Native app bars stay lean. The background uses restrained purple curves above the existing low-contrast texture, pauses motion in the background and respects reduced motion. Main editor content and save actions center at a 760dp maximum on expanded layouts. Large text remains enabled. Folder options use an explicitly labeled 44dp icon beside the full-width choice, avoiding narrow, vertically broken labels. No submit, permission, draft or navigation contract belongs to these visual components.

@@ -58,7 +58,7 @@ export function NativePropertyExtras({
     />
   );
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 8 }}>
       {!categoryFieldsOnly && media}
       {!categoryFieldsOnly && (
         <Button title={open ? 'Hide additional details' : 'Additional property details'} variant="secondary" onPress={() => setOpen(!open)} />

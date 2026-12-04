@@ -60,9 +60,9 @@ export default function TimeLogging() {
   const members: any[] = team.data?.members ?? [];
   return (
     <BrokerScreen title="Time Logging" subtitle="Shift activity and recorded location history · IST" back>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 40 }}>
         {isSuperAdmin && (
-          <Card style={{ padding: 16, gap: 12 }}>
+          <Card style={{ padding: 12, gap: 8 }}>
             <Txt v="title">{user.name} · Super Admin</Txt>
             <Txt color="muted">Choose a member across firms. Platform management remains in the web Admin Portal.</Txt>
             <Button

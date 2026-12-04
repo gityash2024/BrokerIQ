@@ -238,7 +238,7 @@ export default function PostProperty() {
       <View style={{ height: 4, backgroundColor: c.surface2, marginHorizontal: 16, borderRadius: 2 }}>
         <Animated.View style={[{ height: 4, backgroundColor: c.brand, borderRadius: 2 }, progress]} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, gap: 10, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Animated.View key={step} entering={FadeInRight.duration(250)} exiting={FadeOutLeft.duration(150)} style={{ gap: 16 }}>
           {step === 0 && (
             <>

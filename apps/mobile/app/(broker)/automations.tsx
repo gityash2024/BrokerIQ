@@ -44,7 +44,7 @@ export default function Automations() {
   }
   return (
     <BrokerScreen title="Automation & Housing" subtitle="Connected workflows. Clear next steps.">
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 12, gap: 10, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <WorkspaceHero label="A MORE CONNECTED WORKING DAY" title="Keep the next step moving." description="Review your rules and connections in one place.">
           {rules.data && (
             <Row gap={16} style={{ marginTop: 6 }}>

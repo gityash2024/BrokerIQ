@@ -1,8 +1,10 @@
+import { nativeAssistantEnabled, nativeAssistantUsesMenu, OPEN_NATIVE_ASSISTANT } from '@/lib/assistant-launcher';
+import { stopRecorderSafely } from '@/lib/recorder-cleanup';
 import { AssistantActivity, AssistantText } from './assistant-presentation';
 import { randomUUID } from 'expo-crypto';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Linking, Modal, TextInput, View , useWindowDimensions } from 'react-native';
+import { DeviceEventEmitter, FlatList, Linking, Modal, TextInput, View, useWindowDimensions } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
@@ -30,7 +32,6 @@ type Msg = {
   pending?: { token: string; summary: string };
   resolved?: 'done' | 'cancelled' | 'failed';
 };
-const HIDDEN = ['/login', '/onboarding', '/data-consent', '/scanner', '/post-property'];
 
 export function AssistantButton() {
   const pathname = usePathname();
@@ -41,36 +42,41 @@ export function AssistantButton() {
   const { width, fontScale } = useWindowDimensions();
   const tallDock = width < 600 && fontScale > 1.15;
   const [open, setOpen] = useState(false);
-  const role = user?.role === 'PROPERTY_OWNER' ? 'USER' : user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
-  if (!config.loaded || !moduleAllowed(config.modules, 'assistant', role) || !hasDelegatedAccess(user, 'assistant', 'view')) return null;
-
-  if (!user || HIDDEN.some((p) => pathname.startsWith(p)) || pathname.startsWith('/chat/') || pathname.startsWith('/wa/')) return null;
+  const enabled = nativeAssistantEnabled(user, config, pathname);
+  useEffect(() => {
+    if (!enabled) return;
+    const listener = DeviceEventEmitter.addListener(OPEN_NATIVE_ASSISTANT, () => setOpen(true));
+    return () => listener.remove();
+  }, [enabled, user?.id]);
+  if (!enabled || !user) return null;
   return (
     <>
-      <PressableScale
-        accessibilityLabel="AI assistant"
-        onPress={() => setOpen(true)}
-        style={{
-          position: 'absolute',
-          right: 16,
-          bottom: insets.bottom + (tallDock ? 80 : 72),
-          width: 44,
-          height: 44,
-          borderRadius: 14,
-          backgroundColor: c.surface,
-          borderWidth: 1,
-          borderColor: c.line,
-          alignItems: 'center',
-          justifyContent: 'center',
-          shadowColor: c.brand,
-          shadowOpacity: 0.12,
-          shadowRadius: 6,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 2,
-        }}
-      >
-        <Sparkles size={21} color={c.brand} />
-      </PressableScale>
+      {!nativeAssistantUsesMenu(pathname) && (
+        <PressableScale
+          accessibilityLabel="AI assistant"
+          onPress={() => setOpen(true)}
+          style={{
+            position: 'absolute',
+            right: 16,
+            bottom: insets.bottom + (tallDock ? 80 : 72),
+            width: 44,
+            height: 44,
+            borderRadius: 14,
+            backgroundColor: c.surface,
+            borderWidth: 1,
+            borderColor: c.line,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: c.brand,
+            shadowOpacity: 0.12,
+            shadowRadius: 6,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 2,
+          }}
+        >
+          <Sparkles size={21} color={c.brand} />
+        </PressableScale>
+      )}
       {open && (
         <AssistantSheet
           key={JSON.stringify([user.id, user.organizationId, user.role, user.rolePermissions, user.agentChatEnabled])}
@@ -114,7 +120,7 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
   useEffect(
     () => () => {
       void Speech.stop();
-      if (recorder.isRecording) void recorder.stop().catch(() => undefined);
+      stopRecorderSafely(recorder);
       void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
     },
     [recorder],
@@ -246,10 +252,20 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
                 </Txt>
               </View>
             </Row>
-            <PressableScale onPress={() => (setSpeak(!speak), Speech.stop())} style={{ padding: 8 }}>
+            <PressableScale
+              accessibilityLabel={speak ? 'Mute assistant voice' : 'Enable assistant voice'}
+              onPress={() => (setSpeak(!speak), Speech.stop())}
+              hitSlop={2}
+              style={{ padding: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+            >
               {speak ? <Volume2 size={20} color="#fff" /> : <VolumeX size={20} color="#fff" />}
             </PressableScale>
-            <PressableScale onPress={onClose} style={{ padding: 8 }}>
+            <PressableScale
+              accessibilityLabel="Close assistant"
+              onPress={onClose}
+              hitSlop={2}
+              style={{ padding: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+            >
               <X size={22} color="#fff" />
             </PressableScale>
           </Row>

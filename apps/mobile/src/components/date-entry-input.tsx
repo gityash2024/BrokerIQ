@@ -1,4 +1,4 @@
-import { useCompactFilters } from '@/lib/filter-density';
+import { useNativeForm } from '@/lib/native-form';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
@@ -13,7 +13,7 @@ export function DateEntryInput({
   ...p
 }: TextInputProps & { label?: string; dateMode?: 'date' | 'month' | 'datetime-local' }) {
   const { c } = useTheme();
-  const compact = useCompactFilters();
+  const nativeForm = useNativeForm();
   const show = (v: string) => (dateMode === 'month' ? v.replace(/^(\d{4})-(\d{2})$/, '$2/$1') : displayCalendarDate(v));
   const [draft, setDraft] = useState(show(value)),
     [open, setOpen] = useState(false),
@@ -58,15 +58,16 @@ export function DateEntryInput({
     else setOpen(true);
   };
   return (
-    <View style={{ gap: compact ? 4 : 6 }}>
+    <View style={{ gap: 4 }}>
       {!!label && <Text style={{ color: c.muted, fontSize: 12 }}>{label.replace(/YYYY-MM-DD/g, 'DD/MM/YYYY').replace(/YYYY-MM/g, 'MM/YYYY')}</Text>}
       <View
         style={{
           flexDirection: 'row',
-          borderWidth: 1,
+          borderWidth: nativeForm ? 0 : 1,
+          borderBottomWidth: nativeForm ? 1 : undefined,
           borderColor: invalid ? c.danger : c.line,
-          borderRadius: 10,
-          backgroundColor: c.surface,
+          borderRadius: nativeForm ? 0 : 10,
+          backgroundColor: nativeForm ? 'transparent' : c.surface,
           alignItems: 'center',
         }}
       >
@@ -83,7 +84,7 @@ export function DateEntryInput({
           keyboardType="default"
           placeholder={dateMode === 'month' ? 'MM/YYYY' : dateMode === 'datetime-local' ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY'}
           placeholderTextColor={c.muted}
-          style={{ flex: 1, minWidth: 0, color: c.fg, padding: 10, fontSize: 14, fontFamily: fonts.body }}
+          style={{ flex: 1, minWidth: 0, color: c.fg, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, fontFamily: fonts.body }}
         />
         <Pressable
           disabled={p.editable === false}
@@ -91,8 +92,8 @@ export function DateEntryInput({
           accessibilityLabel={'Choose ' + (label || 'date')}
           onPress={calendar}
           style={{
-            minWidth: compact ? 44 : 48,
-            minHeight: compact ? 44 : 48,
+            minWidth: 44,
+            minHeight: 44,
             alignItems: 'center',
             justifyContent: 'center',
             borderLeftWidth: 1,

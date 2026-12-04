@@ -1,8 +1,10 @@
+import { FormHeading, FormIntro } from '@/components/workspace-heading';
+import { AssistantMenuAction } from '@/components/assistant-menu-action';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { LegacyDraftRecovery } from '@/launch/legacy-draft-recovery';
 import { NativeInventoryFolderControls, useInventoryFolderDefinitions } from '@/launch/inventory-folder-controls';
 import { useEffect, useRef, useState } from 'react';
-import { View, Keyboard, Linking, Switch } from 'react-native';
+import { View, Keyboard, Linking, Switch, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Crypto from 'expo-crypto';
@@ -88,6 +90,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const directoryEnabled = !ownerMode && !createSurvey && (makeAvailable === '1' || (!id && !requestedDraft));
   const { user } = useAuth();
   const { c } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const pairedDetails = width / Math.max(1, fontScale) >= 360;
   const qc = useQueryClient();
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
   const canAssign = user?.role === 'BROKER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'assign'));
@@ -378,10 +382,20 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
       back
     >
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingTop: 0, gap: 8, paddingBottom: 16 }}>
-          <Txt v="caption" color="muted" numberOfLines={1} accessibilityLabel={draftStatus} style={{ minHeight: 18 }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, paddingTop: 0, gap: 8, paddingBottom: 16 }}
+        >
+          <Txt
+            v="caption"
+            color="muted"
+            numberOfLines={1}
+            accessibilityLabel={draftStatus}
+            style={{ minHeight: 14, lineHeight: 14, fontSize: 10, marginBottom: -6 }}
+          >
             {draftStatus || ' '}
           </Txt>
+          <FormIntro title="Property details" detail="Add the property, owner and address information." />
           {move === '1' && (
             <Txt color="muted">
               Choose Rent or Sale and the category. Saving moves this same property to its matching folder; ID, photos and contacts stay attached. Enter the
@@ -389,28 +403,32 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
             </Txt>
           )}
           {markRented && <Txt color="muted">Check the property details. Saving as rented out withdraws its public listing.</Txt>}
-          <NativeCard style={{ padding: 12, gap: 12 }}>
+          <NativeCard style={{ padding: 12, gap: 8 }}>
+            <FormHeading title="Draft & date" />
             <PropertyDateField compact label="Possession date" value={form.details?.possessionDate} onChange={(date) => changeDetail('possessionDate', date)} />
-          {!ownerMode && (
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-              <ChoiceField
-                label="Custom folder"
-                value={form.customFolderId}
-                choices={customFolders.map(({ id }) => id)}
-                labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))}
-                emptyLabel="None"
-                onChange={(value) => change('customFolderId', value)}
-              />
+            {!ownerMode && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <ChoiceField
+                    label="Custom folder"
+                    value={form.customFolderId}
+                    choices={customFolders.map(({ id }) => id)}
+                    labels={Object.fromEntries(customFolders.map(({ id, label }) => [id, label]))}
+                    emptyLabel="None"
+                    onChange={(value) => change('customFolderId', value)}
+                  />
+                </View>
+                <View style={{ alignSelf: 'flex-end' }}>
+                  <NativeInventoryFolderControls
+                    compact
+                    onCreated={(folder) => change(folder.kind === 'CUSTOM' ? 'customFolderId' : 'sector', folder.kind === 'CUSTOM' ? folder.id : folder.label)}
+                  />
+                </View>
               </View>
-              <NativeInventoryFolderControls
-                onCreated={(folder) => change(folder.kind === 'CUSTOM' ? 'customFolderId' : 'sector', folder.kind === 'CUSTOM' ? folder.id : folder.label)}
-              />
-            </View>
-          )}
+            )}
           </NativeCard>
           {compactSurvey ? (
-            <NativeCard style={{ gap: 10 }}>
+            <NativeCard style={{ gap: 8 }}>
               <Row align="flex-start">
                 <ChoiceField
                   paired
@@ -479,8 +497,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           ) : (
             <>
               {!ownerMode && (
-                <NativeCard style={{ gap: 10 }}>
-                  <Txt v="h3">Owner details</Txt>
+                <NativeCard style={{ gap: 8 }}>
+                  <FormHeading title="Owner details" />
                   {(form.contacts ?? []).map((contact: any, index: number) => (
                     <View key={index} style={{ gap: 8 }}>
                       <Row align="flex-start">
@@ -565,23 +583,32 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                   </Row>
                 </NativeCard>
               )}
-              <NativeCard style={{ gap: 10 }}>
-                <Txt v="h3">Address details</Txt>
+              <NativeCard style={{ gap: 8 }}>
+                <FormHeading title="Address details" />
                 <Row align="flex-start">
                   {field('sector', 'Sector / locality', false, true)}
                   {field('houseNo', 'House / plot no.', false, true)}
                 </Row>
                 {field('address', 'Address')}
               </NativeCard>
-              <NativeCard style={{ gap: 10 }}>
-                <Txt v="h3">{units.length ? 'Property details · Unit 1' : 'Property details'}</Txt>
-                <ChoiceField label="Transaction" value={form.purpose} choices={['RENT', 'SALE']} onChange={(v) => change('purpose', v)} />
-                <ChoiceField
-                  label="Category"
-                  value={form.category}
-                  choices={['RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
-                  onChange={(v) => change('category', v)}
-                />
+              <NativeCard style={{ gap: 8 }}>
+                <FormHeading title={units.length ? 'Property details · Unit 1' : 'Property details'} />
+                <View style={{ flexDirection: pairedDetails ? 'row' : 'column', gap: 8 }}>
+                  <ChoiceField
+                    paired={pairedDetails}
+                    label="Transaction"
+                    value={form.purpose}
+                    choices={['RENT', 'SALE']}
+                    onChange={(v) => change('purpose', v)}
+                  />
+                  <ChoiceField
+                    paired={pairedDetails}
+                    label="Category"
+                    value={form.category}
+                    choices={['RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
+                    onChange={(v) => change('category', v)}
+                  />
+                </View>
                 <ChoiceField label="Property type" value={form.propertyType} choices={PROPERTY_TYPES} onChange={(v) => change('propertyType', v)} />
                 {form.category === 'COMMERCIAL' && (
                   <NativePropertyExtras
@@ -633,8 +660,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                   {field('floor', 'Floor', false, true)}
                 </Row>
               </NativeCard>
-              <NativeCard style={{ gap: 10 }}>
-                <Txt v="h3">Price & transaction terms</Txt>
+              <NativeCard style={{ gap: 8 }}>
+                <FormHeading title="Price & transaction terms" />
                 {form.purpose === 'RENT' ? (
                   field('monthlyRent', 'Monthly rent ₹')
                 ) : form.purpose === 'SALE' ? (
@@ -669,7 +696,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 </Row>
                 {!ownerMode && field('brokerage', 'Brokerage')}
               </NativeCard>
-              <NativeCard style={{ gap: 10 }}>
+              <NativeCard style={{ gap: 8 }}>
                 {field('directionsUrl', 'Directions link or latitude, longitude')}
                 <Row wrap>
                   {navigation.pinSearch && (
@@ -703,7 +730,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 }}
               >
                 {!markRented && (directoryEnabled || form._activateInDirectory) && (
-                  <NativeCard style={{ gap: 10 }}>
+                  <NativeCard style={{ gap: 8 }}>
                     {!availabilityReview && (
                       <Row gap={10}>
                         <Txt v="bodyStrong" style={{ flex: 1 }}>
@@ -830,7 +857,19 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
             }}
           />
         </ScrollView>
-        <View style={{ gap: 8, padding: 16, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
+        <View
+          style={{
+            width: '100%',
+            maxWidth: 760,
+            alignSelf: 'center',
+            gap: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderTopWidth: 1,
+            borderTopColor: c.line,
+            backgroundColor: c.surface,
+          }}
+        >
           {error && (
             <Txt color="danger" accessibilityRole="alert">
               {error}
@@ -863,7 +902,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
 function OwnerEditorScreen({ title, subtitle, children }: { title: string; subtitle?: string; back?: boolean; children: React.ReactNode }) {
   return (
     <Screen scroll={false} padded={false}>
-      <Header title={title} subtitle={subtitle} back />
+      <Header title={title} subtitle={subtitle} back right={<AssistantMenuAction compact onOpen={() => {}} />} />
       {children}
     </Screen>
   );

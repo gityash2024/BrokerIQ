@@ -219,7 +219,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         <JumpFlatList<(typeof filtered)[number]>
           data={filtered}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }}
+          contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 60 }}
           ListEmptyComponent={
             <Card style={{ padding: 16, alignItems: 'center', gap: 6 }}>
               <Shield size={36} color={c.muted} />
@@ -418,7 +418,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         />
       ) : (
         /* Firm KYC view */
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ padding: 12, gap: 10 }}>
           {(() => {
             const firm = firmQuery.data?.organization || user?.organization;
             const reraDoc = firmQuery.data?.reraDocument;
@@ -567,7 +567,7 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
       {/* Photo Preview Modal */}
       <Modal visible={!!rejectingMember} transparent animationType="fade" onRequestClose={() => setRejectingMember(null)}>
         <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.75)', padding: 16 }}>
-          <Card style={{ padding: 16, gap: 12 }}>
+          <Card style={{ padding: 12, gap: 8 }}>
             <Txt v="bodyStrong">{rejectingMember?.name}: अस्वीकृति का कारण</Txt>
             <ChoiceField
               label="Reason"

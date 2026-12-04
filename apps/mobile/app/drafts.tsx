@@ -105,7 +105,7 @@ export default function Drafts() {
         }}
         ListFooterComponent={list.hasNextPage ? <Button title="Load more" onPress={() => list.fetchNextPage()} /> : null}
         keyExtractor={(r) => r.id}
-        contentContainerStyle={{ padding: 16, gap: 12 }}
+        contentContainerStyle={{ padding: 12, gap: 8 }}
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         ListEmptyComponent={list.error ? <ErrorView error={list.error} /> : <Txt color="muted">No saved drafts</Txt>}

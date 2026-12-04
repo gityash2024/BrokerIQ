@@ -1,3 +1,4 @@
+import { FormIntro } from '@/components/workspace-heading';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { LegacyDraftRecovery } from '@/launch/legacy-draft-recovery';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,7 +9,7 @@ import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { hasDelegatedAccess, offeredRequirement, brokerRequirementSchema, inventoryInputSchema } from '@brokeriq/shared';
-import { BrokerScreen } from '@/launch/screen';
+import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { EntityFields, prepareEntity } from '@/launch/entity-fields';
 import { editableDraft, getLocalDraft, decodeDraft, saveDraft, queueDraft, syncDrafts } from '@/launch/drafts';
 import { useAuth } from '@/lib/auth';
@@ -99,10 +100,28 @@ export default function RequirementEditor() {
   return (
     <BrokerScreen title={recordId ? 'Review requirement' : 'Add requirement'} subtitle="Independent source records; conversion is a separate review." back>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 15, paddingBottom: 40 }}>
-          <Txt v="caption" color="muted" numberOfLines={1} accessibilityLabel={status} style={{ minHeight: 18 }}>{status || ' '}</Txt>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, gap: 10, paddingBottom: 40 }}
+        >
+          <Txt
+            v="caption"
+            color="muted"
+            numberOfLines={1}
+            accessibilityLabel={status}
+            style={{ minHeight: 14, lineHeight: 14, fontSize: 10, marginBottom: -8 }}
+          >
+            {status || ' '}
+          </Txt>
           {!allowed && <Txt color="danger">Ask your Broker Admin for permission to change requirements.</Txt>}
-          {ready && allowed && <EntityFields value={value} requirement onChange={change} />}
+          {ready && allowed && (
+            <>
+              <FormIntro title="Requirement details" detail="Record the contact and property preferences." />
+              <NativeCard style={{ gap: 4 }}>
+                <EntityFields value={value} requirement onChange={change} />
+              </NativeCard>
+            </>
+          )}
           <LegacyDraftRecovery
             error={error}
             onStart={() => {
@@ -112,7 +131,7 @@ export default function RequirementEditor() {
           />
           {error && <Txt color="danger">{error}</Txt>}
         </ScrollView>
-        <View style={{ padding: 16 }}>
+        <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 8 }}>
           <Button title="Save requirement" disabled={!ready || !allowed} loading={busy} onPress={save} />
         </View>
       </KeyboardAvoidingView>

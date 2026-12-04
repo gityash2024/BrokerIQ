@@ -32,7 +32,7 @@ export default function PublicationQueue() {
         <JumpFlatList
           data={query.data?.pages.flatMap((p) => p.items) ?? []}
           keyExtractor={(item) => item.id + item.updatedAt}
-          contentContainerStyle={{ padding: 16, gap: 16 }}
+          contentContainerStyle={{ padding: 12, gap: 10 }}
           refreshing={query.isRefetching}
           onRefresh={() => query.refetch()}
           onEndReached={() => {

@@ -116,7 +116,7 @@ export default function Feedback() {
           keyExtractor={(x) => x.id}
           refreshing={board.isRefetching}
           onRefresh={() => (tab === 'mine' ? mine.refetch() : board.refetch())}
-          contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 10, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 12, paddingTop: 4, gap: 8, paddingBottom: 40 }}
           ListEmptyComponent={
             board.isLoading ? (
               <LoadingArtwork h={90} />
@@ -205,7 +205,7 @@ function NewFeedback({ onDone }: { onDone: () => void }) {
     }
   };
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
       <Row wrap>
         {FEEDBACK_TYPES.map((t) => (
           <Chip key={t} label={FEEDBACK_TYPE_LABELS[t]} active={f.type === t} onPress={() => setF({ ...f, type: t })} />

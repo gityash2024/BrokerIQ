@@ -1,3 +1,4 @@
+import { useNativeForm } from '@/lib/native-form';
 import { useEffect, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
@@ -7,8 +8,19 @@ import { CalendarDays, X } from 'lucide-react-native';
 import { Button, Txt } from '@/ui';
 
 /** Calendar dates stay date-only: no UTC conversion can move the selected day. */
-export function PropertyDateField({ label, value, onChange, compact = false }: { label: string; value?: string | null; onChange: (date: string | null) => void; compact?: boolean }) {
+export function PropertyDateField({
+  label,
+  value,
+  onChange,
+  compact = false,
+}: {
+  label: string;
+  value?: string | null;
+  onChange: (date: string | null) => void;
+  compact?: boolean;
+}) {
   const { c } = useTheme();
+  const nativeForm = useNativeForm();
   const [manual, setManual] = useState(displayCalendarDate(String(normalizePropertyDate(value) || '')));
   useEffect(() => setManual(displayCalendarDate(String(normalizePropertyDate(value) || ''))), [value]);
   const [open, setOpen] = useState(false);
@@ -27,30 +39,53 @@ export function PropertyDateField({ label, value, onChange, compact = false }: {
     else setOpen(true);
   };
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 4 }}>
       <Txt v="small">{label}</Txt>
-      <View style={{ flexDirection: compact ? 'row' : 'column', gap: 6 }}>
-      <TextInput
-        accessibilityLabel={`Enter ${label} manually`}
-        value={manual}
-        placeholder="DD/MM/YYYY"
-        placeholderTextColor={c.muted}
-        style={{ flex: compact ? 1 : undefined, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: 9, padding: 12, color: c.fg, fontFamily: fonts.body, fontSize: 15 }}
-        onChangeText={(next) => {
-          setManual(next);
-          const iso = parseCalendarInput(next);
-          if (iso != null) onChange(iso || null);
-        }}
-      />
-      <Button
-        title={compact ? undefined : value ? displayCalendarDate(String(normalizePropertyDate(value))) : 'Select date'}
-        accessibilityLabel={label}
-        icon={compact ? <CalendarDays size={20} color={c.brand} /> : undefined}
-        style={compact ? { width: 48, minWidth: 48, paddingHorizontal: 0 } : undefined}
-        variant="secondary"
-        onPress={show}
-      />
-      {!!value && <Button title={compact ? undefined : `Clear ${label}`} accessibilityLabel={`Clear ${label}`} icon={compact ? <X size={18} color={c.muted} /> : undefined} style={compact ? { width: 48, minWidth: 48, paddingHorizontal: 0 } : undefined} size="sm" variant="ghost" onPress={() => onChange(null)} />}
+      <View style={{ flexDirection: compact ? 'row' : 'column', gap: 4 }}>
+        <TextInput
+          accessibilityLabel={`Enter ${label} manually`}
+          value={manual}
+          placeholder="DD/MM/YYYY"
+          placeholderTextColor={c.muted}
+          style={{
+            flex: compact ? 1 : undefined,
+            minWidth: 0,
+            minHeight: 44,
+            borderWidth: nativeForm ? 0 : 1,
+            borderBottomWidth: nativeForm ? 1 : undefined,
+            borderColor: c.line,
+            borderRadius: nativeForm ? 0 : 9,
+            paddingHorizontal: 10,
+            paddingVertical: 8,
+            color: c.fg,
+            fontFamily: fonts.body,
+            fontSize: 14,
+          }}
+          onChangeText={(next) => {
+            setManual(next);
+            const iso = parseCalendarInput(next);
+            if (iso != null) onChange(iso || null);
+          }}
+        />
+        <Button
+          title={compact ? undefined : value ? displayCalendarDate(String(normalizePropertyDate(value))) : 'Select date'}
+          accessibilityLabel={label}
+          icon={compact ? <CalendarDays size={20} color={c.brand} /> : undefined}
+          style={compact ? { width: 44, minWidth: 44, paddingHorizontal: 0 } : undefined}
+          variant="secondary"
+          onPress={show}
+        />
+        {!!value && (
+          <Button
+            title={compact ? undefined : `Clear ${label}`}
+            accessibilityLabel={`Clear ${label}`}
+            icon={compact ? <X size={18} color={c.muted} /> : undefined}
+            style={compact ? { width: 44, minWidth: 44, paddingHorizontal: 0 } : undefined}
+            size="sm"
+            variant="ghost"
+            onPress={() => onChange(null)}
+          />
+        )}
       </View>
       {open && (
         <>

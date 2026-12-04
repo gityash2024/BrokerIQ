@@ -18,6 +18,7 @@ const essential = [
   '/data-consent',
   '/handle-share',
   '/broker-settings',
+  '/more',
   '/agent-kyc',
   '/kyc',
   '/drafts',

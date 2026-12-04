@@ -1,3 +1,5 @@
+import { workspaceIcon } from '@/lib/workspace-icon';
+import { NativeFormContext, useNativeForm } from '@/lib/native-form';
 import { NativeBackdrop } from '@/components/native-backdrop';
 import { cloneElement, isValidElement } from 'react';
 import { FilterDensityContext, useCompactFilters } from '@/lib/filter-density';
@@ -51,11 +53,11 @@ type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' 
 const V: Record<Variant, TextStyle> = {
   display: { fontFamily: fonts.display, fontSize: 27, lineHeight: 34, letterSpacing: -0.6 },
   h1: { fontFamily: fonts.display, fontSize: 23, lineHeight: 29, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.displayBold, fontSize: 16, lineHeight: 22 },
+  h2: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  h3: { fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 21 },
   title: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
-  body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
+  body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 17 },
   prose: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
@@ -104,7 +106,7 @@ export function Screen({
   const { c } = useTheme();
   const body = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded && { padding: 16, paddingBottom: 110 }, contentStyle]}
+      contentContainerStyle={[padded && { padding: 12, paddingBottom: 110 }, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -122,19 +124,21 @@ export function Screen({
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, padded && { padding: 16 }, contentStyle]}>{children}</View>
+    <View style={[{ flex: 1 }, padded && { padding: 12 }, contentStyle]}>{children}</View>
   );
   return (
-    <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: c.bg }, style]}>
-      <NativeBackdrop />
-      {keyboard && !scroll ? (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'}>
-          {body}
-        </KeyboardAvoidingView>
-      ) : (
-        body
-      )}
-    </SafeAreaView>
+    <NativeFormContext.Provider value>
+      <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: c.bg }, style]}>
+        <NativeBackdrop />
+        {keyboard && !scroll ? (
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'}>
+            {body}
+          </KeyboardAvoidingView>
+        ) : (
+          body
+        )}
+      </SafeAreaView>
+    </NativeFormContext.Provider>
   );
 }
 
@@ -224,10 +228,22 @@ export function Row({
 }
 
 export function SectionTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
+  const { c } = useTheme();
+  const Icon = workspaceIcon(title);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 24, marginBottom: 12, gap: 8 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 16, marginBottom: 8, gap: 8 }}>
       <View style={{ flex: 1 }}>
-        <Txt v="h2">{title}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View
+            accessible={false}
+            style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon size={18} color={c.brand} />
+          </View>
+          <Txt v="h2" style={{ flex: 1 }}>
+            {title}
+          </Txt>
+        </View>
         {!!subtitle && (
           <Txt v="small" color="muted">
             {subtitle}
@@ -354,7 +370,7 @@ export function IconBtn({
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[{ width: 48, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }, style]}
+      style={[{ width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }, style]}
       hitSlop={6}
     >
       {children}
@@ -426,7 +442,7 @@ export function Button({
   const fg = color ?? (variant === 'primary' ? c.onPrimary : variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
   const compact = useCompactFilters();
   const size = requestedSize ?? (compact ? 'sm' : 'md');
-  const h = { sm: 48, md: 48, lg: 52 }[size];
+  const h = { sm: 44, md: 44, lg: 48 }[size];
   const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? 9;
   return (
     <PressableScale
@@ -464,7 +480,13 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <InlineLoader size={22} color={fg} /> : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: fg }) : icon}
+      {loading ? (
+        <InlineLoader size={22} color={fg} />
+      ) : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? (
+        cloneElement(icon, { color: fg })
+      ) : (
+        icon
+      )}
       {!!title && (
         <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
       )}
@@ -501,7 +523,14 @@ export function Input({
   containerStyle?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
-  const compact = useCompactFilters();
+  const nativeForm = useNativeForm();
+  const compactFilter = useCompactFilters();
+  const paired = !!StyleSheet.flatten(containerStyle)?.flex;
+  const nativeRow = nativeForm && !compactFilter && !!label && !paired && !p.multiline && !icon && !trailing;
+  const nativeSurface = nativeForm && !compactFilter;
+  const nativeLabel = nativeRow ? label?.replace(/\s*\([^)]*\)/g, '').trim() : label;
+  const nativeHint = nativeRow ? label?.match(/\(([^)]+)\)/)?.[1] : undefined;
+  const displayLabel = nativeLabel === 'Preferred localities' ? 'Localities' : nativeLabel;
   const [focus, setFocus] = useState(false);
   const t = useT();
   if (dateMode)
@@ -523,9 +552,9 @@ export function Input({
       </View>
     );
   return (
-    <View style={containerStyle}>
-      {!!label && (
-        <Txt v="caption" color="muted" style={{ marginBottom: compact ? 4 : 6, fontFamily: fonts.semibold, fontSize: 12.5 }}>
+    <View style={[nativeRow && { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: error ? c.danger : focus ? c.brand : c.line }, containerStyle]}>
+      {!!label && !nativeRow && (
+        <Txt v="caption" color="muted" style={{ marginBottom: 4, fontFamily: fonts.semibold, fontSize: 12 }}>
           {label}
         </Txt>
       )}
@@ -533,26 +562,49 @@ export function Input({
         style={{
           flexDirection: 'row',
           alignItems: p.multiline ? 'flex-start' : 'center',
-          borderWidth: 1,
+          borderWidth: nativeSurface ? 0 : 1,
+          borderBottomWidth: nativeSurface && !nativeRow ? 1 : undefined,
           borderColor: error ? c.danger : focus ? c.brand : c.line,
-          borderRadius: 10,
-          backgroundColor: c.surface,
-          paddingHorizontal: 12,
-          minHeight: 48,
+          borderRadius: nativeSurface ? 0 : 10,
+          backgroundColor: nativeSurface ? 'transparent' : c.surface,
+          paddingHorizontal: nativeRow ? 0 : 10,
+          minHeight: nativeRow ? 48 : 44,
         }}
       >
+        {nativeRow && (
+          <View style={{ width: '42%', paddingRight: 10 }}>
+            <Txt v="small" color="muted" style={{ fontSize: 13, lineHeight: 18 }}>
+              {displayLabel}
+            </Txt>
+            {!!nativeHint && !hint && (
+              <Txt v="caption" color="subtle" style={{ fontSize: 10, lineHeight: 14 }}>
+                {nativeHint}
+              </Txt>
+            )}
+          </View>
+        )}
         {icon && <View style={{ marginRight: 10, marginTop: p.multiline ? 14 : 0 }}>{icon}</View>}
         <TextInput
           placeholderTextColor={c.subtle}
           {...p}
           numberOfLines={p.multiline ? p.numberOfLines : 1}
           accessibilityLabel={p.accessibilityLabel ?? (label ? t(label) : undefined)}
-          placeholder={p.placeholder && t(p.placeholder)}
+          placeholder={p.placeholder ? t(p.placeholder) : nativeRow ? t('Enter') : undefined}
           onFocus={(e) => (setFocus(true), p.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), p.onBlur?.(e))}
           style={[
-            { flex: 1, minWidth: 0, color: c.fg, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, paddingVertical: 9, includeFontPadding: false, textAlignVertical: p.multiline ? 'top' : 'center' },
-            p.multiline && { minHeight: 96, textAlignVertical: 'top' },
+            {
+              flex: 1,
+              minWidth: 0,
+              color: c.fg,
+              fontFamily: fonts.body,
+              fontSize: 14,
+              lineHeight: 20,
+              paddingVertical: 8,
+              includeFontPadding: false,
+              textAlignVertical: p.multiline ? 'top' : 'center',
+            },
+            p.multiline && { minHeight: 72, textAlignVertical: 'top' },
             style,
           ]}
         />
@@ -646,7 +698,14 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
             style={{
-              flexGrow: fitted ? Math.max(...t(o.label).split(/\s+/).map((word) => word.length), 4) : 1,
+              flexGrow: fitted
+                ? Math.max(
+                    ...t(o.label)
+                      .split(/\s+/)
+                      .map((word) => word.length),
+                    4,
+                  )
+                : 1,
               flexBasis: fitted ? 0 : undefined,
               minWidth: 0,
               paddingHorizontal: fitted ? 6 : 14,
@@ -664,7 +723,14 @@ export function Segmented<T extends string>({
               elevation: on ? 1 : 0,
             }}
           >
-            <Text style={[{ fontFamily: fonts.semibold, fontSize: fitted ? 12 : 13, lineHeight: 17, textAlign: 'center', flexShrink: 1, color: on ? c.fg : c.muted }, dir]}>{t(o.label)}</Text>
+            <Text
+              style={[
+                { fontFamily: fonts.semibold, fontSize: fitted ? 12 : 13, lineHeight: 17, textAlign: 'center', flexShrink: 1, color: on ? c.fg : c.muted },
+                dir,
+              ]}
+            >
+              {t(o.label)}
+            </Text>
             {!!o.count && <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: c.brand }}>{o.count}</Text>}
           </PressableScale>
         );
@@ -865,12 +931,32 @@ export function Sheet({
           <View style={{ alignItems: 'center', paddingTop: 10 }}>
             <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 4, flexShrink: 0, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.line }}>
-            <Txt v="h3" style={{ flex: 1 }}>{title}</Txt>
-            <IconBtn accessibilityLabel="Close" onPress={onClose}><X size={20} color={c.muted} /></IconBtn>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              paddingHorizontal: 16,
+              paddingVertical: 4,
+              flexShrink: 0,
+              backgroundColor: c.surface,
+              borderBottomWidth: 1,
+              borderBottomColor: c.line,
+            }}
+          >
+            <Txt v="h3" style={{ flex: 1 }}>
+              {title}
+            </Txt>
+            <IconBtn accessibilityLabel="Close" onPress={onClose}>
+              <X size={20} color={c.muted} />
+            </IconBtn>
           </View>
           <FilterDensityContext.Provider value={compact}>
-            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              style={{ flexShrink: 1 }}
+              contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }}
+              keyboardShouldPersistTaps="handled"
+            >
               {children}
             </ScrollView>
           </FilterDensityContext.Provider>

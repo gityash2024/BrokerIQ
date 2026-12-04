@@ -33,7 +33,7 @@ export default function TeamMemberPage() {
     return () => subscription.remove();
   }, [refreshLocation]);
   return (
-    <Screen keyboard contentStyle={{ padding: 16, gap: 14 }}>
+    <Screen keyboard contentStyle={{ padding: 12, gap: 10 }}>
       <Header title="सदस्य विवरण" subtitle="Team & Agents / Member" />
       {!canView ? (
         <Txt color="muted">सदस्य विवरण देखने की अनुमति नहीं है।</Txt>
@@ -105,7 +105,7 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
   return (
     <>
       <Button title="टीम सूची" variant="ghost" onPress={() => goBack('/team')} />
-      <Card style={{ padding: 16, gap: 12 }}>
+      <Card style={{ padding: 12, gap: 8 }}>
         <Row gap={12}>
           <Avatar name={member.name} uri={member.avatarUrl} size={48} />
           <View style={{ flex: 1 }}>
@@ -123,7 +123,7 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
       {!delegated && (
         <>
           {user?.role === 'BROKER_ADMIN' && member.role === 'BROKER_AGENT' && (
-            <Card style={{ padding: 16, gap: 10 }}>
+            <Card style={{ padding: 12, gap: 8 }}>
               <Txt v="bodyStrong">Chat access</Txt>
               <Txt color="muted">{chatEnabled ? 'Enabled' : 'Disabled'}</Txt>
               <Button variant="secondary" loading={chatAccess.isPending} title={chatEnabled ? 'Remove Chat access' : 'Allow Chat access'}
@@ -153,7 +153,7 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
             </Card>
           )}
           {!owner && (
-            <Card style={{ padding: 16, gap: 10 }}>
+            <Card style={{ padding: 12, gap: 8 }}>
               <Txt v="bodyStrong">पिछली दर्ज लोकेशन</Txt>
               {location ? (
                 <>
@@ -174,13 +174,13 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
               )}
             </Card>
           )}
-          <Card style={{ padding: 16, gap: 12 }}>
+          <Card style={{ padding: 12, gap: 8 }}>
             <Txt v="bodyStrong">प्रोफाइल</Txt>
             <Input label="नाम" value={name} onChangeText={setName} />
             <Input label="फोन" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </Card>
           {!owner && (
-            <Card style={{ padding: 16, gap: 12 }}>
+            <Card style={{ padding: 12, gap: 8 }}>
               <Txt v="bodyStrong">मासिक लक्ष्य</Txt>
               <Txt color="muted">
                 Won: {member.fulfillment?.dealsWonMonth ?? 0} · इस महीने मिली Leads: {(member.fulfillment as any)?.leadsReceivedMonth ?? 0}
@@ -226,14 +226,14 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
         </>
       )}
       {!owner && !delegated && (
-        <Card style={{ padding: 16, gap: 10 }}>
+        <Card style={{ padding: 12, gap: 8 }}>
           <Txt v="bodyStrong">KYC और समय</Txt>
           <Button title="KYC module खोलें" variant="secondary" onPress={() => router.push(`/(broker)/kyc?member=${member.id}` as any)} />
           <Button title="Time logging खोलें" variant="secondary" onPress={() => router.push(`/time-logging?memberId=${member.id}` as any)} />
         </Card>
       )}
       {!self && !delegated && (
-        <Card style={{ padding: 16, gap: 10 }}>
+        <Card style={{ padding: 12, gap: 8 }}>
           <Txt v="bodyStrong">Team actions</Txt>
           {user?.role === 'BROKER_ADMIN' && !user.rolePermissions && ['BROKER_AGENT', 'BROKER_ADMIN'].includes(member.role) && (
             <Button title="Edit module permissions" variant="secondary" disabled={busy || baseline !== member.updatedAt}

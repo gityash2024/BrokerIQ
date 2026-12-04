@@ -37,7 +37,7 @@ export default function NewAgreement() {
   };
   return (
     <BrokerScreen title="Rent agreement (11 महीने)" back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12 }}>
         <NativeCard style={{ gap: 12 }}>
           <Input label="Owner का नाम" value={f.landlordName} onChangeText={(v) => setF({ ...f, landlordName: v })} />
           <Input label="Tenant का नाम" value={f.tenantName} onChangeText={(v) => setF({ ...f, tenantName: v })} />

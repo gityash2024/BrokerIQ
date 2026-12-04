@@ -55,7 +55,7 @@ export default function NewRequirement() {
   const shown = (locs.data ?? []).filter((l) => !locQ || l.name.toLowerCase().includes(locQ.toLowerCase())).slice(0, 24);
   return (
     <BrokerScreen title="अपनी ज़रूरत बताएँ" back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12 }}>
         <NativeCard style={{ gap: 12 }}>
           <View style={{ gap: 12 }}>
             <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />

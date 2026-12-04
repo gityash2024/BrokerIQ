@@ -111,7 +111,7 @@ function Workspace() {
 
   return (
     <BrokerScreen title="WhatsApp Broadcast" back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, gap: 8 }}>
         <Segmented
           value={tab}
           onChange={(value) => setTab(value as Tab)}

@@ -1,3 +1,4 @@
+import { AssistantMenuAction } from '@/components/assistant-menu-action';
 import { useState } from 'react';
 import { View } from 'react-native';
 import * as ImagePicker from '@/lib/image-picker';
@@ -98,7 +99,7 @@ export default function EditProfile() {
 
   return (
     <Screen edges={['top', 'bottom']} keyboard>
-      <Header title="My profile" />
+      <Header title="My profile" right={<AssistantMenuAction compact onOpen={() => {}} />} />
       <View style={{ alignItems: 'center', gap: 8, marginVertical: 12 }}>
         <PressableScale onPress={avatar}>
           <Avatar name={user?.name} uri={user?.avatarUrl} size={96} />
@@ -112,7 +113,7 @@ export default function EditProfile() {
           {user?.email}
         </Txt>
       </View>
-      <Card style={{ padding: 16, gap: 14 }}>
+      <Card style={{ padding: 12, gap: 10 }}>
         <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
         <Input
           label="Mobile"
@@ -125,7 +126,7 @@ export default function EditProfile() {
       </Card>
 
       <SectionTitle title="Password" subtitle="OTP / Google से login करते हैं तो current password खाली छोड़ें" />
-      <Card style={{ padding: 16, gap: 14 }}>
+      <Card style={{ padding: 12, gap: 10 }}>
         <Input
           label="Current password"
           secureTextEntry

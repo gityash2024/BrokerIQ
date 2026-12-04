@@ -89,7 +89,7 @@ export default function BrokerOnboarding() {
           <Txt color="rgba(255,255,255,0.8)">Free CRM — Housing, 99acres, Facebook की सारी leads एक app में, WhatsApp automation के साथ।</Txt>
         </Animated.View>
       </LinearGradient>
-      <View style={{ padding: 16, gap: 14 }}>
+      <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, gap: 10 }}>
         <Row gap={14}>
           <PressableScale onPress={logo}>
             <Avatar name={f.firmName || 'Firm'} uri={f.logoUrl || null} size={72} />

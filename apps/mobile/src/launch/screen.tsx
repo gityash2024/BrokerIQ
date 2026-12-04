@@ -1,3 +1,6 @@
+import { workspaceIcon } from '@/lib/workspace-icon';
+import { AssistantMenuAction } from '@/components/assistant-menu-action';
+import { NativeFormContext } from '@/lib/native-form';
 import { NativeBackdrop } from '@/components/native-backdrop';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -42,6 +45,7 @@ export function BrokerScreen({
     ]);
   const path = usePathname();
   const profilePath = broker ? '/broker-settings' : '/profile';
+  const PageIcon = workspaceIcon(title);
   const { width, fontScale } = useWindowDimensions();
   const compact = width / Math.max(1, fontScale) < 600;
 
@@ -50,96 +54,63 @@ export function BrokerScreen({
   };
 
   return (
-    <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <NativeBackdrop />
-      <View
-        style={{
-          paddingHorizontal: 16,
-          paddingVertical: 6,
-          minHeight: 60,
-          marginBottom: 0,
-          flexDirection: 'row',
-          flexWrap: 'nowrap',
-          alignItems: 'center',
-          gap: 8,
-          backgroundColor: c.surface,
-          borderBottomWidth: 1,
-          borderBottomColor: c.line,
-        }}
-      >
-        {back && (
-          <IconBtn
-            accessibilityLabel="Back"
-            onPress={() => goBack()}
-            style={{ backgroundColor: 'transparent', flexShrink: 0 }}
-          >
-            <ChevronLeft size={20} color={c.fg} />
-          </IconBtn>
-        )}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            {!back && <Image source={require('../../assets/splash-logo.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
-            <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 21, lineHeight: 27 }} numberOfLines={1}>{title}</Txt>
-          </View>
-          {subtitle && !back && (
-            <Txt v="caption" color="muted" numberOfLines={1} style={{ marginTop: 2 }}>
-              {subtitle}
-            </Txt>
-          )}
-        </View>
+    <NativeFormContext.Provider value>
+      <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: c.bg }}>
+        <NativeBackdrop />
         <View
           style={{
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            minHeight: 52,
+            marginBottom: 0,
             flexDirection: 'row',
+            flexWrap: 'nowrap',
             alignItems: 'center',
-            justifyContent: 'flex-end',
-            flexShrink: 0,
-            gap: 4,
+            gap: 8,
+            backgroundColor: isDark ? c.surface : '#F5F1FF',
+            borderBottomWidth: 1,
+            borderBottomColor: c.line,
           }}
         >
-          {toolbar}
-          {!back && !toolbar && <NotificationBell />}
-          {compact || back ? (
-            <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: 'transparent' }}>
-              <MoreHorizontal size={20} color={c.fg} />
+          {back && (
+            <IconBtn accessibilityLabel="Back" onPress={() => goBack()} style={{ backgroundColor: 'transparent', flexShrink: 0 }}>
+              <ChevronLeft size={20} color={c.fg} />
             </IconBtn>
-          ) : (
-            <>
-              <IconBtn
-                accessibilityLabel="Toggle Theme"
-                onPress={toggleTheme}
-                style={{
-                  width: 44,
-                  height: 44,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 12,
-                  backgroundColor: c.surface2,
-                  borderWidth: 1,
-                  borderColor: c.line,
-                }}
-              >
-                {isDark ? <Sun size={18} color={c.accent} /> : <Moon size={18} color={c.fg} />}
+          )}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              {!back && <Image source={require('../../assets/splash-logo.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
+              {back && !compact && <PageIcon size={22} color={c.brand} accessible={false} />}
+              <Txt v="h2" style={{ flex: 1, fontSize: back ? 17 : 19, lineHeight: 25 }} numberOfLines={1}>
+                {title}
+              </Txt>
+            </View>
+            {subtitle && !back && (
+              <Txt v="caption" color="muted" numberOfLines={1} style={{ marginTop: 2 }}>
+                {subtitle}
+              </Txt>
+            )}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              flexShrink: 0,
+              gap: 4,
+            }}
+          >
+            {toolbar}
+            {!back && !toolbar && <NotificationBell />}
+            {compact || back ? (
+              <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: 'transparent' }}>
+                <MoreHorizontal size={20} color={c.fg} />
               </IconBtn>
-              <IconBtn
-                accessibilityLabel="Select Language"
-                onPress={() => setLangSheetOpen(true)}
-                style={{
-                  width: 44,
-                  height: 44,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 12,
-                  backgroundColor: c.surface2,
-                  borderWidth: 1,
-                  borderColor: c.line,
-                }}
-              >
-                <Languages size={18} color={c.brand} />
-              </IconBtn>
-              {!platformMonitor && path !== profilePath && (
+            ) : (
+              <>
                 <IconBtn
-                  accessibilityLabel="Profile & settings"
-                  onPress={() => router.push(broker ? '/broker-settings' : '/(user)/profile')}
+                  accessibilityLabel="Toggle Theme"
+                  onPress={toggleTheme}
                   style={{
                     width: 44,
                     height: 44,
@@ -151,73 +122,115 @@ export function BrokerScreen({
                     borderColor: c.line,
                   }}
                 >
-                  <UserRound size={18} color={c.fg} />
+                  {isDark ? <Sun size={18} color={c.accent} /> : <Moon size={18} color={c.fg} />}
                 </IconBtn>
-              )}
-              {platformMonitor && (
-                <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: 'transparent' }}>
-                  <LogOut size={18} color={c.fg} />
+                <IconBtn
+                  accessibilityLabel="Select Language"
+                  onPress={() => setLangSheetOpen(true)}
+                  style={{
+                    width: 44,
+                    height: 44,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 12,
+                    backgroundColor: c.surface2,
+                    borderWidth: 1,
+                    borderColor: c.line,
+                  }}
+                >
+                  <Languages size={18} color={c.brand} />
                 </IconBtn>
-              )}
-            </>
+                {!platformMonitor && path !== profilePath && (
+                  <IconBtn
+                    accessibilityLabel="Profile & settings"
+                    onPress={() => router.push(broker ? '/broker-settings' : '/(user)/profile')}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 12,
+                      backgroundColor: c.surface2,
+                      borderWidth: 1,
+                      borderColor: c.line,
+                    }}
+                  >
+                    <UserRound size={18} color={c.fg} />
+                  </IconBtn>
+                )}
+                {platformMonitor && (
+                  <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: 'transparent' }}>
+                    <LogOut size={18} color={c.fg} />
+                  </IconBtn>
+                )}
+              </>
+            )}
+          </View>
+        </View>
+        {action && (
+          <View accessibilityLabel="Page actions" style={{ paddingHorizontal: 10, paddingBottom: 12, gap: 8 }}>
+            {action}
+          </View>
+        )}
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Quick settings">
+          <AssistantMenuAction onOpen={() => setSettingsOpen(false)} />
+          {(back || !!toolbar) && <NotificationBell />}
+          {subtitle && (
+            <Txt v="caption" color="muted">
+              {subtitle}
+            </Txt>
           )}
-        </View>
-      </View>
-      {action && (
-        <View accessibilityLabel="Page actions" style={{ paddingHorizontal: 10, paddingBottom: 12, gap: 8 }}>
-          {action}
-        </View>
-      )}
-      <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Quick settings">
-        {(back || !!toolbar) && <NotificationBell />}
-        {subtitle && <Txt v="caption" color="muted">{subtitle}</Txt>}
-        {broker && (
+          {broker && (
+            <Button
+              title="Product features"
+              variant="secondary"
+              onPress={() => {
+                setSettingsOpen(false);
+                router.push('/product-tools');
+              }}
+            />
+          )}
           <Button
-            title="Product features"
+            title={isDark ? 'Light theme' : 'Dark theme'}
             variant="secondary"
+            icon={isDark ? <Sun size={20} color={c.accent} /> : <Moon size={20} color={c.fg} />}
+            onPress={toggleTheme}
+          />
+          <Button
+            title="Select Language"
+            variant="secondary"
+            icon={<Languages size={20} color={c.brand} />}
             onPress={() => {
               setSettingsOpen(false);
-              router.push('/product-tools');
+              setLangSheetOpen(true);
             }}
           />
-        )}
-        <Button
-          title={isDark ? 'Light theme' : 'Dark theme'}
-          variant="secondary"
-          icon={isDark ? <Sun size={20} color={c.accent} /> : <Moon size={20} color={c.fg} />}
-          onPress={toggleTheme}
-        />
-        <Button
-          title="Select Language"
-          variant="secondary"
-          icon={<Languages size={20} color={c.brand} />}
-          onPress={() => {
-            setSettingsOpen(false);
-            setLangSheetOpen(true);
-          }}
-        />
-        {!platformMonitor && path !== profilePath && (
-          <Button
-            title="Profile & settings"
-            variant="secondary"
-            icon={<UserRound size={20} color={c.fg} />}
-            onPress={() => {
-              setSettingsOpen(false);
-              router.push(broker ? '/broker-settings' : '/(user)/profile');
-            }}
-          />
-        )}
-        {platformMonitor && <Button title="Log out" variant="secondary" icon={<LogOut size={20} color={c.fg} />} onPress={confirmLogout} />}
-      </Sheet>
-      <LanguageSheet open={langSheetOpen} onClose={() => setLangSheetOpen(false)} />
-      {children}
-    </SafeAreaView>
+          {!platformMonitor && path !== profilePath && (
+            <Button
+              title="Profile & settings"
+              variant="secondary"
+              icon={<UserRound size={20} color={c.fg} />}
+              onPress={() => {
+                setSettingsOpen(false);
+                router.push(broker ? '/broker-settings' : '/(user)/profile');
+              }}
+            />
+          )}
+          {platformMonitor && <Button title="Log out" variant="secondary" icon={<LogOut size={20} color={c.fg} />} onPress={confirmLogout} />}
+        </Sheet>
+        <LanguageSheet open={langSheetOpen} onClose={() => setLangSheetOpen(false)} />
+        {children}
+      </SafeAreaView>
+    </NativeFormContext.Provider>
   );
 }
 export function NativeCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
   const { c } = useTheme();
   return (
-    <Card onPress={onPress} style={[{ padding: 16, gap: 10, borderRadius: 14, borderWidth: 1, borderColor: c.line, shadowOpacity: 0.025, backgroundColor: c.surface }, style]}>
+    <Card
+      onPress={onPress}
+      style={[{ padding: 12, gap: 8, borderRadius: 12, borderWidth: 1, borderColor: c.line, shadowOpacity: 0.025, backgroundColor: c.surface }, style]}
+    >
       {children}
     </Card>
   );
