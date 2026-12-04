@@ -38,13 +38,26 @@
     "footerImageLoadedAtWidths": [
       390,
       1440
-    ]
+    ],
+    "livePublicRouteViewports": 10,
+    "liveJsErrors": 0,
+    "companyLinkActualBrowserTarget": "https://yarvixhq.com/"
   },
   "native": {
     "roleSurfaces": 6,
     "reportSurfaces": 3,
     "tourOpenNextSkipReplay": true,
-    "consumerHomeTour": true
+    "consumerHomeTour": true,
+    "actualReportsSheetRoles": 3,
+    "companyWebsiteOpenedInSystemBrowser": true,
+    "signedReleaseTourAndSearch": {
+      "scope": "Actual signed Build126 on owned emulator against staging",
+      "tourOpenNextSkipReplay": true,
+      "searchNavigation": true,
+      "noClearOrUninstall": true,
+      "physicalPhoneAcceptance": false
+    },
+    "signedReleaseLiveContentLoaded": true
   },
   "backupRestore": {
     "tables": 127,
@@ -57,5 +70,14 @@
     "Missing-record and policy gates are not populated flow acceptance",
     "Physical-phone and live microphone/provider acceptance remain separate",
     "Build125 breadth evidence is historical, not Build126 retesting"
-  ]
+  ],
+  "release": {
+    "version": "2.3.85",
+    "code": 126,
+    "commit": "0c841ed0c780d64f31bae70c088beecde6d3562c",
+    "apkSha256": "c5370d56021a061b03ef5e7401b1cb9572143da4cc5356391f59e21caa4dd682",
+    "publicBytesVerified": 190105202,
+    "stagingActivated": true,
+    "physicalPhoneAcceptance": false
+  }
 }

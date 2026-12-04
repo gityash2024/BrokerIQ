@@ -1,0 +1,11 @@
+{
+  "version": "2.3.85",
+  "versionCode": 126,
+  "commit": "0c841ed0c780d64f31bae70c088beecde6d3562c",
+  "sha256": "c5370d56021a061b03ef5e7401b1cb9572143da4cc5356391f59e21caa4dd682",
+  "sameDataDirectory": true,
+  "sameOriginalInstallationTime": true,
+  "uninstallOrClearUsed": false,
+  "coldLaunch": "OK",
+  "physicalPhoneAcceptance": false
+}

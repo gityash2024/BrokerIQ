@@ -1,6 +1,6 @@
 # UI continuation — 4 December 2026
 
-Source and targeted acceptance checks are complete. Staging remains Build125 while the signed replacement is built and accepted.
+Build126 is activated on staging and the immutable public APK bytes are verified against the signed local artifact. Final source: 0c841ed0c780d64f31bae70c088beecde6d3562c.
 
 ## Requested changes
 
@@ -15,7 +15,7 @@ Source and targeted acceptance checks are complete. Staging remains Build125 whi
 - API: 33 suites / 287 tests pass, including five new inbox privacy/read-only tests. Shared: 135 tests pass, covering schema, guidance and draft preservation.
 - Native: 45 suites / 233 tests pass, including tour skip/replay, account/route cleanup, late draft preservation, cancellation, missing permissions and pre-request account fencing. Six role surfaces rendered; tour Open/Next/Skip/Replay succeeds on the owned emulator.
 - Web: dashboard neighbour stays 72px before/after sector expansion. Inbox at 390/768/1440 retains all four channel icons, visible composer, >379px message pane at 900px height and zero document overflow. Landing/hero/footer rendered at 390/768/1440; intrinsic phone/Web previews stay complete. Web Driver tour opens and Escape dismisses it. All six Web roles rendered at 390/1440 with zero document overflow; the initially missing Owner tour was added and repeated successfully. Mobile welcome-prompt clipping was found visually, fixed and measured at x=12,width=366 on a 390px viewport. Search focus expands to 358px; Driver popup fits, Escape closes it and Replay works.
-- All workspace typechecks pass. Pending: source-pinned fresh Android build, same-signature in-place upgrade and exact-source staging rollout.
+- All workspace typechecks pass. Final signed Android artifact, 62 checked 64-bit libraries, 16KB alignment, secure activities, exact-source staging API/Web/process identity and public APK checksum pass. In-place owned-emulator upgrade and cold launch pass; original installation time and data directory remain unchanged.
 - User-owned: physical-phone APK acceptance; no external provider messages are sent during UI QA.
 
 ## Evidence boundaries
@@ -41,3 +41,17 @@ Yarvix company credit in the landing footer, marketplace footer and Contact page
 ## Last native visual correction
 
 Actual reports-sheet review found that a long metric label could break within a word beside its icon and arrow at 360dp. The icon/arrow retain their row and the label now uses the complete card width underneath. The same data, value, accessibility label and navigation handler remain. Native typecheck and 45 suites / 233 tests pass. Final native reuse is limited by a hash check over all unchanged platform configuration, assets, plugins, native modules and dependency inputs; the actual signed artifact must still embed the final source commit.
+
+## Final delivery — staging only
+
+- Staging: https://brokeriq.mymultimeds.com
+- APK: https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.85-build126.apk
+- Source: `0c841ed0c780d64f31bae70c088beecde6d3562c`; 190,105,202 bytes; SHA256 `c5370d56021a061b03ef5e7401b1cb9572143da4cc5356391f59e21caa4dd682`.
+- Published 4 December 2026, 17:28 IST. The intermediate 3603b5f/13667bc APKs were not published.
+- Live public home/contact/guides/login/marketplace at 390/1440: all 200, zero JavaScript errors or document overflow. Live skyline, transparent logo and Yarvix target verified.
+- Native actual reports sheets for all three broker roles rendered with revised full-width labels, existing metrics and chart data. Consumer overview rendered. Actual system-browser URL verified for the company link.
+- API/Web/landing/shared source and dependency inputs are unchanged by the last native-label correction; hash/diff-verified artifacts/dependencies were reused, Web rebuilt independently, and final APK metadata verified. No schema migration, production cutover or external message was performed.
+
+Remaining acceptance boundaries: physical-phone microphone quality/OS permissions and live transcription/AI provider quality, real external message delivery, unavailable-record populated paths and iOS device acceptance are unverified. These are not represented as passing from component tests or empty/gated screens. The user retains physical-phone testing and production signoff.
+
+The actual signed delivery APK was also tested against live staging after activation: Product Tour Open/Next/Skip/Replay and marketplace Search navigation pass. Live configuration, marketing copy and 101+ locality master-data summary loaded. Its process remains running with no fatal exception. These checks do not require sign-in or send any messages.

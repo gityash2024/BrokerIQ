@@ -1,0 +1,7 @@
+{
+  "scope": "Actual signed Build126 on owned emulator against staging",
+  "tourOpenNextSkipReplay": true,
+  "searchNavigation": true,
+  "noClearOrUninstall": true,
+  "physicalPhoneAcceptance": false
+}
