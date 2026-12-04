@@ -1,69 +1,69 @@
 [
   {
     "asset": "apps/web/public/product/ui125-web-customer.webp",
-    "sha256": "2eeaaa484361072f6e59ad0795c73b87867112d44fb4061702776ccaa605e61e",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "ee085b59d6de9c83f60aaf54822b6c6663ed50642e614497b27833b99bab51ee",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/user/search",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.504Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:35.839005+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-inventory.webp",
-    "sha256": "72cfa499f3039ac26e35254abba6864023155238995b17f88649a24a08e8405c",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "4b76f2864a981e8ba9495c73668d925c317fe55eafc6c4045cf713b71da20f88",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/inventory/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.550Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:37.501883+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-capture.webp",
-    "sha256": "472dc3cbc04fbbea7da95c7a7ca127f08594e2efdc51f9798c3e1cc58affd46d",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "1864f1c29f28bb08746dc465ce7bba277a3f3ab127c7cca5af3b32ead8fe519b",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/scanner",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.601Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:39.758884+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-web-broker-requirement.webp",
-    "sha256": "30b22e5767d18f938c0ba167a5a5a3bf3a46cc20b7eed88363dffdb8f9329ccc",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "8e40df1e7e4a4957e3567ffdf9bc6d4e6b629874b5876892bcf30742b5305b6b",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/broker/leads/requirements/new",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.649Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:41.346611+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-web-admin-modules.webp",
-    "sha256": "7d5aba1bebba6892a1631a6b7e347599b6dace030d7656787b8417b00d9c0b54",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "940df6fd8593c0119d7d5f40bdc49c4a7d5c69573febe78a7dc8873aac851720",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/admin/modules",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.689Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:42.964041+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-web-admin-system.webp",
-    "sha256": "4c9a5c7013c0e74c6b8e24a42a39da418b40eb8efedd696b0cc26a167ee91fd2",
-    "origin": "Actual browser UI; private identity concealed before capture; blank workflow/control screens, no fabricated records.",
+    "sha256": "8992860e9331f60478dbddb6215993da2193aee07d0167a0db76081e665badad",
+    "origin": "Actual connected browser UI; loaded workflow/control pages and real empty marketplace state, private identity concealed; no fabricated records.",
     "route": "/admin/system",
     "width": 1440,
     "height": 1000,
-    "capturedAt": "2026-12-04T06:23:46.743Z",
-    "sourceCommit": "37dd1ec",
-    "workingTreeRefinement": "Exact supplied brand mark and final native segmented layout"
+    "capturedAt": "2026-12-04T06:35:45.131168+00:00",
+    "sourceCommit": "98640695a427f7e500a8c84f8aa4cee312ceab1b",
+    "workingTreeRefinement": "Connected API recapture replaces loading-only captures; same approved exact brand mark"
   },
   {
     "asset": "apps/web/public/product/ui125-native-000-add-property.webp",
