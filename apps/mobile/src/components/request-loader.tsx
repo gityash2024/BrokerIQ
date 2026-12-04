@@ -1,6 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { requestActivity } from '@/lib/api';
 import { tr } from '@/lib/i18n';
@@ -34,11 +33,10 @@ export function InlineLoader({ size = 22, style, color }: { size?: number; style
 
 export function RequestLoader() {
   const { c } = useTheme();
-  const { top } = useSafeAreaInsets();
   const visible = useSyncExternalStore(requestActivity.subscribe, requestActivity.getVisibility);
   const pulse = useLoadingPulse(visible);
   return visible ? (
-    <View pointerEvents="none" accessible accessibilityRole="progressbar" accessibilityLabel={tr('Loading…')} accessibilityState={{ busy: true }} style={{ position: 'absolute', zIndex: 50, top, left: 0, right: 0, height: 2, backgroundColor: c.line }}>
+    <View pointerEvents="none" accessible accessibilityRole="progressbar" accessibilityLabel={tr('Loading…')} accessibilityState={{ busy: true }} style={{ position: 'absolute', zIndex: 50, top: 0, left: 0, right: 0, height: 2, backgroundColor: c.line }}>
       <Animated.View style={[{ height: 2, backgroundColor: c.brand }, pulse]} />
     </View>
   ) : null;
