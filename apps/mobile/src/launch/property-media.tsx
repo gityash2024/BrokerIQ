@@ -4,7 +4,7 @@ import { PropertyMediaPreview, type PropertyMediaPreviewItem } from '@/component
 import * as ImagePicker from '@/lib/image-picker';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { File } from 'expo-file-system';
-import { propertyVideoContentType, type PropertyVideoStatus, type PropertyVideoUpload } from '@brokeriq/shared';
+import { propertyVideoContentType, type PropertyVideoStatus, type PropertyVideoUpload, type UnfinishedPropertyVideo } from '@brokeriq/shared';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Button, Txt } from '@/ui';
 import { api, assertAccountContext, captureAccountContext, errorMessage, img, uploadUri } from '@/lib/api';
@@ -173,6 +173,22 @@ export function NativePropertyMedia({
     }
   }
 
+  async function clearStaleExtractions() {
+    const ownerContext = captureAccountContext();
+    setPending(true);
+    setError('');
+    try {
+      const rows = await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext });
+      const stale = rows.filter((row) => Date.now() - new Date(row.createdAt).getTime() > 10 * 60_000);
+      await Promise.all(stale.map((row) => api(`/media/property-video/${row.id}`, { method: 'DELETE', ownerContext })));
+      setError(stale.length ? 'Stale extraction cleared. Try the video again.' : 'Current extraction is still active. Try again when it finishes.');
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setPending(false);
+    }
+  }
+
   if (extractionOnly && photos.length >= 50 && !extraction && !error) return null;
 
   return (
@@ -266,7 +282,12 @@ export function NativePropertyMedia({
           ))}
         </>
       )}
-      {!!error && <Txt color="danger">{error}</Txt>}
+      {!!error && (
+        <View style={{ gap: 6 }} accessibilityRole="alert">
+          <Txt color="danger">{error}</Txt>
+          {error.includes('Complete or cancel') && <Button title="Clear stale extraction" variant="secondary" size="sm" disabled={pending} onPress={() => void clearStaleExtractions()} />}
+        </View>
+      )}
       <PropertyMediaPreview media={preview} onClose={() => setPreview(null)} />
     </View>
   );

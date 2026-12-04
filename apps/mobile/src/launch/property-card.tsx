@@ -1,5 +1,7 @@
 import {
   inventoryAvailabilityDate,
+  inventoryCreatedLabel,
+  inventoryPossessionLabel,
   inventoryDateLabel,
   clientPropertyShare,
   floorLabel,
@@ -96,7 +98,7 @@ export function PropertyCard({ item, selected, onSelect, compact = false }: { it
           <ChevronRight size={17} color={c.muted} style={{ alignSelf: 'center' }} />
         </Pressable>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {!!inventoryAvailabilityDate(item) && <Txt v="caption" color="muted">From {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</Txt>}
+          <Txt v="caption" color="muted">{inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}</Txt>
           {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && <Txt v="caption" color="brand">{item.matchingLeadsCount} leads match</Txt>}
         </View>
         {isStale && <Pressable accessibilityRole="button" disabled={!canReviewAvailability} onPress={reviewAvailability} style={{ minHeight: 48, justifyContent: 'center' }}><Txt v="caption" color="muted">Unverified &gt;7d · Review availability</Txt></Pressable>}
@@ -129,6 +131,7 @@ export function PropertyCard({ item, selected, onSelect, compact = false }: { it
         elevation: 0,
       }}
     >
+      <Txt v="caption" color="muted">{inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}</Txt>
       {!!inventoryAvailabilityDate(item) && (
         <Txt v="caption" color="muted">
           Available from: {inventoryDateLabel(inventoryAvailabilityDate(item)!)}

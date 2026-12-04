@@ -15,6 +15,9 @@ export function LandingMotion() {
     const hero = root.querySelector<HTMLElement>('.biq-hero-canvas');
     const preview = root.querySelector<HTMLElement>('.biq-hero-art');
     const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-biq-reveal]'));
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-biq-scroll]'));
+    const visibleScenes = new Set<HTMLElement>();
+    let sceneObserver: IntersectionObserver | undefined;
     let observer: IntersectionObserver | undefined;
     let frame = 0;
     let entranceFrame = 0;
@@ -30,6 +33,13 @@ export function LandingMotion() {
       const depth = heroBounds && !preference.matches && !document.hidden
         ? Math.max(0, Math.min(1, -heroBounds.top / heroBounds.height)) : 0;
       root.style.setProperty('--biq-hero-depth', String(depth));
+      if (!preference.matches && !document.hidden) {
+        for (const scene of visibleScenes) {
+          const box = scene.getBoundingClientRect();
+          const position = Math.max(0, Math.min(1, (window.innerHeight - box.top) / (window.innerHeight + box.height)));
+          scene.style.setProperty('--biq-scene-progress', String(position));
+        }
+      }
     }
 
     function scheduleProgress() {
@@ -103,6 +113,7 @@ export function LandingMotion() {
         window.cancelAnimationFrame(frame);
         frame = 0;
         root?.style.setProperty('--biq-hero-depth', '0');
+        for (const scene of scenes) scene.style.removeProperty('--biq-scene-progress');
       } else scheduleProgress();
     }
     function closeMenu(event: KeyboardEvent) {
@@ -112,6 +123,15 @@ export function LandingMotion() {
       menu?.querySelector<HTMLElement>('summary')?.focus();
     }
 
+    sceneObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const scene = entry.target as HTMLElement;
+        if (entry.isIntersecting) visibleScenes.add(scene);
+        else visibleScenes.delete(scene);
+      }
+      scheduleProgress();
+    }, {rootMargin: '120px 0px'});
+    for (const scene of scenes) sceneObserver.observe(scene);
     configureMotion();
     updateProgress();
     preference.addEventListener('change', configureMotion);
@@ -127,6 +147,9 @@ export function LandingMotion() {
     root.addEventListener('click', navigateSection);
     return () => {
       observer?.disconnect();
+      sceneObserver?.disconnect();
+      visibleScenes.clear();
+      for (const scene of scenes) scene.style.removeProperty('--biq-scene-progress');
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(entranceFrame);
       preference.removeEventListener('change', configureMotion);

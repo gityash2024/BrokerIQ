@@ -15,6 +15,7 @@ import {
   hasDelegatedAccess,
   isAvailableInventoryGroup,
   inventoryPossessionLabel,
+  inventoryCreatedLabel,
   inventoryAvailabilityDate,
   inventoryAvailabilityLabel,
   lastSurveyNoAnswer,
@@ -510,6 +511,9 @@ export function InventoryFoldersPage({
                     {item.propertyCode && <p className="text-xs text-muted">{item.propertyCode}</p>}
                     <p className="text-sm text-muted">
                       {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
+                    </p>
+                    <p className="text-xs text-muted">
+                      {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
                     </p>
                   </div>
                 </Link>

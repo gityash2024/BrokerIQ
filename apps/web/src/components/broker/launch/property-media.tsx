@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { api, assertAccountContext, captureAccountContext, compressImage, errorMessage, uploadFile } from '@/lib/api';
 import { img } from '@/lib/utils';
-import { propertyVideoContentType, shareablePropertyPhotoUrls, type PropertyVideoStatus, type PropertyVideoUpload } from '@brokeriq/shared';
+import { propertyVideoContentType, shareablePropertyPhotoUrls, type PropertyVideoStatus, type PropertyVideoUpload, type UnfinishedPropertyVideo } from '@brokeriq/shared';
 
 export function PropertyMedia({
   urls,
@@ -166,6 +166,22 @@ export function PropertyMedia({
       running.current = false;
       setPending(false);
       onUploading?.(false);
+    }
+  }
+
+  async function clearStaleExtractions() {
+    const ownerContext = captureAccountContext();
+    setPending(true);
+    setError('');
+    try {
+      const rows = await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext });
+      const stale = rows.filter((row) => Date.now() - new Date(row.createdAt).getTime() > 10 * 60_000);
+      await Promise.all(stale.map((row) => api(`/media/property-video/${row.id}`, { method: 'DELETE', ownerContext })));
+      setError(stale.length ? 'Stale extraction cleared. Try the video again.' : 'Current extraction is still active. Try again when it finishes.');
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setPending(false);
     }
   }
 
@@ -339,9 +355,10 @@ export function PropertyMedia({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-rose-600">
-          {error}
-        </p>
+        <div role="alert" className="space-y-2 text-sm text-rose-600">
+          <p>{error}</p>
+          {error.includes('Complete or cancel') && <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => void clearStaleExtractions()}>Clear stale extraction</Button>}
+        </div>
       )}
       <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)} title={preview?.label} size="xl">
         {preview &&

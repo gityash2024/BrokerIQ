@@ -9,6 +9,7 @@ import {
   hasDelegatedAccess,
   isAvailableInventoryGroup,
   inventoryPossessionLabel,
+  inventoryCreatedLabel,
   inventoryAvailabilityDate,
   inventoryAvailabilityLabel,
   lastSurveyNoAnswer,
@@ -370,6 +371,9 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 {!survey && <Txt v="bodyStrong">{inventoryPrice(item)}</Txt>}
                 <Txt color="brand" v="bodyStrong" numberOfLines={2} onPress={() => router.push(`/inventory/${item.id}`)}>
                   {inventoryCardTitle(item)}
+                </Txt>
+                <Txt v="caption" color="muted">
+                  {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
                 </Txt>
                 <Row gap={8} wrap>
                   <Txt v="caption" color="muted" style={{ flex: 1 }}>

@@ -6,7 +6,7 @@ import { InventoryRowActions } from './inventory-row-actions';
 import { InventoryBulkActions } from './inventory-bulk-actions';
 import { InventoryFolderControls, useInventoryFolderDefinitions } from './inventory-folder-controls';
 import { LoadingArtwork } from '@/components/ui/request-loader';
-import { inventoryAvailabilityDate, inventoryDateLabel, inventoryTitle, inventoryPrice, readableValue, floorLabel } from '@brokeriq/shared';
+import { inventoryAvailabilityDate, inventoryDateLabel, inventoryTitle, inventoryPrice, readableValue, floorLabel, inventoryPossessionLabel, inventoryCreatedLabel } from '@brokeriq/shared';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useState, useEffect } from 'react';
@@ -417,6 +417,9 @@ function LedgerInner() {
                   {!!inventoryAvailabilityDate(item) && (
                     <p className="mt-2 text-xs text-muted">Available from: {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</p>
                   )}
+                  <p className="mt-1 text-xs text-muted">
+                    {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+                  </p>
                   <div className="mt-2.5 flex items-baseline gap-1.5">
                     <span className="font-display text-lg font-semibold tracking-tight text-fg">{inventoryPrice(item)}</span>
                   </div>

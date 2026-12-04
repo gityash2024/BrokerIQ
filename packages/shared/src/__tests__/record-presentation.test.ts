@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inventoryConfigurationLabel, inventoryFactGroups, inventoryPrice, ownerChangeSummary } from '../inventory-presentation';
+import { inventoryConfigurationLabel, inventoryCreatedLabel, inventoryFactGroups, inventoryPrice, ownerChangeSummary } from '../inventory-presentation';
 import { directoryProfile, type DirectoryRecord } from '../directory-profile';
 import type { LedgerItem } from '../inventory';
 
@@ -28,6 +28,14 @@ test('calendar facts and owner review summaries use day/month/year without chang
   const invalid = inventoryFactGroups({ details: { possessionDate: '2026-02-30' } } as unknown as LedgerItem);
   assert.equal(invalid[0].facts[0].value, '2026-02-30');
   assert.equal(ownerChangeSummary({ details: { possessionDate: null } })[0].display, 'Cleared');
+});
+
+test('inventory timelines show created and optional possession dates without inventing either value', () => {
+  const facts = inventoryFactGroups({ createdAt: '2026-12-05T10:00:00.000Z', details: {} } as unknown as LedgerItem)
+    .flatMap((group) => group.facts);
+  assert.ok(facts.some((fact) => fact.label === 'Created on' && fact.value === '05/12/2026'));
+  assert.equal(facts.some((fact) => fact.label === 'Possession date'), false);
+  assert.equal(inventoryCreatedLabel({ createdAt: '2026-12-05T10:00:00.000Z' }), 'Created: 05/12/2026');
 });
 
 const record: DirectoryRecord = {

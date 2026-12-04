@@ -130,6 +130,14 @@ export class PropertyVideoService implements OnModuleInit {
     const signed = this.storage.presign('propertyvideo', contentType, user.id);
     const record = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`property-video:${user.id}`}))`;
+      // A crashed client can leave PROCESSING rows behind. Extraction is bounded
+      // to roughly a minute, so a ten-minute-old row is safe to recover while a
+      // recent worker keeps its slot and its source intact.
+      const staleBefore = new Date(Date.now() - 10 * 60_000);
+      await tx.propertyVideoExtraction.updateMany({
+        where: { userId: user.id, expiresAt: { gt: new Date() }, createdAt: { lt: staleBefore }, state: { in: ['AWAITING_UPLOAD', 'PROCESSING', 'READY'] } },
+        data: { state: 'CANCELLED', expiresAt: new Date(Date.now() + 10 * 60_000) },
+      });
       const open = await tx.propertyVideoExtraction.count({
         where: { userId: user.id, expiresAt: { gt: new Date() }, state: { in: ['AWAITING_UPLOAD', 'PROCESSING', 'READY'] } },
       });
@@ -139,6 +147,15 @@ export class PropertyVideoService implements OnModuleInit {
       });
     });
     return { id: record.id, uploadUrl: signed.uploadUrl, headers: signed.headers, maxBytes: signed.maxBytes };
+  }
+
+  async unfinished(user: RequestUser) {
+    return this.db.propertyVideoExtraction.findMany({
+      where: { userId: user.id, organizationId: user.orgId ?? null, expiresAt: { gt: new Date() }, state: { in: ['AWAITING_UPLOAD', 'PROCESSING', 'READY', 'SAVED'] } },
+      select: { id: true, state: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
   }
 
   async start(id: string, user: RequestUser) {
@@ -169,7 +186,7 @@ export class PropertyVideoService implements OnModuleInit {
             }),
           )
         : [];
-    return { state: row.state, aiVerified: row.aiVerified, frames };
+    return { state: row.state, aiVerified: row.aiVerified, frames, ...(row.state === 'SAVED' ? { urls: row.urls } : {}) };
   }
 
   async save(id: string, indices: number[], user: RequestUser) {
@@ -205,15 +222,15 @@ export class PropertyVideoService implements OnModuleInit {
   async cancel(id: string, user: RequestUser) {
     const row = await this.require(id, user);
     if (row.state === 'SAVED') return this.complete(id, user);
-    if (row.state !== 'PROCESSING') {
-      const changed = await this.db.propertyVideoExtraction.updateMany({
-        where: { id, state: row.state },
-        data: { state: 'CANCELLED', expiresAt: new Date(Date.now() + 10 * 60_000) },
-      });
-      if (changed.count) await this.removeTemporary(row);
-      return { ok: true };
-    }
-    throw new ConflictException('Wait until extraction finishes before cancelling.');
+    const changed = await this.db.propertyVideoExtraction.updateMany({
+      where: { id, state: row.state },
+      data: { state: 'CANCELLED', expiresAt: new Date(Date.now() + 10 * 60_000) },
+    });
+    // A running worker may already be reading the source. It cleans up its own
+    // generated frames after observing the cancelled state; the scheduled TTL
+    // cleanup covers a worker that was interrupted before reaching that point.
+    if (changed.count && row.state !== 'PROCESSING') await this.removeTemporary(row);
+    return { ok: true };
   }
 
   private async verify(frames: Buffer[], row: { organizationId: string | null; userId: string }) {
@@ -267,10 +284,11 @@ export class PropertyVideoService implements OnModuleInit {
       await this.storage.store(key, 'image/jpeg', data);
       frameKeys.push(key);
     }
-    await this.db.propertyVideoExtraction.updateMany({
+    const written = await this.db.propertyVideoExtraction.updateMany({
       where: { id, state: 'PROCESSING' },
       data: { state: frameKeys.length ? 'READY' : 'FAILED', frameKeys, aiVerified: Boolean(verified?.length) },
     });
+    if (!written.count) await this.removeTemporary({ sourceKey: row.sourceKey, frameKeys });
   }
 
   private async removeTemporary(row: { sourceKey: string; frameKeys: string[] }) {

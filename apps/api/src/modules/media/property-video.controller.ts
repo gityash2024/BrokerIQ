@@ -13,6 +13,11 @@ const selection = z.object({ indices: z.array(z.number().int().min(0).max(MAX_PR
 export class PropertyVideoController {
   constructor(private readonly video: PropertyVideoService) {}
 
+  @Get()
+  unfinished(@CurrentUser() user: RequestUser) {
+    return this.video.unfinished(user);
+  }
+
   @Post()
   create(@Body(new ZodPipe(upload)) body: z.infer<typeof upload>, @CurrentUser() user: RequestUser) {
     return this.video.create(body.contentType, user);

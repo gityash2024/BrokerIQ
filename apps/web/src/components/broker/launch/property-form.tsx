@@ -367,7 +367,6 @@ export function PropertyForm({
         <DateInput
           type="date"
           name="details.possessionDate"
-          required={survey && !markRented && initial.availability !== 'RENTED'}
           defaultValue={typeof initial.details?.possessionDate === 'string' ? initial.details.possessionDate : ''}
           className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
         />

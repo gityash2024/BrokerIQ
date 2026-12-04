@@ -4,6 +4,7 @@ import { INVENTORY_PROPERTY_TYPES, PROPERTY_FIELDS, propertyDateSchema } from '.
 import { floorLabel } from './design';
 import { formatINR } from './utils';
 import { formatConnectSurveyValue } from './connect-survey';
+import { formatUiDate } from './input-controls';
 /** Accept the displayed code and the same code typed without its separator. */
 export function normalizePropertyCode(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -101,6 +102,7 @@ export function inventoryFactGroups(item: LedgerItem) {
   add('Location & configuration', 'Rooms', item.bhk ? `${item.bhk} ${item.roomKind || 'rooms'}` : item.roomKind === 'STUDIO' ? 'Studio' : null);
   add('Location & configuration', 'Furnishing', item.furnishing && readableValue(item.furnishing));
   add('Location & configuration', 'Area', item.area != null ? `${item.area} ${item.areaUnit?.replace(/_/g, ' ').toLowerCase() ?? ''}` : null);
+  if (item.createdAt) add('Record timeline', 'Created on', formatUiDate(item.createdAt));
   if (item.availability === 'AVAILABLE') {
     const since = inventoryDateSchema.safeParse(item.availableSince);
     add('Price & terms', 'Available since', since.success ? inventoryDateLabel(since.data) : 'Not recorded');
@@ -169,6 +171,11 @@ export function inventoryPossessionLabel(item: Pick<LedgerItem, 'availableSince'
   return available === 'Ready to move' ? 'Possession date not recorded' : available;
 }
 
+/** Creation is an audit timestamp in IST; possession remains a stored calendar date. */
+export function inventoryCreatedLabel(item: Pick<LedgerItem, 'createdAt'>) {
+  return `Created: ${item.createdAt ? formatUiDate(item.createdAt) : 'Not recorded'}`;
+}
+
 export function isPendingSurvey(item: Pick<LedgerItem, 'sourceType' | 'status'>) {
   return item.sourceType === 'SURVEY' && item.status === 'DRAFT';
 }
@@ -222,7 +229,10 @@ export type PropertyVideoStatus = {
   state: 'AWAITING_UPLOAD' | 'PROCESSING' | 'READY' | 'FAILED' | 'SAVED' | 'CANCELLED';
   frames: string[];
   aiVerified: boolean;
+  urls?: string[];
 };
+
+export type UnfinishedPropertyVideo = { id: string; state: PropertyVideoStatus['state']; createdAt: string };
 
 export type PropertyVideoUpload = { id: string; uploadUrl: string; headers: Record<string, string>; maxBytes: number };
 

@@ -209,6 +209,15 @@ describe('Property identity, watermark and video extraction', () => {
         .post('/api/media/property-video/' + upload.id + '/start')
         .set(auth())
         .expect(201);
+      const abandoned = await http().post('/api/media/property-video').set(auth()).send({ contentType: 'video/mp4' }).expect(201);
+      await http()
+        .put(new URL(abandoned.body.uploadUrl).pathname)
+        .set('Content-Type', 'video/mp4')
+        .send(await readFile(file))
+        .expect(200);
+      await http().post('/api/media/property-video/' + abandoned.body.id + '/start').set(auth()).expect(201);
+      await http().delete('/api/media/property-video/' + abandoned.body.id).set(auth()).expect(200);
+      expect((await db.propertyVideoExtraction.findUniqueOrThrow({ where: { id: abandoned.body.id } })).state).toBe('CANCELLED');
       await (app.get(PropertyVideoService) as any).extract(upload.id);
       const { body: result } = await http()
         .get('/api/media/property-video/' + upload.id)

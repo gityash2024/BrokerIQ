@@ -977,9 +977,6 @@ export class InventoryService {
     if (isSurvey) {
       if (!quickSurvey) {
         if (!effective.houseNo?.trim() || !effective.sector?.trim()) throw new BadRequestException('Survey needs a sector and house number');
-        const possession = (details ?? previous?.details)?.possessionDate;
-        if (!inventoryDateSchema.safeParse(possession).success && !(input.availability === 'RENTED' && input.status === 'RENTED'))
-          throw new BadRequestException('Choose the possession date for this survey');
       }
       if (!input.directoryMonth && !(input.availability === 'RENTED' && input.status === 'RENTED')) {
         data.status = 'DRAFT';
