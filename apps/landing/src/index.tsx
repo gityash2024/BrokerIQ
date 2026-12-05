@@ -60,7 +60,7 @@ const portalCards = [
 ] as const;
 
 function ReleaseTimestamp({ updatedAt }: { updatedAt?: string }) {
-  if (!updatedAt) return null;
+  if (!updatedAt || !Number.isFinite(new Date(updatedAt).getTime())) return null;
   const formatted = new Intl.DateTimeFormat('en-IN', {
     day: '2-digit',
     month: '2-digit',
@@ -87,7 +87,7 @@ export function BrokerIQLanding({
   apkUrl?: string;
   contact?: { email?: string; phone?: string; address?: string };
   checksum?: string;
-  releaseUpdates?: { user: string; broker: string; android: string };
+  releaseUpdates?: { user: string; broker: string; android: string; androidBuiltAt?: string; androidVersion?: string; androidBuild?: number };
 }) {
   return (
     <div className="biq-landing" style={{ '--biq-brand': BRAND.primary, '--biq-accent': BRAND.accent } as React.CSSProperties}>
@@ -131,9 +131,9 @@ export function BrokerIQLanding({
           <section className="biq-hero biq-wrap">
           <div className="biq-hero-copy" data-biq-reveal>
             <h1>
-              Properties. People.
+              Your brokerage,
               <br />
-              <em>One workspace.</em>
+              <em>organised.</em>
             </h1>
             <p className="biq-intro">
               Keep your inventory, client conversations and team’s next steps connected—on Web and Android.
@@ -144,14 +144,7 @@ export function BrokerIQLanding({
             </div>
             <p className="biq-small">Built for Gurugram real estate · हिंदी & English</p>
           </div>
-          <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
-            <div className="biq-hero-browser">
-              <div className="biq-browser-bar"><img src="/brand/mark-transparent-v2.png" width="18" height="18" alt="" /><span>BrokerIQ workspace</span><span>Web</span></div>
-              <img src="/product/ui125-web-broker-inventory.webp" alt="BrokerIQ property entry in the Web workspace; private details concealed" width="1440" height="1000" fetchPriority="high" />
-            </div>
-            <div className="biq-hero-phone"><img src="/product/ui125-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" /></div>
-            <figcaption>The same workspace, wherever the day takes you.</figcaption>
-          </figure>
+          <div className="biq-hero-proof" data-biq-reveal="surface"><p>One clear workspace for inventory, people and next steps.</p><div className="biq-hero-proof-line"><span>Web workspace</span><span>Android app</span><span>Gurugram teams</span></div></div>
         </section></div>
         <section id="portals" className="biq-portal-section biq-wrap" aria-labelledby="portals-title" tabIndex={-1}>
           <div className="biq-portal-heading" data-biq-reveal="heading"><h2 id="portals-title">Start where you need to.</h2><p>Find a rental, run your firm or manage your properties.</p></div>
@@ -166,6 +159,12 @@ export function BrokerIQLanding({
               </a>
             ))}
           </div>
+          {releaseUpdates && (
+            <dl className="biq-build-updates" aria-label="Latest build updates" data-no-i18n>
+              <div><dt>Web updated</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.broker} /></dd></div>
+              <div><dt>Android{releaseUpdates.androidVersion ? ` v${releaseUpdates.androidVersion}` : ''}{releaseUpdates.androidBuild ? ` · Build ${releaseUpdates.androidBuild}` : ''}</dt><dd>Built <ReleaseTimestamp updatedAt={releaseUpdates.androidBuiltAt || releaseUpdates.android} /></dd></div>
+            </dl>
+          )}
         </section>
         <section id="platform" className="biq-section biq-wrap" tabIndex={-1}>
           <div className="biq-section-heading" data-biq-reveal="heading">
