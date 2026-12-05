@@ -399,6 +399,7 @@ export const inventoryFilterSchema = z.object({
   availableView: z.literal('TRANSACTION_SECTOR').optional(),
   availableGroup: z.enum(['RENT', 'SALE', 'COMMERCIAL']).optional(),
   surveyShelf: z.enum(['PENDING', 'NO_ANSWER']).optional(),
+  hideEmptyFolders: z.literal('true').optional(),
   currentInventory: z.literal('true').optional(),
   folderYear: z
     .string()

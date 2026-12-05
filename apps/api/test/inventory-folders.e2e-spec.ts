@@ -545,6 +545,10 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     expect(empty.folders).toEqual(expect.arrayContaining([{ key: 'Sector 30', label: 'Sector 30', count: 0 }]));
 
     const folder = (await create('CUSTOM', 'Site captures')).body;
+    const emptyFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200)).body;
+    expect(emptyFiltered.folders.every(({ count }: { count: number }) => count > 0)).toBe(true);
+    expect(emptyFiltered.folders.some(({ key }: { key: string }) => key === 'Sector 30')).toBe(false);
+    expect(emptyFiltered.extraFolders ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ key: folder.id })]));
     const draft = { sector: 'Sec-30', photoUrl: 'https://inventory.example/survey-photo.jpg', customFolderId: folder.id };
     await api()
       .post('/api/inventory/survey-photo')
@@ -559,6 +563,9 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
         .expect(201)
     ).body;
     expect(saved).toMatchObject({ sector: 'Sector 30', customFolderId: folder.id });
+    const populatedFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200)).body;
+    expect(populatedFiltered.folders).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'Sector 30', count: 1 })]));
+    expect(populatedFiltered.extraFolders).toEqual(expect.arrayContaining([expect.objectContaining({ key: folder.id, count: 1 })]));
     const query = '/api/inventory?folderMode=SURVEY&customFolderId=' + folder.id;
     expect((await api().get(query).set(headers()).expect(200)).body.items.map(({ id }: { id: string }) => id)).toEqual([saved.id]);
     expect((await api().get(query).set(headers(outsider)).expect(200)).body.items).toEqual([]);
@@ -739,7 +746,10 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
 
   it('keeps Survey private, then promotes and rents the same property without losing possession or photos', async () => {
     const sparse = { survey: true, sector: 'Sector 57', houseNo: 'S-552', contacts: [{ phone: '9701188901', role: 'OWNER' }] };
-    await api().post('/api/inventory').set(headers(agent)).send(sparse).expect(400);
+    const withoutPossession = await api().post('/api/inventory').set(headers(agent)).send(sparse).expect(201);
+    expect(withoutPossession.body).toMatchObject({ sourceType: 'SURVEY', status: 'DRAFT', availability: 'UNKNOWN' });
+    expect(withoutPossession.body.details?.possessionDate).toBeUndefined();
+    await api().delete('/api/inventory/' + withoutPossession.body.id).set(headers(admin)).expect(200);
     const details = { possessionDate: '2027-01-05', petFriendly: false, foodPreference: 'VEGETARIAN_ONLY' };
     const photoUrls = ['https://inventory.example/property.jpg'];
     const create = await api()

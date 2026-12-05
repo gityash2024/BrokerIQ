@@ -515,7 +515,7 @@ export class InventoryService {
           })),
         );
       }
-      return { folders, years: [current.slice(0, 4)], photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)) };
+      return { folders: q.hideEmptyFolders === 'true' ? folders.filter(({ count }) => count > 0) : folders, years: [current.slice(0, 4)], photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)) };
     }
     const query = this.filterWhere(q, user, today);
     const root = this.filterWhere(
@@ -629,9 +629,9 @@ export class InventoryService {
       }
     }
     return {
-      folders,
+      folders: q.hideEmptyFolders === 'true' ? folders.filter(({ count }) => count > 0) : folders,
       years,
-      ...(extraFolders.length ? { extraFolders } : {}),
+      ...(extraFolders.length ? { extraFolders: q.hideEmptyFolders === 'true' ? extraFolders.filter(({ count }) => count > 0) : extraFolders } : {}),
       ...(photoCounts && { photoCounts }),
       ...(surveyCounts && { surveyCounts: { pending: surveyCounts[0], noAnswer: surveyCounts[1] } }),
     };

@@ -1,10 +1,10 @@
 import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, FlatList, Linking, ScrollView, Switch, View, useWindowDimensions} from 'react-native';
+import { Alert, BackHandler, FlatList, Linking, Pressable, ScrollView, Switch, View, useWindowDimensions} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Folder, Search, SlidersHorizontal } from 'lucide-react-native';
+import { CheckSquare, ChevronRight, Folder, Search, SlidersHorizontal, Square } from 'lucide-react-native';
 import {
   hasDelegatedAccess,
   isAvailableInventoryGroup,
@@ -62,6 +62,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const [recordActions, setRecordActions] = useState<LedgerItem | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [surveyShelf, setSurveyShelf] = useState<'PENDING' | 'NO_ANSWER'>('PENDING');
+  const [hideEmptyFolders, setHideEmptyFolders] = useState(false);
   const [selectedPath, setPath] = useState<InventoryFolder[]>([]);
   const kind = selectedPath[0]?.kind;
   const path = mode === 'AVAILABLE' && !kind && selectedPath.length && !isAvailableInventoryGroup(selectedPath[0]?.key) ? [] : selectedPath;
@@ -96,6 +97,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
     folderMode: mode,
     ...(mode === 'AVAILABLE' ? { availableView: 'TRANSACTION_SECTOR', availableGroup } : {}),
     surveyShelf: survey ? surveyShelf : undefined,
+    ...(hideEmptyFolders ? { hideEmptyFolders: 'true' } : {}),
     currentInventory: mode === 'AVAILABLE' ? 'true' : undefined,
     ...(kind === 'CUSTOM'
       ? { customFolderId: path[0].key }
@@ -247,6 +249,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   ]}
                 />
               )}
+              {!leaf && <Pressable accessibilityRole="checkbox" accessibilityLabel="Show only folders with properties" accessibilityState={{ checked: hideEmptyFolders }} onPress={() => setHideEmptyFolders((value) => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>{hideEmptyFolders ? <CheckSquare size={20} color={c.brand} /> : <Square size={20} color={c.muted} />}<Txt v="small" style={{ flex: 1 }}>Show only folders with properties</Txt></Pressable>}
               {survey && user?.role === 'BROKER_ADMIN' && (
                 <Button title={notesOpen ? 'Hide WhatsApp notes' : 'WhatsApp notes'} variant="secondary" onPress={() => setNotesOpen(!notesOpen)} />
               )}

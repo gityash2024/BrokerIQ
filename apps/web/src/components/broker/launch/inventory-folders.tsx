@@ -72,6 +72,7 @@ export function InventoryFoldersPage({
   const survey = mode === 'SURVEY';
   const [notesOpen, setNotesOpen] = useState(false);
   const [surveyShelf, setSurveyShelf] = useRouteState<'PENDING' | 'NO_ANSWER'>('inventory-folders.surveyShelf', 'PENDING');
+  const [hideEmptyFolders, setHideEmptyFolders] = useRouteState('inventory-folders.hideEmptyFolders', false);
   const [selectedPath, setPath] = useRouteState<InventoryFolder[]>(
     'inventory-folders.selectedPath',
     initialMode === 'SURVEY' && initialSector ? [{ key: initialSector, label: initialSector, count: 0 }] : [],
@@ -92,6 +93,7 @@ export function InventoryFoldersPage({
     folderMode: mode,
     ...(mode === 'AVAILABLE' ? { availableView: 'TRANSACTION_SECTOR', availableGroup } : {}),
     surveyShelf: survey ? surveyShelf : undefined,
+    ...(hideEmptyFolders ? { hideEmptyFolders: 'true' } : {}),
     currentInventory: mode === 'AVAILABLE' ? 'true' : undefined,
     ...(kind === 'CUSTOM'
       ? { customFolderId: path[0].key }
@@ -270,6 +272,7 @@ export function InventoryFoldersPage({
             )}
           </div>
         )}
+        {!leaf && <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideEmptyFolders} onChange={(event) => setHideEmptyFolders(event.target.checked)} />Show only folders with properties</label>}
         {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
           <div className="mt-3 space-y-2 rounded-xl border border-line p-3">
             {notes.isLoading && <p className="text-sm">Loading notes…</p>}
