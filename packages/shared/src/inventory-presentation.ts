@@ -226,7 +226,7 @@ export function propertyVideoContentType(type: string | null | undefined, name: 
 }
 
 export type PropertyVideoStatus = {
-  state: 'AWAITING_UPLOAD' | 'PROCESSING' | 'READY' | 'FAILED' | 'SAVED' | 'CANCELLED';
+  state: 'AWAITING_UPLOAD' | 'PROCESSING' | 'READY' | 'FAILED' | 'SAVED' | 'CANCELLED' | 'COMPLETED';
   frames: string[];
   aiVerified: boolean;
   urls?: string[];

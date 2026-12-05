@@ -633,7 +633,7 @@ export default function PropertyDetail() {
               />
             )}
             {/* Photos & Videos */}
-            {!!item.agentCoverPhotoUrl && !item.photoUrls?.length && (
+            {!!item.agentCoverPhotoUrl && (
               <NativeCard style={{ gap: 8 }}>
                 <Txt v="h3">Property cover photo</Txt>
                 <Pressable
@@ -659,9 +659,9 @@ export default function PropertyDetail() {
                 >
                   <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 14 }} />
                 </Pressable>
+                {item.agentCoverPhotoUrl === uri && <Txt v="caption">Agent cover photo</Txt>}
                 {canSetAgentCover && shareablePropertyPhotoUrls([uri]).length > 0 && (
                   <>
-                    {item.agentCoverPhotoUrl === uri && <Txt v="caption">Agent cover photo</Txt>}
                     <Button
                       title={item.agentCoverPhotoUrl === uri ? 'Remove agent cover photo' : `Set photo ${index + 1} as agent cover`}
                       variant="secondary"

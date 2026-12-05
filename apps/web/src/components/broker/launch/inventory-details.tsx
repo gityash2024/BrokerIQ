@@ -227,7 +227,7 @@ export function InventoryDetails({
           </section>
           {(!item.deletedAt || !!item.photoUrls?.length || !!item.videoUrls?.length) && (
             <div className="min-w-0 space-y-3 rounded-2xl border border-line p-4">
-              {item.agentCoverPhotoUrl && !item.photoUrls?.length ? (
+              {item.agentCoverPhotoUrl && (
                 <section aria-label="Property cover photo" className="space-y-3">
                   <h3 className="font-semibold">Property cover photo</h3>
                   <button type="button" aria-label="Preview property cover photo" className="w-full" onClick={() => setCoverOpen(true)}>
@@ -235,7 +235,8 @@ export function InventoryDetails({
                     <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="w-full rounded-xl object-contain" />
                   </button>
                 </section>
-              ) : (
+              )}
+              {(
                 (!item.deletedAt || !!item.photoUrls?.length) && (
                   <PropertyMedia
                     urls={item.photoUrls ?? []}

@@ -40,6 +40,7 @@ export function PropertyMedia({
   const attachedFrames = useRef(new Set<string>());
   const [extraction, setExtraction] = useState<{ id: string; result: PropertyVideoStatus; selected: number[] }>();
   const [pending, setPending] = useState(false);
+  const [unfinished, setUnfinished] = useState<UnfinishedPropertyVideo[] | null>(null);
   const [savingCover, setSavingCover] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState<{ url: string; label: string; video?: boolean } | null>(null);
@@ -100,6 +101,7 @@ export function PropertyMedia({
     onUploading?.(true);
     setError('');
     let id: string | undefined;
+    let uploadedSource = false;
     try {
       const contentType = propertyVideoContentType(file.type, file.name);
       if (!contentType || !file.size) throw new Error('Choose a nonempty MP4, MOV or WebM video.');
@@ -108,20 +110,11 @@ export function PropertyMedia({
       if (file.size > signed.maxBytes) throw new Error('Choose a video up to 100 MB.');
       const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: signed.headers, body: file });
       if (!response.ok) throw new Error('Video upload failed. Select it again.');
+      uploadedSource = true;
       await api(`/media/property-video/${id}/start`, { method: 'POST', ownerContext });
-      for (let attempt = 0; attempt < 75; attempt++) {
-        const result = await api<PropertyVideoStatus>(`/media/property-video/${id}`, { ownerContext });
-        if (result.state === 'READY') {
-          attachedFrames.current.clear();
-          setExtraction({ id, result, selected: result.frames.slice(0, limit - urls.length).map((_, index) => index) });
-          return;
-        }
-        if (result.state === 'FAILED') throw new Error('No usable photos were found. Try another video.');
-        await new Promise((resolve) => setTimeout(resolve, 2500));
-      }
-      throw new Error('Video extraction timed out. Try another video.');
+      await pollExtraction(id, ownerContext);
     } catch (cause) {
-      if (id) await api(`/media/property-video/${id}`, { method: 'DELETE', ownerContext }).catch(() => undefined);
+      if (id && !uploadedSource) await api(`/media/property-video/${id}`, { method: 'DELETE', ownerContext }).catch(() => undefined);
       setError(errorMessage(cause));
     } finally {
       running.current = false;
@@ -169,20 +162,54 @@ export function PropertyMedia({
     }
   }
 
-  async function clearStaleExtractions() {
+  async function pollExtraction(id: string, ownerContext: ReturnType<typeof captureAccountContext>) {
+    for (let attempt = 0; attempt < 75; attempt++) {
+      const result = await api<PropertyVideoStatus>(`/media/property-video/${id}`, { ownerContext });
+      if (result.state === 'READY' || result.state === 'SAVED') {
+        attachedFrames.current.clear();
+        const frames = result.state === 'SAVED' ? result.urls ?? [] : result.frames;
+        if (!frames.length) throw new Error('No photos are available in this extraction. Discard it and choose another video.');
+        const selectedFrames = result.state === 'SAVED' ? frames : frames.slice(0, limit - urls.length);
+        setExtraction({ id, result: { ...result, frames }, selected: selectedFrames.map((_, index) => index) });
+        setUnfinished(null);
+        return;
+      }
+      if (result.state === 'FAILED') throw new Error('No usable photos were found. Try another video.');
+      if (result.state === 'CANCELLED' || result.state === 'COMPLETED') throw new Error('This extraction has already been closed.');
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+    throw new Error('Extraction is taking longer than expected. Use Review unfinished extractions to resume it.');
+  }
+
+  async function reviewUnfinished() {
+    if (running.current || disabled) return;
     const ownerContext = captureAccountContext();
+    running.current = true;
     setPending(true);
     setError('');
     try {
-      const rows = await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext });
-      const stale = rows.filter((row) => Date.now() - new Date(row.createdAt).getTime() > 10 * 60_000);
-      await Promise.all(stale.map((row) => api(`/media/property-video/${row.id}`, { method: 'DELETE', ownerContext })));
-      setError(stale.length ? 'Stale extraction cleared. Try the video again.' : 'Current extraction is still active. Try again when it finishes.');
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      setPending(false);
-    }
+      setUnfinished(await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext }));
+    } catch (cause) { setError(errorMessage(cause)); }
+    finally { running.current = false; setPending(false); }
+  }
+
+  async function recoverExtraction(row: UnfinishedPropertyVideo, discard: boolean) {
+    if (running.current || disabled) return;
+    const ownerContext = captureAccountContext();
+    running.current = true;
+    setPending(true);
+    onUploading?.(true);
+    setError('');
+    try {
+      if (discard) {
+        await api(`/media/property-video/${row.id}`, { method: 'DELETE', ownerContext });
+        setUnfinished((rows) => rows?.filter(({ id }) => id !== row.id) ?? null);
+      } else {
+        if (row.state === 'AWAITING_UPLOAD' || row.state === 'PROCESSING') await api(`/media/property-video/${row.id}/start`, { method: 'POST', ownerContext });
+        await pollExtraction(row.id, ownerContext);
+      }
+    } catch (cause) { setError(errorMessage(cause)); }
+    finally { running.current = false; setPending(false); onUploading?.(false); }
   }
 
   return (
@@ -257,6 +284,15 @@ export function PropertyMedia({
           </>
         )}
       </div>
+      {!video && !disabled && !extraction && <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => void reviewUnfinished()}>Review unfinished extractions</Button>}
+      {unfinished && <div className="space-y-2" aria-label="Unfinished extractions">
+        <p className="text-sm text-muted">{unfinished.length ? 'Review photos before adding them to this property, or discard an unfinished extraction.' : 'No unfinished extractions.'}</p>
+        {unfinished.map((row, index) => <div key={row.id} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm">Extraction {index + 1} · {row.state.replaceAll('_', ' ').toLowerCase()}</span>
+          <Button type="button" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, false)}>Review extraction {index + 1}</Button>
+          <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, true)}>Discard extraction {index + 1}</Button>
+        </div>)}
+      </div>}
       {extraction && (
         <div className="space-y-2" aria-label="Review extracted property photos">
           <p className="text-sm text-muted">
@@ -269,7 +305,7 @@ export function PropertyMedia({
                   type="checkbox"
                   aria-label={`Keep photo ${index + 1}`}
                   checked={extraction.selected.includes(index)}
-                  disabled={pending || disabled}
+                  disabled={pending || disabled || extraction.result.state === 'SAVED'}
                   onChange={(event) => {
                     const checked = event.currentTarget.checked;
                     setExtraction(
@@ -322,9 +358,9 @@ export function PropertyMedia({
                   <img src={img(url, 480)} loading="lazy" alt={`Property photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
                 </button>
               )}
+              {!video && agentCoverPhotoUrl === url && <p className="px-2 pt-2 text-xs font-semibold">Agent cover photo</p>}
               {!video && onSetAgentCoverPhoto && shareablePropertyPhotoUrls([url]).length > 0 && (
                 <div className="flex flex-wrap items-center gap-1 p-2">
-                  {agentCoverPhotoUrl === url && <span className="text-xs font-semibold">Agent cover photo</span>}
                   <Button
                     type="button"
                     variant="secondary"
@@ -357,7 +393,6 @@ export function PropertyMedia({
       {error && (
         <div role="alert" className="space-y-2 text-sm text-rose-600">
           <p>{error}</p>
-          {error.includes('Complete or cancel') && <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => void clearStaleExtractions()}>Clear stale extraction</Button>}
         </div>
       )}
       <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)} title={preview?.label} size="xl">

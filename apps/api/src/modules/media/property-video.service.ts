@@ -130,14 +130,6 @@ export class PropertyVideoService implements OnModuleInit {
     const signed = this.storage.presign('propertyvideo', contentType, user.id);
     const record = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`property-video:${user.id}`}))`;
-      // A crashed client can leave PROCESSING rows behind. Extraction is bounded
-      // to roughly a minute, so a ten-minute-old row is safe to recover while a
-      // recent worker keeps its slot and its source intact.
-      const staleBefore = new Date(Date.now() - 10 * 60_000);
-      await tx.propertyVideoExtraction.updateMany({
-        where: { userId: user.id, expiresAt: { gt: new Date() }, createdAt: { lt: staleBefore }, state: { in: ['AWAITING_UPLOAD', 'PROCESSING', 'READY'] } },
-        data: { state: 'CANCELLED', expiresAt: new Date(Date.now() + 10 * 60_000) },
-      });
       const open = await tx.propertyVideoExtraction.count({
         where: { userId: user.id, expiresAt: { gt: new Date() }, state: { in: ['AWAITING_UPLOAD', 'PROCESSING', 'READY'] } },
       });
@@ -214,8 +206,10 @@ export class PropertyVideoService implements OnModuleInit {
 
   async complete(id: string, user: RequestUser) {
     const row = await this.require(id, user);
+    if (row.state === 'COMPLETED') return { ok: true };
     if (row.state !== 'SAVED') throw new ConflictException('Save the selected photos before completing extraction.');
     await this.removeTemporary(row);
+    await this.db.propertyVideoExtraction.updateMany({ where: { id, state: 'SAVED' }, data: { state: 'COMPLETED' } });
     return { ok: true };
   }
 
