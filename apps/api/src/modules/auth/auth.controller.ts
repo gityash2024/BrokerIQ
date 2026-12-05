@@ -10,6 +10,7 @@ import {
   refreshSchema,
   registerSchema,
   resetPasswordSchema,
+  type AuthUser,
 } from '@brokeriq/shared';
 import { AuthService } from './auth.service';
 import { CurrentUser, Public, type RequestUser } from '../../common/decorators';
@@ -35,7 +36,19 @@ export class AuthController {
   @HttpCode(200)
   @Post('login')
   login(@Body(new ZodPipe(loginSchema)) body: z.infer<typeof loginSchema>, @Req() req: any) {
-    return this.auth.login(body.email, body.password, meta(req));
+    return this.auth.login(body.email, body.password, meta(req), body.client === 'mobile' ? 'MOBILE' : undefined);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('login/select-role')
+  selectRole(
+    @Body(new ZodPipe(z.object({ challenge: z.string().min(32).max(4096), role: z.enum(['SUPER_ADMIN', 'BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT', 'PROPERTY_OWNER', 'USER', 'MODERATOR', 'SUPPORT']) }).strict()))
+    body: { challenge: string; role: AuthUser['role'] },
+    @Req() req: any,
+  ) {
+    return this.auth.selectLoginRole(body.challenge, body.role, meta(req));
   }
 
   @Public()
@@ -82,7 +95,7 @@ export class AuthController {
   @HttpCode(200)
   @Post('google')
   google(@Body(new ZodPipe(googleLoginSchema)) body: z.infer<typeof googleLoginSchema>, @Req() req: any) {
-    return this.auth.google(body.idToken, body.accountType, meta(req), body.inviteCode, body.ref);
+    return this.auth.google(body.idToken, body.accountType, meta(req), body.inviteCode, body.ref, body.client === 'mobile');
   }
 
   @Public()

@@ -41,6 +41,7 @@ function GoogleButton({
   useEffect(() => {
     if (res?.type === 'success' && res.params.id_token)
       post<AuthResponse>('/auth/google', {
+        client: 'mobile',
         idToken: res.params.id_token,
         accountType,
         inviteCode: accountType === 'BROKER' && inviteCode ? inviteCode : undefined,
@@ -123,9 +124,9 @@ export default function Login() {
     });
   const verifyOtp = () =>
     run(async () =>
-      done(await post<AuthResponse>('/auth/otp/verify', { email: f.email.trim(), code: f.code, name: f.name || undefined, accountType, inviteCode: invite })),
+      done(await post<AuthResponse>('/auth/otp/verify', { email: f.email.trim(), code: f.code, name: f.name || undefined, accountType, inviteCode: invite, client: 'mobile' })),
     );
-  const login = () => run(async () => done(await post<AuthResponse>('/auth/login', { email: f.email.trim(), password: f.password })));
+  const login = () => run(async () => done(await post<AuthResponse>('/auth/login', { email: f.email.trim(), password: f.password, client: 'mobile' })));
   const signup = () =>
     run(async () =>
       done(

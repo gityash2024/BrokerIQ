@@ -72,7 +72,7 @@ async function main() {
   }
   const prisma = new PrismaClient();
   try {
-    const broker = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const broker = await prisma.user.findFirst({ where: { email: email.toLowerCase(), role: 'BROKER_ADMIN', deletedAt: null } });
     if (!broker || broker.role !== 'BROKER_ADMIN' || !broker.organizationId) throw new Error('An existing broker admin firm is required');
     const firm = await prisma.organization.findUniqueOrThrow({ where: { id: broker.organizationId } });
     if (firm.status !== 'ACTIVE') throw new Error('Firm is inactive');

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
-import type { AuthResponse, SessionLimitChallenge, LoginOtpChallenge } from '@brokeriq/shared';
+import type { AuthResponse, SessionLimitChallenge, LoginOtpChallenge, LoginRoleChallenge, AuthUser } from '@brokeriq/shared';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { homeFor, useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
@@ -24,6 +24,7 @@ function LoginInner() {
   const { t } = useI18n();
   const [factor, setFactor] = useState<LoginOtpChallenge | null>(null);
   const [selection, setSelection] = useState<SessionLimitChallenge | null>(null);
+  const [roleSelection, setRoleSelection] = useState<LoginRoleChallenge | null>(null);
   const { app } = useConfig();
   const router = useRouter();
   const sp = useSearchParams();
@@ -68,6 +69,7 @@ function LoginInner() {
         setPassword('');
         setShowPassword(false);
       } else if (e instanceof ApiError && e.body.code === 'SESSION_LIMIT_REACHED') setSelection(e.body.details as SessionLimitChallenge);
+      else if (e instanceof ApiError && e.body.code === 'LOGIN_ROLE_REQUIRED') setRoleSelection(e.body.details as LoginRoleChallenge);
       else toast.error(errorMessage(e));
     } finally {
       setLoading(false);
@@ -137,6 +139,41 @@ function LoginInner() {
           <Button variant="secondary" disabled={loading} onClick={() => setSelection(null)}>
             {t('Cancel')}
           </Button>
+        </div>
+      </Dialog>
+      <Dialog
+        open={!!roleSelection}
+        onOpenChange={(open) => {
+          if (!open && !loading) setRoleSelection(null);
+        }}
+        title="Choose your workspace"
+        description="This email has access to more than one BrokerIQ workspace."
+      >
+        <div className="space-y-3">
+          {roleSelection?.roles.map((option) => (
+            <Button
+              key={`${option.role}-${option.organization?.id ?? 'platform'}`}
+              className="flex h-auto w-full items-start justify-between gap-4 p-4 text-left"
+              loading={loading}
+              onClick={() =>
+                run(async () => {
+                  const result = await api<AuthResponse>('/auth/login/select-role', {
+                    method: 'POST',
+                    auth: false,
+                    body: { challenge: roleSelection.challenge, role: option.role as AuthUser['role'] },
+                  });
+                  setRoleSelection(null);
+                  done(result);
+                })
+              }
+            >
+              <span>
+                <span className="block font-semibold">{option.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Broker Admin'}</span>
+                <span className="mt-1 block text-sm font-normal opacity-80">{option.organization?.name ?? 'BrokerIQ platform workspace'}</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </Button>
+          ))}
         </div>
       </Dialog>
       {!emailCodeStep && (

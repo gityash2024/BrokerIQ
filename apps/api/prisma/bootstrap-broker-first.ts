@@ -21,21 +21,15 @@ async function main() {
     const unexpected = await tx.user.count({ where: { email: { notIn: [adminEmail, brokerEmail] } } });
     if (unexpected) throw new Error('Bootstrap refuses to reset an existing business database');
     await tx.user.updateMany({ where: { email: adminEmail, role: 'SUPER_ADMIN', passwordHash: null }, data: { passwordHash: adminHash, name: 'Yash' } });
-    await tx.user.upsert({
-      where: { email: adminEmail },
-      create: { email: adminEmail, name: 'Yash', role: 'SUPER_ADMIN', emailVerified: true, passwordHash: adminHash },
-      update: {},
-    });
+    if (!(await tx.user.findFirst({ where: { email: adminEmail, role: 'SUPER_ADMIN' } })))
+      await tx.user.create({ data: { email: adminEmail, name: 'Yash', role: 'SUPER_ADMIN', emailVerified: true, passwordHash: adminHash } });
     const firm = await tx.organization.upsert({
       where: { slug: 'olive-state' },
       create: { name: 'Olive State', slug: 'olive-state', email: brokerEmail, onboarded: true, weeklyReport: false },
       update: {},
     });
-    await tx.user.upsert({
-      where: { email: brokerEmail },
-      create: { email: brokerEmail, name: 'Rahul Upadhyay', role: 'BROKER_ADMIN', emailVerified: true, organizationId: firm.id, passwordHash: brokerHash },
-      update: {},
-    });
+    if (!(await tx.user.findFirst({ where: { email: brokerEmail, role: 'BROKER_ADMIN' } })))
+      await tx.user.create({ data: { email: brokerEmail, name: 'Rahul Upadhyay', role: 'BROKER_ADMIN', emailVerified: true, organizationId: firm.id, passwordHash: brokerHash } });
     const plan = await tx.plan.findFirst({ where: { priceMonthly: 0, isActive: true }, orderBy: { sortOrder: 'asc' } });
     if (plan)
       await tx.subscription.upsert({ where: { organizationId: firm.id }, create: { organizationId: firm.id, planId: plan.id, status: 'ACTIVE' }, update: {} });

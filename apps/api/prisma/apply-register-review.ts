@@ -61,8 +61,8 @@ async function main() {
   }
   const prisma = new PrismaClient();
   try {
-    const broker = await prisma.user.findUniqueOrThrow({ where: { email: brokerEmail.toLowerCase() }, include: { organization: true } });
-    const reviewer = await prisma.user.findUniqueOrThrow({ where: { email: reviewerEmail.toLowerCase() } });
+    const broker = await prisma.user.findFirstOrThrow({ where: { email: brokerEmail.toLowerCase(), role: 'BROKER_ADMIN' }, include: { organization: true } });
+    const reviewer = await prisma.user.findFirstOrThrow({ where: { email: reviewerEmail.toLowerCase(), role: 'SUPER_ADMIN' } });
     if (
       broker.role !== 'BROKER_ADMIN' ||
       broker.status !== 'ACTIVE' ||

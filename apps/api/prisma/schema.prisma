@@ -431,7 +431,7 @@ model User {
   restrictions        String[]
   id                  String     @id @default(cuid())
   name                String
-  email               String     @unique
+  email               String
   phone               String?
   passwordHash        String?
   sessionVersion      Int        @default(0)
@@ -456,6 +456,8 @@ model User {
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
   deletedAt           DateTime?
+
+  @@unique([email, role])
 
   organization   Organization?   @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   refreshTokens  RefreshToken[]

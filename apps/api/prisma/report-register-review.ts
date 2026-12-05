@@ -9,7 +9,7 @@ async function main() {
   if (!email || !/^[a-f0-9]{64}$/.test(sourceSha256 ?? '')) throw new Error('Broker email and source SHA256 required');
   const prisma = new PrismaClient();
   try {
-    const broker = await prisma.user.findUniqueOrThrow({ where: { email: email.toLowerCase() } });
+    const broker = await prisma.user.findFirstOrThrow({ where: { email: email.toLowerCase(), role: 'BROKER_ADMIN' } });
     if (broker.role !== 'BROKER_ADMIN' || !broker.organizationId) throw new Error('Broker firm required');
     const batch = await prisma.importBatch.findUniqueOrThrow({
       where: { organizationId_sourceType_sourceHash: { organizationId: broker.organizationId, sourceType: 'PDF_REGISTER', sourceHash: sourceSha256 } },

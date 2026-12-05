@@ -166,7 +166,7 @@ import { brokerTeamResponseSchema } from '@brokeriq/shared';
     expect([400, 401]).toContain(results.find((r) => r.status !== 201)?.status);
     const accepted = await db.invite.findMany({ where: { email: address, acceptedAt: { not: null } } });
     expect(accepted).toHaveLength(1);
-    expect(await db.user.findUniqueOrThrow({ where: { email: address } })).toMatchObject({ organizationId: accepted[0].organizationId, role: 'BROKER_AGENT' });
+    expect(await db.user.findFirstOrThrow({ where: { email: address } })).toMatchObject({ organizationId: accepted[0].organizationId, role: 'BROKER_AGENT' });
   });
 
   it('keeps agent list filters and task assignments inside their access scope', async () => {

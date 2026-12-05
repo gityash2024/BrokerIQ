@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import type { Organization, User, Prisma } from '@prisma/client';
-import { ErrorCode, slugify, type AuthResponse, type AuthUser, type RegisterInput } from '@brokeriq/shared';
+import { ErrorCode, slugify, type AuthResponse, type AuthUser, type LoginRoleChallenge, type RegisterInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { MailService } from '../../core/mail/mail.service';
@@ -48,23 +48,29 @@ export class AuthService implements OnApplicationBootstrap {
 
   /** Ensure the Super Admin from env exists (idempotent). */
   async onApplicationBootstrap() {
-    const { SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD, SUPER_ADMIN_NAME } = env();
-    if (!SUPER_ADMIN_EMAIL) return;
-    const email = SUPER_ADMIN_EMAIL.toLowerCase();
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (!existing) {
+    const { SUPER_ADMIN_EMAIL, SUPER_ADMIN_EMAILS, SUPER_ADMIN_PASSWORD, SUPER_ADMIN_NAME } = env();
+    const emails = [SUPER_ADMIN_EMAIL, ...(SUPER_ADMIN_EMAILS?.split(',') ?? [])]
+      .map((value) => (value ?? '').trim().toLowerCase())
+      .filter(Boolean)
+      .filter((value, index, all) => all.indexOf(value) === index);
+    for (const email of emails) {
+      const existing = await this.prisma.user.findMany({ where: { email }, orderBy: { createdAt: 'asc' } });
+      const superAdmin = existing.find((user) => user.role === 'SUPER_ADMIN');
+      if (superAdmin) {
+        if (!superAdmin.emailVerified) await this.prisma.user.update({ where: { id: superAdmin.id }, data: { emailVerified: true } });
+        continue;
+      }
+      const passwordHash = existing.find((user) => user.passwordHash)?.passwordHash ?? (SUPER_ADMIN_PASSWORD ? await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12) : null);
       await this.prisma.user.create({
         data: {
           email,
-          name: SUPER_ADMIN_NAME,
+          name: existing[0]?.name ?? SUPER_ADMIN_NAME,
           role: 'SUPER_ADMIN',
           emailVerified: true,
-          passwordHash: SUPER_ADMIN_PASSWORD ? await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12) : null,
+          passwordHash,
         },
       });
       this.logger.log(`Super Admin created: ${email}`);
-    } else if (existing.role !== 'SUPER_ADMIN') {
-      await this.prisma.user.update({ where: { id: existing.id }, data: { role: 'SUPER_ADMIN', organizationId: null } });
     }
   }
 
@@ -325,7 +331,7 @@ export class AuthService implements OnApplicationBootstrap {
       throw new ForbiddenException('Public signup is disabled. Ask Super Admin for an invitation.');
     const invite = input.accountType === 'BROKER' ? await this.brokerGate(input.inviteCode) : null;
     if (invite?.email && invite.email.toLowerCase() !== input.email.toLowerCase()) throw new ForbiddenException('Invitation belongs to another email');
-    const exists = await this.prisma.user.findUnique({ where: { email: input.email } });
+    const exists = await this.prisma.user.findFirst({ where: { email: input.email, deletedAt: null } });
     if (exists) throw new AppException(HttpStatus.CONFLICT, ErrorCode.CONFLICT, 'इस email से account पहले से है — login करें।');
     const passwordHash = await bcrypt.hash(input.password, 12);
     const user = await this.prisma.$transaction(async (tx) => {
@@ -358,18 +364,66 @@ export class AuthService implements OnApplicationBootstrap {
       .catch(() => undefined);
   }
 
-  async login(email: string, password: string, meta: ClientMeta) {
+  async login(email: string, password: string, meta: ClientMeta, requestedRole?: 'MOBILE') {
     const app = await this.settings.getAppConfig();
     if (!app.auth.allowPasswordLogin) throw new ForbiddenException('Password login बंद है।');
     await this.access.assertNotBlocked({ email, ip: meta.ip });
-    const user = await this.findUser({ email });
-    if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
+    const users = await this.prisma.user.findMany({ where: { email, deletedAt: null }, include: { organization: true }, orderBy: { createdAt: 'asc' } });
+    const matching = [] as UserWithOrg[];
+    for (const candidate of users) {
+      if (candidate.passwordHash && (await bcrypt.compare(password, candidate.passwordHash))) matching.push(candidate);
+    }
+    if (!matching.length) {
       throw new UnauthorizedException('Email या password गलत है');
     }
+    return this.finishLogin(matching, 'PASSWORD', meta, requestedRole === 'MOBILE');
+  }
+
+  private async finishLogin(users: UserWithOrg[], method: 'PASSWORD' | 'GOOGLE' | 'OTP', meta: ClientMeta, mobile = false) {
+    const candidates = mobile ? users.filter((user) => user.role !== 'SUPER_ADMIN') : users;
+    if (!candidates.length) throw new ForbiddenException('इस account का workspace Web पर उपलब्ध है।');
+    if (mobile || candidates.length === 1) {
+      const user = candidates.find((candidate) => candidate.role === 'BROKER_ADMIN') ?? candidates[0];
+      return this.finishSelectedLogin(user, method, meta);
+    }
+    const challenge = this.jwt.sign(
+      {
+        purpose: 'login-role-selection', method,
+        accounts: candidates.map((user) => ({ id: user.id, credential: sha256(`${user.sessionVersion}:${user.passwordHash ?? ''}:${user.role}:${user.organizationId ?? ''}`) })),
+        client: sha256(meta.userAgent?.slice(0, 250) ?? ''), nonce: randomToken(12),
+      },
+      { secret: env().JWT_REFRESH_SECRET, expiresIn: '2m' },
+    );
+    const details: LoginRoleChallenge = {
+      challenge,
+      roles: candidates.map((candidate) => ({ role: candidate.role, organization: this.toAuthUser(candidate).organization })),
+    };
+    throw new AppException(HttpStatus.CONFLICT, ErrorCode.LOGIN_ROLE_REQUIRED, 'इस email के लिए workspace चुनें।', details);
+  }
+
+  private async finishSelectedLogin(user: UserWithOrg, method: 'PASSWORD' | 'GOOGLE' | 'OTP', meta: ClientMeta) {
     this.assertEligible(user);
-    if (this.requiresLoginEmailOtp(app.auth.requireLoginEmailOtp, user)) return this.loginVerification.start(user, 'PASSWORD', meta);
-    await this.audit.log({ id: user.id, role: user.role, orgId: user.organizationId }, 'auth.login', 'User', user.id, { method: 'password' }, meta.ip);
+    await this.access.assertNotBlocked({ email: user.email, phone: user.phone, ip: meta.ip });
+    const app = await this.settings.getAppConfig();
+    if (method !== 'OTP' && this.requiresLoginEmailOtp(app.auth.requireLoginEmailOtp, user)) return this.loginVerification.start(user, method, meta);
+    await this.audit.log({ id: user.id, role: user.role, orgId: user.organizationId }, 'auth.login', 'User', user.id, { method: method.toLowerCase() }, meta.ip);
     return this.issue(user, meta);
+  }
+
+  async selectLoginRole(challenge: string, role: AuthUser['role'], meta: ClientMeta) {
+    let payload: { purpose?: string; accounts?: Array<{ id: string; credential: string }>; method?: 'PASSWORD' | 'GOOGLE' | 'OTP'; client?: string };
+    try {
+      payload = this.jwt.verify(challenge, { secret: env().JWT_REFRESH_SECRET });
+    } catch {
+      throw new UnauthorizedException('Workspace selection expire हो गया। फिर से login करें।');
+    }
+    if (payload.purpose !== 'login-role-selection' || !payload.accounts?.length || !['PASSWORD', 'GOOGLE', 'OTP'].includes(payload.method ?? '') || payload.client !== sha256(meta.userAgent?.slice(0, 250) ?? ''))
+      throw new UnauthorizedException('Workspace selection invalid है।');
+    const user = await this.prisma.user.findFirst({ where: { id: { in: payload.accounts.map((account) => account.id) }, role, deletedAt: null }, include: { organization: true } });
+    const selected = payload.accounts.find((account) => account.id === user?.id);
+    if (!user || !selected || selected.credential !== sha256(`${user.sessionVersion}:${user.passwordHash ?? ''}:${user.role}:${user.organizationId ?? ''}`))
+      throw new UnauthorizedException('यह workspace अब उपलब्ध नहीं है। फिर से login करें।');
+    return this.finishSelectedLogin(user, payload.method!, meta);
   }
 
   async requestOtp(email: string, purpose: 'LOGIN' | 'VERIFY_EMAIL' | 'RESET_PASSWORD') {
@@ -379,7 +433,7 @@ export class AuthService implements OnApplicationBootstrap {
     await this.access.assertNotBlocked({ email });
     const recent = await this.prisma.otpCode.count({ where: { email, createdAt: { gt: new Date(Date.now() - 15 * 60_000) } } });
     if (recent >= 5) throw new AppException(HttpStatus.TOO_MANY_REQUESTS, ErrorCode.RATE_LIMITED, 'बहुत ज़्यादा OTP requests — 15 मिनट बाद try करें।');
-    if (purpose === 'RESET_PASSWORD' && !(await this.prisma.user.findUnique({ where: { email } }))) return { sent: true };
+    if (purpose === 'RESET_PASSWORD' && !(await this.prisma.user.findFirst({ where: { email, deletedAt: null } }))) return { sent: true };
 
     const code = randomOtp();
     const emailReady = await this.mail.isConfigured();
@@ -422,7 +476,7 @@ export class AuthService implements OnApplicationBootstrap {
     if (consumed.count !== 1) throw new UnauthorizedException('OTP expire हो गया — नया OTP मँगाएँ');
   }
 
-  async verifyOtp(input: { email: string; code: string; name?: string; accountType?: 'USER' | 'BROKER'; inviteCode?: string; ref?: string }, meta: ClientMeta) {
+  async verifyOtp(input: { email: string; code: string; name?: string; accountType?: 'USER' | 'BROKER'; inviteCode?: string; ref?: string; client?: 'mobile' }, meta: ClientMeta) {
     const auth = (await this.settings.getAppConfig()).auth;
     if (auth.requireLoginEmailOtp || !auth.allowEmailOtp)
       throw new ForbiddenException('Email और password या Google से login शुरू करें; उसके बाद OTP पूरा करें।');
@@ -441,10 +495,11 @@ export class AuthService implements OnApplicationBootstrap {
       user.emailVerified = true;
     }
     await this.audit.log({ id: user!.id, role: user!.role, orgId: user!.organizationId }, 'auth.login', 'User', user!.id, { method: 'otp' }, meta.ip);
-    return this.issue(user!, meta);
+    const accounts = await this.prisma.user.findMany({ where: { email: input.email, deletedAt: null }, include: { organization: true } });
+    return this.finishLogin(accounts, 'OTP', meta, input.client === 'mobile');
   }
 
-  async google(idToken: string, accountType: 'USER' | 'BROKER' | undefined, meta: ClientMeta, inviteCode?: string, ref?: string) {
+  async google(idToken: string, accountType: 'USER' | 'BROKER' | undefined, meta: ClientMeta, inviteCode?: string, ref?: string, mobile = false) {
     const app = await this.settings.getAppConfig();
     if (!app.auth.allowGoogle) throw new ForbiddenException('Google login बंद है।');
     const cfg = await this.settings.require('google_oauth');
@@ -476,10 +531,8 @@ export class AuthService implements OnApplicationBootstrap {
         include: { organization: true },
       });
     }
-    this.assertEligible(user!);
-    if (this.requiresLoginEmailOtp(app.auth.requireLoginEmailOtp, user!)) return this.loginVerification.start(user!, 'GOOGLE', meta);
-    await this.audit.log({ id: user!.id, role: user!.role, orgId: user!.organizationId }, 'auth.login', 'User', user!.id, { method: 'google' }, meta.ip);
-    return this.issue(user!, meta);
+    const accounts = await this.prisma.user.findMany({ where: { email, deletedAt: null }, include: { organization: true } });
+    return this.finishLogin(accounts, 'GOOGLE', meta, mobile);
   }
 
   async verifyLoginOtp(challenge: string, code: string, meta: ClientMeta) {
@@ -645,15 +698,15 @@ export class AuthService implements OnApplicationBootstrap {
 
   async resetPassword(email: string, code: string, password: string) {
     await this.consumeOtp(email, code, ['RESET_PASSWORD']);
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) throw new UnauthorizedException('Account नहीं मिला');
+    const users = await this.prisma.user.findMany({ where: { email, deletedAt: null } });
+    if (!users.length) throw new UnauthorizedException('Account नहीं मिला');
     const passwordHash = await bcrypt.hash(password, 12);
     await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: user.id }, data: { passwordHash, emailVerified: true, sessionVersion: { increment: 1 } } }),
-      this.prisma.refreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
+      ...users.map((user) => this.prisma.user.update({ where: { id: user.id }, data: { passwordHash, emailVerified: true, sessionVersion: { increment: 1 } } })),
+      ...users.map((user) => this.prisma.refreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } })),
     ]);
-    this.realtime.disconnectUser(user.id);
-    await this.audit.log({ id: user.id, role: user.role, orgId: user.organizationId }, 'auth.password_reset', 'User', user.id);
+    users.forEach((user) => this.realtime.disconnectUser(user.id));
+    await this.audit.log({ id: users[0].id, role: users[0].role, orgId: users[0].organizationId }, 'auth.password_reset', 'User', users[0].id);
     return { ok: true };
   }
 

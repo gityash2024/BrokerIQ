@@ -249,7 +249,7 @@ async function main() {
   const email = process.env.SUPER_ADMIN_EMAIL?.toLowerCase();
   if (email) {
     const pwd = process.env.SUPER_ADMIN_PASSWORD;
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findFirst({ where: { email, role: 'SUPER_ADMIN', deletedAt: null } });
     if (!existing) {
       await prisma.user.create({
         data: {

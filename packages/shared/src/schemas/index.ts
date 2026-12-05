@@ -45,9 +45,14 @@ export const registerSchema = z.object({
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1) });
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1),
+  client: z.literal('mobile').optional(),
+});
 export const otpRequestSchema = z.object({ email: emailSchema, purpose: z.enum(['LOGIN', 'VERIFY_EMAIL', 'RESET_PASSWORD']).default('LOGIN') });
 export const otpVerifySchema = z.object({
+  client: z.literal('mobile').optional(),
   email: emailSchema,
   code: z.string().regex(/^\d{6}$/),
   name: z.string().trim().min(2).max(80).optional(),
@@ -56,6 +61,7 @@ export const otpVerifySchema = z.object({
   ref: z.string().trim().max(20).optional(),
 });
 export const googleLoginSchema = z.object({
+  client: z.literal('mobile').optional(),
   idToken: z.string().min(10),
   accountType: z.enum(['USER', 'BROKER']).optional(),
   inviteCode: z.string().trim().max(40).optional(),

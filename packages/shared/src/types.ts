@@ -49,6 +49,14 @@ export interface LoginOtpChallenge {
   devCode?: string;
 }
 
+export interface LoginRoleChallenge {
+  challenge: string;
+  roles: Array<{
+    role: AuthUser['role'];
+    organization: AuthUser['organization'];
+  }>;
+}
+
 export interface JwtPayload {
   sub: string;
   role: AuthUser['role'];

@@ -212,7 +212,7 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
       .set(ua)
       .send({ name: 'Isolated signup factor', email, password, accountType: 'USER' })
       .expect(428);
-    const created = await db.user.findUniqueOrThrow({ where: { email } });
+    const created = await db.user.findFirstOrThrow({ where: { email } });
     expect(await db.refreshToken.count({ where: { userId: created.id } })).toBe(0);
     await verify(signup.body.details).expect(200);
     const user = await actor();
@@ -238,4 +238,54 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
     expect(ownerGoogle.body.user.role).toBe('PROPERTY_OWNER');
     expect(await db.loginVerification.count({ where: { userId: owner.id } })).toBe(0);
   });
+
+  it('selects a dual-role Web workspace after password verification and preserves mandatory OTP', async () => {
+    const broker = await actor('BROKER_ADMIN');
+    const superAdmin = await db.user.create({ data: { name: broker.name, email: broker.email, role: 'SUPER_ADMIN', passwordHash: broker.passwordHash } });
+    const choice = await login(broker.email).expect(409);
+    expect(choice.body.code).toBe('LOGIN_ROLE_REQUIRED');
+    expect(choice.body.details.roles.map((option: any) => option.role).sort()).toEqual(['BROKER_ADMIN', 'SUPER_ADMIN']);
+    expect(choice.body.accessToken).toBeUndefined();
+    const select = (role: string, challenge = choice.body.details.challenge) => request(app.getHttpServer()).post('/api/auth/login/select-role').set(ua).send({ challenge, role });
+    await select('USER').expect(401);
+    await select('SUPER_ADMIN', choice.body.details.challenge.slice(0, -5) + 'wrong').expect(401);
+    const factor = await select('SUPER_ADMIN').expect(428);
+    expect(factor.body.code).toBe('LOGIN_OTP_REQUIRED');
+    expect(await db.refreshToken.count({ where: { userId: superAdmin.id } })).toBe(0);
+    const completed = await verify(factor.body.details).expect(200);
+    expect(completed.body.user.role).toBe('SUPER_ADMIN');
+    await db.user.update({ where: { id: broker.id }, data: { sessionVersion: { increment: 1 } } });
+    await select('BROKER_ADMIN').expect(401);
+    await settings.updateAppConfig({ auth: { ...previous.auth, requireLoginEmailOtp: false, allowPasswordLogin: true } });
+    const mobile = await request(app.getHttpServer()).post('/api/auth/login').set(ua).send({ email: broker.email, password, client: 'mobile' }).expect(200);
+    expect(mobile.body.user.id).toBe(broker.id);
+    for (const role of ['BROKER_AGENT', 'USER', 'PROPERTY_OWNER'] as Role[]) {
+      const user = await actor(role);
+      const response = await request(app.getHttpServer()).post('/api/auth/login').set(ua).send({ email: user.email, password, client: 'mobile' }).expect(200);
+      expect(response.body.user.role).toBe(role);
+    }
+    const onlySuper = await actor('SUPER_ADMIN');
+    await request(app.getHttpServer()).post('/api/auth/login').set(ua).send({ email: onlySuper.email, password, client: 'mobile' }).expect(403);
+  });
+
+  it('offers dual roles for Google and email OTP and rejects expired role challenges', async () => {
+    const broker = await actor('BROKER_ADMIN');
+    await db.user.create({ data: { name: broker.name, email: broker.email, role: 'SUPER_ADMIN', passwordHash: broker.passwordHash } });
+    await settings.updateAppConfig({ auth: { ...previous.auth, requireLoginEmailOtp: false, allowPasswordLogin: true, allowGoogle: true, allowEmailOtp: true } });
+    jest.spyOn(settings, 'require').mockResolvedValue({ webClientId: 'isolated-google-client' } as never);
+    jest.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({ getPayload: () => ({ sub: `dual-google-${broker.id}`, email: broker.email, email_verified: true }) } as never);
+    const google = await request(app.getHttpServer()).post('/api/auth/google').set(ua).send({ idToken: 'isolated-dual-token' }).expect(409);
+    expect(google.body.code).toBe('LOGIN_ROLE_REQUIRED');
+    const mobile = await request(app.getHttpServer()).post('/api/auth/google').set(ua).send({ idToken: 'isolated-dual-token', client: 'mobile' }).expect(200);
+    expect(mobile.body.user.id).toBe(broker.id);
+    const otp = await request(app.getHttpServer()).post('/api/auth/otp/request').send({ email: broker.email }).expect(200);
+    const otpChoice = await request(app.getHttpServer()).post('/api/auth/otp/verify').set(ua).send({ email: broker.email, code: otp.body.devCode }).expect(409);
+    expect(otpChoice.body.code).toBe('LOGIN_ROLE_REQUIRED');
+    const payload: any = app.get(JwtService).verify(google.body.details.challenge, { secret: environment.env().JWT_REFRESH_SECRET });
+    delete payload.iat;
+    delete payload.exp;
+    const expired = app.get(JwtService).sign(payload, { secret: environment.env().JWT_REFRESH_SECRET, expiresIn: -1 });
+    await request(app.getHttpServer()).post('/api/auth/login/select-role').set(ua).send({ challenge: expired, role: 'SUPER_ADMIN' }).expect(401);
+  });
+
 });

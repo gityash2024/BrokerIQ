@@ -40,6 +40,8 @@ const envSchema = z.object({
   CONNECT_WHISPER_MODEL: z.string().min(1).optional(),
   CONNECT_WHISPER_PYTHON: z.string().min(1).default('python3'),
   SUPER_ADMIN_EMAIL: z.string().email().optional(),
+  /** Comma-separated additional Super Admin emails. Credentials are provisioned from existing matching users when possible. */
+  SUPER_ADMIN_EMAILS: z.string().refine((value) => value.split(',').filter((email) => email.trim()).every((email) => z.email().safeParse(email.trim()).success), 'Use comma-separated valid email addresses').optional(),
   SUPER_ADMIN_PASSWORD: z.string().min(8).optional(),
   SUPER_ADMIN_NAME: z.string().default('Super Admin'),
   JOBS_ENABLED: z

@@ -432,7 +432,7 @@ export class OrganizationsController {
       const actor = await tx.user.findFirst({ where: { id: user.id, organizationId: orgId, role: 'BROKER_ADMIN', status: 'ACTIVE', deletedAt: null },
         select: { delegatedPermissions: true } });
       if (!actor || actor.delegatedPermissions.includes(ROLE_PERMISSIONS_MARKER)) throw new ForbiddenException('Full Broker Admin access is required to invite members');
-      const existing = await tx.user.findUnique({ where: { email: body.email } });
+      const existing = await tx.user.findFirst({ where: { email: body.email, deletedAt: null, role: { not: 'SUPER_ADMIN' } } });
       if (existing?.organizationId) throw new BadRequestException('यह user पहले से किसी broker team में है');
       const now = new Date();
       const active = { organizationId: orgId, acceptedAt: null, expiresAt: { gt: now } };

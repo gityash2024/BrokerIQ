@@ -53,7 +53,7 @@ export class AdminUsersController {
   ) {
     const passwordHash = await bcrypt.hash(body.password, 12);
     const org = await this.prisma.$transaction(async (tx) => {
-      if (await tx.user.findUnique({ where: { email: body.email } })) throw new BadRequestException('Email already registered');
+      if (await tx.user.findFirst({ where: { email: body.email, deletedAt: null } })) throw new BadRequestException('Email already registered');
       const slug = `${
         body.firmName
           .toLowerCase()
