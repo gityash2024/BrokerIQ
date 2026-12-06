@@ -528,6 +528,22 @@ export default function TeamPage() {
         />
       ) : (
         <div className="card overflow-x-auto">
+          <div className="team-card-sort flex flex-wrap items-center gap-2 border-b border-line p-3" aria-label="Sort team roster">
+            <label className="mr-2 flex min-h-11 items-center gap-2 text-xs font-semibold text-muted">
+              <IndeterminateCheckbox checked={isAllFilteredSelected} indeterminate={isSomeFilteredSelected} onChange={toggleSelectAll} aria-label="सभी सदस्य चुनें (Select all)" />
+              Select all
+            </label>
+            <span className="text-xs font-semibold text-muted">Sort:</span>
+            {([
+              ['name', 'Name'], ['role', 'Role'], ['location', 'Location'], ['target', 'Target'],
+              ['kyc', 'KYC'], ['leads', 'Leads'], ['won', 'Won'],
+            ] as const).map(([column, label]) => (
+              <button key={column} type="button" onClick={() => handleSort(column)} aria-pressed={sortColumn === column}
+                className={cn('min-h-11 rounded-xl border px-3 text-xs font-semibold', sortColumn === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted')}>
+                {label}{sortColumn === column ? sortDirection === 'asc' ? ' ↑' : ' ↓' : ''}
+              </button>
+            ))}
+          </div>
           <table className="team-roster-table w-full min-w-[1280px] text-sm">
             <thead className="border-b border-line bg-surface-2/60 text-left text-xs font-semibold tracking-wide text-subtle uppercase">
               <tr>
@@ -610,6 +626,7 @@ export default function TeamPage() {
 
                     {/* Role */}
                     <td className="px-4 py-3">
+                      <span className="team-mobile-field-label">Role</span>
                       {m.role === 'BROKER_ADMIN' ? (
                         <Badge tone="brand">
                           <Crown className="size-3 mr-1" /> Admin
@@ -626,11 +643,13 @@ export default function TeamPage() {
 
                     {/* Live Location */}
                     <td className="px-4 py-3" onClick={(e) => loc && e.stopPropagation()}>
+                      <span className="team-mobile-field-label">Live location</span>
                       <TeamLiveLocationCell loc={loc} />
                     </td>
 
                     {/* Target & Fulfillment */}
                     <td className="px-4 py-3 min-w-[140px]">
+                      <span className="team-mobile-field-label">Target & fulfillment</span>
                       <div>
                         <div className="flex items-center justify-between text-xs font-semibold mb-1">
                           <span className="text-muted">डील्स:</span>
@@ -652,6 +671,7 @@ export default function TeamPage() {
 
                     {/* KYC Status */}
                     <td className="px-4 py-3">
+                      <span className="team-mobile-field-label">KYC status</span>
                       {kycStatus === 'VERIFIED' ? (
                         <Badge tone="success" className="font-semibold">
                           <ShieldCheck className="size-3 mr-1" /> Verified
@@ -667,8 +687,8 @@ export default function TeamPage() {
                       )}
                     </td>
 
-                    <td className="px-4 py-3 text-center font-semibold">{m.stats?.openLeads ?? m.fulfillment?.leadsOpen ?? 0}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-emerald-600">{m.stats?.won30d ?? m.fulfillment?.dealsWonMonth ?? 0}</td>
+                    <td className="px-4 py-3 text-center font-semibold"><span className="team-mobile-field-label">Open leads</span>{m.stats?.openLeads ?? m.fulfillment?.leadsOpen ?? 0}</td>
+                    <td className="px-4 py-3 text-center font-semibold text-emerald-600"><span className="team-mobile-field-label">Won (30d)</span>{m.stats?.won30d ?? m.fulfillment?.dealsWonMonth ?? 0}</td>
 
                     {/* Actions */}
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>

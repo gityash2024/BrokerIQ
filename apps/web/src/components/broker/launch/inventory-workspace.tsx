@@ -488,6 +488,28 @@ function LedgerInner() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <div className="inventory-card-sort flex flex-wrap items-center gap-2 border-b border-line p-3" aria-label="Sort inventory records">
+            <label className="mr-2 flex min-h-11 items-center gap-2 text-xs font-semibold text-muted">
+              <input
+                aria-label="Select this page"
+                type="checkbox"
+                checked={!!query.data?.items.length && query.data.items.every((i) => selected.includes(i.id))}
+                onChange={(e) => setSelected(e.target.checked ? query.data!.items.map((i) => i.id) : [])}
+              />
+              Select page
+            </label>
+            <span className="text-xs font-semibold text-muted">Sort:</span>
+            {([
+              ['createdAt', 'Recent'], ['houseNo', 'Property'], ['sector', 'Locality'],
+              ['monthlyRent', 'Price'], ['availability', 'Availability'],
+            ] as const).map(([column, label]) => (
+              <button key={column} type="button" aria-pressed={sort.sortBy === column}
+                onClick={() => { setFilters((f) => ({ ...f, sort: '' })); setSort({ sortBy: column, sortOrder: sort.sortBy === column && sort.sortOrder === 'asc' ? 'desc' : 'asc' }); }}
+                className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${sort.sortBy === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted'}`}>
+                {label}{sort.sortBy === column ? sort.sortOrder === 'asc' ? ' ↑' : ' ↓' : ''}
+              </button>
+            ))}
+          </div>
           <table className="inventory-list-table w-full min-w-[1050px] text-left text-xs">
             <thead className="border-b border-line bg-surface-2 text-muted">
               <tr>
@@ -583,6 +605,7 @@ function LedgerInner() {
                       {item.propertyCode && <span className="block text-xs text-muted">{item.propertyCode}</span>}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className="inventory-mobile-field-label">Locality</span>
                       <div className="flex items-center gap-1.5">
                         <span className="font-medium text-foreground">{item.sector || '—'}</span>
                         {item.purpose && (
@@ -591,10 +614,12 @@ function LedgerInner() {
                       </div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className="inventory-mobile-field-label">Configuration</span>
                       <span>{item.bhk ? `${item.bhk} BHK` : '—'}</span>
                       {item.furnishing && <span className="ml-1 text-[11px] text-muted">· {item.furnishing.replace(/_/g, ' ').toLowerCase()}</span>}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap font-semibold">
+                      <span className="inventory-mobile-field-label">Price</span>
                       {item.purpose === 'RENT' && item.monthlyRent != null
                         ? `${formatINR(item.monthlyRent)}/mo`
                         : item.totalSalePrice != null
@@ -604,6 +629,7 @@ function LedgerInner() {
                             : '—'}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className="inventory-mobile-field-label">Assignee</span>
                       <div className="flex items-center gap-1.5">
                         <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-semibold text-brand-700">
                           {(item.assignedTo?.name || item.createdBy?.name || 'U').charAt(0).toUpperCase()}
@@ -614,6 +640,7 @@ function LedgerInner() {
                       </div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className="inventory-mobile-field-label">Availability</span>
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -637,6 +664,7 @@ function LedgerInner() {
                       </div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <span className="inventory-mobile-field-label">Contact</span>
                       {phone ? (
                         <div className="flex items-center gap-2">
                           <a href={`tel:${phone}`} aria-label={`Call ${phone}`} className="text-muted hover:text-brand-600">
@@ -658,6 +686,7 @@ function LedgerInner() {
                       )}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <span className="inventory-mobile-field-label">Actions</span>
                       <InventoryRowActions item={item} basePath={basePath} isSuper={isSuper} canPublish={canPublish} canReviewPublication={canReviewPublication} />
                     </td>
                   </tr>
