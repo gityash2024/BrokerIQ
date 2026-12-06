@@ -9,12 +9,13 @@ import { View, RefreshControl, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock, BarChart3, Plus, Camera } from 'lucide-react-native';
+import { Building2, ClipboardList, Inbox, CalendarCheck, ArrowRight, ShieldCheck, ShieldAlert, Clock, BarChart3, Plus, Camera, UsersRound } from 'lucide-react-native';
 import { api, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
-import { Txt, Button, ErrorView, Row, Sheet } from '@/ui';
+import { toast } from '@/lib/toast';
+import { Txt, Button, ErrorView, Row, Sheet, PressableScale } from '@/ui';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 
 export default function Today() {
@@ -141,21 +142,20 @@ export default function Today() {
             </View>
           </NativeCard>
         )}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Button access={hasDelegatedAccess(user, 'inventory', 'view', 'create')} title="Add property" icon={<Plus size={18} color="white" />} onPress={() => router.push('/inventory-edit')} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button
-              access={hasDelegatedAccess(user, 'inbox', 'view', 'create')}
-              title="Capture"
-              icon={<Camera size={18} color={c.brand} />}
-              variant="secondary"
-              onPress={() => router.push('/capture')}
-            />
-          </View>
+        <View accessibilityLabel="Quick actions" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {[
+            { label: 'Add property', icon: Plus, allowed: hasDelegatedAccess(user, 'inventory', 'view', 'create'), onPress: () => router.push('/inventory-edit') },
+            { label: 'Capture', icon: Camera, allowed: hasDelegatedAccess(user, 'inbox', 'view', 'create'), onPress: () => router.push('/capture') },
+            { label: 'Inventory', icon: Building2, allowed: hasDelegatedAccess(user, 'inventory', 'view'), onPress: () => router.push('/(broker)/inventory') },
+            { label: 'Leads', icon: UsersRound, allowed: hasDelegatedAccess(user, 'leads', 'view'), onPress: () => router.push('/(broker)/leads') },
+            ...(!expanded ? [{ label: 'Reports', icon: BarChart3, allowed: true, onPress: () => setReportsOpen(true) }] : []),
+          ].map((item) => (
+            <PressableScale key={item.label} accessibilityLabel={item.label} onPress={item.allowed ? item.onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')} style={{ minWidth: 86, flexGrow: 1, minHeight: 76, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: item.allowed ? 1 : 0.55 }}>
+              <item.icon size={21} color={c.brand} />
+              <Txt v="caption" numberOfLines={2} style={{ textAlign: 'center' }}>{item.label}</Txt>
+            </PressableScale>
+          ))}
         </View>
-        {!expanded && <NativeCard style={{ padding: 12, minHeight: 52 }} onPress={() => setReportsOpen(true)}><Row gap={10}><BarChart3 size={19} color={c.brand} /><Txt v="bodyStrong" style={{ flex: 1 }}>Reports & insights</Txt><ArrowRight size={18} color={c.muted} /></Row></NativeCard>}
         {hasDelegatedAccess(user, 'leads', 'view') && <Txt v="h3">Follow-ups</Txt>}
         {d?.followUps?.slice(0, allFollowUps ? undefined : 3).map((item: any) => (
           <NativeCard key={item.id} onPress={() => router.push(`/lead/${item.lead.id}` as any)}>

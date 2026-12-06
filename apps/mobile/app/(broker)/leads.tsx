@@ -12,7 +12,7 @@ import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { AlarmClock, Inbox, MessageCircle, Phone, Plus, Search } from 'lucide-react-native';
+import { AlarmClock, ClipboardList, Inbox, MessageCircle, Phone, Plus, Search, SlidersHorizontal, GitBranch, CalendarDays } from 'lucide-react-native';
 import {
   leadEnquiryOverview,
   LEAD_STAGES,
@@ -82,9 +82,11 @@ function LeadItem({ l }: { l: any }) {
         ref.current?.close();
       }}
     >
+      <View style={{ backgroundColor: c.surface, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
       <PressableScale
         onPress={() => router.push(`/lead/${l.id}`)}
-        style={{ padding: 14, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.line, gap: 6 }}
+        accessibilityLabel={`Open ${l.name || l.phone} lead`}
+        style={{ padding: 12, gap: 6 }}
       >
         <Row style={{ justifyContent: 'space-between' }}>
           <Row gap={8} style={{ flex: 1 }}>
@@ -144,10 +146,15 @@ function LeadItem({ l }: { l: any }) {
             </Txt>
           )}
         </Row>
-        <Row>
-          <SourceBadge source={l.source} />
-        </Row>
       </PressableScale>
+        <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: c.line, paddingLeft: 12, paddingRight: 6, minHeight: 50 }}>
+          <SourceBadge source={l.source} />
+          <Row gap={4}>
+            {dialUrl && <IconBtn accessibilityLabel={`Call ${l.name || l.phone}`} onPress={() => void Linking.openURL(dialUrl).catch(showError)} style={{ backgroundColor: c.brandSoft }}><Phone size={18} color={c.brand} /></IconBtn>}
+            {chatAllowed && <IconBtn accessibilityLabel={`Message ${l.name || l.phone}`} onPress={() => openLeadInbox(l.id)} style={{ backgroundColor: c.brandSoft }}><MessageCircle size={18} color={c.brand} /></IconBtn>}
+          </Row>
+        </Row>
+      </View>
     </ReanimatedSwipeable>
   );
 }
@@ -245,10 +252,11 @@ export default function Leads() {
           <View style={{ gap: 10, paddingBottom: 12 }}>
             <Input value={text} onChangeText={setText} placeholder="Lead ID / name / phone" />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button access={hasDelegatedAccess(user, 'leads', 'create')} title="Add lead" size="sm" onPress={() => router.push('/add-lead')} />
-              <Button title="Requirements" size="sm" variant="secondary" onPress={() => router.push('/requirements')} />
+              <Button access={hasDelegatedAccess(user, 'leads', 'create')} title="Add lead" icon={<Plus size={16} color="#fff" />} size="sm" onPress={() => router.push('/add-lead')} />
+              <Button title="Requirements" icon={<ClipboardList size={16} color={c.brand} />} size="sm" variant="secondary" onPress={() => router.push('/requirements')} />
               <Button
                 title={activeCount > 0 ? `Filters (${activeCount})` : 'Filters'}
+                icon={<SlidersHorizontal size={16} color={c.brand} />}
                 size="sm"
                 variant={activeCount > 0 ? 'secondary' : 'ghost'}
                 onPress={() => {
@@ -258,9 +266,9 @@ export default function Leads() {
               />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button title="Pipeline" size="sm" variant="ghost" onPress={() => router.push('/pipeline')} />
-              <Button title="Follow-ups" size="sm" variant="ghost" onPress={() => router.push('/follow-ups')} />
-              <Button title="Visits" size="sm" variant="ghost" onPress={() => router.push('/visits')} />
+              <Button title="Pipeline" icon={<GitBranch size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/pipeline')} />
+              <Button title="Follow-ups" icon={<AlarmClock size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/follow-ups')} />
+              <Button title="Visits" icon={<CalendarDays size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/visits')} />
             </View>
 
             {activeCount > 0 && (
