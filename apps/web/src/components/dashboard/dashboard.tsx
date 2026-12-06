@@ -174,6 +174,7 @@ function Chart({ chart }: { chart: DashboardChart }) {
 }
 export function EnterpriseDashboard({ role, overview, children }: { role: DashboardData['role']; overview?: React.ReactNode; children?: React.ReactNode }) {
   const { user } = useAuth();
+  const { modules } = useConfig();
   const [range, setRange] = useRouteState('dashboard.range', '30');
   const [dates, setDates] = useRouteState('dashboard.dates', { from: '', to: '' });
   const [custom, setCustom] = useRouteState<{ from: string; to: string } | null>('dashboard.custom', null);
@@ -224,6 +225,27 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
           </Button>
         </div>
       </header>
+      {role === 'admin' && (
+        <nav aria-label="Admin quick actions" className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+          {[
+            { href: '/admin/moderation', label: 'Review listings', icon: ShieldCheck },
+            { href: '/admin/team', label: 'Team', icon: Users },
+            { href: '/admin/team/time-logging', label: 'Time logging', icon: Clock3 },
+            { href: '/admin/modules', label: 'Modules', icon: Building2 },
+            { href: '/admin/settings/integrations', label: 'Connections', icon: Activity },
+          ].filter((item) => workspaceHrefAllowed(modules, user?.role ?? 'PUBLIC', item.href)).map((item) => (
+            <NextLink
+              key={item.href}
+              href={item.href}
+              className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-fg shadow-[var(--shadow-card)] transition-colors hover:border-brand-200 hover:bg-brand-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-brand-500/10"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100/70 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"><item.icon className="size-4" aria-hidden="true" /></span>
+              <span>{item.label}</span>
+              <ArrowUpRight className="ml-auto size-4 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+            </NextLink>
+          ))}
+        </nav>
+      )}
       <div className="dashboard-report-controls">
         <div className="flex flex-wrap items-center gap-2">
           <CalendarDays className="size-4 text-brand-600" />

@@ -355,6 +355,52 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
   );
 }
 
+function MobileWorkspaceShortcuts({ groups, onNavigate }: { groups: NavGroup[]; onNavigate: () => void }) {
+  const pathname = usePathname();
+  const query = useSearchParams();
+  const baseConfig = useConfig();
+  const actor = useAuth().user;
+  const delegated = actor?.role === 'SUB_BROKER_ADMIN';
+  const config = delegated ? { ...baseConfig, modules: delegatedModulePolicies(baseConfig.modules, actor.delegatedPermissions ?? []) } : baseConfig;
+  const role = delegated ? 'BROKER_ADMIN' : actor?.role;
+  const discovery = ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(actor?.role ?? '');
+  const shortcuts = groups.flatMap((group) => group.items).filter((item) => {
+    if (item.accessReason || !isGateOpen(config, item.flag)) return false;
+    if (discovery) return true;
+    const module = moduleForPath(item.href);
+    return (!module || moduleAllowed(config.modules, module, role ?? '')) &&
+      (!item.roles || role === 'SUPER_ADMIN' || (!!role && item.roles.includes(role)));
+  });
+
+  if (!shortcuts.length) return null;
+  return (
+    <nav aria-label="Workspace shortcuts" className="workspace-mobile-shortcuts border-b border-line bg-surface lg:hidden">
+      <div className="scrollbar-none flex gap-2 overflow-x-auto px-3 py-2 sm:px-6">
+        {shortcuts.map((item) => {
+          const active = isActive(pathname, item, query) || item.children?.some((child) => isActive(pathname, child, query));
+          return (
+            <Link
+              key={item.href + item.label}
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? 'page' : undefined}
+              aria-label={item.label}
+              className={cn(
+                'flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
+                active ? 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-600 dark:bg-brand-500/15 dark:text-brand-300' : 'border-line bg-surface-2 text-muted hover:border-brand-200 hover:text-fg',
+              )}
+            >
+              <NavIcon item={item} active={!!active} />
+              <span>{item.label}</span>
+              {item.badge ? <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] text-white">{item.badge}</span> : null}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 export function NotificationsBell({ href }: { href: string }) {
   const { user } = useAuth();
   const client = useQueryClient();
@@ -518,6 +564,9 @@ export function PanelShell({
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />
         </header>
+        <Suspense>
+          <MobileWorkspaceShortcuts groups={groups} onNavigate={() => setOpen(false)} />
+        </Suspense>
         <main className="workspace-content w-full px-3 py-4 sm:px-6 lg:px-7">
           <ModuleAccess>{children}</ModuleAccess>
         </main>
