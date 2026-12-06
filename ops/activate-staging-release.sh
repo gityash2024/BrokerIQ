@@ -24,9 +24,38 @@ const digest=root=>fs.readdirSync(root+'/apps/api/prisma/migrations').filter(n=>
 if(digest(candidate)!==digest(old))throw Error('Migration set differs: release-specific rehearsed recovery is required');
 const previous=JSON.parse(fs.readFileSync(old+'/release-manifest.json'));
 const file='/opt/brokeriq/ops/rollback-ecosystem-'+path.basename(candidate)+'.cjs';if(fs.existsSync(file))throw Error('Rollback file exists; inspect previous attempt before retrying');
-fs.writeFileSync(file,`const base=require('/opt/brokeriq/ecosystem.config.js');const root=${JSON.stringify(old)};module.exports={apps:base.apps.filter(a=>['brokeriq-api','brokeriq-web'].includes(a.name)).map(a=>({...a,cwd:root+'/apps/'+(a.name==='brokeriq-api'?'api':'web'),script:root+(a.name==='brokeriq-api'?'/apps/api/dist/src/main.js':'/apps/web/node_modules/next/dist/bin/next')}))};\n`,{mode:0o600});
-const pm2=require('/usr/lib/node_modules/pm2');pm2.connect(error=>{if(error)throw error;pm2.list((error,apps)=>{if(error)throw error;fs.writeFileSync(candidate+'/.processes-before.json',JSON.stringify(apps.map(a=>({name:a.name,pid:a.pid,status:a.pm2_env.status,restarts:a.pm2_env.restart_time}))));pm2.disconnect();});});
-fs.writeFileSync(candidate+'/.previous-release.json',JSON.stringify({root:old,manifest:previous,rollbackConfig:file}),{mode:0o600});
+const pm2=require('/usr/lib/node_modules/pm2');
+async function captureRollback() {
+  await new Promise((resolve,reject)=>pm2.connect(error=>error?reject(error):resolve()));
+  let apps;
+  try { apps=await new Promise((resolve,reject)=>pm2.list((error,value)=>error?reject(error):resolve(value))); }
+  finally { pm2.disconnect(); }
+  const pinned={};
+  for(const [name,kind,entry] of [['brokeriq-api','api','dist/src/main.js'],['brokeriq-web','web','node_modules/next/dist/bin/next']]) {
+    const matches=apps.filter(app=>app.name===name);
+    if(matches.length!==1||matches[0].pm2_env.status!=='online')throw Error(`Expected one online ${name} process`);
+    const cwd=matches[0].pm2_env.pm_cwd, script=matches[0].pm2_env.pm_exec_path;
+    const rootPattern=/^\/opt\/brokeriq\/releases\/rc-[a-f0-9]{12}$/;
+    const root=typeof cwd==='string'&&cwd.endsWith(`/apps/${kind}`)?cwd.slice(0,-(`/apps/${kind}`).length):'';
+    if(!rootPattern.test(root)||fs.realpathSync(root)!==root||
+       fs.realpathSync(cwd)!==cwd||script!==`${cwd}/${entry}`||
+       !fs.realpathSync(script).startsWith(root+'/'))
+      throw Error(`Unreviewed ${name} release path`);
+    const manifest=JSON.parse(fs.readFileSync(root+'/release-manifest.json','utf8'));
+    const manifestCommit=kind==='api'?manifest.android?.commit:manifest.portals?.commit;
+    if(typeof manifestCommit!=='string'||!manifestCommit.startsWith(path.basename(root).slice(3)))
+      throw Error(`${name} release manifest does not match its process path`);
+    if(kind==='api'&&root!==old)throw Error('Current API release and live API process differ');
+    if(kind==='web'&&root!==old&&!fs.existsSync(root+'/.web-build-complete'))
+      throw Error('Separate Web release lacks its completed build marker');
+    pinned[name]={cwd,script};
+  }
+  const rollback=`const base=require('/opt/brokeriq/ecosystem.config.js');const pinned=${JSON.stringify(pinned)};const apps=base.apps.filter(a=>Object.hasOwn(pinned,a.name)).map(a=>({...a,...pinned[a.name]}));if(apps.length!==2)throw Error('Both BrokerIQ rollback processes are required');module.exports={apps};\n`;
+  fs.writeFileSync(file,rollback,{mode:0o600});
+  fs.writeFileSync(candidate+'/.processes-before.json',JSON.stringify(apps.map(a=>({name:a.name,pid:a.pid,status:a.pm2_env.status,cwd:a.pm2_env.pm_cwd,script:a.pm2_env.pm_exec_path,restarts:a.pm2_env.restart_time}))));
+  fs.writeFileSync(candidate+'/.previous-release.json',JSON.stringify({root:old,manifest:previous,rollbackProcesses:pinned,rollbackConfig:file}),{mode:0o600});
+}
+captureRollback().catch(error=>{console.error(error);process.exitCode=1});
 JS
 HASH="$(node -e 'console.log(require(process.argv[1]).android.sha256)' "$CANDIDATE/release-manifest.json")"
 CODE="$(node -e 'console.log(require(process.argv[1]).android.versionCode)' "$CANDIDATE/release-manifest.json")"
