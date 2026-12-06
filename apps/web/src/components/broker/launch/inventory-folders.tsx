@@ -9,7 +9,7 @@ import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, ChevronRight, Folder, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, ClipboardList, Folder, KeyRound, Phone, Search, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   hasDelegatedAccess,
@@ -235,7 +235,7 @@ export function InventoryFoldersPage({
           </>
         }
       />
-      <InventoryTabs active="/broker/inventory" />
+      <InventoryTabs active={survey ? '/broker/inventory?survey=1' : '/broker/inventory'} />
       <div className="inventory-workbench">
       <aside className="inventory-refinements" aria-label="Inventory filters" data-open={refinementsOpen}>
         <div className="inventory-refinements-heading"><SlidersHorizontal className="size-4" /><h2>Refine inventory</h2></div>
@@ -243,56 +243,6 @@ export function InventoryFoldersPage({
           <SlidersHorizontal className="size-4" /> Filters <ChevronRight className={`ml-auto size-4 ${refinementsOpen ? 'rotate-90' : ''}`} />
         </button>
       <div className="inventory-filters">
-        {survey && (
-          <div className="mt-3 flex gap-2" role="group" aria-label="Survey status">
-            <Button
-              size="sm"
-              variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'}
-              onClick={() => {
-                setSurveyShelf('PENDING');
-                setPage(1);
-              }}
-            >
-              Pending {folders.data?.surveyCounts?.pending ?? ''}
-            </Button>
-            <Button
-              size="sm"
-              variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'}
-              onClick={() => {
-                setSurveyShelf('NO_ANSWER');
-                setPage(1);
-              }}
-            >
-              No answer {folders.data?.surveyCounts?.noAnswer ?? ''}
-            </Button>
-            {user?.role === 'BROKER_ADMIN' && (
-              <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
-                WhatsApp notes
-              </Button>
-            )}
-          </div>
-        )}
-        {!leaf && <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideEmptyFolders} onChange={(event) => setHideEmptyFolders(event.target.checked)} />Show only folders with properties</label>}
-        {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
-          <div className="mt-3 space-y-2 rounded-xl border border-line p-3">
-            {notes.isLoading && <p className="text-sm">Loading notes…</p>}
-            {notes.isError && (
-              <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>
-                Retry notes
-              </Button>
-            )}
-            {notes.data?.length === 0 && <p className="text-sm text-muted">No WhatsApp notes to review.</p>}
-            {notes.data?.map((note) => (
-              <Link key={note.id} href={`/broker/inbox?c=${note.conversationId}`} className="block rounded-lg bg-surface-2 p-2">
-                <strong className="text-sm">
-                  {note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} ·{' '}
-                  {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}
-                </strong>
-                <p className="line-clamp-2 whitespace-pre-wrap text-sm text-muted">{note.body}</p>
-              </Link>
-            ))}
-          </div>
-        )}
         <div className="inventory-refinement-fields">
 
           <input
@@ -368,10 +318,27 @@ export function InventoryFoldersPage({
                 onClick={() => setShelf(status)}
                 className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${mode === status ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-fg'}`}
               >
+                {status === 'AVAILABLE' ? <Building2 className="size-4" aria-hidden="true" /> : status === 'SURVEY' ? <ClipboardList className="size-4" aria-hidden="true" /> : <KeyRound className="size-4" aria-hidden="true" />}
                 {status === 'AVAILABLE' ? 'Available' : status === 'SURVEY' ? 'Survey' : 'Rented out'}
               </button>
             ))}
           </div>
+          {survey && (
+            <div className="inventory-survey-controls flex flex-wrap gap-2" role="group" aria-label="Survey status">
+              <Button size="sm" variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'} aria-pressed={surveyShelf === 'PENDING'} onClick={() => { setSurveyShelf('PENDING'); setPage(1); }}>
+                <CalendarDays className="size-4" aria-hidden="true" /> Pending {folders.data?.surveyCounts?.pending ?? ''}
+              </Button>
+              <Button size="sm" variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'} aria-pressed={surveyShelf === 'NO_ANSWER'} onClick={() => { setSurveyShelf('NO_ANSWER'); setPage(1); }}>
+                <Phone className="size-4" aria-hidden="true" /> No answer {folders.data?.surveyCounts?.noAnswer ?? ''}
+              </Button>
+              {user?.role === 'BROKER_ADMIN' && (
+                <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
+                  <ClipboardList className="size-4" aria-hidden="true" /> WhatsApp notes
+                </Button>
+              )}
+            </div>
+          )}
+          {!leaf && <label className="inventory-nonempty-toggle flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideEmptyFolders} onChange={(event) => setHideEmptyFolders(event.target.checked)} />Show only folders with properties</label>}
           {survey ? (
             <p className="basis-full text-sm text-muted">Call the contact and confirm availability before moving a survey property.</p>
           ) : (
@@ -384,6 +351,19 @@ export function InventoryFoldersPage({
             </p>
           )}
         </div>
+        {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
+          <div className="mt-3 space-y-2 rounded-xl border border-line bg-surface p-3">
+            {notes.isLoading && <p className="text-sm">Loading notes…</p>}
+            {notes.isError && <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>Retry notes</Button>}
+            {notes.data?.length === 0 && <p className="text-sm text-muted">No WhatsApp notes to review.</p>}
+            {notes.data?.map((note) => (
+              <Link key={note.id} href={`/broker/inbox?c=${note.conversationId}`} className="block rounded-lg bg-surface-2 p-2">
+                <strong className="text-sm">{note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} · {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}</strong>
+                <p className="line-clamp-2 whitespace-pre-wrap text-sm text-muted">{note.body}</p>
+              </Link>
+            ))}
+          </div>
+        )}
         </div>
         <div className="inventory-search-toolbar">
           <label className="inventory-search relative">
@@ -532,14 +512,14 @@ export function InventoryFoldersPage({
                     <>
                       {lastSurveyNoAnswer(item.notes) && <span className="basis-full text-xs text-muted">{lastSurveyNoAnswer(item.notes)}</span>}
                       <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void markNoAnswer(item)}>
-                        No answer
+                        <Phone className="size-4" aria-hidden="true" /> No answer
                       </Button>
                       {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
                         <a
-                          className="text-sm font-semibold text-brand-600"
+                          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-brand-600"
                           href={`tel:${item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone}`}
                         >
-                          Call contact
+                          <Phone className="size-4" aria-hidden="true" /> Call contact
                         </a>
                       )}
                       <Button
@@ -548,10 +528,10 @@ export function InventoryFoldersPage({
                         disabled={!canEdit || item.canEdit === false}
                         href={`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`}
                       >
-                        Confirm availability
+                        <CheckCircle2 className="size-4" aria-hidden="true" /> Confirm availability
                       </Button>
                       <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void rentOut(item)}>
-                        Mark rented out
+                        <KeyRound className="size-4" aria-hidden="true" /> Mark rented out
                       </Button>
                     </>
                   ) : (
