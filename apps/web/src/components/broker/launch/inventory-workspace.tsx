@@ -11,7 +11,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle, UserRound, Flame } from 'lucide-react';
+import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle, UserRound, Flame, Download } from 'lucide-react';
 import { type LedgerItem, type PagedLedger, INVENTORY_FILTER_LABELS, formatINR } from '@brokeriq/shared';
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
@@ -179,8 +179,9 @@ function LedgerInner() {
         }
         actions={
           <>
-            <button disabled={!canExport || exporting} onClick={() => exportCsv()} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold">
-              {exporting ? 'Exporting…' : 'Export filtered CSV'}
+            <button disabled={!canExport || exporting} onClick={() => exportCsv()} title="Export filtered CSV" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-50">
+              <Download size={16} aria-hidden="true" />
+              {exporting ? 'Exporting…' : 'Export CSV'}
             </button>
             {isSuper ? (
               <button

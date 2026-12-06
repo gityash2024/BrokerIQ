@@ -585,3 +585,26 @@ body:has(.workspace-savebar) .assistant-launcher { bottom: calc(88px + env(safe-
 }
 
 @media(max-width:639px){.tour-welcome{position:fixed;top:76px;left:12px;right:12px;width:auto;max-width:none;z-index:60}}
+
+/* Keep workspace destinations and primary actions in view on desktop. */
+@media (min-width: 1024px) {
+  .workspace-shell { --sidebar-current: 264px; }
+  .workspace-shell:has(> .panel-sidebar:is(:hover, :focus-within)) { --sidebar-current: 264px; }
+  .panel-sidebar { width: 264px; }
+  .panel-sidebar > .panel-sidebar-body { width: 264px; }
+  .panel-sidebar:not(:hover):not(:focus-within) :is(.panel-nav-label, .panel-nav-badge, .panel-nav-chevron, .panel-brand > .ui-badge) { opacity: 1; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-brand > a { width: auto; overflow: visible; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-brand > :not(a) { visibility: visible; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-nav-search input { color: var(--fg); background: var(--surface-2); border-color: var(--line); }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-nav-search input::placeholder { color: var(--subtle); }
+  .panel-sidebar:not(:hover):not(:focus-within) :is(.panel-nav-children, .panel-roadmap, .panel-connect-profile) { display: block; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-nav-heading,
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-settings > a > span,
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-account-row > :not(:first-child) { visibility: visible; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-settings button { width: auto; padding-inline: 12px; justify-content: flex-start; }
+  .panel-sidebar:not(:hover):not(:focus-within) .panel-settings button span { display: initial; }
+  .panel-main { padding-left: 264px; transition: none; }
+}
+
+.workspace-page-actions > :is(a, button) { flex-shrink: 0; }
+.workspace-page-actions :is(a, button):focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
