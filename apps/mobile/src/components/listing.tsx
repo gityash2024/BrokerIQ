@@ -70,9 +70,11 @@ export function SaveButton({ id, size = 20, light }: { id: string; size?: number
   return (
     <PressableScale
       onPress={toggle}
+      accessibilityLabel={saved ? 'Remove property from saved homes' : 'Save property'}
+      accessibilityState={{ selected: saved }}
       style={{
-        width: size + 18,
-        height: size + 18,
+        width: Math.max(size + 18, 44),
+        height: Math.max(size + 18, 44),
         borderRadius: 99,
         alignItems: 'center',
         justifyContent: 'center',
@@ -92,6 +94,7 @@ export function ListingCard({ l, width }: { l: ListingCardData; width?: number }
   return (
     <PressableScale
       onPress={() => router.push(`/property/${l.slug}`)}
+      accessibilityLabel={`Open ${l.title}`}
       style={{ width, backgroundColor: c.surface, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}
     >
       <View style={{ aspectRatio: 4 / 3, backgroundColor: c.surface2 }}>
@@ -212,6 +215,8 @@ export function ListingRow({ l, right, onPress, selected }: { l: ListingCardData
   return (
     <PressableScale
       onPress={onPress ?? (() => router.push(`/property/${l.slug}`))}
+      accessibilityLabel={selected !== undefined ? `Select ${l.title}` : `Open ${l.title}`}
+      accessibilityState={selected !== undefined ? { selected } : undefined}
       style={{
         flexDirection: 'row',
         gap: 12,

@@ -463,7 +463,7 @@ export default function Property() {
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top }}>
         <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: c.bg, borderBottomWidth: 1, borderColor: c.line } as any, barStyle]} />
         <Row style={{ paddingHorizontal: 12, paddingVertical: 6, justifyContent: 'space-between' }}>
-          <IconBtn onPress={() => goBack()} style={{ backgroundColor: 'rgba(255,255,255,0.9)' }}>
+          <IconBtn accessibilityLabel="Back to listings" onPress={() => goBack()} style={{ backgroundColor: 'rgba(255,255,255,0.9)' }}>
             <ChevronLeft size={22} color="#0F172A" />
           </IconBtn>
           <Animated.View style={[{ flex: 1, paddingHorizontal: 8 }, barStyle]}>
@@ -473,6 +473,7 @@ export default function Property() {
           </Animated.View>
           <Row gap={8}>
             <IconBtn
+              accessibilityLabel="Share property"
               onPress={() => Share.share({ message: `${l.title} — ${formatPriceShort(l.price)}\n${l.propertyCode ? l.propertyCode + '\n' : ''}${app.siteUrl || ''}/property/${l.slug}` })}
               style={{ backgroundColor: 'rgba(255,255,255,0.9)' }}
             >
@@ -496,19 +497,21 @@ export default function Property() {
           backgroundColor: c.surface,
           borderTopWidth: 1,
           borderColor: c.line,
-          flexDirection: 'row',
+          flexDirection: 'column',
           gap: 8,
         }}
       >
-        <Button icon={<Phone size={18} color={c.fg} />} variant="secondary" onPress={call} style={{ width: 52, paddingHorizontal: 0 }} />
-        <Button icon={<MessageCircle size={18} color="#fff" />} variant="whatsapp" onPress={wa} style={{ width: 52, paddingHorizontal: 0 }} />
-        {chatOn && l.organization && (
-          <Button icon={<MessagesSquare size={18} color={c.fg} />} variant="secondary" onPress={chat} style={{ width: 52, paddingHorizontal: 0 }} />
-        )}
-        {l.organization && slotsOn && (
-          <Button title="Visit" variant="secondary" style={{ paddingHorizontal: 14 }} onPress={() => (user ? setSlots(true) : router.push('/login'))} />
-        )}
-        <Button title={l.organization ? 'Enquire' : 'Enquire / Visit'} style={{ flex: 1 }} onPress={() => setEnquire(true)} />
+        <Row gap={8}>
+          <Button accessibilityLabel="Call property contact" icon={<Phone size={18} color={c.fg} />} variant="secondary" onPress={call} style={{ width: 52, paddingHorizontal: 0 }} />
+          <Button accessibilityLabel="Message property contact on WhatsApp" icon={<MessageCircle size={18} color="#fff" />} variant="whatsapp" onPress={wa} style={{ width: 52, paddingHorizontal: 0 }} />
+          {chatOn && l.organization && (
+            <Button accessibilityLabel="Chat with broker" icon={<MessagesSquare size={18} color={c.fg} />} variant="secondary" onPress={chat} style={{ width: 52, paddingHorizontal: 0 }} />
+          )}
+          {l.organization && slotsOn && (
+            <Button title="Visit" icon={<CalendarDays size={17} color={c.brand} />} variant="secondary" onPress={() => (user ? setSlots(true) : router.push('/login'))} />
+          )}
+        </Row>
+        <Button title={l.organization ? 'Enquire' : 'Enquire / Visit'} full onPress={() => setEnquire(true)} />
       </View>
 
       <EnquirySheet open={enquire} onClose={() => setEnquire(false)} listing={l} />
