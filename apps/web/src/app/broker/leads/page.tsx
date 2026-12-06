@@ -9,8 +9,8 @@ import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Download, Filter, Inbox, MessageCircle, Phone, Search, Trash2, Upload, UserPlus, X } from 'lucide-react';
-import { leadEnquiryOverview, LEAD_SOURCES, LEAD_SOURCE_LABELS, LEAD_STAGES, LEAD_STAGE_LABELS, formatPriceShort, timeAgo } from '@brokeriq/shared';
+import { CalendarCheck2, ClipboardList, Columns3, Download, Filter, Inbox, Mail, MessageCircle, MessageSquareText, Phone, Search, Trash2, Upload, UserPlus, X, Clock3 } from 'lucide-react';
+import { clientBedroomChoices, leadEnquiryOverview, LEAD_SOURCES, LEAD_SOURCE_LABELS, LEAD_STAGES, LEAD_STAGE_LABELS, formatPriceShort, timeAgo } from '@brokeriq/shared';
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
@@ -104,11 +104,11 @@ function LeadsInner() {
           </>
         }
       />
-      <nav className="crm-section-tabs" aria-label="Client workspace"><Link href="/broker/leads" aria-current="page">Lead inbox</Link>
-        <Link href="/broker/leads/requirements">Requirements</Link>
-        <Link href="/broker/pipeline">Pipeline</Link>
-        <Link href="/broker/follow-ups">Follow-ups</Link>
-        <Link href="/broker/visits">Site visits</Link>
+      <nav className="crm-section-tabs" aria-label="Client workspace"><Link href="/broker/leads" aria-current="page"><Inbox className="size-4" aria-hidden="true" />Lead inbox</Link>
+        <Link href="/broker/leads/requirements"><ClipboardList className="size-4" aria-hidden="true" />Requirements</Link>
+        <Link href="/broker/pipeline"><Columns3 className="size-4" aria-hidden="true" />Pipeline</Link>
+        <Link href="/broker/follow-ups"><Clock3 className="size-4" aria-hidden="true" />Follow-ups</Link>
+        <Link href="/broker/visits"><CalendarCheck2 className="size-4" aria-hidden="true" />Site visits</Link>
       </nav>
       <details className="crm-date-refinements" open={!!(f.from || f.to || f.responseSla)}><summary><Filter className="size-4" /> Record dates</summary><div className="crm-date-fields">
         <label className="text-xs text-muted">
@@ -163,6 +163,10 @@ function LeadsInner() {
                 {LEAD_STAGE_LABELS[s]}
               </option>
             ))}
+          </Select>
+          <Select aria-label="Bedrooms" className="h-10 w-32 text-sm" value={f.bedrooms ?? ''} onChange={(e) => setF({ bedrooms: e.target.value || null })}>
+            <option value="">Any BHK</option>
+            {clientBedroomChoices.map((rooms) => <option key={rooms} value={rooms}>{rooms} BHK</option>)}
           </Select>
           <Select aria-label="Lead temperature" className="h-10 w-32 text-sm" value={f.temperature ?? ''} onChange={(e) => setF({ temperature: e.target.value || null })}>
             <option value="">Any temp</option>
@@ -371,11 +375,11 @@ function LeadsInner() {
                           <Button size="icon-sm" variant="whatsapp" href={leadInboxUrl(l.id)} aria-label="WhatsApp">
                             <MessageCircle className="size-4" />
                           </Button>
-                          <Button size="xs" variant="secondary" href={leadInboxUrl(l.id, 'SMS')} aria-label="SMS">
-                            SMS
+                          <Button size="icon-sm" variant="secondary" href={leadInboxUrl(l.id, 'SMS')} aria-label={`Text ${l.name}`} title="SMS">
+                            <MessageSquareText className="size-4" />
                           </Button>
-                          <Button size="xs" variant="secondary" href={leadInboxUrl(l.id, 'EMAIL')}>
-                            Email
+                          <Button size="icon-sm" variant="secondary" href={leadInboxUrl(l.id, 'EMAIL')} aria-label={`Email ${l.name}`} title="Email">
+                            <Mail className="size-4" />
                           </Button>
                         </>
                       )}

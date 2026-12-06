@@ -203,8 +203,10 @@ button, .ui-button { font-weight: 600; }
 .crm-inbox-studio .workspace-page-header { border: 0; padding: 4px 0 0; margin: 0; }
 .crm-inbox-studio .workspace-page-header h1 { font-size: 28px; }
 .crm-inbox-studio .workspace-page-actions { max-width: none; }
-.crm-section-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.crm-section-tabs a { display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; }
+.crm-section-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.crm-section-tabs::-webkit-scrollbar { display: none; }
+.crm-section-tabs a { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; }
+.crm-section-tabs a:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: -3px; }
 .crm-section-tabs [aria-current=page] { color: var(--color-brand-700); border-color: var(--color-brand-600); }
 .dark .crm-section-tabs [aria-current=page] { color: var(--color-brand-300); }
 .crm-date-refinements { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
