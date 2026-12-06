@@ -216,7 +216,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                   activateInMonth={makeAvailable ? (item?.availability === 'AVAILABLE' ? (item.directoryMonth ?? folderMonth) : folderMonth) : undefined}
                   markRented={makeRented}
                   survey={compactSurvey}
-                  allowUnits={mode === 'new' && !createSurvey}
+                  allowUnits={!compactSurvey}
                   captureSurveyLocation={compactSurvey}
                   requireAvailability={mode === 'edit' && makeAvailable}
                   label={
@@ -231,13 +231,13 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                             : undefined
                   }
                   onDirty={() => setDirty(true)}
-                  onSave={async (input, units) => {
+                  onSave={async (input, units, clientMutationId) => {
                     const property = !item && superAdmin ? { ...input, organizationId } : input;
                     const created = units?.length
                       ? (
-                          await api<{ items: LedgerItem[] }>('/inventory/units', {
+                          await api<{ items: LedgerItem[] }>(item ? `/inventory/${item.id}/units` : '/inventory/units', {
                             method: 'POST',
-                            body: { property, units, clientMutationId: input.clientMutationId },
+                            body: { property, units, clientMutationId: clientMutationId ?? input.clientMutationId },
                           })
                         ).items[0]
                       : await api<LedgerItem>(item ? `/inventory/${item.id}` : '/inventory', {

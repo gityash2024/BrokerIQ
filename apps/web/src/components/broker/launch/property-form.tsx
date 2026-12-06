@@ -80,7 +80,7 @@ export function PropertyForm({
   allowUnits = false,
 }: {
   initial?: InventoryInput | LedgerItem;
-  onSave: (input: InventoryInput, additionalUnits?: AdditionalInventoryUnit[]) => Promise<void>;
+  onSave: (input: InventoryInput, additionalUnits?: AdditionalInventoryUnit[], clientMutationId?: string) => Promise<void>;
   label?: string;
   onDirty?: () => void;
   activateInMonth?: string;
@@ -102,7 +102,8 @@ export function PropertyForm({
     enabled: isAdmin,
   });
   const teamMembers: any[] = (Array.isArray(team.data) ? team.data : (team.data as any)?.members) || [];
-  const mutationId = useRef(initial.clientMutationId ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined));
+  const mutationId = useRef(('revision' in initial ? undefined : initial.clientMutationId) ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined));
+  const canAddUnits = hasDelegatedAccess(user, 'inventory', 'create');
   const [contacts, setContacts] = useState<NonNullable<InventoryInput['contacts']>>(() => {
     const normalized = prepareInventoryEditorInput({ contacts: initial.contacts ?? [] }).contacts as NonNullable<InventoryInput['contacts']>;
     return normalized.length ? normalized : [{ name: '', phone: '', role: 'OWNER' }];
@@ -128,6 +129,7 @@ export function PropertyForm({
   const [unitUploading, setUnitUploading] = useState<number | null>(null);
   const [units, setUnits] = useState<Partial<AdditionalInventoryUnit>[]>([]);
   const [configuration, setConfiguration] = useState<UnitConfiguration | 'CUSTOM' | ''>(inventoryUnitConfiguration(initial) ?? '');
+  const useUnitConfiguration = allowUnits && !('revision' in initial);
   const uploading = photoUploading || videoUploading || unitUploading !== null;
   const [busy, setBusy] = useState(false);
   const [directions, setDirections] = useState(initial.directionsUrl ?? '');
@@ -151,7 +153,7 @@ export function PropertyForm({
     for (const key of Object.keys(values)) if (key.startsWith('details.')) delete values[key];
     Object.assign(values, readPropertyExtras(form), { photoUrls: photos, videoUrls: videos });
     values.details = { ...initial.details, ...values.details };
-    if (allowUnits && !survey && configuration && configuration !== 'CUSTOM') Object.assign(values, inventoryUnitConfigurationFields(configuration));
+    if (useUnitConfiguration && !survey && configuration && configuration !== 'CUSTOM') Object.assign(values, inventoryUnitConfigurationFields(configuration));
     if (survey) {
       values.details = { ...initial.details, ...values.details };
       if (!('revision' in initial))
@@ -200,9 +202,10 @@ export function PropertyForm({
         ...(markRented ? { status: 'RENTED', availability: 'RENTED' } : {}),
       } as InventoryInput;
       if (units.length) {
-        const batch = inventoryUnitBatchSchema.safeParse({ property, units, clientMutationId: mutationId.current });
+        // Validate against the complete edited record, while keeping the actual save a sparse patch.
+        const batch = inventoryUnitBatchSchema.safeParse({ property: prepareInventoryEditorInput({ ...initial, ...property }), units, clientMutationId: mutationId.current });
         if (!batch.success) throw new Error(batch.error.issues[0].message);
-        await onSave(batch.data.property, batch.data.units);
+        await onSave('revision' in initial ? property : batch.data.property, batch.data.units, batch.data.clientMutationId);
       } else {
         await onSave(property);
       }
@@ -433,7 +436,7 @@ export function PropertyForm({
                 fieldKeys={PROPERTY_FIELDS.filter((f) => f.categories?.length === 1 && f.categories.includes('COMMERCIAL')).map((f) => f.key)}
               />
             </div>
-            {allowUnits && (
+            {useUnitConfiguration && (
               <label className="text-xs font-semibold text-muted">
                 Property configuration
                 <select
@@ -451,7 +454,7 @@ export function PropertyForm({
                 </select>
               </label>
             )}
-            {(!allowUnits || configuration === 'CUSTOM') && (
+            {(!useUnitConfiguration || configuration === 'CUSTOM') && (
               <>
                 {select('roomKind')}
                 {field('bhk')}
@@ -537,7 +540,8 @@ export function PropertyForm({
           <button
             type="button"
             className="action-secondary rounded-xl px-4 py-2 text-sm font-semibold"
-            disabled={busy || uploading || units.length >= inventoryUnitLimit - 1}
+            disabled={busy || uploading || !canAddUnits || units.length >= inventoryUnitLimit - 1}
+            title={!canAddUnits ? 'Ask your Broker Admin for inventory create access to add a unit' : undefined}
             onClick={() => {
               setUnits((rows) => [...rows, {}]);
               onDirty?.();
