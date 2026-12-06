@@ -11,7 +11,7 @@ import { DateTimeField } from '@/components/date-time-field';
 import { ChoiceField } from '@/launch/form';
 import { useAuth } from '@/lib/auth';
 import Animated, { FadeInDown, FadeOutRight } from 'react-native-reanimated';
-import { AlarmClock, Check, Clock, Phone } from 'lucide-react-native';
+import { AlarmClock, Check, Clock, Ellipsis, Pencil, Phone, SlidersHorizontal } from 'lucide-react-native';
 import { LeadContactActions } from '@/components/lead-contact-actions';
 import { api, del, patch, qs } from '@/lib/api';
 import { useApiMutation } from '@/lib/hooks';
@@ -81,7 +81,7 @@ export default function FollowUps() {
   const snooze = (id: string, ms: number) => upd.mutate({ id, dueAt: new Date(Date.now() + ms).toISOString() });
   return (
     <Screen scroll={false} padded={false} edges={['top', 'bottom']}>
-      <Header title="Follow-ups" subtitle="Reminder push से भी आता है" right={<Chip label="Filters" onPress={() => setFiltersOpen(true)} />} />
+      <Header title="Follow-ups" subtitle="Reminder push से भी आता है" right={<IconBtn accessibilityLabel="Follow-up filters" onPress={() => setFiltersOpen(true)}><SlidersHorizontal size={20} color={c.brand} /></IconBtn>} />
       <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <Segmented
           value={view}
@@ -173,14 +173,16 @@ export default function FollowUps() {
                   )}
                   {f.status === 'PENDING' && (
                     <Row wrap gap={6}>
-                      <IconBtn onPress={() => Linking.openURL(`tel:${f.lead.phone}`)} style={{ backgroundColor: c.surface2 }}>
+                      <IconBtn accessibilityLabel={`Call ${f.lead.name || f.lead.phone}`} onPress={() => Linking.openURL(`tel:${f.lead.phone}`)} style={{ backgroundColor: c.surface2 }}>
                         <Phone size={17} color={c.brand} />
                       </IconBtn>
                       <Chip label="✓ Done" color={c.success} active onPress={() => upd.mutate({ id: f.id, status: 'DONE' })} />
-                      <Chip label="More" onPress={() => setActionFollowUp(f)} />
+                      {canEdit && <IconBtn accessibilityLabel="Snooze follow-up by one hour" onPress={() => snooze(f.id, 3600_000)}><AlarmClock size={18} color={c.brand} /></IconBtn>}
+                      {canEdit && <IconBtn accessibilityLabel="Edit follow-up" onPress={() => setEdit({ id: f.id, date: new Date(f.dueAt), note: f.note ?? '', updatedAt: f.updatedAt })}><Pencil size={18} color={c.brand} /></IconBtn>}
+                      <IconBtn accessibilityLabel="More follow-up actions" onPress={() => setActionFollowUp(f)}><Ellipsis size={20} color={c.muted} /></IconBtn>
                     </Row>
                   )}
-                  {f.status !== 'PENDING' && (canEdit || canDelete) && <Chip label="More" onPress={() => setActionFollowUp(f)} />}
+                  {f.status !== 'PENDING' && (canEdit || canDelete) && <IconBtn accessibilityLabel="More follow-up actions" onPress={() => setActionFollowUp(f)}><Ellipsis size={20} color={c.muted} /></IconBtn>}
                 </Card>
               </Animated.View>
             );
