@@ -3,7 +3,7 @@ import { useRouteState } from '@/lib/navigation';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BadgeCheck, Building2, Camera, Clock, ExternalLink, Globe, ImagePlus, ShieldCheck, UserCog } from 'lucide-react';
+import { BadgeCheck, Building2, Camera, Clock, ContactRound, ExternalLink, Globe, ImagePlus, MessageSquareText, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { api, compressImage, errorMessage, uploadFile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { patch, useApiMutation } from '@/lib/hooks';
@@ -11,7 +11,6 @@ import { cn, img, SITE_URL } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
 import { KycCard, ProfileForm } from '@/components/panel/profile-form';
 import { CopyField } from '@/components/panel/integration-card';
-import { Segmented } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Chip, Field, Input, Textarea } from '@/components/ui/field';
 import { Avatar, Badge, PageLoader, Switch } from '@/components/ui/misc';
@@ -53,6 +52,15 @@ function FirmSettingsPage() {
   if (q.isError) return <ApiErrorState error={q.error} onRetry={() => q.refetch()} />;
   const org = q.data;
   const microsite = `${typeof window !== 'undefined' ? window.location.origin : SITE_URL}/brokers/${org.slug}`;
+  const tabs: { value: typeof tab; label: string; icon: LucideIcon }[] = [
+    { value: 'firm', label: 'Firm profile', icon: Building2 },
+    { value: 'hours', label: 'Business hours', icon: Clock },
+    { value: 'branding', label: 'Photos & social', icon: ImagePlus },
+    ...(user.role === 'BROKER_ADMIN' ? [{ value: 'workflow' as const, label: 'Messaging & Owner', icon: MessageSquareText }] : []),
+    ...(cardOn ? [{ value: 'card' as const, label: 'Visiting card', icon: ContactRound }] : []),
+    { value: 'verify', label: 'Verification', icon: ShieldCheck },
+    { value: 'me', label: 'मेरा account', icon: UserCog },
+  ];
   return (
     <>
       <PageHeader
@@ -61,28 +69,33 @@ function FirmSettingsPage() {
         actions={
           <>
             <Button size="sm" variant="secondary" href="/broker/team">
-              Team & sub-agents
+              <Users className="size-4" /> Team & sub-agents
             </Button>
             <Button size="sm" variant="secondary" href={`/brokers/${org.slug}`} external>
-              Microsite देखें <ExternalLink className="size-3.5" />
+              <Globe className="size-4" /> Microsite देखें <ExternalLink className="size-3.5" />
             </Button>
           </>
         }
       />
-      <Segmented
-        className="mb-6"
-        value={tab}
-        onChange={(value) => setTab(value as typeof tab)}
-        options={[
-          { value: 'firm', label: 'Firm profile' },
-          { value: 'hours', label: 'Business hours' },
-          { value: 'branding', label: 'Photos & social' },
-          ...(user.role === 'BROKER_ADMIN' ? [{ value: 'workflow', label: 'Messaging & Owner' }] : []),
-          ...(cardOn ? [{ value: 'card' as const, label: 'Visiting card' }] : []),
-          { value: 'verify', label: 'Verification' },
-          { value: 'me', label: 'मेरा account' },
-        ].filter((option) => user?.role !== 'BROKER_AGENT' || option.value === 'me')}
-      />
+      <nav aria-label="Settings sections" className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+        {tabs.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            aria-pressed={tab === item.value}
+            onClick={() => setTab(item.value)}
+            className={cn(
+              'flex min-h-14 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
+              tab === item.value
+                ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-600 dark:bg-brand-500/15 dark:text-brand-300'
+                : 'border-line bg-surface text-muted hover:border-brand-200 hover:bg-surface-2 hover:text-fg',
+            )}
+          >
+            <item.icon className="size-4 shrink-0" aria-hidden="true" />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
       {tab === 'firm' && <FirmForm org={org} microsite={microsite} onSaved={() => q.refetch()} />}
       {tab === 'hours' && <Hours org={org} />}
       {tab === 'workflow' && <FirmWorkflowSettings key={user.id} userId={user.id} />}
