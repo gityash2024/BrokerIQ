@@ -11,7 +11,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle, UserRound, Flame, Download } from 'lucide-react';
+import { Plus, SlidersHorizontal, Search, X, Phone, MessageCircle, UserRound, Flame, Download, Rows3, LayoutGrid } from 'lucide-react';
 import { type LedgerItem, type PagedLedger, INVENTORY_FILTER_LABELS, formatINR } from '@brokeriq/shared';
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
@@ -358,6 +358,7 @@ function LedgerInner() {
             onClick={() => setLayout(value)}
             className={`min-h-11 rounded-xl border px-4 text-xs font-semibold ${layout === value ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface'}`}
           >
+            {value === 'TABLE' ? <Rows3 className="size-4" aria-hidden="true" /> : <LayoutGrid className="size-4" aria-hidden="true" />}
             {value === 'TABLE' ? 'Table view' : 'Card view'}
           </button>
         ))}
