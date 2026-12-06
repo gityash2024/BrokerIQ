@@ -273,9 +273,7 @@ button, .ui-button { font-weight: 600; }
 @media (max-width: 767px) { .inventory-workbench { grid-template-columns: minmax(0,1fr); gap: 16px; } .inventory-studio { gap: 16px; } .inventory-studio .workspace-page-header h1 { font-size: 25px; } .inventory-studio .workspace-tabs { gap: 20px; } .inventory-refinement-fields { grid-template-columns: 1fr 1fr; gap: 16px; } .inventory-refinement-fields > input,.inventory-advanced-filter { grid-column: 1 / -1; } .inventory-results-top,.inventory-results-heading,.inventory-search-toolbar { padding: 16px; } .inventory-folder-list { padding: 0 12px 16px; } .inventory-folder-row { grid-template-columns: 32px minmax(0,1fr) 64px 16px; gap: 10px; padding: 16px 8px; } .inventory-folder-list-head { grid-template-columns: minmax(0,1fr) 64px 16px; padding-inline: 8px; gap: 10px; } .inventory-view-label { display: none; } }
 @media (max-width: 767px) { .inventory-refinements-heading { display: none; } .inventory-mobile-filters { display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; font-size: 14px; font-weight: 500; } .inventory-refinements { padding-block: 8px; } .inventory-refinements[data-open=false] .inventory-filters { display: none; } .inventory-refinements[data-open=true] .inventory-filters { padding-block: 12px; } }
 
-.inventory-capture-actions { position: relative; }
-.inventory-capture-toggle.ui-button,.inventory-folder-options-toggle.ui-button { display: none; }
-.inventory-capture-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.inventory-folder-options-toggle.ui-button { display: none; }
 .inventory-bulk-toggle { display: none; }
 @media (max-width: 767px) {
  .inventory-ledger-studio .workspace-page-header { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -287,11 +285,8 @@ button, .ui-button { font-weight: 600; }
  .inventory-entry-actions { gap: 8px; }
  .inventory-ledger-studio .workspace-page-actions .inventory-entry-actions { display: contents; }
  .inventory-ledger-studio .workspace-page-actions .inventory-entry-actions > .ui-button { order: -2; }
- .inventory-ledger-studio .workspace-page-actions .inventory-capture-actions { order: -1; }
- .inventory-capture-toggle.ui-button,.inventory-folder-options-toggle.ui-button { display: inline-flex; }
- .inventory-capture-options { position: absolute; right: 0; top: calc(100% + 8px); z-index: 35; width: min(260px,calc(100vw - 40px)); padding: 8px; display: grid; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 32px -16px rgb(15 23 42 / .35); }
- .inventory-capture-options[data-open=false],.inventory-folder-options[data-open=false] { display: none; }
- .inventory-capture-options > .ui-button { width: 100%; justify-content: flex-start; min-height: 44px; }
+ .inventory-folder-options-toggle.ui-button { display: inline-flex; }
+ .inventory-folder-options[data-open=false] { display: none; }
  .inventory-folder-actions { position: relative; }
  .inventory-folder-options { position: absolute; top: calc(100% + 8px); right: 0; z-index: 35; width: 220px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 32px -16px rgb(15 23 42 / .35); }
  .inventory-folder-options .ui-button { min-height: 44px; width: 100%; justify-content: flex-start; }

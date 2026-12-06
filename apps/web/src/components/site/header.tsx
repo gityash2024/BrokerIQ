@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import * as DM from '@radix-ui/react-dropdown-menu';
-import { Bell, Building2, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, Plus, Shield, User as UserIcon } from 'lucide-react';
+import { Bell, Building2, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, Plus, Search, Shield, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { cn } from '@/lib/utils';
@@ -153,6 +153,21 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             )}
           </div>
         </div>
+        <nav className={cn('container-x flex items-center gap-2 overflow-x-auto pb-2 sm:hidden', solid ? 'text-fg' : 'text-white')} aria-label="Quick actions">
+          <Link href="/user/search" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+            <Search className="size-5" aria-hidden="true" /> Search
+          </Link>
+          {!isBroker && !isAdmin && (
+            <Link href="/user/post-property" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+              <Plus className="size-5" aria-hidden="true" /> Post property
+            </Link>
+          )}
+          {user && !isBroker && !isAdmin && (
+            <Link href="/user/account/saved" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+              <Heart className="size-5" aria-hidden="true" /> Saved
+            </Link>
+          )}
+        </nav>
       </header>
       <Sheet open={open} onOpenChange={setOpen} side="left" title={<Logo name={app.siteName} />}>
         <div className="flex flex-col p-3">
