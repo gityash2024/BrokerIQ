@@ -40,6 +40,8 @@ import { NativeInventoryTabs } from './inventory-tabs';
 import { NativeInventoryRecordActions } from './inventory-record-actions';
 import { NativeInventoryBulkActions } from '@/launch/inventory-bulk-actions';
 import { NativeInventoryFolderControls } from './inventory-folder-controls';
+import { SurveyPhotoAction } from './survey-photo-action';
+import { SurveyPhoneAction } from './survey-phone-action';
 import { inventoryDateFilter } from '@brokeriq/shared';
 import { NativeInventoryFilterFields } from './inventory-filter-fields';
 
@@ -139,6 +141,9 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const active = leaf ? records : folders;
   const photoCounts = leaf ? records.data?.pages[0]?.photoCounts : folders.data?.photoCounts;
   const canEdit = hasDelegatedAccess(user, 'inventory', 'edit');
+  const canCreate = hasDelegatedAccess(user, 'inventory', 'create');
+  const surveySector = survey && path[0]?.key && path[0].key !== '__unset__' && kind !== 'CUSTOM' ? path[0].key : undefined;
+  const surveyCustomFolderId = kind === 'CUSTOM' ? path[0].key : undefined;
   const rows: (InventoryFolder | LedgerItem)[] = leaf
     ? (records.data?.pages.flatMap((page) => page.items) ?? [])
     : [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])].filter(
@@ -225,7 +230,14 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                     setOpenFilters(true);
                   }}
                 ><SlidersHorizontal size={20} color={c.fg} /></IconBtn>
+                <NativeInventoryFolderControls
+                  compact
+                  onCreated={(folder) =>
+                    setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+                  }
+                />
               </Row>
+              <NativeInventoryTabs active="/broker/inventory" />
               <Segmented
                 value={mode}
                 onChange={setShelf}
@@ -248,6 +260,12 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                     { value: 'NO_ANSWER', label: `No answer ${folders.data?.surveyCounts?.noAnswer ?? ''}`.trim() },
                   ]}
                 />
+              )}
+              {survey && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <SurveyPhotoAction allowed={canCreate} sector={surveySector} customFolderId={surveyCustomFolderId} />
+                  <SurveyPhoneAction allowed={canCreate} sector={surveySector} customFolderId={surveyCustomFolderId} />
+                </View>
               )}
               {!leaf && <Pressable accessibilityRole="checkbox" accessibilityLabel="Show only folders with properties" accessibilityState={{ checked: hideEmptyFolders }} onPress={() => setHideEmptyFolders((value) => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>{hideEmptyFolders ? <CheckSquare size={20} color={c.brand} /> : <Square size={20} color={c.muted} />}<Txt v="small" style={{ flex: 1 }}>Show only folders with properties</Txt></Pressable>}
               {survey && user?.role === 'BROKER_ADMIN' && (
@@ -522,12 +540,6 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           </Row>
         }
       >
-              <Row style={{ justifyContent: 'space-between' }}><NativeInventoryTabs active="/broker/inventory" />
-<NativeInventoryFolderControls
-                onCreated={(folder) =>
-                  setPath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
-                }
-              /></Row>
         <Txt v="caption" color="muted">Browse properties with complete details. Review older or incomplete records in All Inventory.</Txt>
               {photoCounts && (
                 <Row gap={12} wrap>
