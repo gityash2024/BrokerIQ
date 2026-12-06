@@ -2,6 +2,7 @@ import { JumpFlatList } from '@/components/list-jump';
 import { InlineLoader } from '@/components/request-loader';
 import { useState } from 'react';
 import { View, Linking, Alert, useWindowDimensions } from 'react-native';
+import { Archive, ChevronDown, ChevronUp, Eye, Pencil, Phone, Plus, ScanLine, SlidersHorizontal } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
@@ -56,6 +57,28 @@ export default function Requirements() {
     queryFn: () => api<any>(`/broker-requirements/${selected}/matches`),
     enabled: !!selected,
   });
+  const convertOffer = (item: any) => Alert.alert(
+    'Create inventory record?',
+    'Confirm the offered property purpose, locality and details first using Edit. This creates one independent inventory record and retains the original requirement.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Confirm conversion',
+        onPress: async () => {
+          setConverting(item.id);
+          try {
+            await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
+            await list.refetch();
+            toast.success('Independent inventory record created');
+          } catch (error) {
+            toast.error(errorMessage(error));
+          } finally {
+            setConverting(null);
+          }
+        },
+      },
+    ],
+  );
   return (
     <BrokerScreen title="Requirements" subtitle="Separate needs, clear matching reasons." back>
       <JumpFlatList
@@ -77,6 +100,7 @@ export default function Requirements() {
               <Button
                 title={`Filters${filterCount ? ` (${filterCount})` : ''}`}
                 accessibilityLabel="BHK and budget filters"
+                icon={<SlidersHorizontal size={17} color={c.brand} />}
                 size="sm"
                 variant="secondary"
                 onPress={() => setDraft(filters)}
@@ -93,9 +117,10 @@ export default function Requirements() {
               ]}
             />
             <Row gap={8}>
-              <Button title="Scan / paste" style={{ flex: 1 }} variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
+              <Button title="Scan / paste" icon={<ScanLine size={17} color={c.brand} />} style={{ flex: 1 }} variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
               <Button
                 title="Add requirement"
+                icon={<Plus size={17} color={c.onPrimary} />}
                 style={{ flex: 1 }}
                 onPress={() => router.push({ pathname: '/requirement-edit', params: leadId ? { leadId } : {} } as any)}
               />
@@ -163,17 +188,30 @@ export default function Requirements() {
                   accessibilityLabel={`Call ${item.contactPhone}`}
                   variant="ghost"
                   size="sm"
+                  icon={<Phone size={16} color={c.brand} />}
                   onPress={() => Linking.openURL(`tel:${item.contactPhone}`).catch((error) => toast.error(errorMessage(error)))}
                 />
               )}
-              {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
+              {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" icon={<Eye size={16} color={c.brand} />} variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
+              {canEdit && <Button title="Edit" accessibilityLabel="Review or edit requirement" icon={<Pencil size={16} color={c.brand} />} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)} />}
               <Button
                 title={expanded.includes(item.id) ? 'Less' : 'Details & actions'}
+                icon={expanded.includes(item.id) ? <ChevronUp size={16} color={c.brand} /> : <ChevronDown size={16} color={c.brand} />}
                 variant="ghost"
                 size="sm"
                 onPress={() => setExpanded((current) => (current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id]))}
               />
             </Row>
+            {inventoryAllowed && item.intent === 'OFFER' && !item.convertedAt && item.status === 'OPEN' && (
+              <Button
+                title="Add reviewed offer to inventory"
+                icon={<Plus size={16} color={c.onPrimary} />}
+                size="sm"
+                loading={converting === item.id}
+                disabled={!!converting}
+                onPress={() => convertOffer(item)}
+              />
+            )}
             {expanded.includes(item.id) && (
               <View style={{ gap: 8, paddingTop: 6 }}>
                 {!!item.propertyTypes?.length && (
@@ -197,57 +235,18 @@ export default function Requirements() {
                     {item.notes}
                   </Txt>
                 )}
-                {canEdit && (
-                  <Button
-                    title="Review / edit"
-                    variant="secondary"
-                    size="sm"
-                    onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
-                  />
-                )}
                 {canDelete && (
                   <Button
                     size="sm"
                     variant="ghost"
                     title="Archive requirement"
+                    icon={<Archive size={16} color={c.muted} />}
                     disabled={removal.isPending}
                     onPress={() =>
                       Alert.alert('Archive this requirement?', undefined, [
                         { text: 'Keep', style: 'cancel' },
                         { text: 'Archive', style: 'destructive', onPress: () => removal.mutate(item.id) },
                       ])
-                    }
-                  />
-                )}
-                {inventoryAllowed && item.intent === 'OFFER' && !item.convertedAt && item.status === 'OPEN' && (
-                  <Button
-                    title="Add reviewed offer to inventory"
-                    size="sm"
-                    loading={converting === item.id}
-                    disabled={!!converting}
-                    onPress={() =>
-                      Alert.alert(
-                        'Create inventory record?',
-                        'Confirm the offered property purpose, locality and details first using Review / edit. This creates one independent inventory record and retains the original requirement.',
-                        [
-                          { text: 'Cancel', style: 'cancel' },
-                          {
-                            text: 'Confirm conversion',
-                            onPress: async () => {
-                              setConverting(item.id);
-                              try {
-                                await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
-                                await list.refetch();
-                                toast.success('Independent inventory record created');
-                              } catch (e) {
-                                toast.error(errorMessage(e));
-                              } finally {
-                                setConverting(null);
-                              }
-                            },
-                          },
-                        ],
-                      )
                     }
                   />
                 )}
