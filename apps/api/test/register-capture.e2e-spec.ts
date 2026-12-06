@@ -255,8 +255,7 @@ describe('Register scan context, source facts and rented-only approval', () => {
     expect(entity.inventory).toMatchObject({ houseNo: '980', sector: 'Sector 46', floor: '3', furnishing: 'SEMI_FURNISHED' });
     const path = '/api/imports/entries/' + entry.id + '/approve';
     const payload = { destination: 'SURVEY', expectedUpdatedAt: entry.updatedAt, entities: [entity] };
-    await api().post(path).set(header()).send(payload).expect(400);
-    entity.inventory.details = { ...entity.inventory.details, possessionDate: '2027-01-05', petFriendly: false };
+    // Possession date and pet preference are optional when reviewing a Survey capture.
     await api().post(path).set(header()).send(payload).expect(201);
     await api().post(path).set(header()).send(payload).expect(201);
     const rows = await db.inventoryItem.findMany({ where: { sourceEntryId: entry.id } });
@@ -266,7 +265,6 @@ describe('Register scan context, source facts and rented-only approval', () => {
       sector: 'Sector 46',
       customFolderId: custom.id,
       status: 'DRAFT',
-      details: { possessionDate: '2027-01-05', petFriendly: false },
     });
     const folder = (await api().get('/api/inventory?folderMode=SURVEY&folderSector=Sector%2046').set(header()).expect(200)).body;
     expect(folder.items).toEqual(expect.arrayContaining([expect.objectContaining({ id: rows[0].id, sourceEntry: expect.objectContaining({ id: entry.id }) })]));
