@@ -59,7 +59,8 @@ test('landing shows all product surfaces, four guides and legal navigation at ph
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const title of ['Customer portal', 'Broker workspace', 'Android app', 'Super Admin']) {
-    const gallery = page.getByRole('region', { name: title, exact: true });
+    await page.getByRole('tab', { name: title, exact: true }).click();
+    const gallery = page.getByRole('tabpanel', { name: title, exact: true });
     await expect(gallery.getByRole('img').first()).toBeVisible();
     for (const image of await gallery.getByRole('img').all()) {
       const source = await image.getAttribute('src');
@@ -68,7 +69,7 @@ test('landing shows all product surfaces, four guides and legal navigation at ph
     }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  await page.getByRole('link', { name: 'Open user guides →' }).click();
+  await page.getByRole('link', { name: 'Open user guides', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'BrokerIQ user guides' })).toBeVisible();
   const downloads = await page.locator('a[download][href$=".pdf"]').all();
   expect(downloads).toHaveLength(4);

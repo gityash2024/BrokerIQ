@@ -57,9 +57,10 @@ test('Survey address lookup identifies existing units and returns only the selec
   await expect(page.getByText('First · Available Inventory', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: draft.propertyCode, exact: true })).toHaveCount(0);
   await page.goto('/broker/inventory?survey=1&sector=Sector%2030');
-  await page.getByRole('button', { name: 'Advanced filters' }).click();
+  await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click();
+  await page.getByRole('button', { name: 'Advanced filters', exact: true }).click();
   const filters = page.getByRole('dialog', { name: 'Filter inventory' });
-  await filters.getByLabel('Rooms', { exact: true }).selectOption('3');
+  await filters.getByRole('combobox', { name: 'Rooms', exact: true }).selectOption('3');
   const filtered = page.waitForResponse(
     (response) =>
       response.url().includes('/inventory?') && ['folderMode=SURVEY', 'folderSector=Sector+30', 'bhk=3'].every((part) => response.url().includes(part)),
@@ -90,9 +91,11 @@ test('both client screens apply BHK and budget filters against the API', async (
     await expect(page.getByText('Different rooms', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'BHK & budget', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'BHK and budget filters' });
-    await dialog.getByLabel('BHK', { exact: true }).selectOption('3');
-    await dialog.getByLabel('Minimum budget (₹)').fill('35000');
-    await dialog.getByLabel('Maximum budget (₹)').fill('40000');
+    await dialog.getByRole('combobox', { name: 'BHK', exact: true }).selectOption('3');
+    await dialog.getByRole('button', { name: 'Enter budget manually' }).nth(0).click();
+    await dialog.getByRole('button', { name: 'Enter budget manually' }).nth(1).click();
+    await dialog.getByRole('spinbutton').nth(0).fill('35000');
+    await dialog.getByRole('spinbutton').nth(1).fill('40000');
     await dialog.getByRole('button', { name: 'Apply filters' }).click();
     await expect(page.getByText('Matched client', { exact: true })).toBeVisible();
     await expect(page.getByText('Different rooms', { exact: true })).toHaveCount(0);
@@ -106,6 +109,9 @@ test('scanner and PDF inventory are discoverable, private drafts survive reload 
   await page.goto('/');
   await page.evaluate((value) => localStorage.setItem('biq.auth', JSON.stringify(value)), session);
   await page.goto('/broker/inventory');
+  const tour = page.getByRole('button', { name: 'Not now', exact: true });
+  await expect(tour).toBeVisible();
+  await tour.click();
   await page.getByRole('link', { name: 'Scan property', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Scanner & import', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Camera scan', exact: true })).toBeEnabled();

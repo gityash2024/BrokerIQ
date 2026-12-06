@@ -120,13 +120,13 @@ test('invoice edits keep the filtered list and cancellation preserves invoice hi
   await page.getByRole('button', { name: 'Pending', exact: true }).click();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   const detail = page.getByRole('dialog', { name: 'Edit invoice ' + number });
-  await detail.getByLabel('Due date').fill('2026-12-02');
+  await detail.getByRole('textbox', { name: 'Due date', exact: true }).fill('02/12/2026');
   await detail.getByLabel('Notes').fill('Client requested December due date');
   await detail.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(detail).toHaveCount(0);
   await expect(page.getByText(number, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
-  await expect(detail.getByLabel('Due date')).toHaveValue('2026-12-02');
+  await expect(detail.getByRole('textbox', { name: 'Due date', exact: true })).toHaveValue('02/12/2026');
   await page.goBack();
   await expect(detail).toHaveCount(0);
   page.once('dialog', (dialog) => dialog.accept());

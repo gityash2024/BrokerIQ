@@ -11,9 +11,9 @@ test('consumer discovery, canonical links and signup run without first-party exc
     if (r.url().startsWith(API) && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /A better place/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your brokerage,.*organised/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('enterprise-landing-desktop.png'), fullPage: true });
-  await page.getByRole('link', { name: 'Explore properties', exact: true }).click();
+  await page.getByRole('link', { name: 'Explore rentals', exact: true }).click();
   await expect(page).toHaveURL(/\/user$/);
   await expect(page.getByRole('heading', { name: /Find a space/ })).toBeVisible();
   await page.goto('/rent?bedrooms=2');
@@ -25,7 +25,7 @@ test('consumer discovery, canonical links and signup run without first-party exc
   await page.getByLabel('Password', { exact: true }).fill('FixtureCustomer123');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/user\/account$/);
-  await expect(page.getByRole('heading', { name: /Good to see you/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My overview', exact: true })).toBeVisible();
   await expect(page.getByText('Saved rentals', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Reporting period' }).selectOption('7');
   for (const path of ['saved', 'searches', 'enquiries', 'visits', 'messages', 'profile', 'privacy']) {
@@ -42,11 +42,11 @@ test('dashboards render charts and drilldowns at desktop and narrow widths', asy
   await page.locator('input[type=password]').fill('FixtureBroker123');
   await page.locator('input[type=password]').press('Enter');
   await expect(page).toHaveURL(/\/broker$/);
-  await expect(page.getByRole('heading', { name: /Good to see you/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Inventory availability' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('enterprise-broker-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('heading', { name: /Good to see you/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('enterprise-broker-mobile.png'), fullPage: true });
   await page.goto('/broker/inventory');
@@ -68,7 +68,7 @@ test('landing remains usable in dark mode and with reduced motion on mobile', as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /A better place/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your brokerage,.*organised/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('enterprise-landing-mobile-dark.png'), fullPage: true });
 });

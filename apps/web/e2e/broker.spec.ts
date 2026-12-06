@@ -38,6 +38,8 @@ test('broker logs in, adds a lead and moves it to Contacted', async ({ page }) =
     await page.keyboard.press('Escape');
     await expect(consent).toBeHidden();
   }
+  const tour = page.getByRole('button', { name: 'Not now', exact: true });
+  if (await tour.isVisible()) await tour.click();
   await page.getByRole('link', { name: 'Add lead', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Add lead', exact: true })).toBeVisible();
   await page.getByLabel('नाम', { exact: false }).fill(lead.name);

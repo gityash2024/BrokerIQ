@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { moduleAllowed, moduleForPath } from '@brokeriq/shared';
+import { moduleAllowed, moduleForPath, defaultRoleModuleGrants } from '@brokeriq/shared';
 import { API, browserAdminSession, createBrokerFixture } from './fixtures';
 
 test('all static active workspace routes render at phone width with explicit disabled states and no unexpected API failures', async ({
@@ -125,7 +125,7 @@ test('Broker Agent sees assigned leads and personal settings, with admin routes 
   const identity = { name: 'Workspace test agent', email };
   const inviteResponse = await request.post(API + '/broker/team/invite', {
     headers: ownerHeaders,
-    data: { ...identity, role: 'BROKER_AGENT' },
+    data: { ...identity, role: 'BROKER_AGENT', rolePermissions: [...defaultRoleModuleGrants(undefined, 'BROKER_AGENT'), 'leads:export'] },
   });
   expect(inviteResponse.status()).toBe(201);
   const invite = (await inviteResponse.json()).link.split('/').pop();
@@ -172,8 +172,7 @@ test('Broker Agent sees assigned leads and personal settings, with admin routes 
   await expect(page.getByText(hidden.name, { exact: true })).toHaveCount(0);
   const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
   await expect(nav.getByRole('button', { name: 'Team & Agents' })).toHaveCount(0);
-  await nav.getByRole('button', { name: 'Automation', exact: true }).click();
-  await expect(nav.getByRole('link', { name: 'Rules & execution history' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(nav.getByRole('button', { name: 'Automation', exact: true })).toHaveCount(0);
 
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/broker/settings');

@@ -17,7 +17,7 @@ test('team renders real stats after assignee screens, creates and lists an invit
   await expect(page.getByRole('heading', { name: 'Team & Agents', exact: true })).toBeVisible();
   const row = page.getByRole('row').filter({ hasText: broker.email });
   await expect(row).toBeVisible();
-  await expect(row.getByRole('cell').nth(6)).toHaveText('0');
+  await expect(row.getByRole('cell').nth(6)).toHaveText('Open leads0');
   await page.getByRole('link', { name: 'Member invite करें', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Invite Team Member', exact: true })).toBeVisible();
   const inviteForm = page.getByRole('main');

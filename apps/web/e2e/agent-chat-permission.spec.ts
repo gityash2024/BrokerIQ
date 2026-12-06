@@ -55,7 +55,7 @@ test('a firm admin can remove and restore Chat on an active broker agent session
 
     await page.goto('/broker/team');
     const roles = page.locator('select').filter({ has: page.locator('option[value="BROKER_AGENT"]') });
-    const search = page.getByPlaceholder('मेंबर खोजें — नाम, ईमेल, फ़ोन...');
+    const search = page.getByRole('textbox', { name: 'Search team members' });
     await roles.selectOption('BROKER_AGENT');
     await search.fill(identity.email);
     const row = page.getByRole('row').filter({ hasText: identity.email });

@@ -16,8 +16,8 @@ async function login(page: any, email = brokerEmail, password = 'FixtureBroker12
 }
 test('branded landing and consumer entry points', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /A better place/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Broker workspace' }).click();
+  await expect(page.getByRole('heading', { name: /Your brokerage,.*organised/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Open workspace', exact: true }).first().click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto('/buy');
   await expect(page).toHaveURL(/\/buy$/);
@@ -68,7 +68,7 @@ test('broker imports a requirement, reviews it and uses ledger filters', async (
 });
 test('admin module toggle blocks direct route and restores navigation', async ({ page, request }) => {
   await login(page, 'admin.web@e2e.test', process.env.SUPER_ADMIN_PASSWORD || 'Admin@12345');
-  await expect(page.getByRole('heading', { name: 'A clearer view of BrokerIQ.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Platform overview', exact: true })).toBeVisible();
   const auth = await page.evaluate(() => JSON.parse(localStorage.getItem('biq.auth')!));
   const headers = { Authorization: `Bearer ${auth.accessToken}` };
   const config = await (await request.get(`${API}/public/config`)).json();

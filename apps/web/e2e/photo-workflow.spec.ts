@@ -75,12 +75,13 @@ test('WhatsApp Share property marks shareable photos before choosing a property'
   await page.goto('/broker/inbox?channel=WHATSAPP&c=' + conversationId);
   await page.getByRole('button', { name: 'Share property', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Share property', exact: true });
-  const withPhotos = dialog.getByRole('button', { name: /Photo picker A/ });
-  const withoutPhotos = dialog.getByRole('button', { name: /Photo picker B/ });
+  const withPhotos = dialog.getByRole('checkbox', { name: /Photo picker A/ });
+  const withoutPhotos = dialog.getByRole('checkbox', { name: /Photo picker B/ });
   await expect(withPhotos).toContainText('· Photos');
   await expect(withoutPhotos).not.toContainText('· Photos');
   await withPhotos.click();
-  await expect(dialog.getByText(/AVAILABLE · Photos/)).toBeVisible();
+  await expect(withPhotos).toBeChecked();
+  await expect(dialog.getByRole('button', { name: 'Preview 1 property', exact: true })).toBeEnabled();
 });
 
 test('property upload persists and photo links enter the lead draft, then avatar upload persists', async ({ page, request }) => {
@@ -116,9 +117,9 @@ test('property upload persists and photo links enter the lead draft, then avatar
   await page.getByRole('button', { name: 'Share property', exact: true }).click();
   const dialog = page.getByRole('dialog').filter({ hasText: 'Prepare property message' });
   await dialog.getByRole('button', { name: 'Client Sharing Pitch' }).click();
-  await dialog.getByPlaceholder('Lead का नाम या phone लिखें…').fill('Isolated photo workflow');
-  await dialog.getByRole('button', { name: /Isolated photo workflow recipient/ }).click();
-  await dialog.getByLabel('Include photo gallery link').check();
+  await dialog.getByRole('textbox', { name: 'Search CRM leads', exact: true }).fill('Isolated photo workflow');
+  await dialog.getByRole('checkbox', { name: /Isolated photo workflow recipient/ }).check();
+  await dialog.getByLabel('Include photo and video gallery link').check();
   await dialog.getByRole('button', { name: 'Email', exact: true }).click();
   await dialog.getByRole('button', { name: 'Open Email Inbox', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('/broker/inbox\\?lead=' + leadId + '&channel=EMAIL$'));
