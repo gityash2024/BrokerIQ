@@ -410,7 +410,7 @@ export default function TeamPage() {
             </div>
 
             <button type="button" className="team-secondary-filters-toggle" aria-expanded={filtersExpanded} onClick={() => setFiltersExpanded(!filtersExpanded)}><SlidersHorizontal className="size-4" /> More filters</button>
-            <div className="team-secondary-filters" data-open={filtersExpanded}>
+            <div className="team-status-filters" aria-label="Team status filters">
             {/* Account Status Filter */}
             <div className="w-32">
               <Select aria-label="Filter account status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 text-xs">
@@ -438,6 +438,9 @@ export default function TeamPage() {
                 <option value="REQUIRED">⚠️ अप्रमाणित (Required)</option>
               </Select>
             </div>
+
+            </div>
+            <div className="team-secondary-filters" data-open={filtersExpanded}>
 
             {/* Agent Selector Dropdown */}
             <div className="w-40">
