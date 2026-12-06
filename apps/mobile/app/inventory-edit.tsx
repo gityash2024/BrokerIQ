@@ -343,7 +343,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           'local-drafts',
         ].map((k) => qc.invalidateQueries({ queryKey: [k] })),
       );
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace(id ? `/inventory/${encodeURIComponent(id)}` : '/inventory');
     } catch (e) {
       setError(errorMessage(e));
     } finally {

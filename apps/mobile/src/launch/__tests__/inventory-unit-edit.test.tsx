@@ -8,7 +8,7 @@ let mockUser: any = { id: 'broker', role: 'BROKER_ADMIN' };
 let mockRecord: any;
 const mockShell = ({ children }: any) => <>{children}</>;
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'af6bf6ba-a606-44ab-a0cf-2c4e260e9d31' }));
-jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, router: { back: jest.fn() } }));
+jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/api', () => ({ captureAccountContext: () => ({ userId: 'broker' }), api: async () => mockRecord, errorMessage: String }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: {} }) }));
