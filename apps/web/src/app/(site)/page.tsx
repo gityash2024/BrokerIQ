@@ -1,4 +1,5 @@
 import { getConfig } from '@/lib/server';
+import { productGalleries } from '@/lib/product-gallery';
 import { getRelease } from '@/lib/release';
 import { BrokerIQLanding } from '@brokeriq/landing';
 import type { Metadata } from 'next';
@@ -26,6 +27,7 @@ export default async function Home() {
         </>
       }
       contact={{ email: config?.app.supportEmail, phone: config?.app.supportPhone, address: config?.app.officeAddress }}
+      galleries={productGalleries}
       apkUrl={release?.android.url}
       checksum={release?.android.sha256}
       releaseUpdates={release ? { user: release.portals.publishedAt, broker: release.portals.publishedAt, android: release.android.publishedAt, androidBuiltAt: release.android.builtAt, androidVersion: release.android.version, androidBuild: release.android.versionCode } : undefined}

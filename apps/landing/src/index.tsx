@@ -1,5 +1,6 @@
 import { BRAND, BROKERIQ_COMPANY } from '@brokeriq/shared';
 import { LandingMotion } from './landing-motion';
+import { ProductTour, type ProductGallery } from './product-tour';
 import { styles } from './landing-styles';
 
 const workflows = [
@@ -82,11 +83,13 @@ export function BrokerIQLanding({
   contact,
   releaseUpdates,
   preferences,
+  galleries = [],
 }: {
   preferences?: React.ReactNode;
   apkUrl?: string;
   contact?: { email?: string; phone?: string; address?: string };
   checksum?: string;
+  galleries?: ProductGallery[];
   releaseUpdates?: { user: string; broker: string; android: string; androidBuiltAt?: string; androidVersion?: string; androidBuild?: number };
 }) {
   return (
@@ -102,6 +105,7 @@ export function BrokerIQLanding({
         <nav aria-label="Main navigation">
           <a href="#platform">How it works</a>
           <a href="#portals">Choose a portal</a>
+          <a href="#screenshots">Screenshots</a>
           <a href="/guides">Guides</a>
           <a href="/user">Find a rental</a>
           <a href="/login?next=/broker" className="biq-button" aria-label="Broker workspace">
@@ -118,6 +122,7 @@ export function BrokerIQLanding({
           <nav aria-label="Mobile navigation">
             <a href="#platform">How it works</a>
             <a href="#portals">Choose a portal</a>
+            <a href="#screenshots">Screenshots</a>
             <a href="/guides">Guides</a>
             <a href="/user">Find a rental</a>
             <a href="#android">Android app</a>
@@ -192,6 +197,10 @@ export function BrokerIQLanding({
             ))}
           </div></div>
         </section>
+        {galleries.length > 0 && <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
+          <div className="biq-section-heading"><h2 id="screenshots-title">See BrokerIQ at work.</h2><p>Explore the interface. Private details are concealed.</p></div>
+          <ProductTour galleries={galleries} />
+        </section>}
         <section className="biq-section biq-wrap" aria-labelledby="capabilities-title">
           <div className="biq-section-heading" data-biq-reveal="heading"><div><h2 id="capabilities-title">The tools your day depends on.</h2></div>
             <p>Inventory, clients and field work, connected.</p></div>
