@@ -2,12 +2,12 @@ import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BellPlus, List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react-native';
+import { BedDouble, BellPlus, Building2, List, Map as MapIcon, Search, SlidersHorizontal, Sofa, Store, X } from 'lucide-react-native';
 import {
   FURNISHING_LABELS,
   OFFICE_HUBS,
@@ -137,6 +137,7 @@ export default function SearchScreen() {
           />
         </View>
         <IconBtn
+          accessibilityLabel="Search filters"
           onPress={() => setFilters(true)}
           badge={activeCount}
           style={{ backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, height: 50, width: 50 }}
@@ -176,39 +177,20 @@ export default function SearchScreen() {
           ))}
         </Animated.View>
       ) : null}
-      <FlatList
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        data={[
-          { k: 'FURNISHED', l: 'Furnished' },
-          { k: 'PG', l: 'PG / Co-living' },
-        ]}
-        keyExtractor={(x) => x.k}
-        contentContainerStyle={{ gap: 8 }}
-        ListFooterComponent={
-          <Row gap={8} style={{ marginLeft: 8 }}>
-            {(['RESIDENTIAL', 'COMMERCIAL'] as const).map((cat) => (
-              <Chip
-                key={cat}
-                label={cat[0] + cat.slice(1).toLowerCase()}
-                active={f.category === cat}
-                onPress={() => set({ category: f.category === cat ? undefined : cat, types: undefined })}
-              />
-            ))}
-          </Row>
-        }
-        renderItem={({ item }) =>
-          item.k === 'FURNISHED' ? (
-            <Chip
-              label={item.l}
-              active={(f.furnishing ?? '').split(',').includes('FULLY_FURNISHED')}
-              onPress={() => toggleCsv('furnishing', 'FULLY_FURNISHED')}
-            />
-          ) : (
-            <Chip label={item.l} active={(f.types ?? '').split(',').includes('PG')} onPress={() => toggleCsv('types', 'PG')} />
-          )
-        }
-      />
+      <Row wrap gap={8} style={{ rowGap: 8 }}>
+        <Chip label="Furnished" icon={<Sofa size={16} color={c.brand} />} active={(f.furnishing ?? '').split(',').includes('FULLY_FURNISHED')} onPress={() => toggleCsv('furnishing', 'FULLY_FURNISHED')} style={{ minHeight: 44 }} />
+        <Chip label="PG / Co-living" icon={<BedDouble size={16} color={c.brand} />} active={(f.types ?? '').split(',').includes('PG')} onPress={() => toggleCsv('types', 'PG')} style={{ minHeight: 44 }} />
+        {(['RESIDENTIAL', 'COMMERCIAL'] as const).map((cat) => (
+          <Chip
+            key={cat}
+            label={cat[0] + cat.slice(1).toLowerCase()}
+            icon={cat === 'RESIDENTIAL' ? <Building2 size={16} color={c.brand} /> : <Store size={16} color={c.brand} />}
+            active={f.category === cat}
+            onPress={() => set({ category: f.category === cat ? undefined : cat, types: undefined })}
+            style={{ minHeight: 44 }}
+          />
+        ))}
+      </Row>
       <Row style={{ justifyContent: 'space-between' }}>
         <Txt v="small" color="muted">
           {total != null ? plural(total, 'property', 'properties') : ' '}
