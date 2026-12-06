@@ -389,3 +389,37 @@ it('keeps a survey photo queued and reuses its uploaded URL and record key after
     request.mockRestore();
   }
 });
+
+it('appends units while editing through one atomic request and retains the draft for a safe retry', async () => {
+  await login('inventory-append');
+  const record = { id: 'existing-property', expectedRevision: 7, monthlyRent: 26000,
+    _additionalUnits: [{ configuration: '2_BHK', floor: '2', photoUrls: ['https://inventory.example/new-unit.jpg'] }],
+  };
+  const draft = await saveDraft('PROPERTY_EDIT', record.id, record);
+  await queueDraft(draft);
+  const request = jest.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'Please retry' }), { status: 503 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ id: record.id, items: [{ id: record.id }, { id: 'new-unit' }] })));
+  try {
+    await syncDrafts();
+    const retained = (await getLocalDraft(draft))!;
+    expect(retained.state).toBe('QUEUED');
+    expect(decodeDraft(retained)).toEqual(record);
+    const database = await privateDraftDatabase();
+    await database.runAsync('UPDATE local_mutations SET next_at=0 WHERE id=?', draft);
+    await syncDrafts();
+    expect(request).toHaveBeenCalledTimes(2);
+    const bodies = request.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    expect(bodies[0]).toEqual({
+      clientMutationId: draft,
+      property: { expectedRevision: 7, monthlyRent: 26000 },
+      units: record._additionalUnits,
+    });
+    expect(bodies[1]).toEqual(bodies[0]);
+    for (const [url, init] of request.mock.calls) {
+      expect(url).toMatch(/\/inventory\/existing-property\/units$/);
+      expect(init?.method).toBe('POST');
+    }
+    expect(await getLocalDraft(draft)).toMatchObject({ state: 'SYNCED', server_id: record.id });
+  } finally { request.mockRestore(); }
+});

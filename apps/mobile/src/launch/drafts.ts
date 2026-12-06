@@ -7,6 +7,7 @@ import {
   surveyPhoneInputSchema,
   surveyUnitsInputSchema,
   inventoryUnitBatchSchema,
+  inventoryUnitAppendSchema,
   type SurveyUnitsInput,
   captureContentType,
   followUpInputSchema,
@@ -526,10 +527,16 @@ export async function syncDrafts() {
               body = { ...prepareInventoryEditorInput(property), clientMutationId: row.id };
             }
           } else if (row.kind === 'PROPERTY_EDIT') {
-            path = `/inventory/${body.id}`;
-            method = 'PATCH';
-            const { id: _id, ...rest } = body;
-            body = prepareInventoryEditorInput(rest);
+            const { id: inventoryId, _additionalUnits, ...rest } = body;
+            const property = prepareInventoryEditorInput(rest);
+            if (Array.isArray(_additionalUnits) && _additionalUnits.length) {
+              path = `/inventory/${encodeURIComponent(inventoryId)}/units`;
+              body = inventoryUnitAppendSchema.parse({ property, units: _additionalUnits, clientMutationId: row.id });
+            } else {
+              path = `/inventory/${encodeURIComponent(inventoryId)}`;
+              method = 'PATCH';
+              body = property;
+            }
           } else if (row.kind === 'PUBLIC_PUBLISH') {
             path = `/inventory/${body.inventoryId}/publish`;
             const { inventoryId: _inventoryId, ...rest } = body;

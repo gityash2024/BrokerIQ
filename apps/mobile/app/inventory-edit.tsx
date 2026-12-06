@@ -24,6 +24,7 @@ import {
   ownerEditPropertySchema,
   ownerPropertyValues,
   inventoryUnitBatchSchema,
+  inventoryUnitAppendSchema,
   inventoryUnitConfiguration,
   inventoryUnitConfigurationFields,
   inventoryUnitLimit,
@@ -123,7 +124,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const kind = ownerMode ? (id ? 'OWNER_PROPERTY_EDIT' : 'OWNER_PROPERTY_CREATE') : id ? 'PROPERTY_EDIT' : 'PROPERTY_CREATE';
   const key = id ?? (createSurvey ? 'new-survey:' + (surveySector?.trim() ?? '') : 'new-property') + (customFolderId ? ':' + customFolderId : '');
   const compactSurvey = !ownerMode && (createSurvey || Boolean(id && !availabilityReview && form.sourceType === 'SURVEY' && form.status === 'DRAFT'));
-  const allowUnits = !ownerMode && !id && !compactSurvey;
+  const allowUnits = !ownerMode && !compactSurvey;
+  const canCreateUnits = !delegated || hasDelegatedAccess(user, 'inventory', 'create');
   const units: InventoryUnitDraft[] = allowUnits ? (form._additionalUnits ?? []) : [];
   const configuration = inventoryUnitConfiguration(form);
   const customConfiguration = form._customConfiguration ?? (!configuration && !!form.roomKind);
@@ -307,7 +309,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
       }
       if (!id && !checked.data.sector && !checked.data.address) throw new Error('Sector/locality or address required');
       const batch = units.length
-        ? inventoryUnitBatchSchema.safeParse({
+        ? (id ? inventoryUnitAppendSchema : inventoryUnitBatchSchema).safeParse({
             property: checked.data,
             units: units.map(({ configuration, ...fields }) => ({ ...prepareInventoryEditorInput(fields), configuration })),
             clientMutationId: draftId.current,
@@ -821,7 +823,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                       unit={unit}
                       number={index + 2}
                       purpose={form.purpose}
-                      locked={!ready || saving || uploading || (unitUploading !== null && unitUploading !== index)}
+                      locked={!ready || saving || !canCreateUnits || uploading || (unitUploading !== null && unitUploading !== index)}
                       uploading={unitUploading !== null || uploading}
                       onChange={(update) => {
                         const rows: InventoryUnitDraft[] = formRef.current._additionalUnits ?? [];
@@ -842,9 +844,10 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                   <Button
                     title="+ Add unit"
                     variant="secondary"
-                    disabled={!ready || saving || uploading || unitUploading !== null || units.length >= inventoryUnitLimit - 1}
+                    disabled={!ready || saving || !canCreateUnits || uploading || unitUploading !== null || units.length >= inventoryUnitLimit - 1}
                     onPress={() => change('_additionalUnits', [...units, {}])}
                   />
+                  {!canCreateUnits && <Txt color="muted">Ask your Broker Admin for inventory create access to add units.</Txt>}
                 </>
               )}
             </>
