@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
-import { MoreHorizontal } from 'lucide-react-native';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
-import { Button, Sheet, Txt } from '@/ui';
+import { Txt } from '@/ui';
 import * as Haptics from 'expo-haptics';
 import { useConfig } from '@/lib/config';
 import { canUseBrokerChat, moduleAllowed, delegatedModulePolicies, roleModulePolicies } from '@brokeriq/shared';
@@ -36,7 +34,6 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
   const policies = delegated ? delegatedModulePolicies(modules, user.delegatedPermissions ?? []) : roleModulePolicies(modules, user);
 
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const visibleRoutes = state.routes
           .filter(
             (route: any) =>
@@ -46,16 +43,11 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 ? route.name === 'dashboard' || moduleAllowed(policies, keys[route.name], 'BROKER_ADMIN')
                 : moduleAllowed(modules, keys[route.name], user?.role ?? 'PUBLIC')),
           );
-  const overflow = !rail && visibleRoutes.length > 5;
-  const primaryRoutes = overflow ? visibleRoutes.slice(0, 4) : visibleRoutes;
-  const secondaryRoutes = overflow ? visibleRoutes.slice(4) : [];
-  useEffect(() => { if (!overflow) setWorkspaceOpen(false); }, [overflow]);
   const selectTab = (route: any) => {
     const focused = focusedTab === route.name;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-    setWorkspaceOpen(false);
   };
   return (
     <View
@@ -90,7 +82,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           elevation: 0,
         }}
       >
-        {primaryRoutes
+        {visibleRoutes
           .map((route: any) => {
             const options = descriptors[route.key].options;
             const focused = focusedTab === route.name;
@@ -119,7 +111,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 {/* Active Capsule Dock */}
                 <View
                   style={{
-                    paddingHorizontal: 14,
+                    paddingHorizontal: visibleRoutes.length > 5 && !rail ? 8 : 14,
                     paddingVertical: 5,
                     borderRadius: 16,
                     backgroundColor: focused ? c.brandSoft : 'transparent',
@@ -157,7 +149,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                 <Txt
                   v="caption"
                   style={{
-                    fontSize: 11,
+                    fontSize: visibleRoutes.length > 5 && !rail ? 10 : 11,
                     lineHeight: 15,
                     textAlign: 'center',
                     alignSelf: 'stretch',
@@ -173,14 +165,7 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
               </Pressable>
             );
           })}
-        {overflow && <Pressable accessibilityRole="button" accessibilityLabel="Workspace menu" accessibilityState={{ expanded: workspaceOpen, selected: secondaryRoutes.some((route: any) => route.name === focusedTab) }} onPress={() => setWorkspaceOpen(true)} style={{ flex: 1, minHeight: largeText ? 74 : 64, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-          <MoreHorizontal size={21} color={secondaryRoutes.some((route: any) => route.name === focusedTab) ? c.brand : c.muted} />
-          <Txt v="caption" numberOfLines={2} style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>More</Txt>
-        </Pressable>}
       </View>
-      <Sheet open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} title="Workspace">
-        {secondaryRoutes.map((route: any) => <Button key={route.key} title={descriptors[route.key].options.title} variant="secondary" onPress={() => selectTab(route)} />)}
-      </Sheet>
     </View>
   );
 }

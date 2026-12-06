@@ -141,8 +141,12 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
         <Row gap={8}>
           <TouchableOpacity
             onPress={() => setActiveTab('team')}
+            accessibilityRole="tab"
+            accessibilityLabel={`Team KYC, ${pendingCount} pending`}
+            accessibilityState={{ selected: activeTab === 'team' }}
             style={{
               flex: 1,
+              minHeight: 44,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -160,8 +164,12 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
 
           <TouchableOpacity
             onPress={() => setActiveTab('firm')}
+            accessibilityRole="tab"
+            accessibilityLabel="Firm KYC"
+            accessibilityState={{ selected: activeTab === 'firm' }}
             style={{
               flex: 1,
+              minHeight: 44,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -190,7 +198,12 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
               <TouchableOpacity
                 key={tab.id}
                 onPress={() => setFilter(tab.id as any)}
+                accessibilityRole="tab"
+                accessibilityLabel={tab.label}
+                accessibilityState={{ selected: filter === tab.id }}
                 style={{
+                  minHeight: 44,
+                  justifyContent: 'center',
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                   borderRadius: 10,
@@ -288,7 +301,9 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                       {aadhaar?.fileUrl && (
                         <TouchableOpacity
                           onPress={() => setPreviewPhoto({ title: `${m.name} - आधार`, url: aadhaar.fileUrl })}
-                          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${m.name} Aadhaar photo`}
+                          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
                           <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
@@ -308,7 +323,9 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                       {pan?.fileUrl && (
                         <TouchableOpacity
                           onPress={() => setPreviewPhoto({ title: `${m.name} - पैन`, url: pan.fileUrl })}
-                          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${m.name} PAN photo`}
+                          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
                           <Eye size={13} color={c.brand} />
                           <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
@@ -333,6 +350,9 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
                             key={idx}
                             disabled={!pose.url}
                             onPress={() => pose.url && setPreviewPhoto({ title: `${m.name} - ${pose.label}`, url: pose.url })}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${m.name} ${pose.label} face photo`}
+                            accessibilityState={{ disabled: !pose.url }}
                             style={{
                               flex: 1,
                               height: 52,
