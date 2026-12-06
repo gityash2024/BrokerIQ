@@ -51,6 +51,7 @@ export function delegatedEndpoint(
   if (path === '/inventory/:id/photo-gallery' && method === 'POST') return { module: 'inventory', actions: ['view'] };
   if (path === '/inventory/:id/agent-cover-photo' && method === 'PATCH') return { module: 'inventory', actions: ['view', 'edit'] };
   if (path === '/inventory/:id' && method === 'DELETE') return { module: 'inventory', actions: ['view', 'delete'] };
+  if (path === '/inventory/:id/units' && method === 'POST') return { module: 'inventory', actions: ['view', 'edit', 'create'] };
   if (path === '/inventory/:id' && method === 'PATCH') return { module: 'inventory', actions: ['view', 'edit'] };
   if (path === '/inventory/folder-definitions' && method === 'POST') return { module: 'inventory', actions: ['view', 'create'] };
   if (/^\/connect(?:\/|$)/.test(path)) {

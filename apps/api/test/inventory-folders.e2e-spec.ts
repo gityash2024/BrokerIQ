@@ -1100,4 +1100,44 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       expect((await api().get(path).query(filters).set(headers(outsider)).expect(200)).body.photoCounts).toEqual({ withPhotos: 0, withoutPhotos: 0 });
     }
   });
+  it('atomically edits an existing property and appends units without replacing its media or identity', async () => {
+    const original = (await api().post('/api/inventory').set(headers()).send({
+      ...unit, houseNo: 'append-' + stamp, directoryMonth: inventoryMonth(),
+      photoUrls: ['https://inventory.example/base.jpg'], videoUrls: ['https://inventory.example/base.mp4'],
+      details: { possessionDate: '2026-12-06' }, contacts: [{ name: 'Recorded owner', role: 'OWNER' }],
+    }).expect(201)).body;
+    const payload = {
+      clientMutationId: randomUUID(), property: { expectedRevision: original.revision, notes: 'Saved with another unit' },
+      units: [{ configuration: '3_BHK', furnishing: 'SEMI_FURNISHED', floor: '2', area: 1200, areaUnit: 'SQ_FT', monthlyRent: 45000 }],
+    };
+    const append = (body = payload, token = admin) => api().post(`/api/inventory/${original.id}/units`).set(headers(token)).send(body);
+    await append(payload, outsider).expect(404);
+    await append(payload, otherAgent).expect(404);
+    await append({ ...payload, units: [{ ...payload.units[0], area: null }] } as any).expect(400);
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: original.id } })).revision).toBe(original.revision);
+    const [base, added] = (await append().expect(201)).body.items;
+    expect(base).toMatchObject({ id: original.id, createdAt: original.createdAt, notes: payload.property.notes,
+      revision: original.revision + 1, photoUrls: original.photoUrls, videoUrls: original.videoUrls, details: original.details });
+    expect(added).toMatchObject({ houseNo: original.houseNo, bhk: 3, floor: '2', monthlyRent: 45000, photoUrls: [], videoUrls: [] });
+    expect(added.contacts.map(({ name }: any) => name)).toEqual(['Recorded owner']);
+    const retries = await Promise.all([append().expect(201), append().expect(201)]);
+    for (const retry of retries) expect(retry.body.items.map(({ id }: any) => id)).toEqual([base.id, added.id]);
+    await append({ ...payload, units: [{ ...payload.units[0], floor: '3' }] }).expect(409);
+    await append({ ...payload, clientMutationId: randomUUID() }).expect(409);
+    expect(await db.inventoryItem.count({ where: { organizationId: firmId, houseNo: original.houseNo } })).toBe(2);
+  });
+
+  it('requires both edit and create grants for append and assignment grants for nested edits', async () => {
+    const original = (await api().post('/api/inventory').set(headers()).send({ ...unit, houseNo: 'append-permissions-' + stamp }).expect(201)).body;
+    const actor = await db.user.create({ data: { name: 'Unit permissions', role: 'SUB_BROKER_ADMIN', organizationId: firmId,
+      email: `unit-permissions.${stamp}@e2e.test`, delegatedPermissions: ['inventory:view', 'inventory:edit'] }, include: { organization: true } });
+    const login = async () => (await app.get(AuthService).issue(await db.user.findUniqueOrThrow({ where: { id: actor.id }, include: { organization: true } }))).accessToken;
+    const payload = { clientMutationId: randomUUID(), property: { expectedRevision: original.revision }, units: [{ configuration: '3_BHK', floor: '9' }] };
+    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login())).send(payload).expect(403);
+    await db.user.update({ where: { id: actor.id }, data: { delegatedPermissions: ['inventory:view', 'inventory:edit', 'inventory:create'] } });
+    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login()))
+      .send({ ...payload, property: { ...payload.property, assignedToId: agentId } }).expect(403);
+    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login())).send(payload).expect(201);
+  });
+
 });

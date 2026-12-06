@@ -6,6 +6,8 @@ import {
   inventoryInputSchema,
   createInventoryFolderSchema,
   inventoryUnitBatchSchema,
+  inventoryUnitAppendSchema,
+  type InventoryUnitAppend,
   inventoryFilterSchema,
   inventoryBulkPreview,
   inventoryBulkApply,
@@ -177,6 +179,10 @@ export class InventoryController {
   @Post('units')
   createUnits(@Body(new ZodPipe(inventoryUnitBatchSchema)) dto: InventoryUnitBatch, @CurrentUser() user: RequestUser) {
     return this.inventory.createUnits(dto, user);
+  }
+  @Post(':id/units')
+  appendUnits(@Param('id') id: string, @Body(new ZodPipe(inventoryUnitAppendSchema)) dto: InventoryUnitAppend, @CurrentUser() user: RequestUser) {
+    return this.inventory.appendUnits(id, dto, user);
   }
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('survey-photo')

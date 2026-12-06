@@ -233,6 +233,14 @@ export const inventoryUnitBatchSchema = z
     }
   });
 export type InventoryUnitBatch = z.infer<typeof inventoryUnitBatchSchema>;
+// Editing keeps a sparse patch; validate the complete property after loading its current revision.
+export const inventoryUnitAppendSchema = z.strictObject({
+  property: inventoryInputSchema.safeExtend({ expectedRevision: z.number().int().positive() }),
+  units: z.array(additionalInventoryUnitSchema).min(1).max(inventoryUnitLimit - 1),
+  clientMutationId: z.uuid(),
+});
+export type InventoryUnitAppend = z.infer<typeof inventoryUnitAppendSchema>;
+
 export function inventoryUnitBatchRows(property: InventoryInput, units: AdditionalInventoryUnit[]): InventoryInput[] {
   const {
     organizationId,

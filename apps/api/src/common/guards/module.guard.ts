@@ -83,7 +83,7 @@ export class ModuleGuard implements CanActivate {
         permission &&
         ['inventory', 'leads'].includes(permission.module) &&
         req.body &&
-        Object.prototype.hasOwnProperty.call(req.body, 'assignedToId') &&
+        Object.prototype.hasOwnProperty.call(path === '/inventory/:id/units' ? (req.body.property ?? {}) : req.body, 'assignedToId') &&
         !permission.actions.includes('assign')
       ) {
         permission.actions.push('assign');
@@ -225,7 +225,7 @@ export class ModuleGuard implements CanActivate {
       (request.method === 'DELETE' ? ['delete'] : request.method === 'POST' ? ['create'] : ['PATCH', 'PUT'].includes(request.method) ? ['edit'] : ['view']);
     const assignment =
       request.body &&
-      Object.prototype.hasOwnProperty.call(request.body, 'assignedToId') &&
+      Object.prototype.hasOwnProperty.call(route === '/inventory/:id/units' ? (request.body.property ?? {}) : request.body, 'assignedToId') &&
       (key === 'inventory' || key === 'leads') &&
       user.role === 'BROKER_ADMIN'
         ? ['assign']

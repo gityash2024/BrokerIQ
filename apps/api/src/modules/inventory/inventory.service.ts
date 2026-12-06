@@ -12,6 +12,8 @@ import {
   type InventoryBulkPreview,
   type InventoryBulkPreviewInput,
   inventoryUnitBatchRows,
+  inventoryUnitBatchSchema,
+  type InventoryUnitAppend,
   inventoryUnitConfigurationFields,
   type InventoryUnitBatch,
   ownerEditablePropertySchema,
@@ -1107,6 +1109,40 @@ export class InventoryService {
   createUnits(input: InventoryUnitBatch, user: RequestUser) {
     return this.createUnitRecords(inventoryUnitBatchRows(input.property, input.units), input.clientMutationId, user, false);
   }
+  async appendUnits(id: string, input: InventoryUnitAppend, user: RequestUser) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
+      const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id }, include });
+      if (!current) throw new NotFoundException('Inventory item not found');
+      const key = createHash('sha256').update(`${id}:${user.id}:${input.clientMutationId}`).digest('hex');
+      const fingerprint = createHash('sha256').update(JSON.stringify(input)).digest('hex');
+      const previous = await tx.auditLog.findFirst({
+        where: { entity: 'InventoryItem', entityId: id, actorId: user.id, action: 'inventory.append.units', meta: { path: ['key'], equals: key } },
+      });
+      if (previous) {
+        const meta = previous.meta as { fingerprint: string; ids: string[] };
+        if (meta.fingerprint !== fingerprint) throw new ConflictException('These units were already saved. Reload before adding different units.');
+        const records = await tx.inventoryItem.findMany({ where: { id: { in: meta.ids }, organizationId: current.organizationId }, include });
+        return { items: meta.ids.map((itemId) => this.propertyPhotos.inventory(ledgerJson(records.find((row) => row.id === itemId)!))) };
+      }
+      // Reuse all normal edit validation, listing withdrawal, contacts and revision checks in this transaction.
+      await this.update(id, input.property, user, undefined, tx);
+      const updated = await tx.inventoryItem.findUniqueOrThrow({ where: { id }, include });
+      const effective = inventoryInputSchema.parse({ ...ledgerJson(updated), date: updated.date?.toISOString(), directoryMonth: updated.directoryMonth ?? undefined, clientMutationId: undefined, survey: undefined });
+      const batch = inventoryUnitBatchSchema.safeParse({ property: effective, units: input.units, clientMutationId: input.clientMutationId });
+      if (!batch.success) throw new BadRequestException(batch.error.issues[0].message);
+      const items = [this.propertyPhotos.inventory(ledgerJson(updated))];
+      for (const [index, row] of inventoryUnitBatchRows(batch.data.property, batch.data.units).slice(1).entries()) {
+        items.push(await this.createRecord({ ...row, clientMutationId: `append-${key}-${index}` }, user, { transaction: tx }));
+      }
+      await tx.auditLog.create({ data: {
+        actorId: user.id, actorRole: user.role, organizationId: current.organizationId,
+        action: 'inventory.append.units', entity: 'InventoryItem', entityId: id,
+        meta: { key, fingerprint, ids: items.map((item) => item.id), fields: Object.keys(input.property), revision: updated.revision },
+      } });
+      return { items };
+    }, { timeout: 30_000 });
+  }
   private async createUnitRecords(rows: InventoryInput[], clientMutationId: string, user: RequestUser, quickSurvey: boolean) {
     const organizationId = this.orgId(user, rows[0].organizationId)!;
     const mutationPrefix = clientMutationId + (quickSurvey ? '-unit-' : '-property-unit-');
@@ -1353,8 +1389,8 @@ export class InventoryService {
     });
   }
 
-  async update(id: string, input: InventoryInput, user: RequestUser, ownerReview?: { id: string; accept: boolean }) {
-    const item = await this.prisma.$transaction(async (tx) => {
+  async update(id: string, input: InventoryInput, user: RequestUser, ownerReview?: { id: string; accept: boolean }, transaction?: Prisma.TransactionClient) {
+    const persist = async (tx: Prisma.TransactionClient) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
       const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id } });
       if (!current) throw new NotFoundException('Inventory item not found');
@@ -1435,8 +1471,9 @@ export class InventoryService {
       const updated = await tx.inventoryItem.findUniqueOrThrow({ where: { id }, include });
       if (affectsPublicListing) await this.withdrawLinked(tx, current);
       return current.publishedListingId ? tx.inventoryItem.findUniqueOrThrow({ where: { id }, include }) : updated;
-    });
-    await this.audit.log(user, ownerReview ? 'inventory.owner.review' : 'inventory.update', 'InventoryItem', id, {
+    };
+    const item = transaction ? await persist(transaction) : await this.prisma.$transaction(persist);
+    if (!transaction) await this.audit.log(user, ownerReview ? 'inventory.owner.review' : 'inventory.update', 'InventoryItem', id, {
       ...(ownerReview ? { ownerReview } : {}),
       fields: Object.keys(input).filter((k) => k !== 'contacts'),
       revision: item.revision,
