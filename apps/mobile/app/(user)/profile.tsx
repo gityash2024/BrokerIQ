@@ -58,7 +58,7 @@ function Item({
 }) {
   const { c } = useTheme();
   return (
-    <PressableScale onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14 }}>
+    <PressableScale accessibilityLabel={label} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14 }}>
       <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: `${tint ?? c.brand}1c`, alignItems: 'center', justifyContent: 'center' }}>
         {icon}
       </View>
@@ -104,6 +104,12 @@ export default function Profile() {
       { text: tr('Log out'), style: 'destructive', onPress: logout },
     ]);
   };
+  const quickActions = [
+    { label: 'Post property', icon: PlusCircle, path: '/post-property' },
+    { label: 'My listings', icon: Building2, path: '/my-listings' },
+    ...(moduleAllowed(config.modules, 'slot_booking', user?.role ?? 'USER') ? [{ label: 'My visits', icon: CalendarCheck, path: '/my-visits' }] : []),
+    { label: 'Enquiries', icon: Send, path: '/enquiries' },
+  ];
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Animated.ScrollView
@@ -156,6 +162,19 @@ export default function Profile() {
           </SafeAreaView>
         </LinearGradient>
         <Animated.View entering={FadeInDown.duration(400)} style={{ paddingHorizontal: 16 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+            {quickActions.map((action) => (
+              <PressableScale
+                key={action.path}
+                accessibilityLabel={action.label}
+                onPress={() => router.push((user ? action.path : '/login') as any)}
+                style={{ width: '48%', minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}
+              >
+                <action.icon size={21} color={c.brand} />
+                <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>{action.label}</Txt>
+              </PressableScale>
+            ))}
+          </View>
           {isBroker && (
             <Card
               onPress={() => router.replace('/(broker)/dashboard')}

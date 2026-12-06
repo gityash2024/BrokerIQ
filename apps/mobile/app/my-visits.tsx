@@ -2,7 +2,7 @@ import { formatUiDateTime } from '@brokeriq/shared';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarCheck, Wallet } from 'lucide-react-native';
+import { CalendarCheck, MessageCircle, Video, Wallet, XCircle } from 'lucide-react-native';
 import { formatINR, whatsappLink } from '@brokeriq/shared';
 import { api, patch } from '@/lib/api';
 import { showError } from '@/lib/hooks';
@@ -52,11 +52,12 @@ export default function MyVisits() {
               <Txt v="caption" color="muted" numberOfLines={2}>{`${v.address ?? ''} · ${v.organization?.name ?? ''}`}</Txt>
               <Row wrap>
                 {upcoming && v.mode === 'VIDEO' && !!v.meetingUrl && (
-                  <Button title="Video call join करें" size="sm" onPress={() => Linking.openURL(v.meetingUrl)} />
+                  <Button title="Video call join करें" icon={<Video size={17} color={c.onPrimary} />} size="sm" onPress={() => Linking.openURL(v.meetingUrl)} />
                 )}
                 {!!phone && (
                   <Button
                     title="WhatsApp"
+                    icon={<MessageCircle size={17} color="#fff" />}
                     size="sm"
                     variant="whatsapp"
                     onPress={() => Linking.openURL(whatsappLink(phone, `नमस्ते, site visit ${when(v.scheduledAt)} के बारे में`))}
@@ -65,6 +66,7 @@ export default function MyVisits() {
                 {upcoming && (
                   <Button
                     title="Cancel"
+                    icon={<XCircle size={17} color={c.danger} />}
                     size="sm"
                     variant="ghost"
                     onPress={() =>
