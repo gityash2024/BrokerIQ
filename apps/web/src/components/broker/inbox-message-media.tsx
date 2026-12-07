@@ -36,7 +36,7 @@ export function InboxMessageMedia({ src, type, onOpen }: { src: string; type: st
   const { user } = useAuth();
   const scope = `${user?.id}:${user?.role}:${user?.organization?.id}`;
   const path = privateMediaPath(src, API_URL);
-  const privatePath = path && /^\/media\/f\/(chat|whatsappattachment)\//.test(path) ? path : null;
+  const privatePath = path && /^\/media\/f\/(chat|whatsappattachment|scan)\//.test(path) ? path : null;
   const mediaType = type.toUpperCase();
   const playable = ['IMAGE', 'STICKER', 'AUDIO', 'VIDEO'].includes(mediaType);
   const direct = !privatePath && /^https:\/\//.test(src) ? src : null;

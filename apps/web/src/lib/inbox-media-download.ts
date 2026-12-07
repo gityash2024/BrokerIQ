@@ -6,7 +6,7 @@ import { apiBlob, assertAccountContext, type AccountContext } from './api';
 export async function downloadInboxOriginal(path: string, owner: AccountContext) {
   assertAccountContext(owner);
   const originalPath = path.split('?')[0];
-  if (!/^\/media\/f\/(chat|whatsappattachment)\//.test(originalPath)) throw new Error('Untrusted attachment download');
+  if (!/^\/media\/f\/(chat|whatsappattachment|scan)\//.test(originalPath)) throw new Error('Untrusted attachment download');
   const blob = await apiBlob(originalPath);
   assertAccountContext(owner);
   const url = URL.createObjectURL(blob);

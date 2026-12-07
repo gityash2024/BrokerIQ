@@ -816,7 +816,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
     try {
       assertAccountContext(owner);
       const path = privateMediaPath(url, API_URL);
-      if (path && /^\/media\/f\/(chat|whatsappattachment)\//.test(path)) {
+      if (path && /^\/media\/f\/(chat|whatsappattachment|scan)\//.test(path)) {
         const blob = await apiBlob(path);
         assertAccountContext(owner);
         setMediaPreview({ url: URL.createObjectURL(blob), mime: blob.type });

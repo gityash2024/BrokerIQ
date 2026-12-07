@@ -122,7 +122,7 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
 });
 
 
-test('private voice notes, videos and documents stay in the chat and release scoped bytes on logout', async ({ page, request }, testInfo) => {
+test('inbound scan-bucket voice notes, videos and documents stay in chat with private scope fencing', async ({ page, request }, testInfo) => {
   test.setTimeout(120_000);
   const folder = mkdtempSync(resolve(tmpdir(), 'brokeriq-inbox-media-'));
   try {
@@ -144,13 +144,31 @@ test('private voice notes, videos and documents stay in the chat and release sco
       { type: 'DOCUMENT', mime: 'application/pdf', body: 'Broker guide', bytes: readFileSync(resolve('public/guides/BrokerIQ-broker-en.pdf')) },
       { type: 'DOCUMENT', mime: 'text/plain', body: 'Property note', bytes: Buffer.from('Original property note\n<script>window.attachmentExecuted = true</script>') },
       { type: 'DOCUMENT', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: 'Original document', bytes: Buffer.from('Isolated unsupported document fixture') },
+      { type: 'IMAGE', mime: 'image/jpeg', body: '[image]', bytes: readFileSync(resolve('public/directory/essel-towers-commons.jpg')) },
     ];
+    // Match the real inbound WhatsApp persister: putSource writes scan/<organization>/... .
+    // The Playwright API uses this same dedicated media root and development encryption key.
+    const isolatedDatabase = new URL(process.env.DATABASE_URL!);
+    expect(isolatedDatabase.pathname).toMatch(/^\/brokeriq_test_browser_/);
+    process.env.MEDIA_ROOT = resolve(tmpdir(), 'brokeriq-browser-tests', isolatedDatabase.pathname.slice(1));
+    const requireApi = createRequire(resolve(__dirname, '../../api/package.json'));
+    const { LocalStorageService } = requireApi('./dist/src/core/media/local-storage.service');
+    const storage = new LocalStorageService();
+    const otherFirm = await createBrokerFixture(request);
+    const otherHeaders = { Authorization: 'Bearer ' + otherFirm.session.accessToken };
     const uploaded = [];
     for (const item of media) {
-      const mediaUrl = await uploadAttachment(request, headers, item.mime, item.bytes);
+      const key = await storage.putSource(item.bytes, item.mime, session.user.organization!.id);
+      const mediaUrl = API + '/media/f/' + key;
+      expect(mediaUrl).toContain('/media/f/scan/' + session.user.organization!.id + '/');
       expect((await request.get(mediaUrl)).status()).toBe(401);
+      expect((await request.get(mediaUrl, { headers: otherHeaders })).status()).toBe(403);
       uploaded.push({ ...item, mediaUrl });
     }
+    for (const render of ['info', 'playback']) {
+      expect((await request.get(uploaded[0].mediaUrl + '?render=' + render, { headers: otherHeaders })).status()).toBe(403);
+    }
+    expect((await request.get(uploaded[3].mediaUrl + '?render=page&page=1', { headers: otherHeaders })).status()).toBe(403);
     const { PrismaClient } = createRequire(resolve(__dirname, '../../api/package.json'))('@prisma/client');
     const db = new PrismaClient();
     let conversationId: string;
@@ -185,6 +203,12 @@ test('private voice notes, videos and documents stay in the chat and release sco
     const dismiss = page.getByRole('button', { name: 'Not now', exact: true });
     if (await dismiss.isVisible()) await dismiss.click();
     const originalUrl = page.url();
+    const inboundImage = page.getByRole('img', { name: 'Image attachment', exact: true });
+    await expect.poll(() => inboundImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await page.getByRole('button', { name: 'Open image attachment', exact: true }).click();
+    const imageViewer = page.getByRole('dialog', { name: 'WhatsApp attachment', exact: true });
+    await expect(imageViewer.getByRole('img')).toBeVisible();
+    await imageViewer.getByRole('button', { name: 'Close', exact: true }).click();
     const audios = page.locator('audio[aria-label="Audio attachment"]');
     const clip = page.locator('video[aria-label="Video attachment"]');
     await expect(audios).toHaveCount(2);

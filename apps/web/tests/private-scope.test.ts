@@ -467,7 +467,7 @@ test('a late original attachment download cannot create a URL after the account 
   let release!: (response: Response) => void;
   const fetched = mock.method(globalThis, 'fetch', () => new Promise<Response>((resolve) => { release = resolve; }));
   const created = mock.method(URL, 'createObjectURL', () => { throw new Error('Old account bytes must never become downloadable'); });
-  const pending = downloadInboxOriginal('/media/f/whatsappattachment/attachment-owner/202612/original?render=playback', owner);
+  const pending = downloadInboxOriginal('/media/f/scan/attachment-owner/202612/original?render=playback', owner);
   const rejected = assert.rejects(pending, AccountScopeChangedError);
   assert.equal(String(fetched.mock.calls[0]?.arguments[0]).endsWith('/original'), true);
   login('another-owner', 'b');
