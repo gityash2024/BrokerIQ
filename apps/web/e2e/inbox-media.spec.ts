@@ -137,13 +137,20 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=duration=4:size=240x160:rate=10', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', video]);
     const { session } = await createBrokerFixture(request);
     const headers = { Authorization: 'Bearer ' + session.accessToken };
+    const requireApi = createRequire(resolve(__dirname, '../../api/package.json'));
+    const { zipSync, strToU8 } = requireApi('fflate');
+    const docx = Buffer.from(zipSync({
+      '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      '_rels/.rels': strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+      'word/document.xml': strToU8('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Original property agreement</w:t></w:r></w:p><w:p><w:r><w:t>&lt;script&gt;window.docxExecuted = true&lt;/script&gt;</w:t></w:r></w:p></w:body></w:document>'),
+    }));
     const media = [
       { type: 'AUDIO', mime: 'audio/ogg', body: '[audio]', bytes: readFileSync(voice) },
       { type: 'AUDIO', mime: 'audio/mp4', body: '[audio]', bytes: readFileSync(audio) },
       { type: 'VIDEO', mime: 'video/mp4', body: 'Walkthrough caption', bytes: readFileSync(video) },
       { type: 'DOCUMENT', mime: 'application/pdf', body: 'Broker guide', bytes: readFileSync(resolve('public/guides/BrokerIQ-broker-en.pdf')) },
       { type: 'DOCUMENT', mime: 'text/plain', body: 'Property note', bytes: Buffer.from('Original property note\n<script>window.attachmentExecuted = true</script>') },
-      { type: 'DOCUMENT', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: 'Original document', bytes: Buffer.from('Isolated unsupported document fixture') },
+      { type: 'DOCUMENT', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: 'Original document', bytes: docx },
       { type: 'IMAGE', mime: 'image/jpeg', body: '[image]', bytes: readFileSync(resolve('public/directory/essel-towers-commons.jpg')) },
     ];
     // Match the real inbound WhatsApp persister: putSource writes scan/<organization>/... .
@@ -151,7 +158,6 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     const isolatedDatabase = new URL(process.env.DATABASE_URL!);
     expect(isolatedDatabase.pathname).toMatch(/^\/brokeriq_test_browser_/);
     process.env.MEDIA_ROOT = resolve(tmpdir(), 'brokeriq-browser-tests', isolatedDatabase.pathname.slice(1));
-    const requireApi = createRequire(resolve(__dirname, '../../api/package.json'));
     const { LocalStorageService } = requireApi('./dist/src/core/media/local-storage.service');
     const storage = new LocalStorageService();
     const otherFirm = await createBrokerFixture(request);
@@ -169,6 +175,7 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
       expect((await request.get(uploaded[0].mediaUrl + '?render=' + render, { headers: otherHeaders })).status()).toBe(403);
     }
     expect((await request.get(uploaded[3].mediaUrl + '?render=page&page=1', { headers: otherHeaders })).status()).toBe(403);
+    expect((await request.get(uploaded[5].mediaUrl + '?render=text', { headers: otherHeaders })).status()).toBe(403);
     const { PrismaClient } = createRequire(resolve(__dirname, '../../api/package.json'))('@prisma/client');
     const db = new PrismaClient();
     let conversationId: string;
@@ -270,13 +277,20 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     await expect(page.locator('pre')).toHaveText('Original property note\n<script>window.attachmentExecuted = true</script>');
     expect(await page.evaluate(() => (window as any).attachmentExecuted)).toBeUndefined();
     await page.getByRole('button', { name: 'Open document', exact: true }).click();
-    await expect(page.getByText('This file type has no in-chat preview. Use Download document to save the original file.', { exact: true })).toBeVisible();
+    const documentText = page.getByLabel('Document text preview', { exact: true });
+    await expect(documentText).toContainText('Original property agreement');
+    await expect(documentText).toContainText('<script>window.docxExecuted = true</script>');
+    expect(await page.evaluate(() => (window as any).docxExecuted)).toBeUndefined();
+    await documentText.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath('docx-in-chat.png') });
     const download = page.getByRole('link', { name: 'Download document', exact: true });
     await expect(download).toHaveCount(3);
     for (const link of await download.all()) await expect(link).toHaveAttribute('href', /^blob:/);
     const file = page.waitForEvent('download');
     await download.nth(2).click();
-    expect((await file).suggestedFilename()).toMatch(/^whatsapp-attachment(?:\.docx)?$/);
+    const downloadedDocument = await file;
+    expect(downloadedDocument.suggestedFilename()).toMatch(/^whatsapp-attachment(?:\.docx)?$/);
+    expect(readFileSync((await downloadedDocument.path())!)).toEqual(docx);
     expect(page.url()).toBe(originalUrl);
     expect(page.context().pages()).toHaveLength(1);
     await page.screenshot({ path: testInfo.outputPath('in-chat-playable-media.png') });

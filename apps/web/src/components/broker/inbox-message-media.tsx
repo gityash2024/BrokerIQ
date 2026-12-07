@@ -8,6 +8,7 @@ import { apiBlob, assertAccountContext, captureAccountContext, errorMessage } fr
 import { API_URL } from '@/lib/utils';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { InboxPdfPreview } from './inbox-pdf-preview';
+import { InboxDocumentTextPreview } from './inbox-document-text-preview';
 import { downloadInboxOriginal } from '@/lib/inbox-media-download';
 
 // Some older WhatsApp downloads have a generic MIME. Inspect only known binary signatures;
@@ -126,6 +127,8 @@ export function InboxMessageMedia({ src, type, onOpen }: { src: string; type: st
         </div>
         {expanded && (loaded?.mime === 'application/pdf' ? (
           privatePath ? <InboxPdfPreview key={`${scope}:${src}`} path={privatePath} scope={scope} /> : <iframe src={url} title="PDF attachment" className="h-80 w-64 max-w-full rounded-lg border border-current/20 bg-white" />
+        ) : privatePath && loaded?.mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
+          <InboxDocumentTextPreview key={`${scope}:${src}`} path={privatePath} scope={scope} />
         ) : loaded?.text !== null && loaded?.text !== undefined ? (
           <pre className="max-h-80 w-64 max-w-full overflow-auto whitespace-pre-wrap break-words rounded-lg border border-current/20 p-3 font-sans text-sm">{loaded.text}</pre>
         ) : <p className="max-w-64 text-xs">This file type has no in-chat preview. Use Download document to save the original file.</p>)}
