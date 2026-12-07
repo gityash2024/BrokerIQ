@@ -218,6 +218,9 @@ function InboxDocumentPreview({ uri }: { uri: string }) {
       if (data.contentType === 'application/pdf') {
         const rendered = await api<Page>(`${path}${query}render=page&page=${page}`, { ownerContext: owner });
         if (active) setPreview(rendered);
+      } else if (data.contentType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+        const rendered = await api<{ text: string }>(`${path}${query}render=text`, { ownerContext: owner });
+        if (active) setText(rendered.text);
       } else if (data.contentType.startsWith('text/') && data.bytes <= 1_000_000) {
         const file = await api<{ bytes: Uint8Array; contentType: string }>(path, { responseType: 'file', ownerContext: owner });
         if (active) setText(decodeURIComponent(Array.from(file.bytes, (byte) => `%${byte.toString(16).padStart(2, '0')}`).join('')));
@@ -226,7 +229,10 @@ function InboxDocumentPreview({ uri }: { uri: string }) {
     return () => { active = false; };
   }, [path, page, attempt]);
   if (error) return <View style={{ gap: 6 }}><Txt>{error}</Txt><Pressable accessibilityRole="button" accessibilityLabel="Retry document preview" onPress={() => setAttempt(attempt + 1)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}><RefreshCw size={18} color={c.fg} /><Txt>Retry</Txt></Pressable></View>;
-  if (text !== null) return <Txt selectable>{text}</Txt>;
+  if (text !== null) return <View style={{ gap: 8 }}>
+    {info?.contentType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && <Txt v="caption">Document text preview</Txt>}
+    <Txt selectable>{text}</Txt>
+  </View>;
   if (!preview) return <View style={{ minHeight: 120, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={c.fg} /><Txt v="caption">Loading document…</Txt></View>;
   return <View style={{ gap: 8 }}>
     <Image source={{ uri: `data:${preview.contentType};base64,${preview.data}` }} cachePolicy="none" contentFit="contain" accessibilityLabel={`PDF page ${preview.page}`} style={{ width: '100%', height: height * 0.58 }} />

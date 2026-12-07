@@ -124,6 +124,14 @@ it('keeps text content literal instead of executing it as HTML', async () => {
   render('DOCUMENT'); await press('Document attachment');
   expect(tree.root.findAllByProps({ children: '<script>' }).length).toBeGreaterThan(0);
 });
+it('previews private Word documents as literal text inside the chat and retains the original save action', async () => {
+  mockApi.mockImplementation(async (path: string) => path.includes('render=info') ? { contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes: 900 } : { text: '<script>Literal Word content</script>' });
+  const open = render('DOCUMENT'); await press('Document attachment');
+  expect(mockApi).toHaveBeenCalledWith(privateUri + '?render=text', expect.anything());
+  expect(tree.root.findAllByProps({ children: '<script>Literal Word content</script>' }).length).toBeGreaterThan(0);
+  expect(open).not.toHaveBeenCalled();
+  await press('Save or share attachment'); expect(open).toHaveBeenCalledTimes(1);
+});
 it('formats unloaded and invalid playback times safely', () => {
   expect(inboxPlaybackTime(NaN)).toBe('0:00'); expect(inboxPlaybackTime(-4)).toBe('0:00'); expect(inboxPlaybackTime(74.8)).toBe('1:14');
 });
