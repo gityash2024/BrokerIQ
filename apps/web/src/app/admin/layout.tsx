@@ -9,6 +9,7 @@ import { useConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth';
 import { ADMIN_BUSINESS_RESOURCES, moduleAllowed, type AdminBusinessResource } from '@brokeriq/shared';
 import { adminToolGroups } from '@/components/admin/admin-tools';
+import { Button } from '@/components/ui/button';
 
 const recordSections: { label: string; resources: AdminBusinessResource[] }[] = [
   { label: 'Leads & visits', resources: ['leads', 'requirements', 'followups', 'visits'] },
@@ -108,11 +109,17 @@ function Inner({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const support = pathname === '/admin/support';
   const moderation = pathname === '/admin/moderation';
   return (
-    <RequireAuth roles={moderation ? ['SUPER_ADMIN', 'MODERATOR'] : ['SUPER_ADMIN']} preserveSearch={moderation}>
-      {user?.role === 'MODERATOR' ? <main className="mx-auto max-w-5xl p-4 sm:p-4">{children}</main> : <Inner>{children}</Inner>}
+    <RequireAuth roles={moderation ? ['SUPER_ADMIN', 'MODERATOR'] : support ? ['SUPER_ADMIN', 'SUPPORT'] : ['SUPER_ADMIN']} preserveSearch={moderation || support}>
+      {user?.role === 'SUPPORT' ? (
+        <main className="mx-auto max-w-5xl p-4 sm:p-6">
+          <div className="mb-4 flex justify-end"><Button variant="ghost" onClick={() => void logout()}>Sign out</Button></div>
+          {children}
+        </main>
+      ) : user?.role === 'MODERATOR' ? <main className="mx-auto max-w-5xl p-4 sm:p-4">{children}</main> : <Inner>{children}</Inner>}
     </RequireAuth>
   );
 }
