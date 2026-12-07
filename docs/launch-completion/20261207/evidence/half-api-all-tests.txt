@@ -5,9 +5,9 @@ https://facebook.github.io/watchman/docs/troubleshooting.html#recrawl
 To clear this warning, run:
 `watchman watch-del '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ' ; watchman watch-project '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ'`
 
-ts-jest[config] (WARN) 
+ts-jest[config] (WARN)
     The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
-  
+
 [Nest] 26590  - 12/07/2026, 8:12:45 PM    WARN [JobsService] job import.extract#cmxddqmw30010pqimuaf186mg failed (attempt 1): isolated extractor interruption
 [Nest] 26590  - 12/07/2026, 8:12:45 PM    WARN [JobsService] job import.extract#cmxddqmwo0013pqimc1qujrbq failed (attempt 1): late old attempt
 [Nest] 26590  - 12/07/2026, 8:13:34 PM   ERROR [Exceptions] POST /api/auth/login → 500
@@ -20,7 +20,7 @@ WhatsAppWindowClosedException: My WhatsApp Business number: 24 घंटे क�
     at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-execution-context.js:55:62
     at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-proxy.js:9:17
 [Nest] 26590  - 12/07/2026, 8:14:29 PM    WARN [AiService] AI diagnostic failed on all models: openrouter/google/gemma-4-31b-it:free: bad JSON: intent: Invalid option: expected one of "OFFER"|"DEMAND"
-[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI assistant failed on all models: 
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI assistant failed on all models:
 [Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI assistant failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | openrouter/b:free: Free OpenRouter capacity is temporarily unavailable | openrouter/openrouter/free: Free OpenRouter capacity is temporarily unavailable
 [Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI diagnostic failed on all models: openrouter/a:free: OpenRouter daily request limit reached
 [Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: qwen_local/qwen: local generation busy/cooling down
@@ -29,7 +29,7 @@ WhatsAppWindowClosedException: My WhatsApp Business number: 24 घंटे क�
 [Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | qwen_local/qwen: HTTP 503
 [Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | qwen_local/qwen: local generation busy/cooling down
 [Nest] 26590  - 12/07/2026, 8:14:35 PM   ERROR [Exceptions] PATCH /api/leads/cmxddt0910mi7pqimy0nyrl6l/stage → 500
-PrismaClientUnknownRequestError: 
+PrismaClientUnknownRequestError:
 Invalid `tx.followUp.updateMany()` invocation in
 /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/leads.service.ts:588:27
 
@@ -53,7 +53,7 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
 (node:26590) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 (node:26590) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 [Nest] 26590  - 12/07/2026, 8:14:57 PM   ERROR [Exceptions] POST /api/follow-ups → 500
-PrismaClientUnknownRequestError: 
+PrismaClientUnknownRequestError:
 Invalid `tx.activity.create()` invocation in
 /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/tasks.controller.ts:182:25
 

@@ -1,7 +1,7 @@
 $ jest --config jest.config.js --runInBand sharing-recovery-compat
-ts-jest[config] (WARN) 
+ts-jest[config] (WARN)
     The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
-  
+
 Test Suites: 1 passed, 1 total
 Tests:       5 passed, 5 total
 Snapshots:   0 total

@@ -4,9 +4,9 @@ https://facebook.github.io/watchman/docs/troubleshooting.html#recrawl
 To clear this warning, run:
 `watchman watch-del '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ' ; watchman watch-project '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ'`
 
-ts-jest[config] (WARN) 
+ts-jest[config] (WARN)
     The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
-  
+
   console.log
     {"kind":"CRM_LOAD","environment":"ISOLATED_LOCAL_NEST_POSTGRESQL","concurrentSessions":20,"rounds":5,"elapsedSeconds":0.848628667,"summary":{"list":{"requests":200,"p50Ms":30.580916000000116,"p95Ms":68.61400000000003,"maxMs":79.33766700000001},"detail":{"requests":200,"p50Ms":26.485750000000053,"p95Ms":38.679291999999805,"maxMs":48.00737500000014},"mutation":{"requests":100,"p50Ms":20.609292000000096,"p95Ms":29.142875000000004,"maxMs":38.51379199999997},"refresh":{"requests":20,"p50Ms":50.31945900000005,"p95Ms":56.402417000000014,"maxMs":57.79454099999998}},"failures":{"list":0,"detail":0,"mutation":0,"refresh":0},"sharing":{"halfGrants":19,"sectorExpiryCases":7,"sectorRevokeCases":6,"fallbackApplied":true},"clientAddressModel":"SHARED_LOOPBACK","stagingAcceptance":false,"providerOrDeviceAcceptance":false}
 

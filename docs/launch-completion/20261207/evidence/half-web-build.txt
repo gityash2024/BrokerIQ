@@ -8,9 +8,9 @@ $ next build
   Finished TypeScript in 9.8s ...
   Collecting page data using 9 workers ...
   Generating static pages using 9 workers (0/175) ...
-  Generating static pages using 9 workers (43/175) 
-  Generating static pages using 9 workers (87/175) 
-  Generating static pages using 9 workers (131/175) 
+  Generating static pages using 9 workers (43/175)
+  Generating static pages using 9 workers (87/175)
+  Generating static pages using 9 workers (131/175)
 ✓ Generating static pages using 9 workers (175/175) in 4.0s
 Turbopack build encountered 1 warning:
 ./apps/web/src/lib/release.ts:10:24

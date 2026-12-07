@@ -5,9 +5,9 @@ https://facebook.github.io/watchman/docs/troubleshooting.html#recrawl
 To clear this warning, run:
 `watchman watch-del '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ' ; watchman watch-project '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ'`
 
-ts-jest[config] (WARN) 
+ts-jest[config] (WARN)
     The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
-  
+
 
 Test Suites: 2 passed, 2 total
 Tests:       12 passed, 12 total
