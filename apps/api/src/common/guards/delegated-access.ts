@@ -41,6 +41,8 @@ export function delegatedEndpoint(
   if (method === 'GET' && ['/broker/today', '/broker/dashboard/metrics', '/broker/dashboard/records'].includes(path))
     return { module: 'today', actions: ['view'] };
   if (path === '/broker/performance' && method === 'GET') return { module: 'team', actions: ['view'] };
+  if (path === '/inventory/:id/half-media' || path === '/inventory/:id/half-media/preview/:token')
+    return { module: 'inventory', actions: ['view', 'approve_details'] };
   if (path === '/inventory/:id/access' && method === 'GET') return { module: 'inventory', actions: ['view'] };
   if (path === '/inventory/access/sector-delegations' && method === 'GET') return { module: 'inventory', actions: ['view'] };
   if (path === '/inventory/access/sector-delegations/:id/review' && method === 'POST') return { module: 'inventory', actions: ['view', 'approve_details'] };

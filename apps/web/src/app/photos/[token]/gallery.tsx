@@ -1,5 +1,7 @@
 'use client';
 
+import { isPropertyGalleryToken } from '@brokeriq/shared';
+
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -13,9 +15,12 @@ export function PhotoGallery({ token }: { token: string }) {
   const gallery = useQuery({
     queryKey: ['public-photo-gallery', token],
     queryFn: () => api<{ caption: string; photos: string[]; videos?: string[] }>(`/public/photo-galleries/${token}`),
-    enabled: /^[a-f0-9]{48}$/.test(token),
+    enabled: isPropertyGalleryToken(token),
+    staleTime: 0,
+    gcTime: token?.startsWith('h.') ? 0 : 5 * 60 * 1000,
+    refetchInterval: token?.startsWith('h.') ? 15000 : false,
   });
-  if (!/^[a-f0-9]{48}$/.test(token)) return <p className="p-8">Photo gallery not found.</p>;
+  if (!isPropertyGalleryToken(token)) return <p className="p-8">Photo gallery not found.</p>;
   if (gallery.error)
     return (
       <div className="p-8">

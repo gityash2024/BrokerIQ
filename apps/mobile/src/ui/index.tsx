@@ -65,19 +65,20 @@ const V: Record<Variant, TextStyle> = {
   label: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.2 },
 };
 export function Txt({
+  translate = true,
   v = 'body',
   color,
   style,
   children,
   ...p
-}: TextProps & { v?: Variant; color?: 'fg' | 'muted' | 'subtle' | 'brand' | 'white' | 'danger' | 'success' | 'accent' | string }) {
+}: TextProps & { translate?: boolean; v?: Variant; color?: 'fg' | 'muted' | 'subtle' | 'brand' | 'white' | 'danger' | 'success' | 'accent' | string }) {
   const { c } = useTheme();
   const t = useT();
   const dir = useTextDir();
   const col = color === 'white' ? '#fff' : color && color in c ? (c as any)[color] : (color ?? c.fg);
   return (
     <Text {...p} style={[V[v], { color: col }, dir, style]}>
-      {translateChildren(t, children)}
+      {translate ? translateChildren(t, children) : children}
     </Text>
   );
 }
@@ -400,6 +401,7 @@ export function IconBtn({
 
 type BtnVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'success' | 'whatsapp' | 'dark';
 export function Button({
+  translate = true,
   access = true,
   title,
   accessibilityLabel,
@@ -414,6 +416,7 @@ export function Button({
   full,
   color,
 }: {
+  translate?: boolean;
   access?: boolean;
   color?: string;
   title?: string;
@@ -452,7 +455,7 @@ export function Button({
       accessibilityHint={!access ? 'Broker Admin permission required' : undefined}
       accessibilityRole="button"
       accessibilityState={{ ...accessibilityState, disabled: !!disabled || !!loading, busy: !!loading }}
-      accessibilityLabel={accessibilityLabel || title ? t(accessibilityLabel || title!) : undefined}
+      accessibilityLabel={accessibilityLabel || title ? (translate ? t(accessibilityLabel || title!) : accessibilityLabel || title) : undefined}
       hitSlop={size === 'sm' ? 4 : 2}
       disabled={disabled || loading}
       style={[
@@ -490,7 +493,9 @@ export function Button({
         icon
       )}
       {!!title && (
-        <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>{t(title)}</Text>
+        <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>
+          {translate ? t(title) : title}
+        </Text>
       )}
     </PressableScale>
   );
@@ -622,6 +627,7 @@ export function Input({
 }
 
 export function Chip({
+  translate = true,
   access = true,
   label,
   active,
@@ -631,6 +637,7 @@ export function Chip({
   style,
   textStyle,
 }: {
+  translate?: boolean;
   access?: boolean;
   label: string;
   active?: boolean;
@@ -647,7 +654,7 @@ export function Chip({
     <PressableScale
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityRole="button"
-      accessibilityLabel={t(label)}
+      accessibilityLabel={translate ? t(label) : label}
       accessibilityState={{ selected: !!active }}
       hitSlop={4}
       style={[
@@ -667,7 +674,9 @@ export function Chip({
       ]}
     >
       {icon}
-      <Text style={[{ fontFamily: fonts.semibold, fontSize: 13, color: active ? (color ?? c.brand) : c.muted }, dir, textStyle]}>{t(label)}</Text>
+      <Text style={[{ fontFamily: fonts.semibold, fontSize: 13, color: active ? (color ?? c.brand) : c.muted }, dir, textStyle]}>
+        {translate ? t(label) : label}
+      </Text>
     </PressableScale>
   );
 }

@@ -1,0 +1,35 @@
+$ tsx --test tests/private-scope.test.ts
+✔ rejects late requests and callbacks after a same-account A to B to A change (9.769708ms)
+✔ a persisted context nonce fences another tab even without a storage event being delivered yet (0.189792ms)
+✔ transparent token refresh keeps operation ownership and does not delete legacy draft text (1.150875ms)
+✔ legacy login storage can rotate tokens without an unnecessary scope error (0.309209ms)
+✔ encrypts independent role/firm drafts and restores only the exact workspace (8.199ms)
+✔ preserves legacy encrypted captures and requires an explicit separate draft (1.523125ms)
+✔ a missing encryption key cannot silently overwrite an existing sealed draft (1.625084ms)
+✔ authenticated encryption binds the payload to its exact target (0.840792ms)
+✔ scope change during encryption preserves the previous ciphertext (0.695791ms)
+✔ migrates legacy Inbox plaintext to verified encrypted quarantine without claiming a firm (1.582792ms)
+✔ does not clear legacy plaintext when encryption cannot be completed (0.454125ms)
+✔ Inbox moves preserve conflicts, isolate channels, and never delete a self-move (2.197584ms)
+✔ rapid draft writes and clear retain ordering (0.632875ms)
+✔ private binary responses cannot cross an A to B to A transition (0.384958ms)
+✔ a signed upload result cannot attach after a scope change (0.422583ms)
+✔ a new tab write between encryption and move commit is retained by compare-and-swap (0.775583ms)
+✔ an old editor changing legacy plaintext during migration keeps its new version too (0.729459ms)
+✔ a new workspace refresh is independent from an old workspace refresh in flight (0.457ms)
+✔ an unfinished old-workspace encryption does not block a new-workspace Inbox (0.976875ms)
+✔ reuses the saved task payload after an interrupted send and isolates it by firm (5.305125ms)
+✔ concurrent draft claims share one payload and a late confirmation cannot clear a newer draft (3.177792ms)
+✔ archives validation-rejected task input and allows a corrected submission (2.084167ms)
+✔ assistant network failures are not misreported as a confirmed internet outage (0.150042ms)
+✔ assistant capacity response preserves the actionable API error and session (0.148875ms)
+✔ multi-recipient property drafts preserve a different existing message atomically (3.760875ms)
+✔ a late original attachment download cannot create a URL after the account changes (0.326875ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 521.47075

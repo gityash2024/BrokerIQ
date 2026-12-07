@@ -1,0 +1,78 @@
+PASS src/launch/__tests__/lead-progress-release.test.tsx
+PASS src/lib/__tests__/inventory-detail-access.test.tsx
+PASS src/launch/__tests__/inventory-entry-actions.test.tsx
+  ● Console
+
+    console.warn
+      expo-notifications: Android Push notifications (remote notifications) functionality provided by expo-notifications was removed from Expo Go with the release of SDK 53. Use a development build instead of Expo Go. Learn more at https://docs.expo.dev/develop/development-builds/introduction/.
+
+    > 1 | import * as Notifications from 'expo-notifications';
+        | ^
+      2 | import { api, authStore, registerSessionReset } from './api';
+      3 | import { tr } from './i18n';
+      4 |
+
+      at warn (../../node_modules/.pnpm/expo-notifications@57.0.21_expo@57.0.25_react-native@0.86.3_@babel+core@7.29.7_supports_fc3295bb1e02c09ef3c2473aff395cfe/node_modules/expo-notifications/src/warnOfExpoGoPushUsage.ts:14:15)
+      at addPushTokenListener (../../node_modules/.pnpm/expo-notifications@57.0.21_expo@57.0.25_react-native@0.86.3_@babel+core@7.29.7_supports_fc3295bb1e02c09ef3c2473aff395cfe/node_modules/expo-notifications/src/TokenEmitter.ts:44:24)
+      at Object.<anonymous> (../../node_modules/.pnpm/expo-notifications@57.0.21_expo@57.0.25_react-native@0.86.3_@babel+core@7.29.7_supports_fc3295bb1e02c09ef3c2473aff395cfe/node_modules/expo-notifications/src/DevicePushTokenAutoRegistration.fx.ts:104:23)
+      at Object.require (../../node_modules/.pnpm/expo-notifications@57.0.21_expo@57.0.25_react-native@0.86.3_@babel+core@7.29.7_supports_fc3295bb1e02c09ef3c2473aff395cfe/node_modules/expo-notifications/src/getExpoPushTokenAsync.ts:5:1)
+      at Object.require (../../node_modules/.pnpm/expo-notifications@57.0.21_expo@57.0.25_react-native@0.86.3_@babel+core@7.29.7_supports_fc3295bb1e02c09ef3c2473aff395cfe/node_modules/expo-notifications/src/index.ts:16:1)
+      at Object.require (src/lib/local-reminders.ts:1:1)
+      at Object.require (src/launch/drafts.ts:20:1)
+      at Object.require (src/launch/survey-phone-action.tsx:19:1)
+      at Object.require (src/launch/inventory-entry-actions.tsx:10:1)
+      at Object.require (src/launch/__tests__/inventory-entry-actions.test.tsx:3:1)
+
+PASS src/lib/__tests__/inventory-half-media.test.tsx
+PASS src/launch/__tests__/property-video-photos.test.tsx
+PASS src/launch/__tests__/draft-scope.test.ts
+PASS src/lib/__tests__/time-logging.adversarial.test.ts
+PASS src/lib/__tests__/account-cache.test.ts
+PASS src/launch/__tests__/inventory-unit-edit.test.tsx
+PASS src/launch/__tests__/action-access.test.tsx
+PASS src/components/__tests__/inbox-attachment-players.test.tsx
+PASS src/launch/__tests__/header.test.tsx
+PASS src/lib/__tests__/sector-delegation.test.tsx
+PASS src/launch/__tests__/inbox-folder-drag.test.tsx
+PASS src/launch/__tests__/inbox-property-share.test.tsx
+PASS src/launch/__tests__/inventory-overview-collapse.test.tsx
+PASS src/lib/__tests__/inbox-drafts.test.ts
+PASS src/launch/__tests__/kyc-card-actions.test.tsx
+PASS src/launch/__tests__/budget-date-input.test.tsx
+PASS src/lib/__tests__/privacy-scope.test.ts
+PASS src/lib/__tests__/visit-check-in.test.ts
+PASS src/lib/__tests__/time-logging.test.ts
+PASS src/lib/__tests__/upload-transport.test.ts
+PASS src/components/__tests__/inbox-assist.test.tsx
+PASS src/components/__tests__/inbox-presentation.test.tsx
+PASS src/launch/__tests__/visit-property-picker.test.tsx
+PASS src/lib/__tests__/inventory-card-permissions.test.tsx
+PASS src/lib/__tests__/survey-location.test.ts
+PASS src/lib/__tests__/report-error.test.ts
+PASS src/launch/__tests__/delegated-tabs.test.tsx
+PASS src/lib/__tests__/i18n.test.ts
+PASS src/launch/__tests__/survey-property-matches.test.tsx
+PASS src/lib/__tests__/team-permissions.test.tsx
+PASS src/launch/__tests__/property-date-field.test.tsx
+PASS src/components/__tests__/native-backdrop.test.tsx
+PASS src/launch/__tests__/kyc-media-retry.test.tsx
+PASS src/launch/__tests__/share-filter-compact.test.tsx
+PASS src/components/__tests__/launch-cover.test.tsx
+PASS src/lib/__tests__/push-registration.test.ts
+PASS src/launch/__tests__/routes.test.ts
+PASS src/launch/__tests__/inventory-tabs.test.tsx
+PASS src/lib/__tests__/background-shift-tracking.test.ts
+PASS src/lib/__tests__/local-reminders.test.ts
+PASS src/components/__tests__/product-tour.test.tsx
+PASS src/lib/__tests__/native-face-capture.test.ts
+PASS src/lib/__tests__/assistant-launcher.test.ts
+PASS src/lib/__tests__/shift-location-outbox.test.ts
+PASS src/lib/__tests__/login-otp-form.test.tsx
+PASS src/launch/__tests__/compact-filter-grid.test.tsx
+PASS src/lib/__tests__/recorder-cleanup.test.ts
+
+Test Suites: 50 passed, 50 total
+Tests:       282 passed, 282 total
+Snapshots:   0 total
+Time:        6.879 s, estimated 13 s
+Ran all test suites.

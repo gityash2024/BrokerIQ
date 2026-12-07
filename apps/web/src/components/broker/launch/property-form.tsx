@@ -1,4 +1,5 @@
 'use client';
+import { HalfPropertyForm } from './half-property-form';
 import { Input } from '@/components/ui/field';
 import { DateInput } from '@/components/ui/date-input';
 
@@ -102,7 +103,9 @@ export function PropertyForm({
     enabled: isAdmin,
   });
   const teamMembers: any[] = (Array.isArray(team.data) ? team.data : (team.data as any)?.members) || [];
-  const mutationId = useRef(('revision' in initial ? undefined : initial.clientMutationId) ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined));
+  const mutationId = useRef(
+    ('revision' in initial ? undefined : initial.clientMutationId) ?? (typeof crypto !== 'undefined' ? crypto.randomUUID() : undefined),
+  );
   const canAddUnits = hasDelegatedAccess(user, 'inventory', 'create');
   const [contacts, setContacts] = useState<NonNullable<InventoryInput['contacts']>>(() => {
     const normalized = prepareInventoryEditorInput({ contacts: initial.contacts ?? [] }).contacts as NonNullable<InventoryInput['contacts']>;
@@ -203,7 +206,11 @@ export function PropertyForm({
       } as InventoryInput;
       if (units.length) {
         // Validate against the complete edited record, while keeping the actual save a sparse patch.
-        const batch = inventoryUnitBatchSchema.safeParse({ property: prepareInventoryEditorInput({ ...initial, ...property }), units, clientMutationId: mutationId.current });
+        const batch = inventoryUnitBatchSchema.safeParse({
+          property: prepareInventoryEditorInput({ ...initial, ...property }),
+          units,
+          clientMutationId: mutationId.current,
+        });
         if (!batch.success) throw new Error(batch.error.issues[0].message);
         await onSave('revision' in initial ? property : batch.data.property, batch.data.units, batch.data.clientMutationId);
       } else {
@@ -332,48 +339,49 @@ export function PropertyForm({
       </button>
     </div>
   );
+  if ('detailAccessMode' in initial && initial.detailAccessMode === 'HALF') return <HalfPropertyForm initial={initial} onSave={onSave} onDirty={onDirty} />;
   return (
     <form onSubmit={submit} onChange={onDirty} className="workspace-form property-editor-form">
       <div className="property-context-grid">
-      {!ownerMode && !isSuper && (
-        <div className="property-folder-context flex flex-wrap items-end gap-3">
-          <label className="text-xs font-semibold text-muted">
-            Custom folder
-            <select
-              name="customFolderId"
-              value={customFolderId}
-              onChange={(event) => setCustomFolderId(event.target.value)}
-              className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5 text-sm text-fg"
-            >
-              <option value="">None</option>
-              {customFolderId && !folders.data?.some(({ id }) => id === customFolderId) && <option value={customFolderId}>Selected folder</option>}
-              {folders.data
-                ?.filter(({ kind }) => kind === 'CUSTOM')
-                .map((folder) => (
-                  <option key={folder.id} value={folder.id}>
-                    {folder.label}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <InventoryFolderControls
-            onCreated={(folder) => {
-              if (folder.kind === 'CUSTOM') setCustomFolderId(folder.id);
-              else setLocation((values) => ({ ...values, sector: folder.label }));
-              onDirty?.();
-            }}
+        {!ownerMode && !isSuper && (
+          <div className="property-folder-context flex flex-wrap items-end gap-3">
+            <label className="text-xs font-semibold text-muted">
+              Custom folder
+              <select
+                name="customFolderId"
+                value={customFolderId}
+                onChange={(event) => setCustomFolderId(event.target.value)}
+                className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5 text-sm text-fg"
+              >
+                <option value="">None</option>
+                {customFolderId && !folders.data?.some(({ id }) => id === customFolderId) && <option value={customFolderId}>Selected folder</option>}
+                {folders.data
+                  ?.filter(({ kind }) => kind === 'CUSTOM')
+                  .map((folder) => (
+                    <option key={folder.id} value={folder.id}>
+                      {folder.label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <InventoryFolderControls
+              onCreated={(folder) => {
+                if (folder.kind === 'CUSTOM') setCustomFolderId(folder.id);
+                else setLocation((values) => ({ ...values, sector: folder.label }));
+                onDirty?.();
+              }}
+            />
+          </div>
+        )}
+        <label className="property-possession-date block text-xs font-semibold text-muted">
+          Possession date
+          <DateInput
+            type="date"
+            name="details.possessionDate"
+            defaultValue={typeof initial.details?.possessionDate === 'string' ? initial.details.possessionDate : ''}
+            className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
           />
-        </div>
-      )}
-      <label className="property-possession-date block text-xs font-semibold text-muted">
-        Possession date
-        <DateInput
-          type="date"
-          name="details.possessionDate"
-          defaultValue={typeof initial.details?.possessionDate === 'string' ? initial.details.possessionDate : ''}
-          className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg"
-        />
-      </label>
+        </label>
       </div>
       {survey ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

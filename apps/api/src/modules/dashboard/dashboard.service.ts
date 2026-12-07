@@ -1,3 +1,4 @@
+import { inventoryDetailScope } from '../inventory/inventory-access.service';
 import { liveTaskLeadWhere } from '../whatsapp/inbox-scope';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, LeadSource, LeadStage, VisitStatus } from '@prisma/client';
@@ -58,8 +59,8 @@ export class DashboardService {
     const policies = await this.modules.all();
     if (!moduleAllowed(policies, 'today', 'BROKER_ADMIN') || !moduleAllowed(policies, 'team', 'BROKER_ADMIN'))
       throw new ForbiddenException('Assignment dashboard is unavailable');
-    const granted = (module: string) => (!delegated || permissions.includes(module + ':view')) &&
-      (!user.rolePermissions || user.rolePermissions.includes(module + ':view'));
+    const granted = (module: string) =>
+      (!delegated || permissions.includes(module + ':view')) && (!user.rolePermissions || user.rolePermissions.includes(module + ':view'));
     if (!granted('today') || !granted('team')) throw new ForbiddenException('Assignment dashboard is unavailable');
     const leads = moduleAllowed(policies, 'leads', 'BROKER_ADMIN') && granted('leads');
     const inventory = moduleAllowed(policies, 'inventory', 'BROKER_ADMIN') && granted('inventory');
@@ -124,32 +125,59 @@ export class DashboardService {
           ...pagination,
           where: records,
           orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-          select: { id: true, name: true, stage: true, notes: true, lastActivityAt: true,
-            activities: { where: { organizationId }, take: 1, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-              select: { content: true, createdAt: true, type: true } } },
+          select: {
+            id: true,
+            name: true,
+            stage: true,
+            notes: true,
+            lastActivityAt: true,
+            activities: {
+              where: { organizationId },
+              take: 1,
+              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+              select: { content: true, createdAt: true, type: true },
+            },
+          },
         });
         items = rows.map((row) => {
           const latest = row.activities[0];
-          return { id: row.id, recordId: row.id, title: row.name, status: row.stage,
-            summary: (latest?.content || row.notes || latest?.type)?.slice(0, 240), at: (latest?.createdAt ?? row.lastActivityAt)?.toISOString() };
+          return {
+            id: row.id,
+            recordId: row.id,
+            title: row.name,
+            status: row.stage,
+            summary: (latest?.content || row.notes || latest?.type)?.slice(0, 240),
+            at: (latest?.createdAt ?? row.lastActivityAt)?.toISOString(),
+          };
         });
         break;
       }
       case 'requirements': {
         const rows = await this.db.brokerRequirement.findMany({
-          ...pagination, where: records, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          ...pagination,
+          where: records,
+          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
           select: { id: true, title: true, contactName: true, status: true, updatedAt: true },
         });
-        items = rows.map((row) => ({ id: row.id, recordId: row.id, title: row.title || row.contactName || 'Requirement', status: row.status, at: row.updatedAt.toISOString() }));
+        items = rows.map((row) => ({
+          id: row.id,
+          recordId: row.id,
+          title: row.title || row.contactName || 'Requirement',
+          status: row.status,
+          at: row.updatedAt.toISOString(),
+        }));
         break;
       }
       case 'properties': {
         const rows = await this.db.inventoryItem.findMany({
-          ...pagination, where: records, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          ...pagination,
+          where: records,
+          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
           select: { id: true, houseNo: true, sector: true, propertyType: true, availability: true, status: true, sourceType: true, updatedAt: true },
         });
         items = rows.map((row) => ({
-          id: row.id, recordId: row.id,
+          id: row.id,
+          recordId: row.id,
           title: [row.houseNo ? 'House ' + row.houseNo : row.propertyType?.replaceAll('_', ' '), row.sector].filter(Boolean).join(' · ') || 'Property',
           status: row.sourceType === 'SURVEY' && row.status === 'DRAFT' ? 'SURVEY_PENDING' : row.availability,
           at: row.updatedAt.toISOString(),
@@ -158,18 +186,36 @@ export class DashboardService {
       }
       case 'followUps': {
         const rows = await this.db.followUp.findMany({
-          ...pagination, where: tasks, orderBy: [{ dueAt: 'desc' }, { id: 'desc' }],
+          ...pagination,
+          where: tasks,
+          orderBy: [{ dueAt: 'desc' }, { id: 'desc' }],
           select: { id: true, leadId: true, note: true, type: true, status: true, dueAt: true, lead: { select: { name: true } } },
         });
-        items = rows.map((row) => ({ id: row.id, recordId: row.leadId, title: row.lead.name, status: row.status, summary: row.note?.slice(0, 240) || row.type, at: row.dueAt.toISOString() }));
+        items = rows.map((row) => ({
+          id: row.id,
+          recordId: row.leadId,
+          title: row.lead.name,
+          status: row.status,
+          summary: row.note?.slice(0, 240) || row.type,
+          at: row.dueAt.toISOString(),
+        }));
         break;
       }
       case 'visits': {
         const rows = await this.db.siteVisit.findMany({
-          ...pagination, where: tasks, orderBy: [{ scheduledAt: 'desc' }, { id: 'desc' }],
+          ...pagination,
+          where: tasks,
+          orderBy: [{ scheduledAt: 'desc' }, { id: 'desc' }],
           select: { id: true, leadId: true, note: true, status: true, scheduledAt: true, lead: { select: { name: true } } },
         });
-        items = rows.map((row) => ({ id: row.id, recordId: row.leadId, title: row.lead.name, status: row.status, summary: row.note?.slice(0, 240), at: row.scheduledAt.toISOString() }));
+        items = rows.map((row) => ({
+          id: row.id,
+          recordId: row.leadId,
+          title: row.lead.name,
+          status: row.status,
+          summary: row.note?.slice(0, 240),
+          at: row.scheduledAt.toISOString(),
+        }));
         break;
       }
     }
@@ -666,15 +712,26 @@ export class DashboardService {
           }),
           this.db.inventoryItem.count({ where }),
         ]);
+        const fullIds =
+          user.role === 'BROKER_AGENT'
+            ? new Set(
+                (
+                  await this.db.inventoryItem.findMany({
+                    where: { id: { in: rows.map((row) => row.id) }, organizationId: user.orgId, deletedAt: null, ...inventoryDetailScope(user.id) },
+                    select: { id: true },
+                  })
+                ).map((row) => row.id),
+              )
+            : new Set(rows.map((row) => row.id));
         return {
           total,
           page,
           items: rows.map((r) => ({
             id: r.id,
-            label: 'House ' + (r.houseNo ?? 'not recorded'),
+            label: fullIds.has(r.id) ? 'House ' + (r.houseNo ?? 'not recorded') : r.sector || 'Property',
             detail: [r.sector, r.availability].filter(Boolean).join(' · '),
             at: r.createdAt,
-            href: '/broker/inventory?search=' + encodeURIComponent(r.houseNo ?? ''),
+            href: '/broker/inventory/' + r.id,
           })),
         };
       }

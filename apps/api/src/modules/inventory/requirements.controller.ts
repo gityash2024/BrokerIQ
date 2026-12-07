@@ -6,6 +6,7 @@ import {
   Delete,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Patch,
@@ -18,6 +19,7 @@ import { brokerRequirementSchema, inventoryInputSchema, type BrokerRequirementIn
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
+import { halfInventoryScope } from './inventory-access.service';
 import { InventoryService, ledgerJson } from './inventory.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { ModulesService } from '../../core/features/modules.service';
@@ -47,10 +49,14 @@ export class BrokerRequirementsController {
     return {
       organizationId: this.inventory.orgId(user, organizationId, false),
       deletedAt: null,
-      ...(user.role === 'BROKER_AGENT' ? { OR: [{ createdById: user.id }, { assignedToId: user.id }] } : {}),
+      ...(user.role === 'BROKER_AGENT'
+        ? { OR: [{ createdById: user.id }, { assignedToId: user.id }], NOT: { convertedInventory: { is: halfInventoryScope(user.id) } } }
+        : {}),
     };
   }
-  @Get() async list(@CurrentUser() user: RequestUser, @Query(new ZodPipe(paging)) q: z.infer<typeof paging>) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get()
+  async list(@CurrentUser() user: RequestUser, @Query(new ZodPipe(paging)) q: z.infer<typeof paging>) {
     const filters = clientRequirementWhere(q);
     const where: Prisma.BrokerRequirementWhereInput = {
       ...this.scope(user, q.organizationId),
@@ -121,7 +127,9 @@ export class BrokerRequirementsController {
     if (!item) throw new NotFoundException('Requirement not found');
     return item;
   }
-  @Get(':id') async detail(@Param('id') id: string, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get(':id')
+  async detail(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return ledgerJson(await this.get(id, user));
   }
   @Patch(':id') async update(

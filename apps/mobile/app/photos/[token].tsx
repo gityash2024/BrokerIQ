@@ -1,3 +1,4 @@
+import { isPropertyGalleryToken } from '@brokeriq/shared';
 import { useRef, useState } from 'react';
 import { FlatList, View, Linking, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -15,7 +16,10 @@ export default function PropertyPhotoGallery() {
   const gallery = useQuery({
     queryKey: ['public-photo-gallery', token],
     queryFn: () => api<{ caption: string; photos: string[]; videos?: string[] }>(`/public/photo-galleries/${token}`),
-    enabled: /^[a-f0-9]{48}$/.test(token ?? ''),
+    enabled: isPropertyGalleryToken(token),
+    staleTime: 0,
+    gcTime: token?.startsWith('h.') ? 0 : 5 * 60 * 1000,
+    refetchInterval: token?.startsWith('h.') ? 15000 : false,
   });
   const select = (position: number) => {
     setIndex(position);
@@ -23,7 +27,7 @@ export default function PropertyPhotoGallery() {
   };
   return (
     <BrokerScreen title="Property photos & videos" back>
-      {!/^[a-f0-9]{48}$/.test(token ?? '') ? (
+      {!isPropertyGalleryToken(token) ? (
         <Txt>Photo gallery not found.</Txt>
       ) : gallery.error ? (
         <ErrorView error={gallery.error} onRetry={() => gallery.refetch()} />
@@ -48,7 +52,13 @@ export default function PropertyPhotoGallery() {
                     getItemLayout={(_, position) => ({ length: width, offset: width * position, index: position })}
                     onMomentumScrollEnd={(event) => setIndex(Math.round(event.nativeEvent.contentOffset.x / width))}
                     renderItem={({ item, index: position }) => (
-                      <Image source={item} accessibilityLabel={`Property photo ${position + 1}`} contentFit="contain" style={{ width, height: 360 }} />
+                      <Image
+                        source={item}
+                        cachePolicy={token?.startsWith('h.') ? 'none' : 'disk'}
+                        accessibilityLabel={`Property photo ${position + 1}`}
+                        contentFit="contain"
+                        style={{ width, height: 360 }}
+                      />
                     )}
                   />
                   <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18 }}>

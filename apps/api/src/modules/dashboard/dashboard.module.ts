@@ -1,5 +1,12 @@
-import { Module, Controller, Get, Param, Query, BadRequestException } from '@nestjs/common';
-import { agentAssignmentRecordsQuery, type AgentAssignmentRecordsQuery, dashboardQuerySchema, performanceQuerySchema, type PerformanceQuery, type DashboardQuery } from '@brokeriq/shared';
+import { Module, Controller, Get, Header, Param, Query, BadRequestException } from '@nestjs/common';
+import {
+  agentAssignmentRecordsQuery,
+  type AgentAssignmentRecordsQuery,
+  dashboardQuerySchema,
+  performanceQuerySchema,
+  type PerformanceQuery,
+  type DashboardQuery,
+} from '@brokeriq/shared';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { DashboardService } from './dashboard.service';
@@ -38,7 +45,10 @@ class DashboardController {
   @Roles('SUPER_ADMIN') @Get('admin/dashboard/records') adminRecords(@Query() q: Record<string, string>, @CurrentUser() u: RequestUser) {
     return this.records('admin', q, u);
   }
-  @Roles('BROKER_ADMIN', 'BROKER_AGENT') @Get('broker/dashboard/records') brokerRecords(@Query() q: Record<string, string>, @CurrentUser() u: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/dashboard/records')
+  brokerRecords(@Query() q: Record<string, string>, @CurrentUser() u: RequestUser) {
     return this.records('broker', q, u);
   }
   @Roles('USER', 'BROKER_ADMIN') @Get('me/dashboard/records') userRecords(@Query() q: Record<string, string>, @CurrentUser() u: RequestUser) {

@@ -8,15 +8,40 @@ import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 
+const loadEnabled = process.env.RUN_CRM_LOAD === 'true';
+const requestedSessions = process.env.CRM_LOAD_SESSIONS ?? '20';
+if (loadEnabled && (!/^[1-9]\d*$/.test(requestedSessions) || Number(requestedSessions) > 100))
+  throw new Error('CRM_LOAD_SESSIONS must be a whole number from 1 to 100');
+const sessionCount = loadEnabled ? Number(requestedSessions) : 20;
+
 // Deliberately opt-in. env-setup rejects non-test databases before fixtures are written.
-(process.env.RUN_CRM_LOAD === 'true' ? describe : describe.skip)('20 authenticated CRM sessions, real PostgreSQL', () => {
+(loadEnabled ? describe : describe.skip)(`${sessionCount} authenticated CRM sessions, real PostgreSQL`, () => {
   let app: INestApplication, db: PrismaService, org: string;
-  const actors: { id: string; token: string; refreshToken: string; leadId: string; inventoryId: string }[] = [];
+  const actors: {
+    id: string;
+    token: string;
+    refreshToken: string;
+    leadId: string;
+    inventoryId: string;
+    inventoryIds: Set<string>;
+    houseNo: string;
+    ownerPhone: string;
+    clientIp: string;
+    override: 'NONE' | 'EXPIRE' | 'REVOKE';
+    delegationId?: string;
+  }[] = [];
   const stamp = randomUUID().slice(0, 8);
   const samples = { list: [] as number[], detail: [] as number[], mutation: [] as number[], refresh: [] as number[] };
+  const failures = { list: 0, detail: 0, mutation: 0, refresh: 0 };
   let rounds = 0;
+  let sectorFallback = false;
   const http = () => request(app.getHttpServer());
-  const headers = (actor: (typeof actors)[number]) => ({ Authorization: 'Bearer ' + actor.token });
+  const headers = (actor: (typeof actors)[number]) => ({
+    Authorization: 'Bearer ' + actor.token,
+    // configureApp already trusts one reverse proxy. Larger runs represent distinct
+    // clients through that boundary; production per-IP throttles remain unchanged.
+    ...(sessionCount > 20 ? { 'X-Forwarded-For': actor.clientIp } : {}),
+  });
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -25,7 +50,7 @@ import { AuthService } from '../src/modules/auth/auth.service';
     await app.listen(0, '127.0.0.1');
     db = app.get(PrismaService);
     org = (await db.organization.create({ data: { name: 'Isolated CRM load fixture', slug: 'crm-load-' + stamp } })).id;
-    for (let index = 0; index < 20; index++) {
+    for (let index = 0; index < sessionCount; index++) {
       const user = await db.user.create({
         data: {
           name: 'Load session ' + index,
@@ -44,6 +69,8 @@ import { AuthService } from '../src/modules/auth/auth.service';
           phone: `+9198${String(index).padStart(2, '0')}${String(n).padStart(6, '0')}`,
         })),
       });
+      const createdAt = Date.now();
+      const ownerPhone = `+9197${String(index).padStart(8, '0')}`;
       const properties = await db.inventoryItem.createManyAndReturn({
         data: Array.from({ length: 50 }, (_, n) => ({
           organizationId: org,
@@ -51,12 +78,60 @@ import { AuthService } from '../src/modules/auth/auth.service';
           createdById: user.id,
           sector: 'Sector 45',
           houseNo: `${index}-${n}`,
+          unitLabel: `Private unit ${index}-${n}`,
+          ownerPhone,
+          ownerName: `Private load owner ${index}`,
+          address: `Private house ${index}-${n}, Sector 45`,
+          notes: `Private owner ${ownerPhone} at ${index}-${n}`,
           purpose: 'RENT',
+          bhk: 2,
           monthlyRent: 25000,
           availability: 'UNKNOWN',
+          // Keep the specially restricted first row visible in the normal first page.
+          createdAt: new Date(createdAt - n),
         })),
       });
-      actors.push({ id: user.id, token: auth.accessToken, refreshToken: auth.refreshToken, leadId: leads[0].id, inventoryId: properties[0].id });
+      const actor: (typeof actors)[number] = {
+        id: user.id,
+        token: auth.accessToken,
+        refreshToken: auth.refreshToken,
+        leadId: leads[0].id,
+        inventoryId: properties[0].id,
+        inventoryIds: new Set(properties.map((row) => row.id)),
+        houseNo: properties[0].houseNo!,
+        ownerPhone,
+        clientIp: `192.0.2.${index + 1}`,
+        override: index === 0 || index % 3 === 0 ? 'NONE' : index % 3 === 1 ? 'EXPIRE' : 'REVOKE',
+      };
+      actors.push(actor);
+      if (index !== 0) {
+        await db.inventoryDetailAccess.create({
+          data: {
+            inventoryId: actor.inventoryId,
+            agentId: user.id,
+            status: 'APPROVED',
+            accessMode: 'HALF',
+            editAllowed: true,
+            reviewedById: actors[0].id,
+            expiresAt: new Date(Date.now() + 12 * 3600_000),
+          },
+        });
+        if (actor.override !== 'NONE') {
+          const grant = await db.inventorySectorDelegation.create({
+            data: {
+              batchId: `load-${stamp}-${index}`,
+              organizationId: org,
+              agentId: user.id,
+              sector: 'Sector 45',
+              selectionVersion: `load-fixture-${stamp}-${index}`,
+              reviewedById: actors[0].id,
+              expiresAt: new Date(Date.now() + 12 * 3600_000),
+              items: { create: { inventoryId: actor.inventoryId, inventoryRevision: properties[0].revision } },
+            },
+          });
+          actor.delegationId = grant.id;
+        }
+      }
     }
   }, 120_000);
   afterAll(async () => {
@@ -65,15 +140,63 @@ import { AuthService } from '../src/modules/auth/auth.service';
 
   async function measured<T>(kind: keyof typeof samples, run: () => Promise<T>) {
     const started = performance.now();
-    const result = await run();
-    samples[kind].push(performance.now() - started);
-    return result;
+    try {
+      return await run();
+    } catch (error) {
+      failures[kind]++;
+      throw error;
+    } finally {
+      samples[kind].push(performance.now() - started);
+    }
+  }
+  function assertPropertyProjection(row: Record<string, unknown>, actor: (typeof actors)[number], admin: boolean) {
+    expect(row.id).toBe(actor.inventoryId);
+    expect(row.organizationId).toBe(org);
+    expect(row.monthlyRent).toBe(25000);
+    expect(row.bhk).toBe(2);
+    const full = admin || (!sectorFallback && actor.override !== 'NONE');
+    if (full) {
+      expect(row).toMatchObject({ detailAccessMode: 'FULL', assignedToId: actor.id, houseNo: actor.houseNo, ownerPhone: actor.ownerPhone });
+      expect(row.detailAccessOrigin).toBe(admin ? 'OWN' : 'SECTOR');
+    } else {
+      expect(row).toMatchObject({
+        detailAccessMode: 'HALF',
+        detailAccessOrigin: 'PROPERTY',
+        assignedToId: null,
+        createdById: null,
+        houseNo: null,
+        unitLabel: null,
+        ownerPhone: null,
+        ownerName: null,
+        address: null,
+        notes: null,
+        contacts: [],
+        photoUrls: [],
+        videoUrls: [],
+        canEdit: true,
+      });
+      expect(JSON.stringify(row)).not.toContain(actor.ownerPhone);
+      expect(JSON.stringify(row)).not.toContain(`Private house ${actor.houseNo}`);
+    }
+  }
+  async function endSectorOverrides() {
+    const expireIds = actors.filter((actor) => actor.override === 'EXPIRE').map((actor) => actor.delegationId!);
+    const revokeIds = actors.filter((actor) => actor.override === 'REVOKE').map((actor) => actor.delegationId!);
+    // Move only the isolated grants across their real server-time boundary. No fake
+    // timers or workers: every following HTTP read must recompute effective access.
+    const expired = await db.inventorySectorDelegation.updateMany({ where: { id: { in: expireIds } }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    const revoked = await db.inventorySectorDelegation.updateMany({ where: { id: { in: revokeIds } }, data: { revokedAt: new Date() } });
+    expect(expired.count).toBe(expireIds.length);
+    expect(revoked.count).toBe(revokeIds.length);
+    sectorFallback = true;
   }
   async function round(write: boolean, refresh: boolean) {
     await Promise.all(
       actors.map(async (actor, index) => {
         if (refresh) {
-          const result = await measured('refresh', () => http().post('/api/auth/refresh').send({ refreshToken: actor.refreshToken }).expect(200));
+          const result = await measured('refresh', () =>
+            http().post('/api/auth/refresh').set(headers(actor)).send({ refreshToken: actor.refreshToken }).expect(200),
+          );
           actor.token = result.body.accessToken;
           actor.refreshToken = result.body.refreshToken;
         }
@@ -81,8 +204,24 @@ import { AuthService } from '../src/modules/auth/auth.service';
         const inventory = await measured('list', () => http().get('/api/inventory?pageSize=30').set(headers(actor)).expect(200));
         if (index !== 0) {
           expect(leads.body.items.every((row: { assignedToId: string }) => row.assignedToId === actor.id)).toBe(true);
-          expect(inventory.body.items.every((row: { assignedToId: string }) => row.assignedToId === actor.id)).toBe(true);
+          expect(inventory.body.total).toBe(50);
+          expect(inventory.body.items).toHaveLength(30);
+          for (const row of inventory.body.items) {
+            // Privacy deliberately masks assignment on this one known Half record.
+            // Every row must still belong to this Agent's exact fixture IDs.
+            expect(actor.inventoryIds.has(row.id)).toBe(true);
+            if (row.id === actor.inventoryId) assertPropertyProjection(row, actor, false);
+            else expect(row.assignedToId).toBe(actor.id);
+          }
+          expect(inventory.body.items.some((row: { id: string }) => row.id === actor.inventoryId)).toBe(true);
         }
+        const property = await measured('detail', () =>
+          http()
+            .get('/api/inventory/' + actor.inventoryId)
+            .set(headers(actor))
+            .expect(200),
+        );
+        assertPropertyProjection(property.body, actor, index === 0);
         const detail = await measured('detail', () =>
           http()
             .get('/api/leads/' + actor.leadId)
@@ -125,6 +264,14 @@ import { AuthService } from '../src/modules/auth/auth.service';
         elapsedSeconds,
         summary,
         cadence,
+        failures,
+        sharing: {
+          halfGrants: actors.length - 1,
+          sectorExpiryCases: actors.filter((actor) => actor.override === 'EXPIRE').length,
+          sectorRevokeCases: actors.filter((actor) => actor.override === 'REVOKE').length,
+          fallbackApplied: sectorFallback,
+        },
+        clientAddressModel: sessionCount > 20 ? 'DISTINCT_TEST_NET_CLIENTS_BEHIND_CONFIGURED_PROXY' : 'SHARED_LOOPBACK',
         stagingAcceptance: false,
         providerOrDeviceAcceptance: false,
       }),
@@ -135,15 +282,39 @@ import { AuthService } from '../src/modules/auth/auth.service';
   }
   it('measures populated list/detail/save requests and checks current Agent ownership under concurrency', async () => {
     const started = performance.now();
-    for (let n = 0; n < 5; n++) await round(true, n === 0);
-    expect(await db.followUp.count({ where: { organizationId: org } })).toBe(100);
-    report('CRM_LOAD', (performance.now() - started) / 1000);
+    try {
+      for (let n = 0; n < 5; n++) {
+        if (n === 2) await endSectorOverrides();
+        await round(true, n === 0);
+      }
+      expect(await db.followUp.count({ where: { organizationId: org } })).toBe(actors.length * 5);
+      expect(
+        await db.inventoryDetailAccess.count({
+          where: { inventory: { organizationId: org }, accessMode: 'HALF', status: 'APPROVED', expiresAt: { gt: new Date() } },
+        }),
+      ).toBe(actors.length - 1);
+      const stored = await db.inventoryItem.findMany({
+        where: { id: { in: actors.map((actor) => actor.inventoryId) } },
+        select: { id: true, houseNo: true, ownerPhone: true, assignedToId: true },
+      });
+      for (const actor of actors)
+        expect(stored.find((row) => row.id === actor.inventoryId)).toEqual({
+          id: actor.inventoryId,
+          houseNo: actor.houseNo,
+          ownerPhone: actor.ownerPhone,
+          assignedToId: actor.id,
+        });
+      expect(Object.values(failures).every((count) => count === 0)).toBe(true);
+    } finally {
+      report('CRM_LOAD', (performance.now() - started) / 1000);
+    }
   }, 120_000);
 
   (process.env.RUN_CRM_SOAK === 'true' ? it : it.skip)(
     'runs the representative two-hour read/write/refresh soak without starting providers',
     async () => {
       for (const values of Object.values(samples)) values.length = 0;
+      for (const key of Object.keys(failures) as (keyof typeof failures)[]) failures[key] = 0;
       rounds = 0;
       const started = performance.now();
       let previousWallTime = Date.now();
@@ -155,7 +326,7 @@ import { AuthService } from '../src/modules/auth/auth.service';
         await round(elapsed >= nextWrite, elapsed >= nextRefresh);
         if (elapsed >= nextWrite) nextWrite = elapsed + 60_000;
         if (elapsed >= nextRefresh) nextRefresh = elapsed + 600_000;
-        // Preserve the production per-IP throttle. All twenty sessions share loopback.
+        // Preserve production per-IP throttles and a measured ten-second cadence.
         await new Promise((resolve) => setTimeout(resolve, 10_000));
         const wallTime = Date.now();
         maxGapMs = Math.max(maxGapMs, wallTime - previousWallTime);

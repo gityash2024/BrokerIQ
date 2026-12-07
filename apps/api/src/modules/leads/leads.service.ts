@@ -449,6 +449,23 @@ export class LeadsService {
     return columns;
   }
 
+  private async presentActivities<T extends { type: string; content: string | null; meta: Prisma.JsonValue }>(
+    activities: T[],
+    visits: { id: string; inventoryDetailsRestricted?: boolean }[],
+    user: RequestUser,
+  ): Promise<T[]> {
+    if (user.role !== 'BROKER_AGENT') return activities;
+    const restricted = new Set(visits.filter((visit) => visit.inventoryDetailsRestricted).map((visit) => visit.id));
+    const current = new Set(visits.map((visit) => visit.id));
+    return activities.map((activity) => {
+      if (activity.type !== 'SITE_VISIT') return activity;
+      const meta = activity.meta as { visitId?: unknown } | null;
+      if (typeof meta?.visitId !== 'string' || !current.has(meta.visitId) || restricted.has(meta.visitId))
+        return { ...activity, content: 'Site visit scheduled. Open the visit for permitted property details.' };
+      return activity;
+    });
+  }
+
   async detail(id: string, user: RequestUser) {
     const lead = await this.prisma.lead.findFirst({
       where: { id, ...this.scope(user) },
@@ -464,7 +481,8 @@ export class LeadsService {
     });
     if (!lead) throw new NotFoundException('Lead नहीं मिली');
     const { rawPayload, ...rest } = lead;
-    return { ...rest, visits: await this.visits.withVisitDirections(rest.visits, user), hasRawPayload: !!rawPayload };
+    const visits = await this.visits.withVisitDirections(rest.visits, user);
+    return { ...rest, activities: await this.presentActivities(rest.activities, visits, user), visits, hasRawPayload: !!rawPayload };
   }
 
   // ------------------------------------------------------------------ mutations
@@ -1015,9 +1033,11 @@ export class LeadsService {
       orderBy: { createdAt: 'desc' },
       take: 30,
     });
+    const safeVisits = await this.visits.withVisitDirections(lead.visits, user);
+    const safeActivities = await this.presentActivities(lead.activities, safeVisits, user);
     const context = {
       lead: { name: lead.name, source: lead.source, stage: lead.stage, createdAt: lead.createdAt, notes: lead.notes, requirement: lead.requirement },
-      activities: lead.activities.map((a) => ({ at: a.createdAt, type: a.type, content: a.content, callOutcome: a.callOutcome })),
+      activities: safeActivities.map((a) => ({ at: a.createdAt, type: a.type, content: a.content, callOutcome: a.callOutcome })),
       visits: lead.visits.map((v) => ({ at: v.scheduledAt, status: v.status, feedback: v.feedback })),
       whatsapp: convo.reverse().map((m) => ({ dir: m.direction, text: m.body })),
     };

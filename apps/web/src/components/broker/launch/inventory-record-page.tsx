@@ -1,4 +1,6 @@
 'use client';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
+import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
 import { BackButton } from '@/components/ui/back-button';
 import { hasPreviousPage, shouldReturnTo } from '@/lib/navigation';
 import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
@@ -21,11 +23,11 @@ import {
 } from '@brokeriq/shared';
 import { PageHeader } from '@/components/panel/shell';
 import { ApiErrorState } from '@/components/ui/api-error';
-import { Button } from '@/components/ui/button';
 import { InventoryWhatsAppDialog } from '@/components/broker/inventory-whatsapp-dialog';
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { InventoryDetailAccess } from '@/components/broker/inventory-detail-access';
+import { InventoryHalfMedia } from '@/components/broker/inventory-half-media';
 import { PropertyOwnerPanel } from './property-owner-panel';
 import { InventoryDetails } from './inventory-details';
 import { PropertyForm } from './property-form';
@@ -79,7 +81,8 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
     enabled: !!user && !!id && allowed,
     refetchInterval: (state) => (state.state.data ? inventoryAccessRefreshInterval([state.state.data]) : false),
   });
-  const item = query.data;
+  const accessClock = useInventoryAccessClock(query.data ? [query.data] : []);
+  const item = query.error || (query.data && inventoryAccessNeedsRefresh(query.data, accessClock)) ? undefined : query.data;
   const compactSurvey = createSurvey || Boolean(mode === 'edit' && item && isPendingSurvey(item) && !makeAvailable);
   const title =
     mode === 'new'
@@ -125,6 +128,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
   }
 
   async function attachPropertyPhotos(propertyId: string, body: { url: string } | { urls: string[] }) {
+    if (item?.detailAccessMode === 'HALF') throw new Error('Media changes require Full access.');
     const updated = await api<LedgerItem>(`/inventory/${propertyId}/photos`, {
       method: 'PATCH',
       ownerContext: captureAccountContext(),
@@ -258,7 +262,8 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
           {item && mode === 'detail' && (
             <div className="min-w-0 space-y-3">
               <InventoryDetailAccess item={item} />
-              <PropertyOwnerPanel key={item.id} item={item} />
+              <InventoryHalfMedia item={item} />
+              {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} />}
               <InventoryDetails
                 item={item}
                 sourceHref={superAdmin ? null : undefined}
@@ -266,22 +271,28 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                   item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit')) ? () => router.push(`${detail}/edit`) : undefined
                 }
                 onMove={
-                  item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
+                  item.detailAccessMode !== 'HALF' && item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
                     ? () => router.push(`${detail}/edit?move=1`)
                     : undefined
                 }
                 onPublish={
-                  item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'publish') || hasDelegatedAccess(user, 'inventory', 'approve'))
+                  item.detailAccessMode !== 'HALF' &&
+                  item.canEdit !== false &&
+                  (!delegated || hasDelegatedAccess(user, 'inventory', 'publish') || hasDelegatedAccess(user, 'inventory', 'approve'))
                     ? () => router.push(`${detail}/publish`)
                     : undefined
                 }
                 onMessage={() => setMessage(true)}
                 onArchive={
-                  item.canEdit !== false && !changing && (!delegated || hasDelegatedAccess(user, 'inventory', 'delete')) ? () => void archive() : undefined
+                  item.detailAccessMode !== 'HALF' && item.canEdit !== false && !changing && (!delegated || hasDelegatedAccess(user, 'inventory', 'delete'))
+                    ? () => void archive()
+                    : undefined
                 }
                 onRestore={!changing && (superAdmin || user?.role === 'BROKER_ADMIN') ? () => void archive(true) : undefined}
                 onSetAgentCoverPhoto={
-                  !item.deletedAt && (superAdmin || user?.role === 'BROKER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')))
+                  item.detailAccessMode !== 'HALF' &&
+                  !item.deletedAt &&
+                  (superAdmin || user?.role === 'BROKER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')))
                     ? async (url) => {
                         const updated = await api<LedgerItem>(`/inventory/${item.id}/agent-cover-photo`, {
                           method: 'PATCH',
@@ -295,14 +306,18 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                     : undefined
                 }
                 onUploadPhoto={
-                  item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
-                    ? (url) => attachPropertyPhotos(item.id, { url })
-                    : undefined
+                  item.detailAccessMode === 'HALF'
+                    ? undefined
+                    : item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
+                      ? (url) => attachPropertyPhotos(item.id, { url })
+                      : undefined
                 }
                 onUploadExtractedPhotos={
-                  item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
-                    ? (urls) => attachPropertyPhotos(item.id, { urls })
-                    : undefined
+                  item.detailAccessMode === 'HALF'
+                    ? undefined
+                    : item.canEdit !== false && (!delegated || hasDelegatedAccess(user, 'inventory', 'edit'))
+                      ? (urls) => attachPropertyPhotos(item.id, { urls })
+                      : undefined
                 }
               />
               <InventoryWhatsAppDialog

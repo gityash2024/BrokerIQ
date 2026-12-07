@@ -1,0 +1,15 @@
+✔ Sharing delta allows exactly the four reviewed immutable SQL files (0.454375ms)
+✔ Applied history rejects missing, unfinished, duplicated, extra and changed migrations (0.574459ms)
+✔ Fresh actual restore proof must bind the full snapshot, dump and previous release (0.256875ms)
+✔ Rehearsal binds this candidate and actual restored snapshot without assuming old API compatibility (0.117917ms)
+✔ Web recovery rejects old API, API restart and any unrelated process change (4.622875ms)
+✔ Previous APK never causes a minimum-version security downgrade (0.115584ms)
+✔ Verified old Web marker requires a complete candidate-local actual Next build (2.599167ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.234292

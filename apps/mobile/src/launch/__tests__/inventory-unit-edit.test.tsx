@@ -35,14 +35,27 @@ jest.mock('@/ui', () => {
   return { Txt: Text, Input: () => null, Button: View, Row: View, Screen: View, Header: View };
 });
 let tree: any;
-afterEach(() => { act(() => tree?.unmount()); jest.clearAllMocks(); });
+afterEach(() => {
+  act(() => tree?.unmount());
+  jest.clearAllMocks();
+});
 const renderEditor = async (ownerMode = false) => {
-  await act(async () => { tree = create(<InventoryEditorForm ownerMode={ownerMode} />); });
+  await act(async () => {
+    tree = create(<InventoryEditorForm ownerMode={ownerMode} />);
+  });
 };
 beforeEach(() => {
   mockParams = {};
   mockUser = { id: 'broker', role: 'BROKER_ADMIN' };
-  mockRecord = { id: 'existing', revision: 7, sector: 'Sector 46', houseNo: '384', roomKind: 'RK', monthlyRent: 26000, photoUrls: ['https://files.example/original.jpg'] };
+  mockRecord = {
+    id: 'existing',
+    revision: 7,
+    sector: 'Sector 46',
+    houseNo: '384',
+    roomKind: 'RK',
+    monthlyRent: 26000,
+    photoUrls: ['https://files.example/original.jpg'],
+  };
 });
 it.each([undefined, 'existing'])('offers Add unit for %s and preserves new unit drafts after edits', async (id) => {
   mockParams = id ? { id } : {};
@@ -53,10 +66,16 @@ it.each([undefined, 'existing'])('offers Add unit for %s and preserves new unit 
   const editor = tree.root.findByType(InventoryUnitFields);
   expect(editor.props.number).toBe(2);
   await act(async () => editor.props.onChange((unit: any) => ({ ...unit, configuration: '2_BHK', floor: '2' })));
-  expect(saveDraft).toHaveBeenLastCalledWith(id ? 'PROPERTY_EDIT' : 'PROPERTY_CREATE', expect.any(String), expect.objectContaining({
-    _additionalUnits: [{ configuration: '2_BHK', floor: '2' }],
-    ...(id ? { photoUrls: mockRecord.photoUrls, _editorBaseline: mockRecord } : {}),
-  }), expect.any(String), expect.any(Object));
+  expect(saveDraft).toHaveBeenLastCalledWith(
+    id ? 'PROPERTY_EDIT' : 'PROPERTY_CREATE',
+    expect.any(String),
+    expect.objectContaining({
+      _additionalUnits: [{ configuration: '2_BHK', floor: '2' }],
+      ...(id ? { photoUrls: mockRecord.photoUrls, _editorBaseline: mockRecord } : {}),
+    }),
+    expect.any(String),
+    expect.any(Object),
+  );
   await act(async () => tree.root.findByType(InventoryUnitFields).props.onRemove());
   expect(tree.root.findAllByType(InventoryUnitFields)).toHaveLength(0);
 });
@@ -71,4 +90,15 @@ it.each(['OWNER', 'SURVEY'])('retains the existing %s editor scope', async (kind
   if (kind === 'SURVEY') mockRecord = { ...mockRecord, sourceType: 'SURVEY', status: 'DRAFT' };
   await renderEditor(kind === 'OWNER');
   expect(tree.root.findAllByProps({ title: '+ Add unit' })).toHaveLength(0);
+});
+
+it('Half editing exposes visible numeric values and no hidden address or unit controls', async () => {
+  mockParams = { id: 'existing' };
+  mockUser = { id: 'agent', role: 'BROKER_AGENT' };
+  mockRecord = { ...mockRecord, detailAccessMode: 'HALF', houseNo: null, ownerPhone: null, photoUrls: [], canEdit: true };
+  await renderEditor();
+  expect(tree.root.findAllByType(InventoryUnitFields)).toHaveLength(0);
+  expect(tree.root.findAllByProps({ title: '+ Add unit' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ label: 'House / plot no.' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ label: 'Monthly rent ₹' }).length).toBeGreaterThan(0);
 });

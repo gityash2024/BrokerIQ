@@ -451,7 +451,7 @@ export class AutomationService implements OnModuleInit {
           message = `Stage ${p.stage}`;
           break;
         case 'NOTIFY_TEAM': {
-          const text = renderTemplate(String(p.message ?? '{{lead.name}}'), vars);
+          const text = visit ? `Visit update: ${lead.name} · ${vars.visit.time}` : renderTemplate(String(p.message ?? '{{lead.name}}'), vars);
           if (lead.assignedToId) await this.notifications.notify(lead.assignedToId, { kind: 'SYSTEM', title: text, link: `/broker/leads/${leadId}` });
           else await this.notifications.notifyOrg(lead.organizationId, { kind: 'SYSTEM', title: text, link: `/broker/leads/${leadId}` }, { adminsOnly: true });
           message = 'Team notified';

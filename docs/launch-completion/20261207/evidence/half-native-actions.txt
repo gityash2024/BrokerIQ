@@ -1,0 +1,4 @@
+Local emulator 360dp / current source through Build132 UI-QA shell.
+Admin: frozen photo preview, one-second video playback, both selections, explicit attestation, Approve2 succeeded; protected URLs changed.
+Agent: actual password login, private house/unit/owner contacts masked, numeric-only edit saved monthlyRent30000→31000. Authorized Admin API verified original house/unit/ownerPhone unchanged and both approved media preserved.
+No physical device / signed upgrade / staging action claimed.

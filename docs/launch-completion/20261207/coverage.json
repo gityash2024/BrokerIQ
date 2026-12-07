@@ -1590,7 +1590,7 @@
   "workItems": [
     {
       "key": "sector-delegation",
-      "state": "LOCAL_BACKEND_AND_WEB_ACTIONS_TESTED",
+      "state": "LOCAL_IMPLEMENTED_INTEGRATED_TESTED",
       "evidence": [
         "evidence/inventory-regression-tests.txt",
         "evidence/workspace-typecheck.txt",
@@ -1600,16 +1600,80 @@
         "evidence/sector-finish-review.md"
       ],
       "remaining": [
-        "13-language keyed localization",
-        "Native emulator/device render and action acceptance",
-        "Integration with individual Half/Full privacy layer",
-        "User foundation/module/final review"
+        "Actual native Pending-folder action/review/confirm",
+        "Physical Android/signed upgrade",
+        "Module user review, backup/restore, pinned release and live smoke"
       ]
     },
     {
       "key": "individual-sharing",
-      "state": "PENDING",
-      "evidence": []
+      "state": "LOCAL_IMPLEMENTED_TESTED_WEB_NATIVE",
+      "evidence": [
+        "evidence/half-api-all-tests.txt",
+        "evidence/half-frozen-media-tests.txt",
+        "evidence/half-native-actions.txt",
+        "evidence/half-finish-review.md",
+        "evidence/half-native-agent-hindi-360-phone.png",
+        "evidence/half-native-agent-media-hindi-360-phone.png",
+        "evidence/half-frozen-native-confirmation-360-phone.png"
+      ],
+      "remaining": [
+        "Final native/localized scoped review",
+        "100-session load and required soak",
+        "Signed upgrade/physical device acceptance",
+        "Fresh backup/restore and additive migration rehearsal",
+        "Pinned deployment and actual landing/download update"
+      ]
     }
-  ]
+  ],
+  "deliveryPolicy": {
+    "updatedAt": "2026-12-07",
+    "cycle": [
+      "complete_module",
+      "test_and_verify_applicable_module_gates",
+      "commit_push_pinned_deployment",
+      "live_smoke_verify",
+      "update_landing_web_mobile_release_information",
+      "record_evidence_then_next_module"
+    ],
+    "independentUnfinishedModulesBlockRelease": false,
+    "claimAvailabilityOnlyForVerifiedReleasedPlatforms": true
+  },
+  "moduleReleases": [
+    {
+      "module": "Inventory Sharing",
+      "status": "IN_PROGRESS_NOT_DEPLOYED",
+      "testedCommit": null,
+      "target": "existing connected staging first; production gates preserved",
+      "webMobileAvailability": "LOCAL_SOURCE_ONLY",
+      "next": "Complete applicable module gates; pin and release before next product module"
+    }
+  ],
+  "sharingLocalization": {
+    "messages": 214,
+    "languages": 13,
+    "catalogAndPlaceholderTests": "PASSED",
+    "webMediaDialog390": "RENDERED_ALL_13_NO_HORIZONTAL_OVERFLOW",
+    "urduDialogDirection": "EXPLICIT_RTL_VERIFIED",
+    "nativeHindiAgentAndAdmin": "RENDERED_WITH_ACTION_EVIDENCE",
+    "allRoleScreenLocalization": "PENDING_FULL_PLAN"
+  },
+  "planFileUserNotes": [
+    {
+      "note": "Complete user/customer panel alongside Web/native roles",
+      "coverage": "Already in approved consumer/Discover/My Rental/My Properties scope; retain explicit per-screen actions and permissions acceptance",
+      "state": "PENDING_FULL_PLAN"
+    },
+    {
+      "note": "Select multiple permitted inventory properties and create one client link with copy/share popup",
+      "coverage": "Client share selection/preview, current effective permissions, one link, revoke/expiry and Web/native copy/native-share actions; preserve existing single-property/agent/sector flows",
+      "state": "BUSINESS_DETAIL_QUESTION_PENDING",
+      "question": "Owner phone/WhatsApp and exact house/unit on public client link: awaiting user answer; do not infer public private-data disclosure from sender visibility"
+    }
+  ],
+  "sharingServerCompatibility": {
+    "state": "IN_PROGRESS",
+    "reason": "New APK must verify current server Half capability before grant or approval so prepublication on old API cannot silently create Full grants",
+    "oldClientRecovery": "Retain privacy-aware API while reverting Web/APK only; never restore Half-unaware Build132 API after Half records exist"
+  }
 }

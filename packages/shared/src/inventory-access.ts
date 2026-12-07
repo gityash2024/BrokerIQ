@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 export const INVENTORY_ACCESS_RECIPIENT_LIMIT = 30;
+export const inventoryAccessCapabilitiesSchema = z.object({
+  version: z.literal(1),
+  accessModes: z.array(z.enum(['FULL', 'HALF'])),
+  sectorMode: z.literal('FULL'),
+  halfMediaReview: z.boolean(),
+});
 
 export const inventoryAccessDurationSchema = z.number().int().min(1).max(168).default(12);
 const accessOptions = {
@@ -8,7 +14,11 @@ const accessOptions = {
   durationHours: inventoryAccessDurationSchema,
   editAllowed: z.boolean().default(false),
 };
-export const inventoryAccessGrantSchema = z.object(accessOptions).strict();
+export const inventoryAccessModeSchema = z.enum(['HALF', 'FULL']);
+export type InventoryAccessMode = z.infer<typeof inventoryAccessModeSchema>;
+export const inventoryAccessGrantSchema = z
+  .object({ ...accessOptions, accessMode: inventoryAccessModeSchema.default('FULL'), expectedRevision: z.number().int().positive().optional() })
+  .strict();
 export const inventorySectorAccessPreviewSchema = z
   .object({
     sector: z.string().trim().min(1).max(200),
@@ -27,6 +37,7 @@ export const inventorySectorAccessGrantSchema = inventorySectorAccessPreviewSche
 export const inventoryAccessReviewSchema = z
   .object({
     action: z.enum(['approve', 'reject', 'revoke']),
+    accessMode: inventoryAccessModeSchema.default('FULL'),
     expectedUpdatedAt: z.string().datetime(),
     durationHours: inventoryAccessDurationSchema,
     editAllowed: z.boolean().default(false),
@@ -56,3 +67,12 @@ export const inventorySectorAccessChangeSchema = z
   })
   .strict();
 export type InventorySectorAccessChange = z.infer<typeof inventorySectorAccessChangeSchema>;
+
+export const inventoryHalfMediaReviewSchema = z
+  .object({
+    expectedRevision: z.number().int().positive(),
+    privacyReviewed: z.literal(true),
+    media: z.array(z.object({ url: z.string().url().max(2000), kind: z.enum(['PHOTO', 'VIDEO']), reviewToken: z.string().min(1).max(6000) }).strict()).max(60),
+  })
+  .strict();
+export type InventoryHalfMediaReview = z.infer<typeof inventoryHalfMediaReviewSchema>;

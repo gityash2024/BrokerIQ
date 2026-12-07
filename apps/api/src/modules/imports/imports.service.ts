@@ -1,3 +1,4 @@
+import { halfInventoryScope } from '../inventory/inventory-access.service';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
@@ -103,17 +104,46 @@ export class ImportsService {
     if (!user.orgId) throw new ForbiddenException('A broker firm is required');
     return user.orgId;
   }
-  private scope(user: RequestUser) {
+  private async scope(user: RequestUser, db: Prisma.TransactionClient | PrismaService = this.prisma) {
+    let hiddenAliases: string[] = [];
+    if (user.role === 'BROKER_AGENT') {
+      // A historical visual preview can share its parent's private raw file while
+      // having no linked inventory rows of its own. Follow only this actor's
+      // restricted parents, never unrelated imports or another firm's sources.
+      const parents = await db.importBatch.findMany({
+        where: { organizationId: this.org(user), createdById: user.id, entries: { some: { inventories: { some: halfInventoryScope(user.id) } } } },
+        select: { id: true, mediaRef: true },
+      });
+      if (parents.length) {
+        const mediaRefs = [...new Set(parents.flatMap((parent) => (parent.mediaRef ? [parent.mediaRef] : [])))];
+        hiddenAliases = (
+          await db.importBatch.findMany({
+            where: {
+              organizationId: this.org(user),
+              createdById: user.id,
+              OR: [
+                ...(mediaRefs.length ? [{ mediaRef: { in: mediaRefs } }] : []),
+                ...parents.map((parent) => ({ metadata: { path: ['previewOfImportId'], equals: parent.id } })),
+              ],
+            },
+            select: { id: true },
+          })
+        ).map((batch) => batch.id);
+      }
+    }
     return {
       sourceType: { not: 'PDF' },
-      ...(user.role === 'SUPER_ADMIN' ? {} : {
-          organizationId: this.org(user),
-          ...(user.role === 'BROKER_AGENT' ? { createdById: user.id } : {}),
-      }),
+      ...(hiddenAliases.length ? { id: { notIn: hiddenAliases } } : {}),
+      ...(user.role === 'SUPER_ADMIN'
+        ? {}
+        : {
+            organizationId: this.org(user),
+            ...(user.role === 'BROKER_AGENT' ? { createdById: user.id, entries: { none: { inventories: { some: halfInventoryScope(user.id) } } } } : {}),
+          }),
     };
   }
   async list(user: RequestUser, page = 1) {
-    const where = this.scope(user);
+    const where = await this.scope(user);
     const [items, total] = await Promise.all([
       this.prisma.importBatch.findMany({
         where,
@@ -143,7 +173,7 @@ export class ImportsService {
     };
   }
   async get(id: string, user: RequestUser, page = 1, sourcePage?: number, reviewState?: string) {
-    const batch = await this.prisma.importBatch.findFirst({ where: { id, ...this.scope(user) } });
+    const batch = await this.prisma.importBatch.findFirst({ where: { id, AND: [await this.scope(user)] } });
     if (!batch) throw new NotFoundException('Import not found');
     const previewOfImportId = previewParent(batch.metadata);
     const visible = {
@@ -192,8 +222,11 @@ export class ImportsService {
       where: { organizationId_sourceType_sourceHash: { organizationId: orgId, sourceType: input.sourceType, sourceHash } },
     });
     if (!batch) {
-      if (env().CONNECT_ENABLED && env().CONNECT_WHATSAPP_CUTOVER &&
-          (input.sourceType === 'CHAT_EXPORT' || contentType === 'application/zip' || contentType === 'text/plain')) {
+      if (
+        env().CONNECT_ENABLED &&
+        env().CONNECT_WHATSAPP_CUTOVER &&
+        (input.sourceType === 'CHAT_EXPORT' || contentType === 'application/zip' || contentType === 'text/plain')
+      ) {
         throw new ConflictException('WhatsApp ZIP/TXT imports have moved to BrokerIQ Connect. Scanner, PDF Inventory and import history are available.');
       }
       const mediaRef = bytes ? await this.storage.putSource(bytes, contentType!, orgId) : null;
@@ -231,7 +264,7 @@ export class ImportsService {
     return { id: batch.id, status: batch.status };
   }
   async createPreview(id: string, user: RequestUser) {
-    const parent = await this.prisma.importBatch.findFirst({ where: { id, ...this.scope(user) } });
+    const parent = await this.prisma.importBatch.findFirst({ where: { id, AND: [await this.scope(user)] } });
     if (!parent) throw new NotFoundException('Import not found');
     if (!canPreview(parent) || !parent.mediaRef) throw new BadRequestException('Only a completed WhatsApp ZIP extraction can be previewed.');
     const source = await openCaptureSource(this.storage, parent.mediaRef);
@@ -280,7 +313,7 @@ export class ImportsService {
   }
   async attachment(id: string, entryId: string, index: number, user: RequestUser) {
     const entry = await this.prisma.sourceEntry.findFirst({
-      where: { id: entryId, batchId: id, batch: this.scope(user) },
+      where: { id: entryId, batchId: id, batch: await this.scope(user) },
       select: { ocr: true },
     });
     const attachments = (entry?.ocr as { attachments?: ReviewAttachment[] } | null)?.attachments;
@@ -291,7 +324,7 @@ export class ImportsService {
     return file;
   }
   async source(id: string, user: RequestUser, pageNo?: number, entryId?: string) {
-    const batch = await this.prisma.importBatch.findFirst({ where: { id, ...this.scope(user) } });
+    const batch = await this.prisma.importBatch.findFirst({ where: { id, AND: [await this.scope(user)] } });
     if (!batch) throw new NotFoundException('Import not found');
     const pages = (batch.metadata as { pages?: { pageNo: number; mediaRef: string }[] } | null)?.pages;
     const key = pageNo ? pages?.find((p) => p.pageNo === pageNo)?.mediaRef : batch.mediaRef;
@@ -609,7 +642,7 @@ export class ImportsService {
     const result = await this.prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${entryId}))`;
-        const entry = await tx.sourceEntry.findFirst({ where: { id: entryId, batch: this.scope(user) }, include: { batch: true } });
+        const entry = await tx.sourceEntry.findFirst({ where: { id: entryId, batch: await this.scope(user, tx) }, include: { batch: true } });
         if (!entry) throw new NotFoundException('Source entry not found');
         if (previewParent(entry.batch.metadata)) throw new ForbiddenException('Extraction previews are read-only.');
         if (['APPROVED', 'IGNORED', 'DUPLICATE'].includes(entry.reviewState)) return { state: entry.reviewState, duplicate: true };

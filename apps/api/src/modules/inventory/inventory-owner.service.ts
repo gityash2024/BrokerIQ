@@ -1,3 +1,4 @@
+import { inventoryDetailScope } from './inventory-access.service';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
@@ -37,7 +38,15 @@ const editableFields = Object.fromEntries(Object.keys(ownerEditablePropertySchem
   keyof typeof ownerEditablePropertySchema.shape,
   true
 >;
-const propertyFields = { ...editableFields, id: true, propertyCode: true, organization: { select: { name: true } }, revision: true, availability: true, verificationStatus: true } satisfies Prisma.InventoryItemSelect;
+const propertyFields = {
+  ...editableFields,
+  id: true,
+  propertyCode: true,
+  organization: { select: { name: true } },
+  revision: true,
+  availability: true,
+  verificationStatus: true,
+} satisfies Prisma.InventoryItemSelect;
 const proposalFields = { id: true, propertyChanges: true, createdAt: true } as const;
 const proposalData = (row: { id: string; propertyChanges: Prisma.JsonValue; createdAt: Date } | undefined) =>
   row ? { id: row.id, changes: ownerEditablePropertySchema.parse(row.propertyChanges), createdAt: row.createdAt } : null;
@@ -186,10 +195,11 @@ export class InventoryOwnerService {
         throw new BadRequestException('Enter a house number and sector or address');
       this.checkInput(ownerPropertyValues(effective));
       await tx.inventoryOwnerReport.updateMany({ where: { inventoryId: id, reviewState: 'PENDING' }, data: { reviewState: 'SUPERSEDED' } });
-      const identityUnchanged = (['houseNo', 'sector', 'unitLabel', 'address', 'purpose'] as const)
-        .every((field) => changes[field] === undefined || changes[field] === current[field]);
-      const automaticallyApplied = auto && current.status !== 'DRAFT' && !current.publishedListingId && identityUnchanged
-        && missingInventoryFolderFields(effective).length === 0;
+      const identityUnchanged = (['houseNo', 'sector', 'unitLabel', 'address', 'purpose'] as const).every(
+        (field) => changes[field] === undefined || changes[field] === current[field],
+      );
+      const automaticallyApplied =
+        auto && current.status !== 'DRAFT' && !current.publishedListingId && identityUnchanged && missingInventoryFolderFields(effective).length === 0;
       const proposal = await tx.inventoryOwnerReport.create({
         data: { ...key, propertyChanges: persisted, reviewState: automaticallyApplied ? 'APPLIED' : 'PENDING', baseRevision: current.revision + 1 },
       });
@@ -254,7 +264,7 @@ export class InventoryOwnerService {
       const availableFrom = input.availableFrom ?? inventoryDate();
       const applied = eligible && (available || input.status === 'RENTED');
       if (applied) {
-        const details = { ...(property.details as Prisma.JsonObject ?? {}) };
+        const details = { ...((property.details as Prisma.JsonObject) ?? {}) };
         if (available) details.availableFrom = availableFrom;
         await tx.inventoryItem.update({
           where: { id },
@@ -264,11 +274,13 @@ export class InventoryOwnerService {
             availabilityAt: new Date(),
             verificationStatus: 'VERIFIED',
             revision: { increment: 1 },
-            ...(available ? {
-              directoryMonth: inventoryDate().slice(0, 7),
-              availableSince: property.availability === 'AVAILABLE' && property.availableSince ? property.availableSince : availableFrom,
-              details,
-            } : {}),
+            ...(available
+              ? {
+                  directoryMonth: inventoryDate().slice(0, 7),
+                  availableSince: property.availability === 'AVAILABLE' && property.availableSince ? property.availableSince : availableFrom,
+                  details,
+                }
+              : {}),
           },
         });
       }
@@ -304,7 +316,9 @@ export class InventoryOwnerService {
 
   private staffPropertyScope(user: RequestUser) {
     const scope = this.firmScope(user);
-    return user.role === 'BROKER_AGENT' ? { ...scope, OR: [{ createdById: user.id }, { assignedToId: user.id }] } : scope;
+    return user.role === 'BROKER_AGENT'
+      ? { ...scope, AND: [{ OR: [{ createdById: user.id }, { assignedToId: user.id }] }, inventoryDetailScope(user.id)] }
+      : scope;
   }
 
   async submissions(user: RequestUser, page: number): Promise<OwnerSubmissionQueue> {

@@ -1,5 +1,6 @@
+import { projectVisitPropertyPrivacy } from '../leads/visit-property-privacy';
 import { inboxChannelWhere, liveTaskLeadWhere } from '../whatsapp/inbox-scope';
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Header } from '@nestjs/common';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { PrismaService } from '../../prisma/prisma.service';
 import { InventoryService } from './inventory.service';
@@ -13,13 +14,17 @@ export class TodayController {
     private readonly inventory: InventoryService,
     private readonly modules: ModulesService,
   ) {}
-  @Get() async today(@CurrentUser() user: RequestUser) {
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  async today(@CurrentUser() user: RequestUser) {
     const organizationId = this.inventory.orgId(user)!;
     const assigned = user.role === 'BROKER_AGENT' ? { assignedToId: user.id } : {};
     const [leadsOn, inventoryOn, inboxOn] = await Promise.all(
-      ['leads', 'inventory', 'inbox'].map(async (key) =>
-        (!user.delegatedActor || user.delegatedPermissions?.includes(`${key}:view`)) &&
-        (!user.rolePermissions || user.rolePermissions.includes(`${key}:view`)) && await this.modules.enabled(key),
+      ['leads', 'inventory', 'inbox'].map(
+        async (key) =>
+          (!user.delegatedActor || user.delegatedPermissions?.includes(`${key}:view`)) &&
+          (!user.rolePermissions || user.rolePermissions.includes(`${key}:view`)) &&
+          (await this.modules.enabled(key)),
       ),
     );
     const now = new Date();
@@ -88,7 +93,7 @@ export class TodayController {
     return {
       date: start.toISOString(),
       followUps,
-      visits,
+      visits: await projectVisitPropertyPrivacy(this.prisma, visits, user),
       newLeads,
       requirements,
       inventory,

@@ -2,17 +2,20 @@ import { View } from 'react-native';
 import { formatUiDateTime, type InventorySectorAccessScope } from '@brokeriq/shared';
 import { Button, Chip, ErrorView, Input, Row, Sheet, Txt } from '@/ui';
 import { useSectorDelegation } from '@/lib/use-sector-delegation';
+import { useT } from '@/lib/i18n';
 
 export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string; scope?: InventorySectorAccessScope }) {
   const s = useSectorDelegation(sector, scope);
+  const t = useT();
   if (!s.allowed) return null;
   const active = s.delegations.data?.filter((row) => !row.revokedAt && Date.parse(row.expiresAt) > Date.now()) ?? [];
   return (
     <>
       <Button
         style={{ minHeight: 48 }}
-        title="Delegate sector"
-        accessibilityLabel={`Delegate ${sector}`}
+        translate={false}
+        title={t('Delegate sector')}
+        accessibilityLabel={t('Delegate {n}').replace('{n}', () => sector)}
         size="sm"
         variant="secondary"
         onPress={() => s.setOpen(true)}
@@ -47,16 +50,20 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
         }
       >
         <View style={{ gap: 16 }}>
-          <Txt v="h3">{sector}</Txt>
+          <Txt v="h3" translate={false}>
+            {sector}
+          </Txt>
           {s.review ? (
             <>
               <Txt>{scope === 'SURVEY_PENDING' ? 'Current Pending survey properties only' : 'Current sector properties'}</Txt>
               <Txt>{s.review.preview.inventoryCount} properties</Txt>
-              <Txt>Full access · {s.review.input.editAllowed ? 'Detail updates allowed' : 'View only'}</Txt>
+              <Txt translate={false}>
+                {t('Full access')} · {t(s.review.input.editAllowed ? 'Detail updates allowed' : 'View only')}
+              </Txt>
               <Txt>{s.review.input.durationHours} hours</Txt>
               <Txt>Expiry: {formatUiDateTime(new Date(s.review.preview.expiresAt), { hour: '2-digit', minute: '2-digit' })}</Txt>
               <Txt v="bodyStrong">Selected agents ({s.review.names.length})</Txt>
-              <Txt>{s.review.names.join(', ')}</Txt>
+              <Txt translate={false}>{s.review.names.join(', ')}</Txt>
               <Txt v="caption" color="muted">
                 Expiry is fixed at review using server time. Confirm within five minutes. Future properties are excluded. Assignments, status and export
                 permissions stay separate.
@@ -130,6 +137,7 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
                           style={{ minHeight: 48, maxWidth: '100%' }}
                           key={agent.id}
                           title={agent.name}
+                          translate={false}
                           variant={s.selected.includes(agent.id) ? 'primary' : 'secondary'}
                           accessibilityState={{ selected: s.selected.includes(agent.id) }}
                           disabled={s.selected.length >= s.selectionLimit && !s.selected.includes(agent.id)}
@@ -151,10 +159,12 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
               ) : (
                 active.map((row) => (
                   <View key={row.id} style={{ gap: 8 }}>
-                    <Txt v="bodyStrong">
-                      {row.agent.name} · {row._count.items} properties
+                    <Txt v="bodyStrong" translate={false}>
+                      {row.agent.name} · {t(`${row._count.items} properties`)}
                     </Txt>
-                    <Txt>Full access · {formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' })}</Txt>
+                    <Txt translate={false}>
+                      {t('Full access')} · {formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' })}
+                    </Txt>
                     <Row wrap>
                       <Button
                         title="Extend from now"

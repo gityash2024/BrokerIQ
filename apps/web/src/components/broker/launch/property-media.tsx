@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { api, assertAccountContext, captureAccountContext, compressImage, errorMessage, uploadFile } from '@/lib/api';
 import { img } from '@/lib/utils';
-import { propertyVideoContentType, shareablePropertyPhotoUrls, type PropertyVideoStatus, type PropertyVideoUpload, type UnfinishedPropertyVideo } from '@brokeriq/shared';
+import {
+  propertyVideoContentType,
+  shareablePropertyPhotoUrls,
+  type PropertyVideoStatus,
+  type PropertyVideoUpload,
+  type UnfinishedPropertyVideo,
+} from '@brokeriq/shared';
 
 export function PropertyMedia({
   urls,
@@ -15,7 +21,8 @@ export function PropertyMedia({
   onRemove,
   onUploading,
   video = false,
-  disabled = false,
+  disabled: disabledProp = false,
+  readOnly = false,
   camera = false,
   agentCoverPhotoUrl,
   onSetAgentCoverPhoto,
@@ -28,11 +35,13 @@ export function PropertyMedia({
   onUploading?: (busy: boolean) => void;
   video?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
   camera?: boolean;
   agentCoverPhotoUrl?: string | null;
   onSetAgentCoverPhoto?: (url: string | null) => Promise<void>;
   photoLabel?: string;
 }) {
+  const disabled = disabledProp || readOnly;
   const input = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -49,7 +58,7 @@ export function PropertyMedia({
   const label = video ? 'Property videos' : photoLabel;
 
   async function selectCover(url: string | null) {
-    if (!onSetAgentCoverPhoto || running.current) return;
+    if (readOnly || !onSetAgentCoverPhoto || running.current) return;
     running.current = true;
     setSavingCover(true);
     setError('');
@@ -167,7 +176,7 @@ export function PropertyMedia({
       const result = await api<PropertyVideoStatus>(`/media/property-video/${id}`, { ownerContext });
       if (result.state === 'READY' || result.state === 'SAVED') {
         attachedFrames.current.clear();
-        const frames = result.state === 'SAVED' ? result.urls ?? [] : result.frames;
+        const frames = result.state === 'SAVED' ? (result.urls ?? []) : result.frames;
         if (!frames.length) throw new Error('No photos are available in this extraction. Discard it and choose another video.');
         const selectedFrames = result.state === 'SAVED' ? frames : frames.slice(0, limit - urls.length);
         setExtraction({ id, result: { ...result, frames }, selected: selectedFrames.map((_, index) => index) });
@@ -189,8 +198,12 @@ export function PropertyMedia({
     setError('');
     try {
       setUnfinished(await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext }));
-    } catch (cause) { setError(errorMessage(cause)); }
-    finally { running.current = false; setPending(false); }
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      running.current = false;
+      setPending(false);
+    }
   }
 
   async function recoverExtraction(row: UnfinishedPropertyVideo, discard: boolean) {
@@ -208,15 +221,20 @@ export function PropertyMedia({
         if (row.state === 'AWAITING_UPLOAD' || row.state === 'PROCESSING') await api(`/media/property-video/${row.id}/start`, { method: 'POST', ownerContext });
         await pollExtraction(row.id, ownerContext);
       }
-    } catch (cause) { setError(errorMessage(cause)); }
-    finally { running.current = false; setPending(false); onUploading?.(false); }
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      running.current = false;
+      setPending(false);
+      onUploading?.(false);
+    }
   }
 
   return (
     <section aria-label={label} className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="font-semibold">{label}</h3>
-        {urls.length < limit && (
+        {!readOnly && urls.length < limit && (
           <>
             {camera && !video && (
               <>
@@ -284,15 +302,31 @@ export function PropertyMedia({
           </>
         )}
       </div>
-      {!video && !disabled && !extraction && <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => void reviewUnfinished()}>Review unfinished extractions</Button>}
-      {unfinished && <div className="space-y-2" aria-label="Unfinished extractions">
-        <p className="text-sm text-muted">{unfinished.length ? 'Review photos before adding them to this property, or discard an unfinished extraction.' : 'No unfinished extractions.'}</p>
-        {unfinished.map((row, index) => <div key={row.id} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm">Extraction {index + 1} · {row.state.replaceAll('_', ' ').toLowerCase()}</span>
-          <Button type="button" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, false)}>Review extraction {index + 1}</Button>
-          <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, true)}>Discard extraction {index + 1}</Button>
-        </div>)}
-      </div>}
+      {!video && !disabled && !extraction && (
+        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => void reviewUnfinished()}>
+          Review unfinished extractions
+        </Button>
+      )}
+      {unfinished && (
+        <div className="space-y-2" aria-label="Unfinished extractions">
+          <p className="text-sm text-muted">
+            {unfinished.length ? 'Review photos before adding them to this property, or discard an unfinished extraction.' : 'No unfinished extractions.'}
+          </p>
+          {unfinished.map((row, index) => (
+            <div key={row.id} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm">
+                Extraction {index + 1} · {row.state.replaceAll('_', ' ').toLowerCase()}
+              </span>
+              <Button type="button" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, false)}>
+                Review extraction {index + 1}
+              </Button>
+              <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => void recoverExtraction(row, true)}>
+                Discard extraction {index + 1}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
       {extraction && (
         <div className="space-y-2" aria-label="Review extracted property photos">
           <p className="text-sm text-muted">
@@ -359,7 +393,7 @@ export function PropertyMedia({
                 </button>
               )}
               {!video && agentCoverPhotoUrl === url && <p className="px-2 pt-2 text-xs font-semibold">Agent cover photo</p>}
-              {!video && onSetAgentCoverPhoto && shareablePropertyPhotoUrls([url]).length > 0 && (
+              {!readOnly && !video && onSetAgentCoverPhoto && shareablePropertyPhotoUrls([url]).length > 0 && (
                 <div className="flex flex-wrap items-center gap-1 p-2">
                   <Button
                     type="button"

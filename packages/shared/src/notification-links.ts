@@ -1,3 +1,4 @@
+import { isPropertyGalleryToken } from './property-gallery-token';
 import { type ModulePolicies } from './modules';
 import { brokerWorkspaceGroups, nativeDashboardPath, workspaceHrefAllowed } from './workspace-navigation';
 
@@ -6,11 +7,12 @@ const id = '[A-Za-z0-9_-]+';
 
 /** Reject protocol-relative URLs, encoded separators/control characters and unexpected schemes. */
 export function notificationPath(value: string | null | undefined, origin = publicOrigin): string | null {
-  if (!value || value.length > 2048 || /[\\\u0000-\u0020\u007f]/.test(value) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(value)) return null;
+  if (!value || value.length > 9216 || /[\\\u0000-\u0020\u007f]/.test(value) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(value)) return null;
   try {
     if (value.startsWith('//')) return null;
     const url = new URL(value, origin);
     if (url.username || url.password || ![new URL(origin).origin, publicOrigin].includes(url.origin)) return null;
+    if (value.length > 2048 && !(url.pathname.startsWith('/photos/') && isPropertyGalleryToken(url.pathname.slice('/photos/'.length)))) return null;
     return url.pathname + url.search;
   } catch {
     return null;
@@ -29,7 +31,7 @@ export function normalizeNativeIntent(value: string): string {
     const path = notificationPath(value);
     if (!path) return '/';
     if (path === '/') return '/';
-    if (/^\/photos\/[a-f0-9]{48}(?:\?|$)/.test(path)) return path;
+    if (path.startsWith('/photos/') && isPropertyGalleryToken(path.split('?')[0].slice('/photos/'.length))) return path;
     if (path === '/expo-sharing') return '/handle-share';
     if (/^\/notification(?:\?|$)/.test(path)) return path.replace('/notification', '/notifications');
     if (/^\/user\/property\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path.replace('/user/property/', '/property/');

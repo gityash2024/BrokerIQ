@@ -1,3 +1,4 @@
+import { presentNotification } from '../../core/notifications/notification-presentation';
 import { createHash } from 'node:crypto';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -136,11 +137,7 @@ export class RemindersService implements OnModuleInit {
               : visit!.mode === 'VIDEO'
                 ? `🎥 Video visit 1 घंटे में: ${lead.name}`
                 : `🏠 Site visit 1 घंटे में: ${lead.name}`,
-            body: followUp
-              ? `${followUp.type}${followUp.note ? ' — ' + followUp.note : ''}`
-              : visit!.meetingUrl
-                ? `Video call: ${visit!.meetingUrl}`
-                : (visit!.address ?? ''),
+            body: followUp ? `${followUp.type}${followUp.note ? ' — ' + followUp.note : ''}` : 'Open the visit for property details',
             link: `/broker/leads/${lead.id}`,
             data: payload as Prisma.InputJsonValue,
           },
@@ -210,6 +207,8 @@ export class RemindersService implements OnModuleInit {
       return;
     }
     if (!(await this.modules.enabled('automation')) || !(await this.modules.enabled('leads'))) return;
-    await this.notifications.dispatchSaved(note);
+    // Projection also protects old queued bodies while retaining durable history.
+    const safeNote = presentNotification(note);
+    await this.notifications.dispatchSaved(safeNote);
   }
 }

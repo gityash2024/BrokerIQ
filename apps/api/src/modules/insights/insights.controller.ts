@@ -1,5 +1,6 @@
+import { projectVisitPropertyPrivacy } from '../leads/visit-property-privacy';
 import { inboxChannelWhere, liveTaskLeadWhere } from '../whatsapp/inbox-scope';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Header, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -23,11 +24,17 @@ export class InsightsController {
 
   /** Home screen for broker web + app. */
   @Get('dashboard')
+  @Header('Cache-Control', 'private, no-store')
   async dashboard(@CurrentUser() user: RequestUser) {
     const orgId = requireOrg(user);
     const mine = user.role === 'BROKER_AGENT';
     const canView = (module: string) => !user.rolePermissions || user.rolePermissions.includes(module + ':view');
-    const leadScope: Prisma.LeadWhereInput = { organizationId: orgId, deletedAt: null, ...(!canView('leads') ? { id: { in: [] } } : {}), ...(mine ? { assignedToId: user.id } : {}) };
+    const leadScope: Prisma.LeadWhereInput = {
+      organizationId: orgId,
+      deletedAt: null,
+      ...(!canView('leads') ? { id: { in: [] } } : {}),
+      ...(mine ? { assignedToId: user.id } : {}),
+    };
     const inventoryScope: Prisma.InventoryItemWhereInput = {
       organizationId: orgId,
       deletedAt: null,
@@ -97,23 +104,34 @@ export class InsightsController {
       this.prisma.deal.aggregate({
         where: {
           organizationId: orgId,
-          status: 'CLOSED', ...(!canView('deals') ? { id: { in: [] } } : {}),
+          status: 'CLOSED',
+          ...(!canView('deals') ? { id: { in: [] } } : {}),
           closedAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
           ...(mine ? { agentId: user.id } : {}),
         },
         _sum: { commissionAmount: true, dealValue: true },
         _count: true,
       }),
-      this.prisma.listing.count({ where: { organizationId: orgId, ...(!canView('inventory') ? { id: { in: [] } } : {}), status: 'ACTIVE', deletedAt: null, ...(mine ? { postedById: user.id } : {}) } }),
-      !canView('inbox') || (mine && user.agentChatEnabled === false) ? Promise.resolve({ _sum: { unreadCount: 0 }, _count: { _all: 0 } }) : this.prisma.conversation.aggregate({
+      this.prisma.listing.count({
         where: {
           organizationId: orgId,
-          unreadCount: { gt: 0 },
-          OR: (['WHATSAPP', 'CHAT', 'SMS', 'EMAIL'] as const).map((channel) => inboxChannelWhere(orgId, user, channel)),
+          ...(!canView('inventory') ? { id: { in: [] } } : {}),
+          status: 'ACTIVE',
+          deletedAt: null,
+          ...(mine ? { postedById: user.id } : {}),
         },
-        _sum: { unreadCount: true },
-        _count: { _all: true },
       }),
+      !canView('inbox') || (mine && user.agentChatEnabled === false)
+        ? Promise.resolve({ _sum: { unreadCount: 0 }, _count: { _all: 0 } })
+        : this.prisma.conversation.aggregate({
+            where: {
+              organizationId: orgId,
+              unreadCount: { gt: 0 },
+              OR: (['WHATSAPP', 'CHAT', 'SMS', 'EMAIL'] as const).map((channel) => inboxChannelWhere(orgId, user, channel)),
+            },
+            _sum: { unreadCount: true },
+            _count: { _all: true },
+          }),
       this.prisma.inventoryItem.count({ where: inventoryScope }),
       this.prisma.inventoryItem.count({ where: { ...inventoryScope, status: 'ACTIVE' } }),
       this.prisma.inventoryItem.groupBy({
@@ -146,7 +164,7 @@ export class InsightsController {
         dealValueThisMonth: wonMonth._sum.dealValue ?? 0,
       },
       todayFollowUps,
-      todayVisits,
+      todayVisits: await projectVisitPropertyPrivacy(this.prisma, todayVisits, user),
       pipeline: pipeline.map((p) => ({ stage: p.stage, count: p._count._all })),
       recentLeads,
       sources7d: sources7.map((s) => ({ source: s.source, count: s._count._all })),

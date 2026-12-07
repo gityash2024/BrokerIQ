@@ -30,6 +30,7 @@ import {
   type SurveyPropertyLookup,
   type SurveyReopenInput,
   inventoryAccessGrantSchema,
+  inventoryAccessCapabilitiesSchema,
   inventoryAccessReviewSchema,
   inventorySectorAccessPreviewSchema,
   inventorySectorAccessGrantSchema,
@@ -58,6 +59,7 @@ export class InventoryController {
     private readonly access: InventoryAccessService,
   ) {}
   @Roles('BROKER_ADMIN')
+  @Header('Cache-Control', 'private, no-store')
   @Get('assignees')
   async assignees(@CurrentUser() user: RequestUser) {
     const members = await this.prisma.user.findMany({
@@ -67,9 +69,12 @@ export class InventoryController {
     });
     return { members };
   }
-  @Get() findAll(@Query(new ZodPipe(inventoryFilterSchema)) query: InventoryFilterQuery, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get()
+  findAll(@Query(new ZodPipe(inventoryFilterSchema)) query: InventoryFilterQuery, @CurrentUser() user: RequestUser) {
     return this.inventory.findAll(query, user);
   }
+  @Header('Cache-Control', 'private, no-store')
   @Get('export')
   async exportCsv(
     @Query(new ZodPipe(inventoryFilterSchema.extend({ ids: z.string().max(200000).optional() }))) q: InventoryFilterQuery & { ids?: string },
@@ -85,6 +90,7 @@ export class InventoryController {
     return res.send(csv);
   }
   @Roles('SUPER_ADMIN')
+  @Header('Cache-Control', 'private, no-store')
   @Get('hierarchy/:kind')
   hierarchy(
     @Param('kind', new ZodPipe(z.enum(['organizations', 'members']))) kind: 'organizations' | 'members',
@@ -102,9 +108,12 @@ export class InventoryController {
   ) {
     return this.inventory.hierarchy(kind, q, user);
   }
-  @Get('folders') getFolders(@Query(new ZodPipe(inventoryFilterSchema)) query: InventoryFilterQuery, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get('folders')
+  getFolders(@Query(new ZodPipe(inventoryFilterSchema)) query: InventoryFilterQuery, @CurrentUser() user: RequestUser) {
     return this.inventory.getFolders(query, user);
   }
+  @Header('Cache-Control', 'private, no-store')
   @Get('folder-definitions')
   folderDefinitions(@CurrentUser() user: RequestUser) {
     return this.inventory.folderDefinitions(user);
@@ -113,27 +122,38 @@ export class InventoryController {
   createFolder(@Body(new ZodPipe(createInventoryFolderSchema)) input: z.infer<typeof createInventoryFolderSchema>, @CurrentUser() user: RequestUser) {
     return this.inventory.createFolder(input, user);
   }
-  @Get('stats') getStats(@Query('organizationId') orgId: string, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get('stats')
+  getStats(@Query('organizationId') orgId: string, @CurrentUser() user: RequestUser) {
     return this.inventory.getStats(user, orgId);
   }
-  @Get('sectors') getSectors(@Query('organizationId') orgId: string, @Query('folderMode') folderMode: string, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get('sectors')
+  getSectors(@Query('organizationId') orgId: string, @Query('folderMode') folderMode: string, @CurrentUser() user: RequestUser) {
     return this.inventory.getSectors(user, orgId, folderMode === 'SURVEY');
   }
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
-  @Get('survey-property-matches')
   @Header('Cache-Control', 'private, no-store')
+  @Get('survey-property-matches')
   async surveyPropertyMatches(@Query(new ZodPipe(surveyPropertyLookupSchema)) input: SurveyPropertyLookup, @CurrentUser() user: RequestUser) {
     const result = await this.inventory.surveyPropertyMatches(input, user);
     return input.includeRestrictedNotice === 'true' ? result : result.items;
   }
+  @Header('Cache-Control', 'private, no-store')
   @Get(':id/access')
   detailAccess(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.access.requests(id, user);
   }
 
-  @Roles('BROKER_ADMIN')
-  @Get('access/sector-preview')
   @Header('Cache-Control', 'private, no-store')
+  @Get('access/capabilities')
+  sharingCapabilities() {
+    return inventoryAccessCapabilitiesSchema.parse({ version: 1, accessModes: ['FULL', 'HALF'], sectorMode: 'FULL', halfMediaReview: true });
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Header('Cache-Control', 'private, no-store')
+  @Get('access/sector-preview')
   sectorAccessPreview(
     @Query(new ZodPipe(inventorySectorAccessPreviewSchema)) input: { sector: string; scope: InventorySectorAccessScope; durationHours: number },
     @CurrentUser() user: RequestUser,
@@ -147,6 +167,7 @@ export class InventoryController {
     return this.access.grantSector(input, user);
   }
 
+  @Header('Cache-Control', 'private, no-store')
   @Get('access/sector-delegations')
   sectorDelegations(@CurrentUser() user: RequestUser, @Query('sector') sector?: string) {
     return this.access.sectorDelegations(user, sector);
@@ -162,6 +183,7 @@ export class InventoryController {
     return this.access.changeSectorDelegation(id, input, user);
   }
 
+  @Header('Cache-Control', 'private, no-store')
   @Get(':id/access/agents')
   detailAccessAgents(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.access.agents(id, user);
@@ -187,7 +209,9 @@ export class InventoryController {
     return this.access.review(id, agentId, body, user);
   }
 
-  @Get(':id') get(@Param('id') id: string, @CurrentUser() user: RequestUser) {
+  @Header('Cache-Control', 'private, no-store')
+  @Get(':id')
+  get(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.inventory.get(id, user);
   }
   @Post() create(@Body(new ZodPipe(inventoryInputSchema)) dto: CreateInventoryItemDto, @CurrentUser() user: RequestUser) {
@@ -308,7 +332,9 @@ export class InventoryController {
   @Post(':id/publication/withdraw') withdrawPublication(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.inventory.withdrawPublication(id, user);
   }
-  @Get('publications/queue') publicationQueue(
+  @Header('Cache-Control', 'private, no-store')
+  @Get('publications/queue')
+  publicationQueue(
     @CurrentUser() user: RequestUser,
     @Query(new ZodPipe(z.object({ page: z.coerce.number().int().positive().default(1) }))) query: { page: number },
   ) {

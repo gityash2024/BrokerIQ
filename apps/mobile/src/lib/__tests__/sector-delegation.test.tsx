@@ -3,6 +3,7 @@ import { SectorDelegation } from '@/components/sector-delegation';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useLang } from '@/lib/lang';
 const { act, create } = require('react-test-renderer');
 jest.mock('@tanstack/react-query', () => ({ useQuery: jest.fn(), useQueryClient: () => ({ invalidateQueries: jest.fn().mockResolvedValue(undefined) }) }));
 jest.mock('@/lib/api', () => ({ api: jest.fn() }));
@@ -41,7 +42,12 @@ describe('Pending sector delegation review', () => {
       queryKey[0] === 'sector-access-preview' ? { data: snapshot, refetch } : { data: [], refetch: jest.fn() },
     );
   });
-  afterEach(() => act(() => tree?.unmount()));
+  afterEach(() =>
+    act(() => {
+      tree?.unmount();
+      useLang.setState({ lang: null });
+    }),
+  );
   function open() {
     act(() => {
       tree = create(<SectorDelegation sector="Sector 46" scope="SURVEY_PENDING" />);
@@ -121,5 +127,12 @@ describe('Pending sector delegation review', () => {
     act(() => tree.update(<SectorDelegation sector="Sector 46" scope="SURVEY_PENDING" />));
     expect(tree.root.findAllByProps({ title: 'Review access' })).toHaveLength(0);
     expect(api).not.toHaveBeenCalled();
+  });
+  it('translates the delegation accessibility label without translating the actual sector name', () => {
+    act(() => {
+      useLang.setState({ lang: 'hi' });
+      tree = create(<SectorDelegation sector="Full access $&" />);
+    });
+    expect(tree.root.findByProps({ accessibilityLabel: 'Full access $& की पहुँच दें' }).props.title).toBe('सेक्टर की पहुँच दें');
   });
 });

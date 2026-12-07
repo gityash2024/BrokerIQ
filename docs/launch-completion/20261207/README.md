@@ -13,6 +13,7 @@ The user-approved plan in this chat on 7 December 2026 is authoritative. This di
 - Record IDs and revisions are reviewed; changes invalidate the preview. Future additions need a new reviewed grant. A later status change does not remove already delegated access.
 - Sector recipients have independent, auditable grants. Full visibility does not imply editing, export, assignment or publication authority. Recipient-wise extend/revoke must preserve other grants and assignments.
 - Individual property/non-sector sharing and access-request approval expose Half/Full. Half hides owner phone/WhatsApp and house/unit number across responses, notes/sources, addresses/navigation, media, notifications, PDFs, exports and onward shares. Hidden fields cannot be erased by sparse updates.
+- Half media shows only explicitly Admin privacy-approved photos/videos. Review uses authenticated immutable encrypted previews and short-lived actor/property/revision/hash-bound tokens; changed-source bytes require fresh review. Unapproved originals never substitute for missing previews or revoked renditions.
 - Active Sector Full outranks individual Half. Expiry/revoke restores only still-valid individual/underlying access; never revive expired grants. Old individual rows remain Full, authorized Admin visibility is unchanged.
 
 ## Work and review order
@@ -83,3 +84,22 @@ Olive cleanup requires exact source/activity/revision/dependency manifest, verif
 Shared build first; workspace typechecks, API/shared/mobile tests, Web build, Connect Gradle, PostgreSQL integration/race tests. All roles × workspaces × modules × plans × permissions, all states, account switches/drafts, links/back navigation and 13 locales. Actual small Android/tablet/browser renders, keyboard/sheets/themes/accessibility/44dp targets/font scaling/reduced motion. Controlled provider sends/posts use reviewed real content/audiences only. Physical Android upgrade, camera/scan, 300 MB resumable imports, media/GPS/offline/reconnect/push/Connect calling/sync.
 
 One hundred CRM sessions and two-hour soak require measured latency/errors/backlogs/duplicates/resources. Any infrastructure cost needs a measured proposal before purchase. Preserve other products/services. Pinned release identities, encrypted off-host backup with actual scratch restore, additive migrations, disabled-worker candidate smoke and atomic activation/rollback. Signed APK in-place upgrade and public checksum match Web/API release identity. Open failures, missing reviews or absent device/provider evidence block deployment.
+
+## Module-wise deployment cycle — नया निर्देश, 7 December 2026
+
+पूरे बड़े plan के समाप्त होने की प्रतीक्षा में किसी तैयार module की release नहीं रोकी जाएगी। अब हर module के लिए यह क्रम लागू होगा:
+
+1. **Complete:** उस module के Web/API तथा लागू native mobile/Connect workflows, permissions, languages और states पूरे करें। आवश्यक dependent changes उसी reviewable release में रखें; बाकी अधूरे modules सुरक्षित रूप से disabled/coming soon रहें।
+2. **Test और verify:** module के automated checks, वास्तविक UI/actions, संबंधित पुराने flows के regressions और उसके लागू review, device/provider तथा performance checks पूरे करें। Test evidence और शेष सीमाएँ दर्ज हों; केवल source/build pass को deployed या device-verified न मानें।
+3. **Commit, push और deploy:** verified commit को pin करें और उसी module का निर्धारित staging/production release क्रम पूरा करें। लागू backup/restore, additive migration, existing-data preservation और rollback gates सुरक्षित रहें। दूसरे अधूरे, अलग modules की completion इस module की deployment की शर्त नहीं होगी।
+4. **Live smoke check:** deploy के बाद Web/API तथा लागू mobile flows, role/data scope और release identities फिर जाँचें। Regression होने पर rollback/fix और पुनः verification करें; उसके बाद ही आगे बढ़ें।
+5. **Landing page और Web/mobile updates:** वास्तविक availability के अनुसार landing page के relevant feature/release notes तथा mobile download/update information अपडेट करें। Web और mobile availability अलग स्पष्ट हो; केवल verified released APK/build, version, download link और checksum दिखाएँ। जिस platform पर feature अभी उपलब्ध नहीं है, वहाँ उसे live न बताएं। Existing public content, logo और download flows सुरक्षित रहें; pending Play Store/native delivery को released न कहें।
+6. **Progress और अगला module:** coverage/release ledger में module का tested commit, deployed target, verification evidence, उपलब्ध Web/mobile versions और release/update status दर्ज करें। ऊपर का cycle पूरा होने पर अगला module शुरू करें और यही क्रम दोहराएँ।
+
+यह latest module-wise delivery instruction पहले के पूरे-product release gates को module-appropriate क्रम में लागू करता है। Whole project completion अभी भी सभी approved modules और final acceptance के बाद ही घोषित होगी। iOS store, Stripe live charging, automated bank payouts और reviewed Olive deletion की पुरानी सीमाएँ यथावत हैं।
+
+
+
+Also make sure al things cmpleted and wokring for user panel also .
+
+I need one more feature, like broker admin or every users can, like, select the property from inventory, like multiple properties, and they can select and share the property means it can create one link, and they can copy or a share pop-up will be there. So they can share those selected properties with the client with all the details. nd do this without affecting any functionality and flow .

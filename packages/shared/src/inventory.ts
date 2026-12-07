@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isPropertyGalleryToken } from './property-gallery-token';
 import { INVENTORY_PROPERTY_TYPES, propertyDetailsSchema, preparePropertyDetails } from './property-fields';
 import { normalizeIndianPhone } from './utils';
 import { directionsLinkSchema, normalizeInventoryDirections } from './map-directions';
@@ -236,7 +237,10 @@ export type InventoryUnitBatch = z.infer<typeof inventoryUnitBatchSchema>;
 // Editing keeps a sparse patch; validate the complete property after loading its current revision.
 export const inventoryUnitAppendSchema = z.strictObject({
   property: inventoryInputSchema.safeExtend({ expectedRevision: z.number().int().positive() }),
-  units: z.array(additionalInventoryUnitSchema).min(1).max(inventoryUnitLimit - 1),
+  units: z
+    .array(additionalInventoryUnitSchema)
+    .min(1)
+    .max(inventoryUnitLimit - 1),
   clientMutationId: z.uuid(),
 });
 export type InventoryUnitAppend = z.infer<typeof inventoryUnitAppendSchema>;
@@ -550,6 +554,7 @@ export interface LedgerItem extends Omit<InventoryInput, 'contacts' | 'directory
   detailAccess?: 'OWN' | 'APPROVED' | 'PENDING' | 'REJECTED' | 'REVOKED' | 'EXPIRED' | 'LOCKED';
   detailAccessExpiresAt?: string | null;
   detailAccessOrigin?: 'OWN' | 'PROPERTY' | 'SECTOR';
+  detailAccessMode?: 'HALF' | 'FULL';
   canEdit?: boolean;
   directoryMonth?: string | null;
   localityId?: string | null;
@@ -729,7 +734,10 @@ export function shareablePropertyPhotoUrls(urls: readonly string[] = []): string
       const url = new URL(value);
       const path = decodeURIComponent(url.pathname);
       if (url.protocol !== 'https:' || url.username || url.password || /[%\\\u0000-\u001f]/.test(path)) continue;
-      if (/\/(?:imports|inventory|private|authenticated|kyc|scan|chat|inspection)(?:\/|$)|\/media\/(?!f\/listing\/|property-photo\/)/i.test(path)) continue;
+      if (
+        /\/(?:imports|inventory|private|authenticated|kyc|scan|chat|inspection)(?:\/|$)|\/media\/(?!f\/listing\/|property-photo\/|property-half\/)/i.test(path)
+      )
+        continue;
       url.hash = '';
       links.add(url.href);
     } catch {
@@ -763,7 +771,13 @@ export function propertyPhotoDraft(message: string, urls: readonly string[] = []
 /** One readable gallery link is used for new messages across every property-sharing entry point. */
 export function propertyGalleryDraft(message: string, url: string, includesVideo: boolean | 'VIDEOS' = false): string {
   const link = new URL(url);
-  if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password || !/^\/photos\/[a-f0-9]{48}$/.test(link.pathname))
+  if (
+    !['https:', 'http:'].includes(link.protocol) ||
+    link.username ||
+    link.password ||
+    !link.pathname.startsWith('/photos/') ||
+    !isPropertyGalleryToken(link.pathname.slice('/photos/'.length))
+  )
     throw new Error('Invalid property gallery link');
   const reference = link.pathname.slice(-8).toUpperCase();
   return `${message}\n\nView all property ${includesVideo === 'VIDEOS' ? 'videos' : includesVideo ? 'photos and videos' : 'photos'} · Ref ${reference}:\n${link.href}`;
@@ -802,3 +816,10 @@ export type InventoryBulkPreview = {
   skipped: number;
   withdrawals: number;
 };
+
+/** A timed cached record needs a new server decision when its grant ends. */
+export function inventoryAccessNeedsRefresh(item: Pick<LedgerItem, 'detailAccessExpiresAt'>, now = Date.now()): boolean {
+  if (!item.detailAccessExpiresAt) return false;
+  const deadline = Date.parse(item.detailAccessExpiresAt);
+  return !Number.isFinite(deadline) || deadline <= now;
+}

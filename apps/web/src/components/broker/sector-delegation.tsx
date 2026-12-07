@@ -1,5 +1,5 @@
 'use client';
-import { formatUiDateTime, type InventorySectorAccessScope } from '@brokeriq/shared';
+import { formatUiDateTime, languageOf, type InventorySectorAccessScope } from '@brokeriq/shared';
 import { Users } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,23 +7,33 @@ import { Field, Input, Select } from '@/components/ui/field';
 import { Dialog } from '@/components/ui/dialog';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { useSectorDelegation } from '@/lib/use-sector-delegation';
+import { useI18n } from '@/lib/i18n';
 
 export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string; scope?: InventorySectorAccessScope }) {
   const s = useSectorDelegation(sector, scope);
+  const { t, lang } = useI18n();
   const selectionHint = useId();
   if (!s.allowed) return null;
   const active = s.delegations.data?.filter((row) => !row.revokedAt && Date.parse(row.expiresAt) > Date.now()) ?? [];
   return (
     <>
-      <Button className="min-h-11" size="sm" variant="secondary" onClick={() => s.setOpen(true)} aria-label={`Delegate ${sector}`}>
+      <Button
+        className="min-h-11"
+        size="sm"
+        variant="secondary"
+        onClick={() => s.setOpen(true)}
+        data-no-i18n
+        aria-label={t('Delegate {n}').replace('{n}', () => sector)}
+      >
         <Users className="size-4" aria-hidden="true" />
-        Delegate sector
+        {t('Delegate sector')}
       </Button>
       <Dialog
+        dir={lang ? languageOf(lang).dir : undefined}
         open={s.open}
         onOpenChange={(open) => (open ? s.setOpen(true) : s.close())}
         title={s.review ? 'Review sector access' : 'Delegate sector'}
-        description={sector}
+        description={<span data-no-i18n>{sector}</span>}
         footer={
           s.review ? (
             <>
@@ -54,13 +64,17 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
               <dt>Scope</dt>
               <dd>{scope === 'SURVEY_PENDING' ? 'Current Pending survey properties only' : 'Current sector properties'}</dd>
               <dt>Access</dt>
-              <dd>Full access · {s.review.input.editAllowed ? 'Detail updates allowed' : 'View only'}</dd>
+              <dd data-no-i18n>
+                {t('Full access')} · {t(s.review.input.editAllowed ? 'Detail updates allowed' : 'View only')}
+              </dd>
               <dt>Duration</dt>
-              <dd>{s.review.input.durationHours} hours</dd>
+              <dd data-no-i18n>{t(`${s.review.input.durationHours} hours`)}</dd>
               <dt>Expiry</dt>
               <dd>{formatUiDateTime(new Date(s.review.preview.expiresAt), { hour: '2-digit', minute: '2-digit' })}</dd>
-              <dt>Agents ({s.review.names.length})</dt>
-              <dd className="break-words">{s.review.names.join(', ')}</dd>
+              <dt data-no-i18n>{t(`Agents (${s.review.names.length})`)}</dt>
+              <dd className="break-words" data-no-i18n>
+                {s.review.names.join(', ')}
+              </dd>
             </dl>
             <p className="text-sm text-muted">
               Expiry is fixed at review using server time. Confirm within five minutes. Future properties are excluded. Assignments, status and export
@@ -129,9 +143,11 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
             ) : (
               s.preview.data && (
                 <>
-                  <p className="text-sm">{s.preview.data.inventoryCount} properties</p>
+                  <p className="text-sm" data-no-i18n>
+                    {t(`${s.preview.data.inventoryCount} properties`)}
+                  </p>
                   <p id={selectionHint} className="text-sm text-muted" role="status">
-                    Selected agents: {s.selected.length} / {s.selectionLimit}
+                    <span data-no-i18n>{t(`Selected agents: ${s.selected.length} / ${s.selectionLimit}`)}</span>
                   </p>
                   {s.selected.length >= s.selectionLimit && <p className="mb-2 text-sm">Agent limit reached. Deselect an agent to choose another.</p>}
                   <fieldset className="max-h-60 overflow-y-auto" aria-describedby={selectionHint}>
@@ -145,7 +161,7 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
                           aria-describedby={selectionHint}
                           onChange={() => s.toggle(agent.id)}
                         />
-                        {agent.name}
+                        <span data-no-i18n>{agent.name}</span>
                       </label>
                     ))}
                     {!s.preview.data.agents.length && <p className="text-sm text-muted">No eligible agents.</p>}
@@ -165,9 +181,13 @@ export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string;
                 active.map((row) => (
                   <div key={row.id} className="space-y-2 border-b border-line pb-3 text-sm">
                     <p className="font-medium">
-                      {row.agent.name} · {row._count.items} properties
+                      <span data-no-i18n>
+                        {row.agent.name} · {t(`${row._count.items} properties`)}
+                      </span>
                     </p>
-                    <p>Full access · {formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' })}</p>
+                    <p data-no-i18n>
+                      {t('Full access')} · {formatUiDateTime(new Date(row.expiresAt), { hour: '2-digit', minute: '2-digit' })}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         className="min-h-11"

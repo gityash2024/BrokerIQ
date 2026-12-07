@@ -1,3 +1,6 @@
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
+import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
+import { HALF_PROPERTY_NUMBERS, halfPropertyNumberPatch, type LedgerItem } from '@brokeriq/shared';
 import { FormHeading, FormIntro } from '@/components/workspace-heading';
 import { AssistantMenuAction } from '@/components/assistant-menu-action';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -124,7 +127,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const kind = ownerMode ? (id ? 'OWNER_PROPERTY_EDIT' : 'OWNER_PROPERTY_CREATE') : id ? 'PROPERTY_EDIT' : 'PROPERTY_CREATE';
   const key = id ?? (createSurvey ? 'new-survey:' + (surveySector?.trim() ?? '') : 'new-property') + (customFolderId ? ':' + customFolderId : '');
   const compactSurvey = !ownerMode && (createSurvey || Boolean(id && !availabilityReview && form.sourceType === 'SURVEY' && form.status === 'DRAFT'));
-  const allowUnits = !ownerMode && !compactSurvey;
+  const halfAccess = form.detailAccessMode === 'HALF';
+  const allowUnits = !ownerMode && !compactSurvey && !halfAccess;
   const canCreateUnits = !delegated || hasDelegatedAccess(user, 'inventory', 'create');
   const units: InventoryUnitDraft[] = allowUnits ? (form._additionalUnits ?? []) : [];
   const configuration = inventoryUnitConfiguration(form);
@@ -155,6 +159,16 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         let initial: any;
         if (draft) {
           initial = decodeDraft(draft);
+          if (id && !ownerMode) {
+            const fresh = await api<LedgerItem>(`/inventory/${encodeURIComponent(id)}`, { ownerContext: owner.current });
+            if (fresh.detailAccessMode === 'HALF') {
+              const safe = Object.fromEntries(HALF_PROPERTY_NUMBERS.map(([field]) => [field, initial[field] ?? fresh[field]]));
+              initial = { ...fresh, ...safe, _editorBaseline: fresh };
+            } else {
+              initial.canEdit = fresh.canEdit;
+              initial.detailAccessMode = fresh.detailAccessMode;
+            }
+          }
           draftId.current = draft.id;
         } else
           initial = id
@@ -262,7 +276,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         delete effective.availableSince;
       if (!id || (compactSurvey && Array.isArray(form.contacts)))
         effective.contacts = (form.contacts ?? []).filter((contact: any) => contact.name?.trim() || contact.phone?.trim() || contact.note?.trim());
-      if (!markRented && form._activateInDirectory) {
+      if (!halfAccess && !markRented && form._activateInDirectory) {
         if (!inventoryMonthSchema.safeParse(form.directoryMonth).success) throw new Error('Choose the year and month for this property.');
         const missing = missingInventoryFolderFields(effective);
         if (missing.length) {
@@ -272,9 +286,13 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
       } else {
         delete effective.directoryMonth;
       }
-      const input = id && baseline.current ? inventoryEditorPatch(effective, baseline.current) : prepareInventoryEditorInput(effective);
-      if (!markRented && form._activateInDirectory) input.directoryMonth = form.directoryMonth;
-      if (markRented) {
+      const input = halfAccess
+        ? { ...halfPropertyNumberPatch(form, baseline.current ?? form), expectedRevision: form.expectedRevision }
+        : id && baseline.current
+          ? inventoryEditorPatch(effective, baseline.current)
+          : prepareInventoryEditorInput(effective);
+      if (!halfAccess && !markRented && form._activateInDirectory) input.directoryMonth = form.directoryMonth;
+      if (!halfAccess && markRented) {
         const missing = missingInventoryFolderFields(effective);
         if (missing.length && !isPendingSurvey({ status: form.status, sourceType: form.sourceType }))
           throw new Error('Fill these fields to mark the property Rented out: ' + missing.join(', '));
@@ -368,6 +386,34 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
     />
   );
   const Shell = ownerMode ? OwnerEditorScreen : BrokerScreen;
+  const accessClock = useInventoryAccessClock(form.detailAccessExpiresAt ? [form as import('@brokeriq/shared').LedgerItem] : []);
+  if (ready && inventoryAccessNeedsRefresh(form as import('@brokeriq/shared').LedgerItem, accessClock))
+    return (
+      <Shell title="Edit property" back>
+        <Button title="Refresh" onPress={() => router.replace({ pathname: '/inventory/[id]', params: { id: id! } })} />
+      </Shell>
+    );
+
+  if (ready && halfAccess)
+    return (
+      <BrokerScreen title="Edit property" subtitle="Half access" back>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <Txt color="muted">Edit the visible property values. Owner contacts, exact address, notes and media require Full access.</Txt>
+          {HALF_PROPERTY_NUMBERS.map(([name, title]) => (
+            <Input
+              key={name}
+              label={title}
+              keyboardType="decimal-pad"
+              value={form[name] == null ? '' : String(form[name])}
+              editable={!saving}
+              onChangeText={(value) => change(name, value)}
+            />
+          ))}
+          {!!error && <Txt>{error}</Txt>}
+          <Button title="Save property" loading={saving} onPress={() => void save()} />
+        </ScrollView>
+      </BrokerScreen>
+    );
   return (
     <Shell
       title={

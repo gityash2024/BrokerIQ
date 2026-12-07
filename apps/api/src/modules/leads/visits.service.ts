@@ -1,3 +1,4 @@
+import { projectVisitPropertyPrivacy } from './visit-property-privacy';
 import { inventoryDetailScope } from '../inventory/inventory-access.service';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
@@ -84,64 +85,7 @@ export class VisitsService {
     user: RequestUser,
     enrich = true,
   ): Promise<T[]> {
-    const agent = user.role === 'BROKER_AGENT';
-    const limited = !!user.delegatedActor && !user.delegatedPermissions?.includes('inventory:view');
-    if (!agent && !limited && !enrich) return visits;
-    const snapshots = visits.map((visit) => visit.propertySnapshot as (VisitPropertySnapshot & { kind?: string }) | null);
-    const ids = [...new Set(snapshots.flatMap((snapshot) => (snapshot?.kind === 'INVENTORY' ? visitShortlistStops(snapshot).map((stop) => stop.id) : [])))];
-    if (!ids.length) return visits;
-    const rows = limited
-      ? []
-      : await this.db.inventoryItem.findMany({
-          where: { id: { in: ids }, organizationId: requireOrg(user), deletedAt: null },
-          select: {
-            id: true,
-            directionsUrl: true,
-            houseNo: true,
-            sector: true,
-            createdById: true,
-            assignedToId: true,
-            detailAccess: agent
-              ? {
-                  where: { agentId: user.id },
-                  select: { status: true, expiresAt: true },
-                }
-              : false,
-          },
-        });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    const now = new Date();
-    const hidden = (id?: string) => {
-      const row = id ? byId.get(id) : undefined;
-      const grant = row?.detailAccess?.[0];
-      return (
-        limited ||
-        Boolean(
-          agent && grant?.expiresAt && row?.createdById !== user.id && row?.assignedToId !== user.id && (grant.status !== 'APPROVED' || grant.expiresAt <= now),
-        )
-      );
-    };
-    const projectStop = <K extends { id?: string; title?: string; address?: string | null; directionsUrl?: string | null }>(stop: K) => {
-      const row = stop.id ? byId.get(stop.id) : undefined;
-      const grant = row?.detailAccess?.[0];
-      const owned = row?.createdById === user.id || row?.assignedToId === user.id;
-      const active = grant?.status === 'APPROVED' && (!grant.expiresAt || grant.expiresAt > now);
-      if (hidden(stop.id)) return { ...stop, title: row?.sector || 'Property', address: null, houseNo: null, unitLabel: null, directionsUrl: null };
-      if (!enrich || !row || (agent && !owned && !active)) return stop;
-      return { ...stop, houseNo: row.houseNo, directionsUrl: row.directionsUrl || stop.directionsUrl };
-    };
-    return visits.map((visit, index) => {
-      const snapshot = snapshots[index];
-      if (snapshot?.kind !== 'INVENTORY') return visit;
-      return {
-        ...visit,
-        ...(visitShortlistStops(snapshot).some((stop) => hidden(stop.id)) ? { address: null } : {}),
-        propertySnapshot: {
-          ...projectStop(snapshot),
-          ...(snapshot.stops ? { stops: snapshot.stops.map(projectStop) } : {}),
-        },
-      };
-    });
+    return projectVisitPropertyPrivacy(this.db, visits, user, enrich);
   }
   private async lockLead(tx: Prisma.TransactionClient, user: RequestUser, id: string) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`visit-lead:${id}`}))`;
@@ -292,7 +236,7 @@ export class VisitsService {
           leadId: lead.id,
           userId: user.id,
           type: 'SITE_VISIT',
-          content: `Site visit scheduled: ${scheduledAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}${snapshot?.title ? ` — ${snapshot.title}` : ''}${inventoryIds.length > 1 ? ` (+${inventoryIds.length - 1} properties)` : ''}`,
+          content: `Site visit scheduled: ${scheduledAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}${inventoryIds.length > 1 ? ` (+${inventoryIds.length - 1} properties)` : ''}`,
           meta: { visitId: visit.id },
         },
       });
@@ -320,7 +264,7 @@ export class VisitsService {
           userId: user.id,
         });
     }
-    return result.visit;
+    return (await this.withVisitDirections([result.visit], user, true))[0];
   }
   async shortlist(user: RequestUser, id: string, body: z.infer<typeof visitShortlistSchema>) {
     const result = await this.db.$transaction(async (tx) => {
@@ -380,7 +324,7 @@ export class VisitsService {
   }
 
   async update(user: RequestUser, id: string, body: z.infer<typeof visitUpdateSchema>) {
-    return this.db.$transaction(async (tx) => {
+    const result = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`visit:${id}`}))`;
       const initial = await tx.siteVisit.findFirst({ where: { id, organizationId: requireOrg(user) }, select: { leadId: true } });
       if (!initial) throw new NotFoundException();
@@ -435,5 +379,6 @@ export class VisitsService {
       }
       return updated;
     });
+    return (await this.withVisitDirections([result], user, true))[0];
   }
 }

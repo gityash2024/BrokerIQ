@@ -1,4 +1,6 @@
 'use client';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
+import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { ListJump } from '@/components/ui/list-jump';
 import { useRouteState } from '@/lib/navigation';
 
@@ -6,7 +8,16 @@ import { InventoryRowActions } from './inventory-row-actions';
 import { InventoryBulkActions } from './inventory-bulk-actions';
 import { InventoryFolderControls, useInventoryFolderDefinitions } from './inventory-folder-controls';
 import { LoadingArtwork } from '@/components/ui/request-loader';
-import { inventoryAvailabilityDate, inventoryDateLabel, inventoryTitle, inventoryPrice, readableValue, floorLabel, inventoryPossessionLabel, inventoryCreatedLabel } from '@brokeriq/shared';
+import {
+  inventoryAvailabilityDate,
+  inventoryDateLabel,
+  inventoryTitle,
+  inventoryPrice,
+  readableValue,
+  floorLabel,
+  inventoryPossessionLabel,
+  inventoryCreatedLabel,
+} from '@brokeriq/shared';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useState, useEffect } from 'react';
@@ -116,8 +127,11 @@ function LedgerInner() {
   }, [term, filters, sort]);
   const query = useQuery({
     queryKey: ['ledger', term, filters, page, sort],
+    refetchInterval: (state) => inventoryAccessRefreshInterval(state.state.data?.items ?? []),
     queryFn: () => api<PagedLedger>(`/inventory${qs({ search: term, ...filters, page, pageSize: 50, ...sort })}`),
   });
+  const accessClock = useInventoryAccessClock(query.data?.items ?? []);
+  const visibleItems = query.data?.items.filter((item) => !inventoryAccessNeedsRefresh(item, accessClock)) ?? [];
   const stats = useQuery({
     queryKey: ['ledger-stats', filters.organizationId],
     queryFn: () => api<any>(`/inventory/stats${qs({ organizationId: filters.organizationId })}`),
@@ -179,7 +193,12 @@ function LedgerInner() {
         }
         actions={
           <>
-            <button disabled={!canExport || exporting} onClick={() => exportCsv()} title="Export filtered CSV" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-50">
+            <button
+              disabled={!canExport || exporting}
+              onClick={() => exportCsv()}
+              title="Export filtered CSV"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-50"
+            >
               <Download size={16} aria-hidden="true" />
               {exporting ? 'Exporting…' : 'Export CSV'}
             </button>
@@ -195,14 +214,22 @@ function LedgerInner() {
               </button>
             ) : (
               <>
-              <InventoryEntryActions createHref={`${basePath}/new${qs({ sector: filters.folderSector, customFolderId: filters.customFolderId })}`} />
-              <InventoryFolderControls onCreated={(folder) => setFilters({ ...filters, folderSector: folder.kind === 'SECTOR' ? folder.label : '', customFolderId: folder.kind === 'CUSTOM' ? folder.id : '' })} />
+                <InventoryEntryActions createHref={`${basePath}/new${qs({ sector: filters.folderSector, customFolderId: filters.customFolderId })}`} />
+                <InventoryFolderControls
+                  onCreated={(folder) =>
+                    setFilters({
+                      ...filters,
+                      folderSector: folder.kind === 'SECTOR' ? folder.label : '',
+                      customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
+                    })
+                  }
+                />
               </>
             )}
           </>
         }
       />
-      {!isSuper && <InventoryTabs active={availableView ? "/broker/inventory" : "/broker/inventory/data"} />}
+      {!isSuper && <InventoryTabs active={availableView ? '/broker/inventory' : '/broker/inventory/data'} />}
       <div className="inventory-ledger-summary">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="font-semibold text-fg">
@@ -246,16 +273,29 @@ function LedgerInner() {
         </section>
       )}
       <div className="inventory-list-toolbar data-toolbar mb-3 flex flex-wrap items-center gap-2">
-        {!isSuper && !!folders.data?.length && <select aria-label="Inventory folder" className="rounded-xl border border-line bg-surface p-2 text-sm"
-          value={filters.customFolderId || filters.folderSector}
-          onChange={(event) => {
-            const folder = folders.data?.find(({ id, label }) => id === event.target.value || label === event.target.value);
-            setFilters({ ...filters, customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '', folderSector: folder?.kind === 'SECTOR' ? folder.label : '' });
-          }}>
-          <option value="">All folders</option>
-          {filters.folderSector && !folders.data.some(({ label }) => label === filters.folderSector) && <option>{filters.folderSector}</option>}
-          {folders.data.map((folder) => <option key={folder.id} value={folder.kind === 'CUSTOM' ? folder.id : folder.label}>{folder.label}</option>)}
-        </select>}
+        {!isSuper && !!folders.data?.length && (
+          <select
+            aria-label="Inventory folder"
+            className="rounded-xl border border-line bg-surface p-2 text-sm"
+            value={filters.customFolderId || filters.folderSector}
+            onChange={(event) => {
+              const folder = folders.data?.find(({ id, label }) => id === event.target.value || label === event.target.value);
+              setFilters({
+                ...filters,
+                customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
+                folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
+              });
+            }}
+          >
+            <option value="">All folders</option>
+            {filters.folderSector && !folders.data.some(({ label }) => label === filters.folderSector) && <option>{filters.folderSector}</option>}
+            {folders.data.map((folder) => (
+              <option key={folder.id} value={folder.kind === 'CUSTOM' ? folder.id : folder.label}>
+                {folder.label}
+              </option>
+            ))}
+          </select>
+        )}
         <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3">
           <Search size={17} className="text-muted" />
           <input
@@ -317,29 +357,27 @@ function LedgerInner() {
         </div>
       )}
       <ListJump page={page} totalPages={query.data?.totalPages ?? 1} onPage={setPage} />
-      {canBulkEdit && <InventoryBulkActions key={filterKey + (user?.id ?? '')} selected={selected} onSelect={setSelected}
-        pageIds={query.data?.items.filter((item) => !item.deletedAt).map(({ id }) => id) ?? []}
-        filters={{ search: term, ...filters, ...sort }} count={query.data?.total ?? 0} />}
+      {canBulkEdit && (
+        <InventoryBulkActions
+          key={filterKey + (user?.id ?? '')}
+          selected={selected}
+          onSelect={setSelected}
+          pageIds={visibleItems.filter((item) => !item.deletedAt).map(({ id }) => id) ?? []}
+          filters={{ search: term, ...filters, ...sort }}
+          count={query.data?.total ?? 0}
+        />
+      )}
       {!!selected.length && (
         <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">
           <b>{selected.length} selected</b>
           <>
-            <button
-              disabled={!canBulkEdit || query.data?.items.some((i) => selected.includes(i.id) && !!i.deletedAt)}
-              onClick={() => bulk({ status: 'ACTIVE' })}
-            >
+            <button disabled={!canBulkEdit || visibleItems.some((i) => selected.includes(i.id) && !!i.deletedAt)} onClick={() => bulk({ status: 'ACTIVE' })}>
               Make active
             </button>
-            <button
-              disabled={!canBulkEdit || query.data?.items.some((i) => selected.includes(i.id) && !!i.deletedAt)}
-              onClick={() => bulk({ status: 'DRAFT' })}
-            >
+            <button disabled={!canBulkEdit || visibleItems.some((i) => selected.includes(i.id) && !!i.deletedAt)} onClick={() => bulk({ status: 'DRAFT' })}>
               Make draft
             </button>
-            <button
-              disabled={!canBulkEdit || query.data?.items.some((i) => selected.includes(i.id) && !!i.deletedAt)}
-              onClick={() => bulk({ status: 'INACTIVE' })}
-            >
+            <button disabled={!canBulkEdit || visibleItems.some((i) => selected.includes(i.id) && !!i.deletedAt)} onClick={() => bulk({ status: 'INACTIVE' })}>
               Make inactive
             </button>
           </>
@@ -369,7 +407,7 @@ function LedgerInner() {
         </p>
       ) : layout === 'CARDS' ? (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {query.data?.items.map((item) => {
+          {visibleItems.map((item) => {
             const phone = item.contacts?.find((c) => c.phone)?.phone ?? item.ownerPhone;
             return (
               <article
@@ -479,7 +517,13 @@ function LedgerInner() {
                     >
                       Details →
                     </button>
-                    <InventoryRowActions item={item} basePath={basePath} isSuper={isSuper} canPublish={canPublish} canReviewPublication={canReviewPublication} />
+                    <InventoryRowActions
+                      item={item}
+                      basePath={basePath}
+                      isSuper={isSuper}
+                      canPublish={canPublish}
+                      canReviewPublication={canReviewPublication}
+                    />
                   </div>
                 </div>
               </article>
@@ -493,20 +537,33 @@ function LedgerInner() {
               <input
                 aria-label="Select this page"
                 type="checkbox"
-                checked={!!query.data?.items.length && query.data.items.every((i) => selected.includes(i.id))}
-                onChange={(e) => setSelected(e.target.checked ? query.data!.items.map((i) => i.id) : [])}
+                checked={!!visibleItems.length && visibleItems.every((i) => selected.includes(i.id))}
+                onChange={(e) => setSelected(e.target.checked ? visibleItems.map((i) => i.id) : [])}
               />
               Select page
             </label>
             <span className="text-xs font-semibold text-muted">Sort:</span>
-            {([
-              ['createdAt', 'Recent'], ['houseNo', 'Property'], ['sector', 'Locality'],
-              ['monthlyRent', 'Price'], ['availability', 'Availability'],
-            ] as const).map(([column, label]) => (
-              <button key={column} type="button" aria-pressed={sort.sortBy === column}
-                onClick={() => { setFilters((f) => ({ ...f, sort: '' })); setSort({ sortBy: column, sortOrder: sort.sortBy === column && sort.sortOrder === 'asc' ? 'desc' : 'asc' }); }}
-                className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${sort.sortBy === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted'}`}>
-                {label}{sort.sortBy === column ? sort.sortOrder === 'asc' ? ' ↑' : ' ↓' : ''}
+            {(
+              [
+                ['createdAt', 'Recent'],
+                ['houseNo', 'Property'],
+                ['sector', 'Locality'],
+                ['monthlyRent', 'Price'],
+                ['availability', 'Availability'],
+              ] as const
+            ).map(([column, label]) => (
+              <button
+                key={column}
+                type="button"
+                aria-pressed={sort.sortBy === column}
+                onClick={() => {
+                  setFilters((f) => ({ ...f, sort: '' }));
+                  setSort({ sortBy: column, sortOrder: sort.sortBy === column && sort.sortOrder === 'asc' ? 'desc' : 'asc' });
+                }}
+                className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${sort.sortBy === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted'}`}
+              >
+                {label}
+                {sort.sortBy === column ? (sort.sortOrder === 'asc' ? ' ↑' : ' ↓') : ''}
               </button>
             ))}
           </div>
@@ -517,8 +574,8 @@ function LedgerInner() {
                   <input
                     aria-label="Select this page"
                     type="checkbox"
-                    checked={!!query.data?.items.length && query.data.items.every((i) => selected.includes(i.id))}
-                    onChange={(e) => setSelected(e.target.checked ? query.data!.items.map((i) => i.id) : [])}
+                    checked={!!visibleItems.length && visibleItems.every((i) => selected.includes(i.id))}
+                    onChange={(e) => setSelected(e.target.checked ? visibleItems.map((i) => i.id) : [])}
                   />
                 </th>
                 <SortableTh
@@ -576,7 +633,7 @@ function LedgerInner() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {query.data?.items.map((item) => {
+              {visibleItems.map((item) => {
                 const phone = item.contacts?.find((c) => c.phone)?.phone ?? item.ownerPhone;
                 return (
                   <tr
@@ -687,7 +744,13 @@ function LedgerInner() {
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <span className="inventory-mobile-field-label">Actions</span>
-                      <InventoryRowActions item={item} basePath={basePath} isSuper={isSuper} canPublish={canPublish} canReviewPublication={canReviewPublication} />
+                      <InventoryRowActions
+                        item={item}
+                        basePath={basePath}
+                        isSuper={isSuper}
+                        canPublish={canPublish}
+                        canReviewPublication={canReviewPublication}
+                      />
                     </td>
                   </tr>
                 );
@@ -729,8 +792,12 @@ function LedgerInner() {
         </div>
       </div>
       <Dialog open={filterOpen} onOpenChange={setFilterOpen} title="Filter inventory">
-        <InventoryFilterFields filters={filters} setFilters={setFilters} sectors={sectors.data?.map(({ sector }) => sector) ?? []}
-          canViewArchived={user?.role !== 'BROKER_AGENT'} />
+        <InventoryFilterFields
+          filters={filters}
+          setFilters={setFilters}
+          sectors={sectors.data?.map(({ sector }) => sector) ?? []}
+          canViewArchived={user?.role !== 'BROKER_AGENT'}
+        />
         <button onClick={() => setFilterOpen(false)} className="mt-5 rounded-xl bg-brand-600 px-5 py-2 text-white">
           Show results
         </button>

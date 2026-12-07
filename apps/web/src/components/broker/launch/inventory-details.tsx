@@ -45,10 +45,10 @@ export function InventoryDetails({
   const [coverOpen, setCoverOpen] = useState(false);
   const navigation = inventoryNavigation(item);
   const survey = isPendingSurvey(item);
+  const halfAccess = item.detailAccessMode === 'HALF';
   return (
     <div className="space-y-4">
       <Dialog open={coverOpen} onOpenChange={setCoverOpen} title="Property cover photo" size="xl">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         {item.agentCoverPhotoUrl && (
           <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="max-h-[75vh] w-full object-contain" />
         )}
@@ -223,33 +223,52 @@ export function InventoryDetails({
                 ),
               )}
             </div>
-            {!item.contacts.length && !item.ownerPhone && <p className="text-sm text-muted">No contact has been recorded.</p>}
+            {!item.contacts.length && !item.ownerPhone && (
+              <p className="text-sm text-muted">
+                {item.detailAccessMode === 'HALF' ? 'Owner contacts are hidden with Half access.' : 'No contact has been recorded.'}
+              </p>
+            )}
           </section>
+          {halfAccess && (
+            <p className="text-sm text-muted">
+              Only Admin privacy-approved photos and videos are visible with Half access. Exact navigation requires Full access.
+            </p>
+          )}
           {(!item.deletedAt || !!item.photoUrls?.length || !!item.videoUrls?.length) && (
             <div className="min-w-0 space-y-3 rounded-2xl border border-line p-4">
-              {item.agentCoverPhotoUrl && (
+              {!halfAccess && item.agentCoverPhotoUrl && (
                 <section aria-label="Property cover photo" className="space-y-3">
                   <h3 className="font-semibold">Property cover photo</h3>
                   <button type="button" aria-label="Preview property cover photo" className="w-full" onClick={() => setCoverOpen(true)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={item.agentCoverPhotoUrl} alt="Property cover photo" referrerPolicy="no-referrer" className="w-full rounded-xl object-contain" />
                   </button>
                 </section>
               )}
-              {(
-                (!item.deletedAt || !!item.photoUrls?.length) && (
-                  <PropertyMedia
-                    urls={item.photoUrls ?? []}
-                    camera={survey}
-                    disabled={!!item.deletedAt || !onUploadPhoto}
-                    onAdd={(url) => onUploadPhoto?.(url)}
-                    onAddExtracted={onUploadExtractedPhotos}
-                    agentCoverPhotoUrl={item.agentCoverPhotoUrl}
-                    onSetAgentCoverPhoto={onSetAgentCoverPhoto}
-                  />
-                )
+              {(!item.deletedAt || !!item.photoUrls?.length) && (
+                <PropertyMedia
+                  key={`${item.id}:${item.detailAccessMode}:${JSON.stringify(item.photoUrls ?? [])}`}
+                  urls={item.photoUrls ?? []}
+                  camera={!halfAccess && survey}
+                  disabled={halfAccess || !!item.deletedAt || !onUploadPhoto}
+                  readOnly={halfAccess}
+                  onAdd={(url) => {
+                    if (!halfAccess) return onUploadPhoto?.(url);
+                  }}
+                  onAddExtracted={halfAccess ? undefined : onUploadExtractedPhotos}
+                  agentCoverPhotoUrl={halfAccess ? null : item.agentCoverPhotoUrl}
+                  onSetAgentCoverPhoto={halfAccess ? undefined : onSetAgentCoverPhoto}
+                />
               )}
-              {!!item.videoUrls?.length && <PropertyMedia video urls={item.videoUrls} disabled onAdd={() => undefined} />}
+              {!!item.videoUrls?.length && (
+                <PropertyMedia
+                  key={`${item.id}:${item.detailAccessMode}:${JSON.stringify(item.videoUrls)}`}
+                  video
+                  urls={item.videoUrls}
+                  readOnly={halfAccess}
+                  disabled
+                  onAdd={() => undefined}
+                />
+              )}
             </div>
           )}
         </aside>
@@ -292,8 +311,8 @@ export function InventoryDetails({
       <footer className="flex items-start gap-3 rounded-xl bg-brand-500/5 p-4 text-xs leading-5 text-muted">
         <ShieldCheck className="size-5 shrink-0 text-brand-600" />
         <p>
-          Revision {item.revision} · Updated {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}. Private contacts, source images and notes stay within your
-          authorized workspace. Public publishing requires a separate reviewed preview.
+          Revision {item.revision} · Updated {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}. Private contacts, source
+          images and notes stay within your authorized workspace. Public publishing requires a separate reviewed preview.
         </p>
       </footer>
     </div>

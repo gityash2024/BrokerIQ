@@ -1,0 +1,83 @@
+$ jest --config jest.config.js --runInBand --runInBand
+watchman warning: Recrawled this watch 5 times, most recently because:
+MustScanSubDirs UserDroppedTo resolve, please review the information on
+https://facebook.github.io/watchman/docs/troubleshooting.html#recrawl
+To clear this warning, run:
+`watchman watch-del '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ' ; watchman watch-project '/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ'`
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+[Nest] 26590  - 12/07/2026, 8:12:45 PM    WARN [JobsService] job import.extract#cmxddqmw30010pqimuaf186mg failed (attempt 1): isolated extractor interruption
+[Nest] 26590  - 12/07/2026, 8:12:45 PM    WARN [JobsService] job import.extract#cmxddqmwo0013pqimc1qujrbq failed (attempt 1): late old attempt
+[Nest] 26590  - 12/07/2026, 8:13:34 PM   ERROR [Exceptions] POST /api/auth/login → 500
+Error: Isolated provider outage
+    at Object.<anonymous> (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/test/login-email-factor.e2e-spec.ts:190:69)
+[Nest] 26590  - 12/07/2026, 8:14:13 PM   ERROR [Exceptions] POST /api/whatsapp/send → 502
+WhatsAppWindowClosedException: My WhatsApp Business number: 24 घंटे की window बंद है — lead ने पिछले 24 घंटे में message नहीं किया। Approved template भेजें।
+    at WhatsAppService.graphSend (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/whatsapp/whatsapp.service.ts:121:34)
+    at WhatsAppService.send (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/whatsapp/whatsapp.service.ts:358:26)
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-execution-context.js:55:62
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-proxy.js:9:17
+[Nest] 26590  - 12/07/2026, 8:14:29 PM    WARN [AiService] AI diagnostic failed on all models: openrouter/google/gemma-4-31b-it:free: bad JSON: intent: Invalid option: expected one of "OFFER"|"DEMAND"
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI assistant failed on all models: 
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI assistant failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | openrouter/b:free: Free OpenRouter capacity is temporarily unavailable | openrouter/openrouter/free: Free OpenRouter capacity is temporarily unavailable
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI diagnostic failed on all models: openrouter/a:free: OpenRouter daily request limit reached
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: qwen_local/qwen: local generation busy/cooling down
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: qwen_local/qwen: local model supports bounded text only
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: qwen_local/qwen: bad JSON: (root): Invalid input
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | qwen_local/qwen: HTTP 503
+[Nest] 26590  - 12/07/2026, 8:14:30 PM    WARN [AiService] AI capture failed on all models: openrouter/a:free: Free OpenRouter capacity is temporarily unavailable | qwen_local/qwen: local generation busy/cooling down
+[Nest] 26590  - 12/07/2026, 8:14:35 PM   ERROR [Exceptions] PATCH /api/leads/cmxddt0910mi7pqimy0nyrl6l/stage → 500
+PrismaClientUnknownRequestError: 
+Invalid `tx.followUp.updateMany()` invocation in
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/leads.service.ts:588:27
+
+  585   },
+  586 });
+  587 if (closing)
+→ 588   await tx.followUp.updateMany(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "Isolated stage cancellation failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at ei.handleRequestError (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:237:13)
+    at ei.handleAndLogRequestError (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12)
+    at ei.request (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12)
+    at a (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:833:24)
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/leads.service.ts:588:9
+    at Proxy._transactionWithCallback (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18)
+    at LeadsService.changeStage (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/leads.service.ts:548:20)
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-execution-context.js:55:62
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-proxy.js:9:17
+(node:26590) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26590) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:26590) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[Nest] 26590  - 12/07/2026, 8:14:57 PM   ERROR [Exceptions] POST /api/follow-ups → 500
+PrismaClientUnknownRequestError: 
+Invalid `tx.activity.create()` invocation in
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/tasks.controller.ts:182:25
+
+  179     requestHash,
+  180   },
+  181 });
+→ 182 await tx.activity.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "Isolated follow-up activity failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at ei.handleRequestError (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:237:13)
+    at ei.handleAndLogRequestError (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12)
+    at ei.request (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12)
+    at a (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:833:24)
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/tasks.controller.ts:182:7
+    at Proxy._transactionWithCallback (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18)
+    at TasksController.createFollowUp (/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/tasks.controller.ts:144:20)
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-execution-context.js:55:62
+    at /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/node_modules/.pnpm/@nestjs+core@11.2.6_@nestjs+common@11.2.6_class-transformer@0.5.1_class-validator@0.15._b70904462233c766fe6b0117a71da0ff/node_modules/@nestjs/core/router/router-proxy.js:9:17
+[Nest] 26590  - 12/07/2026, 8:15:07 PM    WARN [NotificationsService] push failed: Expo push did not accept every valid token
+[Nest] 26590  - 12/07/2026, 8:15:07 PM    WARN [NotificationsService] push failed: Expo push did not accept every valid token
+[Nest] 26590  - 12/07/2026, 8:15:07 PM    WARN [NotificationsService] push failed: Provider timeout
+
+Test Suites: 6 skipped, 101 passed, 101 of 107 total
+Tests:       37 skipped, 810 passed, 847 total
+Snapshots:   0 total
+Time:        145.575 s, estimated 166 s
+Ran all test suites.

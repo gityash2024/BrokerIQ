@@ -1,0 +1,11 @@
+Scope: 5 of 6 workspace projects
+packages/shared typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/mobile typecheck$ tsc --noEmit
+apps/landing typecheck$ tsc --noEmit
+apps/landing typecheck: Done
+apps/web typecheck$ tsc --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+apps/mobile typecheck: Done

@@ -12,6 +12,7 @@ import {
   hasDelegatedAccess,
   inventoryAccessGrantSchema,
   type InventoryAccessReview,
+  type InventoryAccessMode,
   type InventorySectorAccessGrant,
   type InventorySectorAccessScope,
   type InventorySectorAccessChange,
@@ -21,6 +22,7 @@ import { JobsService } from '../../core/jobs/jobs.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { requireOrg } from '../../common/utils';
 import type { RequestUser } from '../../common/decorators';
+import { InventoryHalfMediaService } from './inventory-half-media.service';
 import { pendingSurveySector } from './survey-scope';
 import { signSectorPreview, verifySectorPreview } from './sector-access-preview';
 import { env } from '../../config/env';
@@ -77,11 +79,55 @@ export function sectorInventoryScope(agentId: string, editAllowed = false): Pris
 }
 
 /** Scope for actions that consume unmasked inventory facts (visits, photo sharing and private searches). */
-export function inventoryDetailScope(agentId: string): Prisma.InventoryItemWhereInput {
+export function inventoryDetailScope(agentId: string, now = new Date()): Prisma.InventoryItemWhereInput {
   return {
-    OR: [{ createdById: agentId }, { assignedToId: agentId }, { detailAccess: { some: activeInventoryGrant(agentId) } }, sectorInventoryScope(agentId)],
+    OR: [
+      sectorInventoryScope(agentId),
+      {
+        AND: [
+          { detailAccess: { none: { ...activeInventoryGrant(agentId, now), accessMode: 'HALF' } } },
+          {
+            OR: [
+              { createdById: agentId },
+              { assignedToId: agentId },
+              { detailAccess: { some: { ...activeInventoryGrant(agentId, now), accessMode: 'FULL' } } },
+            ],
+          },
+        ],
+      },
+    ],
   };
 }
+
+/** Half restricts assigned/created records too, unless a valid sector Full grant exists. */
+export function halfInventoryScope(agentId: string): Prisma.InventoryItemWhereInput {
+  return { AND: [{ detailAccess: { some: { ...activeInventoryGrant(agentId), accessMode: 'HALF' } } }, { NOT: sectorInventoryScope(agentId) }] };
+}
+
+export const halfEditableFields = new Set([
+  'expectedRevision',
+  'clientMutationId',
+  'propertyType',
+  'purpose',
+  'category',
+  'roomKind',
+  'bhk',
+  'furnishing',
+  'area',
+  'areaUnit',
+  'rent',
+  'monthlyRent',
+  'totalSalePrice',
+  'ratePerArea',
+  'rateAreaUnit',
+  'price',
+  'ratePerSqft',
+  'securityDeposit',
+  'availability',
+  'status',
+  'availableSince',
+  'amenities',
+]);
 
 function expiredGrant(grant: { status: string; expiresAt: Date | null }) {
   return grant.status === 'APPROVED' && grant.expiresAt !== null && grant.expiresAt <= new Date();
@@ -99,6 +145,7 @@ export class InventoryAccessService {
   constructor(
     private readonly db: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly halfMedia: InventoryHalfMediaService,
     jobs: JobsService,
   ) {
     jobs.register('inventory.access-notification', async ({ notificationId }) => {
@@ -133,22 +180,28 @@ export class InventoryAccessService {
   }
 
   /** Every response path, including CSV, uses the same field projection. */
-  async present<T extends Record<string, any>>(items: T[], user: RequestUser): Promise<Record<string, any>[]> {
-    if (user.role !== 'BROKER_AGENT') return items.map((item) => ({ ...item, canEdit: true, detailAccess: 'OWN', detailAccessOrigin: 'OWN' }));
+  async present<T extends Record<string, any>>(
+    items: T[],
+    user: RequestUser,
+    db: Prisma.TransactionClient | PrismaService = this.db,
+  ): Promise<Record<string, any>[]> {
+    if (user.role !== 'BROKER_AGENT')
+      return items.map((item) => ({ ...item, canEdit: true, detailAccess: 'OWN', detailAccessOrigin: 'OWN', detailAccessMode: 'FULL' }));
     const ids = items.map((item) => item.id);
-    const [owned, grants, sectors] = await Promise.all([
-      this.db.inventoryItem.findMany({
+    const [owned, grants, sectors, mediaApprovals] = await Promise.all([
+      db.inventoryItem.findMany({
         where: { id: { in: ids }, organizationId: this.organization(user), OR: [{ createdById: user.id }, { assignedToId: user.id }] },
         select: { id: true },
       }),
-      this.db.inventoryDetailAccess.findMany({
+      db.inventoryDetailAccess.findMany({
         where: { inventoryId: { in: ids }, agentId: user.id },
-        select: { inventoryId: true, status: true, expiresAt: true, editAllowed: true },
+        select: { inventoryId: true, status: true, expiresAt: true, editAllowed: true, accessMode: true },
       }),
-      this.db.inventorySectorAccessItem.findMany({
+      db.inventorySectorAccessItem.findMany({
         where: { inventoryId: { in: ids }, delegation: { is: activeSectorGrant(user.id) } },
         include: { delegation: true },
       }),
+      db.inventoryHalfMedia.findMany({ where: { inventoryId: { in: ids }, revokedAt: null } }),
     ]);
     const editable = new Set(owned.map((item) => item.id));
     const access = new Map(grants.map((grant) => [grant.inventoryId, grant]));
@@ -163,18 +216,21 @@ export class InventoryAccessService {
       const sectorGrants = sectorsByItem.get(item.id) ?? [];
       const sectorGrant = sectorGrants.sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
       const grant = sectorGrant ? { ...sectorGrant, status: 'APPROVED', editAllowed: sectorGrants.some((row) => row.editAllowed) } : individual;
-      const status = editable.has(item.id) ? 'OWN' : grant ? (expiredGrant(grant) ? 'EXPIRED' : grant.status) : 'LOCKED';
-      if (status === 'OWN' || status === 'APPROVED')
+      const half = !sectorGrant && individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.accessMode === 'HALF';
+      const status = half ? 'APPROVED' : editable.has(item.id) ? 'OWN' : grant ? (expiredGrant(grant) ? 'EXPIRED' : grant.status) : 'LOCKED';
+      const canEdit =
+        hasDelegatedAccess(user, 'inventory', 'view', 'edit') &&
+        (editable.has(item.id) ||
+          sectorGrants.some((row) => row.editAllowed) ||
+          (individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.editAllowed));
+      if (!half && (status === 'OWN' || status === 'APPROVED'))
         return {
           ...item,
-          canEdit:
-            hasDelegatedAccess(user, 'inventory', 'view', 'edit') &&
-            (editable.has(item.id) ||
-              sectorGrants.some((row) => row.editAllowed) ||
-              (individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.editAllowed)),
+          canEdit,
+          detailAccessMode: 'FULL',
           detailAccess: status,
           detailAccessOrigin: sectorGrant ? 'SECTOR' : editable.has(item.id) ? 'OWN' : 'PROPERTY',
-          detailAccessExpiresAt: status === 'APPROVED' ? (grant?.expiresAt ?? null) : null,
+          detailAccessExpiresAt: sectorGrant?.expiresAt ?? (status === 'APPROVED' ? (grant?.expiresAt ?? null) : null),
         };
       const safe: Record<string, any> = Object.fromEntries(overviewKeys.filter((key) => key in item).map((key) => [key, item[key]]));
       const message = clientPropertyShare(item);
@@ -190,6 +246,14 @@ export class InventoryAccessService {
           )
         : {};
       safe.amenities = (item.amenities ?? []).filter((value: string) => PROPERTY_AMENITIES.includes(value));
+      const halfMedia = half
+        ? this.halfMedia.urls(
+            item,
+            mediaApprovals.filter((row) => row.inventoryId === item.id),
+            user.id,
+            individual?.expiresAt ?? null,
+          )
+        : { photoUrls: [], videoUrls: [] };
       return {
         ...safe,
         houseNo: null,
@@ -198,9 +262,9 @@ export class InventoryAccessService {
         ownerName: null,
         ownerPhone: null,
         notes: null,
-        agentCoverPhotoUrl: item.photoUrls?.includes(item.agentCoverPhotoUrl) ? (shareablePropertyPhotoUrls([item.agentCoverPhotoUrl])[0] ?? null) : null,
-        photoUrls: [],
-        videoUrls: [],
+        agentCoverPhotoUrl:
+          !half && item.photoUrls?.includes(item.agentCoverPhotoUrl) ? (shareablePropertyPhotoUrls([item.agentCoverPhotoUrl])[0] ?? null) : null,
+        ...halfMedia,
         contacts: [],
         publishedListingId: null,
         publishedListing: null,
@@ -216,9 +280,29 @@ export class InventoryAccessService {
         deletedAt: null,
         isPublished: false,
         detailAccess: status,
-        canEdit: false,
+        detailAccessMode: half ? 'HALF' : null,
+        detailAccessOrigin: half ? 'PROPERTY' : null,
+        detailAccessExpiresAt: half ? individual?.expiresAt : null,
+        canEdit: half ? canEdit : false,
       };
     });
+  }
+
+  async requireFullDetails(id: string, user: RequestUser, db: Prisma.TransactionClient | PrismaService = this.db) {
+    if (user.role !== 'BROKER_AGENT') return;
+    if (
+      !(await db.inventoryItem.findFirst({
+        where: { id, organizationId: this.organization(user), deletedAt: null, ...inventoryDetailScope(user.id) },
+        select: { id: true },
+      }))
+    )
+      throw new ForbiddenException('Full property access is required for this action');
+  }
+
+  async assertEditableFields(id: string, input: Record<string, unknown>, user: RequestUser, db: Prisma.TransactionClient | PrismaService = this.db) {
+    if (user.role !== 'BROKER_AGENT' || !Object.keys(input).some((key) => !halfEditableFields.has(key))) return;
+    if (await db.inventoryItem.findFirst({ where: { id, organizationId: this.organization(user), ...halfInventoryScope(user.id) }, select: { id: true } }))
+      throw new ForbiddenException('Half access cannot change hidden contact, address, source or media fields');
   }
 
   async requests(id: string, user: RequestUser) {
@@ -240,29 +324,41 @@ export class InventoryAccessService {
       select: { organizationId: true, createdById: true, assignedToId: true },
     });
     if (!item) throw new NotFoundException('Property not found');
-    return this.db.user.findMany({
+    const agents = await this.db.user.findMany({
       where: {
         organizationId: item.organizationId,
         status: 'ACTIVE',
         deletedAt: null,
         role: 'BROKER_AGENT',
-        id: { notIn: [item.createdById, item.assignedToId].filter((value): value is string => !!value) },
       },
       select: { id: true, name: true },
       orderBy: { name: 'asc' },
     });
+    const sector = await this.db.inventorySectorDelegation.findMany({
+      where: { organizationId: item.organizationId, revokedAt: null, expiresAt: { gt: new Date() }, items: { some: { inventoryId: id } } },
+      select: { agentId: true, expiresAt: true },
+      orderBy: { expiresAt: 'desc' },
+    });
+    return agents.map((agent) => ({ ...agent, activeSectorExpiresAt: sector.find((grant) => grant.agentId === agent.id)?.expiresAt ?? null }));
   }
 
-  async grant(id: string, agentIds: string[], user: RequestUser, options: { durationHours?: number; editAllowed?: boolean } = {}) {
+  async grant(
+    id: string,
+    agentIds: string[],
+    user: RequestUser,
+    options: { durationHours?: number; editAllowed?: boolean; accessMode?: InventoryAccessMode; expectedRevision?: number } = {},
+  ) {
     if (!this.reviewer(user)) throw new ForbiddenException('Property detail approval permission required');
     const parsed = inventoryAccessGrantSchema.safeParse({ ...options, agentIds });
     if (!parsed.success) throw new BadRequestException('Choose active agents and a duration from 1 to 168 hours');
-    const { durationHours, editAllowed } = parsed.data;
+    const { durationHours, editAllowed, accessMode, expectedRevision } = parsed.data;
     this.requireEditGrantAuthority(user, editAllowed);
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id=${id} FOR UPDATE`;
       const item = await tx.inventoryItem.findFirst({ where: { id, organizationId: this.organization(user), deletedAt: null } });
       if (!item) throw new NotFoundException('Property not found');
+      if (expectedRevision !== undefined && expectedRevision !== item.revision)
+        throw new ConflictException('Property changed. Reload and review access again.');
       const recipients = [...new Set(agentIds)];
       const agents = await tx.user.findMany({
         where: { id: { in: recipients }, organizationId: item.organizationId, role: 'BROKER_AGENT', deletedAt: null, status: 'ACTIVE' },
@@ -273,18 +369,35 @@ export class InventoryAccessService {
       const expiresAt = new Date(now.getTime() + durationHours * 60 * 60 * 1000);
       const notified: string[] = [];
       for (const agentId of recipients) {
-        if (agentId === item.createdById || agentId === item.assignedToId) continue;
         const current = await tx.inventoryDetailAccess.findUnique({ where: { inventoryId_agentId: { inventoryId: id, agentId } } });
         const sameDuration =
           !!current?.expiresAt &&
           !!current.reviewedAt &&
           Math.abs(current.expiresAt.getTime() - current.reviewedAt.getTime() - durationHours * 60 * 60 * 1000) < 1000;
-        if (current?.status === 'APPROVED' && !expiredGrant(current) && current.editAllowed === editAllowed && sameDuration) continue;
-        const approval = { status: 'APPROVED', reviewedById: user.id, reviewedAt: now, expiresAt, editAllowed };
+        if (
+          current?.status === 'APPROVED' &&
+          !expiredGrant(current) &&
+          current.editAllowed === editAllowed &&
+          current.accessMode === accessMode &&
+          sameDuration
+        )
+          continue;
+        const approval = { status: 'APPROVED', reviewedById: user.id, reviewedAt: now, expiresAt, editAllowed, accessMode };
         await tx.inventoryDetailAccess.upsert({
           where: { inventoryId_agentId: { inventoryId: id, agentId } },
           create: { inventoryId: id, agentId, ...approval },
           update: approval,
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorRole: user.role,
+            organizationId: item.organizationId,
+            action: 'inventory.property_access.grant',
+            entity: 'InventoryDetailAccess',
+            entityId: id,
+            meta: { agentId, previousAccessMode: current?.accessMode ?? null, accessMode, editAllowed, expiresAt: expiresAt.toISOString() },
+          },
         });
         notified.push(agentId);
       }
@@ -614,6 +727,7 @@ export class InventoryAccessService {
     if (!this.reviewer(user)) throw new ForbiddenException('Property detail approval permission required');
     const durationHours = 'durationHours' in input ? input.durationHours : 12;
     const editAllowed = 'editAllowed' in input ? input.editAllowed : false;
+    const accessMode = 'accessMode' in input ? input.accessMode : 'FULL';
     this.requireEditGrantAuthority(user, editAllowed);
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id=${id} FOR UPDATE`;
@@ -634,7 +748,18 @@ export class InventoryAccessService {
           status,
           reviewedById: user.id,
           reviewedAt: new Date(),
-          ...(status === 'APPROVED' ? { expiresAt: new Date(Date.now() + durationHours * 60 * 60 * 1000), editAllowed } : { editAllowed: false }),
+          ...(status === 'APPROVED' ? { expiresAt: new Date(Date.now() + durationHours * 60 * 60 * 1000), editAllowed, accessMode } : { editAllowed: false }),
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.role,
+          organizationId: item.organizationId,
+          action: 'inventory.property_access.' + input.action,
+          entity: 'InventoryDetailAccess',
+          entityId: id,
+          meta: { agentId, accessMode: updated.accessMode, editAllowed: updated.editAllowed, expiresAt: updated.expiresAt?.toISOString() ?? null },
         },
       });
       await this.queue(

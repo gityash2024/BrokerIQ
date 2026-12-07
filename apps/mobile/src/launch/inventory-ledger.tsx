@@ -1,3 +1,5 @@
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
+import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { useState, useEffect, useRef } from 'react';
 import { View, FlatList, Pressable, Switch } from 'react-native';
@@ -115,6 +117,7 @@ export function InventoryLedger() {
   const query = useInfiniteQuery({
     queryKey: ['ledger', term, filters, startPage],
     queryFn: ({ pageParam }) => api<PagedLedger>(`/inventory${qs({ ...filters, search: term, page: pageParam, pageSize: 30 })}`),
+    refetchInterval: (state) => inventoryAccessRefreshInterval(state.state.data?.pages.flatMap((page) => page.items) ?? []),
     initialPageParam: startPage,
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
   });
@@ -125,18 +128,25 @@ export function InventoryLedger() {
     queryFn: () => api<{ sector: string; count: number }[]>('/inventory/sectors'),
   });
 
-  const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const cachedRows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const accessClock = useInventoryAccessClock(cachedRows);
+  const rows = cachedRows.filter((item) => !inventoryAccessNeedsRefresh(item, accessClock));
   const count = Object.values(filters).filter(Boolean).length;
 
   return (
-    <BrokerScreen title="All Inventory" subtitle={stats.data ? `${stats.data.total} records · ${stats.data.available} available` : 'Property ledger'} toolbar={
-                <NativeInventoryEntryActions compact
-                  params={{
-                    ...(filters.folderSector ? { sector: filters.folderSector } : {}),
-                    ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}),
-                  }}
-                />
-      }>
+    <BrokerScreen
+      title="All Inventory"
+      subtitle={stats.data ? `${stats.data.total} records · ${stats.data.available} available` : 'Property ledger'}
+      toolbar={
+        <NativeInventoryEntryActions
+          compact
+          params={{
+            ...(filters.folderSector ? { sector: filters.folderSector } : {}),
+            ...(filters.customFolderId ? { customFolderId: filters.customFolderId } : {}),
+          }}
+        />
+      }
+    >
       <View style={{ flex: 1 }}>
         <FlatList
           ref={list}
@@ -147,7 +157,6 @@ export function InventoryLedger() {
           ListHeaderComponent={
             <>
               <View style={{ gap: 8, paddingTop: 8 }}>
-
                 {/* Search Bar & Filter Button */}
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Input
@@ -369,7 +378,8 @@ export function InventoryLedger() {
                   <Txt v="caption" color="muted">
                     {count ? `${count} filters applied` : 'All properties'}
                   </Txt>
-                  <Pressable style={{ minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' }}
+                  <Pressable
+                    style={{ minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' }}
                     onPress={() => {
                       setSelecting(!selecting);
                       setSelected([]);
@@ -490,68 +500,67 @@ export function InventoryLedger() {
           </View>
         }
       >
-                <NativeInventoryFolderControls
-                  onCreated={(folder) =>
-                    setFilters({
-                      ...filters,
-                      folderSector: folder.kind === 'SECTOR' ? folder.label : '',
-                      customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
-                    })
-                  }
-                />
-                {!!folders.data?.length && (
-                  <ChoiceField
-                    label="Inventory folder"
-                    value={filters.customFolderId || filters.folderSector}
-                    choices={folders.data.map(({ id, kind, label }) => (kind === 'CUSTOM' ? id : label))}
-                    labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))}
-                    emptyLabel="All folders"
-                    onChange={(value) => {
-                      const folder = folders.data.find(({ id, label }) => id === value || label === value);
-                      setFilters({
-                        ...filters,
-                        folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
-                        customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
-                      });
-                    }}
-                  />
-                )}
-                <NativeInventoryTabs active="/broker/inventory/data" />
-                <Txt v="caption" color="muted">
-                  Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
+        <NativeInventoryFolderControls
+          onCreated={(folder) =>
+            setFilters({
+              ...filters,
+              folderSector: folder.kind === 'SECTOR' ? folder.label : '',
+              customFolderId: folder.kind === 'CUSTOM' ? folder.id : '',
+            })
+          }
+        />
+        {!!folders.data?.length && (
+          <ChoiceField
+            label="Inventory folder"
+            value={filters.customFolderId || filters.folderSector}
+            choices={folders.data.map(({ id, kind, label }) => (kind === 'CUSTOM' ? id : label))}
+            labels={Object.fromEntries(folders.data.map(({ id, label }) => [id, label]))}
+            emptyLabel="All folders"
+            onChange={(value) => {
+              const folder = folders.data.find(({ id, label }) => id === value || label === value);
+              setFilters({
+                ...filters,
+                folderSector: folder?.kind === 'SECTOR' ? folder.label : '',
+                customFolderId: folder?.kind === 'CUSTOM' ? folder.id : '',
+              });
+            }}
+          />
+        )}
+        <NativeInventoryTabs active="/broker/inventory/data" />
+        <Txt v="caption" color="muted">
+          Find every record here, including older or incomplete entries. Review the details before moving a property to Available or Rented out.
+        </Txt>
+
+        {/* CRED Luxury Metrics Cards */}
+        {stats.data && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {[
+              { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
+              { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
+              { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
+            ].map((stat, i) => (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  backgroundColor: c.surface,
+                  borderWidth: 1,
+                  borderColor: `${c.line}90`,
+                  borderRadius: 14,
+                  paddingVertical: 10,
+                  paddingHorizontal: 12,
+                }}
+              >
+                <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '600', letterSpacing: 0.4 }}>
+                  {stat.label}
                 </Txt>
-
-                {/* CRED Luxury Metrics Cards */}
-                {stats.data && (
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    {[
-                      { label: 'TOTAL INVENTORY', value: stats.data.total ?? 0, tone: c.fg },
-                      { label: 'CONFIRMED AVAIL', value: stats.data.available ?? 0, tone: c.success },
-                      { label: 'NEEDS CHECK', value: stats.data.unknown ?? 0, tone: '#F59E0B' },
-                    ].map((stat, i) => (
-                      <View
-                        key={i}
-                        style={{
-                          flex: 1,
-                          backgroundColor: c.surface,
-                          borderWidth: 1,
-                          borderColor: `${c.line}90`,
-                          borderRadius: 14,
-                          paddingVertical: 10,
-                          paddingHorizontal: 12,
-                        }}
-                      >
-                        <Txt v="caption" color="muted" style={{ fontSize: 9.5, fontWeight: '600', letterSpacing: 0.4 }}>
-                          {stat.label}
-                        </Txt>
-                        <Txt v="h3" style={{ fontSize: 18, fontWeight: '600', marginTop: 2, color: stat.tone }}>
-                          {Number(stat.value).toLocaleString('en-IN')}
-                        </Txt>
-                      </View>
-                    ))}
-                  </View>
-                )}
-
+                <Txt v="h3" style={{ fontSize: 18, fontWeight: '600', marginTop: 2, color: stat.tone }}>
+                  {Number(stat.value).toLocaleString('en-IN')}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        )}
 
         <NativeInventoryFilterFields
           filters={filters}
@@ -570,44 +579,55 @@ export function hasLedgerFilters(params: Record<string, unknown>) {
   return params.view === 'ledger' || Object.keys(initial).some((key) => typeof params[key] === 'string');
 }
 
-
 function LedgerAvailabilityActions({ item, canEdit }: { item: LedgerItem; canEdit: boolean }) {
   const { c } = useTheme();
   const [open, setOpen] = useState(false);
-  return <>
-    <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 }}>
-      <Row gap={5}>
-        <Txt v="caption" color="muted">{item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}</Txt>
-        <Switch
-          accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
-          value={item.availability === 'AVAILABLE'}
-          disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
-          onValueChange={() =>
-            router.push({
-              pathname: '/inventory-edit',
-              params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
-            })
-          }
+  return (
+    <>
+      <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 }}>
+        <Row gap={5}>
+          <Txt v="caption" color="muted">
+            {item.availability === 'AVAILABLE' ? 'Available' : item.availability === 'RENTED' ? 'Rented out' : 'Availability'}
+          </Txt>
+          <Switch
+            accessibilityLabel={item.availability === 'AVAILABLE' ? 'Mark rented out' : 'Make property available'}
+            value={item.availability === 'AVAILABLE'}
+            disabled={!canEdit || item.canEdit === false || !!item.deletedAt}
+            onValueChange={() =>
+              router.push({
+                pathname: '/inventory-edit',
+                params: item.availability === 'AVAILABLE' ? { id: item.id, makeRented: '1' } : { id: item.id, makeAvailable: '1' },
+              })
+            }
+          />
+        </Row>
+        <IconBtn accessibilityLabel={`More property actions ${item.propertyCode || ''}`} onPress={() => setOpen(true)}>
+          <MoreHorizontal size={20} color={c.muted} />
+        </IconBtn>
+      </View>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Property actions">
+        <Button
+          title="Make available"
+          disabled={!canEdit || item.canEdit === false}
+          size="sm"
+          variant="secondary"
+          onPress={() => {
+            setOpen(false);
+            router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } });
+          }}
         />
-      </Row>
-      <IconBtn accessibilityLabel={`More property actions ${item.propertyCode || ''}`} onPress={() => setOpen(true)}><MoreHorizontal size={20} color={c.muted} /></IconBtn>
-    </View>
-    <Sheet open={open} onClose={() => setOpen(false)} title="Property actions">
-      <Button
-        title="Make available"
-        disabled={!canEdit || item.canEdit === false}
-        size="sm"
-        variant="secondary"
-        onPress={() => { setOpen(false); router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } }); }}
-      />
-      <Button
-        title="Mark rented out"
-        disabled={!canEdit || item.canEdit === false}
-        size="sm"
-        variant="secondary"
-        onPress={() => { setOpen(false); router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } }); }}
-      />
-      <NativeInventoryRecordActions item={item} inline onOpen={() => setOpen(false)} />
-    </Sheet>
-  </>;
+        <Button
+          title="Mark rented out"
+          disabled={!canEdit || item.canEdit === false}
+          size="sm"
+          variant="secondary"
+          onPress={() => {
+            setOpen(false);
+            router.push({ pathname: '/inventory-edit', params: { id: item.id, makeRented: '1' } });
+          }}
+        />
+        <NativeInventoryRecordActions item={item} inline onOpen={() => setOpen(false)} />
+      </Sheet>
+    </>
+  );
 }

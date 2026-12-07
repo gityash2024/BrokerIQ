@@ -2609,6 +2609,8 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
+  privacyRevision Int @default(1)
+  halfMedia InventoryHalfMedia[]
   propertyCode String @unique @default(dbgenerated("brokeriq_next_property_code()"))
   publicationHash    String?
   convertedRequirement BrokerRequirement? @relation("RequirementConversion")
@@ -3140,6 +3142,7 @@ model OpenRouterDailyQuota {
 
 
 model InventoryDetailAccess {
+  accessMode String @default("FULL")
   id String @id @default(cuid())
   inventoryId String
   agentId String
@@ -3305,4 +3308,18 @@ model InventoryMediaGallery {
   createdAt DateTime @default(now())
   inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
   @@unique([inventoryId, mediaMode])
+}
+
+/// Explicit Admin privacy review; originals remain untouched.
+model InventoryHalfMedia {
+  id String @id @default(cuid())
+  inventoryId String
+  sourceUrl String
+  kind String
+  privacyRevision Int
+  approvedById String
+  approvedAt DateTime @default(now())
+  revokedAt DateTime?
+  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  @@index([inventoryId, privacyRevision])
 }

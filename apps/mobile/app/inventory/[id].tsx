@@ -1,3 +1,5 @@
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
+import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
 import { formatUiDateTime } from '@brokeriq/shared';
 import { PropertyOwnerPanel } from '@/launch/property-owner-panel';
 import { PropertyMediaPreview, type PropertyMediaPreviewItem } from '@/components/property-media-preview';
@@ -7,7 +9,7 @@ import { goBack } from '@/lib/navigation';
 import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { usePropertyGallery } from '@/lib/property-gallery';
 import { InlineLoader } from '@/components/request-loader';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Linking, Share, Pressable, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -40,6 +42,7 @@ import { SourceImage } from '@/launch/source-image';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { InventoryDetailAccess } from '@/components/inventory-detail-access';
+import { InventoryHalfMedia } from '@/components/inventory-half-media';
 import { InventoryLeadShare } from '@/components/inventory-lead-share';
 import {
   Phone,
@@ -98,20 +101,29 @@ export default function PropertyDetail() {
     enabled: canAssign,
   });
 
-  const item = q.data;
+  const accessClock = useInventoryAccessClock(q.data ? [q.data] : []);
+  const item = q.error || (q.data && inventoryAccessNeedsRefresh(q.data, accessClock)) ? undefined : q.data;
+  const mediaScope = JSON.stringify([user?.id, user?.role, user?.organization?.id, id, item?.detailAccessMode, item?.photoUrls, item?.videoUrls]);
+  useEffect(() => {
+    setMediaPreview(null);
+  }, [mediaScope]);
   const gallery = usePropertyGallery(
     item?.id,
     shareExternally && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length),
     true,
   );
   const canEdit = itemEditable && item?.canEdit !== false;
+  const canManageMedia = canEdit && item?.detailAccessMode !== 'HALF';
   const canSetAgentCover =
-    !!item && !item.deletedAt && (isAdmin || user?.role === 'SUPER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')));
+    !!item &&
+    item.detailAccessMode !== 'HALF' &&
+    !item.deletedAt &&
+    (isAdmin || user?.role === 'SUPER_ADMIN' || (delegated && hasDelegatedAccess(user, 'inventory', 'view', 'edit')));
   const teamMembers: any[] = (Array.isArray(team.data) ? team.data : team.data?.members) || [];
   const primaryContact = item?.contacts?.[0];
 
   async function addPropertyPhoto() {
-    if (!item || uploadingPhoto || (item.photoUrls?.length ?? 0) >= 50) return;
+    if (!item || !canManageMedia || item.deletedAt || uploadingPhoto || (item.photoUrls?.length ?? 0) >= 50) return;
     const owner = captureAccountContext();
     setUploadingPhoto(true);
     try {
@@ -139,7 +151,7 @@ export default function PropertyDetail() {
   }
 
   async function addExtractedPhotos(urls: string[]) {
-    if (!item || !canEdit || item.deletedAt) throw new Error('Photo upload is unavailable for this property.');
+    if (!item || !canManageMedia || item.deletedAt) throw new Error('Photo upload is unavailable for this property.');
     const updated = await api<LedgerItem>(`/inventory/${item.id}/photos`, {
       method: 'PATCH',
       ownerContext: captureAccountContext(),
@@ -199,540 +211,550 @@ export default function PropertyDetail() {
       <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 4, gap: 10, paddingBottom: 80 + insets.bottom }}>
         {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
         {q.isPending && <InlineLoader style={{ padding: 40 }} />}
+        {q.data && !item && !q.error && <Button title="Refresh" onPress={() => q.refetch()} />}
 
         {item && (
           <>
-
             <View style={{ flexDirection: expanded ? 'row' : 'column', gap: 16 }}>
               <View style={{ width: expanded ? 340 : '100%', gap: 10 }}>
-{/* Top Luxury Price & Header Hero */}
-            <View
-              style={{
-                borderRadius: 16,
-                padding: 14,
-                backgroundColor: isDark ? '#12162A' : '#FFFFFF',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(99,102,241,0.25)' : c.line,
-                shadowColor: '#000',
-                shadowOpacity: 0.08,
-                shadowRadius: 14,
-                elevation: 4,
-                gap: 8,
-              }}
-            >
-              {(item.availability === 'AVAILABLE' || item.sourceType === 'SURVEY') && (
-                <Txt v="small" color="brand">
-                  {inventoryPossessionLabel(item)}
-                </Txt>
-              )}
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                {/* Top Luxury Price & Header Hero */}
                 <View
                   style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 4,
-                    borderRadius: 999,
-                    backgroundColor: item.purpose === 'RENT' ? 'rgba(16,185,129,0.15)' : 'rgba(99,102,241,0.15)',
+                    borderRadius: 16,
+                    padding: 14,
+                    backgroundColor: isDark ? '#12162A' : '#FFFFFF',
+                    borderWidth: 1,
+                    borderColor: isDark ? 'rgba(99,102,241,0.25)' : c.line,
+                    shadowColor: '#000',
+                    shadowOpacity: 0.08,
+                    shadowRadius: 14,
+                    elevation: 4,
+                    gap: 8,
                   }}
                 >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontWeight: '600',
-                      letterSpacing: 1,
-                      color: item.purpose === 'RENT' ? c.success : c.brand,
-                    }}
-                  >
-                    {item.purpose ? `FOR ${item.purpose}` : 'Transaction not recorded'}
-                  </Txt>
-                </View>
-
-                <View
-                  style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 4,
-                    borderRadius: 999,
-                    backgroundColor: item.availability === 'AVAILABLE' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
-                  }}
-                >
-                  <Txt
-                    v="caption"
-                    style={{
-                      fontWeight: '600',
-                      color: item.availability === 'AVAILABLE' ? c.success : c.warning,
-                    }}
-                  >
-                    {item.availability === 'AVAILABLE' ? '● AVAILABLE' : '● ' + (item.availability || 'UNKNOWN')}
-                  </Txt>
-                </View>
-              </View>
-
-              <View style={{ gap: 4 }}>
-                <Txt style={{ fontSize: 28, fontWeight: '600', color: c.fg, letterSpacing: -0.5 }}>{inventoryPrice(item)}</Txt>
-                <Txt v="body" color="muted">
-                  {item.houseNo ? `#${item.houseNo}, ` : ''}
-                  {item.sector ?? item.address ?? 'Sector unknown'}
-                </Txt>
-              </View>
-
-              {/* Micro Specs Bar */}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 8,
-                  paddingTop: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : c.line,
-                }}
-              >
-                {item.bhk != null && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 5,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
-                    }}
-                  >
-                    <Layers size={14} color={c.brand} />
-                    <Txt v="small" style={{ fontWeight: '600' }}>
-                      {item.bhk} {item.roomKind || 'rooms'}
-                    </Txt>
-                  </View>
-                )}
-                {item.area != null && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 5,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
-                    }}
-                  >
-                    <Maximize2 size={14} color={c.brand} />
-                    <Txt v="small" style={{ fontWeight: '600' }}>
-                      {item.area} {item.areaUnit || 'unit not recorded'}
-                    </Txt>
-                  </View>
-                )}
-                {item.floor != null && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 5,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
-                    }}
-                  >
-                    <Building2 size={14} color={c.brand} />
-                    <Txt v="small" style={{ fontWeight: '600' }}>
-                      {floorLabel(item.floor)}
-                    </Txt>
-                  </View>
-                )}
-                {item.furnishing && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 5,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
-                    }}
-                  >
-                    <Sparkles size={14} color={c.brand} />
-                    <Txt v="small" style={{ fontWeight: '600' }}>
-                      {readableValue(item.furnishing)}
-                    </Txt>
-                  </View>
-                )}
-              </View>
-            </View>
-
-            {/* Quick Action Badges: 1-Tap Assignee Reassign & Auto Match Leads */}
-            <View style={{ flexDirection: stackPropertyActions ? 'column' : 'row', gap: 10 }}>
-              {/* Assignee Card with 1-Tap Quick Change */}
-              <TouchableOpacity
-                activeOpacity={0.75}
-                disabled={!canAssign}
-                onPress={() => (canAssign ? setReassignOpen(true) : toast.info('Only Broker Admin can re-assign properties'))}
-                style={{
-                  flex: stackPropertyActions ? undefined : 1,
-                  padding: 14,
-                  borderRadius: 18,
-                  backgroundColor: isDark ? '#141828' : c.surface,
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(99,102,241,0.3)' : c.line,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                }}
-              >
-                <View
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 18,
-                    backgroundColor: 'rgba(99,102,241,0.18)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <UserCheck size={18} color={c.brand} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Txt v="caption" color="muted" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                    {canAssign ? 'Assignee (Tap to change)' : 'Assignee'}
-                  </Txt>
-                  <Txt v="bodyStrong" numberOfLines={1}>
-                    {item.assignedTo ? item.assignedTo.name : 'Unassigned'}
-                  </Txt>
-                  {item.assignedTo?.role && (
-                    <Txt v="caption" color="muted" style={{ fontSize: 10 }}>
-                      {item.assignedTo.role === 'BROKER_ADMIN' ? 'Admin' : 'Agent'}
+                  {(item.availability === 'AVAILABLE' || item.sourceType === 'SURVEY') && (
+                    <Txt v="small" color="brand">
+                      {inventoryPossessionLabel(item)}
                     </Txt>
                   )}
-                </View>
-              </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 999,
+                        backgroundColor: item.purpose === 'RENT' ? 'rgba(16,185,129,0.15)' : 'rgba(99,102,241,0.15)',
+                      }}
+                    >
+                      <Txt
+                        v="caption"
+                        style={{
+                          fontWeight: '600',
+                          letterSpacing: 1,
+                          color: item.purpose === 'RENT' ? c.success : c.brand,
+                        }}
+                      >
+                        {item.purpose ? `FOR ${item.purpose}` : 'Transaction not recorded'}
+                      </Txt>
+                    </View>
 
-              {/* Match Leads Card with 1-Tap Open */}
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => setMatchLeadsOpen(true)}
-                style={{
-                  flex: stackPropertyActions ? undefined : 1,
-                  padding: 14,
-                  borderRadius: 18,
-                  backgroundColor: isDark ? '#1A1424' : '#FFF9F2',
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(245,158,11,0.3)' : '#FDE68A',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                }}
-              >
-                <View
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 18,
-                    backgroundColor: 'rgba(245,158,11,0.18)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Flame size={18} color={c.warning} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Txt v="caption" color="muted" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                    Buyer Leads
-                  </Txt>
-                  <Txt v="bodyStrong" numberOfLines={1} style={{ color: c.warning }}>
-                    {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 ? `${item.matchingLeadsCount} Leads Match` : 'Match Leads'}
-                  </Txt>
-                  <Txt v="caption" color="muted" style={{ fontSize: 10 }}>
-                    Tap to share
-                  </Txt>
-                </View>
-              </TouchableOpacity>
-            </View>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 999,
+                        backgroundColor: item.availability === 'AVAILABLE' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
+                      }}
+                    >
+                      <Txt
+                        v="caption"
+                        style={{
+                          fontWeight: '600',
+                          color: item.availability === 'AVAILABLE' ? c.success : c.warning,
+                        }}
+                      >
+                        {item.availability === 'AVAILABLE' ? '● AVAILABLE' : '● ' + (item.availability || 'UNKNOWN')}
+                      </Txt>
+                    </View>
+                  </View>
 
-            <InventoryDetailAccess item={item} />
-            <PropertyOwnerPanel key={item.id} item={item} />
+                  <View style={{ gap: 4 }}>
+                    <Txt style={{ fontSize: 28, fontWeight: '600', color: c.fg, letterSpacing: -0.5 }}>{inventoryPrice(item)}</Txt>
+                    <Txt v="body" color="muted">
+                      {item.houseNo ? `#${item.houseNo}, ` : ''}
+                      {item.sector ?? item.address ?? 'Sector unknown'}
+                    </Txt>
+                  </View>
 
-            {/* Need Availability Confirmation Banner */}
-            {item.availability === 'UNKNOWN' && (
-              <View
-                style={{
-                  padding: 16,
-                  borderRadius: 18,
-                  backgroundColor: isDark ? 'rgba(245,158,11,0.12)' : '#FEF3C7',
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(245,158,11,0.25)' : '#FCD34D',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                }}
-              >
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt v="bodyStrong" style={{ color: isDark ? '#FCD34D' : '#92400E' }}>
-                    Availability Unknown
-                  </Txt>
-                  <Txt v="caption" style={{ color: isDark ? '#FDE68A' : '#B45309' }}>
-                    Verify with owner before sharing with buyers.
-                  </Txt>
-                </View>
-                <Button title="Verify now" disabled={!canEdit} size="sm" onPress={handleConfirmAvailable} />
-              </View>
-            )}
-
-            {/* Primary Contacts Card */}
-            <Button title="Navigation" variant="secondary" icon={<Compass size={17} color={c.brand} />} onPress={() => setNavigationOpen(true)} />
-            <Sheet open={navigationOpen} onClose={() => setNavigationOpen(false)} title="Navigation">
-              <PropertyNavigationActions item={item} />
-            </Sheet>
-</View>
-              <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
-<NativeCard style={{ gap: 14 }}>
-              <Txt v="h3">Contacts & Owner</Txt>
-              {item.contacts && item.contacts.length > 0 ? (
-                item.contacts.map((contact, index) => (
+                  {/* Micro Specs Bar */}
                   <View
-                    key={index}
                     style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                      paddingTop: 10,
+                      borderTopWidth: 1,
+                      borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : c.line,
+                    }}
+                  >
+                    {item.bhk != null && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 5,
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                          borderRadius: 10,
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
+                        }}
+                      >
+                        <Layers size={14} color={c.brand} />
+                        <Txt v="small" style={{ fontWeight: '600' }}>
+                          {item.bhk} {item.roomKind || 'rooms'}
+                        </Txt>
+                      </View>
+                    )}
+                    {item.area != null && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 5,
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                          borderRadius: 10,
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
+                        }}
+                      >
+                        <Maximize2 size={14} color={c.brand} />
+                        <Txt v="small" style={{ fontWeight: '600' }}>
+                          {item.area} {item.areaUnit || 'unit not recorded'}
+                        </Txt>
+                      </View>
+                    )}
+                    {item.floor != null && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 5,
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                          borderRadius: 10,
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
+                        }}
+                      >
+                        <Building2 size={14} color={c.brand} />
+                        <Txt v="small" style={{ fontWeight: '600' }}>
+                          {floorLabel(item.floor)}
+                        </Txt>
+                      </View>
+                    )}
+                    {item.furnishing && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 5,
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                          borderRadius: 10,
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : c.surface2,
+                        }}
+                      >
+                        <Sparkles size={14} color={c.brand} />
+                        <Txt v="small" style={{ fontWeight: '600' }}>
+                          {readableValue(item.furnishing)}
+                        </Txt>
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                {/* Quick Action Badges: 1-Tap Assignee Reassign & Auto Match Leads */}
+                <View style={{ flexDirection: stackPropertyActions ? 'column' : 'row', gap: 10 }}>
+                  {/* Assignee Card with 1-Tap Quick Change */}
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    disabled={!canAssign}
+                    onPress={() => (canAssign ? setReassignOpen(true) : toast.info('Only Broker Admin can re-assign properties'))}
+                    style={{
+                      flex: stackPropertyActions ? undefined : 1,
                       padding: 14,
-                      borderRadius: 16,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : c.surface2,
+                      borderRadius: 18,
+                      backgroundColor: isDark ? '#141828' : c.surface,
                       borderWidth: 1,
-                      borderColor: c.line,
+                      borderColor: isDark ? 'rgba(99,102,241,0.3)' : c.line,
+                      flexDirection: 'row',
+                      alignItems: 'center',
                       gap: 10,
                     }}
                   >
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <View style={{ gap: 2 }}>
-                        <Txt v="bodyStrong">{contact.name || 'Name not recorded'}</Txt>
-                        <Txt v="caption" color="muted">
-                          {readableValue(contact.role)}
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        backgroundColor: 'rgba(99,102,241,0.18)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <UserCheck size={18} color={c.brand} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Txt v="caption" color="muted" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+                        {canAssign ? 'Assignee (Tap to change)' : 'Assignee'}
+                      </Txt>
+                      <Txt v="bodyStrong" numberOfLines={item.detailAccessMode === 'HALF' ? 2 : 1}>
+                        {item.detailAccessMode === 'HALF' ? 'Assignment details hidden' : item.assignedTo ? item.assignedTo.name : 'Unassigned'}
+                      </Txt>
+                      {item.assignedTo?.role && (
+                        <Txt v="caption" color="muted" style={{ fontSize: 10 }}>
+                          {item.assignedTo.role === 'BROKER_ADMIN' ? 'Admin' : 'Agent'}
                         </Txt>
-                      </View>
-                      {contact.phone && (
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <TouchableOpacity
-                            onPress={() => Linking.openURL(`tel:${contact.phone}`).catch((e) => toast.error(errorMessage(e)))}
-                            style={{
-                              width: 38,
-                              height: 38,
-                              borderRadius: 12,
-                              backgroundColor: 'rgba(16,185,129,0.15)',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <Phone size={18} color={c.success} />
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            onPress={() =>
-                              Linking.openURL(`https://wa.me/91${contact.phone!.replace(/\D/g, '').slice(-10)}`).catch((e) => toast.error(errorMessage(e)))
-                            }
-                            style={{
-                              width: 38,
-                              height: 38,
-                              borderRadius: 12,
-                              backgroundColor: 'rgba(37,211,102,0.15)',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <MessageCircle size={18} color="#25D366" />
-                          </TouchableOpacity>
-                        </View>
                       )}
                     </View>
-                    {contact.phone && (
-                      <Txt v="small" color="muted">
-                        📞 {contact.phone}
+                  </TouchableOpacity>
+
+                  {/* Match Leads Card with 1-Tap Open */}
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={() => setMatchLeadsOpen(true)}
+                    style={{
+                      flex: stackPropertyActions ? undefined : 1,
+                      padding: 14,
+                      borderRadius: 18,
+                      backgroundColor: isDark ? '#1A1424' : '#FFF9F2',
+                      borderWidth: 1,
+                      borderColor: isDark ? 'rgba(245,158,11,0.3)' : '#FDE68A',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        backgroundColor: 'rgba(245,158,11,0.18)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Flame size={18} color={c.warning} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Txt v="caption" color="muted" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+                        Buyer Leads
                       </Txt>
-                    )}
-                    {contact.note && (
-                      <Txt v="caption" color="muted">
-                        Note: {contact.note}
+                      <Txt v="bodyStrong" numberOfLines={1} style={{ color: c.warning }}>
+                        {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 ? `${item.matchingLeadsCount} Leads Match` : 'Match Leads'}
                       </Txt>
+                      <Txt v="caption" color="muted" style={{ fontSize: 10 }}>
+                        Tap to share
+                      </Txt>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                <InventoryDetailAccess item={item} />
+                <InventoryHalfMedia item={item} />
+                {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} />}
+
+                {/* Need Availability Confirmation Banner */}
+                {item.availability === 'UNKNOWN' && (
+                  <View
+                    style={{
+                      padding: 16,
+                      borderRadius: 18,
+                      backgroundColor: isDark ? 'rgba(245,158,11,0.12)' : '#FEF3C7',
+                      borderWidth: 1,
+                      borderColor: isDark ? 'rgba(245,158,11,0.25)' : '#FCD34D',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Txt v="bodyStrong" style={{ color: isDark ? '#FCD34D' : '#92400E' }}>
+                        Availability Unknown
+                      </Txt>
+                      <Txt v="caption" style={{ color: isDark ? '#FDE68A' : '#B45309' }}>
+                        Verify with owner before sharing with buyers.
+                      </Txt>
+                    </View>
+                    <Button title="Verify now" disabled={!canEdit} size="sm" onPress={handleConfirmAvailable} />
+                  </View>
+                )}
+
+                {/* Primary Contacts Card */}
+                <Button title="Navigation" variant="secondary" icon={<Compass size={17} color={c.brand} />} onPress={() => setNavigationOpen(true)} />
+                <Sheet open={navigationOpen} onClose={() => setNavigationOpen(false)} title="Navigation">
+                  <PropertyNavigationActions item={item} />
+                </Sheet>
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+                <NativeCard style={{ gap: 14 }}>
+                  <Txt v="h3">Contacts & Owner</Txt>
+                  {item.contacts && item.contacts.length > 0 ? (
+                    item.contacts.map((contact, index) => (
+                      <View
+                        key={index}
+                        style={{
+                          padding: 14,
+                          borderRadius: 16,
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : c.surface2,
+                          borderWidth: 1,
+                          borderColor: c.line,
+                          gap: 10,
+                        }}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <View style={{ gap: 2 }}>
+                            <Txt v="bodyStrong">{contact.name || 'Name not recorded'}</Txt>
+                            <Txt v="caption" color="muted">
+                              {readableValue(contact.role)}
+                            </Txt>
+                          </View>
+                          {contact.phone && (
+                            <View style={{ flexDirection: 'row', gap: 8 }}>
+                              <TouchableOpacity
+                                onPress={() => Linking.openURL(`tel:${contact.phone}`).catch((e) => toast.error(errorMessage(e)))}
+                                style={{
+                                  width: 38,
+                                  height: 38,
+                                  borderRadius: 12,
+                                  backgroundColor: 'rgba(16,185,129,0.15)',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <Phone size={18} color={c.success} />
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() =>
+                                  Linking.openURL(`https://wa.me/91${contact.phone!.replace(/\D/g, '').slice(-10)}`).catch((e) => toast.error(errorMessage(e)))
+                                }
+                                style={{
+                                  width: 38,
+                                  height: 38,
+                                  borderRadius: 12,
+                                  backgroundColor: 'rgba(37,211,102,0.15)',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <MessageCircle size={18} color="#25D366" />
+                              </TouchableOpacity>
+                            </View>
+                          )}
+                        </View>
+                        {contact.phone && (
+                          <Txt v="small" color="muted">
+                            📞 {contact.phone}
+                          </Txt>
+                        )}
+                        {contact.note && (
+                          <Txt v="caption" color="muted">
+                            Note: {contact.note}
+                          </Txt>
+                        )}
+                      </View>
+                    ))
+                  ) : (
+                    <Txt v="small" color="muted">
+                      {item.detailAccessMode === 'HALF' ? 'Owner contacts are hidden with Half access.' : 'No contacts recorded for this property.'}
+                    </Txt>
+                  )}
+                </NativeCard>
+
+                {/* Fact Groups (Specs, Dimensions, Rates) */}
+                {inventoryFactGroups(item).map((group) => (
+                  <NativeCard key={group.title} style={{ gap: 8, padding: 12 }}>
+                    <Txt v="h3">{group.title}</Txt>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {group.facts.map((fact) => (
+                        <View
+                          key={fact.label}
+                          style={{
+                            flexGrow: 1,
+                            flexBasis: '45%',
+                            padding: 8,
+                            borderRadius: 12,
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : c.surface2,
+                            gap: 4,
+                          }}
+                        >
+                          <Txt v="caption" color="muted">
+                            {fact.label}
+                          </Txt>
+                          <Txt v="bodyStrong">{fact.value}</Txt>
+                        </View>
+                      ))}
+                    </View>
+                  </NativeCard>
+                ))}
+
+                {/* Amenities */}
+                {!!item.amenities?.length && (
+                  <NativeCard style={{ gap: 12 }}>
+                    <Txt v="h3">Amenities</Txt>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {item.amenities.map((value) => (
+                        <View
+                          key={value}
+                          style={{
+                            paddingHorizontal: 12,
+                            paddingVertical: 6,
+                            borderRadius: 999,
+                            backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : c.surface2,
+                            borderWidth: 1,
+                            borderColor: isDark ? 'rgba(99,102,241,0.3)' : c.line,
+                          }}
+                        >
+                          <Txt v="small" style={{ fontWeight: '600' }}>
+                            {readableValue(value)}
+                          </Txt>
+                        </View>
+                      ))}
+                    </View>
+                  </NativeCard>
+                )}
+
+                {item.detailAccessMode !== 'HALF' && !item.deletedAt && (item.photoUrls?.length ?? 0) < 50 && (
+                  <Button
+                    title="Add property photo"
+                    disabled={!canEdit || savingCover || extractingPhotos}
+                    variant="secondary"
+                    loading={uploadingPhoto}
+                    onPress={addPropertyPhoto}
+                  />
+                )}
+                {!item.deletedAt && canEdit && item.detailAccessMode !== 'HALF' && (
+                  <NativePropertyMedia
+                    key={item.id}
+                    extractionOnly
+                    photos={item.photoUrls ?? []}
+                    disabled={uploadingPhoto || savingCover}
+                    onUploading={setExtractingPhotos}
+                    onAddExtracted={addExtractedPhotos}
+                  />
+                )}
+                {/* Photos & Videos */}
+                {item.detailAccessMode === 'HALF' && (
+                  <Txt v="caption" color="muted">
+                    Only Admin privacy-approved photos and videos are visible with Half access.
+                  </Txt>
+                )}
+                {item.detailAccessMode !== 'HALF' && !!item.agentCoverPhotoUrl && (
+                  <NativeCard style={{ gap: 8 }}>
+                    <Txt v="h3">Property cover photo</Txt>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Preview property cover photo"
+                      onPress={() => setMediaPreview({ url: item.agentCoverPhotoUrl!, label: 'Property cover photo' })}
+                    >
+                      <Image
+                        source={{ uri: item.agentCoverPhotoUrl }}
+                        contentFit="contain"
+                        style={{ width: '100%', height: 230, borderRadius: 14 }}
+                        accessibilityLabel="Property cover photo"
+                      />
+                    </Pressable>
+                  </NativeCard>
+                )}
+                {(item.photoUrls ?? []).map((uri, index) => (
+                  <View key={uri} style={{ gap: 6 }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Preview property photo ${index + 1}`}
+                      onPress={() => setMediaPreview({ url: uri, label: `Property photo ${index + 1}` })}
+                    >
+                      <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 14 }} />
+                    </Pressable>
+                    {item.agentCoverPhotoUrl === uri && <Txt v="caption">Agent cover photo</Txt>}
+                    {canSetAgentCover && shareablePropertyPhotoUrls([uri]).length > 0 && (
+                      <>
+                        <Button
+                          title={item.agentCoverPhotoUrl === uri ? 'Remove agent cover photo' : `Set photo ${index + 1} as agent cover`}
+                          variant="secondary"
+                          disabled={savingCover || uploadingPhoto || extractingPhotos}
+                          onPress={() => void setAgentCover(item.agentCoverPhotoUrl === uri ? null : uri)}
+                        />
+                      </>
                     )}
                   </View>
-                ))
-              ) : (
-                <Txt v="small" color="muted">
-                  No contacts recorded for this property.
-                </Txt>
-              )}
-            </NativeCard>
+                ))}
 
-            {/* Fact Groups (Specs, Dimensions, Rates) */}
-            {inventoryFactGroups(item).map((group) => (
-              <NativeCard key={group.title} style={{ gap: 8, padding: 12 }}>
-                <Txt v="h3">{group.title}</Txt>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {group.facts.map((fact) => (
-                    <View
-                      key={fact.label}
-                      style={{
-                        flexGrow: 1,
-                        flexBasis: '45%',
-                        padding: 8,
-                        borderRadius: 12,
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : c.surface2,
-                        gap: 4,
-                      }}
-                    >
-                      <Txt v="caption" color="muted">
-                        {fact.label}
-                      </Txt>
-                      <Txt v="bodyStrong">{fact.value}</Txt>
-                    </View>
-                  ))}
-                </View>
-              </NativeCard>
-            ))}
-
-            {/* Amenities */}
-            {!!item.amenities?.length && (
-              <NativeCard style={{ gap: 12 }}>
-                <Txt v="h3">Amenities</Txt>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {item.amenities.map((value) => (
-                    <View
-                      key={value}
-                      style={{
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        borderRadius: 999,
-                        backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : c.surface2,
-                        borderWidth: 1,
-                        borderColor: isDark ? 'rgba(99,102,241,0.3)' : c.line,
-                      }}
-                    >
-                      <Txt v="small" style={{ fontWeight: '600' }}>
-                        {readableValue(value)}
-                      </Txt>
-                    </View>
-                  ))}
-                </View>
-              </NativeCard>
-            )}
-
-            {!item.deletedAt && (item.photoUrls?.length ?? 0) < 50 && (
-              <Button
-                title="Add property photo"
-                disabled={!canEdit || savingCover || extractingPhotos}
-                variant="secondary"
-                loading={uploadingPhoto}
-                onPress={addPropertyPhoto}
-              />
-            )}
-            {!item.deletedAt && canEdit && (
-              <NativePropertyMedia
-                key={item.id}
-                extractionOnly
-                photos={item.photoUrls ?? []}
-                disabled={uploadingPhoto || savingCover}
-                onUploading={setExtractingPhotos}
-                onAddExtracted={addExtractedPhotos}
-              />
-            )}
-            {/* Photos & Videos */}
-            {!!item.agentCoverPhotoUrl && (
-              <NativeCard style={{ gap: 8 }}>
-                <Txt v="h3">Property cover photo</Txt>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Preview property cover photo"
-                  onPress={() => setMediaPreview({ url: item.agentCoverPhotoUrl!, label: 'Property cover photo' })}
-                >
-                  <Image
-                    source={{ uri: item.agentCoverPhotoUrl }}
-                    contentFit="contain"
-                    style={{ width: '100%', height: 230, borderRadius: 14 }}
-                    accessibilityLabel="Property cover photo"
+                {(item.videoUrls ?? []).map((uri) => (
+                  <Button
+                    key={uri}
+                    title="▶ Watch Property Video"
+                    variant="secondary"
+                    onPress={() => setMediaPreview({ url: uri, video: true, label: 'Property video' })}
                   />
-                </Pressable>
-              </NativeCard>
-            )}
-            {(item.photoUrls ?? []).map((uri, index) => (
-              <View key={uri} style={{ gap: 6 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Preview property photo ${index + 1}`}
-                  onPress={() => setMediaPreview({ url: uri, label: `Property photo ${index + 1}` })}
-                >
-                  <Image source={{ uri }} contentFit="cover" style={{ width: '100%', height: 230, borderRadius: 14 }} />
-                </Pressable>
-                {item.agentCoverPhotoUrl === uri && <Txt v="caption">Agent cover photo</Txt>}
-                {canSetAgentCover && shareablePropertyPhotoUrls([uri]).length > 0 && (
+                ))}
+
+                {/* Notes */}
+                <Button
+                  title="Share using another app"
+                  variant="secondary"
+                  onPress={() => {
+                    if (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length) setShareExternally(true);
+                    else void Share.share({ message: clientPropertyShare(item) }).catch((e) => toast.error(errorMessage(e)));
+                  }}
+                />
+                {item.notes && (
+                  <NativeCard style={{ gap: 8 }}>
+                    <Txt v="h3">Notes</Txt>
+                    <Txt color="muted">{item.notes}</Txt>
+                  </NativeCard>
+                )}
+
+                {/* Source Audit & Verification Details */}
+                <NativeCard style={{ gap: 8 }}>
+                  <Txt v="title">Audit Trail & Sync</Txt>
+                  <Txt v="caption" color="muted">
+                    Source: {readableValue(item.sourceType)} · Revision {item.revision}
+                  </Txt>
+                  <Txt v="caption" color="muted">
+                    Last modified: {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}
+                  </Txt>
+                </NativeCard>
+
+                {item.sourceEntry && (
                   <>
-                    <Button
-                      title={item.agentCoverPhotoUrl === uri ? 'Remove agent cover photo' : `Set photo ${index + 1} as agent cover`}
-                      variant="secondary"
-                      disabled={savingCover || uploadingPhoto || extractingPhotos}
-                      onPress={() => void setAgentCover(item.agentCoverPhotoUrl === uri ? null : uri)}
-                    />
+                    <Txt v="h3">Original Import Source</Txt>
+                    {item.sourceEntry.batch?.id && (item.pageNo || item.sourceEntry.batch.sourceType === 'IMAGE') && (
+                      <SourceImage
+                        uri={`${API_URL}/imports/${item.sourceEntry.batch?.id}/source?${item.pageNo ? `pageNo=${item.pageNo}&` : ''}entryId=${item.sourceEntry.id}`}
+                        token={authStore.get()?.accessToken}
+                      />
+                    )}
+                    <NativeCard style={{ gap: 8 }}>
+                      <Txt v="caption" color="muted">
+                        {item.sourceType === 'PDF_REGISTER' ? 'Register' : item.sourceType?.replace(/_/g, ' ')}
+                        {item.pageNo ? ` · Page ${item.pageNo}` : ''}
+                      </Txt>
+                      {item.sourceEntry.rawText !== item.notes && (
+                        <Txt v="small" color="muted">
+                          {item.sourceEntry.rawText}
+                        </Txt>
+                      )}
+                      <Button
+                        title="Open source review"
+                        variant="secondary"
+                        onPress={() => router.push(`/import-review/${item.sourceEntry?.batch?.id}` as any)}
+                      />
+                    </NativeCard>
                   </>
                 )}
               </View>
-            ))}
-
-            {(item.videoUrls ?? []).map((uri) => (
-              <Button
-                key={uri}
-                title="▶ Watch Property Video"
-                variant="secondary"
-                onPress={() => setMediaPreview({ url: uri, video: true, label: 'Property video' })}
-              />
-            ))}
-
-            {/* Notes */}
-            <Button
-              title="Share using another app"
-              variant="secondary"
-              onPress={() => {
-                if (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length) setShareExternally(true);
-                else void Share.share({ message: clientPropertyShare(item) }).catch((e) => toast.error(errorMessage(e)));
-              }}
-            />
-            {item.notes && (
-              <NativeCard style={{ gap: 8 }}>
-                <Txt v="h3">Notes</Txt>
-                <Txt color="muted">{item.notes}</Txt>
-              </NativeCard>
-            )}
-
-            {/* Source Audit & Verification Details */}
-            <NativeCard style={{ gap: 8 }}>
-              <Txt v="title">Audit Trail & Sync</Txt>
-              <Txt v="caption" color="muted">
-                Source: {readableValue(item.sourceType)} · Revision {item.revision}
-              </Txt>
-              <Txt v="caption" color="muted">
-                Last modified: {formatUiDateTime(new Date(item.updatedAt), { hour: '2-digit', minute: '2-digit' })}
-              </Txt>
-            </NativeCard>
-
-            {item.sourceEntry && (
-              <>
-                <Txt v="h3">Original Import Source</Txt>
-                {item.sourceEntry.batch?.id && (item.pageNo || item.sourceEntry.batch.sourceType === 'IMAGE') && (
-                  <SourceImage
-                    uri={`${API_URL}/imports/${item.sourceEntry.batch?.id}/source?${item.pageNo ? `pageNo=${item.pageNo}&` : ''}entryId=${item.sourceEntry.id}`}
-                    token={authStore.get()?.accessToken}
-                  />
-                )}
-                <NativeCard style={{ gap: 8 }}>
-                  <Txt v="caption" color="muted">
-                    {item.sourceType === 'PDF_REGISTER' ? 'Register' : item.sourceType?.replace(/_/g, ' ')}
-                    {item.pageNo ? ` · Page ${item.pageNo}` : ''}
-                  </Txt>
-                  {item.sourceEntry.rawText !== item.notes && (
-                    <Txt v="small" color="muted">
-                      {item.sourceEntry.rawText}
-                    </Txt>
-                  )}
-                  <Button title="Open source review" variant="secondary" onPress={() => router.push(`/import-review/${item.sourceEntry?.batch?.id}` as any)} />
-                </NativeCard>
-              </>
-            )}
-</View>
             </View>
           </>
         )}
@@ -814,9 +836,14 @@ export default function PropertyDetail() {
             </TouchableOpacity>
           ) : null}
 
-          <Button title={compactFooter ? undefined : 'Share'} accessibilityLabel="Share property" icon={compactFooter ? <Share2 size={20} color={c.fg} /> : undefined} variant="secondary" style={{ flex: 1, minWidth: compactFooter ? 48 : 64, height: 48, borderRadius: 9, paddingHorizontal: 8 }} onPress={() => setShareWithLead(true)} />
-
-
+          <Button
+            title={compactFooter ? undefined : 'Share'}
+            accessibilityLabel="Share property"
+            icon={compactFooter ? <Share2 size={20} color={c.fg} /> : undefined}
+            variant="secondary"
+            style={{ flex: 1, minWidth: compactFooter ? 48 : 64, height: 48, borderRadius: 9, paddingHorizontal: 8 }}
+            onPress={() => setShareWithLead(true)}
+          />
 
           <Button
             title={compactFooter ? undefined : 'Edit'}
@@ -826,14 +853,33 @@ export default function PropertyDetail() {
             style={{ flex: 1, minWidth: compactFooter ? 48 : 56, height: 48, borderRadius: 9, paddingHorizontal: 8 }}
             onPress={() => router.push(`/inventory-edit?id=${id}` as any)}
           />
-          <IconBtn accessibilityLabel="More property actions" onPress={() => setMoreActionsOpen(true)}><MoreHorizontal size={20} color={c.fg} /></IconBtn>
+          <IconBtn accessibilityLabel="More property actions" onPress={() => setMoreActionsOpen(true)}>
+            <MoreHorizontal size={20} color={c.fg} />
+          </IconBtn>
         </View>
       )}
       <Sheet open={moreActionsOpen} onClose={() => setMoreActionsOpen(false)} title="Property actions">
-        {item && <>
-          {canEdit && <Button title="Move" variant="secondary" onPress={() => { setMoreActionsOpen(false); router.push({ pathname: '/inventory-edit', params: { id, move: '1' } }); }} />}
-          <NativeInventoryRecordActions item={item} edit={false} inline onOpen={() => setMoreActionsOpen(false)} onArchived={() => goBack('/(broker)/inventory')} />
-        </>}
+        {item && (
+          <>
+            {canEdit && item?.detailAccessMode !== 'HALF' && (
+              <Button
+                title="Move"
+                variant="secondary"
+                onPress={() => {
+                  setMoreActionsOpen(false);
+                  router.push({ pathname: '/inventory-edit', params: { id, move: '1' } });
+                }}
+              />
+            )}
+            <NativeInventoryRecordActions
+              item={item}
+              edit={false}
+              inline
+              onOpen={() => setMoreActionsOpen(false)}
+              onArchived={() => goBack('/(broker)/inventory')}
+            />
+          </>
+        )}
       </Sheet>
 
       {/* 1-Tap Quick Assignee Selection Sheet */}

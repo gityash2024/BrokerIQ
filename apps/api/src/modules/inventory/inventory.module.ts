@@ -4,6 +4,8 @@ import { TodayController } from './today.controller';
 import { BrokerRequirementsController } from './requirements.controller';
 import { InventoryController } from './inventory.controller';
 import { InventoryGalleryController, PublicInventoryGalleryController } from './inventory-gallery.controller';
+import { InventoryHalfMediaController } from './inventory-half-media.controller';
+import { InventoryHalfMediaService } from './inventory-half-media.service';
 import { InventoryAccessService } from './inventory-access.service';
 import { InventoryOwnerController, OwnerPropertiesController } from './inventory-owner.controller';
 import { InventoryOwnerService } from './inventory-owner.service';
@@ -14,6 +16,7 @@ import { PrismaModule } from '../../prisma/prisma.service';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    InventoryHalfMediaController,
     InventoryOverviewController,
     InventoryOwnerController,
     OwnerPropertiesController,
@@ -23,7 +26,7 @@ import { PrismaModule } from '../../prisma/prisma.service';
     InventoryGalleryController,
     PublicInventoryGalleryController,
   ],
-  providers: [InventoryService, InventoryAccessService, InventoryOwnerService, SurveyWhatsAppService],
+  providers: [InventoryHalfMediaService, InventoryService, InventoryAccessService, InventoryOwnerService, SurveyWhatsAppService],
   exports: [InventoryService],
 })
 export class InventoryModule {}

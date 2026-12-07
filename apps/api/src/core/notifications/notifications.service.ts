@@ -1,3 +1,4 @@
+import { presentNotification } from './notification-presentation';
 import { ROLE_PERMISSIONS_MARKER, storedRolePermissions } from '@brokeriq/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma, type Notification } from '@prisma/client';
@@ -74,10 +75,12 @@ export class NotificationsService {
         },
         select: { id: true, role: true, delegatedPermissions: true },
       })
-    ).filter((user) => {
-      const grants = storedRolePermissions(user.role, user.delegatedPermissions);
-      return !grants || ((!inbox || grants.includes('inbox:view')) && (!lead || grants.includes('leads:view')));
-    }).map(({ id }) => id);
+    )
+      .filter((user) => {
+        const grants = storedRolePermissions(user.role, user.delegatedPermissions);
+        return !grants || ((!inbox || grants.includes('inbox:view')) && (!lead || grants.includes('leads:view')));
+      })
+      .map(({ id }) => id);
     if (!ids.length) return;
     const notes = await this.prisma.notification.createManyAndReturn({
       data: ids.map((userId) => ({
@@ -112,6 +115,7 @@ export class NotificationsService {
 
   /** Dispatch a previously committed outbox notification without inserting it again. */
   async dispatchSaved(note: Notification, delivery: 'all' | 'web' | 'mobile' = 'all') {
+    note = presentNotification(note);
     const common = { ...((note.data as Record<string, unknown>) ?? {}), link: note.link, kind: note.kind };
     const recipients = { [note.userId]: { notificationId: note.id, recipientUserId: note.userId } };
     if (delivery === 'mobile') {
