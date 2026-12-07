@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); tree = null; });
 async function press(label: string) { await act(async () => { await tree.root.findByProps({ accessibilityLabel: label }).props.onPress(); }); }
-const privateUri = '/media/f/whatsappattachment/org-a/opaque';
+const privateUri = '/media/f/scan/org-a/202612/opaque';
 function render(type: string, onOpen = jest.fn()) { act(() => { tree = create(<InboxAttachmentPlayer uri={privateUri} type={type} outgoing={false} onOpen={onOpen} />); }); return onOpen; }
 
 it('refreshes access through authenticated metadata and passes the latest token only in the native header', async () => {
@@ -43,8 +43,17 @@ it('refreshes access through authenticated metadata and passes the latest token 
   expect(mockAssert).toHaveBeenCalled();
   mockApi.mockClear();
   await expect(prepareInboxPlayback('https://provider.test/voice.ogg')).resolves.toEqual({ uri: 'https://provider.test/voice.ogg' });
+  await expect(prepareInboxPlayback('https://other.test/api/media/f/scan/org-a/202612/voice')).resolves.toEqual({ uri: 'https://other.test/api/media/f/scan/org-a/202612/voice' });
   expect(mockApi).not.toHaveBeenCalled();
   await expect(prepareInboxPlayback('javascript:alert(1)')).rejects.toThrow('not supported');
+});
+it('retains authenticated playback for outgoing WhatsApp and existing chat attachments', async () => {
+  for (const bucket of ['whatsappattachment', 'chat']) {
+    const uri = `/media/f/${bucket}/org-a/202612/outgoing-voice`;
+    await expect(prepareInboxPlayback(uri)).resolves.toEqual({ uri: 'https://api.brokeriq.test/api' + uri, headers: { Authorization: 'Bearer token-before-refresh' } });
+    expect(mockApi).toHaveBeenCalledWith(uri + '?render=info', expect.anything());
+    await expect(prepareInboxPlayback(uri, true)).resolves.toEqual({ uri: 'https://api.brokeriq.test/api' + uri + '?render=playback', headers: { Authorization: 'Bearer token-before-refresh' } });
+  }
 });
 it('plays voice notes inline, provides seek/pause and stops on leaving the chat', async () => {
   const open = render('AUDIO');

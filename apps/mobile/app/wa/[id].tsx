@@ -208,7 +208,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
   }
   async function openAttachment(uri: string) {
     const path = privateMediaPath(uri, API_URL);
-    if (!path || !/^\/media\/f\/(chat|whatsappattachment)\//.test(path)) {
+    if (!path || !/^\/media\/f\/(scan|chat|whatsappattachment)\//.test(path)) {
       if (/^https:\/\//.test(uri)) await Linking.openURL(uri);
       return;
     }

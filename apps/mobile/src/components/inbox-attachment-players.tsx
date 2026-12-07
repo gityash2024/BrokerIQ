@@ -25,7 +25,7 @@ function claimPlayback(pause: () => void) {
 export async function prepareInboxPlayback(uri: string, compatible = false): Promise<MediaSource> {
   const owner = captureAccountContext();
   const path = privateMediaPath(uri, API_URL);
-  if (path && /^\/media\/f\/(chat|whatsappattachment)\//.test(path)) {
+  if (path && /^\/media\/f\/(scan|chat|whatsappattachment)\//.test(path)) {
     await api<MediaInfo>(`${path}${path.includes('?') ? '&' : '?'}render=info`, { ownerContext: owner });
     assertAccountContext(owner);
     const token = authStore.get()?.accessToken;
@@ -206,7 +206,7 @@ function InboxDocumentPreview({ uri }: { uri: string }) {
     let active = true;
     const owner = captureAccountContext();
     setError(''); setPreview(null); setText(null);
-    if (!path || !/^\/media\/f\/(chat|whatsappattachment)\//.test(path)) {
+    if (!path || !/^\/media\/f\/(scan|chat|whatsappattachment)\//.test(path)) {
       setError('Preview is unavailable for this file. You can save or share the original.');
       return;
     }
