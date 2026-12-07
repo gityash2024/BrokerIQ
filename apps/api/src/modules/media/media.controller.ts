@@ -29,6 +29,7 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { renderKyc } from '../../core/media/kyc-render';
 import { compatibleInboxPlayback } from './inbox-playback';
+import { inboxDocumentText } from './inbox-document';
 
 /** Upload + serve endpoints for the self-hosted media store (MEDIA_ROOT). */
 @ApiExcludeController()
@@ -150,6 +151,7 @@ export class MediaController {
     const chatMedia = isPrivate && ['chat', 'whatsappattachment', 'scan'].includes(p.kind);
     // Metadata and PDF pages use the same firm/assignment authorization as the original bytes.
     if (chatMedia && render === 'info') return res.json({ contentType, bytes: body.length });
+    if (chatMedia && render === 'text') return res.json(inboxDocumentText(contentType, body));
     if (chatMedia && render === 'page') {
       if (contentType.split(';')[0].trim() !== 'application/pdf') throw new BadRequestException('Page preview requires a PDF attachment');
       return res.json(await renderKyc({ contentType: 'application/pdf', body }, page));
