@@ -22,7 +22,7 @@ function claimPlayback(pause: () => void) {
 }
 
 /** The API request refreshes expired sessions before native players receive the current header. */
-export async function prepareInboxPlayback(uri: string): Promise<MediaSource> {
+export async function prepareInboxPlayback(uri: string, compatible = false): Promise<MediaSource> {
   const owner = captureAccountContext();
   const path = privateMediaPath(uri, API_URL);
   if (path && /^\/media\/f\/(chat|whatsappattachment)\//.test(path)) {
@@ -30,7 +30,7 @@ export async function prepareInboxPlayback(uri: string): Promise<MediaSource> {
     assertAccountContext(owner);
     const token = authStore.get()?.accessToken;
     if (!token) throw new Error('Sign in again to play this attachment.');
-    return { uri: API_URL + path, headers: { Authorization: `Bearer ${token}` } };
+    return { uri: API_URL + path + (compatible ? `${path.includes('?') ? '&' : '?'}render=playback` : ''), headers: { Authorization: `Bearer ${token}` } };
   }
   if (!path && /^https:\/\//i.test(uri)) return { uri };
   throw new Error('This attachment address is not supported.');
@@ -70,11 +70,11 @@ function InboxAudio({ uri, outgoing, onOpen }: AttachmentProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
-  const alive = useRef(true), trackWidth = useRef(1), generation = useRef(0);
+  const alive = useRef(true), trackWidth = useRef(1), generation = useRef(0), compatible = useRef(false);
   const pause = useCallback(() => { generation.current++; try { player.pause(); } catch {} }, [player]);
   usePlaybackCleanup(pause);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  useEffect(() => { if (status.error) setError('Audio could not be played. Retry or save the attachment.'); }, [status.error]);
+  useEffect(() => { if (status.error) { compatible.current = true; setError('Audio could not be played. Retry or save the attachment.'); } }, [status.error]);
   async function toggle() {
     if (busy) return;
     if (status.playing) return player.pause();
@@ -82,7 +82,7 @@ function InboxAudio({ uri, outgoing, onOpen }: AttachmentProps) {
     setBusy(true);
     try {
       if (!loaded || error) {
-        const source = await prepareInboxPlayback(uri);
+        const source = await prepareInboxPlayback(uri, compatible.current);
         if (!alive.current || ticket !== generation.current) return;
         player.replace(source);
         setLoaded(true);
@@ -137,13 +137,13 @@ function InboxVideo({ uri, outgoing, onOpen }: AttachmentProps) {
   const { width } = useWindowDimensions();
   const player = useVideoPlayer(null);
   const [started, setStarted] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const alive = useRef(true), generation = useRef(0);
+  const alive = useRef(true), generation = useRef(0), compatible = useRef(false);
   const pause = useCallback(() => { generation.current++; try { player.pause(); } catch {} }, [player]);
   usePlaybackCleanup(pause);
   useEffect(() => {
     alive.current = true;
     const status = player.addListener('statusChange', (event) => {
-      if (event.status === 'error') setError('Video could not be played. Retry or save the attachment.');
+      if (event.status === 'error') { compatible.current = true; setError('Video could not be played. Retry or save the attachment.'); }
     });
     const playing = player.addListener('playingChange', (event) => { if (event.isPlaying) claimPlayback(pause); });
     return () => { alive.current = false; status.remove(); playing.remove(); };
@@ -153,9 +153,10 @@ function InboxVideo({ uri, outgoing, onOpen }: AttachmentProps) {
     const ticket = ++generation.current;
     setBusy(true);
     try {
-      const source = await prepareInboxPlayback(uri);
+      const source = await prepareInboxPlayback(uri, compatible.current);
       if (!alive.current || ticket !== generation.current) return;
-      await player.replaceAsync({ ...source, useCaching: false });
+      try { await player.replaceAsync({ ...source, useCaching: false }); }
+      catch (reason) { compatible.current = true; throw reason; }
       if (!alive.current || ticket !== generation.current) return;
       setStarted(true); setError('');
       claimPlayback(pause); player.play();

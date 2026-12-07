@@ -70,6 +70,13 @@ it('retains retry without opening a browser when authentication fails', async ()
   await press('Retry audio attachment');
   expect(mockAudio.play).toHaveBeenCalledTimes(1);
 });
+it('retries a native codec error through authenticated compatibility playback', async () => {
+  mockStatus.error = 'Decoder does not support this format';
+  const open = render('AUDIO');
+  await press('Retry audio attachment');
+  expect(mockAudio.replace).toHaveBeenCalledWith({ uri: 'https://api.brokeriq.test/api' + privateUri + '?render=playback', headers: { Authorization: 'Bearer token-before-refresh' } });
+  expect(open).not.toHaveBeenCalled();
+});
 it('does not start pending audio after unmount', async () => {
   let resolve: any;
   mockApi.mockImplementation(() => new Promise((done) => { resolve = done; }));
