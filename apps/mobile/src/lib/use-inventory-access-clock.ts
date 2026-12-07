@@ -10,7 +10,7 @@ export function useInventoryAccessClock(items: readonly LedgerItem[]) {
   const deadline = Math.min(...deadlines);
   useEffect(() => {
     const refresh = () => tick((value) => value + 1);
-    const timer = Number.isFinite(deadline) && deadline > Date.now() ? setTimeout(refresh, Math.min(2147483647, deadline - Date.now() + 1)) : undefined;
+    const timer = Number.isFinite(deadline) ? setTimeout(refresh, Math.max(0, Math.min(2147483647, deadline - Date.now() + 1))) : undefined;
     const subscription = AppState.addEventListener('change', refresh);
     return () => {
       clearTimeout(timer);

@@ -1,0 +1,275 @@
+$ next build
+▲ Next.js 16.3.6 (Turbopack)
+✓ Running next.config.ts took 13ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.0s
+  Running TypeScript ...
+  Finished TypeScript in 2.4s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/175) ...
+  Generating static pages using 9 workers (43/175)
+  Generating static pages using 9 workers (87/175)
+  Generating static pages using 9 workers (131/175)
+✓ Generating static pages using 9 workers (175/175) in 1295ms
+Turbopack build encountered 1 warning:
+./apps/web/src/lib/release.ts:10:24
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 8 |[0m ...
+  [90m 9 |[0m ...se(
+[33m[1m>[0m [90m10 |[0m ...ess.env.[33mBROKERIQ_RELEASE_MANIFEST[0m || resolve(process.cwd(), [32m'../../release-manifest.jso..[0m.
+  [90m   |[0m    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m11 |[0m ...
+  [90m12 |[0m ...
+  [90m13 |[0m ...[32moduction'[0m) [36mthrow[0m [36mnew[0m [33mError[0m([32m'Verified release manifest missing or invalid'[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./apps/web/src/lib/release.ts
+    ./apps/web/src/app/release.json/route.ts
+
+  Server Component:
+    ./apps/web/src/lib/release.ts
+    ./apps/web/src/app/(site)/page.tsx
+
+
+  Finalizing page optimization ...
+
+Route (app)                                  Revalidate  Expire
+┌ ƒ /
+├ ○ /_not-found                                      2m      1y
+├ ○ /account                                         2m      1y
+├ ○ /account-deletion                                2m      1y
+├ ○ /account/agreements                              2m      1y
+├ ○ /account/agreements/new                          2m      1y
+├ ○ /account/enquiries                               2m      1y
+├ ○ /account/feedback                                2m      1y
+├ ○ /account/flatmates                               2m      1y
+├ ○ /account/invite                                  2m      1y
+├ ○ /account/listings                                2m      1y
+├ ƒ /account/listings/[id]/edit
+├ ○ /account/listings/new                            2m      1y
+├ ○ /account/messages                                2m      1y
+├ ○ /account/notifications                           2m      1y
+├ ○ /account/privacy                                 2m      1y
+├ ○ /account/profile                                 2m      1y
+├ ○ /account/rent                                    2m      1y
+├ ○ /account/requirements                            2m      1y
+├ ○ /account/saved                                   2m      1y
+├ ○ /account/searches                                2m      1y
+├ ○ /account/visits                                  2m      1y
+├ ○ /admin                                           2m      1y
+├ ○ /admin/activity                                  2m      1y
+├ ○ /admin/amenities                                 2m      1y
+├ ○ /admin/audit                                     2m      1y
+├ ○ /admin/blocklist                                 2m      1y
+├ ○ /admin/blog                                      2m      1y
+├ ○ /admin/broadcasts                                2m      1y
+├ ○ /admin/broker-invites                            2m      1y
+├ ○ /admin/brokers                                   2m      1y
+├ ƒ /admin/brokers/[id]/connectors
+├ ○ /admin/builders                                  2m      1y
+├ ƒ /admin/business
+├ ƒ /admin/business/[resource]/[id]
+├ ○ /admin/chat-reports                              2m      1y
+├ ○ /admin/content                                   2m      1y
+├ ○ /admin/coupons                                   2m      1y
+├ ○ /admin/enquiries                                 2m      1y
+├ ○ /admin/faqs                                      2m      1y
+├ ○ /admin/feedback                                  2m      1y
+├ ○ /admin/health                                    2m      1y
+├ ○ /admin/homepage                                  2m      1y
+├ ƒ /admin/homepage/[id]/edit
+├ ○ /admin/inventory                                 2m      1y
+├ ƒ /admin/inventory/[id]
+├ ƒ /admin/inventory/[id]/edit
+├ ƒ /admin/inventory/[id]/publish
+├ ○ /admin/inventory/directory                       2m      1y
+├ ○ /admin/inventory/new                             2m      1y
+├ ○ /admin/kyc                                       2m      1y
+├ ○ /admin/listings                                  2m      1y
+├ ○ /admin/localities                                2m      1y
+├ ○ /admin/locality-reviews                          2m      1y
+├ ○ /admin/moderation                                2m      1y
+├ ○ /admin/modules                                   2m      1y
+├ ○ /admin/notifications                             2m      1y
+├ ƒ /admin/organic/[view]
+├ ○ /admin/organic/workflows                         2m      1y
+├ ○ /admin/pages                                     2m      1y
+├ ○ /admin/payments                                  2m      1y
+├ ○ /admin/plans                                     2m      1y
+├ ○ /admin/projects                                  2m      1y
+├ ○ /admin/reports                                   2m      1y
+├ ○ /admin/services                                  2m      1y
+├ ○ /admin/settings/app                              2m      1y
+├ ○ /admin/settings/flags                            2m      1y
+├ ○ /admin/settings/integrations                     2m      1y
+├ ○ /admin/subscriptions                             2m      1y
+├ ○ /admin/support                                   2m      1y
+├ ○ /admin/system                                    2m      1y
+├ ○ /admin/team                                      2m      1y
+├ ƒ /admin/team/[id]
+├ ƒ /admin/team/[id]/permissions
+├ ○ /admin/team/leaderboard                          2m      1y
+├ ○ /admin/team/time-logging                         2m      1y
+├ ○ /admin/templates                                 2m      1y
+├ ○ /admin/user-data                                 2m      1y
+├ ƒ /admin/user-data/[id]
+├ ○ /admin/users                                     2m      1y
+├ ○ /admin/visit-verification                        2m      1y
+├ ○ /blog                                            2m      1y
+├ ƒ /blog/[slug]
+├ ○ /broker                                          2m      1y
+├ ○ /broker/activity                                 2m      1y
+├ ○ /broker/agreements                               2m      1y
+├ ○ /broker/agreements/new                           2m      1y
+├ ○ /broker/analytics                                2m      1y
+├ ○ /broker/automations                              2m      1y
+├ ƒ /broker/automations/[id]/edit
+├ ○ /broker/automations/new                          2m      1y
+├ ○ /broker/billing                                  2m      1y
+├ ○ /broker/campaigns                                2m      1y
+├ ƒ /broker/campaigns/[id]
+├ ○ /broker/campaigns/new                            2m      1y
+├ ○ /broker/connectors                               2m      1y
+├ ○ /broker/deals                                    2m      1y
+├ ƒ /broker/deals/[id]/edit
+├ ○ /broker/deals/new                                2m      1y
+├ ○ /broker/feedback                                 2m      1y
+├ ○ /broker/follow-ups                               2m      1y
+├ ○ /broker/imports                                  2m      1y
+├ ƒ /broker/imports/[id]
+├ ○ /broker/inbox                                    2m      1y
+├ ○ /broker/inventory                                2m      1y
+├ ƒ /broker/inventory/[id]
+├ ƒ /broker/inventory/[id]/edit
+├ ƒ /broker/inventory/[id]/publish
+├ ○ /broker/inventory/data                           2m      1y
+├ ○ /broker/inventory/directory                      2m      1y
+├ ○ /broker/inventory/new                            2m      1y
+├ ○ /broker/inventory/pdf                            2m      1y
+├ ○ /broker/invite-brokers                           2m      1y
+├ ○ /broker/invoices                                 2m      1y
+├ ○ /broker/invoices/new                             2m      1y
+├ ○ /broker/kyc                                      2m      1y
+├ ○ /broker/leads                                    2m      1y
+├ ƒ /broker/leads/[id]
+├ ƒ /broker/leads/[id]/photos
+├ ○ /broker/leads/new                                2m      1y
+├ ○ /broker/leads/requirements                       2m      1y
+├ ƒ /broker/leads/requirements/[id]/convert
+├ ƒ /broker/leads/requirements/[id]/edit
+├ ○ /broker/leads/requirements/new                   2m      1y
+├ ○ /broker/listings                                 2m      1y
+├ ƒ /broker/listings/[id]/edit
+├ ○ /broker/listings/new                             2m      1y
+├ ○ /broker/network                                  2m      1y
+├ ○ /broker/notifications                            2m      1y
+├ ○ /broker/onboarding                               2m      1y
+├ ○ /broker/owners                                   2m      1y
+├ ○ /broker/performance                              2m      1y
+├ ○ /broker/pipeline                                 2m      1y
+├ ○ /broker/privacy                                  2m      1y
+├ ○ /broker/publications                             2m      1y
+├ ○ /broker/reports                                  2m      1y
+├ ○ /broker/reviews                                  2m      1y
+├ ○ /broker/scanner                                  2m      1y
+├ ○ /broker/scanner/listing-drafts                   2m      1y
+├ ○ /broker/settings                                 2m      1y
+├ ○ /broker/team                                     2m      1y
+├ ƒ /broker/team/[id]
+├ ƒ /broker/team/[id]/permissions
+├ ○ /broker/team/invite                              2m      1y
+├ ○ /broker/team/leaderboard                         2m      1y
+├ ○ /broker/team/time-logging                        2m      1y
+├ ○ /broker/tokens                                   2m      1y
+├ ○ /broker/upcoming                                 2m      1y
+├ ○ /broker/visits                                   2m      1y
+├ ○ /broker/visits/maps                              2m      1y
+├ ○ /broker/visits/new                               2m      1y
+├ ○ /broker/whatsapp-broadcast                       2m      1y
+├ ƒ /brokers
+├ ƒ /brokers/[slug]
+├ ƒ /buy
+├ ƒ /card/[slug]
+├ ○ /commercial                                      2m      1y
+├ ○ /compare                                         2m      1y
+├ ○ /contact                                         2m      1y
+├ ○ /feedback                                        2m      1y
+├ ƒ /feedback/[id]
+├ ○ /for-brokers                                     2m      1y
+├ ○ /forgot                                          2m      1y
+├ ○ /guides                                          2m      1y
+├ ○ /help                                            2m      1y
+├ ƒ /i/[token]
+├ ƒ /invite/[token]
+├ ○ /localities                                      2m      1y
+├ ƒ /locality/[slug]
+├ ○ /login                                           2m      1y
+├ ○ /manifest.webmanifest
+├ ○ /notification                                    2m      1y
+├ ƒ /o/[token]
+├ ○ /owner                                           2m      1y
+├ ƒ /p/[slug]
+├ ƒ /pay/[token]
+├ ƒ /photos/[token]
+├ ƒ /plots
+├ ○ /post-property                                   2m      1y
+├ ○ /projects                                        2m      1y
+├ ƒ /projects/[slug]
+├ ƒ /property/[slug]
+├ ƒ /release.json
+├ ○ /rent                                            2m      1y
+├ ƒ /rent/[slug]
+├ ○ /robots.txt
+├ ƒ /s/[code]
+├ ƒ /shortlist/[token]
+├ ƒ /sign/[token]
+├ ○ /signup                                          2m      1y
+├ ○ /sitemap.xml                                     1h      1y
+├ ○ /tools                                           2m      1y
+├ ○ /tools/fair-rent                                 2m      1y
+├ ○ /user                                            2m      1y
+├ ○ /user/account                                    2m      1y
+├ ○ /user/account/activity                           2m      1y
+├ ○ /user/account/agreements                         2m      1y
+├ ○ /user/account/agreements/new                     2m      1y
+├ ○ /user/account/enquiries                          2m      1y
+├ ○ /user/account/feedback                           2m      1y
+├ ○ /user/account/flatmates                          2m      1y
+├ ○ /user/account/invite                             2m      1y
+├ ○ /user/account/listings                           2m      1y
+├ ƒ /user/account/listings/[id]/edit
+├ ○ /user/account/listings/new                       2m      1y
+├ ○ /user/account/messages                           2m      1y
+├ ○ /user/account/notifications                      2m      1y
+├ ○ /user/account/privacy                            2m      1y
+├ ○ /user/account/profile                            2m      1y
+├ ○ /user/account/rent                               2m      1y
+├ ○ /user/account/requirements                       2m      1y
+├ ○ /user/account/saved                              2m      1y
+├ ○ /user/account/searches                           2m      1y
+├ ○ /user/account/visits                             2m      1y
+├ ƒ /user/brokers
+├ ƒ /user/brokers/[slug]
+├ ○ /user/commercial                                30s      1y
+├ ○ /user/localities                                 2m      1y
+├ ƒ /user/locality/[slug]
+├ ○ /user/post-property                              2m      1y
+├ ƒ /user/property/[slug]
+└ ○ /user/search                                    30s      1y
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

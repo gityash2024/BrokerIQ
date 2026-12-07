@@ -167,6 +167,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
             } else {
               initial.canEdit = fresh.canEdit;
               initial.detailAccessMode = fresh.detailAccessMode;
+              initial.detailAccessExpiresAt = fresh.detailAccessExpiresAt;
             }
           }
           draftId.current = draft.id;

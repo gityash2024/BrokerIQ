@@ -18,8 +18,8 @@
     "finalProductReview": "PENDING",
     "physicalAndroid": "PENDING",
     "providers": "PENDING",
-    "load100Sessions": "PENDING",
-    "soakTwoHours": "PENDING",
+    "load100Sessions": "PASSED_ISOLATED_LOCAL",
+    "soakTwoHours": "RUNNING_ISOLATED_LOCAL",
     "productionCutover": "PENDING"
   },
   "modules": [
@@ -1675,5 +1675,18 @@
     "state": "IN_PROGRESS",
     "reason": "New APK must verify current server Half capability before grant or approval so prepublication on old API cannot silently create Full grants",
     "oldClientRecovery": "Retain privacy-aware API while reverting Web/APK only; never restore Half-unaware Build132 API after Half records exist"
+  },
+  "sharingExpiryAcceptance": {
+    "webCapability": "ACTUAL_390_ZERO_HALF_POST_ON_UNSUPPORTED_SERVER",
+    "webDetails": "ACTUAL_390_EXPIRED_PRIVATE_CACHE_HIDDEN_ON_503",
+    "webSurveyFolder": "ACTUAL_390_EXPIRED_ROW_HIDDEN_ON_503",
+    "nativeEditor": "ACTUAL_360_CURRENT_METRO_SOURCE_OFFLINE_EXPIRED_FORM_HIDDEN",
+    "nativeTests": {
+      "suites": 52,
+      "passed": 287
+    },
+    "evidence": "evidence/sharing-expiry-review.md",
+    "signedArtifact": "PENDING",
+    "physicalDevice": "PENDING"
   }
 }

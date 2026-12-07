@@ -1,5 +1,6 @@
 import { SectorDelegation } from '@/components/sector-delegation';
-import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
+import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, FlatList, Linking, Pressable, ScrollView, Switch, View, useWindowDimensions} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -145,8 +146,16 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const canCreate = hasDelegatedAccess(user, 'inventory', 'create');
   const surveySector = survey && path[0]?.key && path[0].key !== '__unset__' && kind !== 'CUSTOM' ? path[0].key : undefined;
   const surveyCustomFolderId = kind === 'CUSTOM' ? path[0].key : undefined;
+  const cachedRecords = records.data?.pages.flatMap((page) => page.items) ?? [];
+  const accessClock = useInventoryAccessClock(recordActions ? [...cachedRecords, recordActions] : cachedRecords);
+  const expiredIds = new Set(cachedRecords.filter((item) => inventoryAccessNeedsRefresh(item, accessClock)).map((item) => item.id));
+  const visibleRecords = cachedRecords.filter((item) => !expiredIds.has(item.id));
+  const visibleRecordActions = recordActions && !inventoryAccessNeedsRefresh(recordActions, accessClock) ? recordActions : null;
+  useEffect(() => {
+    if (recordActions && !visibleRecordActions) setRecordActions(null);
+  }, [recordActions, visibleRecordActions]);
   const rows: (InventoryFolder | LedgerItem)[] = leaf
-    ? (records.data?.pages.flatMap((page) => page.items) ?? [])
+    ? visibleRecords
     : [...(folders.data?.folders ?? []), ...(folders.data?.extraFolders ?? [])].filter(
         (folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()),
       );
@@ -154,8 +163,12 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
   const bulkScope = JSON.stringify([user?.id, user?.organization?.id, query]);
   const [bulkSelection, setBulkSelection] = useState<{ scope: string; ids: string[] }>({ scope: '', ids: [] });
   const selecting = bulkSelection.scope === bulkScope;
-  const selection = selecting ? bulkSelection.ids : [];
+  const selection = selecting ? bulkSelection.ids.filter((id) => !expiredIds.has(id)) : [];
   const select = (ids: string[]) => setBulkSelection({ scope: bulkScope, ids });
+  const expiredSelection = bulkSelection.ids.filter((id) => expiredIds.has(id)).join('\0');
+  useEffect(() => {
+    if (expiredSelection) setBulkSelection((current) => ({ ...current, ids: current.ids.filter((id) => !expiredSelection.split('\0').includes(id)) }));
+  }, [expiredSelection]);
 
   function setShelf(next: Exclude<InventoryFolderMode, 'REVIEW'>) {
     setMode(next);
@@ -498,9 +511,9 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           />
         )}
       </View>
-      <Sheet open={!!recordActions} onClose={() => setRecordActions(null)} title="Survey actions">
-        {recordActions && (() => {
-          const item = recordActions;
+      <Sheet open={!!visibleRecordActions} onClose={() => setRecordActions(null)} title="Survey actions">
+        {visibleRecordActions && (() => {
+          const item = visibleRecordActions;
           return <View style={{ gap: 10 }}>
                     <Button
                       title="No answer"

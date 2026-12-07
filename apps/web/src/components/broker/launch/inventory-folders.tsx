@@ -6,7 +6,8 @@ import { BudgetInput } from '@/components/ui/budget-input';
 import { ListJump } from '@/components/ui/list-jump';
 import { InventoryBulkActions } from './inventory-bulk-actions';
 import { pushRouteView, useRouteState } from '@/lib/navigation';
-import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
+import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -132,10 +133,18 @@ export function InventoryFoldersPage({
     refetchInterval: (state) => inventoryAccessRefreshInterval(state.state.data?.items ?? []),
   });
   const canEdit = hasDelegatedAccess(user, 'inventory', 'edit');
+  const cachedRecords = records.data?.items ?? [];
+  const accessClock = useInventoryAccessClock(cachedRecords);
+  const expiredIds = new Set(cachedRecords.filter((item) => inventoryAccessNeedsRefresh(item, accessClock)).map((item) => item.id));
+  const visibleRecords = cachedRecords.filter((item) => !expiredIds.has(item.id));
   const bulkScope = JSON.stringify([user?.id, user?.organization?.id, shelf, filter]);
   const [bulkSelection, setBulkSelection] = useState<{ scope: string; ids: string[] }>({ scope: '', ids: [] });
-  const selection = bulkSelection.scope === bulkScope ? bulkSelection.ids : [];
+  const selection = bulkSelection.scope === bulkScope ? bulkSelection.ids.filter((id) => !expiredIds.has(id)) : [];
   const select = (ids: string[]) => setBulkSelection({ scope: bulkScope, ids });
+  const expiredSelection = bulkSelection.ids.filter((id) => expiredIds.has(id)).join('\0');
+  useEffect(() => {
+    if (expiredSelection) setBulkSelection((current) => ({ ...current, ids: current.ids.filter((id) => !expiredSelection.split('\0').includes(id)) }));
+  }, [expiredSelection]);
   const customFolderId = kind === 'CUSTOM' ? path[0].key : undefined;
   const folderMonth = current;
   const sector =
@@ -447,14 +456,14 @@ export function InventoryFoldersPage({
               key={bulkScope}
               selected={selection}
               onSelect={select}
-              pageIds={records.data?.items.filter((item) => item.canEdit !== false).map(({ id }) => id) ?? []}
+              pageIds={visibleRecords.filter((item) => item.canEdit !== false).map(({ id }) => id)}
               filters={{ ...filter, ...shelf }}
               count={records.data?.total ?? 0}
             />
           )}
-          {!records.data?.items.length && <p className="rounded-2xl border border-line p-4 text-muted">No properties match this view.</p>}
+          {!visibleRecords.length && <p className="rounded-2xl border border-line p-4 text-muted">No properties match this view.</p>}
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {records.data?.items.map((item) => (
+            {visibleRecords.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
                 {!!selection.length && item.canEdit !== false && (
                   <label className="flex items-center gap-2 px-4 py-2 text-xs">

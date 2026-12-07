@@ -1,0 +1,9 @@
+$ jest -- --runInBand inventory-access-clock inventory-unit-edit
+PASS src/lib/__tests__/inventory-access-clock.test.tsx
+PASS src/launch/__tests__/inventory-unit-edit.test.tsx
+
+Test Suites: 2 passed, 2 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        1.029 s
+Ran all test suites matching /--runInBand|inventory-access-clock|inventory-unit-edit/i.

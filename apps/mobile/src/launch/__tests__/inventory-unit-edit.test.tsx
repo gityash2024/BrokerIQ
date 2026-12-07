@@ -6,6 +6,7 @@ const { act, create } = require('react-test-renderer');
 let mockParams: any = {};
 let mockUser: any = { id: 'broker', role: 'BROKER_ADMIN' };
 let mockRecord: any;
+let mockDraft: any = null;
 const mockShell = ({ children }: any) => <>{children}</>;
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'af6bf6ba-a606-44ab-a0cf-2c4e260e9d31' }));
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
@@ -29,7 +30,7 @@ jest.mock('@/launch/survey-contact-fields', () => ({ SurveyContactFields: () => 
 jest.mock('@/launch/survey-location-field', () => ({ SurveyLocationField: () => null }));
 jest.mock('@/launch/survey-property-matches', () => ({ SurveyPropertyMatches: () => null }));
 jest.mock('@/launch/inventory-unit-fields', () => ({ InventoryUnitFields: () => null }));
-jest.mock('@/launch/drafts', () => ({ editableDraft: async () => null, getLocalDraft: async () => null, saveDraft: jest.fn(async () => undefined) }));
+jest.mock('@/launch/drafts', () => ({ editableDraft: async () => mockDraft, getLocalDraft: async () => mockDraft, decodeDraft: (draft: any) => ({ ...draft.payload }), saveDraft: jest.fn(async () => undefined) }));
 jest.mock('@/ui', () => {
   const { View, Text } = require('react-native');
   return { Txt: Text, Input: () => null, Button: View, Row: View, Screen: View, Header: View };
@@ -38,6 +39,7 @@ let tree: any;
 afterEach(() => {
   act(() => tree?.unmount());
   jest.clearAllMocks();
+  jest.useRealTimers();
 });
 const renderEditor = async (ownerMode = false) => {
   await act(async () => {
@@ -46,6 +48,7 @@ const renderEditor = async (ownerMode = false) => {
 };
 beforeEach(() => {
   mockParams = {};
+  mockDraft = null;
   mockUser = { id: 'broker', role: 'BROKER_ADMIN' };
   mockRecord = {
     id: 'existing',
@@ -101,4 +104,19 @@ it('Half editing exposes visible numeric values and no hidden address or unit co
   expect(tree.root.findAllByProps({ title: '+ Add unit' })).toHaveLength(0);
   expect(tree.root.findAllByProps({ label: 'House / plot no.' })).toHaveLength(0);
   expect(tree.root.findAllByProps({ label: 'Monthly rent ₹' }).length).toBeGreaterThan(0);
+});
+
+it.each([undefined, '2027-01-01T00:00:00.000Z'])('expires a restored Full draft using the fresh grant, overriding its old deadline %s', async (oldDeadline) => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date('2026-12-07T16:00:00.000Z'));
+  mockParams = { id: 'existing' };
+  mockUser = { id: 'agent', role: 'BROKER_AGENT' };
+  mockDraft = { id: 'draft', payload: { ...mockRecord, detailAccessMode: 'FULL', detailAccessExpiresAt: oldDeadline, houseNo: 'Private unsaved draft' } };
+  mockRecord = { ...mockRecord, detailAccessMode: 'FULL', detailAccessExpiresAt: '2026-12-07T16:00:02.000Z', canEdit: true };
+  await renderEditor();
+  expect(tree.root.findByProps({ label: 'House / plot no.' }).props.value).toBe('Private unsaved draft');
+  await act(async () => jest.advanceTimersByTime(2001));
+  expect(tree.root.findAllByProps({ label: 'House / plot no.' })).toHaveLength(0);
+  expect(tree.root.findByProps({ title: 'Refresh' })).toBeTruthy();
+  expect(mockDraft.payload.houseNo).toBe('Private unsaved draft');
 });

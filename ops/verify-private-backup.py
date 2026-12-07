@@ -18,8 +18,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument('archive', type=Path)
 parser.add_argument('--identity', type=Path, required=True)
 parser.add_argument('--database', required=True)
-parser.add_argument('--base-archive', type=Path, help='Previously verified encrypted base; fresh manifest/dump always come from the main archive')
-parser.add_argument('--base-identity', type=Path, help='Identity for a base archive encrypted before key rotation')
+parser.add_argument('--base-archive', type=Path, action='append', default=[], help='Repeat in oldest-to-newest order for the complete encrypted base/delta chain; fresh manifest/dump always come from the main archive')
+parser.add_argument('--base-identity', type=Path, action='append', default=[], help='Repeat once per --base-archive in the same order; if omitted, --identity decrypts every archive')
 parser.add_argument('--pg-port', type=int, default=5432, help='Local scratch PostgreSQL port')
 args = parser.parse_args()
 if not 1024 <= args.pg_port <= 65535:
@@ -29,9 +29,19 @@ if not re.fullmatch(r'brokeriq_restore_[a-z0-9_]+', args.database):
 archive = args.archive.resolve()
 if not archive.is_file() or not archive.name.endswith('.tar.age'):
     raise SystemExit('An existing encrypted backup is required')
-env = {**os.environ, 'PGHOST': '127.0.0.1', 'PGPORT': str(args.pg_port), 'PGUSER': getpass.getuser(), 'PGDATABASE': args.database}
-for key in ('PGPASSWORD', 'PGSERVICE', 'PGSERVICEFILE', 'PGOPTIONS'):
-    env.pop(key, None)
+if args.base_identity and len(args.base_identity) != len(args.base_archive):
+    raise SystemExit('Provide exactly one --base-identity per --base-archive, in the same order')
+archives = [base.resolve() for base in args.base_archive] + [archive]
+if len(set(archives)) != len(archives):
+    raise SystemExit('Encrypted backup chain must not repeat an archive')
+identities = ([identity.resolve() for identity in args.base_identity] if args.base_identity else [args.identity.resolve()] * len(args.base_archive)) + [args.identity.resolve()]
+if any(not source.is_file() or not source.name.endswith('.tar.age') for source in archives):
+    raise SystemExit('Encrypted backup chain is incomplete')
+if any(not identity.is_file() for identity in identities):
+    raise SystemExit('An identity file is missing from the encrypted backup chain')
+# PGHOSTADDR can override PGHOST; no inherited libpq setting may redirect a restore.
+env = {key: value for key, value in os.environ.items() if not key.startswith('PG')}
+env.update(PGHOST='127.0.0.1', PGPORT=str(args.pg_port), PGUSER=getpass.getuser(), PGDATABASE=args.database)
 
 with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent) as temporary:
     os.chmod(temporary, 0o700)
@@ -39,15 +49,11 @@ with tempfile.TemporaryDirectory(prefix='brokeriq-restore-', dir=archive.parent)
     manifest = None
     media = {}
     fresh_media = set()
-    archives = ([args.base_archive.resolve()] if args.base_archive else []) + [archive]
     archive_hashes = []
-    for source_archive in archives:
-        if not source_archive.is_file() or not source_archive.name.endswith('.tar.age'):
-            raise RuntimeError('Encrypted backup chain is incomplete')
+    for source_archive, identity in zip(archives, identities, strict=True):
         with source_archive.open('rb') as stream:
             archive_hashes.append({'archive': source_archive.name, 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()})
         current = source_archive == archive
-        identity = args.base_identity if not current and args.base_identity else args.identity
         decrypt = subprocess.Popen(['age', '--decrypt', '-i', str(identity), str(source_archive)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             with tarfile.open(fileobj=decrypt.stdout, mode='r|') as tar:
