@@ -499,6 +499,7 @@ model User {
   @@index([role])
   @@index([referredById])
   inventoryDetailAccess InventoryDetailAccess[] @relation("InventoryAccessAgent")
+  inventorySectorDelegations InventorySectorDelegation[]
 
 }
 
@@ -638,6 +639,7 @@ model PushToken {
 }
 
 model Organization {
+  inventorySectorDelegations InventorySectorDelegation[]
   blockedReason    String?
   /**
    * Per-firm limits set by BrokerIQ: post, cobroking, campaigns, connectors, ai.
@@ -2695,6 +2697,7 @@ model InventoryItem {
   @@index([organizationId, createdAt], map: "InventoryItem_org_created_enterprise_idx")
   @@index([organizationId, directoryMonth])
   detailAccess InventoryDetailAccess[]
+  sectorAccess InventorySectorAccessItem[]
   photoGallery InventoryPhotoGallery?
   mediaGalleries InventoryMediaGallery[]
   customFolder InventoryFolderDefinition? @relation(fields: [customFolderId], references: [id], onDelete: SetNull)
@@ -3151,6 +3154,40 @@ model InventoryDetailAccess {
   agent User @relation("InventoryAccessAgent", fields: [agentId], references: [id], onDelete: Cascade)
   @@unique([inventoryId, agentId])
   @@index([agentId, status])
+}
+
+// Sector snapshots never replace an independent property grant.
+model InventorySectorDelegation {
+  id String @id @default(cuid())
+  batchId String
+  organizationId String
+  agentId String
+  sector String
+  scope String @default("SECTOR")
+  selectionVersion String
+  reviewedById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+  revokedAt DateTime?
+  editAllowed Boolean @default(false)
+  revision Int @default(1)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent User @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  items InventorySectorAccessItem[]
+  @@unique([batchId, agentId])
+  @@index([organizationId, sector])
+  @@index([agentId, expiresAt])
+}
+
+model InventorySectorAccessItem {
+  delegationId String
+  inventoryId String
+  inventoryRevision Int
+  delegation InventorySectorDelegation @relation(fields: [delegationId], references: [id], onDelete: Cascade)
+  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  @@id([delegationId, inventoryId])
+  @@index([inventoryId])
 }
 
 model InventoryPhotoGallery {

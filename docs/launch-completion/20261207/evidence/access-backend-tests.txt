@@ -1,0 +1,10 @@
+$ jest --config jest.config.js --runInBand '--testPathPatterns=sector-access-preview|temporary-sector-access|inventory-access-assignment|visits-production|delegated-access'
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+
+Test Suites: 4 passed, 4 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        3.374 s, estimated 4 s
+Ran all test suites matching sector-access-preview|temporary-sector-access|inventory-access-assignment|visits-production|delegated-access.

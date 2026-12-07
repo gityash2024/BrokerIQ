@@ -33,6 +33,9 @@ import {
   inventoryAccessReviewSchema,
   inventorySectorAccessPreviewSchema,
   inventorySectorAccessGrantSchema,
+  inventorySectorAccessChangeSchema,
+  type InventorySectorAccessScope,
+  type InventorySectorAccessChange,
   type InventoryAccessGrant,
   type InventoryAccessReview,
   type InventorySectorAccessGrant,
@@ -131,8 +134,11 @@ export class InventoryController {
   @Roles('BROKER_ADMIN')
   @Get('access/sector-preview')
   @Header('Cache-Control', 'private, no-store')
-  sectorAccessPreview(@Query(new ZodPipe(inventorySectorAccessPreviewSchema)) input: { sector: string }, @CurrentUser() user: RequestUser) {
-    return this.access.sectorPreview(input.sector, user);
+  sectorAccessPreview(
+    @Query(new ZodPipe(inventorySectorAccessPreviewSchema)) input: { sector: string; scope: InventorySectorAccessScope; durationHours: number },
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.access.sectorPreview(input.sector, user, input.scope, input.durationHours);
   }
 
   @Roles('BROKER_ADMIN')
@@ -141,17 +147,28 @@ export class InventoryController {
     return this.access.grantSector(input, user);
   }
 
+  @Get('access/sector-delegations')
+  sectorDelegations(@CurrentUser() user: RequestUser, @Query('sector') sector?: string) {
+    return this.access.sectorDelegations(user, sector);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('access/sector-delegations/:id/review')
+  reviewSectorDelegation(
+    @Param('id') id: string,
+    @Body(new ZodPipe(inventorySectorAccessChangeSchema)) input: InventorySectorAccessChange,
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.access.changeSectorDelegation(id, input, user);
+  }
+
   @Get(':id/access/agents')
   detailAccessAgents(@Param('id') id: string, @CurrentUser() user: RequestUser) {
     return this.access.agents(id, user);
   }
 
   @Post(':id/access/grant')
-  grantDetailAccess(
-    @Param('id') id: string,
-    @CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(inventoryAccessGrantSchema)) body: InventoryAccessGrant,
-  ) {
+  grantDetailAccess(@Param('id') id: string, @CurrentUser() user: RequestUser, @Body(new ZodPipe(inventoryAccessGrantSchema)) body: InventoryAccessGrant) {
     return this.access.grant(id, body.agentIds, user, body);
   }
 
@@ -240,10 +257,15 @@ export class InventoryController {
   }
   @Patch(':id/photos') addPhoto(
     @Param('id') id: string,
-    @Body(new ZodPipe(z.union([
-      z.object({ url: inventoryInputSchema.shape.photoUrls.unwrap().element }),
-      z.object({ urls: inventoryInputSchema.shape.photoUrls.unwrap().min(1) }),
-    ]))) body: { url: string } | { urls: string[] },
+    @Body(
+      new ZodPipe(
+        z.union([
+          z.object({ url: inventoryInputSchema.shape.photoUrls.unwrap().element }),
+          z.object({ urls: inventoryInputSchema.shape.photoUrls.unwrap().min(1) }),
+        ]),
+      ),
+    )
+    body: { url: string } | { urls: string[] },
     @CurrentUser() user: RequestUser,
   ) {
     return this.inventory.addPhotos(id, 'urls' in body ? body.urls : [body.url], user);

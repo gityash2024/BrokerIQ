@@ -1,0 +1,35 @@
+
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/inventory/inventory-access.service.ts
+  136:42   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  136:103  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  179:34   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  371:110  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/inventory/inventory.service.ts
+    43:3    warning  'inventoryDateSchema' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+   130:53   warning  Unexpected any. Specify a different type                                               @typescript-eslint/no-explicit-any
+   131:32   warning  Unexpected any. Specify a different type                                               @typescript-eslint/no-explicit-any
+   232:37   warning  Unexpected any. Specify a different type                                               @typescript-eslint/no-explicit-any
+  1003:52   warning  Unexpected any. Specify a different type                                               @typescript-eslint/no-explicit-any
+  1826:120  warning  Unexpected any. Specify a different type                                               @typescript-eslint/no-explicit-any
+
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/apps/api/src/modules/leads/leads.service.ts
+  282:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  512:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  517:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  518:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  900:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  900:92  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ/packages/shared/src/inventory.ts
+  650:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  666:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  667:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  698:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  698:90  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  701:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  701:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  708:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 24 problems (0 errors, 24 warnings)
+

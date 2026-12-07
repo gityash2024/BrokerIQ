@@ -1,3 +1,4 @@
+import { SectorDelegation } from '@/components/sector-delegation';
 import { inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, FlatList, Linking, Pressable, ScrollView, Switch, View, useWindowDimensions} from 'react-native';
@@ -448,6 +449,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                 )}
               </NativeCard>
             ) : (
+              <View>
               <NativeCard
                 style={{
                   paddingVertical: 12,
@@ -476,6 +478,8 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   <ChevronRight size={18} color={c.fg} />
                 </Row>
               </NativeCard>
+              {survey && surveyShelf === 'PENDING' && item.count > 0 && !path.length && item.kind !== 'CUSTOM' && <View style={{ alignItems: 'flex-end', paddingTop: 4 }}><SectorDelegation sector={item.key} scope="SURVEY_PENDING" /></View>}
+              </View>
             )
           }
         />

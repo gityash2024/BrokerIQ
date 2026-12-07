@@ -52,7 +52,7 @@ import {
   type InventoryFolder,
   type InventoryFolders,
 } from '@brokeriq/shared';
-import { InventoryAccessService, activeInventoryGrant, activeInventoryEditGrant } from './inventory-access.service';
+import { InventoryAccessService, activeInventoryGrant, activeInventoryEditGrant, sectorInventoryScope } from './inventory-access.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { ModulesService } from '../../core/features/modules.service';
@@ -63,8 +63,7 @@ import { NotificationsService } from '../../core/notifications/notifications.ser
 import { PropertyPhotoService } from '../../core/media/property-photo.service';
 import type { InventoryFilterQuery } from './inventory.dto';
 
-const pendingSurvey: Prisma.InventoryItemWhereInput = { sourceType: 'SURVEY', status: 'DRAFT' };
-const surveyQueue: Prisma.InventoryItemWhereInput = { OR: [pendingSurvey, { surveyReopenedAt: { not: null } }] };
+import { pendingSurvey, surveyQueue } from './survey-scope';
 const surveyCandidate = {
   id: true,
   organizationId: true,
@@ -162,15 +161,26 @@ export class InventoryService {
   }
   private editScope(user: RequestUser): Prisma.InventoryItemWhereInput {
     const scope = this.scope(user);
-    if (user.role === 'BROKER_AGENT') scope.OR = [
-      { createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryEditGrant(user.id) } },
-    ];
+    if (user.role === 'BROKER_AGENT')
+      scope.OR = [
+        { createdById: user.id },
+        { assignedToId: user.id },
+        { detailAccess: { some: activeInventoryEditGrant(user.id) } },
+        sectorInventoryScope(user.id, true),
+      ];
     return scope;
   }
   /** Read-time grouping preserves legacy source values while folder counts and selected rows agree. */
   private async resolveSectorFilters(q: InventoryFilterQuery, user: RequestUser): Promise<ResolvedSectorFilters> {
-    const labels = [q.sector, q.folderSector, ...(q.selectedSectors?.split(',').map((label) => label.trim()).filter(Boolean).slice(0, 100) ?? [])]
-      .filter((label): label is string => !!label && label !== '__unset__');
+    const labels = [
+      q.sector,
+      q.folderSector,
+      ...(q.selectedSectors
+        ?.split(',')
+        .map((label) => label.trim())
+        .filter(Boolean)
+        .slice(0, 100) ?? []),
+    ].filter((label): label is string => !!label && label !== '__unset__');
     if (!labels.length) return q;
     const aliases = new Map(labels.map((label) => [canonicalInventorySector(label).toLocaleLowerCase('en-IN'), [] as string[]]));
     const rows = await this.prisma.inventoryItem.groupBy({
@@ -214,7 +224,9 @@ export class InventoryService {
     if (q.houseNo) {
       where.houseNo = { contains: q.houseNo, mode: 'insensitive' };
       if (user.role === 'BROKER_AGENT')
-        and.push({ OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }] });
+        and.push({
+          OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }, sectorInventoryScope(user.id)],
+        });
     }
     for (const key of ['bhk', 'status', 'purpose', 'propertyType', 'category', 'furnishing', 'roomKind', 'availability', 'sourceType'] as const)
       if (q[key] != null) (where as any)[key] = q[key];
@@ -234,7 +246,17 @@ export class InventoryService {
           ? {
               OR: [
                 {
-                  AND: [{ OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }] }, search],
+                  AND: [
+                    {
+                      OR: [
+                        { createdById: user.id },
+                        { assignedToId: user.id },
+                        { detailAccess: { some: activeInventoryGrant(user.id) } },
+                        sectorInventoryScope(user.id),
+                      ],
+                    },
+                    search,
+                  ],
                 },
                 // Locked records can be searched by their public configuration, never private addresses or contact numbers.
                 { OR: ['propertyType', 'furnishing'].map((key) => ({ [key]: { contains: q.search, mode: 'insensitive' } })) },
@@ -295,7 +317,14 @@ export class InventoryService {
           }
         } else if (field.kind === 'text') {
           if (user.role === 'BROKER_AGENT' && !['possessionDate', 'availableFrom'].includes(key))
-            and.push({ OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }] });
+            and.push({
+              OR: [
+                { createdById: user.id },
+                { assignedToId: user.id },
+                { detailAccess: { some: activeInventoryGrant(user.id) } },
+                sectorInventoryScope(user.id),
+              ],
+            });
           if (typeof value !== 'string' || value.length > 200) throw new BadRequestException('Invalid text filter');
           and.push({ details: { path: [key], string_contains: value, mode: 'insensitive' } });
         } else {
@@ -517,7 +546,11 @@ export class InventoryService {
           })),
         );
       }
-      return { folders: q.hideEmptyFolders === 'true' ? folders.filter(({ count }) => count > 0) : folders, years: [current.slice(0, 4)], photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)) };
+      return {
+        folders: q.hideEmptyFolders === 'true' ? folders.filter(({ count }) => count > 0) : folders,
+        years: [current.slice(0, 4)],
+        photoCounts: await this.countAvailablePhotos(q, user, this.filterWhere(q, user, today)),
+      };
     }
     const query = this.filterWhere(q, user, today);
     const root = this.filterWhere(
@@ -1110,38 +1143,53 @@ export class InventoryService {
     return this.createUnitRecords(inventoryUnitBatchRows(input.property, input.units), input.clientMutationId, user, false);
   }
   async appendUnits(id: string, input: InventoryUnitAppend, user: RequestUser) {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
-      const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id }, include });
-      if (!current) throw new NotFoundException('Inventory item not found');
-      const key = createHash('sha256').update(`${id}:${user.id}:${input.clientMutationId}`).digest('hex');
-      const fingerprint = createHash('sha256').update(JSON.stringify(input)).digest('hex');
-      const previous = await tx.auditLog.findFirst({
-        where: { entity: 'InventoryItem', entityId: id, actorId: user.id, action: 'inventory.append.units', meta: { path: ['key'], equals: key } },
-      });
-      if (previous) {
-        const meta = previous.meta as { fingerprint: string; ids: string[] };
-        if (meta.fingerprint !== fingerprint) throw new ConflictException('These units were already saved. Reload before adding different units.');
-        const records = await tx.inventoryItem.findMany({ where: { id: { in: meta.ids }, organizationId: current.organizationId }, include });
-        return { items: meta.ids.map((itemId) => this.propertyPhotos.inventory(ledgerJson(records.find((row) => row.id === itemId)!))) };
-      }
-      // Reuse all normal edit validation, listing withdrawal, contacts and revision checks in this transaction.
-      await this.update(id, input.property, user, undefined, tx);
-      const updated = await tx.inventoryItem.findUniqueOrThrow({ where: { id }, include });
-      const effective = inventoryInputSchema.parse({ ...ledgerJson(updated), date: updated.date?.toISOString(), directoryMonth: updated.directoryMonth ?? undefined, clientMutationId: undefined, survey: undefined });
-      const batch = inventoryUnitBatchSchema.safeParse({ property: effective, units: input.units, clientMutationId: input.clientMutationId });
-      if (!batch.success) throw new BadRequestException(batch.error.issues[0].message);
-      const items = [this.propertyPhotos.inventory(ledgerJson(updated))];
-      for (const [index, row] of inventoryUnitBatchRows(batch.data.property, batch.data.units).slice(1).entries()) {
-        items.push(await this.createRecord({ ...row, clientMutationId: `append-${key}-${index}` }, user, { transaction: tx }));
-      }
-      await tx.auditLog.create({ data: {
-        actorId: user.id, actorRole: user.role, organizationId: current.organizationId,
-        action: 'inventory.append.units', entity: 'InventoryItem', entityId: id,
-        meta: { key, fingerprint, ids: items.map((item) => item.id), fields: Object.keys(input.property), revision: updated.revision },
-      } });
-      return { items };
-    }, { timeout: 30_000 });
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
+        const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id }, include });
+        if (!current) throw new NotFoundException('Inventory item not found');
+        const key = createHash('sha256').update(`${id}:${user.id}:${input.clientMutationId}`).digest('hex');
+        const fingerprint = createHash('sha256').update(JSON.stringify(input)).digest('hex');
+        const previous = await tx.auditLog.findFirst({
+          where: { entity: 'InventoryItem', entityId: id, actorId: user.id, action: 'inventory.append.units', meta: { path: ['key'], equals: key } },
+        });
+        if (previous) {
+          const meta = previous.meta as { fingerprint: string; ids: string[] };
+          if (meta.fingerprint !== fingerprint) throw new ConflictException('These units were already saved. Reload before adding different units.');
+          const records = await tx.inventoryItem.findMany({ where: { id: { in: meta.ids }, organizationId: current.organizationId }, include });
+          return { items: meta.ids.map((itemId) => this.propertyPhotos.inventory(ledgerJson(records.find((row) => row.id === itemId)!))) };
+        }
+        // Reuse all normal edit validation, listing withdrawal, contacts and revision checks in this transaction.
+        await this.update(id, input.property, user, undefined, tx);
+        const updated = await tx.inventoryItem.findUniqueOrThrow({ where: { id }, include });
+        const effective = inventoryInputSchema.parse({
+          ...ledgerJson(updated),
+          date: updated.date?.toISOString(),
+          directoryMonth: updated.directoryMonth ?? undefined,
+          clientMutationId: undefined,
+          survey: undefined,
+        });
+        const batch = inventoryUnitBatchSchema.safeParse({ property: effective, units: input.units, clientMutationId: input.clientMutationId });
+        if (!batch.success) throw new BadRequestException(batch.error.issues[0].message);
+        const items = [this.propertyPhotos.inventory(ledgerJson(updated))];
+        for (const [index, row] of inventoryUnitBatchRows(batch.data.property, batch.data.units).slice(1).entries()) {
+          items.push(await this.createRecord({ ...row, clientMutationId: `append-${key}-${index}` }, user, { transaction: tx }));
+        }
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorRole: user.role,
+            organizationId: current.organizationId,
+            action: 'inventory.append.units',
+            entity: 'InventoryItem',
+            entityId: id,
+            meta: { key, fingerprint, ids: items.map((item) => item.id), fields: Object.keys(input.property), revision: updated.revision },
+          },
+        });
+        return { items };
+      },
+      { timeout: 30_000 },
+    );
   }
   private async createUnitRecords(rows: InventoryInput[], clientMutationId: string, user: RequestUser, quickSurvey: boolean) {
     const organizationId = this.orgId(user, rows[0].organizationId)!;
@@ -1209,7 +1257,7 @@ export class InventoryService {
       id: { in: matched.map(({ id }) => id), ...(input.excludeId ? { not: input.excludeId } : {}) },
     };
     const linked: Prisma.InventoryItemWhereInput = {
-      OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }],
+      OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }, sectorInventoryScope(user.id)],
     };
     const isAgent = user.role === 'BROKER_AGENT';
     const rows = await this.prisma.inventoryItem.findMany({
@@ -1228,6 +1276,7 @@ export class InventoryService {
             { OR: [{ createdById: null }, { createdById: { not: user.id } }] },
             { OR: [{ assignedToId: null }, { assignedToId: { not: user.id } }] },
             { detailAccess: { none: activeInventoryGrant(user.id) } },
+            { NOT: sectorInventoryScope(user.id) },
           ],
         },
         select: { id: true },
@@ -1473,11 +1522,12 @@ export class InventoryService {
       return current.publishedListingId ? tx.inventoryItem.findUniqueOrThrow({ where: { id }, include }) : updated;
     };
     const item = transaction ? await persist(transaction) : await this.prisma.$transaction(persist);
-    if (!transaction) await this.audit.log(user, ownerReview ? 'inventory.owner.review' : 'inventory.update', 'InventoryItem', id, {
-      ...(ownerReview ? { ownerReview } : {}),
-      fields: Object.keys(input).filter((k) => k !== 'contacts'),
-      revision: item.revision,
-    });
+    if (!transaction)
+      await this.audit.log(user, ownerReview ? 'inventory.owner.review' : 'inventory.update', 'InventoryItem', id, {
+        ...(ownerReview ? { ownerReview } : {}),
+        fields: Object.keys(input).filter((k) => k !== 'contacts'),
+        revision: item.revision,
+      });
     return this.propertyPhotos.inventory(ledgerJson(item));
   }
   async addPhotos(id: string, urls: string[], user: RequestUser) {

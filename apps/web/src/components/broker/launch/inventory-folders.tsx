@@ -1,4 +1,5 @@
 'use client';
+import { SectorDelegation } from '@/components/broker/sector-delegation';
 import { DateInput } from '@/components/ui/date-input';
 
 import { BudgetInput } from '@/components/ui/budget-input';
@@ -568,10 +569,10 @@ export function InventoryFoldersPage({
           {folderRows
             .filter((folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()))
             .map((folder) => (
+              <div key={folder.key} className="flex items-center gap-2">
               <button
-                key={folder.key}
                 onClick={() => changePath([...path, folder])}
-                className="inventory-folder-row group"
+                className="inventory-folder-row group min-w-0 flex-1"
               >
                 <span
                   className={`grid size-10 shrink-0 place-items-center rounded-xl ${folder.count ? 'bg-brand-500/10 text-brand-600' : 'bg-surface-2 text-muted'}`}
@@ -582,6 +583,8 @@ export function InventoryFoldersPage({
                 <span className="inventory-folder-count">{folder.count.toLocaleString('en-IN')}<span className="sr-only"> {folder.count === 1 ? 'property' : 'properties'}</span></span>
                 <ChevronRight className="size-4 shrink-0 text-muted" />
               </button>
+              {survey && surveyShelf === 'PENDING' && folder.count > 0 && !path.length && folder.kind !== 'CUSTOM' && <SectorDelegation sector={folder.key} scope="SURVEY_PENDING" />}
+              </div>
             ))}
           {!folderRows.length && <p className="col-span-full py-6 text-muted">No folders match this view.</p>}
         </div>

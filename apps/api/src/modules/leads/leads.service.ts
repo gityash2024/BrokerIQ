@@ -1,7 +1,7 @@
 import { isAiTemporarilyUnavailable } from '../assistant/assistant-recovery';
 import { leadWorkspaceInsights } from './lead-workspace-insights';
 import { VisitsService } from './visits.service';
-import { activeInventoryGrant } from '../inventory/inventory-access.service';
+import { inventoryDetailScope } from '../inventory/inventory-access.service';
 import { randomUUID } from 'node:crypto';
 import { ConflictException, BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { parseLeadQuery } from './lead-query';
@@ -592,9 +592,7 @@ export class LeadsService {
           id: inventoryId,
           organizationId: lead.organizationId,
           deletedAt: null,
-          ...(user.role === 'BROKER_AGENT'
-            ? { OR: [{ assignedToId: user.id }, { createdById: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }] }
-            : {}),
+          ...(user.role === 'BROKER_AGENT' ? inventoryDetailScope(user.id) : {}),
         },
         select: { id: true, photoUrls: true },
       });
@@ -698,9 +696,7 @@ export class LeadsService {
         deletedAt: null,
         AND: [
           { OR: [{ photoUrls: { hasSome: photos } }, { photoGallery: { is: { id: { in: galleryIds } } } }] },
-          ...(actor.role === 'BROKER_AGENT'
-            ? [{ OR: [{ assignedToId: actor.id }, { createdById: actor.id }, { detailAccess: { some: activeInventoryGrant(actor.id) } }] }]
-            : []),
+          ...(actor.role === 'BROKER_AGENT' ? [inventoryDetailScope(actor.id)] : []),
         ],
       },
       select: { id: true },

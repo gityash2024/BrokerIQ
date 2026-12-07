@@ -1,0 +1,1615 @@
+{
+  "schemaVersion": 1,
+  "approvedAt": "2026-12-07",
+  "baseline": {
+    "commit": "f2dc373f05a451474b6b899281f6b1daf280d6e4",
+    "androidBuild": 132
+  },
+  "approvalSource": "User-approved completion and launch plan in this chat (2026-12-07)",
+  "releaseStatus": "NOT_READY",
+  "expectedCoverage": {
+    "registeredModules": 45,
+    "comingSoonEntries": 32,
+    "screenshotReferences": 89
+  },
+  "reviewGates": {
+    "foundationWebMobile": "PENDING",
+    "moduleGroups": "PENDING",
+    "finalProductReview": "PENDING",
+    "physicalAndroid": "PENDING",
+    "providers": "PENDING",
+    "load100Sessions": "PENDING",
+    "soakTwoHours": "PENDING",
+    "productionCutover": "PENDING"
+  },
+  "modules": [
+    {
+      "key": "consumer",
+      "name": "User marketplace • ग्राहक पोर्टल",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/user",
+        "/account",
+        "/rent",
+        "/buy",
+        "/plots",
+        "/commercial",
+        "/property",
+        "/localities",
+        "/locality",
+        "/post-property",
+        "/brokers"
+      ],
+      "api": [
+        "/listings",
+        "/enquiries",
+        "/chat",
+        "/me/dashboard",
+        "/me/saved-searches",
+        "/me/enquiries",
+        "/public/homepage",
+        "/public/stats",
+        "/public/suggest",
+        "/public/seo",
+        "/public/seo-combos",
+        "/public/contact",
+        "/brokers"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "today",
+      "name": "Today • आज का काम",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/dashboard",
+        "/broker/activity",
+        "/broker/performance"
+      ],
+      "api": [
+        "/broker/dashboard",
+        "/broker/today",
+        "/broker/performance"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "directory",
+      "name": "Area Directory • क्षेत्र निर्देशिका",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/inventory/directory"
+      ],
+      "api": [
+        "/area-directory"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "inventory",
+      "name": "Inventory • इन्वेंटरी",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/inventory",
+        "/broker/scanner",
+        "/broker/listings",
+        "/broker/publications"
+      ],
+      "api": [
+        "/inventory",
+        "/inventory-pdf",
+        "/listings",
+        "/ai/scan",
+        "/media/property-video"
+      ],
+      "jobs": [
+        "import.pdf",
+        "inventory.pdf.bulk",
+        "inventory.access-notification",
+        "inventory.survey-whatsapp",
+        "property.video.extract"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "leads",
+      "name": "Leads & Requirements • लीड्स",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/leads",
+        "/broker/pipeline",
+        "/broker/follow-ups",
+        "/broker/visits"
+      ],
+      "api": [
+        "/leads",
+        "/follow-ups",
+        "/visits",
+        "/requirements/broker",
+        "/broker-requirements"
+      ],
+      "jobs": [
+        "lead.score",
+        "lead.assignment-notification",
+        "lead.assignment-mobile"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "inbox",
+      "name": "Inbox • इनबॉक्स",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/inbox",
+        "/broker/imports",
+        "/broker/whatsapp-broadcast"
+      ],
+      "api": [
+        "/whatsapp",
+        "/broker/whatsapp",
+        "/webhooks/whatsapp",
+        "/messaging",
+        "/webhooks/textbee",
+        "/webhooks/gmail",
+        "/chat",
+        "/imports"
+      ],
+      "jobs": [
+        "import.extract",
+        "whatsapp.event",
+        "whatsapp.broadcast-recipient",
+        "whatsapp.photo-stage",
+        "sms.dispatch",
+        "sms.event",
+        "sms.notify",
+        "gmail.dispatch",
+        "gmail.notify",
+        "gmail.sync"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "automation",
+      "name": "Automation & Housing • ऑटोमेशन",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/automations",
+        "/broker/connectors"
+      ],
+      "api": [
+        "/automations",
+        "/broker/connectors",
+        "/broker/portal-pack",
+        "/broker/integrations",
+        "/webhooks/leads",
+        "/webhooks/meta-leads",
+        "/connect"
+      ],
+      "jobs": [
+        "automation.action",
+        "automation.reminder-push",
+        "automation.visit-reminder",
+        "connector.",
+        "organic.discovery",
+        "organic.collect",
+        "organic.enrich",
+        "organic.publish",
+        "organic.delivery",
+        "organic.ready",
+        "organic.manual-transfer",
+        "connect.process",
+        "connect.purge",
+        "connect.retention"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "deals",
+      "name": "Deals & invoices",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/deals",
+        "/broker/invoices",
+        "/invoices"
+      ],
+      "api": [
+        "/deals",
+        "/invoices",
+        "/broker/invoices",
+        "/broker/payment-settings",
+        "/public/invoices"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "team",
+      "name": "Team & agents",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/team"
+      ],
+      "api": [
+        "/broker/team"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "kyc",
+      "name": "KYC Verification",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/kyc",
+        "/agent-kyc"
+      ],
+      "api": [
+        "/broker/team/agent-kyc",
+        "/broker/team/agent-kyc/mine",
+        "/broker/firm-kyc"
+      ],
+      "jobs": [
+        "kyc.reminder.delivery",
+        "kyc.reminder.cycle"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "time_logging",
+      "name": "Time Logging • समय ट्रैकिंग",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/broker/team/time-logging"
+      ],
+      "api": [
+        "/time-logging"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "broker_referrals",
+      "name": "Invite other broker firms",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/invite-brokers"
+      ],
+      "api": [
+        "/broker-invites"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "billing",
+      "name": "Billing & subscriptions",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/billing",
+        "/boost"
+      ],
+      "api": [
+        "/billing",
+        "/subscriptions",
+        "/payments",
+        "/boosts"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "reports",
+      "name": "Analytics & reports",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/analytics",
+        "/broker/reports"
+      ],
+      "api": [
+        "/broker/analytics",
+        "/broker/reports",
+        "/broker/weekly-report",
+        "/broker/rank"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "owners",
+      "name": "Owners & leases",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/owners",
+        "/owners"
+      ],
+      "api": [
+        "/owners",
+        "/leases",
+        "/broker/owners",
+        "/broker/tenancies",
+        "/broker/rent-payments"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "assistant",
+      "name": "AI assistant",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/assistant"
+      ],
+      "api": [
+        "/assistant"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "legacy_ai",
+      "name": "Legacy AI tools",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/ai",
+        "/listings/ai"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "marketplace",
+      "name": "Future marketplace extensions",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/account",
+        "/buy",
+        "/rent",
+        "/plots",
+        "/commercial",
+        "/compare",
+        "/tools",
+        "/projects",
+        "/localities",
+        "/property",
+        "/for-brokers",
+        "/post-property",
+        "/search"
+      ],
+      "api": [
+        "/public",
+        "/brokers",
+        "/enquiries",
+        "/requirements",
+        "/services",
+        "/community",
+        "/trust",
+        "/rentals",
+        "/referrals",
+        "/growth",
+        "/kyc"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "campaigns",
+      "name": "Campaigns",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/campaigns",
+        "/campaigns"
+      ],
+      "api": [
+        "/campaigns",
+        "/broker/campaigns"
+      ],
+      "jobs": [
+        "campaign.batch"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "cobroking",
+      "name": "Co-broking network",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/network",
+        "/network"
+      ],
+      "api": [
+        "/cobroking"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "social_autopost",
+      "name": "Social publishing",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/social"
+      ],
+      "api": [
+        "/social"
+      ],
+      "jobs": [
+        "social.post"
+      ],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "legacy",
+      "name": "Other future workflows",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "tenant_requirements",
+      "name": "Tenant requirements",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/requirements"
+      ],
+      "api": [
+        "/requirements"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "slot_booking",
+      "name": "Visit slot booking",
+      "baselineState": "ACTIVE",
+      "routes": [
+        "/visit-slots"
+      ],
+      "api": [
+        "/broker/visit-slots"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "visit_tokens",
+      "name": "Token record",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/tokens",
+        "/tokens"
+      ],
+      "api": [
+        "/broker/tokens"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "locality_reviews",
+      "name": "Locality reviews",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/locality-reviews"
+      ],
+      "api": [
+        "/localities"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "commute",
+      "name": "Near my office",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "flatmates",
+      "name": "Flatmates",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/flatmates"
+      ],
+      "api": [
+        "/flatmates"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "rent_agreement",
+      "name": "Rent agreement",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/agreements",
+        "/agreements"
+      ],
+      "api": [
+        "/agreements"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "move_in_services",
+      "name": "Move-in services",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/services"
+      ],
+      "api": [
+        "/services"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "whatsapp_bot",
+      "name": "WhatsApp search bot",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/wabot"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "photo_branding",
+      "name": "Photo watermark & enhance",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/photo-branding"
+      ],
+      "api": [
+        "/broker/branding"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "visiting_card",
+      "name": "Digital visiting card",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/visiting-card"
+      ],
+      "api": [
+        "/public/card"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "comparison_pdf",
+      "name": "Comparison PDF",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/comparisons"
+      ],
+      "api": [
+        "/broker/comparisons",
+        "/public/comparisons"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "broker_reports",
+      "name": "Reports export",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/broker/reports",
+        "/reports"
+      ],
+      "api": [
+        "/broker/reports",
+        "/public/reports"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "owner_reports",
+      "name": "Owner report link",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/public/owner-report"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "rent_tracker",
+      "name": "Rent reminders & receipts",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/my-rent"
+      ],
+      "api": [
+        "/me/rent"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "inspections",
+      "name": "Move-in/out checklist",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/inspection"
+      ],
+      "api": [
+        "/public/inspections"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "fair_rent",
+      "name": "Fair rent estimator",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/public/fair-rent"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "video_visits",
+      "name": "Video visits",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/video-visits"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "agreement_esign",
+      "name": "Agreement OTP-sign",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/public/sign"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "compare_shortlist",
+      "name": "Compare & shared shortlist",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/compare"
+      ],
+      "api": [
+        "/public/compare",
+        "/public/shortlist",
+        "/me/shortlist"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "web_push",
+      "name": "Website push notifications",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [
+        "/public/webpush-key"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "referrals",
+      "name": "Invite friends",
+      "baselineState": "COMING_SOON",
+      "routes": [
+        "/invite"
+      ],
+      "api": [
+        "/me/referral"
+      ],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    },
+    {
+      "key": "sale_listings",
+      "name": "New projects & advanced sale tools",
+      "baselineState": "COMING_SOON",
+      "routes": [],
+      "api": [],
+      "jobs": [],
+      "implementation": "NOT_AUDITED",
+      "webRender": "PENDING",
+      "mobileRender": "PENDING",
+      "actionEvidence": [],
+      "regressionEvidence": [],
+      "releaseReady": false
+    }
+  ],
+  "screenshots": [
+    {
+      "reference": 1,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 2,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 3,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 4,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 5,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 6,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 7,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 8,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 9,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 10,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 11,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 12,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 13,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 14,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 15,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 16,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 17,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 18,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 19,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 20,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 21,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 22,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 23,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 24,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 25,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 26,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 27,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 28,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 29,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 30,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 31,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 32,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 33,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 34,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 35,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 36,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 37,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 38,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 39,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 40,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 41,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 42,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 43,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 44,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 45,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 46,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 47,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 48,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 49,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 50,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 51,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 52,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 53,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 54,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 55,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 56,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 57,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 58,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 59,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 60,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 61,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 62,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 63,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 64,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 65,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 66,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 67,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 68,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 69,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 70,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 71,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 72,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 73,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 74,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 75,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 76,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 77,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 78,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 79,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 80,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 81,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 82,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 83,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 84,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 85,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 86,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 87,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 88,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    },
+    {
+      "reference": 89,
+      "mappedScreens": [],
+      "renderEvidence": [],
+      "actionEvidence": [],
+      "status": "PENDING"
+    }
+  ],
+  "workItems": [
+    {
+      "key": "sector-delegation",
+      "state": "LOCAL_BACKEND_AND_WEB_ACTIONS_TESTED",
+      "evidence": [
+        "evidence/inventory-regression-tests.txt",
+        "evidence/workspace-typecheck.txt",
+        "evidence/mobile-access-tests.txt",
+        "evidence/sector-web-review.png",
+        "evidence/sector-mobile-browser-selection-limit.png",
+        "evidence/sector-finish-review.md"
+      ],
+      "remaining": [
+        "13-language keyed localization",
+        "Native emulator/device render and action acceptance",
+        "Integration with individual Half/Full privacy layer",
+        "User foundation/module/final review"
+      ]
+    },
+    {
+      "key": "individual-sharing",
+      "state": "PENDING",
+      "evidence": []
+    }
+  ]
+}

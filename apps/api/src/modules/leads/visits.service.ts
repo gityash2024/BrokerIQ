@@ -1,4 +1,4 @@
-import { activeInventoryGrant } from '../inventory/inventory-access.service';
+import { inventoryDetailScope } from '../inventory/inventory-access.service';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
@@ -209,9 +209,7 @@ export class VisitsService {
             id: { in: inventoryIds },
             organizationId: lead.organizationId,
             deletedAt: null,
-            ...(user.role === 'BROKER_AGENT'
-              ? { OR: [{ createdById: user.id }, { assignedToId: user.id }, { detailAccess: { some: activeInventoryGrant(user.id) } }] }
-              : {}),
+            ...(user.role === 'BROKER_AGENT' ? inventoryDetailScope(user.id) : {}),
           },
         });
         if (items.length !== inventoryIds.length) throw new NotFoundException('One or more inventory properties are unavailable');
@@ -396,9 +394,17 @@ export class VisitsService {
       if (closed && (body.scheduledAt || (body.status && body.status !== visit.status) || body.checkInLat != null))
         throw new ConflictException('This visit is closed; schedule a new visit.');
       if (body.status === 'CANCELLED' && visit.status !== 'CANCELLED') {
-        await tx.auditLog.create({ data: { actorId: user.id, actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
-          organizationId: visit.organizationId, action: 'visit.cancel', entity: 'SiteVisit', entityId: id,
-          meta: { leadId: visit.leadId, previousStatus: visit.status } } });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+            organizationId: visit.organizationId,
+            action: 'visit.cancel',
+            entity: 'SiteVisit',
+            entityId: id,
+            meta: { leadId: visit.leadId, previousStatus: visit.status },
+          },
+        });
       }
       const scheduledAt = body.scheduledAt ? new Date(body.scheduledAt) : undefined;
       const changedDate = scheduledAt && scheduledAt.getTime() !== visit.scheduledAt.getTime();

@@ -1,0 +1,9 @@
+$ jest --runInBand 'sector-delegation|inventory-detail-access'
+PASS src/lib/__tests__/sector-delegation.test.tsx
+PASS src/lib/__tests__/inventory-detail-access.test.tsx
+
+Test Suites: 2 passed, 2 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        0.553 s, estimated 1 s
+Ran all test suites matching /sector-delegation|inventory-detail-access/i.

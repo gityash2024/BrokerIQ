@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   PROPERTY_AMENITIES,
   PROPERTY_FIELDS,
@@ -13,12 +13,17 @@ import {
   inventoryAccessGrantSchema,
   type InventoryAccessReview,
   type InventorySectorAccessGrant,
+  type InventorySectorAccessScope,
+  type InventorySectorAccessChange,
 } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JobsService } from '../../core/jobs/jobs.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { requireOrg } from '../../common/utils';
 import type { RequestUser } from '../../common/decorators';
+import { pendingSurveySector } from './survey-scope';
+import { signSectorPreview, verifySectorPreview } from './sector-access-preview';
+import { env } from '../../config/env';
 
 const catalogue = { availability: 'AVAILABLE', status: 'ACTIVE', verificationStatus: 'VERIFIED', directoryMonth: { not: null } } as const;
 const overviewKeys = [
@@ -63,6 +68,21 @@ export function activeInventoryEditGrant(agentId: string, now = new Date()): Pri
   return { ...activeInventoryGrant(agentId, now), editAllowed: true };
 }
 
+export function activeSectorGrant(agentId: string, now = new Date()): Prisma.InventorySectorDelegationWhereInput {
+  return { agentId, revokedAt: null, expiresAt: { gt: now }, agent: { status: 'ACTIVE', deletedAt: null } };
+}
+
+export function sectorInventoryScope(agentId: string, editAllowed = false): Prisma.InventoryItemWhereInput {
+  return { sectorAccess: { some: { delegation: { is: { ...activeSectorGrant(agentId), ...(editAllowed ? { editAllowed: true } : {}) } } } } };
+}
+
+/** Scope for actions that consume unmasked inventory facts (visits, photo sharing and private searches). */
+export function inventoryDetailScope(agentId: string): Prisma.InventoryItemWhereInput {
+  return {
+    OR: [{ createdById: agentId }, { assignedToId: agentId }, { detailAccess: { some: activeInventoryGrant(agentId) } }, sectorInventoryScope(agentId)],
+  };
+}
+
 function expiredGrant(grant: { status: string; expiresAt: Date | null }) {
   return grant.status === 'APPROVED' && grant.expiresAt !== null && grant.expiresAt <= new Date();
 }
@@ -94,7 +114,15 @@ export class InventoryAccessService {
 
   readScope(user: RequestUser): Prisma.InventoryItemWhereInput {
     if (user.role !== 'BROKER_AGENT') return {};
-    return { OR: [{ createdById: user.id }, { assignedToId: user.id }, catalogue, { detailAccess: { some: activeInventoryGrant(user.id) } }] };
+    return {
+      OR: [
+        { createdById: user.id },
+        { assignedToId: user.id },
+        catalogue,
+        { detailAccess: { some: activeInventoryGrant(user.id) } },
+        sectorInventoryScope(user.id),
+      ],
+    };
   }
 
   private reviewer(user: RequestUser) {
@@ -106,9 +134,9 @@ export class InventoryAccessService {
 
   /** Every response path, including CSV, uses the same field projection. */
   async present<T extends Record<string, any>>(items: T[], user: RequestUser): Promise<Record<string, any>[]> {
-    if (user.role !== 'BROKER_AGENT') return items.map((item) => ({ ...item, canEdit: true, detailAccess: 'OWN' }));
+    if (user.role !== 'BROKER_AGENT') return items.map((item) => ({ ...item, canEdit: true, detailAccess: 'OWN', detailAccessOrigin: 'OWN' }));
     const ids = items.map((item) => item.id);
-    const [owned, grants] = await Promise.all([
+    const [owned, grants, sectors] = await Promise.all([
       this.db.inventoryItem.findMany({
         where: { id: { in: ids }, organizationId: this.organization(user), OR: [{ createdById: user.id }, { assignedToId: user.id }] },
         select: { id: true },
@@ -117,17 +145,35 @@ export class InventoryAccessService {
         where: { inventoryId: { in: ids }, agentId: user.id },
         select: { inventoryId: true, status: true, expiresAt: true, editAllowed: true },
       }),
+      this.db.inventorySectorAccessItem.findMany({
+        where: { inventoryId: { in: ids }, delegation: { is: activeSectorGrant(user.id) } },
+        include: { delegation: true },
+      }),
     ]);
     const editable = new Set(owned.map((item) => item.id));
     const access = new Map(grants.map((grant) => [grant.inventoryId, grant]));
+    const sectorsByItem = new Map<string, (typeof sectors)[number]['delegation'][]>();
+    for (const row of sectors) {
+      const values = sectorsByItem.get(row.inventoryId) ?? [];
+      values.push(row.delegation);
+      sectorsByItem.set(row.inventoryId, values);
+    }
     return items.map((item) => {
-      const grant = access.get(item.id);
+      const individual = access.get(item.id);
+      const sectorGrants = sectorsByItem.get(item.id) ?? [];
+      const sectorGrant = sectorGrants.sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
+      const grant = sectorGrant ? { ...sectorGrant, status: 'APPROVED', editAllowed: sectorGrants.some((row) => row.editAllowed) } : individual;
       const status = editable.has(item.id) ? 'OWN' : grant ? (expiredGrant(grant) ? 'EXPIRED' : grant.status) : 'LOCKED';
       if (status === 'OWN' || status === 'APPROVED')
         return {
           ...item,
-          canEdit: hasDelegatedAccess(user, 'inventory', 'view', 'edit') && (editable.has(item.id) || (status === 'APPROVED' && grant?.editAllowed === true)),
+          canEdit:
+            hasDelegatedAccess(user, 'inventory', 'view', 'edit') &&
+            (editable.has(item.id) ||
+              sectorGrants.some((row) => row.editAllowed) ||
+              (individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.editAllowed)),
           detailAccess: status,
+          detailAccessOrigin: sectorGrant ? 'SECTOR' : editable.has(item.id) ? 'OWN' : 'PROPERTY',
           detailAccessExpiresAt: status === 'APPROVED' ? (grant?.expiresAt ?? null) : null,
         };
       const safe: Record<string, any> = Object.fromEntries(overviewKeys.filter((key) => key in item).map((key) => [key, item[key]]));
@@ -229,7 +275,10 @@ export class InventoryAccessService {
       for (const agentId of recipients) {
         if (agentId === item.createdById || agentId === item.assignedToId) continue;
         const current = await tx.inventoryDetailAccess.findUnique({ where: { inventoryId_agentId: { inventoryId: id, agentId } } });
-        const sameDuration = !!current?.expiresAt && !!current.reviewedAt && Math.abs(current.expiresAt.getTime() - current.reviewedAt.getTime() - durationHours * 60 * 60 * 1000) < 1000;
+        const sameDuration =
+          !!current?.expiresAt &&
+          !!current.reviewedAt &&
+          Math.abs(current.expiresAt.getTime() - current.reviewedAt.getTime() - durationHours * 60 * 60 * 1000) < 1000;
         if (current?.status === 'APPROVED' && !expiredGrant(current) && current.editAllowed === editAllowed && sameDuration) continue;
         const approval = { status: 'APPROVED', reviewedById: user.id, reviewedAt: now, expiresAt, editAllowed };
         await tx.inventoryDetailAccess.upsert({
@@ -245,9 +294,7 @@ export class InventoryAccessService {
   }
 
   private requireEditGrantAuthority(user: RequestUser, editAllowed: boolean) {
-    if (editAllowed && (user.delegatedActor
-      ? !user.delegatedPermissions?.includes('inventory:edit')
-      : !hasDelegatedAccess(user, 'inventory', 'view', 'edit')))
+    if (editAllowed && (user.delegatedActor ? !user.delegatedPermissions?.includes('inventory:edit') : !hasDelegatedAccess(user, 'inventory', 'view', 'edit')))
       throw new ForbiddenException('Inventory edit permission is required to grant temporary editing');
   }
 
@@ -257,56 +304,260 @@ export class InventoryAccessService {
     return requireOrg(user);
   }
 
-  private async sectorSelection(db: Prisma.TransactionClient | PrismaService, rawSector: string, organizationId: string) {
+  private async sectorSelection(
+    db: Prisma.TransactionClient | PrismaService,
+    rawSector: string,
+    organizationId: string,
+    scope: InventorySectorAccessScope = 'SECTOR',
+  ) {
     const sector = canonicalInventorySector(rawSector);
-    const candidates = await db.inventoryItem.findMany({ where: { organizationId, deletedAt: null, sector: { not: null } }, distinct: ['sector'], select: { sector: true } });
+    const candidates = await db.inventoryItem.findMany({
+      where: { organizationId, deletedAt: null, sector: { not: null } },
+      distinct: ['sector'],
+      select: { sector: true },
+    });
     const aliases = candidates.map((item) => item.sector!).filter((value) => canonicalInventorySector(value).toLowerCase() === sector.toLowerCase());
     const items = await db.inventoryItem.findMany({
-      where: { organizationId, deletedAt: null, sector: { in: aliases } },
-      select: { id: true, revision: true, createdById: true, assignedToId: true }, orderBy: { id: 'asc' },
+      where: { organizationId, deletedAt: null, sector: { in: aliases }, ...(scope === 'SURVEY_PENDING' ? pendingSurveySector : {}) },
+      select: {
+        id: true,
+        revision: true,
+        createdById: true,
+        assignedToId: true,
+        status: true,
+        availability: true,
+        surveyNoAnswerAt: true,
+        surveyReopenedAt: true,
+      },
+      orderBy: { id: 'asc' },
     });
-    const selectionVersion = createHash('sha256').update(JSON.stringify({ organizationId, sector: sector.toLowerCase(), items })).digest('hex');
+    const selectionVersion = createHash('sha256')
+      .update(JSON.stringify({ organizationId, sector: sector.toLowerCase(), scope, items }))
+      .digest('hex');
     return { sector, items, selectionVersion };
   }
 
-  async sectorPreview(sector: string, user: RequestUser) {
+  async sectorPreview(sector: string, user: RequestUser, scope: InventorySectorAccessScope = 'SECTOR', durationHours = 12) {
     const organizationId = this.sectorReviewer(user);
     const [selection, agents] = await Promise.all([
-      this.sectorSelection(this.db, sector, organizationId),
-      this.db.user.findMany({ where: { organizationId, role: 'BROKER_AGENT', deletedAt: null, status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+      this.sectorSelection(this.db, sector, organizationId, scope),
+      this.db.user.findMany({
+        where: { organizationId, role: 'BROKER_AGENT', deletedAt: null, status: 'ACTIVE' },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
     ]);
-    return { sector: selection.sector, inventoryCount: selection.items.length, selectionVersion: selection.selectionVersion, agents };
+    const requestId = randomUUID();
+    const context = {
+      organizationId,
+      actorId: user.id,
+      sector: selection.sector.toLowerCase(),
+      scope,
+      selectionVersion: selection.selectionVersion,
+      requestId,
+      durationHours,
+    };
+    return {
+      ...signSectorPreview(context, env().JWT_ACCESS_SECRET),
+      requestId,
+      sector: selection.sector,
+      scope,
+      inventoryCount: selection.items.length,
+      selectionVersion: selection.selectionVersion,
+      agents,
+    };
   }
 
-  async grantSector(input: InventorySectorAccessGrant, user: RequestUser) {
+  async grantSector(input: InventorySectorAccessGrant, user: RequestUser, retry = 0): Promise<Record<string, any>> {
     const organizationId = this.sectorReviewer(user);
     this.requireEditGrantAuthority(user, input.editAllowed);
+    return this.db
+      .$transaction(
+        async (tx) => {
+          const batchId = input.requestId ?? randomUUID();
+          const payloadHash = createHash('sha256')
+            .update(
+              JSON.stringify({
+                actorId: user.id,
+                sector: canonicalInventorySector(input.sector).toLowerCase(),
+                scope: input.scope,
+                agents: [...new Set(input.agentIds)].sort(),
+                selectionVersion: input.selectionVersion,
+                durationHours: input.durationHours,
+                previewToken: input.previewToken ?? null,
+                editAllowed: input.editAllowed,
+              }),
+            )
+            .digest('hex');
+          if (input.requestId) {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${organizationId + ':' + batchId}, 0))`;
+            const prior = await tx.auditLog.findFirst({
+              where: { organizationId, action: 'inventory.sector_access', meta: { path: ['batchId'], equals: batchId } },
+            });
+            if (prior) {
+              const meta = prior.meta as Prisma.JsonObject;
+              if (meta.payloadHash !== payloadHash) throw new ConflictException('This confirmation was already used. Reload the preview.');
+              return meta.result as Prisma.JsonObject;
+            }
+          }
+          const selection = await this.sectorSelection(tx, input.sector, organizationId, input.scope);
+          if (selection.selectionVersion !== input.selectionVersion)
+            throw new ConflictException('Sector inventory changed. Reload the access preview before granting.');
+          if (!selection.items.length) throw new BadRequestException('No current properties in this sector');
+          const recipients = [...new Set(input.agentIds)];
+          const agents = await tx.user.findMany({
+            where: { id: { in: recipients }, organizationId, role: 'BROKER_AGENT', deletedAt: null, status: 'ACTIVE' },
+            select: { id: true },
+          });
+          if (agents.length !== recipients.length) throw new BadRequestException('Select only active agents from this firm');
+          const now = new Date();
+          const expiresAt = input.previewToken
+            ? verifySectorPreview(
+                input.previewToken,
+                {
+                  organizationId,
+                  actorId: user.id,
+                  sector: selection.sector.toLowerCase(),
+                  scope: input.scope,
+                  selectionVersion: input.selectionVersion,
+                  requestId: input.requestId ?? '',
+                  durationHours: input.durationHours,
+                },
+                env().JWT_ACCESS_SECRET,
+                now,
+              )
+            : new Date(now.getTime() + input.durationHours * 3600000);
+          const ids = selection.items.map((item) => item.id);
+          for (const agentId of recipients) {
+            const delegation = await tx.inventorySectorDelegation.create({
+              data: {
+                batchId,
+                organizationId,
+                agentId,
+                sector: selection.sector,
+                scope: input.scope,
+                selectionVersion: input.selectionVersion,
+                reviewedById: user.id,
+                expiresAt,
+                editAllowed: input.editAllowed,
+              },
+            });
+            for (let start = 0; start < selection.items.length; start += 1000)
+              await tx.inventorySectorAccessItem.createMany({
+                data: selection.items.slice(start, start + 1000).map((item) => ({
+                  delegationId: delegation.id,
+                  inventoryId: item.id,
+                  inventoryRevision: item.revision,
+                })),
+              });
+            await this.queue(
+              tx,
+              [agentId],
+              ids[0],
+              'INVENTORY_ACCESS_APPROVED',
+              `${selection.sector}: ${ids.length} properties available for ${input.durationHours} hours`,
+            );
+          }
+          const result = {
+            batchId,
+            sector: selection.sector,
+            inventoryCount: selection.items.length,
+            granted: ids.length * recipients.length,
+            expiresAt: expiresAt.toISOString(),
+          };
+          await tx.auditLog.create({
+            data: {
+              actorId: user.id,
+              actorRole: user.role,
+              organizationId,
+              action: 'inventory.sector_access',
+              entity: 'InventorySectorDelegation',
+              meta: {
+                batchId,
+                payloadHash,
+                result,
+                scope: input.scope,
+                sector: selection.sector,
+                agents: recipients,
+                inventoryCount: selection.items.length,
+                durationHours: input.durationHours,
+                editAllowed: input.editAllowed,
+                expiresAt: expiresAt.toISOString(),
+              },
+            },
+          });
+          return result;
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 30000 },
+      )
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2034', 'P2002'].includes(error.code)) {
+          if (input.requestId && retry < 2) return this.grantSector(input, user, retry + 1);
+          throw new ConflictException('Sector access changed concurrently. Reload the preview and review before granting.');
+        }
+        throw error;
+      });
+  }
+
+  async sectorDelegations(user: RequestUser, rawSector?: string) {
+    if (rawSector && rawSector.length > 200) throw new BadRequestException('Invalid sector');
+    const organizationId = user.role === 'BROKER_AGENT' ? requireOrg(user) : this.sectorReviewer(user);
+    return this.db.inventorySectorDelegation.findMany({
+      where: {
+        organizationId,
+        ...(rawSector ? { sector: canonicalInventorySector(rawSector) } : {}),
+        ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}),
+      },
+      include: { agent: { select: { id: true, name: true } }, _count: { select: { items: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+  }
+
+  async changeSectorDelegation(id: string, input: InventorySectorAccessChange, user: RequestUser) {
+    const organizationId = this.sectorReviewer(user);
     return this.db.$transaction(async (tx) => {
-      const selection = await this.sectorSelection(tx, input.sector, organizationId);
-      if (selection.selectionVersion !== input.selectionVersion) throw new ConflictException('Sector inventory changed. Reload the access preview before granting.');
-      if (!selection.items.length) throw new BadRequestException('No current properties in this sector');
-      const recipients = [...new Set(input.agentIds)];
-      const agents = await tx.user.findMany({ where: { id: { in: recipients }, organizationId, role: 'BROKER_AGENT', deletedAt: null, status: 'ACTIVE' }, select: { id: true } });
-      if (agents.length !== recipients.length) throw new BadRequestException('Select only active agents from this firm');
-      const now = new Date();
-      const expiresAt = new Date(now.getTime() + input.durationHours * 60 * 60 * 1000);
-      let granted = 0;
-      for (const agentId of recipients) {
-        const ids = selection.items.filter((item) => item.createdById !== agentId && item.assignedToId !== agentId).map((item) => item.id);
-        if (!ids.length) continue;
-        const approval = { status: 'APPROVED', reviewedById: user.id, reviewedAt: now, expiresAt, editAllowed: input.editAllowed };
-        await tx.inventoryDetailAccess.updateMany({ where: { inventoryId: { in: ids }, agentId }, data: approval });
-        for (let start = 0; start < ids.length; start += 1000)
-          await tx.inventoryDetailAccess.createMany({ data: ids.slice(start, start + 1000).map((inventoryId) => ({ inventoryId, agentId, ...approval })), skipDuplicates: true });
-        granted += ids.length;
-        await this.queue(tx, [agentId], ids[0], 'INVENTORY_ACCESS_APPROVED', `${selection.sector}: ${ids.length} properties available for ${input.durationHours} hours`);
+      await tx.$queryRaw`SELECT id FROM "InventorySectorDelegation" WHERE id=${id} FOR UPDATE`;
+      const grant = await tx.inventorySectorDelegation.findFirst({ where: { id, organizationId } });
+      if (!grant) throw new NotFoundException('Sector delegation not found');
+      if (grant.revision !== input.expectedRevision) throw new ConflictException('Sector delegation changed. Refresh before reviewing.');
+      if (input.action === 'extend') {
+        this.requireEditGrantAuthority(user, grant.editAllowed);
+        const agent = await tx.user.findFirst({
+          where: { id: grant.agentId, organizationId, role: 'BROKER_AGENT', status: 'ACTIVE', deletedAt: null },
+          select: { id: true },
+        });
+        if (!agent) throw new BadRequestException('Only active firm agents can receive extended access');
       }
-      await tx.auditLog.create({ data: { actorId: user.id, actorRole: user.role, organizationId, action: 'inventory.sector_access', entity: 'InventoryDetailAccess', meta: { sector: selection.sector, agents: recipients, inventoryCount: selection.items.length, durationHours: input.durationHours, editAllowed: input.editAllowed, expiresAt: expiresAt.toISOString() } } });
-      return { sector: selection.sector, inventoryCount: selection.items.length, granted, expiresAt: expiresAt.toISOString() };
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 30000 }).catch((error: unknown) => {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034')
-        throw new ConflictException('Sector access changed concurrently. Reload the preview and review before granting.');
-      throw error;
+      const now = new Date();
+      if (grant.revokedAt || grant.expiresAt <= now)
+        throw new ConflictException('This delegation has ended. Review a fresh sector preview to grant access again.');
+      const expiresAt = new Date(now.getTime() + input.durationHours * 3600000);
+      if (input.action === 'extend' && expiresAt <= grant.expiresAt) throw new BadRequestException('Choose an expiry later than the current expiry');
+      const updated = await tx.inventorySectorDelegation.update({
+        where: { id },
+        data: {
+          ...(input.action === 'revoke' ? { revokedAt: now } : { expiresAt }),
+          revision: { increment: 1 },
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.role,
+          organizationId,
+          action: 'inventory.sector_access.' + input.action,
+          entity: 'InventorySectorDelegation',
+          entityId: id,
+          meta: {
+            agentId: grant.agentId,
+            previousExpiresAt: grant.expiresAt.toISOString(),
+            expiresAt: updated.expiresAt.toISOString(),
+            revision: updated.revision,
+          },
+        },
+      });
+      return updated;
     });
   }
 
@@ -354,7 +605,12 @@ export class InventoryAccessService {
     });
   }
 
-  async review(id: string, agentId: string, input: InventoryAccessReview | { action: 'approve' | 'reject' | 'revoke'; expectedUpdatedAt: string }, user: RequestUser) {
+  async review(
+    id: string,
+    agentId: string,
+    input: InventoryAccessReview | { action: 'approve' | 'reject' | 'revoke'; expectedUpdatedAt: string },
+    user: RequestUser,
+  ) {
     if (!this.reviewer(user)) throw new ForbiddenException('Property detail approval permission required');
     const durationHours = 'durationHours' in input ? input.durationHours : 12;
     const editAllowed = 'editAllowed' in input ? input.editAllowed : false;

@@ -1,0 +1,85 @@
+# Approved completion and launch execution
+
+The user-approved plan in this chat on 7 December 2026 is authoritative. This directory records implementation and evidence; it does not replace or narrow that scope. Baseline: verified Build 132, commit `f2dc373f05a451474b6b899281f6b1daf280d6e4`. Worktree: `/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ`, branch `codex/launch-completion-20261207`.
+
+## Release status
+
+**NOT READY. Nothing in this worktree is deployed.** Source coverage, local tests, actual render/action verification, staging, physical-device acceptance and production acceptance are separate states. `coverage.json` starts every unaudited module/screen pending. Never infer completion from an existing route or a shared-component edit. Do not enable coming-soon modules before their end-to-end acceptance.
+
+## Binding access contract
+
+- Sector delegation is always Full, with no Half/Full selector or accepted API mode parameter. Default duration 12 hours; 1–168 hours / 1–7 days, server expiry.
+- New Survey Pending entry snapshots only current Pending properties in the selected canonical sector and firm; exclude No Answer, Available and Rented. Existing sector entry points retain their original scope.
+- Record IDs and revisions are reviewed; changes invalidate the preview. Future additions need a new reviewed grant. A later status change does not remove already delegated access.
+- Sector recipients have independent, auditable grants. Full visibility does not imply editing, export, assignment or publication authority. Recipient-wise extend/revoke must preserve other grants and assignments.
+- Individual property/non-sector sharing and access-request approval expose Half/Full. Half hides owner phone/WhatsApp and house/unit number across responses, notes/sources, addresses/navigation, media, notifications, PDFs, exports and onward shares. Hidden fields cannot be erased by sparse updates.
+- Active Sector Full outranks individual Half. Expiry/revoke restores only still-valid individual/underlying access; never revive expired grants. Old individual rows remain Full, authorized Admin visibility is unchanged.
+
+## Work and review order
+
+1. Access contracts, additive migrations, isolated DB regression tests; coverage ledger.
+2. Web/native sharing and permission review; foundational Dashboard, Inventory, Lead Detail and Inbox previews for user review.
+3. Role/workspace navigation, five native destinations, searchable Work hub, firm switches, responsive record/detail/form states, tours and notifications.
+4. Complete all 32 coming-soon entries below with actual journeys, role/plan/entity/integration enforcement and per-module commits/pushes.
+5. Thirteen-language coverage (including Urdu RTL), all 89 screenshot references, Connect and full Super Admin Web.
+6. Provider/device acceptance, 100 concurrent sessions and two-hour soak, backup/restore and pinned release checks.
+7. Verified staging Web/API and signed private BrokerIQ/Connect APKs; physical acceptance; exact production domains/cutover; Play requirements and submission.
+
+Dependencies may run before later UI reviews, but dependent business decisions require explicit answers. Keep independently useful work moving. No iOS store, Stripe live charging or automatic bank payouts in this release.
+
+## Coming-soon acceptance contracts
+
+| Module | Required completion journey |
+|---|---|
+| Deals & Invoices | Lead/property-linked deal, agreed commission/share, versioned documents, lifecycle, invoice PDF, partial verified payments, outstanding, reminders, audited corrections and closure. |
+| Invite Other Broker Firms | Admin invitations with attribution, expiry/caps, resend/revoke and joined status; separate independent workspace and network approval. |
+| Billing & Subscriptions | Cumulative Free/Starter/Pro/Business, once-only 30-day Business trials, Stripe test checkout, replay-safe webhooks, manual/scheduled grants and expiry. |
+| Analytics & Reports | Actual filtered funnel/source, assignments, responses, follow-ups, visits, inventory, deals, collections/outstanding and team totals with drill-down. |
+| Owners & Leases | Owner/property/unit/tenant links, invitations, terms, lease activation/renewal/end, dashboards, utilities, maintenance, move-out and settlement; history retained. |
+| Legacy AI Tools | Existing helpers use shared free-provider capability-aware AI with editable preview, approvals, preserved drafts and compatible callers. |
+| Marketplace Extensions | Native/Web discovery, search/maps, owner submission/review/publication, enquiries, saved searches, requirements, shortlists and visits. |
+| Campaigns | Real listings/segments, channel/language/content/audience preview, approval, schedule/pause/cancel, delivery/attribution, opt-out, deduplication and explicit paid budgets. |
+| Co-Broking Network | Firm-isolated approved networks, masked marketplace, submissions, client options/shortlists, atomic dispatch/accept, proof/outcome, owner confirmation and audited payout ledger. |
+| Social Publishing / Metricool | Firm-owned API-enabled scoped brands, media drafts/previews, approvals/calendar, publish/schedule/status/retry/cancel and duplicate prevention. |
+| Other Future Workflows / Legacy | Every promised route/job/action mapped to an owning module; preserve supported actions and remove unexplained empty/dead entries. |
+| Token Record | Payer/amount/mode/reference/proof, receiver verification, refunds/cancel records; unverified proof never confirms token or reservation. |
+| Locality Reviews | Rated utilities/safety/parking/connectivity/maintenance, comments/edit/resubmit, abuse reports and moderation; only approved public aggregates. |
+| Near My Office | Office hubs/location, budget/preferences, commute filters/maps, honest car/metro estimate basis and insufficient-location state. |
+| Flatmates | Real room/profile preferences and explained matching, requests/accept/decline, pause/block/report; contact privacy before mutual acceptance. |
+| Rent Agreement | Prefill parties/terms/clauses, editable/versioned PDF, review/signing evidence; never overwrite completed versions. |
+| Move-in Services | Real public/private vendors; staff-managed request/quote/customer acceptance/slot/progress/complete/cancel/support; changed quotes reapproved; direct partner payment. |
+| WhatsApp Search Bot | Public platform and firm-approved inventory scopes, pagination/shortlist/alerts/visits/handoff/STOP; no private/cross-firm leaks. |
+| Photo Watermark & Enhance | Approved branding/contact placement/opacity, batch variants/crop/rotation/brightness/compression, originals preserved and no invented property features. |
+| Digital Visiting Card | Approved public profile/areas/specialization/contact actions, QR/VCF/microsite, preview/update/deactivate; no private owner fields. |
+| Comparison PDF | 2–5 real properties, photos/facts/order/branding, lead sharing history, audience-aware effective permissions and expiring/revocable access. |
+| Reports Export | Authorized filtered CSV/PDF for CRM/finance/rental/tax summaries; locale, formula-safe CSV, correct totals and audited scope. |
+| Owner Report Link | Own-property activity/publication/availability, opt-in weekly reports, auth/expiry/revoke, masked tenant contacts and owner isolation. |
+| Rent Reminders & Receipts | Lease rent, actual utilities, dates/opening balance/partials/arrears/proof/reminders; Owner/Admin verifies before final receipt/balance. |
+| Move-in/out Checklist | Items/photos/meters/keys/furniture/deposits/deductions, before/after comparison, both-party confirmations/disputes; changed versions invalidate confirmations. |
+| Fair Rent Estimator | Actual complete comparable data, median/range/sample count and locality/zone/furnishing basis; honest insufficient-data state. |
+| Video Visits | Scheduling/invites/provider-compatible join, reminders, reschedule/cancel/outcome and stale-link/job handling. |
+| Agreement OTP-sign / Digital Signing | Identity/consent/version/hash/invitations, signed PDF/evidence; free-first or signer-paid provider; distinguish OTP/upload/verified signature/stamping. |
+| Compare & Shared Shortlist | Interactive 2–4 comparison, saved read-only family/client shares, revoke, availability and effective field privacy. |
+| Website Push | Browser consent/preferences, account-scoped subscriptions, relevant event/deep links, cleanup/deduplication and logout/switch isolation. |
+| Invite Friends | Link/code, signup/visit/move-in attribution and non-cash badges; duplicate/self-referral controls. |
+| New Projects & Sale CRM | Builder/project/tower/unit/prices/brochures/possession/RERA, enquiry/visit/reservation request, Admin atomic confirmation/hold expiry, payments and sale deal. |
+
+## Other binding business rules
+
+Plans: Free ₹0; Starter ₹999 monthly / ₹9,990 annual; Pro ₹2,499 / ₹24,990; Business ₹5,999 / ₹59,990. Higher tiers cumulative; current quantitative defaults remain Admin-editable. Existing firms get one activation trial; new firms one signup trial. Active dated manual grants outrank delayed billing webhooks. Notify 7/3/1 days and on expiry. Downgrades preserve records/history. Historical Razorpay records remain.
+
+Public broker signup plus verification and Admin invitations are supported. Sub-brokers default to delegated team/assigned records; preserve explicit existing grants. Agent campaign/social drafts default to Admin approval unless specifically delegated brand/channel/budget authority. Project reservation requires Admin confirmation. Tenant proof stays pending until authorized verification.
+
+AI is free-provider only, including repairing Groq exclusion under BROKER_FIRST; enforce actual provider quotas, capabilities, retries/cooldown and once-only plan credit accounting. Supported deterministic reads survive model outages. User-facing diagnostics say BrokerIQ AI; provider details stay in Admin. Metricool is firm-owned; Housing remains assisted unless official write API is available. Signing fallback is signer-paid directly, never platform prepaid credits. Missing integrations produce the structured setup error and destination.
+
+Rental automation follows configured terms; utilities come from actual bills/meters. Proration/late fees require configured terms and review. Staff manage vendors without a separate vendor login. Move-out reviews notice/lock-in/waivers, inspection, dues, deductions and settlement; payments go directly to owner/partner.
+
+Co-broking: firm/network isolation and privacy-safe global visit conflicts. Normal T−2h, Urgent T−45m, Emergency immediately, late-ready immediately. Assisted 120-second atomic first valid accept, initial plus two retries then Operations escalation. Full Auto ranks opted-in eligible approved/on-duty/no-conflict partners; 120-second acknowledgement timeout advances. Configurable workload/distance/response/tie-break/priority/caps/break policies; rescheduling invalidates stale offers. Live camera/liveness/GPS/client OTP/server-context proof; documented Admin exceptions on failure. Mandatory outcome, agreed commission snapshot before broadcast, owner confirmation/issues/documents/dispute holds, manual payout proof after clearance with two-hour target and 24-hour overdue escalation; sensitive views/exports/freeze/revoke audited.
+
+Olive cleanup requires exact source/activity/revision/dependency manifest, verified backup/restore, quarantine and the user's reviewed deletion list. UNKNOWN or an approximate 900-record count is never sufficient. No deletion is authorized by the completion plan alone before that review.
+
+## Verification and release gates
+
+Shared build first; workspace typechecks, API/shared/mobile tests, Web build, Connect Gradle, PostgreSQL integration/race tests. All roles × workspaces × modules × plans × permissions, all states, account switches/drafts, links/back navigation and 13 locales. Actual small Android/tablet/browser renders, keyboard/sheets/themes/accessibility/44dp targets/font scaling/reduced motion. Controlled provider sends/posts use reviewed real content/audiences only. Physical Android upgrade, camera/scan, 300 MB resumable imports, media/GPS/offline/reconnect/push/Connect calling/sync.
+
+One hundred CRM sessions and two-hour soak require measured latency/errors/backlogs/duplicates/resources. Any infrastructure cost needs a measured proposal before purchase. Preserve other products/services. Pinned release identities, encrypted off-host backup with actual scratch restore, additive migrations, disabled-worker candidate smoke and atomic activation/rollback. Signed APK in-place upgrade and public checksum match Web/API release identity. Open failures, missing reviews or absent device/provider evidence block deployment.

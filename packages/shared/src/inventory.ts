@@ -549,6 +549,7 @@ export interface LedgerItem extends Omit<InventoryInput, 'contacts' | 'directory
   agentCoverPhotoUrl?: string | null;
   detailAccess?: 'OWN' | 'APPROVED' | 'PENDING' | 'REJECTED' | 'REVOKED' | 'EXPIRED' | 'LOCKED';
   detailAccessExpiresAt?: string | null;
+  detailAccessOrigin?: 'OWN' | 'PROPERTY' | 'SECTOR';
   canEdit?: boolean;
   directoryMonth?: string | null;
   localityId?: string | null;
