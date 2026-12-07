@@ -1,8 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import type { APIRequestContext } from '@playwright/test';
 import { API, createBrokerFixture } from './fixtures';
+
+async function uploadAttachment(request: APIRequestContext, headers: Record<string, string>, contentType: string, data: Buffer) {
+  const signature = await request.post(API + '/me/uploads/sign', { headers, data: { kind: 'whatsappattachment', contentType } });
+  expect(signature.status()).toBe(201);
+  const signed = await signature.json();
+  const upload = await request.put(signed.uploadUrl, { headers: { 'Content-Type': contentType }, data });
+  expect(upload.ok(), await upload.text()).toBe(true);
+  return signed.publicUrl ?? (await upload.json()).url;
+}
+
 
 test('private WhatsApp images render inline, retry safely, and quick replies stay readable with the composer focused', async ({ page, request }, testInfo) => {
   test.setTimeout(90_000);
@@ -19,6 +32,8 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   expect(mediaUrl).toContain('/api/media/f/whatsappattachment/');
   expect((await request.get(mediaUrl)).status()).toBe(401);
 
+  const documentUrl = await uploadAttachment(request, headers, 'application/pdf', readFileSync(resolve('public/guides/BrokerIQ-broker-en.pdf')));
+
   const { PrismaClient } = createRequire(resolve(__dirname, '../../api/package.json'))('@prisma/client');
   const db = new PrismaClient();
   let conversationId: string;
@@ -30,7 +45,7 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
     conversationId = conversation.id;
     await db.message.createMany({ data: [
       { conversationId, direction: 'INBOUND', type: 'IMAGE', status: 'RECEIVED', body: '[image]', mediaUrl },
-      { conversationId, direction: 'INBOUND', type: 'DOCUMENT', status: 'RECEIVED', body: 'Signed agreement', mediaUrl },
+      { conversationId, direction: 'INBOUND', type: 'DOCUMENT', status: 'RECEIVED', body: 'Signed agreement', mediaUrl: documentUrl },
     ] });
   } finally {
     await db.$disconnect();
@@ -104,4 +119,138 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   await expect(composer).toHaveValue('Keep this message after a failed send');
   expect(sendAttempts).toBe(1);
 
+});
+
+
+test('private voice notes, videos and documents stay in the chat and release scoped bytes on logout', async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000);
+  const folder = mkdtempSync(resolve(tmpdir(), 'brokeriq-inbox-media-'));
+  try {
+    const voice = resolve(folder, 'voice.ogg');
+    const audio = resolve(folder, 'voice.m4a');
+    const video = resolve(folder, 'clip.mp4');
+    const fallback = resolve(folder, 'compatible.mp3');
+    const ffmpeg = process.env.PROPERTY_VIDEO_FFMPEG ?? 'ffmpeg';
+    execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', '-c:a', 'libopus', voice]);
+    execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', '-c:a', 'aac', audio]);
+    execFileSync(ffmpeg, ['-v', 'error', '-i', voice, '-c:a', 'libmp3lame', fallback]);
+    execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=duration=4:size=240x160:rate=10', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', video]);
+    const { session } = await createBrokerFixture(request);
+    const headers = { Authorization: 'Bearer ' + session.accessToken };
+    const media = [
+      { type: 'AUDIO', mime: 'audio/ogg', body: '[audio]', bytes: readFileSync(voice) },
+      { type: 'AUDIO', mime: 'audio/mp4', body: '[audio]', bytes: readFileSync(audio) },
+      { type: 'VIDEO', mime: 'video/mp4', body: 'Walkthrough caption', bytes: readFileSync(video) },
+      { type: 'DOCUMENT', mime: 'application/pdf', body: 'Broker guide', bytes: readFileSync(resolve('public/guides/BrokerIQ-broker-en.pdf')) },
+      { type: 'DOCUMENT', mime: 'text/plain', body: 'Property note', bytes: Buffer.from('Original property note\n<script>window.attachmentExecuted = true</script>') },
+      { type: 'DOCUMENT', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: 'Original document', bytes: Buffer.from('Isolated unsupported document fixture') },
+    ];
+    const uploaded = [];
+    for (const item of media) {
+      const mediaUrl = await uploadAttachment(request, headers, item.mime, item.bytes);
+      expect((await request.get(mediaUrl)).status()).toBe(401);
+      uploaded.push({ ...item, mediaUrl });
+    }
+    const { PrismaClient } = createRequire(resolve(__dirname, '../../api/package.json'))('@prisma/client');
+    const db = new PrismaClient();
+    let conversationId: string;
+    try {
+      const conversation = await db.conversation.create({ data: {
+        organizationId: session.user.organization!.id, channel: 'WHATSAPP', contactKey: '919811100065', contactPhone: '+919811100065', contactName: 'Private playable attachments', lastInboundAt: new Date(),
+      } });
+      conversationId = conversation.id;
+      await db.message.createMany({ data: uploaded.map(({ type, body, mediaUrl }) => ({ conversationId, direction: 'INBOUND' as const, type: type as any, status: 'RECEIVED' as const, body, mediaUrl })) });
+    } finally { await db.$disconnect(); }
+
+    // Simulate legacy generic MIME for one voice note; decode from the signature, not the URL.
+    await page.route(uploaded[0].mediaUrl, async (route) => {
+      expect(route.request().headers().authorization).toBe(headers.Authorization);
+      const response = await route.fetch();
+      await route.fulfill({ response, contentType: 'application/octet-stream' });
+    });
+    let fallbackReads = 0;
+    await page.route(uploaded[0].mediaUrl + '?render=playback', async (route) => {
+      expect(route.request().headers().authorization).toBe(headers.Authorization);
+      fallbackReads += 1;
+      await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: readFileSync(fallback) });
+    });
+    await page.goto('/login');
+    await page.evaluate((auth) => localStorage.setItem('biq.auth', JSON.stringify(auth)), session);
+    await page.addInitScript(() => {
+      const original = URL.revokeObjectURL.bind(URL);
+      (window as any).revokedAttachments = [];
+      URL.revokeObjectURL = (url: string) => { (window as any).revokedAttachments.push(url); original(url); };
+    });
+    await page.goto('/broker/inbox?channel=WHATSAPP&c=' + conversationId);
+    const dismiss = page.getByRole('button', { name: 'Not now', exact: true });
+    if (await dismiss.isVisible()) await dismiss.click();
+    const originalUrl = page.url();
+    const audios = page.locator('audio[aria-label="Audio attachment"]');
+    const clip = page.locator('video[aria-label="Video attachment"]');
+    await expect(audios).toHaveCount(2);
+    await expect(clip).toBeVisible();
+    for (const audioElement of await audios.all()) {
+      await expect(audioElement).toHaveAttribute('src', /^blob:/);
+      await expect.poll(() => audioElement.evaluate((element: HTMLAudioElement) => element.readyState)).toBeGreaterThanOrEqual(1);
+      await audioElement.evaluate((element: HTMLAudioElement) => { element.currentTime = 0.5; return element.play(); });
+      await expect.poll(() => audioElement.evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0.5);
+    }
+    // Starting a different attachment stops the first voice note, matching chat playback.
+    expect(await audios.first().evaluate((element: HTMLAudioElement) => element.paused)).toBe(true);
+    await expect(clip).toHaveAttribute('playsinline', '');
+    await expect.poll(() => clip.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(240);
+    await clip.evaluate((element: HTMLVideoElement) => { element.currentTime = 0.5; return element.play(); });
+    await expect.poll(() => clip.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.5);
+    expect(await audios.nth(1).evaluate((element: HTMLAudioElement) => element.paused)).toBe(true);
+    await clip.evaluate((element: HTMLVideoElement) => element.pause());
+    await clip.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath('audio-video-desktop.png') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await clip.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('audio-video-mobile-web.png') });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const oldVoiceUrl = await audios.first().getAttribute('src');
+    await audios.first().evaluate((element) => element.dispatchEvent(new Event('error')));
+    await expect.poll(() => fallbackReads).toBe(1);
+    await expect.poll(() => audios.first().getAttribute('src')).not.toBe(oldVoiceUrl);
+    await expect.poll(() => audios.first().evaluate((element: HTMLAudioElement) => element.readyState)).toBeGreaterThanOrEqual(1);
+    await audios.first().evaluate((element: HTMLAudioElement) => element.play());
+    await expect.poll(() => audios.first().evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0);
+    await audios.first().evaluate((element: HTMLAudioElement) => element.pause());
+    await expect(page.getByText('Walkthrough caption', { exact: true })).toBeVisible();
+    await expect(page.getByText('[audio]', { exact: true })).toHaveCount(0);
+
+    const documentButtons = page.getByRole('button', { name: 'Open document', exact: true });
+    await documentButtons.first().click();
+    const pdfPage = page.getByRole('img', { name: 'PDF attachment page 1', exact: true });
+    await expect(pdfPage).toBeVisible();
+    await expect.poll(() => pdfPage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await page.getByRole('button', { name: 'Next PDF page', exact: true }).click();
+    await expect(page.getByRole('img', { name: 'PDF attachment page 2', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Enlarge PDF attachment', exact: true }).click();
+    const documentViewer = page.getByRole('dialog', { name: 'Document attachment', exact: true });
+    await expect(documentViewer.getByRole('img', { name: 'PDF attachment full-size page 2', exact: true })).toBeVisible();
+    await documentViewer.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('img', { name: 'PDF attachment page 2', exact: true }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath('pdf-in-chat.png') });
+    await page.getByRole('button', { name: 'Open document', exact: true }).first().click();
+    await expect(page.locator('pre')).toHaveText('Original property note\n<script>window.attachmentExecuted = true</script>');
+    expect(await page.evaluate(() => (window as any).attachmentExecuted)).toBeUndefined();
+    await page.getByRole('button', { name: 'Open document', exact: true }).click();
+    await expect(page.getByText('This file type has no in-chat preview. Use Download document to save the original file.', { exact: true })).toBeVisible();
+    const download = page.getByRole('link', { name: 'Download document', exact: true });
+    await expect(download).toHaveCount(3);
+    for (const link of await download.all()) await expect(link).toHaveAttribute('href', /^blob:/);
+    const file = page.waitForEvent('download');
+    await download.nth(2).click();
+    expect((await file).suggestedFilename()).toMatch(/^whatsapp-attachment(?:\.docx)?$/);
+    expect(page.url()).toBe(originalUrl);
+    expect(page.context().pages()).toHaveLength(1);
+    await page.screenshot({ path: testInfo.outputPath('in-chat-playable-media.png') });
+
+    const oldUrls = await page.locator('audio,video,iframe[title="PDF attachment"]').evaluateAll((elements) => elements.map((element) => element.getAttribute('src')));
+    await page.evaluate(() => { localStorage.removeItem('biq.auth'); window.dispatchEvent(new Event('biq-auth')); });
+    await expect.poll(() => page.evaluate((urls) => urls.every((url) => (window as any).revokedAttachments.includes(url)), oldUrls)).toBe(true);
+  } finally { rmSync(folder, { recursive: true, force: true }); }
 });

@@ -859,7 +859,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   return (
     <>
       {/* Message List Canvas */}
-      <div {...messageScroll} data-thread-messages="whatsapp" className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
+      <div {...messageScroll} data-wa-thread data-thread-messages="whatsapp" className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
         {grouped.map((g) => (
           <div key={g.day} className="space-y-3">
             <div className="flex justify-center my-3">
