@@ -46,7 +46,7 @@ describe('authenticated inbox attachment playback', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(body);
   });
-  it.each(['info', 'page', undefined])('rejects anonymous access before reading bytes or metadata (%s)', async (render) => {
+  it.each(['info', 'page', 'playback', undefined])('rejects anonymous access before reading bytes or metadata (%s)', async (render) => {
     await expect(controller.serve(params, undefined, render, undefined, req({ range: 'bytes=0-' }, null), response())).rejects.toBeInstanceOf(UnauthorizedException);
     expect(store.read).not.toHaveBeenCalled();
   });

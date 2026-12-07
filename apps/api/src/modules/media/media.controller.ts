@@ -28,6 +28,7 @@ import { CurrentUser, type RequestUser } from '../../common/decorators';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { renderKyc } from '../../core/media/kyc-render';
+import { compatibleInboxPlayback } from './inbox-playback';
 
 /** Upload + serve endpoints for the self-hosted media store (MEDIA_ROOT). */
 @ApiExcludeController()
@@ -140,7 +141,7 @@ export class MediaController {
     res.setHeader('ETag', etag);
     if (!isPrivate && req.headers['if-none-match'] === etag) return res.status(304).end();
 
-    const { contentType, body } = await this.store.read(key, width);
+    let { contentType, body } = await this.store.read(key, width);
     if (kycDoc?.fileSha256 && !width && createHash('sha256').update(body).digest('hex') !== kycDoc.fileSha256)
       throw new ForbiddenException('KYC integrity check failed');
     if (p.kind === 'kyc' && render === 'page') return res.json(await renderKyc({ contentType, body }, page));
@@ -151,6 +152,7 @@ export class MediaController {
       if (contentType.split(';')[0].trim() !== 'application/pdf') throw new BadRequestException('Page preview requires a PDF attachment');
       return res.json(await renderKyc({ contentType: 'application/pdf', body }, page));
     }
+    if (chatMedia && render === 'playback') ({ contentType, body } = await compatibleInboxPlayback(contentType, body));
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Length', body.length);
     // Native players request byte ranges when loading/seeking. Never bypass the authorization above.
