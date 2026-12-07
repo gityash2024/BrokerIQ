@@ -36,8 +36,7 @@ class UnmatchedWhatsAppReceiptError extends Error {}
 class OversizedWhatsAppMediaError extends Error {}
 
 const DAY_MS = 24 * 60 * 60_000;
-// Count account-wide usage and local attempts conservatively because Meta reports by day.
-const SERVICE_SEND_LIMIT = 900;
+// Preserve the separate broadcast allowance using account-wide usage and local attempts.
 const META_FREE_SERVICE_LIMIT = 1000;
 
 const NOT_CONNECTED =
@@ -125,6 +124,24 @@ export class WhatsAppService {
     const externalId = data?.messages?.[0]?.id;
     if (typeof externalId !== 'string' || !externalId) throw new IntegrationFailedException('whatsapp', 'Provider response did not include a message ID.');
     return externalId;
+  }
+
+  private async freeServiceReplyAllowed(values: IntegrationValues): Promise<boolean> {
+    const accountId = String(values.businessAccountId);
+    if (!/^\d+$/.test(accountId)) return false;
+    try {
+      const response = await fetch(`${GRAPH}/${accountId}?${new URLSearchParams({ fields: 'service_pricing_policy' })}`, {
+        headers: { Authorization: `Bearer ${values.accessToken}` },
+        signal: AbortSignal.timeout(4_000),
+      });
+      if (!response.ok) return false;
+      const account = await response.json();
+      // Meta service replies within the customer window are not metered by the old
+      // monthly free tier. Unknown or paid account policies still fail closed.
+      return account?.service_pricing_policy === 'REGULAR' || account?.service_pricing_policy === 'PAID_EXEMPT';
+    } catch {
+      return false;
+    }
   }
 
   private async freeServiceAllowance(values: IntegrationValues, now: Date): Promise<'exempt' | { since: Date; providerUsage: number } | null> {
@@ -268,8 +285,12 @@ export class WhatsAppService {
       const now = new Date();
       if (msg.type === 'template' || creds.scope !== 'organization' || !conv.lastInboundAt ||
           conv.lastInboundAt > now || now.getTime() - conv.lastInboundAt.getTime() >= DAY_MS) throw freeOnlyError();
-      allowance = await this.freeServiceAllowance(creds.values, now);
-      if (!allowance) throw freeOnlyError();
+      if (opts.broadcast) {
+        allowance = await this.freeServiceAllowance(creds.values, now);
+        if (!allowance) throw freeOnlyError();
+      } else if (!(await this.freeServiceReplyAllowed(creds.values))) {
+        throw freeOnlyError();
+      }
     }
     const media = 'url' in msg ? await this.attachment(creds.values, msg.url, opts.userId, msg.type)
       : msg.type === 'template' && msg.header ? await this.attachment(creds.values, msg.header.url, opts.userId, msg.header.type) : null;
@@ -308,7 +329,7 @@ export class WhatsAppService {
               ],
             },
           });
-          if (allowance.providerUsage + attempts >= (opts.broadcast ? META_FREE_SERVICE_LIMIT : SERVICE_SEND_LIMIT)) throw freeOnlyError();
+          if (allowance.providerUsage + attempts >= META_FREE_SERVICE_LIMIT) throw freeOnlyError();
           return tx.message.create({ data: messageData });
         })
       : await this.prisma.message.create({ data: messageData });

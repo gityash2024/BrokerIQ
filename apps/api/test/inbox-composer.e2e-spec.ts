@@ -9,6 +9,7 @@ import { AuthService } from '../src/modules/auth/auth.service';
 import { WhatsAppService } from '../src/modules/whatsapp/whatsapp.service';
 import { RealtimeGateway } from '../src/core/realtime/realtime.gateway';
 import { env } from '../src/config/env';
+import { SettingsService } from '../src/core/settings/settings.service';
 import { IntegrationNotConfiguredException } from '../src/common/exceptions';
 
 /** Real guards and PostgreSQL; provider credentials are stubbed. No outbound provider acceptance claim. */
@@ -181,7 +182,7 @@ describe('Internal lead composer and conversation ownership', () => {
   describe('free-only WhatsApp', () => {
     const businessAccountId = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
     const phoneNumberId = businessAccountId + '1';
-    let providerUsage: number, providerPolicy: string, analyticsStatus: number, linked: boolean;
+    let providerUsage: number, providerPolicy: string, policyStatus: number, analyticsStatus: number, linked: boolean;
     let fetchAdapter: jest.SpyInstance;
     let sends: number;
     const send = (body: { text?: string; mediaUrl?: string } = { text: 'Reply within the customer window' }) =>
@@ -194,6 +195,7 @@ describe('Internal lead composer and conversation ownership', () => {
     beforeEach(async () => {
       providerUsage = 147;
       providerPolicy = 'REGULAR';
+      policyStatus = 200;
       analyticsStatus = 200;
       linked = true;
       sends = 0;
@@ -206,7 +208,7 @@ describe('Internal lead composer and conversation ownership', () => {
           return Response.json({ messages: [{ id: 'free-test-' + uid + '-' + Math.random().toString(36).slice(2) + '-' + ++sends }] });
         }
         const fields = url.searchParams.get('fields');
-        if (fields === 'service_pricing_policy') return Response.json({ service_pricing_policy: providerPolicy });
+        if (fields === 'service_pricing_policy') return Response.json({ service_pricing_policy: providerPolicy }, { status: policyStatus });
         if (!fields?.includes('analytics.start(')) throw new Error('Unexpected Graph request');
         return Response.json({
           phone_numbers: { data: linked ? [{ id: phoneNumberId, display_phone_number: '+91 97000 00299' }] : [] },
@@ -217,7 +219,7 @@ describe('Internal lead composer and conversation ownership', () => {
 
     afterEach(() => fetchAdapter.mockRestore());
 
-    it('lets the assigned Agent send text and property images for a regular account under quota', async () => {
+    it('lets the assigned Agent send service text and property images for a regular account', async () => {
       await send().expect(201);
       await send({ mediaUrl: new URL('/property-image.jpg', env().PUBLIC_API_URL).href }).expect(201);
       expect(sends).toBe(2);
@@ -230,27 +232,63 @@ describe('Internal lead composer and conversation ownership', () => {
       expect(sends).toBe(1);
     });
 
-    it('keeps the draft on unknown usage, a mismatched sender, and a closed window', async () => {
-      analyticsStatus = 503;
+    it('keeps unknown or paid account policies, missing credentials and closed windows blocked', async () => {
+      providerPolicy = 'UNKNOWN';
       const result = await send().expect(403);
       expect(result.body.code).toBe('MESSAGING_FREE_ONLY');
       expect(result.body.details.draftUrl).toContain('wa.me');
-      analyticsStatus = 200;
-      linked = false;
+      providerPolicy = 'PAID';
       await send().expect(403);
-      linked = true;
+      providerPolicy = 'REGULAR';
+      creds.mockResolvedValueOnce({ scope: 'platform', values: { businessAccountId, phoneNumberId } });
+      await send().expect(403);
       await db.conversation.update({ where: { id: conversationId }, data: { lastInboundAt: new Date(Date.now() - 25 * 3600_000) } });
+      await send().expect(403);
+      await db.conversation.update({ where: { id: conversationId }, data: { lastInboundAt: new Date(Date.now() + 3600_000) } });
       await send().expect(403);
       expect(sends).toBe(0);
     });
 
-    it('keeps templates blocked and reserves the final free slot for only one concurrent reply', async () => {
+    it('keeps templates blocked while concurrent service replies ignore obsolete monthly usage', async () => {
       await expect(wa.send(org, '+919700000201', { type: 'template', name: 'test', language: 'en', params: [] })).rejects.toThrow('Free-only messaging');
-      const attempts = await db.message.count({ where: { conversationId, direction: 'OUTBOUND', type: { in: ['TEXT', 'IMAGE', 'DOCUMENT'] } } });
-      providerUsage = 899 - attempts;
+      // Previously Meta's sent count and local attempts were added together,
+      // double-counting the same accepted replies and forcing the inbox into draft mode.
+      providerUsage = 5000;
       const results = await Promise.all([send(), send()]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 403]);
+      expect(results.map((r) => r.status)).toEqual([201, 201]);
+      expect(sends).toBe(2);
+      expect(fetchAdapter.mock.calls.some(([url]) => String(url).includes('analytics.start'))).toBe(false);
+    });
+
+    it('sends ordinary service replies when analytics is unavailable without bypassing account-policy checks', async () => {
+      analyticsStatus = 503;
+      linked = false;
+      await send().expect(201);
       expect(sends).toBe(1);
+      expect(fetchAdapter.mock.calls.some(([url]) => String(url).includes('analytics.start'))).toBe(false);
+    });
+
+    it('preserves the draft and sends nothing when account pricing cannot be confirmed', async () => {
+      policyStatus = 503;
+      const result = await send().expect(403);
+      expect(result.body.code).toBe('MESSAGING_FREE_ONLY');
+      expect(result.body.details.draftUrl).toContain('wa.me');
+      expect(sends).toBe(0);
+    });
+
+    it('keeps free broadcast quota checks independent from inbox replies', async () => {
+      const own = jest.spyOn(app.get(SettingsService), 'resolveOrganizationOnly')
+        .mockResolvedValue({ businessAccountId, phoneNumberId });
+      try {
+        providerUsage = 1000;
+        await expect(wa.send(org, '+919700000201', { type: 'text', text: 'Free broadcast remains bounded' }, {
+          broadcast: { accountId: businessAccountId, phoneNumberId, allowMetaCharges: false },
+        })).rejects.toThrow('Free-only messaging');
+        expect(sends).toBe(0);
+        expect(fetchAdapter.mock.calls.some(([url]) => String(url).includes('analytics.start'))).toBe(true);
+      } finally {
+        own.mockRestore();
+      }
     });
   });
 });
