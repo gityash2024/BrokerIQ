@@ -1,6 +1,7 @@
 import { canUseBrokerChat, hasDelegatedAccess } from '@brokeriq/shared';
 import { env } from '../../config/env';
 import {
+  BadRequestException,
   Controller,
   Get,
   NotFoundException,
@@ -143,8 +144,31 @@ export class MediaController {
     if (kycDoc?.fileSha256 && !width && createHash('sha256').update(body).digest('hex') !== kycDoc.fileSha256)
       throw new ForbiddenException('KYC integrity check failed');
     if (p.kind === 'kyc' && render === 'page') return res.json(await renderKyc({ contentType, body }, page));
+    const chatMedia = isPrivate && ['chat', 'whatsappattachment'].includes(p.kind);
+    // Metadata and PDF pages use the same firm/assignment authorization as the original bytes.
+    if (chatMedia && render === 'info') return res.json({ contentType, bytes: body.length });
+    if (chatMedia && render === 'page') {
+      if (contentType.split(';')[0].trim() !== 'application/pdf') throw new BadRequestException('Page preview requires a PDF attachment');
+      return res.json(await renderKyc({ contentType: 'application/pdf', body }, page));
+    }
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Length', body.length);
+    // Native players request byte ranges when loading/seeking. Never bypass the authorization above.
+    if (chatMedia && /^(audio|video)\//.test(contentType)) {
+      res.setHeader('Accept-Ranges', 'bytes');
+      const rangeHeader = req.headers.range;
+      if (rangeHeader && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
+        const range = chatMediaRange(rangeHeader, body.length);
+        if (!range) {
+          res.setHeader('Content-Range', `bytes */${body.length}`);
+          res.setHeader('Content-Length', 0);
+          return res.status(416).end();
+        }
+        res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${body.length}`);
+        res.setHeader('Content-Length', range.end - range.start + 1);
+        return res.status(206).end(body.subarray(range.start, range.end + 1));
+      }
+    }
     // Only images / video / PDF render inline; anything else (svg, html, docs) is downloaded with sandbox.
     if (!/^(image\/(webp|jpeg|png|gif|avif)|video\/|audio\/|application\/pdf)/.test(contentType)) {
       res.setHeader('Content-Disposition', 'attachment');
@@ -152,6 +176,18 @@ export class MediaController {
     }
     return res.end(body);
   }
+}
+
+/** One bounded range is sufficient for native audio/video; multipart requests are rejected. */
+export function chatMediaRange(value: string, size: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(value.trim());
+  if (!match || (!match[1] && !match[2]) || size <= 0) return null;
+  const first = match[1] ? Number(match[1]) : null;
+  const last = match[2] ? Number(match[2]) : null;
+  if ((first !== null && !Number.isSafeInteger(first)) || (last !== null && !Number.isSafeInteger(last))) return null;
+  const start = first === null ? Math.max(0, size - last!) : first;
+  const end = first === null || last === null ? size - 1 : Math.min(last, size - 1);
+  return start >= 0 && start < size && end >= start ? { start, end } : null;
 }
 
 function readBody(req: Request, max: number): Promise<Buffer> {
