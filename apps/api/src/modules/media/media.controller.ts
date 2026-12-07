@@ -145,7 +145,9 @@ export class MediaController {
     if (kycDoc?.fileSha256 && !width && createHash('sha256').update(body).digest('hex') !== kycDoc.fileSha256)
       throw new ForbiddenException('KYC integrity check failed');
     if (p.kind === 'kyc' && render === 'page') return res.json(await renderKyc({ contentType, body }, page));
-    const chatMedia = isPrivate && ['chat', 'whatsappattachment'].includes(p.kind);
+    // Incoming WhatsApp media historically uses putSource(), which stores it in scan.
+    // Retain that bucket's existing firm authorization; never migrate or expose old files.
+    const chatMedia = isPrivate && ['chat', 'whatsappattachment', 'scan'].includes(p.kind);
     // Metadata and PDF pages use the same firm/assignment authorization as the original bytes.
     if (chatMedia && render === 'info') return res.json({ contentType, bytes: body.length });
     if (chatMedia && render === 'page') {

@@ -54,6 +54,18 @@ describe('authenticated inbox attachment playback', () => {
     await expect(controller.serve(params, undefined, 'info', undefined, req({}, { id: 'outside', orgId: 'firm-b', role: 'BROKER_ADMIN' }), response())).rejects.toBeInstanceOf(ForbiddenException);
     expect(store.read).not.toHaveBeenCalled();
   });
+  it('supports existing incoming scan attachments with the same private authorization', async () => {
+    const scan = { ...params, kind: 'scan', owner: 'firm-a' };
+    const info = response();
+    await controller.serve(scan, undefined, 'info', undefined, req(), info);
+    expect(info.body).toEqual({ contentType: 'audio/ogg; codecs=opus', bytes: 10 });
+    const range = response();
+    await controller.serve(scan, undefined, undefined, undefined, req({ range: 'bytes=0-3' }), range);
+    expect(range.statusCode).toBe(206);
+    expect(range.body.toString()).toBe('0123');
+    await expect(controller.serve(scan, undefined, 'info', undefined, req({}, null), response())).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(controller.serve(scan, undefined, 'info', undefined, req({}, { id: 'outside', orgId: 'firm-b', role: 'BROKER_ADMIN' }), response())).rejects.toBeInstanceOf(ForbiddenException);
+  });
   it('returns authenticated metadata and paginated PDF previews without making original public', async () => {
     store.read.mockResolvedValue({ contentType: 'application/pdf', body });
     const info = response();
