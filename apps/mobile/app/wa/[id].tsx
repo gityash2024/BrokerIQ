@@ -1,6 +1,7 @@
+import { InboxMessageMedia, inboxMessageBody } from '@/components/inbox-message-media';
+import { InboxQuickReplies } from '@/components/inbox-quick-replies';
 import { NativeInboxAssist } from '@/components/inbox-assist';
 import { NativeBackdrop } from '@/components/native-backdrop';
-import { ScrollView } from '@/components/keyboard-scroll-view';
 import { InboxPropertyShare } from '@/components/inbox-property-share';
 import { LinkedMessage } from '@/components/linked-message';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -10,7 +11,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { Alert, FlatList, Linking, TextInput, Text, View } from 'react-native';
+import { Alert, FlatList, Linking, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -20,13 +21,13 @@ import { privateMediaPath, broadcastMediaType, renderTemplate, whatsappComposerM
 import { readInboxDraft, saveInboxDraft, hasLegacyInboxDraft } from '@/lib/inbox-drafts';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
-import { ApiError, api, API_URL, post, uploadUri, captureAccountContext, assertAccountContext } from '@/lib/api';
+import { ApiError, api, errorMessage, API_URL, post, uploadUri, captureAccountContext, assertAccountContext } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { useRealtime } from '@/lib/realtime';
 import { toast } from '@/lib/toast';
 import { fonts, useTheme } from '@/lib/theme';
 import { tr } from '@/lib/i18n';
-import { Button, Card, ErrorView, Header, IconBtn, Input, Loader, PressableScale, Row, Sheet, Txt } from '@/ui';
+import { Button, Card, ErrorView, Header, IconBtn, Input, Loader, Row, Sheet, Txt } from '@/ui';
 
 export default function WaThread() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,6 +61,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
     edited.current = false;
     setText('');
     setDraftInbound(undefined);
+    setSendFailure('');
     readInboxDraft(id, owner)
       .then((draft) => {
         if (!cancelled && !edited.current) {
@@ -81,6 +83,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
 
   const [tpl, setTpl] = useState(false);
   const [draftInbound, setDraftInbound] = useState<string | null>();
+  const [sendFailure, setSendFailure] = useState('');
   const lastInbound = thread?.conversation?.lastInboundAt ?? null;
   const [propertyOpen, setPropertyOpen] = useState(false);
   const list = useRef<FlatList>(null);
@@ -147,7 +150,9 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
       if (e instanceof ApiError && thread?.conversation?.channel === 'WHATSAPP' && !body.mediaType && typeof body.text === 'string' &&
           ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)) {
         setDraftInbound(lastInbound);
-        toast.info('Your draft is ready to open in WhatsApp.');
+        const message = errorMessage(e);
+        setSendFailure(message);
+        toast.error(message + ' Your draft is saved in BrokerIQ.');
         return false;
       }
       const { draftUrl } = e instanceof ApiError && e.body.code === 'MESSAGING_FREE_ONLY'
@@ -303,6 +308,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
           ) : undefined}
           renderItem={({ item: m }) => {
             const out = m.direction === 'OUTBOUND';
+            const body = inboxMessageBody(m.body, m.type, !!m.mediaUrl);
             const Tick =
               m.status === 'READ'
                 ? CheckCheck
@@ -328,16 +334,16 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
                     borderColor: c.line,
                   }}
                 >
-                  {!sms && !email && m.mediaUrl && <Button title="Open attachment" size="sm" variant="secondary"
-                    onPress={() => void openAttachment(m.mediaUrl).catch(showError)} />}
+                  {!sms && !email && m.mediaUrl && <InboxMessageMedia uri={m.mediaUrl} type={m.type} outgoing={out}
+                    onOpen={() => void openAttachment(m.mediaUrl).catch(showError)} />}
                   {!!m.templateName && (
                     <Txt v="caption" color={out ? 'rgba(255,255,255,0.7)' : 'subtle'}>
                       📄 {m.templateName}
                     </Txt>
                   )}
-                  <Txt color={out ? 'white' : 'fg'}>
-                    <LinkedMessage text={m.body ?? `[${m.type.toLowerCase()}]`} />
-                  </Txt>
+                  {body && <Txt color={out ? 'white' : 'fg'}>
+                    <LinkedMessage text={body} />
+                  </Txt>}
                   <Row gap={4} style={{ alignSelf: 'flex-end', marginTop: 2 }}>
                     <Txt v="caption" color={out ? 'rgba(255,255,255,0.7)' : 'subtle'}>
                       {new Date(m.createdAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
@@ -371,39 +377,27 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
           </Txt>
         )}
         {!sms && !email && mode !== 'send' && (
-          <Row style={{ gap: 8, paddingHorizontal: 14, paddingVertical: 6 }}>
-            <Txt v="caption" color="muted" style={{ flex: 1 }}>
-              {manualDraft ? 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.' :
+          <Row style={{ gap: 8, paddingHorizontal: 14, paddingVertical: 6, flexWrap: sendFailure ? 'wrap' : 'nowrap' }}>
+            <Txt v="caption" color="muted" style={{ flex: 1, ...(sendFailure ? { flexBasis: '100%' as const } : {}) }}>
+              {manualDraft ? sendFailure || 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.' :
                 conv.blockedAt ? 'This conversation is blocked.' :
                 mode === 'read-only' ? 'You can view this conversation.' : 'Review the contact’s phone number to continue in WhatsApp.'}
             </Txt>
+            {manualDraft && !!sendFailure && <Button title="Retry in app" size="sm" variant="secondary" disabled={sending} onPress={() => {
+              setDraftInbound(undefined);
+              setSendFailure('');
+              void q.refetch();
+            }} />}
             {manualDraft && <Button title="Open WhatsApp" size="sm" variant="whatsapp" disabled={sending} onPress={() => void openDraft()} />}
           </Row>
         )}
         {canSend && canCompose && !sms && !email && (
-          <ScrollView
-            horizontal
-            style={{ flexGrow: 0, maxHeight: 48 }}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingVertical: 6 }}
-          >
-            {['Hello! How can I help you?', 'Are you available for a site visit today?', 'I am sharing the property photos and pricing details.'].map(
-              (reply) => (
-                <PressableScale
-                  key={reply}
-                  onPress={() => {
-                    edited.current = true;
-                    const next = text ? text + ' ' + reply : reply;
-                    setText(next);
-                    saveInboxDraft(id, next, owner).catch(showError);
-                  }}
-                  style={{ paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: c.line, borderRadius: 14 }}
-                >
-                  <Text style={{ color: c.fg, fontFamily: fonts.body, fontSize: 12 }}>{reply}</Text>
-                </PressableScale>
-              ),
-            )}
-          </ScrollView>
+          <InboxQuickReplies onSelect={(reply) => {
+            edited.current = true;
+            const next = text ? text + ' ' + reply : reply;
+            setText(next);
+            saveInboxDraft(id, next, owner).catch(showError);
+          }} />
         )}
         <NativeInboxAssist key={id} id={id} text={text} onChange={(value) => { edited.current = true; setText(value); saveInboxDraft(id, value, owner).catch(showError); }} disabled={!canSend || !canCompose || sending} leadId={conv.lead?.id} />
         {attachment && <Row style={{ paddingHorizontal: 14, justifyContent: 'space-between' }}>
