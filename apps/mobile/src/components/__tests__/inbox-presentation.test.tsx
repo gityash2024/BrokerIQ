@@ -4,9 +4,12 @@ import { InboxMessageMedia, inboxMediaSource, inboxMessageBody } from '../inbox-
 import { InboxQuickReplies, INBOX_QUICK_REPLIES } from '../inbox-quick-replies';
 const { act, create } = require('react-test-renderer');
 
-jest.mock('lucide-react-native', () => Object.fromEntries(['FileText', 'Music2', 'Play', 'RefreshCw'].map((name) => [name, () => null])));
+jest.mock('lucide-react-native', () => Object.fromEntries(['FileText', 'Music2', 'Play', 'RefreshCw', 'Download'].map((name) => [name, () => null])));
 jest.mock('expo-image', () => ({ Image: (props: any) => require('react').createElement('ExpoImage', props) }));
-jest.mock('@/lib/api', () => ({ API_URL: 'https://api.brokeriq.test/api', authStore: { get: () => ({ accessToken: 'local-test-token' }) } }));
+jest.mock('expo-audio', () => ({ useAudioPlayer: () => ({}), useAudioPlayerStatus: () => ({}) }));
+jest.mock('expo-video', () => ({ useVideoPlayer: () => ({}), VideoView: () => null }));
+jest.mock('expo-router', () => ({ useFocusEffect: (callback: any) => require('react').useEffect(callback, [callback]) }));
+jest.mock('@/lib/api', () => ({ API_URL: 'https://api.brokeriq.test/api', authStore: { get: () => ({ accessToken: 'local-test-token' }) }, captureAccountContext: () => ({ scope: 'org-a' }) }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'broker-a', role: 'BROKER_ADMIN', organization: { id: 'org-a' } } }) }));
 jest.mock('@/lib/theme', () => ({ fonts: { body: 'Montserrat' }, useTheme: () => ({ c: { fg: '#191332', line: '#D6D0E8' } }) }));
 jest.mock('@/ui', () => ({
@@ -54,13 +57,16 @@ it('offers retry and the existing attachment opener when a preview fails', () =>
   act(() => tree.root.findByProps({ accessibilityLabel: 'Retry image preview' }).props.onPress());
   expect(tree.root.findAllByType('ExpoImage')).toHaveLength(1);
 });
-it('never attaches bearer headers to provider URLs and retains compact document access', () => {
+it('never attaches bearer headers to provider URLs and opens documents in the chat before save/share', () => {
   expect(inboxMediaSource('https://provider.test/image.jpg', 'secret')).toEqual({ uri: 'https://provider.test/image.jpg' });
   expect(inboxMediaSource('/media/f/chat/org/photo')).toBeNull();
   expect(inboxMediaSource('javascript:alert(1)', 'secret')).toBeNull();
   const open = jest.fn();
   act(() => { tree = create(<InboxMessageMedia uri="https://provider.test/file.pdf" type="DOCUMENT" outgoing onOpen={open} />); });
   act(() => tree.root.findByProps({ accessibilityLabel: 'Document attachment' }).props.onPress());
+  expect(open).not.toHaveBeenCalled();
+  expect(tree.root.findAllByType('Sheet')).toHaveLength(1);
+  act(() => tree.root.findByProps({ accessibilityLabel: 'Save or share attachment' }).props.onPress());
   expect(open).toHaveBeenCalledTimes(1);
   expect(tree.root.findAllByType('ExpoImage')).toHaveLength(0);
 });

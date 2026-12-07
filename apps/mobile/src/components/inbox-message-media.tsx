@@ -7,6 +7,7 @@ import { API_URL, authStore } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { Sheet, Txt } from '@/ui';
+import { InboxAttachmentPlayer } from './inbox-attachment-players';
 
 /** Only our authenticated API receives the session header. Public/provider URLs never do. */
 export function inboxMediaSource(uri: string, token?: string) {
@@ -42,6 +43,7 @@ export function InboxMessageMedia({ uri, type, outgoing, onOpen }: {
     setFailed(false);
     setRatio(4 / 3);
   }, [uri, scope]);
+  if (!image) return <InboxAttachmentPlayer key={`${scope}:${uri}:${type}`} uri={uri} type={type.toUpperCase()} outgoing={outgoing} onOpen={onOpen} />;
   if (image && source && !failed) return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="View image attachment" onPress={() => setOpen(true)}>
