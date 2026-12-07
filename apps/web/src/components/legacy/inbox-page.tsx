@@ -7,6 +7,7 @@ import { useInboxFolders } from '@/lib/inbox-folders';
 import { useThreadScroll } from '@/lib/use-thread-scroll';
 import { InboxFolderBar } from '@/components/broker/inbox-folders';
 import { InboxAssist } from '@/components/broker/inbox-assist';
+import { InboxMessageMedia } from '@/components/broker/inbox-message-media';
 import { SmsThread } from '@/components/broker/sms-thread';
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -709,6 +710,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   const [shareOpen, setShareOpen] = useState(false);
   const [notConfigured, setNotConfigured] = useState<ApiError | null>(null);
   const [draftInbound, setDraftInbound] = useState<string | null>();
+  const [sendFailure, setSendFailure] = useState('');
   const conversation = q.data?.conversation;
   const lastInbound = conversation?.lastInboundAt ?? null;
   const connectionReady = q.data?.connected ?? connected;
@@ -737,6 +739,8 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
     try {
       await draft.flush();
       await api('/whatsapp/send', { body: { conversationId: id, ...body }, ownerContext: owner });
+      setDraftInbound(undefined);
+      setSendFailure('');
       if (body.mediaUrl || (typeof body.text === 'string' && body.text.includes('https://'))) {
         void qc.invalidateQueries({ queryKey: ['lead'] });
         void qc.invalidateQueries({ queryKey: ['leads'] });
@@ -755,7 +759,9 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)
         ) {
           setDraftInbound(lastInbound);
-          toast.info('Your draft is ready to open in WhatsApp.');
+          const message = errorMessage(e);
+          setSendFailure(message);
+          toast.error(message + ' Your draft is saved in BrokerIQ.');
           return false;
         }
         const { draftUrl } = e.body.code === 'MESSAGING_FREE_ONLY' ? ((e.body.details ?? {}) as { draftUrl?: string }) : {};
@@ -864,6 +870,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
             <AnimatePresence initial={false}>
               {g.items.map((m: any) => {
                 const out = m.direction === 'OUTBOUND';
+                const body = m.body ?? (!m.mediaUrl && m.type !== 'TEXT' ? `[${m.type.toLowerCase()}]` : '');
                 return (
                   <motion.div
                     key={m.id}
@@ -879,14 +886,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                           : 'rounded-tl-xs bg-surface border border-line text-fg shadow-2xs',
                       )}
                     >
-                      {m.mediaUrl &&
-                        (m.type === 'IMAGE' && !/\/media\/f\/(chat|whatsappattachment)\//.test(m.mediaUrl) ? (
-                          <img src={m.mediaUrl} alt="Attachment" className="mb-2 max-h-72 rounded-xl object-cover shadow-2xs" />
-                        ) : (
-                          <button type="button" className="mb-1 inline-flex items-center gap-1 text-sm underline" onClick={() => void openMedia(m.mediaUrl)}>
-                            <Paperclip className="size-4" /> Open attachment
-                          </button>
-                        ))}
+                      {m.mediaUrl && <InboxMessageMedia src={m.mediaUrl} type={m.type} onOpen={() => void openMedia(m.mediaUrl)} />}
                       {m.templateName && (
                         <p
                           className={cn(
@@ -897,9 +897,11 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                           <FileText className="size-3" /> {m.templateName}
                         </p>
                       )}
-                      <p className="break-words whitespace-pre-line leading-relaxed text-[13.5px]">
-                        <LinkedMessage text={m.body ?? (m.type !== 'TEXT' ? `[${m.type.toLowerCase()}]` : '')} />
-                      </p>
+                      {body && !(m.mediaUrl && /^\[(?:image|audio|video|document)\]$/i.test(body.trim())) && (
+                        <p className="break-words whitespace-pre-line leading-relaxed text-[13.5px]">
+                          <LinkedMessage text={body} />
+                        </p>
+                      )}
                       <p className={cn('mt-1 flex items-center justify-end gap-1 text-[10px]', out ? 'text-emerald-100/80' : 'text-subtle font-medium')}>
                         {out && m.sender?.name && <span className="mr-1">{m.sender.name} ·</span>}
                         {formatDate(m.createdAt, { timeStyle: 'short' })}
@@ -928,13 +930,20 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3.5 py-2 text-xs text-muted">
             <span className="flex-1 leading-normal">
               {manualDraft
-                ? 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.'
+                ? sendFailure || 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.'
                 : conversation?.blockedAt
                   ? 'This conversation is blocked.'
                   : mode === 'read-only'
                     ? 'You can view this conversation.'
                     : 'Review the contact’s phone number to continue in WhatsApp.'}
             </span>
+            {manualDraft && sendFailure && (
+              <Button size="xs" variant="secondary" disabled={sending} onClick={() => {
+                setDraftInbound(undefined);
+                setSendFailure('');
+                void q.refetch();
+              }}>Retry in app</Button>
+            )}
             {draftUrl && (
               <Button size="xs" variant="whatsapp" href={draftUrl} external disabled={!ready || sending} onClick={checkDraftAccount}>
                 Open WhatsApp
@@ -944,7 +953,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         )}
 
         {canCompose && (
-          <div data-no-i18n translate="no" className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div data-no-i18n translate="no" role="group" aria-label="Quick replies" className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             <span className="flex items-center gap-1 text-[11px] font-semibold text-subtle shrink-0 mr-1">
               <Sparkles className="size-3 text-emerald-600" />
               Quick replies
@@ -954,7 +963,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                 key={idx}
                 type="button"
                 onClick={() => setText((prev) => (prev ? `${prev} ${cr}` : cr))}
-                className="shrink-0 rounded-full border border-line bg-surface-2 px-3.5 py-1 text-xs text-muted transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 shadow-2xs"
+                className="min-h-9 shrink-0 whitespace-nowrap rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs leading-5 text-muted transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 shadow-2xs"
               >
                 {cr}
               </button>

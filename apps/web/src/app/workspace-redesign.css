@@ -555,7 +555,7 @@ body:has(.workspace-savebar) .assistant-launcher { bottom: calc(88px + env(safe-
 .inbox-message-pane :is(img,video,audio) { max-width: 100%; }
 @media (min-width:1600px) { .inbox-workbench { grid-template-columns: 380px minmax(0,1fr); } }
 @media (max-width:767px) {
- .inbox-workbench { grid-template-columns: minmax(0,1fr); }
+ .inbox-workbench { grid-template-columns: minmax(0,1fr); height: calc(100dvh - 144px); }
  .inbox-conversations { border-right: 0; }
  .inbox-workbench > section > header { padding: 10px; gap: 8px; }
  .inbox-workbench > section > header > div:last-child { flex-shrink: 1; gap: 4px; }
