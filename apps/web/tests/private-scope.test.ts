@@ -6,6 +6,7 @@ import { authStore, api, apiBlob, captureAccountContext, AccountScopeChangedErro
 import { readPrivateDraft, writePrivateDraft, LEGACY_WEB_DRAFT_REVIEW } from '../src/lib/private-drafts';
 import { readInboxDraft, saveInboxDraft, moveInboxDraft, hasLegacyInboxDraft } from '../src/lib/inbox-drafts';
 import { mock } from 'node:test';
+import { downloadInboxOriginal } from '../src/lib/inbox-media-download';
 
 class MemoryStorage {
   data = new Map<string, string>();
@@ -457,4 +458,21 @@ test('multi-recipient property drafts preserve a different existing message atom
   await saveInboxDraft('empty-prepared', '');
   assert.equal(await prepareInboxDraft('empty-prepared', 'Property'), true);
   assert.equal(await readInboxDraft('empty-prepared'), 'Property');
+});
+
+
+test('a late original attachment download cannot create a URL after the account changes', async () => {
+  login('attachment-owner');
+  const owner = captureAccountContext();
+  let release!: (response: Response) => void;
+  const fetched = mock.method(globalThis, 'fetch', () => new Promise<Response>((resolve) => { release = resolve; }));
+  const created = mock.method(URL, 'createObjectURL', () => { throw new Error('Old account bytes must never become downloadable'); });
+  const pending = downloadInboxOriginal('/media/f/whatsappattachment/attachment-owner/202612/original?render=playback', owner);
+  const rejected = assert.rejects(pending, AccountScopeChangedError);
+  assert.equal(String(fetched.mock.calls[0]?.arguments[0]).endsWith('/original'), true);
+  login('another-owner', 'b');
+  release(new Response(new Blob(['original voice'], { type: 'audio/ogg' })));
+  await rejected;
+  assert.equal(fetched.mock.calls.length, 1);
+  assert.equal(created.mock.calls.length, 0);
 });

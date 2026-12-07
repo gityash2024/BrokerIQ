@@ -218,6 +218,14 @@ test('private voice notes, videos and documents stay in the chat and release sco
     await audios.first().evaluate((element: HTMLAudioElement) => element.play());
     await expect.poll(() => audios.first().evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0);
     await audios.first().evaluate((element: HTMLAudioElement) => element.pause());
+    // If the converted player also fails, saving must fetch the unchanged original OGG.
+    await audios.first().evaluate((element) => element.dispatchEvent(new Event('error')));
+    await expect(page.getByRole('button', { name: 'Download original', exact: true })).toBeVisible();
+    const originalDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download original', exact: true }).click();
+    const originalFile = await originalDownload;
+    expect(readFileSync((await originalFile.path())!)).toEqual(uploaded[0].bytes);
+    expect(fallbackReads).toBe(1);
     await expect(page.getByText('Walkthrough caption', { exact: true })).toBeVisible();
     await expect(page.getByText('[audio]', { exact: true })).toHaveCount(0);
 

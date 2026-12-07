@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, RotateCcw } from 'lucide-react';
 import { privateMediaPath } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
@@ -8,6 +8,7 @@ import { apiBlob, assertAccountContext, captureAccountContext, errorMessage } fr
 import { API_URL } from '@/lib/utils';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { InboxPdfPreview } from './inbox-pdf-preview';
+import { downloadInboxOriginal } from '@/lib/inbox-media-download';
 
 // Some older WhatsApp downloads have a generic MIME. Inspect only known binary signatures;
 // never turn HTML/SVG or arbitrary uploaded content into an executable browser document.
@@ -44,8 +45,26 @@ export function InboxMessageMedia({ src, type, onOpen }: { src: string; type: st
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [playbackFallback, setPlaybackFallback] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const downloadOwner = useMemo(() => captureAccountContext(), [src, scope]);
+  async function saveOriginal() {
+    if (!privatePath || saving) return;
+    try {
+      assertAccountContext(downloadOwner);
+      setSaving(true);
+      setDownloadError('');
+      await downloadInboxOriginal(privatePath, downloadOwner);
+    } catch (reason) {
+      try { assertAccountContext(downloadOwner); setDownloadError(errorMessage(reason)); } catch { /* Old account callbacks must not update the new screen. */ }
+    } finally {
+      try { assertAccountContext(downloadOwner); setSaving(false); } catch { /* The source owner changed. */ }
+    }
+  }
+  useEffect(() => { setSaving(false); setDownloadError(''); }, [src, scope]);
   useEffect(() => setPlaybackFallback(false), [src, scope]);
   function retryAttachment() {
+    setDownloadError('');
     setPlaybackFallback(false);
     setAttempt((value) => value + 1);
   }
@@ -89,7 +108,8 @@ export function InboxMessageMedia({ src, type, onOpen }: { src: string; type: st
       <div className="space-y-1 text-xs">
         <p role="status">{loaded ? 'This attachment could not be played in this browser.' : 'Attachment unavailable'}</p>
         {(privatePath || direct) && <button type="button" className="inline-flex min-h-10 items-center gap-1 underline" onClick={retryAttachment}><RotateCcw className="size-3.5" /> Retry attachment</button>}
-        {loaded && <a href={loaded.url} download="whatsapp-attachment" className="ml-3 inline-flex min-h-10 items-center gap-1 underline"><Download className="size-3.5" /> Download attachment</a>}
+        {privatePath ? <button type="button" disabled={saving} onClick={() => void saveOriginal()} className="ml-3 inline-flex min-h-10 items-center gap-1 underline disabled:opacity-50"><Download className="size-3.5" /> {saving ? 'Saving attachment…' : 'Download original'}</button> : loaded && <a href={loaded.url} download="whatsapp-attachment" className="ml-3 inline-flex min-h-10 items-center gap-1 underline"><Download className="size-3.5" /> Download attachment</a>}
+        {downloadError && <p role="status">{downloadError}</p>}
       </div>
     );
   }
