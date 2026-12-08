@@ -3950,5 +3950,8 @@
  "Property deal": "پراپرٹی ڈیل",
  "This deal has closed or has linked documents": "ڈیل مکمل ہو چکی ہے یا دستاویزات منسلک ہیں",
  "Client": "کلائنٹ",
- "Full property access is required for invoice contacts, evidence and sharing": "انوائس کے رابطوں، ثبوت اور شیئرنگ کے لیے پراپرٹی کی مکمل رسائی ضروری ہے۔"
+ "Full property access is required for invoice contacts, evidence and sharing": "انوائس کے رابطوں، ثبوت اور شیئرنگ کے لیے پراپرٹی کی مکمل رسائی ضروری ہے۔",
+ "Edit invoice {n}": "انوائس {n} میں ترمیم کریں",
+ "Cancel invoice {n}?": "انوائس {n} منسوخ کریں؟",
+ "due {n}": "ادائیگی کی تاریخ {n}"
 }

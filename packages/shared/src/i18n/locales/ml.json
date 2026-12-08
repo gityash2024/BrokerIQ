@@ -3950,5 +3950,8 @@
  "Property deal": "പ്രോപ്പർട്ടി ഡീൽ",
  "This deal has closed or has linked documents": "ഡീൽ പൂർത്തിയായി അല്ലെങ്കിൽ രേഖകൾ ബന്ധിപ്പിച്ചിട്ടുണ്ട്",
  "Client": "ഉപഭോക്താവ്",
- "Full property access is required for invoice contacts, evidence and sharing": "ഇൻവോയ്സ് ബന്ധപ്പെടൽ വിവരങ്ങൾ, തെളിവുകൾ, പങ്കിടൽ എന്നിവയ്ക്ക് പ്രോപ്പർട്ടിയുടെ പൂർണ ആക്സസ് ആവശ്യമാണ്."
+ "Full property access is required for invoice contacts, evidence and sharing": "ഇൻവോയ്സ് ബന്ധപ്പെടൽ വിവരങ്ങൾ, തെളിവുകൾ, പങ്കിടൽ എന്നിവയ്ക്ക് പ്രോപ്പർട്ടിയുടെ പൂർണ ആക്സസ് ആവശ്യമാണ്.",
+ "Edit invoice {n}": "ഇൻവോയ്സ് {n} തിരുത്തുക",
+ "Cancel invoice {n}?": "ഇൻവോയ്സ് {n} റദ്ദാക്കണോ?",
+ "due {n}": "അടയ്ക്കേണ്ട തീയതി {n}"
 }

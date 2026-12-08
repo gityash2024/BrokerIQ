@@ -29,6 +29,18 @@ for (const language of languages) {
     const version = '27';
     assert.ok(translate(`${invoiceNumber} · Payments`).includes(invoiceNumber));
     assert.ok(translate(`Version ${version}`).includes(version));
+    for (const [input, fact, englishSource] of [
+      [`Edit invoice ${invoiceNumber}`, invoiceNumber, true],
+      [`Cancel invoice ${invoiceNumber}?`, invoiceNumber, true],
+      [`${invoiceNumber} — payment मिला`, invoiceNumber, false],
+      ['UPI: broker123@upi · बदलें', 'broker123@upi', false],
+      [' · due 08/12/2026', '08/12/2026', true],
+    ] as const) {
+      assert.ok(translate.has(input), `${language}: untranslated dynamic invoice label: ${input}`);
+      const output = translate(input);
+      assert.ok(output.includes(fact), `${language}: dynamic record fact changed: ${input}`);
+      if (language !== 'en' && englishSource) assert.notEqual(output, input, `${language}: dynamic English fallback: ${input}`);
+    }
     for (const data of ['BANK-UTR-671208', '+919812340987', 'https://example.test/pay/abc123', '₹31,000']) {
       assert.equal(translate(data), data);
     }

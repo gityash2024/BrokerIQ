@@ -3950,5 +3950,8 @@
  "Property deal": "ਪ੍ਰਾਪਰਟੀ ਡੀਲ",
  "This deal has closed or has linked documents": "ਡੀਲ ਪੂਰੀ ਹੋ ਚੁੱਕੀ ਹੈ ਜਾਂ ਦਸਤਾਵੇਜ਼ ਜੁੜੇ ਹਨ",
  "Client": "ਗਾਹਕ",
- "Full property access is required for invoice contacts, evidence and sharing": "ਇਨਵੌਇਸ ਦੇ ਸੰਪਰਕ ਵੇਰਵਿਆਂ, ਸਬੂਤਾਂ ਅਤੇ ਸਾਂਝਾ ਕਰਨ ਲਈ ਜਾਇਦਾਦ ਦੀ ਪੂਰੀ ਪਹੁੰਚ ਲੋੜੀਂਦੀ ਹੈ।"
+ "Full property access is required for invoice contacts, evidence and sharing": "ਇਨਵੌਇਸ ਦੇ ਸੰਪਰਕ ਵੇਰਵਿਆਂ, ਸਬੂਤਾਂ ਅਤੇ ਸਾਂਝਾ ਕਰਨ ਲਈ ਜਾਇਦਾਦ ਦੀ ਪੂਰੀ ਪਹੁੰਚ ਲੋੜੀਂਦੀ ਹੈ।",
+ "Edit invoice {n}": "ਇਨਵੌਇਸ {n} ਸੋਧੋ",
+ "Cancel invoice {n}?": "ਇਨਵੌਇਸ {n} ਰੱਦ ਕਰਨਾ ਹੈ?",
+ "due {n}": "ਭੁਗਤਾਨ ਦੀ ਮਿਤੀ {n}"
 }

@@ -74,7 +74,9 @@ jobs:
             test/broker-first.e2e-spec.ts test/admin-business.e2e-spec.ts \
             test/source-ledger.e2e-spec.ts test/enterprise.e2e-spec.ts \
             test/team-release.e2e-spec.ts test/production-permissions.e2e-spec.ts \
-            test/kyc-privacy.e2e-spec.ts test/route-roles.e2e-spec.ts test/microsite-qr.e2e-spec.ts
+            test/kyc-privacy.e2e-spec.ts test/route-roles.e2e-spec.ts test/microsite-qr.e2e-spec.ts \
+            test/invoice-payments.e2e-spec.ts test/invoice-property-privacy.e2e-spec.ts \
+            test/deal-documents.e2e-spec.ts test/deals-integrity.e2e-spec.ts
       - name: Web private storage and ownership contracts (Node; not browser acceptance)
         run: pnpm --filter @brokeriq/web test:storage
       - name: Mobile unit tests

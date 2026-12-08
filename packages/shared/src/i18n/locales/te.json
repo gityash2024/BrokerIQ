@@ -3950,5 +3950,8 @@
  "Property deal": "ప్రాపర్టీ డీల్",
  "This deal has closed or has linked documents": "డీల్ ముగిసింది లేదా పత్రాలు లింక్ అయ్యాయి",
  "Client": "క్లయింట్",
- "Full property access is required for invoice contacts, evidence and sharing": "ఇన్‌వాయిస్ సంప్రదింపు వివరాలు, ఆధారాలు మరియు భాగస్వామ్యం కోసం ప్రాపర్టీకి పూర్తి యాక్సెస్ అవసరం."
+ "Full property access is required for invoice contacts, evidence and sharing": "ఇన్‌వాయిస్ సంప్రదింపు వివరాలు, ఆధారాలు మరియు భాగస్వామ్యం కోసం ప్రాపర్టీకి పూర్తి యాక్సెస్ అవసరం.",
+ "Edit invoice {n}": "ఇన్వాయిస్ {n} సవరించండి",
+ "Cancel invoice {n}?": "ఇన్వాయిస్ {n} రద్దు చేయాలా?",
+ "due {n}": "గడువు {n}"
 }

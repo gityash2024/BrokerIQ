@@ -3935,5 +3935,8 @@
  "Property deal": "मालमत्ता डील",
  "This deal has closed or has linked documents": "डील पूर्ण झाली आहे किंवा दस्तऐवज जोडलेले आहेत",
  "Client": "ग्राहक",
- "Full property access is required for invoice contacts, evidence and sharing": "इनव्हॉइसचे संपर्क, पुरावे आणि शेअरिंगसाठी मालमत्तेचा पूर्ण प्रवेश आवश्यक आहे."
+ "Full property access is required for invoice contacts, evidence and sharing": "इनव्हॉइसचे संपर्क, पुरावे आणि शेअरिंगसाठी मालमत्तेचा पूर्ण प्रवेश आवश्यक आहे.",
+ "Edit invoice {n}": "इनव्हॉइस {n} संपादित करा",
+ "Cancel invoice {n}?": "इनव्हॉइस {n} रद्द करायचे?",
+ "due {n}": "देय तारीख {n}"
 }

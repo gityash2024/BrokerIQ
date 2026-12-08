@@ -3130,5 +3130,8 @@
  "Property deal": "Property deal",
  "This deal has closed or has linked documents": "This deal has closed or has linked documents",
  "Client": "Client",
- "Full property access is required for invoice contacts, evidence and sharing": "Full property access is required for invoice contacts, evidence and sharing"
+ "Full property access is required for invoice contacts, evidence and sharing": "Full property access is required for invoice contacts, evidence and sharing",
+ "Edit invoice {n}": "Edit invoice {n}",
+ "Cancel invoice {n}?": "Cancel invoice {n}?",
+ "due {n}": "due {n}"
 }

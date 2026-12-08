@@ -3,6 +3,11 @@
  * This catalog is a release coverage ledger; runtime translation uses these source strings directly.
  */
 export const TRANSACTION_UI_MESSAGES = [
+  'Edit invoice {n}',
+  'Cancel invoice {n}?',
+  '{n} — payment मिला',
+  'UPI: {n} · बदलें',
+  'due {n}',
   'Client',
   'Full property access is required for invoice contacts, evidence and sharing',
   'A correction reason is required',

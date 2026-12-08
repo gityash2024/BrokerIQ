@@ -3950,5 +3950,8 @@
  "Property deal": "ಪ್ರಾಪರ್ಟಿ ಡೀಲ್",
  "This deal has closed or has linked documents": "ಡೀಲ್ ಮುಗಿದಿದೆ ಅಥವಾ ದಾಖಲೆಗಳು ಲಿಂಕ್ ಆಗಿವೆ",
  "Client": "ಗ್ರಾಹಕ",
- "Full property access is required for invoice contacts, evidence and sharing": "ಇನ್‌ವಾಯ್ಸ್ ಸಂಪರ್ಕ ವಿವರಗಳು, ಪುರಾವೆ ಮತ್ತು ಹಂಚಿಕೆಗೆ ಆಸ್ತಿಯ ಪೂರ್ಣ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ."
+ "Full property access is required for invoice contacts, evidence and sharing": "ಇನ್‌ವಾಯ್ಸ್ ಸಂಪರ್ಕ ವಿವರಗಳು, ಪುರಾವೆ ಮತ್ತು ಹಂಚಿಕೆಗೆ ಆಸ್ತಿಯ ಪೂರ್ಣ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
+ "Edit invoice {n}": "ಇನ್‌ವಾಯ್ಸ್ {n} ಸಂಪಾದಿಸಿ",
+ "Cancel invoice {n}?": "ಇನ್‌ವಾಯ್ಸ್ {n} ರದ್ದುಪಡಿಸಬೇಕೇ?",
+ "due {n}": "ಪಾವತಿ ದಿನಾಂಕ {n}"
 }

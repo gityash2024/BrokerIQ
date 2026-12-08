@@ -3950,5 +3950,8 @@
  "Property deal": "சொத்து ஒப்பந்தம்",
  "This deal has closed or has linked documents": "ஒப்பந்தம் முடிந்துவிட்டது அல்லது ஆவணங்கள் இணைந்துள்ளன",
  "Client": "வாடிக்கையாளர்",
- "Full property access is required for invoice contacts, evidence and sharing": "விலைப்பட்டியல் தொடர்புகள், சான்றுகள் மற்றும் பகிர்வுக்கு சொத்தின் முழு அணுகல் தேவை."
+ "Full property access is required for invoice contacts, evidence and sharing": "விலைப்பட்டியல் தொடர்புகள், சான்றுகள் மற்றும் பகிர்வுக்கு சொத்தின் முழு அணுகல் தேவை.",
+ "Edit invoice {n}": "விலைப்பட்டியல் {n} ஐத் திருத்தவும்",
+ "Cancel invoice {n}?": "விலைப்பட்டியல் {n} ஐ ரத்து செய்யவா?",
+ "due {n}": "செலுத்த வேண்டிய தேதி {n}"
 }

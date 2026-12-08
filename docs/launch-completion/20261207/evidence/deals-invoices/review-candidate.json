@@ -16,10 +16,14 @@
   "publicBuild": 132,
   "rawScreenshotsCommitted": false,
   "blockedGates": [
-    "full browser/API regression acceptance",
-    "uninterrupted 2hCRM soak",
+    "latest translation commit CI result",
     "fresh signed APK/upgrade and physical acceptance",
-    "final revision UI approval and pinned release/backup/live checks"
+    "applicable provider/release/backup/live checks",
+    "final revision UI approval"
   ],
-  "resource": "Local disk needs10GBfree before remaining heavy checks and signed packaging"
+  "resource": "Local disk needs10GBfree before remaining heavy checks and signed packaging",
+  "lastFullGreenCI": "https://github.com/gityash2024/BrokerIQ/actions/runs/48005944116",
+  "lastFullGreenCommit": "0898f0b8e2a7f38a306a6d1e344f83c989c4ba61",
+  "followupDynamicInvoiceCopy": "5templates,13locales,172shared tests pass; next CI result pending",
+  "wholeProductSoak": "Separate full-product2hsoak interrupted; not accepted or claimed complete"
 }

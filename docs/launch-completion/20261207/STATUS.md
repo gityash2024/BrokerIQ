@@ -1,6 +1,6 @@
 # BrokerIQ completion progress
 
-Updated 2026-12-08T12:18:00+05:30 — Deals scoped candidate verified; broader regression/resource gates remain open. No new release deployed.
+Updated 2026-12-08T12:46:14+05:30 — full remote CI passed at0898f0b; final copy follow-up and release gates remain. No deployment.
 
 
 ## Current module checkpoint — 8 December
@@ -9,7 +9,9 @@ Exact candidate `51a866f` in the separate `deals-review` checkout passes API bui
 
 The user-confirmed linked-invoice Half policy retains financial amounts/status/plain reporting; contacts/private text/proof/PDF/public sharing require Full. Existing Admin/client payment tokens remain valid. Actual isolated Web captures verify this, plus document upload/save/authenticated preview and13locale/desktop/narrow renders.
 
-**The module is not release-ready.** The broader47-browser regression found an Inbox composer bottom-clipping defect at390x500; a spacing-only repair retains all actions and its exact failing browser test now passes at1440x900/390x844/390x500. The run then hit local ENOSPC and is not accepted. Broader full-platform API tests also remain incomplete: the first clean harness omitted local media/HTTPS public-origin settings, and disk exhaustion interrupted the run. Those are not green results. The independent CRM soak ended at514rounds/~5635seconds when ENOSPC interrupted processes/checkpoint writes; the last raw RUNNING checkpoint is stale and does not certify two hours. Native cold-start Expo useLinking warning and resource-interrupted final matrix repeat remain recorded; separate Urdu captures passed without suppressing framework errors.
+**Remote CI passed at `0898f0b`:**109API suites/890passed (38mode/opt-in skips),9Broker-first suites/75passed,62native suites/357passed,46browser cases passed (one parked Support case skipped), typechecks/lint/format and Web/API builds. This supersedes the interrupted local broad regression as functional evidence. The Inbox390x500 composer repair passed the full browser suite. The next small copy-only commit completes five dynamic invoice templates across13languages;172localshared tests pass and its own CI result remains pending.
+
+**The module is not release-ready.** A fresh signed APK/upgrade, physical acceptance, applicable provider/backup/live verification and final exact-revision UI approval remain open. The independent full-product CRM soak ended at514rounds/~5635seconds on ENOSPC; it is not a completed two-hour run. Native cold-start Expo useLinking warning and the resource-interrupted final repeat remain recorded; separate Urdu captures passed without suppressing framework errors.
 
 Final screenshot approval, completed applicable regression/device/provider checks, a fresh signed APK/upgrade, pinned backup/restore/live smoke and actual module activation/release recording remain gates. User was asked to free10GB because repeated local resource exhaustion prevents safe remaining verification/APK work. Only stopped task-server regenerable caches were removed; source, uploads, evidence and existing APKs were preserved.
 

@@ -1,6 +1,6 @@
 # Deals & Invoices completion review
 
-State: IMPLEMENTED_LOCAL_REVIEW_CANDIDATE. The requested financial implementation and scoped automated/rendered checks pass. Broader regression and final UI/release gates are open. This is not a deployed release or whole-product completion.
+State: IMPLEMENTED_LOCAL_REVIEW_CANDIDATE. The requested financial implementation and scoped automated/rendered checks pass. Full remote regression passed at0898f0b. A copy-only follow-up and final UI/device/release gates are open. This is not a deployed release or whole-product completion.
 
 ## Behavior and preservation
 
@@ -25,7 +25,9 @@ State: IMPLEMENTED_LOCAL_REVIEW_CANDIDATE. The requested financial implementatio
 1. Exact candidate51a866f excludes specific unapproved Property/Sharing layouts and passes scoped checks; other work remains preserved locally. The new Inbox short-height CSS repair passes its exact failing browser test at1440x900/390x844/390x500.
 2. User reviews the final Web/mobile screenshots and approves that revision before deployment. No deployment has happened; the public staging manifest is still Build132.
 3. Signed production-identity APK/upgrade, private distribution, physical-phone acceptance, scoped provider delivery, actual pinned backup/restore/live smoke and accurate module activation/release history are separate applicable gates. Physical device and real-recipient provider delivery have not been claimed.
-4. The independent full-product CRM soak was interrupted by local ENOSPC at514rounds/~5635seconds; its raw last RUNNING checkpoint is stale and is not accepted. Broader browser/API runs also encountered disk exhaustion. Browser testing exposed an Inbox390x500 composer defect; the targeted repair test passes, but the full-suite rerun is still pending. These checks do not replace financial-module load evidence.
+4. The independent full-product CRM soak was interrupted by local ENOSPC at514rounds/~5635seconds; its raw last RUNNING checkpoint is stale and is not accepted. Broader browser/API runs also encountered disk exhaustion. Browser testing exposed an Inbox390x500 composer defect; the repaired full remote suite now passes46cases with one parked Support skip. These checks do not replace financial-module load evidence.
 5. Future finance exports/reports must reuse this property-aware financial projection; their unrelated coming-soon modules are not released by this work.
 
 Original user references, private QA auth/session runners and image/PDF/UI dumps remain local handoff artifacts because origin is public. Sanitized verification metadata, source/tests and font licenses may be committed. No live business data, production setting, integration or neighboring service was changed.
+
+Latest remote evidence: [remote-ci-green.json](../evidence/deals-invoices/remote-ci-green.json). API109suites/890passed plus nine Broker-first suites/75passed; native357 and browser46 passed. Expected mode/opt-in skips are recorded. The later copy-only patch has172localshared tests passing, including dynamic invoice edit/cancel/due/UPI/payment labels with unchanged identifiers in13locales; its own CI result is pending. No signed APK or deployment is claimed.

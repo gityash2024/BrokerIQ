@@ -51,7 +51,7 @@
   },
   "pdfTestsPassed": 20,
   "workspaceTypechecks": "PASS",
-  "exactCandidateChecks": "SCOPED_PASS_BROADER_REGRESSIONS_INCOMPLETE",
+  "exactCandidateChecks": "FULL_CI_PASS_AT_0898_FOLLOWUP_DYNAMIC_COPY_172_LOCAL_PASS",
   "financialLoad": "deals-financial-load-100.json",
   "halfAccessUserDecision": "AMOUNTS_STATUS_AND_PAYMENT_REPORTING_RETAINED_CONTACTS_PRIVATE_TEXT_PROOF_PDF_PUBLIC_SHARING_REQUIRE_FULL",
   "webLocaleMatrix": "web-locale-matrix.json",
@@ -69,8 +69,8 @@
     "brokerFirst": 52,
     "legacy": 44
   },
-  "browserRegression": "BROADER_RUN_INTERRUPTED_ENOSPC_INBOX_SHORT_HEIGHT_REPAIR_TARGETED_TEST_PASSED",
-  "fullApiRegression": "INTERRUPTED_ENVIRONMENT_MEDIA_ROOT_AND_DISK_FAILURES_NOT_ACCEPTED",
+  "browserRegression": "REMOTE_PASS_46_SUPPORT_WORKSPACE_SKIP_1",
+  "fullApiRegression": "REMOTE_PASS_890_38_EXPLICIT_SKIPS",
   "crmTwoHourSoak": "INTERRUPTED_ENVIRONMENT_DISK_FULL_NOT_ACCEPTED",
   "nativeColdStart": "EXPO_USE_LINKING_WARNING_ONE_RUN_SEPARATE_URDU_RERUN_PASSED_NO_VENDOR_SUPPRESSION",
   "exactNativeMatrix": "ENGLISH_AND_HINDI_CAPTURES_PARTIAL_FINAL_REPEAT_INTERRUPTED_RESOURCE_TIMEOUT_URDU_SEPARATE_PASS",
@@ -81,5 +81,14 @@
     "environment": "ISOLATED_BROWSER_DB_COMPILED_EXACT_API_WITH_SAME_EXISTING_WEB_FIXTURES",
     "fullSuiteAccepted": false
   },
-  "localPostgresRecovery": "TASK_PG16_REPLAYED_WAL_ON_FREE_LOOPBACK_PORT_55438_TASK_DATABASES_PRESENT_NO_RESET_OTHER_PG14_UNCHANGED"
+  "localPostgresRecovery": "TASK_PG16_REPLAYED_WAL_ON_FREE_LOOPBACK_PORT_55438_TASK_DATABASES_PRESENT_NO_RESET_OTHER_PG14_UNCHANGED",
+  "remoteCI": "remote-ci-green.json",
+  "latestCopyCheck": {
+    "templates": 5,
+    "languages": 13,
+    "sharedTests": 172,
+    "result": "PASS",
+    "runtimeIdentifiersPreserved": true
+  },
+  "formatOnlyAudit": "format-only-verification.json"
 }

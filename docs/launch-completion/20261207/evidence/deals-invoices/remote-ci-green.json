@@ -1,0 +1,37 @@
+{
+  "commit": "0898f0b8e2a7f38a306a6d1e344f83c989c4ba61",
+  "runId": 48005944116,
+  "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/48005944116",
+  "conclusion": "success",
+  "apiUnit": {
+    "suites": 41,
+    "passed": 351
+  },
+  "apiAll": {
+    "passedSuites": 109,
+    "skippedSuites": 7,
+    "passed": 890,
+    "skipped": 38,
+    "note": "Includes unit cases; do not add this count to apiUnit as unique tests. Mode-specific and opt-in load cases are recorded separately."
+  },
+  "brokerFirst": {
+    "suites": 9,
+    "passed": 75
+  },
+  "native": {
+    "suites": 62,
+    "passed": 357
+  },
+  "browser": {
+    "passed": 46,
+    "skipped": 1,
+    "skippedReason": "Support workspace remains parked in Broker-first mode"
+  },
+  "builds": ["API", "Web"],
+  "typechecks": "PASS",
+  "lint": "PASS_WITH_EXISTING_WARNINGS",
+  "format": "PASS",
+  "physicalDevice": false,
+  "deployed": false,
+  "followup": "Five dynamic invoice copy templates verified in all13locales by172shared tests; new source push requires its own CI result."
+}
