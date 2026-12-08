@@ -10,8 +10,11 @@ export function nativeAssistantEnabled(user: AuthUser | null | undefined, config
   return config.loaded && moduleAllowed(config.modules, 'assistant', role) && hasDelegatedAccess(user, 'assistant', 'view');
 }
 
-/** Editing screens keep their fields and sticky actions clear; the same assistant opens from More. */
+/** Keep forms and compact workspace actions clear; the assistant remains available from More. */
 export const nativeAssistantUsesMenu = (pathname: string) =>
+  ['/inventory', '/leads', '/kyc'].includes(pathname) ||
+  /^\/(deals|invoices)(?:\/|$)/.test(pathname) ||
   /^\/(inventory-edit|requirement-edit|team-invite|schedule-visit|owner-property-edit|edit-profile|customer-requirements\/new|agreements\/new|invoices\/new|whatsapp-broadcast|capture|listing-scanner)(?:\/|$)/.test(
     pathname,
-  ) || /^\/team-member\/[^/]+\/permissions$/.test(pathname);
+  ) ||
+  /^\/team-member\/[^/]+\/permissions$/.test(pathname);

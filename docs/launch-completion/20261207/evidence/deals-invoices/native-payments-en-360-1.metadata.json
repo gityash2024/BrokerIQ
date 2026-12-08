@@ -1,0 +1,22 @@
+{
+  "environment": "ISOLATED_QA_ANDROID_EMULATOR",
+  "fixtureKind": "REGRESSION_FIXTURES_NOT_LIVE_BUSINESS_DATA",
+  "dimensions": {
+    "fontScale": 1,
+    "height": 800,
+    "scale": 3,
+    "width": 360
+  },
+  "language": "en",
+  "theme": "light",
+  "route": "/invoices",
+  "navigation": "ACTUAL_PAYMENT_ACTION_TAP_WITH_RENDER_ASSERTION",
+  "errors": {
+    "dismissed": 0,
+    "errors": []
+  },
+  "sourceFilesSha256": "3d0fd8bee3991d0d8d189202835f8fe19116803f0300d575c8b8a1c9acf630ef",
+  "capturedAt": "2026-12-08T05:34:20Z",
+  "physicalDevice": false,
+  "deployed": false
+}

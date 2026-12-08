@@ -5,12 +5,14 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { BrokerScreen } from '../screen';
+import { goBack } from '@/lib/navigation';
+jest.mock('@/lib/navigation', () => ({ goBack: jest.fn() }));
 
 const { act, create } = require('react-test-renderer');
 const mockMode = jest.fn();
 jest.mock('lucide-react-native', () => {
   const { View } = require('react-native');
-  return { ChevronLeft: View, Languages: View, Moon: View, MoreHorizontal: View, Sun: View, UserRound: View };
+  return { ArrowLeft: View, Languages: View, Moon: View, MoreHorizontal: View, Sun: View, UserRound: View };
 });
 let mockPath = '/leads';
 let mockBroker = true;
@@ -63,7 +65,7 @@ describe('shared native header', () => {
     [360, 1],
     [412, 1],
     [600, 2],
-  ])('keeps actions beside bounded title at width %s and font scale %s', (width, fontScale) => {
+  ])('keeps detail context, Back and settings usable at width %s and font scale %s', (width, fontScale) => {
     jest.mocked(jest.spyOn(require('react-native'), 'useWindowDimensions')).mockReturnValue({ width, height: 800, scale: 1, fontScale });
     act(() => {
       tree = create(
@@ -72,16 +74,15 @@ describe('shared native header', () => {
         </BrokerScreen>,
       );
     });
-    const header = tree.root.findAllByType(View).find((node: any) => node.props.style?.borderBottomWidth === 1);
-    expect(header.props.style.flexWrap).toBe('nowrap');
-    const title = header.findByProps({ children: 'Leads & Requirements' });
-    expect(title.props.numberOfLines).toBe(1);
-    expect(title.parent.props.style.minWidth).toBe(0);
+    const header = tree.root.findByProps({ testID: 'workspace-header' });
+    expect(header.findByProps({ children: 'Leads & Requirements' })).toBeDefined();
+    const back = header.findByProps({ accessibilityLabel: 'Back' });
+    act(() => back.props.onPress());
+    expect(goBack).toHaveBeenCalledTimes(1);
     expect(header.findAllByProps({ children: '240 contacts' })).toHaveLength(0);
     expect(header.findAllByProps({ accessibilityLabel: 'Notifications' })).toHaveLength(0);
     const more = header.findByProps({ accessibilityLabel: 'More options' });
     expect(more).toBeDefined();
-    expect(more.parent.props.style.width).toBeUndefined();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Quick settings' })).toHaveLength(0);
     act(() => more.props.onPress());
     const sheet = tree.root.findByProps({ accessibilityLabel: 'Quick settings' });

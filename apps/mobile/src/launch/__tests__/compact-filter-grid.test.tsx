@@ -6,8 +6,12 @@ function Field({ label, onPress }: { label: string; onPress: () => void }) {
   const compact = useCompactFilters();
   return React.createElement('filter-field', { label, compact, onPress });
 }
+function fieldsVisibleForTest() {
+  return false;
+}
 it('retains nested, conditional and array fields and their callbacks without changing unrelated forms', () => {
   const change = jest.fn();
+  const showHidden = fieldsVisibleForTest();
   let tree: any;
   act(() => {
     tree = create(
@@ -20,7 +24,7 @@ it('retains nested, conditional and array fields and their callbacks without cha
               <Field key={label} label={label} onPress={() => change(label)} />
             ))}
           </>
-          {false && <Field label="Hidden" onPress={change} />}
+          {showHidden && <Field label="Hidden" onPress={change} />}
         </CompactFilterGrid>
       </>,
     );

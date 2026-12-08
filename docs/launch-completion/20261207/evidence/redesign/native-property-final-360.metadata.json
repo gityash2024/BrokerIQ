@@ -1,0 +1,18 @@
+{
+  "fontScale": 1,
+  "height": 800,
+  "language": "en",
+  "scale": 3,
+  "theme": "light",
+  "width": 360,
+  "navigation": "ACTUAL_INVENTORY_TAB_THEN_ISOLATED_QA_PROPERTY_ROUTE",
+  "developmentNotice": {
+    "dismissedMigrationNotice": 0,
+    "remainingErrors": 0
+  },
+  "route": "/inventory/cmxdhqfss0010pqyt7u7rer79",
+  "environment": "ISOLATED_QA_ANDROID_EMULATOR",
+  "physicalDevice": false,
+  "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f",
+  "capturedAt": "2026-12-08T02:31:59Z"
+}

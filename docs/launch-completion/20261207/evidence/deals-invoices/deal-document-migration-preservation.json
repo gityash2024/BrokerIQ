@@ -1,0 +1,14 @@
+{
+  "verifiedAt": "2026-12-08T05:15:29.948500+00:00",
+  "environment": "dedicated loopback PostgreSQL migration regression; no production records",
+  "baseline": "all repository migrations before 20261208110000_deal_documents_inventory",
+  "migration": "20261208110000_deal_documents_inventory",
+  "legacyDealRowsBefore": 3,
+  "legacyDealRowsAfter": 3,
+  "originalColumnsDigestBefore": "188c7a752add5d21df791664232d5f87",
+  "originalColumnsDigestAfter": "188c7a752add5d21df791664232d5f87",
+  "originalColumnsPreserved": true,
+  "nullInventoryLinks": 3,
+  "newDocumentRows": 0,
+  "legacyStatuses": "CANCELLED,CLOSED,OPEN"
+}

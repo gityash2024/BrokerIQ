@@ -76,3 +76,11 @@ playwright-report/
 /release-manifest.json
 /android-release.json
 apps/api/dist/release.json
+
+# Local-only reference/review artifacts; origin is a public repository.
+/.playwright-cli/
+/apps/api/test/qa/.*
+/docs/launch-completion/20261207/references/
+/docs/launch-completion/20261207/evidence/**/*.png
+/docs/launch-completion/20261207/evidence/**/*.pdf
+/docs/launch-completion/20261207/evidence/**/*.xml

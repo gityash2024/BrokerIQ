@@ -1,0 +1,146 @@
+{
+  "derivedFamily": "BrokerIQ Invoice Multiscript",
+  "scope": "Invoices only; existing PDF fonts unchanged",
+  "license": "SIL Open Font License 1.1",
+  "sources": [
+    {
+      "name": "NotoSansBengali-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansBengali/NotoSansBengali-Regular.ttf",
+      "sha256": "6300c5370cd688b0641343de4c786de6d412bb6c578d129dae75e93a0322dcab",
+      "bytes": 200048
+    },
+    {
+      "name": "NotoSansGujarati-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansGujarati/NotoSansGujarati-Regular.ttf",
+      "sha256": "8d5c22d7b729ef2839e6d1fe2cde77b2d083907be3659bca63676baa76e01fd6",
+      "bytes": 208452
+    },
+    {
+      "name": "NotoSansGurmukhi-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansGurmukhi/NotoSansGurmukhi-Regular.ttf",
+      "sha256": "bbde4d85fdfb998eff6921cb2c7a9a7924a1c95560a6aa9a06172530e4f596da",
+      "bytes": 53000
+    },
+    {
+      "name": "NotoSansTamil-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansTamil/NotoSansTamil-Regular.ttf",
+      "sha256": "6532db33b8b264abe3a098a40619feb489b5ddf5ab1d2b46e72b51eeb548001b",
+      "bytes": 74248
+    },
+    {
+      "name": "NotoSansTelugu-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansTelugu/NotoSansTelugu-Regular.ttf",
+      "sha256": "2c05072e8018a9be1cb0582953d9edf9a0cf129cdfb74e611de763b09c411f7f",
+      "bytes": 197228
+    },
+    {
+      "name": "NotoSansKannada-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansKannada/NotoSansKannada-Regular.ttf",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea",
+      "bytes": 151940
+    },
+    {
+      "name": "NotoSansMalayalam-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansMalayalam/NotoSansMalayalam-Regular.ttf",
+      "sha256": "42eb462ff13e820ebbeaaec4e7b426bd1de145d02cef8b634f5a3efd376b513c",
+      "bytes": 111724
+    },
+    {
+      "name": "NotoSansOriya-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansOriya/NotoSansOriya-Regular.ttf",
+      "sha256": "b8d8bd784b9d09c0668233437359913c93a3a83bf37d92ecde859e2bc728a0e0",
+      "bytes": 95776
+    },
+    {
+      "name": "NotoNaskhArabic-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoNaskhArabic/NotoNaskhArabic-Regular.ttf",
+      "sha256": "2f4b88e6ee50fa82c617e2d1d4ba18281cb1c6cd71c3af3ec64970c23995db4b",
+      "bytes": 178388
+    },
+    {
+      "name": "NotoSansBengali-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansBengali/NotoSansBengali-Bold.ttf",
+      "sha256": "7ad632c41ae1ac0931bfffb703470df0fd03e76bcb78f1fcd023d35fbed5ea8e",
+      "bytes": 209084
+    },
+    {
+      "name": "NotoSansGujarati-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansGujarati/NotoSansGujarati-Bold.ttf",
+      "sha256": "dfa02697acd99735fab0082a0387ff7c2c9288227e80c0d277479cf29dd4cb4e",
+      "bytes": 208708
+    },
+    {
+      "name": "NotoSansGurmukhi-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansGurmukhi/NotoSansGurmukhi-Bold.ttf",
+      "sha256": "3330d107d9756f6d43091a520fcbc0105176fb970fa7e23d5e84e602c968bb75",
+      "bytes": 53004
+    },
+    {
+      "name": "NotoSansTamil-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansTamil/NotoSansTamil-Bold.ttf",
+      "sha256": "61ccb56bafc7f8316644b91a91ebb3a878c238238ac14cb6ea2f19fa01e9d504",
+      "bytes": 77428
+    },
+    {
+      "name": "NotoSansTelugu-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansTelugu/NotoSansTelugu-Bold.ttf",
+      "sha256": "e7c717097993e71944ef221f520a9d79db05e9c7652f4b037e1801c96379ca22",
+      "bytes": 205304
+    },
+    {
+      "name": "NotoSansKannada-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansKannada/NotoSansKannada-Bold.ttf",
+      "sha256": "9eb680d4160918e4bf1e63183932c363d105548c05e0a5013f873ca56d781127",
+      "bytes": 156124
+    },
+    {
+      "name": "NotoSansMalayalam-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansMalayalam/NotoSansMalayalam-Bold.ttf",
+      "sha256": "bcc3ec37c2675a952fc336a5483c53f2f7e417c958b668cfeda170dc51bd998e",
+      "bytes": 117236
+    },
+    {
+      "name": "NotoSansOriya-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansOriya/NotoSansOriya-Bold.ttf",
+      "sha256": "c0d1eb7ecdeafc860c04066d1d22f6406645a5c165c469d527762cd76b05453f",
+      "bytes": 92940
+    },
+    {
+      "name": "NotoNaskhArabic-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoNaskhArabic/NotoNaskhArabic-Bold.ttf",
+      "sha256": "7432f2350487d9f784b47a24526d9fc48f2712bb6c2ff602898b104b0c26ee80",
+      "bytes": 184164
+    }
+  ],
+  "reusedInputs": [
+    {
+      "name": "BrokerIQSans-Regular.ttf",
+      "source": "existing repository font asset (Inter + Noto Sans Devanagari)",
+      "path": "apps/api/assets/fonts/BrokerIQSans-Regular.ttf",
+      "sha256": "0ee9ffd9ce1af393f7dda1616ebe1b87aca71a8c370c86a430694e69c83da0de",
+      "bytes": 544004
+    },
+    {
+      "name": "BrokerIQSans-Bold.ttf",
+      "source": "existing repository font asset (Inter + Noto Sans Devanagari)",
+      "path": "apps/api/assets/fonts/BrokerIQSans-Bold.ttf",
+      "sha256": "67a1e48976d9df8cfaf16035ed3b1964212ecf45e53f73b3bd7db104978046bc",
+      "bytes": 544660
+    }
+  ],
+  "derivedOutputs": [
+    {
+      "name": "BrokerIQInvoice-Regular.ttf",
+      "path": "apps/api/assets/fonts/BrokerIQInvoice-Regular.ttf",
+      "sha256": "9015a6e49fc126a0baffed672da9c2bbd6221c9e7d2c90a287f2d76d37bd7a6d",
+      "bytes": 1504068
+    },
+    {
+      "name": "BrokerIQInvoice-Bold.ttf",
+      "path": "apps/api/assets/fonts/BrokerIQInvoice-Bold.ttf",
+      "sha256": "053750ebc8a70c7d825d6749dd65439ac9924d7df53b4041b08a8d00f1254ae4",
+      "bytes": 1497080
+    }
+  ],
+  "bundledLicenses": ["apps/api/assets/fonts/OFL.txt", "apps/api/assets/fonts/INVOICE-NOTO-OFL.txt"]
+}

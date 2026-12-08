@@ -1,0 +1,48 @@
+{
+  "status": "PASS_ISOLATED_SCRATCH",
+  "migration": "20261208093000_invoice_partial_payments",
+  "sourceColumnsUnchanged": true,
+  "before": {
+    "invoice": {
+      "count": 3,
+      "hash": "1a684a683119e2c65fd3592c84d82fe7"
+    },
+    "deal": {
+      "count": 1,
+      "hash": "efb998e767da00a81f8e3da056fa0c83"
+    }
+  },
+  "after": {
+    "invoice": {
+      "count": 3,
+      "hash": "1a684a683119e2c65fd3592c84d82fe7"
+    },
+    "deal": {
+      "count": 1,
+      "hash": "efb998e767da00a81f8e3da056fa0c83"
+    }
+  },
+  "historicalPaidBackfilled": true,
+  "noSyntheticPaymentProofOrLedger": true,
+  "paymentsCreated": 0,
+  "rows": [
+    {
+      "id": "legacy-cancel",
+      "status": "CANCELLED",
+      "total": 2000,
+      "paidAmount": 0
+    },
+    {
+      "id": "legacy-open",
+      "status": "SENT",
+      "total": 1000,
+      "paidAmount": 0
+    },
+    {
+      "id": "legacy-paid",
+      "status": "PAID",
+      "total": 1180,
+      "paidAmount": 1180
+    }
+  ]
+}

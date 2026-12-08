@@ -1,0 +1,30 @@
+{
+  "environment": "ISOLATED_LOOPBACK_QA",
+  "fixtureKind": "ISOLATED_REAL_HTTP_REGRESSION_ROWS_ONLY_NOT_LIVE_BUSINESS_DATA",
+  "providerRequests": 0,
+  "checks": [
+    {
+      "role": "admin",
+      "documentHistoryOpens": true
+    },
+    {
+      "role": "admin",
+      "actualDocumentUploadSaveAndAuthenticatedPreview": true
+    },
+    {
+      "role": "admin",
+      "reminderHistoryAvailableWithoutReviewerControls": true
+    },
+    {
+      "role": "agent",
+      "documentHistoryOpens": true
+    },
+    {
+      "role": "agent",
+      "reminderHistoryAvailableWithoutReviewerControls": true
+    }
+  ],
+  "errors": [],
+  "deployed": false,
+  "capturedAt": "2026-12-08T05:37:07.174Z"
+}

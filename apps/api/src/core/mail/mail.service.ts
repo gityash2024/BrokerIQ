@@ -110,6 +110,20 @@ export class MailService {
     }
   }
 
+  /** Financial reminders retain unknown outcomes instead of automatically sending twice. */
+  async sendTemplateOutcome(key: string, to: string | string[], vars: Record<string, unknown>): Promise<'ACCEPTED' | 'REJECTED' | 'UNCERTAIN'> {
+    if (!(await this.isConfigured())) return 'REJECTED';
+    try {
+      await this.sendTemplate(key, to, vars);
+      return 'ACCEPTED';
+    } catch (error) {
+      const e = error as { responseCode?: number; message?: string };
+      this.logger.warn(`mail ${key} outcome requires inspection: ${e.message ?? 'delivery error'}`);
+      // An explicit SMTP rejection is safe to retry. Transport failures can occur after acceptance.
+      return e.responseCode && e.responseCode >= 400 && e.responseCode < 600 ? 'REJECTED' : 'UNCERTAIN';
+    }
+  }
+
   async testZoho(values: Record<string, unknown>, to: string) {
     await this.zoho.send(values, {
       to,

@@ -1,0 +1,23 @@
+{
+  "environment": "ISOLATED_QA_ANDROID_EMULATOR",
+  "fixtureKind": "REGRESSION_FIXTURES_ONLY_NOT_LIVE_BUSINESS_DATA",
+  "route": "/invoices",
+  "targetObserved": "Invoice actions",
+  "navigation": "QA_DEBUG_ROUTER_REPLACE_AND_NATIVE_RENDER_ASSERTION",
+  "dimensions": {
+    "fontScale": 1,
+    "height": 800,
+    "scale": 3,
+    "width": 360
+  },
+  "theme": "light",
+  "language": "en",
+  "errors": {
+    "dismissed": 0,
+    "errors": []
+  },
+  "sourceFilesSha256": "51a3c836f6b1a8cef3b69f65985dcd779804c9041cafbb9187ce35bef047f7b1",
+  "capturedAt": "2026-12-08T05:23:31Z",
+  "deployed": false,
+  "physicalDevice": false
+}

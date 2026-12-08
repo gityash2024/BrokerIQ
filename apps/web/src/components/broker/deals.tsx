@@ -7,12 +7,18 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { BadgeIndianRupee, Handshake, IndianRupee, Pencil, Plus, TrendingUp, Wallet } from 'lucide-react';
+import { FileText, BadgeIndianRupee, Handshake, IndianRupee, Pencil, Plus, TrendingUp, Wallet } from 'lucide-react';
 import { formatINR, formatPriceShort, hasDelegatedAccess } from '@brokeriq/shared';
 import { api } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { del, patch, post, useApiMutation } from '@/lib/hooks';
 import { cn, formatDate, qs } from '@/lib/utils';
+import { DealDocuments } from '@/components/broker/deal-documents';
+import { DealInventoryPicker } from '@/components/broker/deal-inventory-picker';
+import { FormDraftNotice } from '@/components/broker/form-draft-notice';
+import { useFormDraft } from '@/lib/use-form-draft';
+import { dealCommissionPayload } from '@/lib/deal-form';
 import { PageHeader } from '@/components/panel/shell';
 import { LeadPicker, ListingPicker } from '@/components/broker/lead-picker';
 import { Segmented } from '@/components/ui/tabs';
@@ -26,11 +32,13 @@ import { SortableTh, useSortableTable } from '@/components/ui/sortable-header';
 const commissionOf = (d: any) => d.commissionAmount ?? (d.commissionPct ? (d.dealValue * d.commissionPct) / 100 : 0);
 
 export function DealsPage() {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const admin = user?.role === 'BROKER_ADMIN';
   const canEdit = hasDelegatedAccess(user, 'deals', 'view', 'edit');
   const canDelete = hasDelegatedAccess(user, 'deals', 'view', 'delete');
   const cancel = useApiMutation((id: string) => del('/deals/' + id), { invalidate: [['deals'], ['broker-dashboard']] });
+  const [documents, setDocuments] = useState<string | null>(null);
   const [status, setStatus] = useRouteState<'' | 'OPEN' | 'CLOSED' | 'CANCELLED'>('deals.status', '');
   const { sortColumn, sortDirection, handleSort } = useSortableTable<'title' | 'value' | 'commission' | 'collected' | 'agent' | 'status'>();
   const q = useQuery({ queryKey: ['deals', status], queryFn: () => api<any[]>(`/deals${qs({ status })}`) });
@@ -57,17 +65,17 @@ export function DealsPage() {
   }, [q.data, sortColumn, sortDirection]);
 
   return (
-    <>
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'}>
       <PageHeader
         title="Deals & commission"
         subtitle="हर closed deal, commission और agent share का हिसाब एक जगह"
         actions={
-          <Button size="sm" href="/broker/deals/new">
+          <Button access={hasDelegatedAccess(user, 'deals', 'view', 'create')} size="sm" href="/broker/deals/new">
             <Plus className="size-4" /> Deal जोड़ें
           </Button>
         }
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat
           label="Open deals"
           value={
@@ -116,7 +124,7 @@ export function DealsPage() {
           title="अभी कोई deal नहीं"
           text="Lead जीतने पर यहाँ deal जोड़ें — commission और agent payout track होगा।"
           action={
-            <Button href="/broker/deals/new">
+            <Button access={hasDelegatedAccess(user, 'deals', 'view', 'create')} href="/broker/deals/new">
               <Plus className="size-4" /> पहली deal जोड़ें
             </Button>
           }
@@ -162,18 +170,24 @@ export function DealsPage() {
                     className="border-b border-line last:border-0 hover:bg-surface-2/40"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-semibold">{x.title}</p>
+                      <p className="font-semibold" data-no-i18n>
+                        {x.privacyRestricted ? t('Property deal') : x.title}
+                      </p>
                       <p className="text-xs text-muted">
-                        <Link href={`/broker/leads/${x.lead.id}`} className="hover:text-brand-600">
+                        <Link data-no-i18n href={`/broker/leads/${x.lead.id}`} className="hover:text-brand-600">
                           {x.lead.name || x.lead.phone}
                         </Link>
                         {x.listing && (
                           <>
                             {' '}
                             ·{' '}
-                            <Link href={`/property/${x.listing.slug}`} target="_blank" className="hover:text-brand-600">
-                              {x.listing.title}
-                            </Link>
+                            {x.listing.slug ? (
+                              <Link data-no-i18n href={`/property/${x.listing.slug}`} target="_blank" className="hover:text-brand-600">
+                                {x.listing.title}
+                              </Link>
+                            ) : (
+                              <span data-no-i18n>{x.listing.title}</span>
+                            )}
                           </>
                         )}
                       </p>
@@ -196,7 +210,7 @@ export function DealsPage() {
                     {admin && (
                       <td className="px-4 py-3">
                         {x.agent ? (
-                          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                          <span data-no-i18n className="inline-flex items-center gap-2 whitespace-nowrap">
                             <Avatar name={x.agent.name} size={24} /> {x.agent.name}
                           </span>
                         ) : (
@@ -214,18 +228,31 @@ export function DealsPage() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
+                      <Button size="icon-sm" variant="ghost" aria-label="Deal documents" onClick={() => setDocuments(x.id)}>
+                        <FileText className="size-4" />
+                      </Button>
                       {x.status === 'CLOSED' && (
                         <Button size="xs" variant="ghost" href={`/broker/invoices?deal=${x.id}`}>
                           Invoice
                         </Button>
                       )}
-                      {canEdit && <Button size="icon-sm" variant="ghost" href={`/broker/deals/${x.id}/edit`} aria-label="Edit deal">
-                        <Pencil className="size-4" />
-                      </Button>}
-                      {x.status === 'OPEN' && canDelete && <Button size="xs" variant="ghost" disabled={cancel.isPending}
-                        onClick={() => { if (window.confirm('Cancel this open deal?')) cancel.mutate(x.id); }}>
-                        Cancel deal
-                      </Button>}
+                      {canEdit && (
+                        <Button size="icon-sm" variant="ghost" href={`/broker/deals/${x.id}/edit`} aria-label="Edit deal">
+                          <Pencil className="size-4" />
+                        </Button>
+                      )}
+                      {x.status === 'OPEN' && canDelete && (
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          disabled={cancel.isPending}
+                          onClick={() => {
+                            if (window.confirm(t('Cancel this open deal?'))) cancel.mutate(x.id);
+                          }}
+                        >
+                          Cancel deal
+                        </Button>
+                      )}
                     </td>
                   </motion.tr>
                 );
@@ -234,7 +261,8 @@ export function DealsPage() {
           </table>
         </div>
       )}
-    </>
+      {documents && <DealDocuments dealId={documents} canEdit={canEdit} close={() => setDocuments(null)} />}
+    </div>
   );
 }
 
@@ -247,48 +275,79 @@ export function DealEditorPage() {
   return <DealEditor key={id ?? 'new'} deal={deal} />;
 }
 
-function DealEditor({ deal }: { deal: any }) {
+function DealEditor({ deal: initialDeal }: { deal: any }) {
+  const { lang } = useI18n();
+  const [deal] = useState(initialDeal);
+  const privacyRestricted = !!(initialDeal?.privacyRestricted || deal?.privacyRestricted);
+  const [saved, setSaved] = useState(false);
   const router = useRouter();
   const onClose = useGoBack('/broker/deals');
   const isNew = deal && !deal.id;
-  const [lead, setLead] = useState<any>(null);
-  const [f, setF] = useState<any>({});
-  useEffect(() => {
-    if (!deal) return;
-    setLead(deal.lead ?? null);
-    setF({
+  const { user } = useAuth();
+  const initial = useMemo(
+    () => ({
       title: deal.title ?? '',
       listingId: deal.listingId ?? '',
+      inventoryId: deal.inventoryId ?? '',
       dealValue: deal.dealValue ?? '',
       commissionPct: deal.commissionPct ?? '',
+      commissionAmount: deal.commissionAmount ?? '',
+      commissionMode: (deal.commissionPct != null ? 'PERCENT' : 'FIXED') as 'PERCENT' | 'FIXED',
       agentSharePct: deal.agentSharePct ?? '',
       commissionReceived: deal.commissionReceived ?? '',
       status: deal.status ?? 'OPEN',
       notes: deal.notes ?? '',
-    });
-  }, [deal]);
+    }),
+    [deal],
+  );
+  const [lead, setLead] = useState<any>(deal.lead ?? null);
+  const [inventory, setInventory] = useState<any>(deal.inventory ?? null);
+  const [f, setF] = useState(initial);
+  const dirty = JSON.stringify(f) !== JSON.stringify(initial) || (isNew && !!lead);
+  const draft = useFormDraft(`deal:${deal.id ?? 'new'}`, { form: f, lead, inventory }, dirty, deal.updatedAt ?? null, (value) => {
+    setF(value.form);
+    setLead(value.lead);
+    setInventory(value.inventory);
+  });
+  const permitted = hasDelegatedAccess(user, 'deals', 'view', isNew ? 'create' : 'edit');
   const set = (k: string) => (e: any) => setF((p: any) => ({ ...p, [k]: e.target.value }));
   const num = (v: any) => (v === '' || v == null ? null : Number(v));
   const body = () => ({
-    title: f.title,
+    ...(!privacyRestricted ? { title: f.title, notes: f.notes || null } : {}),
     listingId: f.listingId || null,
+    inventoryId: f.inventoryId || null,
     dealValue: Number(f.dealValue),
-    commissionPct: num(f.commissionPct),
-    commissionAmount: f.commissionPct !== '' && f.dealValue ? (Number(f.dealValue) * Number(f.commissionPct)) / 100 : null,
+    ...dealCommissionPayload(
+      { mode: f.commissionMode, dealValue: f.dealValue, percentage: f.commissionPct, amount: f.commissionAmount },
+      deal?.id ? deal : undefined,
+    ),
     agentSharePct: num(f.agentSharePct),
     commissionReceived: num(f.commissionReceived) ?? 0,
-    notes: f.notes || null,
   });
   const save = useApiMutation(
     () =>
       isNew
         ? post('/deals', { ...body(), leadId: lead.id, closedAt: f.status === 'CLOSED' ? new Date().toISOString() : null })
-        : patch(`/deals/${deal.id}`, { ...body(), status: f.status }),
-    { success: isNew ? 'Deal जुड़ गई 🎉' : 'Deal updated', invalidate: [['deals'], ['kanban'], ['leads'], ['broker-dashboard']], onSuccess: onClose },
+        : patch(`/deals/${deal.id}`, { ...body(), status: f.status, expectedUpdatedAt: deal.updatedAt }),
+    {
+      success: isNew ? 'Deal जुड़ गई 🎉' : 'Deal updated',
+      invalidate: [['deals'], ['kanban'], ['leads'], ['broker-dashboard']],
+      onSuccess: () => {
+        setSaved(true);
+        void draft
+          .clear()
+          .finally(onClose)
+          .catch(() => undefined);
+      },
+    },
   );
-  const commission = f.dealValue && f.commissionPct ? (Number(f.dealValue) * Number(f.commissionPct)) / 100 : 0;
+  const commission =
+    dealCommissionPayload(
+      { mode: f.commissionMode ?? 'FIXED', dealValue: f.dealValue, percentage: f.commissionPct, amount: f.commissionAmount },
+      deal?.id ? deal : undefined,
+    ).commissionAmount ?? 0;
   return (
-    <div className="space-y-5">
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="space-y-5">
       <PageHeader
         title={isNew ? 'New deal' : 'Edit deal'}
         actions={
@@ -297,45 +356,103 @@ function DealEditor({ deal }: { deal: any }) {
           </BackButton>
         }
       />
+      <FormDraftNotice
+        draft={draft}
+        details={
+          <div className="space-y-2">
+            {!privacyRestricted && (
+              <p className="break-words" data-no-i18n>
+                {draft.savedDraft?.value.form.title}
+              </p>
+            )}
+            <p>Deal value (₹)</p>
+            <p data-no-i18n>{draft.savedDraft?.value.form.dealValue}</p>
+            {!privacyRestricted && (
+              <p className="whitespace-pre-wrap break-words" data-no-i18n>
+                {draft.savedDraft?.value.form.notes}
+              </p>
+            )}
+          </div>
+        }
+      />
       <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
-        <div className="workspace-field-grid">
-          {isNew && (
-            <Field label="Lead" required className="col-span-full">
-              <LeadPicker value={lead} onChange={setLead} />
+        <fieldset disabled={save.isPending || saved || !permitted} className="space-y-5">
+          <div className="workspace-field-grid">
+            {isNew && (
+              <Field label="Lead" required className="col-span-full">
+                <LeadPicker value={lead} onChange={setLead} />
+              </Field>
+            )}
+            {privacyRestricted && <p className="col-span-full text-sm text-muted">Property details are restricted by the current access grant.</p>}
+            <Field label="Title" required className="col-span-full">
+              <Input
+                disabled={privacyRestricted}
+                value={privacyRestricted ? (initialDeal?.privacyRestricted ? initialDeal.title : 'Property') : (f.title ?? '')}
+                onChange={set('title')}
+                placeholder="जैसे: 3 BHK, DLF Park Place — resale"
+              />
             </Field>
-          )}
-          <Field label="Title" required className="col-span-full">
-            <Input value={f.title ?? ''} onChange={set('title')} placeholder="जैसे: 3 BHK, DLF Park Place — resale" />
-          </Field>
-          <Field label="Property" className="col-span-full">
-            <ListingPicker value={f.listingId ?? ''} onChange={(id) => setF((p: any) => ({ ...p, listingId: id }))} />
-          </Field>
-          <Field label="Deal value (₹)" required>
-            <Input type="number" inputMode="numeric" value={f.dealValue ?? ''} onChange={set('dealValue')} />
-          </Field>
-          <Field label="Commission %" hint={commission ? `= ${formatINR(commission)}` : undefined}>
-            <Input type="number" step="0.1" value={f.commissionPct ?? ''} onChange={set('commissionPct')} placeholder="जैसे 1 या 2" />
-          </Field>
-          <Field label="Agent share %" hint={commission && f.agentSharePct ? `Agent को ${formatINR((commission * Number(f.agentSharePct)) / 100)}` : undefined}>
-            <Input type="number" value={f.agentSharePct ?? ''} onChange={set('agentSharePct')} />
-          </Field>
-          <Field label="Commission received (₹)">
-            <Input type="number" value={f.commissionReceived ?? ''} onChange={set('commissionReceived')} icon={<IndianRupee className="size-4" />} />
-          </Field>
-          <Field label="Status">
-            <Select value={f.status ?? 'OPEN'} onChange={set('status')}>
-              <option value="OPEN">Open (negotiation / token)</option>
-              <option value="CLOSED">Closed — lead WON</option>
-              {!isNew && <option value="CANCELLED">Cancelled</option>}
-            </Select>
-          </Field>
-          <Field label="Notes" className="col-span-full">
-            <Textarea value={f.notes ?? ''} onChange={set('notes')} />
-          </Field>
-        </div>
-        <Button loading={save.isPending} disabled={!f.title || !f.dealValue || (isNew && !lead)} onClick={() => save.mutate(undefined)}>
-          Save deal
-        </Button>
+            <Field label="Property" className="col-span-full">
+              <ListingPicker value={f.listingId ?? ''} onChange={(id) => setF((p: any) => ({ ...p, listingId: id }))} />
+            </Field>
+            {hasDelegatedAccess(user, 'inventory', 'view') && (
+              <div className="col-span-full">
+                <DealInventoryPicker
+                  value={inventory}
+                  selectedId={f.inventoryId}
+                  onChange={(value) => {
+                    setInventory(value);
+                    setF((current) => ({ ...current, inventoryId: value?.id ?? '' }));
+                  }}
+                />
+              </div>
+            )}
+            <Field label="Deal value (₹)" required>
+              <Input type="number" inputMode="numeric" value={f.dealValue ?? ''} onChange={set('dealValue')} />
+            </Field>
+            <Field label="Commission type">
+              <Select value={f.commissionMode ?? 'FIXED'} onChange={set('commissionMode')}>
+                <option value="FIXED">Fixed amount</option>
+                <option value="PERCENT">Percentage</option>
+              </Select>
+            </Field>
+            {f.commissionMode === 'PERCENT' ? (
+              <Field label="Commission %" hint={commission ? `= ${formatINR(commission)}` : undefined}>
+                <Input type="number" min="0" max="100" step="0.1" value={f.commissionPct ?? ''} onChange={set('commissionPct')} />
+              </Field>
+            ) : (
+              <Field label="Commission amount (₹)">
+                <Input type="number" min="0" step="0.01" value={f.commissionAmount ?? ''} onChange={set('commissionAmount')} />
+              </Field>
+            )}
+            <Field
+              label="Agent share %"
+              hint={commission && f.agentSharePct ? `Agent को ${formatINR((commission * Number(f.agentSharePct)) / 100)}` : undefined}
+            >
+              <Input type="number" value={f.agentSharePct ?? ''} onChange={set('agentSharePct')} />
+            </Field>
+            <Field label="Commission received (₹)">
+              <Input type="number" value={f.commissionReceived ?? ''} onChange={set('commissionReceived')} icon={<IndianRupee className="size-4" />} />
+            </Field>
+            <Field label="Status">
+              <Select value={f.status ?? 'OPEN'} onChange={set('status')}>
+                <option value="OPEN">Open (negotiation / token)</option>
+                <option value="CLOSED">Closed — lead WON</option>
+                {!isNew && <option value="CANCELLED">Cancelled</option>}
+              </Select>
+            </Field>
+            <Field label="Notes" className="col-span-full">
+              <Textarea disabled={privacyRestricted} value={privacyRestricted ? '' : (f.notes ?? '')} onChange={set('notes')} />
+            </Field>
+          </div>
+          <Button
+            loading={save.isPending}
+            disabled={save.isPending || saved || !permitted || !f.title || !f.dealValue || (isNew && !lead)}
+            onClick={() => save.mutate(undefined)}
+          >
+            Save deal
+          </Button>
+        </fieldset>
       </section>
     </div>
   );

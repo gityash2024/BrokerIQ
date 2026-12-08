@@ -1,0 +1,19 @@
+{
+  "result": "ISOLATED_MIXED_VERSION_HTTP_UI_DRILL_PASSED",
+  "candidateApiCommit": "9b7bdda3c5962448f10248d2202fc9cda9eb3771",
+  "apiPidBefore": 52792,
+  "apiPidAfter": 52792,
+  "apiRestarted": false,
+  "jobsEnabled": false,
+  "candidateWebPrivateFactsHidden": true,
+  "old132WebPrivateFactsHidden": true,
+  "httpPrivateFactsHidden": true,
+  "oldBlankEditorRejected403": true,
+  "rejectedWritePreservedEntireRecord": true,
+  "numericEditPreservedHiddenFields": true,
+  "oldWebBuildId": "DCWEEqmztPOieO-NDRErg",
+  "productionProviderCalls": 0,
+  "servingProductionProcessesChanged": false,
+  "evidenceBoundary": "ISOLATED_LOCAL_SYNTHETIC_DATA_PLUS_LOOPBACK_OLD_WEB_COPY; NOT_LIVE_PM2_RECOVERY_OR_PHYSICAL_APK_ACCEPTANCE",
+  "verifiedAt": "2026-12-07T17:00:37.167351+00:00"
+}

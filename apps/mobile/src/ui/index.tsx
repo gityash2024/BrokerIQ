@@ -1,7 +1,6 @@
 import { NativeProductTour } from '@/components/product-tour';
 import { workspaceIcon } from '@/lib/workspace-icon';
 import { NativeFormContext, useNativeForm } from '@/lib/native-form';
-import { NativeBackdrop } from '@/components/native-backdrop';
 import { cloneElement, isValidElement } from 'react';
 import { FilterDensityContext, useCompactFilters } from '@/lib/filter-density';
 import { DateEntryInput } from '@/components/date-entry-input';
@@ -39,13 +38,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import * as Haptics from 'expo-haptics';
-import { AlertTriangle, ChevronLeft, CircleCheck, Info, Inbox, Settings2, X, XCircle } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, CircleCheck, Info, Inbox, Settings2, X, XCircle } from 'lucide-react-native';
 import { initials } from '@brokeriq/shared';
 import { ApiError, errorMessage, img, useSession } from '../lib/api';
-import { fonts, palette, radius, useTheme } from '../lib/theme';
+import { elevation, fonts, palette, radius, useTheme } from '../lib/theme';
 import { toast, useToasts } from '../lib/toast';
 import { translateChildren, useT, useTextDir } from '../lib/i18n';
 
@@ -54,11 +54,11 @@ type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' 
 const V: Record<Variant, TextStyle> = {
   display: { fontFamily: fonts.display, fontSize: 27, lineHeight: 34, letterSpacing: -0.6 },
   h1: { fontFamily: fonts.display, fontSize: 23, lineHeight: 29, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 21 },
-  title: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
+  h2: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
+  h3: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 23 },
+  title: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
+  bodyStrong: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 17 },
   prose: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
@@ -131,7 +131,6 @@ export function Screen({
   return (
     <NativeFormContext.Provider value>
       <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: c.bg }, style]}>
-        <NativeBackdrop />
         {keyboard && !scroll ? (
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'}>
             {body}
@@ -165,22 +164,20 @@ export function Header({
         alignItems: 'center',
         gap: 8,
         paddingHorizontal: 12,
-        paddingVertical: 4,
+        paddingVertical: 10,
+        minHeight: 68,
         marginBottom: 8,
-        borderBottomWidth: 1,
-        borderBottomColor: c.line,
-        backgroundColor: c.surface,
-        borderRadius: 10,
+        backgroundColor: c.bg,
       }}
     >
       {back && (
         <IconBtn accessibilityLabel="Back" onPress={() => goBack(backFallback)}>
-          <ChevronLeft size={24} color={c.fg} />
+          <ArrowLeft size={22} color={c.fg} />
         </IconBtn>
       )}
       <View style={{ flex: 1, paddingHorizontal: back ? 0 : 4 }}>
         {!!title && (
-          <Txt v="h3" numberOfLines={1}>
+          <Txt v="h3" numberOfLines={2}>
             {title}
           </Txt>
         )}
@@ -230,6 +227,39 @@ export function Row({
   );
 }
 
+export type IconTone = 'brand' | 'people' | 'opportunity' | 'success' | 'danger' | 'neutral';
+export function IconTile({ icon, tone = 'brand', size = 44, style }: { icon: React.ReactNode; tone?: IconTone; size?: number; style?: StyleProp<ViewStyle> }) {
+  const { c, isDark } = useTheme();
+  const colors = {
+    brand: [c.brandSoft, c.brand],
+    people: [c.peopleSoft, c.info],
+    opportunity: [c.opportunitySoft, c.opportunity],
+    success: [c.successSoft, c.success],
+    danger: [c.dangerSoft, c.danger],
+    neutral: [c.surface2, c.muted],
+  }[tone];
+  return (
+    <View
+      accessible={false}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: Math.round(size * 0.3),
+          backgroundColor: colors[0],
+          alignItems: 'center',
+          justifyContent: 'center',
+          ...elevation.control,
+          shadowOpacity: isDark ? 0 : 0.06,
+        },
+        style,
+      ]}
+    >
+      {isValidElement<{ color?: string }>(icon) ? cloneElement(icon, { color: colors[1] }) : icon}
+    </View>
+  );
+}
+
 export function SectionTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   const { c } = useTheme();
   const Icon = workspaceIcon(title);
@@ -237,12 +267,7 @@ export function SectionTitle({ title, subtitle, action }: { title: string; subti
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 16, marginBottom: 8, gap: 8 }}>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View
-            accessible={false}
-            style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon size={18} color={c.brand} />
-          </View>
+          <IconTile size={40} icon={<Icon size={22} color={c.brand} strokeWidth={2.1} />} />
           <Txt v="h2" style={{ flex: 1 }}>
             {title}
           </Txt>
@@ -373,7 +398,21 @@ export function IconBtn({
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[{ width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }, style]}
+      accessibilityState={{ disabled: !!disabled }}
+      style={[
+        {
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: c.surface,
+          borderWidth: 1,
+          borderColor: c.line,
+          ...elevation.control,
+        },
+        style,
+      ]}
       hitSlop={6}
     >
       {children}
@@ -431,7 +470,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   full?: boolean;
 }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const t = useT();
   const dir = useTextDir();
   const bg = {
@@ -444,11 +483,25 @@ export function Button({
     whatsapp: palette.whatsapp,
     dark: '#0F172A',
   }[variant];
-  const fg = color ?? (variant === 'primary' ? c.onPrimary : variant === 'secondary' || variant === 'ghost' ? c.fg : variant === 'accent' ? '#111827' : '#fff');
+  const fg =
+    color ??
+    (variant === 'primary'
+      ? c.onPrimary
+      : variant === 'danger'
+        ? c.onDanger
+        : variant === 'success'
+          ? c.onSuccess
+          : variant === 'secondary' || variant === 'ghost'
+            ? c.fg
+            : variant === 'accent'
+              ? '#171535'
+              : variant === 'whatsapp'
+                ? '#08331B'
+                : '#fff');
   const compact = useCompactFilters();
   const size = requestedSize ?? (compact ? 'sm' : 'md');
-  const h = { sm: 44, md: 44, lg: 48 }[size];
-  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? 9;
+  const h = { sm: 48, md: 48, lg: 52 }[size];
+  const buttonRadius = StyleSheet.flatten(style)?.borderRadius ?? 14;
   return (
     <PressableScale
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
@@ -464,6 +517,7 @@ export function Button({
           paddingVertical: size === 'sm' ? 6 : 8,
           borderRadius: buttonRadius,
           backgroundColor: bg,
+          overflow: 'hidden',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
@@ -474,17 +528,27 @@ export function Button({
           borderWidth: 1,
           borderColor: c.line,
           shadowColor: '#0f172a',
-          shadowOpacity: 0,
-          shadowRadius: 2,
+          shadowOpacity: isDark ? 0 : 0.055,
+          shadowRadius: 5,
           shadowOffset: { width: 0, height: 2 },
-          elevation: 0,
+          elevation: 1,
         },
-        variant === 'primary' && { elevation: 0 },
+        variant === 'primary' && { ...elevation.control, shadowOpacity: isDark ? 0 : 0.12 },
         !access && { opacity: 0.6 },
         full && { alignSelf: 'stretch' },
         style,
       ]}
     >
+      {variant === 'primary' && (
+        <LinearGradient
+          pointerEvents="none"
+          accessible={false}
+          colors={['#7C3AED', c.primaryEnd]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       {loading ? (
         <InlineLoader size={22} color={fg} />
       ) : variant === 'primary' && isValidElement<{ color?: string }>(icon) ? (
@@ -534,7 +598,6 @@ export function Input({
   const compactFilter = useCompactFilters();
   const paired = !!StyleSheet.flatten(containerStyle)?.flex;
   const nativeRow = nativeForm && !compactFilter && !!label && !paired && !p.multiline && !icon && !trailing;
-  const nativeSurface = nativeForm && !compactFilter;
   const nativeLabel = nativeRow ? label?.replace(/\s*\([^)]*\)/g, '').trim() : label;
   const nativeHint = nativeRow ? label?.match(/\(([^)]+)\)/)?.[1] : undefined;
   const displayLabel = nativeLabel === 'Preferred localities' ? 'Localities' : nativeLabel;
@@ -559,7 +622,7 @@ export function Input({
       </View>
     );
   return (
-    <View style={[nativeRow && { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: error ? c.danger : focus ? c.brand : c.line }, containerStyle]}>
+    <View style={containerStyle}>
       {!!label && !nativeRow && (
         <Txt v="caption" color="muted" style={{ marginBottom: 4, fontFamily: fonts.semibold, fontSize: 12 }}>
           {label}
@@ -569,13 +632,12 @@ export function Input({
         style={{
           flexDirection: 'row',
           alignItems: p.multiline ? 'flex-start' : 'center',
-          borderWidth: nativeSurface ? 0 : 1,
-          borderBottomWidth: nativeSurface && !nativeRow ? 1 : undefined,
+          borderWidth: 1,
           borderColor: error ? c.danger : focus ? c.brand : c.line,
-          borderRadius: nativeSurface ? 0 : 10,
-          backgroundColor: nativeSurface ? 'transparent' : c.surface,
-          paddingHorizontal: nativeRow ? 0 : 10,
-          minHeight: nativeRow ? 48 : 44,
+          borderRadius: 14,
+          backgroundColor: c.surface,
+          paddingHorizontal: 12,
+          minHeight: 48,
         }}
       >
         {nativeRow && (
@@ -631,6 +693,7 @@ export function Chip({
   access = true,
   label,
   active,
+  disabled,
   onPress,
   icon,
   color,
@@ -641,6 +704,7 @@ export function Chip({
   access?: boolean;
   label: string;
   active?: boolean;
+  disabled?: boolean;
   onPress?: () => void;
   icon?: React.ReactNode;
   color?: string;
@@ -655,17 +719,19 @@ export function Chip({
       onPress={access ? onPress : () => toast.info('Ask your Broker Admin for permission to use this action.')}
       accessibilityRole="button"
       accessibilityLabel={translate ? t(label) : label}
-      accessibilityState={{ selected: !!active }}
+      disabled={disabled}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }}
       hitSlop={4}
       style={[
         {
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
+          maxWidth: '100%',
           paddingHorizontal: 12,
-          minHeight: 40,
-          paddingVertical: 6,
-          borderRadius: 8,
+          minHeight: 48,
+          paddingVertical: 8,
+          borderRadius: 14,
           borderWidth: 1,
           borderColor: active ? (color ?? c.brand) : c.line,
           backgroundColor: active ? (color ? `${color}22` : c.brandSoft) : c.surface,
@@ -674,7 +740,7 @@ export function Chip({
       ]}
     >
       {icon}
-      <Text style={[{ fontFamily: fonts.semibold, fontSize: 13, color: active ? (color ?? c.brand) : c.muted }, dir, textStyle]}>
+      <Text style={[{ minWidth: 0, flexShrink: 1, fontFamily: fonts.semibold, fontSize: 13, color: active ? (color ?? c.brand) : c.muted }, dir, textStyle]}>
         {translate ? t(label) : label}
       </Text>
     </PressableScale>
@@ -698,7 +764,7 @@ export function Segmented<T extends string>({
   return (
     <Container
       {...(fitted ? {} : { horizontal: true, showsHorizontalScrollIndicator: true, contentContainerStyle: { flexGrow: 1, gap: 6, padding: 3 } })}
-      style={{ flexGrow: 0, flexDirection: 'row', gap: 4, padding: fitted ? 3 : 0, backgroundColor: c.surface2, borderRadius: 10 }}
+      style={{ flexGrow: 0, flexDirection: 'row', gap: 4, padding: fitted ? 3 : 0, backgroundColor: c.surface2, borderRadius: 16 }}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -721,8 +787,8 @@ export function Segmented<T extends string>({
               minWidth: 0,
               paddingHorizontal: fitted ? 6 : 14,
               paddingVertical: 5,
-              minHeight: 44,
-              borderRadius: 8,
+              minHeight: 48,
+              borderRadius: 13,
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
@@ -757,14 +823,12 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   const s: StyleProp<ViewStyle> = [
     {
       backgroundColor: c.surface,
-      borderRadius: 12,
+      borderRadius: 22,
       borderWidth: 1,
       borderColor: c.line,
-      shadowColor: '#0f172a',
-      shadowOpacity: isDark ? 0 : 0.025,
-      shadowRadius: 4,
-      shadowOffset: { width: 0, height: 2 },
-      elevation: 0,
+      ...elevation.card,
+      shadowOpacity: isDark ? 0 : elevation.card.shadowOpacity,
+      elevation: isDark ? 0 : elevation.card.elevation,
     },
     style,
   ];
@@ -908,6 +972,7 @@ export function Sheet({
   open,
   onClose,
   title,
+  icon,
   children,
   full,
   footer,
@@ -917,6 +982,7 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   title?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
   full?: boolean;
   footer?: React.ReactNode;
@@ -933,30 +999,33 @@ export function Sheet({
       {open && (
         <View
           style={{
-            backgroundColor: c.bg,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
+            backgroundColor: c.surface,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            borderWidth: 1,
+            borderColor: c.line,
             paddingBottom: insets.bottom + 12,
             maxHeight: full ? '94%' : '88%',
           }}
         >
           <View style={{ alignItems: 'center', paddingTop: 10 }}>
-            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
+            <View style={{ width: 38, height: 4, borderRadius: 3, backgroundColor: c.subtle, opacity: 0.55 }} />
           </View>
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 8,
+              gap: 10,
               paddingHorizontal: 16,
-              paddingVertical: 4,
+              paddingVertical: 10,
               flexShrink: 0,
               backgroundColor: c.surface,
               borderBottomWidth: 1,
               borderBottomColor: c.line,
             }}
           >
-            <Txt v="h3" style={{ flex: 1 }}>
+            {icon && <IconTile icon={icon} size={36} />}
+            <Txt v="h3" style={{ flex: 1, minWidth: 0 }}>
               {title}
             </Txt>
             <IconBtn accessibilityLabel="Close" onPress={onClose}>
@@ -966,7 +1035,7 @@ export function Sheet({
           <FilterDensityContext.Provider value={compact}>
             <ScrollView
               style={{ flexShrink: 1 }}
-              contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 10 : 14 }}
+              contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 12 : 16 }}
               keyboardShouldPersistTaps="handled"
             >
               {children}

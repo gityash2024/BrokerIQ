@@ -1,0 +1,18 @@
+{
+  "verifiedAt": "2026-12-08T05:19:01.602868+00:00",
+  "environment": "dedicated loopback PostgreSQL migration regression; no production records",
+  "migration": "20261208123000_deal_privacy_scope",
+  "legacyDealRowsBefore": 3,
+  "legacyDealRowsAfter": 3,
+  "originalColumnsDigestBefore": "3258a5b7b041544be550c87735016de8",
+  "originalColumnsDigestAfter": "3258a5b7b041544be550c87735016de8",
+  "originalColumnsPreserved": true,
+  "existingDocumentDigestBefore": "4feb767a570decc57e842408216cd8a3",
+  "existingDocumentDigestAfter": "4feb767a570decc57e842408216cd8a3",
+  "existingDocumentsPreserved": true,
+  "backfillScopeCountByScenario": {
+    "explicitInventory": 1,
+    "legacyListingLink": 1,
+    "unlinked": 0
+  }
+}

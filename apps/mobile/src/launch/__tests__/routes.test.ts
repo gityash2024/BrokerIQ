@@ -43,4 +43,14 @@ describe('native module routes', () => {
     expect(nativeModuleKey('/unknown-workflow')).toBe('legacy');
     expect(moduleAllowed(defaultModulePolicies(), nativeModuleKey('/deals'), 'BROKER_ADMIN')).toBe(false);
   });
+  it('keeps transaction editors under the deals policy without enabling the module', () => {
+    const policy = defaultModulePolicies();
+    for (const path of ['/deals', '/deals/new', '/deals/real-id', '/invoices', '/invoices/new']) {
+      expect(nativeModuleKey(path)).toBe('deals');
+      expect(moduleAllowed(policy, nativeModuleKey(path), 'BROKER_ADMIN')).toBe(false);
+      expect(moduleAllowed(policy, nativeModuleKey(path), 'USER')).toBe(false);
+      expect(moduleAllowed({ ...policy, deals: { state: 'ACTIVE', roles: ['BROKER_ADMIN'] } }, nativeModuleKey(path), 'BROKER_ADMIN')).toBe(true);
+    }
+    expect(nativeModuleKey('/deals-unrelated')).toBe('legacy');
+  });
 });

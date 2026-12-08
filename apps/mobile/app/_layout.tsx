@@ -79,9 +79,14 @@ export default function RootLayout() {
   const reducedMotion = useReducedMotion();
   const [launchComplete, setLaunchComplete] = useState(false);
   const [fontsLoaded] = useFonts({
-    Montserrat_400Regular: require('../assets/fonts/Montserrat-Regular.ttf'),
-    Montserrat_500Medium: require('../assets/fonts/Montserrat-Medium.ttf'),
-    Montserrat_600SemiBold: require('../assets/fonts/Montserrat-SemiBold.ttf'),
+    Inter_400Regular: require('../assets/fonts/Inter-Regular.ttf'),
+    Inter_500Medium: require('../assets/fonts/Inter-Medium.ttf'),
+    Inter_600SemiBold: require('../assets/fonts/Inter-SemiBold.ttf'),
+    Inter_700Bold: require('../assets/fonts/Inter-Bold.ttf'),
+    // Legacy callers retain their font keys while adopting the new product face.
+    Montserrat_400Regular: require('../assets/fonts/Inter-Regular.ttf'),
+    Montserrat_500Medium: require('../assets/fonts/Inter-Medium.ttf'),
+    Montserrat_600SemiBold: require('../assets/fonts/Inter-SemiBold.ttf'),
   });
   const ready = useSession((s) => s.ready);
   const loggedInUserId = useSession((s) => s.session?.user.id);
@@ -152,21 +157,32 @@ export default function RootLayout() {
       clearInterval(timer);
     };
   }, [loggedInUserId]);
-  const agentId = useSession((state) => state.session?.user.role === 'BROKER_AGENT' ? state.session.user.id : undefined);
+  const agentId = useSession((state) => (state.session?.user.role === 'BROKER_AGENT' ? state.session.user.id : undefined));
   const agentChatEnabled = useSession((state) => state.session?.user.agentChatEnabled);
   useEffect(() => {
     if (agentId) void qc.invalidateQueries({ queryKey: ['notifications'] });
   }, [agentId, agentChatEnabled]);
-  useRealtime('agent.chat_access_changed', () => { if (agentId) void refreshCurrentUser().catch(() => undefined); });
-  useRealtime('firm.permissions_changed', () => { if (loggedInUserId) void refreshCurrentUser().catch(() => undefined); });
-  useRealtime('connect', () => { if (loggedInUserId) void refreshCurrentUser().catch(() => undefined); });
+  useRealtime('agent.chat_access_changed', () => {
+    if (agentId) void refreshCurrentUser().catch(() => undefined);
+  });
+  useRealtime('firm.permissions_changed', () => {
+    if (loggedInUserId) void refreshCurrentUser().catch(() => undefined);
+  });
+  useRealtime('connect', () => {
+    if (loggedInUserId) void refreshCurrentUser().catch(() => undefined);
+  });
   useEffect(() => {
     if (!loggedInUserId) return;
-    const refresh = () => { if (AppState.currentState === 'active') void refreshCurrentUser().catch(() => undefined); };
+    const refresh = () => {
+      if (AppState.currentState === 'active') void refreshCurrentUser().catch(() => undefined);
+    };
     refresh();
     const subscription = AppState.addEventListener('change', refresh);
     const timer = setInterval(refresh, 60_000);
-    return () => { subscription.remove(); clearInterval(timer); };
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+    };
   }, [loggedInUserId]);
 
   useRealtime<any>('notification', (notice) => {
@@ -179,7 +195,13 @@ export default function RootLayout() {
       for (const key of ['ledger', 'ledger-item', 'inventory-folder-items', 'inventory-access']) void qc.invalidateQueries({ queryKey: [key] });
     }
   });
-  if (!fontsLoaded || !ready) return <View style={{ flex: 1, backgroundColor: '#10043D' }}><StatusBar style="light" /><LaunchCover ready={false} /></View>;
+  if (!fontsLoaded || !ready)
+    return (
+      <View style={{ flex: 1, backgroundColor: '#10043D' }}>
+        <StatusBar style="light" />
+        <LaunchCover ready={false} />
+      </View>
+    );
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -189,7 +211,12 @@ export default function RootLayout() {
             <Gate>
               <Stack
                 screenLayout={NativeScreenLayout}
-                screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'slide_from_right', animationDuration: 220 }}
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: c.bg },
+                  animation: reducedMotion ? 'none' : 'slide_from_right',
+                  animationDuration: 220,
+                }}
               >
                 <Stack.Screen name="index" />
                 <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
@@ -197,7 +224,14 @@ export default function RootLayout() {
                 <Stack.Screen name="data-consent" options={{ animation: reducedMotion ? 'none' : 'slide_from_bottom', gestureEnabled: false }} />
                 <Stack.Screen name="(user)" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
                 <Stack.Screen name="(broker)" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
-                <Stack.Screen name="agent-assignments/[id]" options={{ presentation: 'transparentModal', animation: reducedMotion ? 'none' : 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+                <Stack.Screen
+                  name="agent-assignments/[id]"
+                  options={{
+                    presentation: 'transparentModal',
+                    animation: reducedMotion ? 'none' : 'slide_from_bottom',
+                    contentStyle: { backgroundColor: 'transparent' },
+                  }}
+                />
               </Stack>
               <AssistantButton key={assistantScope} />
             </Gate>

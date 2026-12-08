@@ -1,0 +1,11 @@
+{
+  "environment": "LOCAL_UI_WITH_CURRENT_PUBLIC_VERIFIED_MANIFEST",
+  "version": "2.3.91",
+  "androidBuild": 132,
+  "newModuleAdvertised": false,
+  "landingHistoryLinkWorks": true,
+  "download": "/downloads/BrokerIQ-v2.3.91-build132.apk",
+  "errors": [],
+  "capturedAt": "2026-12-08T05:29:52.769Z",
+  "deployed": false
+}

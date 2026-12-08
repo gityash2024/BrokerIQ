@@ -23,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#080b16' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f3ff' },
+    { media: '(prefers-color-scheme: dark)', color: '#121024' },
   ],
   width: 'device-width',
   initialScale: 1,

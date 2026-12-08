@@ -1,0 +1,811 @@
+{
+  "schemaVersion": 1,
+  "sourceDirectory": "/Users/yashjangid/Downloads/screenshots",
+  "originalFiles": 89,
+  "latestDirectionFiles": ["references/approved-direction-web.png", "references/approved-direction-native.png"],
+  "attachmentIdBinding": "Only explicit visible attachment47-89 bindings; F01-F89 are filename inventory keys, not user attachment order",
+  "allTargetScreensVerified": false,
+  "files": [
+    {
+      "fileInventoryId": "F01",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.01.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox draft/handoff and attachment placeholders",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F02",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.02 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "WhatsApp original composer/link formatting",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F03",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.02 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04", "P17"],
+      "description": "Private attachment unauthorized response and missing login recovery",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F04",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.02.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox thread with attachment and composer controls",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F05",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.03 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox image/audio attachment and keyboard-clipped composer",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F06",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.03.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox thread composer and human handoff",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F07",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.04 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P03", "P05"],
+      "description": "Survey source-note expansion",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F08",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.04 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P16", "P17"],
+      "description": "Assistant working/progress state",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F09",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.04.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P03"],
+      "description": "Survey sector folders and Pending/No answer counts",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F10",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.05 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P10"],
+      "description": "KYC queue status, review/reminder controls and protected document/liveness previews",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F11",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.05 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P08", "P11"],
+      "description": "Reports and insights sheet with periods, counters and source destinations",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F12",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.05.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P16"],
+      "description": "Assistant recoverable failure",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F13",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.06 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P06"],
+      "description": "Capture source chooser and import alternatives",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F14",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.06 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P06"],
+      "description": "Capture paste/review draft and saved-source/offline state",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F15",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.06.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P09"],
+      "description": "Product tour bottom sheet",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F16",
+      "filename": "WhatsApp Image 2026-12-06 at 11.17.07.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P01", "P07"],
+      "description": "Super Admin grouped Web navigation on phone",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F17",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.29 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05"],
+      "description": "Lead timeline stage/call/note rows",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F18",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.29.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05"],
+      "description": "Lead timeline and source-linked long message",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F19",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.30 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05"],
+      "description": "Lead assignment sheet and selected/unassigned state",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F20",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.30 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05"],
+      "description": "Lead stage sheet with stage-specific actions",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F21",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.30.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05", "P18"],
+      "description": "Lead contextual action sheet",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F22",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.31 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P17"],
+      "description": "Layout-matched row skeleton",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F23",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.31 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P07"],
+      "description": "Coming-soon lower tool list, Connect and version/footer",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F24",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.31.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05"],
+      "description": "Lead identity/stage/assignment/timeline detail hierarchy",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F25",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.32 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P07"],
+      "description": "Coming-soon upper module list",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F26",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.32 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P07"],
+      "description": "Coming-soon footer and Connect destination",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F27",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.32.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P07"],
+      "description": "Long coming-soon tool list",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F28",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.33 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P19"],
+      "description": "Ungrouped unread notification stream needing conversation/task grouping",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F29",
+      "filename": "WhatsApp Image 2026-12-06 at 11.20.33.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P07", "P15"],
+      "description": "Settings identity/policies/actions grouping",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F30",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.16.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P08"],
+      "description": "Today follow-up queue and relevant empty state",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F31",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.17 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P03", "P07"],
+      "description": "Inventory destination switch nested in filter sheet",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F32",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.17.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P03", "P18"],
+      "description": "Nested filters and folder-options sheets",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F33",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.18 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P05", "P14"],
+      "description": "Lead list search, status/source chips and related destinations",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F34",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.18 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox channel list, connection state and unfiled count",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F35",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.18.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P03"],
+      "description": "Long filters with fixed apply/reset footer",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F36",
+      "filename": "WhatsApp Image 2026-12-06 at 11.23.19.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04", "P18"],
+      "description": "Inbox personal folder management sheet",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F37",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.27 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04", "P18"],
+      "description": "Inbox personal-folder rename/colour/remove controls",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F38",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.27.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P04"],
+      "description": "Inbox channel/search/status/filter rows",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F39",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.28 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02"],
+      "description": "Property editor draft/date/owner/address section groups",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F40",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.28.jpeg",
+      "originalAttachmentReference": 47,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P02", "P18"],
+      "description": "Property action sheet",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F41",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.29 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02", "P18"],
+      "description": "Property editor media/extraction and expandable extra fields",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F42",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.29 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02", "P03"],
+      "description": "Inventory selected filter chips, record row and select-properties action",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F43",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.29.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02", "P03"],
+      "description": "Property editor grouped paired fields and fixed save",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F44",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.30 (1).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02"],
+      "description": "Property contact/location/configuration detail sections",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F45",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.30 (2).jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02"],
+      "description": "Property timeline/terms/possession/rental sections and media actions",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F46",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.30.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02"],
+      "description": "Property summary, related actions and contact group",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F47",
+      "filename": "WhatsApp Image 2026-12-06 at 11.30.31.jpeg",
+      "originalAttachmentReference": null,
+      "inspection": "DIRECT_LOCAL_IMAGE_INSPECTION",
+      "patternCandidates": ["P02", "P18"],
+      "description": "Property lower sections, media/audit/publish actions",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F48",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.11.jpeg",
+      "originalAttachmentReference": 88,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Repeated job-result context and saved destination",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F49",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.12.jpeg",
+      "originalAttachmentReference": 87,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13"],
+      "description": "Feed content and compact action row",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F50",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.13 (1).jpeg",
+      "originalAttachmentReference": 86,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P19"],
+      "description": "Grouped notification feed and filters",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F51",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.13.jpeg",
+      "originalAttachmentReference": 85,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P18"],
+      "description": "Share popup separated from underlying content",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F52",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.14 (1).jpeg",
+      "originalAttachmentReference": 84,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Jobs search, preferences and result list",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F53",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.14.jpeg",
+      "originalAttachmentReference": 83,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P20"],
+      "description": "Network/invite/recommendation cards",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F54",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.15 (1).jpeg",
+      "originalAttachmentReference": 82,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13"],
+      "description": "Full-screen media with progress/reply controls",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F55",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.15.jpeg",
+      "originalAttachmentReference": 81,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13"],
+      "description": "Social feed hierarchy and source context",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F56",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.16 (1).jpeg",
+      "originalAttachmentReference": 80,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13", "P15"],
+      "description": "Profile identity, media tabs and grid",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F57",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.16.jpeg",
+      "originalAttachmentReference": 79,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13"],
+      "description": "Immersive media detail with contextual actions",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F58",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.17 (1).jpeg",
+      "originalAttachmentReference": 78,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Discovery cards and quick filters",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F59",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.17.jpeg",
+      "originalAttachmentReference": 77,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07", "P11"],
+      "description": "Payment tools categories and priority action",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F60",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.18 (1).jpeg",
+      "originalAttachmentReference": 76,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Search/category/filter with persistent workspace nav",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F61",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.18.jpeg",
+      "originalAttachmentReference": 75,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P17"],
+      "description": "Loading tied to selected destination",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F62",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.19 (1).jpeg",
+      "originalAttachmentReference": 74,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P16", "P17"],
+      "description": "AI transition/loading feedback",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F63",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.19 (2).jpeg",
+      "originalAttachmentReference": 73,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P16", "P17"],
+      "description": "AI response skeleton and composer",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F64",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.19.jpeg",
+      "originalAttachmentReference": 72,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Healthy discovery taxonomy and preference controls",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F65",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.20 (1).jpeg",
+      "originalAttachmentReference": 71,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Dining filters, location, results cards",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F66",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.20.jpeg",
+      "originalAttachmentReference": 70,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P16"],
+      "description": "AI recommendations/feed and persistent composer",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F67",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.21 (1).jpeg",
+      "originalAttachmentReference": 69,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07"],
+      "description": "Grouped experiences and collections settings",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F68",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.21 (2).jpeg",
+      "originalAttachmentReference": 68,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Swiggy category/search/filters/reorder/cart hierarchy",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F69",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.21.jpeg",
+      "originalAttachmentReference": 67,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07", "P15"],
+      "description": "Zomato account preferences/member identity",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F70",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.22.jpeg",
+      "originalAttachmentReference": 66,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P09", "P16"],
+      "description": "Focused AI search onboarding overlay",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F71",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.23 (1).jpeg",
+      "originalAttachmentReference": 65,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P08", "P11"],
+      "description": "Rental home task groups and informative cards",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F72",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.23 (2).jpeg",
+      "originalAttachmentReference": 64,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P08", "P12"],
+      "description": "Profile status and support reachability",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F73",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.23.jpeg",
+      "originalAttachmentReference": 63,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P08", "P11"],
+      "description": "Rental home priorities and primary shortcuts",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F74",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.24 (1).jpeg",
+      "originalAttachmentReference": 62,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11"],
+      "description": "Receipts history with download actions",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F75",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.24.jpeg",
+      "originalAttachmentReference": 61,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11"],
+      "description": "Bills/no-dues/receipt readiness",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F76",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.25 (1).jpeg",
+      "originalAttachmentReference": 60,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P12"],
+      "description": "Issue filters, empty state and add action",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F77",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.25 (2).jpeg",
+      "originalAttachmentReference": 59,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11", "P15"],
+      "description": "Rental identity/terms/profile status",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F78",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.25.jpeg",
+      "originalAttachmentReference": 58,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11"],
+      "description": "Rental rewards/payment history",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F79",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.26 (1).jpeg",
+      "originalAttachmentReference": 57,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07"],
+      "description": "Settings footer/version/legal groups",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F80",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.26 (2).jpeg",
+      "originalAttachmentReference": 56,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11"],
+      "description": "Property switch/join and active tenancy card",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F81",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.26.jpeg",
+      "originalAttachmentReference": 55,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07", "P11"],
+      "description": "Rental profile action groups",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F82",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.27 (1).jpeg",
+      "originalAttachmentReference": 54,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P12"],
+      "description": "Property support channel directory",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F83",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.27 (2).jpeg",
+      "originalAttachmentReference": 53,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P17"],
+      "description": "Flipkart layout-matched loading skeleton",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F84",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.27.jpeg",
+      "originalAttachmentReference": 52,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P11", "P12"],
+      "description": "Rental move-out terms/status/primary request",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F85",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.28 (1).jpeg",
+      "originalAttachmentReference": 51,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Flipkart two-pane category browser",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F86",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.28.jpeg",
+      "originalAttachmentReference": 50,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P14"],
+      "description": "Flipkart discovery/search/category hierarchy",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F87",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.29 (1).jpeg",
+      "originalAttachmentReference": 49,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P13"],
+      "description": "Flipkart media/live horizontal catalog",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F88",
+      "filename": "WhatsApp Image 2026-12-06 at 11.41.29.jpeg",
+      "originalAttachmentReference": 48,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P07", "P15"],
+      "description": "Flipkart account and membership grouping",
+      "targetScreenVerification": "PENDING"
+    },
+    {
+      "fileInventoryId": "F89",
+      "filename": "WhatsApp Image 2026-12-06 at 20.38.33.jpeg",
+      "originalAttachmentReference": 89,
+      "inspection": "USER_ATTACHMENT_VISIBLE_IN_CONTEXT",
+      "patternCandidates": ["P04", "P16"],
+      "description": "Inbox composer/attachment/AI action organization",
+      "targetScreenVerification": "PENDING"
+    }
+  ]
+}

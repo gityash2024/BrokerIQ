@@ -1,0 +1,10 @@
+{
+  "environment": "ISOLATED_QA_ANDROID_EMULATOR",
+  "halfSharingControlsLocked": true,
+  "halfFinancialAmountsVisible": true,
+  "privateProofAndVerificationNotExposed": true,
+  "actualPaymentsActionTap": true,
+  "physicalDevice": false,
+  "deployed": false,
+  "capturedAt": "2026-12-08T05:55:57Z"
+}

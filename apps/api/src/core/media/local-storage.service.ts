@@ -18,7 +18,16 @@ const FLAG_BROTLI = 1;
 const MB = 1024 * 1024;
 
 /** Kinds whose files must never be cached by browsers / Cloudflare. */
-export const PRIVATE_KINDS: readonly UploadKind[] = ['scan', 'chat', 'inspection', 'kyc', 'propertyvideo', 'whatsappattachment'];
+export const PRIVATE_KINDS: readonly UploadKind[] = [
+  'scan',
+  'chat',
+  'inspection',
+  'kyc',
+  'propertyvideo',
+  'whatsappattachment',
+  'paymentproof',
+  'dealdocument',
+];
 /** Widths the API resizes to on `?w=` — a fixed set keeps the CDN cache small. */
 export const RESIZE_WIDTHS = [320, 480, 800, 1200] as const;
 
@@ -58,7 +67,11 @@ export class LocalStorageService {
     const claims: UploadClaims = {
       key,
       ct: contentType,
-      max: kind === 'whatsappattachment' ? (contentType.startsWith('image/') ? 5 : 16) * MB : maxBytesFor(contentType),
+      max: ['paymentproof', 'dealdocument'].includes(kind)
+        ? 10 * MB
+        : kind === 'whatsappattachment'
+          ? (contentType.startsWith('image/') ? 5 : 16) * MB
+          : maxBytesFor(contentType),
       exp: Date.now() + 10 * 60_000,
     };
     const api = apiBase();
@@ -124,7 +137,13 @@ export class LocalStorageService {
     await fs.mkdir(dirname(path), { recursive: true });
     const tmp = `${path}.${randomBytes(4).toString('hex')}.tmp`;
     await fs.writeFile(tmp, out, { mode: 0o600 });
-    if (key.startsWith('kyc/') || key.startsWith('propertyvideo/') || key.startsWith('whatsappattachment/')) {
+    if (
+      key.startsWith('kyc/') ||
+      key.startsWith('propertyvideo/') ||
+      key.startsWith('whatsappattachment/') ||
+      key.startsWith('paymentproof/') ||
+      key.startsWith('dealdocument/')
+    ) {
       // A still-valid signed PUT must not replace a document already under review.
       try {
         await fs.link(tmp, path);

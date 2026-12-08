@@ -1,0 +1,18 @@
+{
+  "fontScale": 1,
+  "height": 915.6666666666666,
+  "language": "ur",
+  "scale": 3,
+  "theme": "light",
+  "width": 412,
+  "navigation": "ACTUAL_NATIVE_TAB_TAP",
+  "developmentNotice": {
+    "dismissedMigrationNotice": 0,
+    "remainingErrors": 0
+  },
+  "route": "/(broker)/leads",
+  "environment": "ISOLATED_QA_ANDROID_EMULATOR",
+  "physicalDevice": false,
+  "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f",
+  "capturedAt": "2026-12-08T02:29:04Z"
+}

@@ -1,4 +1,5 @@
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
+import { LeadsToolbar } from '@/components/leads-toolbar';
 import { formatUiDate } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
@@ -83,75 +84,83 @@ function LeadItem({ l }: { l: any }) {
       }}
     >
       <View style={{ backgroundColor: c.surface, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
-      <PressableScale
-        onPress={() => router.push(`/lead/${l.id}`)}
-        accessibilityLabel={`Open ${l.name || l.phone} lead`}
-        style={{ padding: 12, gap: 6 }}
-      >
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Row gap={8} style={{ flex: 1 }}>
-            <Avatar name={l.name} size={36} />
-            <View style={{ flex: 1 }}>
-              <Txt v="bodyStrong" numberOfLines={1}>
-                {l.name || l.phone}
+        <PressableScale onPress={() => router.push(`/lead/${l.id}`)} accessibilityLabel={`Open ${l.name || l.phone} lead`} style={{ padding: 12, gap: 6 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Row gap={8} style={{ flex: 1 }}>
+              <Avatar name={l.name} size={36} />
+              <View style={{ flex: 1 }}>
+                <Txt v="bodyStrong" numberOfLines={1}>
+                  {l.name || l.phone}
+                </Txt>
+                <Txt v="caption" color="muted">
+                  {l.reference && `${l.reference} · `}
+                  {l.phone}
+                </Txt>
+              </View>
+            </Row>
+            <View style={{ alignItems: 'flex-end', gap: 4 }}>
+              <Txt v="caption" color="subtle">
+                {timeAgo(l.lastActivityAt ?? l.createdAt)}
               </Txt>
-              <Txt v="caption" color="muted">
-                {l.reference && `${l.reference} · `}
-                {l.phone}
-              </Txt>
+              <Row gap={4}>
+                <TempBadge t={l.temperature} />
+                {!!l.scoredAt && (
+                  <Txt v="caption" color="muted">
+                    {l.score}
+                  </Txt>
+                )}
+              </Row>
             </View>
           </Row>
-          <View style={{ alignItems: 'flex-end', gap: 4 }}>
-            <Txt v="caption" color="subtle">
-              {timeAgo(l.lastActivityAt ?? l.createdAt)}
-            </Txt>
-            <Row gap={4}>
-              <TempBadge t={l.temperature} />
-              {!!l.scoredAt && (
-                <Txt v="caption" color="muted">
-                  {l.score}
-                </Txt>
-              )}
-            </Row>
-          </View>
-        </Row>
-        {!!enquiry.location && (
-          <Txt v="small" color="brand">
-            {enquiry.location}
-          </Txt>
-        )}
-        {!!summary && (
-          <Txt v="small" color="muted" numberOfLines={1}>
-            {summary}
-          </Txt>
-        )}
-        <Row wrap gap={6}>
-          <StageBadge stage={l.stage} />
-          {l.repeatCount > 0 && (
-            <Txt v="caption" color="warning">
-              ↻ {l.repeatCount + 1}x enquiry
+          {!!enquiry.location && (
+            <Txt v="small" color="brand">
+              {enquiry.location}
             </Txt>
           )}
-          {l.nextFollowUpAt && (
-            <Row gap={3}>
-              <AlarmClock size={11} color={new Date(l.nextFollowUpAt) < new Date() ? c.danger : c.muted} />
-              <Txt v="caption" color={new Date(l.nextFollowUpAt) < new Date() ? 'danger' : 'muted'}>
-                {formatUiDate(new Date(l.nextFollowUpAt), { day: 'numeric', month: 'short' })}
+          {!!summary && (
+            <Txt v="small" color="muted" numberOfLines={1}>
+              {summary}
+            </Txt>
+          )}
+          <Row wrap gap={6}>
+            <StageBadge stage={l.stage} />
+            {l.repeatCount > 0 && (
+              <Txt v="caption" color="warning">
+                ↻ {l.repeatCount + 1}x enquiry
               </Txt>
-            </Row>
-          )}
-          {!l.assignedTo && (
-            <Txt v="caption" color="warning">
-              Unassigned
-            </Txt>
-          )}
-        </Row>
-      </PressableScale>
+            )}
+            {l.nextFollowUpAt && (
+              <Row gap={3}>
+                <AlarmClock size={11} color={new Date(l.nextFollowUpAt) < new Date() ? c.danger : c.muted} />
+                <Txt v="caption" color={new Date(l.nextFollowUpAt) < new Date() ? 'danger' : 'muted'}>
+                  {formatUiDate(new Date(l.nextFollowUpAt), { day: 'numeric', month: 'short' })}
+                </Txt>
+              </Row>
+            )}
+            {!l.assignedTo && (
+              <Txt v="caption" color="warning">
+                Unassigned
+              </Txt>
+            )}
+          </Row>
+        </PressableScale>
         <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: c.line, paddingLeft: 12, paddingRight: 6, minHeight: 50 }}>
           <SourceBadge source={l.source} />
           <Row gap={4}>
-            {dialUrl && <IconBtn accessibilityLabel={`Call ${l.name || l.phone}`} onPress={() => void Linking.openURL(dialUrl).catch(showError)} style={{ backgroundColor: c.brandSoft }}><Phone size={18} color={c.brand} /></IconBtn>}
-            {chatAllowed && <IconBtn accessibilityLabel={`Message ${l.name || l.phone}`} onPress={() => openLeadInbox(l.id)} style={{ backgroundColor: c.brandSoft }}><MessageCircle size={18} color={c.brand} /></IconBtn>}
+            {dialUrl && (
+              <IconBtn
+                accessibilityLabel={`Call ${l.name || l.phone}`}
+                onPress={() => void Linking.openURL(dialUrl).catch(showError)}
+                style={{ backgroundColor: c.brandSoft }}
+              >
+                <Phone size={18} color={c.brand} />
+              </IconBtn>
+            )}
+            {chatAllowed && (
+              <IconBtn accessibilityLabel={`Message ${l.name || l.phone}`} onPress={() => openLeadInbox(l.id)} style={{ backgroundColor: c.brandSoft }}>
+                <MessageCircle size={18} color={c.brand} />
+              </IconBtn>
+            )}
           </Row>
         </Row>
       </View>
@@ -244,32 +253,22 @@ export default function Leads() {
 
   const { user } = useAuth();
   return (
-    <BrokerScreen title="Leads & Requirements" subtitle={list.data ? `${list.data.pages[0].total} contacts` : 'Contacts, follow-ups and visits.'}>
+    <BrokerScreen title="Leads" subtitle={list.data ? `${list.data.pages[0].total} contacts` : 'Contacts, follow-ups and visits.'}>
       <JumpFlatList
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: 10, paddingBottom: 12 }}>
-            <Input value={text} onChangeText={setText} placeholder="Lead ID / name / phone" />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button access={hasDelegatedAccess(user, 'leads', 'create')} title="Add lead" icon={<Plus size={16} color="#fff" />} size="sm" onPress={() => router.push('/add-lead')} />
-              <Button title="Requirements" icon={<ClipboardList size={16} color={c.brand} />} size="sm" variant="secondary" onPress={() => router.push('/requirements')} />
-              <Button
-                title={activeCount > 0 ? `Filters (${activeCount})` : 'Filters'}
-                icon={<SlidersHorizontal size={16} color={c.brand} />}
-                size="sm"
-                variant={activeCount > 0 ? 'secondary' : 'ghost'}
-                onPress={() => {
-                  setClientDraft(clientFilters);
-                  setFilters(true);
-                }}
-              />
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button title="Pipeline" icon={<GitBranch size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/pipeline')} />
-              <Button title="Follow-ups" icon={<AlarmClock size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/follow-ups')} />
-              <Button title="Visits" icon={<CalendarDays size={16} color={c.brand} />} size="sm" variant="ghost" onPress={() => router.push('/visits')} />
-            </View>
+            <LeadsToolbar
+              text={text}
+              onChangeText={setText}
+              canCreate={hasDelegatedAccess(user, 'leads', 'create')}
+              activeCount={activeCount}
+              onOpenFilters={() => {
+                setClientDraft(clientFilters);
+                setFilters(true);
+              }}
+            />
 
             {activeCount > 0 && (
               <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -296,7 +295,7 @@ export default function Leads() {
         }
         data={list.data?.pages.flatMap((p) => p.items) ?? []}
         keyExtractor={(l) => l.id}
-        contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 12, paddingTop: 0, gap: 10, paddingBottom: 30 }}
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && list.fetchNextPage()}

@@ -9,7 +9,10 @@ jest.mock('@/lib/theme', () => ({
   fonts: { display: 'system', displayBold: 'system', body: 'system', medium: 'system', semibold: 'system', bold: 'system' },
   palette: {},
   radius: {},
-  useTheme: () => ({ c: { brand: '#4f20ff', fg: '#111', surface: '#fff', muted: '#555', line: '#ddd' } }),
+  elevation: { card: { shadowOpacity: 0.07, elevation: 2 }, control: {} },
+  useTheme: () => ({
+    c: { brand: '#6d28d9', primary: '#6d28d9', primaryEnd: '#4c22c7', onPrimary: '#fff', fg: '#111', surface: '#fff', muted: '#555', line: '#ddd' },
+  }),
 }));
 jest.mock('@/lib/i18n', () => ({ useT: () => (s: string) => s, useTextDir: () => ({}), translateChildren: (_: unknown, s: unknown) => s }));
 jest.mock('@/lib/api', () => ({ ApiError: class extends Error {}, useSession: () => null }));
@@ -22,7 +25,14 @@ jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: require('reac
 jest.mock('expo-router', () => ({ router: {} }));
 jest.mock('react-native-reanimated', () => {
   const { View, ScrollView } = require('react-native');
-  return { __esModule: true, default: { View, ScrollView }, useReducedMotion: () => true, useSharedValue: () => ({ value: 1 }), useAnimatedStyle: () => ({}), withSpring: (v: number) => v };
+  return {
+    __esModule: true,
+    default: { View, ScrollView },
+    useReducedMotion: () => true,
+    useSharedValue: () => ({ value: 1 }),
+    useAnimatedStyle: () => ({}),
+    withSpring: (v: number) => v,
+  };
 });
 let tree: any;
 afterEach(() => {
@@ -67,9 +77,22 @@ it('keeps the full accessible label and controlled value when an entry uses a na
   const changed = jest.fn();
   function Form() {
     const [value, setValue] = React.useState('Sector 52');
-    return <NativeFormContext.Provider value><Input label="Preferred localities (comma separated)" value={value} onChangeText={(next: string) => { setValue(next); changed(next); }} /></NativeFormContext.Provider>;
+    return (
+      <NativeFormContext.Provider value>
+        <Input
+          label="Preferred localities (comma separated)"
+          value={value}
+          onChangeText={(next: string) => {
+            setValue(next);
+            changed(next);
+          }}
+        />
+      </NativeFormContext.Provider>
+    );
   }
-  act(() => { tree = create(<Form />); });
+  act(() => {
+    tree = create(<Form />);
+  });
   const field = () => tree.root.findByType(TextInput);
   expect(field().props.accessibilityLabel).toBe('Preferred localities (comma separated)');
   expect(field().props.value).toBe('Sector 52');

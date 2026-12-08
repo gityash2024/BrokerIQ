@@ -103,3 +103,19 @@ One hundred CRM sessions and two-hour soak require measured latency/errors/backl
 Also make sure al things cmpleted and wokring for user panel also .
 
 I need one more feature, like broker admin or every users can, like, select the property from inventory, like multiple properties, and they can select and share the property means it can create one link, and they can copy or a share pop-up will be there. So they can share those selected properties with the client with all the details. nd do this without affecting any functionality and flow .
+
+
+## Whole-product visual replacement and explicit release approval — latest user instruction
+
+The user rejected the prior UI. The binding scope and new Web/native direction are in [REDESIGN.md](REDESIGN.md), with both supplied references retained in references/. This covers all existing/new modules, all roles and public/customer/owner experiences, not just Sharing or a token recolor. Original89 references remain in scope.
+
+**Per module: implement the new design and behavior → test and inspect actual Web/native screens/actions → user reviews final screenshots/results and explicitly approves that revision → deploy pinned release, verify live behavior and update landing/Web/mobile information → next module.** No deployment without that explicit approval; any rejected or changed UI returns to review.
+
+
+## 8 December: confirmed invoice privacy and review artifacts
+
+The user confirmed that linked-invoice Half access retains financial amounts/status and payment reporting. Client contacts/name, private item descriptions/notes/references, payment evidence, PDF access and public-sharing actions require effective Full property access, including historical property scopes. Existing authorized Admin/client payment links remain valid; their tokens are not rotated. Sparse or installed-client masked echoes must not erase original invoice fields.
+
+Origin is a public repository. Original user reference screenshots, private QA auth/session runners, image/PDF review captures and UI dumps remain local handoff evidence and are excluded from public pushes. Sanitized verification metadata, source/tests and font licenses may be versioned. A local preview or passing build never becomes a public module-availability claim.
+
+The first release candidate must exclude unrelated unapproved Property/Sharing layout work still in progress. Stage the completed module and its reviewed dependencies explicitly; preserve other local work. Verify the exact selected commit again before deployment. Final UI approval, signed Android upgrade/device acceptance and applicable backup/restore/provider/performance gates remain distinct from source completion.

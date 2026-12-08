@@ -1,0 +1,28 @@
+{
+  "environment": "ISOLATED_LOOPBACK_POSTGRESQL",
+  "concurrentSessions": 100,
+  "peakActiveHttp": 100,
+  "halfAccessSessions": 50,
+  "fullAccessSessions": 50,
+  "privateTextLeaks": 0,
+  "verificationReplay": "sequential within each of 100 concurrent sessions; same-receipt races covered separately",
+  "requests": 2100,
+  "p95Ms": 205.90537500000028,
+  "maxMs": 242.0902500000002,
+  "elapsedSeconds": 2.777912084,
+  "verifiedPayments": 100,
+  "duplicateVerificationWrites": 0,
+  "failures": [],
+  "providerSends": false,
+  "physicalDevice": false,
+  "capturedAt": "2026-12-08T05:50:02.128Z",
+  "BROKER_FIRST": true,
+  "sourceSha256": {
+    "apps/api/src/modules/leads/deal-documents.service.ts": "69fdac6b407d680408dd155d61ea05eac72d5fec9f11fa24e16b26401df80a33",
+    "apps/api/src/modules/leads/tasks.controller.ts": "1d5c70fc18c5646bec2aee4fee2d1dc68a6f95773f7c6650d7146ade4eb4594b",
+    "apps/api/src/modules/invoices/invoices.service.ts": "87b0ff11a0c9a5f0614bc29d9c7d3f460de33f6b0fbc366dfe8ac88a6208c303",
+    "apps/api/test/deals-load.e2e-spec.ts": "317075eff1c2b101e18c5e0577b50b39c54768ca33ab8cb716cbebade17d0e3f"
+  },
+  "harnessNote": "Initial200-new-socket verification burst exceeded macOS accept backlog128; final requested100 concurrent sessions keep per-session replay sequential, true same-receipt races covered separately. Production throttles/host settings unchanged.",
+  "invoicePrivacyUnderLoad": "50Half/50Full: Half invoice contacts/notes/token/link hidden while report/verify/replay totals remain correct"
+}

@@ -27,6 +27,6 @@ import { PrismaModule } from '../../prisma/prisma.service';
     PublicInventoryGalleryController,
   ],
   providers: [InventoryHalfMediaService, InventoryService, InventoryAccessService, InventoryOwnerService, SurveyWhatsAppService],
-  exports: [InventoryService],
+  exports: [InventoryService, InventoryAccessService],
 })
 export class InventoryModule {}

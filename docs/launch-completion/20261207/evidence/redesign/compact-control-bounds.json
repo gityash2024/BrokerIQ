@@ -1,0 +1,82 @@
+{
+  "environment": "ISOLATED_ANDROID_EMULATOR",
+  "uiApproval": "PENDING",
+  "checks": [
+    {
+      "capture": "native-inventory-density-360-dark.png",
+      "actualNativeTabNavigation": true,
+      "singleActionRow": true,
+      "minimumTargetDp": 48,
+      "actions": [
+        {
+          "label": "Available Inventory",
+          "bounds": [48, 532, 240, 688]
+        },
+        {
+          "label": "All Inventory",
+          "bounds": [252, 532, 434, 688]
+        },
+        {
+          "label": "PDF Inventory",
+          "bounds": [446, 532, 629, 688]
+        },
+        {
+          "label": "Publication Review",
+          "bounds": [641, 532, 829, 688]
+        },
+        {
+          "label": "Publish Listing",
+          "bounds": [841, 532, 1032, 688]
+        }
+      ]
+    },
+    {
+      "capture": "native-leads-density-360-dark.png",
+      "actualNativeTabNavigation": true,
+      "singleActionRow": true,
+      "minimumTargetDp": 48,
+      "actions": [
+        {
+          "label": "Requirements",
+          "bounds": [36, 517, 347, 673]
+        },
+        {
+          "label": "Pipeline",
+          "bounds": [359, 517, 567, 673]
+        },
+        {
+          "label": "Follow-ups",
+          "bounds": [579, 517, 843, 673]
+        },
+        {
+          "label": "Visits",
+          "bounds": [855, 517, 1044, 673]
+        }
+      ]
+    },
+    {
+      "capture": "native-kyc-density-360-dark.png",
+      "actualNativeTabNavigation": true,
+      "singleActionRow": true,
+      "minimumTargetDp": 48,
+      "actions": [
+        {
+          "label": "Send reminder",
+          "bounds": [81, 1597, 288, 1753]
+        },
+        {
+          "label": "Automatic reminder",
+          "bounds": [300, 1597, 497, 1753]
+        },
+        {
+          "label": "Request documents",
+          "bounds": [509, 1597, 784, 1753]
+        },
+        {
+          "label": "Review & reminder history",
+          "bounds": [796, 1597, 999, 1753]
+        }
+      ]
+    }
+  ]
+}

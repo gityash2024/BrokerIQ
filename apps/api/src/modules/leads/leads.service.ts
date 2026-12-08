@@ -544,50 +544,52 @@ export class LeadsService {
     return this.detail(id, user);
   }
 
-  async changeStage(id: string, stage: LeadStage, user: RequestUser, lostReason?: string | null) {
-    const result = await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "Lead" WHERE id = ${id} FOR UPDATE`;
-      const lead = await tx.lead.findFirst({ where: { id, ...this.scope(user) } });
-      if (!lead) throw new NotFoundException('Lead नहीं मिली');
-      if (lead.stage === stage) return { lead, from: lead.stage, changed: false };
-      if (stage === 'PHOTOS_SHARED') throw new BadRequestException('Share the property photos or confirm that they were sent first.');
-      if (stage === 'FOLLOW_UP') {
-        const followUp = await tx.followUp.findFirst({ where: { leadId: id, organizationId: lead.organizationId, status: 'PENDING' }, select: { id: true } });
-        if (!followUp) throw new BadRequestException('Schedule a follow-up before moving this lead to Follow-up.');
-      }
-      if (stage === 'SHORTLISTED') {
-        const visit = await tx.siteVisit.findFirst({
-          where: { leadId: lead.id, organizationId: lead.organizationId, status: 'COMPLETED' },
-          select: { id: true },
-        });
-        if (!visit) throw new BadRequestException('Complete a site visit before marking this lead Shortlisted.');
-      }
-      const isClosedReasonStage = stage === 'LOST' || stage === 'NOT_INTERESTED';
-      const closing = ['WON', 'LOST', 'NOT_INTERESTED'].includes(stage);
-      const updated = await tx.lead.update({
-        where: { id },
-        data: {
-          stage,
-          stageChangedAt: new Date(),
-          lostReason: isClosedReasonStage ? (lostReason ?? null) : null,
-          lastActivityAt: new Date(),
-          firstResponseAt: lead.firstResponseAt ?? (stage !== 'NEW' ? new Date() : null),
-          ...(closing ? { nextFollowUpAt: null } : {}),
-          activities: {
-            create: {
-              organizationId: lead.organizationId,
-              userId: user.id,
-              type: 'STAGE_CHANGE',
-              content: `${LEAD_STAGE_LABELS[lead.stage]} → ${LEAD_STAGE_LABELS[stage]}${isClosedReasonStage && lostReason ? ` (${lostReason})` : ''}`,
-              meta: { from: lead.stage, to: stage } as Prisma.InputJsonValue,
-            },
+  /** Reuse stage invariants inside a larger caller-owned transaction; emit only after its commit. */
+  async changeStageInTransaction(tx: Prisma.TransactionClient, id: string, stage: LeadStage, user: RequestUser, lostReason?: string | null) {
+    await tx.$queryRaw`SELECT id FROM "Lead" WHERE id = ${id} FOR UPDATE`;
+    const lead = await tx.lead.findFirst({ where: { id, ...this.scope(user) } });
+    if (!lead) throw new NotFoundException('Lead नहीं मिली');
+    if (lead.stage === stage) return { lead, from: lead.stage, changed: false };
+    if (stage === 'PHOTOS_SHARED') throw new BadRequestException('Share the property photos or confirm that they were sent first.');
+    if (stage === 'FOLLOW_UP') {
+      const followUp = await tx.followUp.findFirst({ where: { leadId: id, organizationId: lead.organizationId, status: 'PENDING' }, select: { id: true } });
+      if (!followUp) throw new BadRequestException('Schedule a follow-up before moving this lead to Follow-up.');
+    }
+    if (stage === 'SHORTLISTED') {
+      const visit = await tx.siteVisit.findFirst({
+        where: { leadId: lead.id, organizationId: lead.organizationId, status: 'COMPLETED' },
+        select: { id: true },
+      });
+      if (!visit) throw new BadRequestException('Complete a site visit before marking this lead Shortlisted.');
+    }
+    const isClosedReasonStage = stage === 'LOST' || stage === 'NOT_INTERESTED';
+    const closing = ['WON', 'LOST', 'NOT_INTERESTED'].includes(stage);
+    const updated = await tx.lead.update({
+      where: { id },
+      data: {
+        stage,
+        stageChangedAt: new Date(),
+        lostReason: isClosedReasonStage ? (lostReason ?? null) : null,
+        lastActivityAt: new Date(),
+        firstResponseAt: lead.firstResponseAt ?? (stage !== 'NEW' ? new Date() : null),
+        ...(closing ? { nextFollowUpAt: null } : {}),
+        activities: {
+          create: {
+            organizationId: lead.organizationId,
+            userId: user.id,
+            type: 'STAGE_CHANGE',
+            content: `${LEAD_STAGE_LABELS[lead.stage]} → ${LEAD_STAGE_LABELS[stage]}${isClosedReasonStage && lostReason ? ` (${lostReason})` : ''}`,
+            meta: { from: lead.stage, to: stage } as Prisma.InputJsonValue,
           },
         },
-      });
-      if (closing)
-        await tx.followUp.updateMany({ where: { leadId: id, organizationId: lead.organizationId, status: 'PENDING' }, data: { status: 'CANCELLED' } });
-      return { lead: updated, from: lead.stage, changed: true };
+      },
     });
+    if (closing) await tx.followUp.updateMany({ where: { leadId: id, organizationId: lead.organizationId, status: 'PENDING' }, data: { status: 'CANCELLED' } });
+    return { lead: updated, from: lead.stage, changed: true };
+  }
+
+  async changeStage(id: string, stage: LeadStage, user: RequestUser, lostReason?: string | null) {
+    const result = await this.prisma.$transaction((tx) => this.changeStageInTransaction(tx, id, stage, user, lostReason));
     if (result.changed)
       this.events.emit('lead.stage_changed', { leadId: id, orgId: result.lead.organizationId, from: result.from, to: stage, userId: user.id });
     return result.lead;

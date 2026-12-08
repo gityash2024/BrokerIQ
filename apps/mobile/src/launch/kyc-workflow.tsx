@@ -1,3 +1,5 @@
+import { CompactActionRail } from '@/components/compact-action-rail';
+import { BellRing, Clock3, FileText, History, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -25,6 +27,7 @@ const base = '/broker/team/agent-kyc/workflow';
 
 export function NativeKycWorkflowActions({ members, member }: { members: Member[]; member: Member }) {
   const { user } = useAuth();
+  const { c } = useTheme();
   const [panel, setPanel] = useState<string | null>(null);
   const allowed =
     !!user &&
@@ -76,13 +79,46 @@ export function NativeKycWorkflowActions({ members, member }: { members: Member[
           {!needed ? ' · skipped while submitted/verified' : ''}
         </Txt>
       )}
-      <Row gap={6} style={{ flexWrap: 'wrap' }}>
-        {needed && <Button size="sm" variant="secondary" title="Send reminder" onPress={() => toggle('manual')} />}
-        <Button size="sm" variant="secondary" title="Automatic reminder" onPress={() => toggle('automatic')} />
-        <Button size="sm" variant="secondary" title="Request documents" onPress={() => toggle('request')} />
-        <Button size="sm" variant="secondary" title="Review & reminder history" onPress={() => toggle('history')} />
-        {panel && <Button size="sm" variant="ghost" title="Close actions" onPress={() => setPanel(null)} />}
-      </Row>
+      <CompactActionRail
+        accessibilityLabel={`KYC actions for ${member.name}`}
+        actions={[
+          ...(needed
+            ? [
+                {
+                  key: 'manual',
+                  label: 'Remind',
+                  accessibilityLabel: 'Send reminder',
+                  icon: <BellRing size={18} color={c.brand} />,
+                  onPress: () => toggle('manual'),
+                },
+              ]
+            : []),
+          {
+            key: 'automatic',
+            label: 'Auto',
+            accessibilityLabel: 'Automatic reminder',
+            icon: <Clock3 size={18} color={c.brand} />,
+            onPress: () => toggle('automatic'),
+          },
+          {
+            key: 'request',
+            label: 'Documents',
+            accessibilityLabel: 'Request documents',
+            icon: <FileText size={18} color={c.brand} />,
+            onPress: () => toggle('request'),
+          },
+          {
+            key: 'history',
+            label: 'History',
+            accessibilityLabel: 'Review & reminder history',
+            icon: <History size={18} color={c.brand} />,
+            onPress: () => toggle('history'),
+          },
+          ...(panel
+            ? [{ key: 'close', label: 'Close', accessibilityLabel: 'Close actions', icon: <X size={18} color={c.muted} />, onPress: () => setPanel(null) }]
+            : []),
+        ]}
+      />
       {panel && (
         <View style={{ padding: 10, gap: 10, borderWidth: 1, borderRadius: 12, borderColor: '#d4d4dc' }}>
           <Txt v="bodyStrong">

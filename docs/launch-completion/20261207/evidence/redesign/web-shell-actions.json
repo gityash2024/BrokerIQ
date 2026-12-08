@@ -1,0 +1,32 @@
+{
+  "environment": "ISOLATED_LOOPBACK_QA",
+  "scope": "WEB_SHELL_AND_SHARING_NON_MUTATING_ACTIONS",
+  "startedAt": "2026-12-07T18:22:52.316Z",
+  "sidebarCollapse": {
+    "collapsedWidth": 80,
+    "persistedReload": true
+  },
+  "searchShortcut": {
+    "ctrlK": true,
+    "metaK": true
+  },
+  "sharingBack": {
+    "returnedToSelection": true,
+    "confirmed": false
+  },
+  "responsiveDrawer": {
+    "width": 390,
+    "opened": true,
+    "searchVisible": true,
+    "escapeClosed": true,
+    "horizontalOverflow": false
+  },
+  "blockedMutationRequests": 0,
+  "completedAt": "2026-12-07T18:22:53.526Z",
+  "cleanup": {
+    "smokeMutationBlockRouteRemoved": true,
+    "viewportRestored": 1440,
+    "sidebarRestored": "expanded",
+    "businessWrites": 0
+  }
+}

@@ -94,6 +94,17 @@ export function delegatedEndpoint(
     return { module: 'owners', actions: Object.keys(body).some((key) => key !== 'status') ? ['view', 'edit', 'delete'] : ['view', 'delete'] };
   if (path === '/broker/invoices/:id' && method === 'PATCH' && body?.status === 'CANCELLED')
     return { module: 'deals', actions: Object.keys(body).some((key) => key !== 'status') ? ['view', 'edit', 'delete'] : ['view', 'delete'] };
+  if (path === '/deals/:id' && method === 'PATCH' && body?.status === 'CANCELLED')
+    return { module: 'deals', actions: Object.keys(body).some((key) => key !== 'status') ? ['view', 'edit', 'delete'] : ['view', 'delete'] };
+  if (['/deals/:id/documents', '/deals/:id/documents/upload'].includes(path))
+    return { module: 'deals', actions: ['GET', 'HEAD'].includes(method) ? ['view'] : ['view', 'edit'] };
+  if (path === '/deals/property-options' || path === '/deals/:id/documents/:documentid/preview') return { module: 'deals', actions: ['view'] };
+  if (path === '/broker/invoices/:id/reminders/:attemptid/review' && method === 'POST') return { module: 'deals', actions: ['view', 'edit'] };
+  if (path === '/broker/invoices/:id/payments' && ['GET', 'HEAD', 'POST'].includes(method))
+    return { module: 'deals', actions: ['GET', 'HEAD'].includes(method) ? ['view'] : ['view', 'edit'] };
+  if (path === '/broker/invoices/:id/payment-proof-upload' && method === 'POST') return { module: 'deals', actions: ['view', 'edit'] };
+  if (/^\/broker\/invoices\/:id\/payments\/:paymentid\/(verify|reject|void)$/.test(path) && method === 'POST')
+    return { module: 'deals', actions: ['view', 'edit'] };
   if (path.startsWith('/whatsapp/broadcast')) {
     if (method === 'GET') return { module: 'inbox', actions: ['view'] };
     if (path.endsWith('/preview') || path.endsWith('/queue') || path.endsWith('/retry-billing')) return { module: 'inbox', actions: ['view', 'send'] };

@@ -4,6 +4,7 @@ import { Cron } from '@nestjs/schedule';
 import type { Prisma } from '@prisma/client';
 import { formatINR, normalizeIndianPhone } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { JobDeferred, JobsService } from '../../core/jobs/jobs.service';
 import { EventsService } from '../../core/events/events.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import type { RequestUser } from '../../common/decorators';
@@ -50,7 +51,14 @@ export class OwnersService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly events: EventsService,
     private readonly notifications: NotificationsService,
-  ) {}
+    private readonly jobs: JobsService,
+  ) {
+    this.jobs.register('deal.closed', async ({ dealId }) => {
+      if (!(await this.modulePolicy.enabled('owners')))
+        throw new JobDeferred('Rental operations are not enabled; closed deal retained for later processing', new Date(Date.now() + 60 * 60_000));
+      await this.tenancyFromDeal(dealId);
+    });
+  }
 
   onModuleInit() {
     this.events.on('deal.closed', (e) => this.tenancyFromDeal(e.dealId));
@@ -118,8 +126,8 @@ export class OwnersService implements OnModuleInit {
     return this.prisma.$transaction(async (tx) => {
       const owner = await tx.owner.findFirst({ where: { id, organizationId: orgId }, select: { id: true } });
       if (!owner) throw new NotFoundException();
-      const phone = input.phone ? normalizeIndianPhone(input.phone) ?? input.phone : undefined;
-      if (phone && await tx.owner.count({ where: { organizationId: orgId, phone, NOT: { id } } })) {
+      const phone = input.phone ? (normalizeIndianPhone(input.phone) ?? input.phone) : undefined;
+      if (phone && (await tx.owner.count({ where: { organizationId: orgId, phone, NOT: { id } } }))) {
         throw new ConflictException('इस number का owner पहले से है');
       }
       const updated = await tx.owner.update({ where: { id }, data: { ...input, phone, email: input.email === '' ? null : input.email } });
@@ -131,9 +139,13 @@ export class OwnersService implements OnModuleInit {
   async remove(orgId: string, id: string, actor: RequestUser) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Owner" WHERE id = ${id} AND "organizationId" = ${orgId} FOR UPDATE`;
-      const owner = await tx.owner.findFirst({ where: { id, organizationId: orgId }, select: {
-        id: true, _count: { select: { listings: true, tenancies: true } },
-      } });
+      const owner = await tx.owner.findFirst({
+        where: { id, organizationId: orgId },
+        select: {
+          id: true,
+          _count: { select: { listings: true, tenancies: true } },
+        },
+      });
       if (!owner) throw new NotFoundException();
       if (owner._count.listings || owner._count.tenancies) throw new ConflictException('An owner with linked properties or leases cannot be deleted');
       await tx.owner.delete({ where: { id } });
@@ -143,8 +155,9 @@ export class OwnersService implements OnModuleInit {
   }
 
   private auditOwner(tx: Prisma.TransactionClient, actor: RequestUser, organizationId: string, action: string, entityId: string) {
-    return tx.auditLog.create({ data: { organizationId, actorId: actor.id, actorRole: actor.delegatedActor ? 'SUB_BROKER_ADMIN' : actor.role,
-      action, entity: 'Owner', entityId } });
+    return tx.auditLog.create({
+      data: { organizationId, actorId: actor.id, actorRole: actor.delegatedActor ? 'SUB_BROKER_ADMIN' : actor.role, action, entity: 'Owner', entityId },
+    });
   }
 
   async linkListing(orgId: string, ownerId: string, listingId: string) {
@@ -218,39 +231,57 @@ export class OwnersService implements OnModuleInit {
       throw new BadRequestException('Owner नहीं मिला');
     const { endDate, tenantPhone, ...fields } = rest;
     if ((endDate ?? t.endDate) < (rest.startDate ?? t.startDate)) throw new BadRequestException('Lease end date must follow its start date');
-    return this.prisma.tenancy.update({ where: { id }, data: {
-      ...fields,
-      ...(endDate ? { endDate } : {}),
-      ...(tenantPhone !== undefined ? { tenantPhone: tenantPhone ? normalizeIndianPhone(tenantPhone) ?? tenantPhone : null } : {}),
-    } });
+    return this.prisma.tenancy.update({
+      where: { id },
+      data: {
+        ...fields,
+        ...(endDate ? { endDate } : {}),
+        ...(tenantPhone !== undefined ? { tenantPhone: tenantPhone ? (normalizeIndianPhone(tenantPhone) ?? tenantPhone) : null } : {}),
+      },
+    });
   }
 
   /** A closed rent deal becomes a tenancy (11-month default term) so renewals are tracked. */
   async tenancyFromDeal(dealId: string) {
     if (!(await this.modulePolicy.enabled('owners'))) return;
-    const d = await this.prisma.deal.findUnique({
-      where: { id: dealId },
-      include: { lead: { select: { name: true, phone: true } }, listing: { select: { id: true, purpose: true, price: true, ownerId: true } } },
-    });
-    if (!d?.listing || d.listing.purpose !== 'RENT') return null;
-    if (await this.prisma.tenancy.findFirst({ where: { dealId } })) return null;
-    if (!d.listing.ownerId) {
-      await this.syncFromListings(d.organizationId);
-      d.listing.ownerId = (await this.prisma.listing.findUnique({ where: { id: d.listing.id }, select: { ownerId: true } }))?.ownerId ?? null;
-    }
-    const start = d.closedAt ?? new Date();
-    return this.prisma.tenancy.create({
-      data: {
-        organizationId: d.organizationId,
-        listingId: d.listing.id,
-        ownerId: d.listing.ownerId,
-        dealId,
-        tenantName: d.lead.name,
-        tenantPhone: d.lead.phone,
-        rent: d.listing.price,
-        startDate: start,
-        endDate: addMonths(start, DEFAULT_LEASE_MONTHS),
-      },
+    // Legacy event delivery and durable worker retries converge on the same Deal lock.
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Deal" WHERE id=${dealId} FOR UPDATE`;
+      const d = await tx.deal.findUnique({
+        where: { id: dealId },
+        include: {
+          lead: { select: { name: true, phone: true } },
+          listing: { select: { id: true, purpose: true, price: true, ownerId: true, contactName: true, contactPhone: true } },
+        },
+      });
+      if (!d?.listing || d.listing.purpose !== 'RENT' || d.status !== 'CLOSED') return null;
+      const existing = await tx.tenancy.findFirst({ where: { dealId } });
+      if (existing) return existing;
+      let ownerId = d.listing.ownerId;
+      if (!ownerId && d.listing.contactPhone) {
+        const phone = normalizeIndianPhone(d.listing.contactPhone) ?? d.listing.contactPhone;
+        const owner = await tx.owner.upsert({
+          where: { organizationId_phone: { organizationId: d.organizationId, phone } },
+          create: { organizationId: d.organizationId, phone, name: d.listing.contactName?.trim() || 'Owner' },
+          update: {},
+        });
+        ownerId = owner.id;
+        await tx.listing.update({ where: { id: d.listing.id }, data: { ownerId } });
+      }
+      const start = d.closedAt ?? new Date();
+      return tx.tenancy.create({
+        data: {
+          organizationId: d.organizationId,
+          listingId: d.listing.id,
+          ownerId,
+          dealId,
+          tenantName: d.lead.name,
+          tenantPhone: d.lead.phone,
+          rent: d.listing.price,
+          startDate: start,
+          endDate: addMonths(start, DEFAULT_LEASE_MONTHS),
+        },
+      });
     });
   }
 

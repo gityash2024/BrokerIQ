@@ -291,3 +291,18 @@ export async function hasPreservedLegacyInbox(owner: AccountContext, target: str
   assertOwner(owner);
   return found;
 }
+
+/** Atomic form-draft replacement: a second tab may never silently overwrite another editor. */
+export async function comparePrivateDraft<T>(owner: AccountContext, name: string, expected: T | null, next: T | null) {
+  assertOwner(owner);
+  const path = storageKey(owner, name),
+    before = await get<SealedDraft>('drafts', path);
+  const current = before ? await openPrivateDraft<T | null>(owner, path, before) : null;
+  if (JSON.stringify(current) !== JSON.stringify(expected)) return false;
+  const proposed = await sealPrivateDraft(owner, name, next);
+  return transactDraft(owner, path, (store, actual) => {
+    if (!sameSealed(before, actual)) return false;
+    store.put(proposed, path);
+    return true;
+  });
+}

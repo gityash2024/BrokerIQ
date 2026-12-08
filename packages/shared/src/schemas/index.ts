@@ -405,6 +405,7 @@ export const visitUpdateSchema = z
   })
   .refine((v) => (v.checkInLat == null) === (v.checkInLng == null), 'Both check-in coordinates are required');
 export const dealInputSchema = z.object({
+  inventoryId: z.string().min(1).optional().nullable(),
   leadId: z.string(),
   listingId: z.string().optional().nullable(),
   title: z.string().trim().min(2).max(140),

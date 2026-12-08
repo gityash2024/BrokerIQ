@@ -4,11 +4,17 @@ import { NativeKycWorkflowActions } from '../kyc-workflow';
 import { KycHistory } from '../kyc-history';
 import { api } from '@/lib/api';
 const { act, create } = require('react-test-renderer');
+jest.mock('lucide-react-native', () => {
+  const entry = (require as unknown as { resolve: (id: string) => string })
+    .resolve('lucide-react-native')
+    .replace('/dist/esm/lucide-react-native.mjs', '/dist/cjs/lucide-react-native.js');
+  return jest.requireActual(entry);
+});
 const mockMember = { id: 'agent-a', name: 'Agent A', role: 'BROKER_AGENT', kycStatus: 'UNVERIFIED' };
 let mockStatus: any, mockHistory: any;
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'reviewer', role: 'BROKER_ADMIN' } }) }));
-jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#55f', muted: '#888' } }) }));
+jest.mock('@/lib/theme', () => ({ fonts: { semibold: 'Inter_600SemiBold' }, useTheme: () => ({ c: { brand: '#55f', muted: '#888' } }) }));
 jest.mock('@/lib/api', () => ({
   api: jest.fn(async (path: string) => (path.endsWith('/preview') ? { id: 'preview', message: 'Preview', recipients: [] } : {})),
   errorMessage: String,
@@ -26,7 +32,9 @@ jest.mock('../form', () => ({ ChoiceField: (props: any) => require('react').crea
 jest.mock('../kyc-media', () => ({ KycMedia: () => null }));
 jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null, LoadingArtwork: () => null }));
 let tree: any;
-const button = (title: string) => tree.root.findAllByType('Button').find((node: any) => node.props.title === title);
+const button = (title: string) =>
+  tree.root.findAllByType('Button').find((node: any) => node.props.title === title) ??
+  tree.root.findAll((node: any) => node.props.accessibilityLabel === title && typeof node.props.onPress === 'function')[0];
 beforeEach(() => {
   mockHistory = { items: [], nextCursor: null };
   mockStatus = {

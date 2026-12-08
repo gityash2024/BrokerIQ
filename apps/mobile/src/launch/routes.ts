@@ -15,7 +15,8 @@ export const nativeConsumerPath =
   /^\/(home|search|saved|messages|profile|property|locality|broker|post-property|my-listings|my-visits|enquiries|customer-requirements|customer-overview|chat)(\/|$)/;
 export const nativeGuestPath = /^\/(home|search|profile|property|locality|broker)(\/|$)/;
 export function nativeModuleKey(path: string) {
-  if (path === '/team' || path === '/team-invite' || path.startsWith('/team-member/') || path === '/leaderboard' || path.startsWith('/agent-assignments/')) return 'team';
+  if (path === '/team' || path === '/team-invite' || path.startsWith('/team-member/') || path === '/leaderboard' || path.startsWith('/agent-assignments/'))
+    return 'team';
   if (path === '/performance') return 'today';
   if (path === '/time-logging') return 'time_logging';
   if (path === '/agent-kyc' || path === '/kyc') return 'kyc';
@@ -29,5 +30,6 @@ export function nativeModuleKey(path: string) {
     return 'leads';
   if (/^\/(inbox|capture|import-review|wa|whatsapp-broadcast)(\/|$)/.test(path)) return 'inbox';
   if (/^\/(automations|connectors)(\/|$)/.test(path)) return 'automation';
+  if (/^\/(deals|invoices)(\/|$)/.test(path)) return 'deals';
   return path === '/dashboard' ? 'today' : (moduleForPath(path, 'web') ?? 'legacy');
 }

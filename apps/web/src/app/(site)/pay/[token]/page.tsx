@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatINR } from '@brokeriq/shared';
 import { API_URL } from '@/lib/utils';
+import { InvoicePdfLink } from '@/components/site/invoice-pdf-link';
 import { PageShell } from '@/components/site/page-shell';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,19 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
             <p className="text-sm">
               Billed to <b data-no-i18n>{inv.clientName}</b>
             </p>
+            {inv.paidAmount > 0 && !paid && (
+              <dl className="grid grid-cols-2 gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+                <div>
+                  <dt className="text-muted">Received</dt>
+                  <dd className="font-semibold">{formatINR(inv.paidAmount)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Outstanding</dt>
+                  <dd className="font-semibold">{formatINR(inv.outstandingAmount ?? Math.max(0, inv.total - inv.paidAmount))}</dd>
+                </div>
+              </dl>
+            )}
+            {inv.status === 'CANCELLED' && <p className="rounded-xl bg-surface-2 p-3 font-semibold">Invoice cancelled</p>}
             <div className="divide-y divide-line rounded-xl border border-line text-sm">
               {items.map((i, idx) => (
                 <div key={idx} className="flex justify-between gap-3 px-4 py-2.5">
@@ -65,14 +79,14 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
             ) : (
               <p className="rounded-xl bg-surface-2 p-4 text-sm text-muted">Payment के लिए broker से संपर्क करें{inv.org.phone ? `: ${inv.org.phone}` : ''}।</p>
             )}
-            <a
+            <InvoicePdfLink
               href={`${API_URL}/api/public/invoices/${token}/pdf`}
               target="_blank"
               rel="noreferrer"
               className="block text-center text-sm font-semibold text-brand-600 hover:underline"
             >
               PDF download करें
-            </a>
+            </InvoicePdfLink>
             <p className="text-center text-xs text-subtle">पैसा सीधे broker को जाता है — BrokerIQ payment नहीं रखता।</p>
           </div>
         </div>

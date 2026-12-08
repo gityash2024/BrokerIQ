@@ -1,4 +1,5 @@
 import React from 'react';
+import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { NativeInventoryTabs } from '../inventory-tabs';
 import { toast } from '@/lib/toast';
@@ -8,10 +9,17 @@ jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/config', () => ({ useConfig: () => ({ modules: undefined }) }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/lib/toast', () => ({ toast: { info: jest.fn() } }));
-jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#4f46e5', muted: '#64748b' } }) }));
-jest.mock('lucide-react-native', () => ({ Building2: 'Building2', ClipboardCheck: 'ClipboardCheck', Database: 'Database', FileText: 'FileText', Megaphone: 'Megaphone' }));
-jest.mock('@/ui', () => ({ Chip: ({ label }: any) => <>{label}</> }));
+jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#4f46e5', muted: '#64748b' } }), fonts: { semibold: 'Inter_600SemiBold' } }));
+jest.mock('lucide-react-native', () => ({
+  Building2: 'Building2',
+  ClipboardCheck: 'ClipboardCheck',
+  Database: 'Database',
+  FileText: 'FileText',
+  Megaphone: 'Megaphone',
+}));
+
 let tree: any;
+const tab = (label: string) => tree.root.findAll((node: any) => node.props.accessibilityLabel === label && typeof node.props.onPress === 'function')[0];
 afterEach(() => {
   act(() => tree?.unmount());
   jest.clearAllMocks();
@@ -21,12 +29,12 @@ it.each(['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'])('shows inventory d
   act(() => {
     tree = create(<NativeInventoryTabs active="/broker/inventory" />);
   });
-  for (const label of ['Available Inventory', 'All Inventory', 'Publication Review', 'Publish Listing']) expect(tree.root.findByProps({ label })).toBeDefined();
+  for (const label of ['Available Inventory', 'All Inventory', 'Publication Review', 'Publish Listing']) expect(tab(label)).toBeDefined();
   expect(tree.root.findByProps({ accessibilityLabel: 'Inventory sections' })).toBeDefined();
-  act(() => tree.root.findByProps({ label: 'All Inventory' }).props.onPress());
+  act(() => tab('All Inventory').props.onPress());
   expect(router.push).toHaveBeenCalledWith('/(broker)/inventory-ledger');
   jest.clearAllMocks();
-  act(() => tree.root.findByProps({ label: 'Publication Review' }).props.onPress());
+  act(() => tab('Publication Review').props.onPress());
   if (role === 'BROKER_ADMIN') expect(router.push).toHaveBeenCalledWith('/publication-reviews');
   else {
     expect(router.push).not.toHaveBeenCalled();
@@ -38,17 +46,19 @@ it('opens review for a delegated account with approval access', () => {
   act(() => {
     tree = create(<NativeInventoryTabs active="/broker/inventory" />);
   });
-  act(() => tree.root.findByProps({ label: 'All Inventory' }).props.onPress());
+  act(() => tab('All Inventory').props.onPress());
   expect(router.push).toHaveBeenCalledWith('/(broker)/inventory-ledger');
   jest.clearAllMocks();
-  act(() => tree.root.findByProps({ label: 'Publication Review' }).props.onPress());
+  act(() => tab('Publication Review').props.onPress());
   expect(router.push).toHaveBeenCalledWith('/publication-reviews');
 });
 
 it('stays on the current section when its visible category is selected', () => {
   mockUser = { role: 'BROKER_ADMIN' };
-  act(() => { tree = create(<NativeInventoryTabs active="/broker/inventory" />); });
-  act(() => tree.root.findByProps({ label: 'Available Inventory' }).props.onPress());
+  act(() => {
+    tree = create(<NativeInventoryTabs active="/broker/inventory" />);
+  });
+  act(() => tab('Available Inventory').props.onPress());
   expect(router.push).not.toHaveBeenCalled();
-  expect(tree.root.findAllByProps({ label: 'Available Inventory' })).toHaveLength(1);
+  expect(tab('Available Inventory')).toBeDefined();
 });

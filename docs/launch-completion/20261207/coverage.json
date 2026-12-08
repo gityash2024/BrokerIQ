@@ -13,13 +13,13 @@
     "screenshotReferences": 89
   },
   "reviewGates": {
-    "foundationWebMobile": "PENDING",
+    "foundationWebMobile": "REJECTED_REDESIGN_REQUIRED",
     "moduleGroups": "PENDING",
     "finalProductReview": "PENDING",
     "physicalAndroid": "PENDING",
     "providers": "PENDING",
     "load100Sessions": "PASSED_ISOLATED_LOCAL",
-    "soakTwoHours": "RUNNING_ISOLATED_LOCAL",
+    "soakTwoHours": "FAILED_CADENCE_ISOLATED_LOCAL",
     "productionCutover": "PENDING"
   },
   "modules": [
@@ -27,19 +27,7 @@
       "key": "consumer",
       "name": "User marketplace • ग्राहक पोर्टल",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/user",
-        "/account",
-        "/rent",
-        "/buy",
-        "/plots",
-        "/commercial",
-        "/property",
-        "/localities",
-        "/locality",
-        "/post-property",
-        "/brokers"
-      ],
+      "routes": ["/user", "/account", "/rent", "/buy", "/plots", "/commercial", "/property", "/localities", "/locality", "/post-property", "/brokers"],
       "api": [
         "/listings",
         "/enquiries",
@@ -67,16 +55,8 @@
       "key": "today",
       "name": "Today • आज का काम",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/dashboard",
-        "/broker/activity",
-        "/broker/performance"
-      ],
-      "api": [
-        "/broker/dashboard",
-        "/broker/today",
-        "/broker/performance"
-      ],
+      "routes": ["/broker/dashboard", "/broker/activity", "/broker/performance"],
+      "api": ["/broker/dashboard", "/broker/today", "/broker/performance"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -89,12 +69,8 @@
       "key": "directory",
       "name": "Area Directory • क्षेत्र निर्देशिका",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/inventory/directory"
-      ],
-      "api": [
-        "/area-directory"
-      ],
+      "routes": ["/broker/inventory/directory"],
+      "api": ["/area-directory"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -107,26 +83,9 @@
       "key": "inventory",
       "name": "Inventory • इन्वेंटरी",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/inventory",
-        "/broker/scanner",
-        "/broker/listings",
-        "/broker/publications"
-      ],
-      "api": [
-        "/inventory",
-        "/inventory-pdf",
-        "/listings",
-        "/ai/scan",
-        "/media/property-video"
-      ],
-      "jobs": [
-        "import.pdf",
-        "inventory.pdf.bulk",
-        "inventory.access-notification",
-        "inventory.survey-whatsapp",
-        "property.video.extract"
-      ],
+      "routes": ["/broker/inventory", "/broker/scanner", "/broker/listings", "/broker/publications"],
+      "api": ["/inventory", "/inventory-pdf", "/listings", "/ai/scan", "/media/property-video"],
+      "jobs": ["import.pdf", "inventory.pdf.bulk", "inventory.access-notification", "inventory.survey-whatsapp", "property.video.extract"],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
@@ -138,24 +97,9 @@
       "key": "leads",
       "name": "Leads & Requirements • लीड्स",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/leads",
-        "/broker/pipeline",
-        "/broker/follow-ups",
-        "/broker/visits"
-      ],
-      "api": [
-        "/leads",
-        "/follow-ups",
-        "/visits",
-        "/requirements/broker",
-        "/broker-requirements"
-      ],
-      "jobs": [
-        "lead.score",
-        "lead.assignment-notification",
-        "lead.assignment-mobile"
-      ],
+      "routes": ["/broker/leads", "/broker/pipeline", "/broker/follow-ups", "/broker/visits"],
+      "api": ["/leads", "/follow-ups", "/visits", "/requirements/broker", "/broker-requirements"],
+      "jobs": ["lead.score", "lead.assignment-notification", "lead.assignment-mobile"],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
@@ -167,21 +111,8 @@
       "key": "inbox",
       "name": "Inbox • इनबॉक्स",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/inbox",
-        "/broker/imports",
-        "/broker/whatsapp-broadcast"
-      ],
-      "api": [
-        "/whatsapp",
-        "/broker/whatsapp",
-        "/webhooks/whatsapp",
-        "/messaging",
-        "/webhooks/textbee",
-        "/webhooks/gmail",
-        "/chat",
-        "/imports"
-      ],
+      "routes": ["/broker/inbox", "/broker/imports", "/broker/whatsapp-broadcast"],
+      "api": ["/whatsapp", "/broker/whatsapp", "/webhooks/whatsapp", "/messaging", "/webhooks/textbee", "/webhooks/gmail", "/chat", "/imports"],
       "jobs": [
         "import.extract",
         "whatsapp.event",
@@ -205,19 +136,8 @@
       "key": "automation",
       "name": "Automation & Housing • ऑटोमेशन",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/automations",
-        "/broker/connectors"
-      ],
-      "api": [
-        "/automations",
-        "/broker/connectors",
-        "/broker/portal-pack",
-        "/broker/integrations",
-        "/webhooks/leads",
-        "/webhooks/meta-leads",
-        "/connect"
-      ],
+      "routes": ["/broker/automations", "/broker/connectors"],
+      "api": ["/automations", "/broker/connectors", "/broker/portal-pack", "/broker/integrations", "/webhooks/leads", "/webhooks/meta-leads", "/connect"],
       "jobs": [
         "automation.action",
         "automation.reminder-push",
@@ -245,36 +165,55 @@
       "key": "deals",
       "name": "Deals & invoices",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/deals",
-        "/broker/invoices",
-        "/invoices"
+      "routes": ["/broker/deals", "/broker/invoices", "/invoices"],
+      "api": ["/deals", "/invoices", "/broker/invoices", "/broker/payment-settings", "/public/invoices"],
+      "jobs": ["deal.closed durable outbox", "invoice reminder durable attempt/review"],
+      "implementation": "IMPLEMENTED_LOCAL_REVIEW_CANDIDATE",
+      "webRender": "ACTUAL_WEB_DESKTOP_MOBILE_13_LOCALE_PENDING_REVIEW",
+      "mobileRender": "ACTUAL_EMULATOR_320_360_FONT_SCALE_RTL_PENDING_REVIEW",
+      "actionEvidence": ["modules/deals-invoices.md", "evidence/deals-invoices/verification-index.json"],
+      "regressionEvidence": [
+        {
+          "kind": "BROKER_FIRST_POSTGRES_HTTP",
+          "suites": 4,
+          "passed": 52
+        },
+        {
+          "kind": "LEGACY_POSTGRES_HTTP",
+          "suites": 3,
+          "passed": 44
+        },
+        {
+          "kind": "API_UNIT",
+          "suites": 41,
+          "passed": 351
+        },
+        {
+          "kind": "NATIVE_ALL",
+          "suites": 63,
+          "passed": 361
+        },
+        {
+          "kind": "SHARED",
+          "passed": 172
+        },
+        {
+          "kind": "WEB_FORM",
+          "passed": 8
+        },
+        {
+          "kind": "INVOICE_PDF",
+          "passed": 20
+        }
       ],
-      "api": [
-        "/deals",
-        "/invoices",
-        "/broker/invoices",
-        "/broker/payment-settings",
-        "/public/invoices"
-      ],
-      "jobs": [],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
       "releaseReady": false
     },
     {
       "key": "team",
       "name": "Team & agents",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/team"
-      ],
-      "api": [
-        "/broker/team"
-      ],
+      "routes": ["/broker/team"],
+      "api": ["/broker/team"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -287,19 +226,9 @@
       "key": "kyc",
       "name": "KYC Verification",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/kyc",
-        "/agent-kyc"
-      ],
-      "api": [
-        "/broker/team/agent-kyc",
-        "/broker/team/agent-kyc/mine",
-        "/broker/firm-kyc"
-      ],
-      "jobs": [
-        "kyc.reminder.delivery",
-        "kyc.reminder.cycle"
-      ],
+      "routes": ["/broker/kyc", "/agent-kyc"],
+      "api": ["/broker/team/agent-kyc", "/broker/team/agent-kyc/mine", "/broker/firm-kyc"],
+      "jobs": ["kyc.reminder.delivery", "kyc.reminder.cycle"],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
@@ -311,12 +240,8 @@
       "key": "time_logging",
       "name": "Time Logging • समय ट्रैकिंग",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/broker/team/time-logging"
-      ],
-      "api": [
-        "/time-logging"
-      ],
+      "routes": ["/broker/team/time-logging"],
+      "api": ["/time-logging"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -329,12 +254,8 @@
       "key": "broker_referrals",
       "name": "Invite other broker firms",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/invite-brokers"
-      ],
-      "api": [
-        "/broker-invites"
-      ],
+      "routes": ["/broker/invite-brokers"],
+      "api": ["/broker-invites"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -347,16 +268,8 @@
       "key": "billing",
       "name": "Billing & subscriptions",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/billing",
-        "/boost"
-      ],
-      "api": [
-        "/billing",
-        "/subscriptions",
-        "/payments",
-        "/boosts"
-      ],
+      "routes": ["/broker/billing", "/boost"],
+      "api": ["/billing", "/subscriptions", "/payments", "/boosts"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -369,16 +282,8 @@
       "key": "reports",
       "name": "Analytics & reports",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/analytics",
-        "/broker/reports"
-      ],
-      "api": [
-        "/broker/analytics",
-        "/broker/reports",
-        "/broker/weekly-report",
-        "/broker/rank"
-      ],
+      "routes": ["/broker/analytics", "/broker/reports"],
+      "api": ["/broker/analytics", "/broker/reports", "/broker/weekly-report", "/broker/rank"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -391,17 +296,8 @@
       "key": "owners",
       "name": "Owners & leases",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/owners",
-        "/owners"
-      ],
-      "api": [
-        "/owners",
-        "/leases",
-        "/broker/owners",
-        "/broker/tenancies",
-        "/broker/rent-payments"
-      ],
+      "routes": ["/broker/owners", "/owners"],
+      "api": ["/owners", "/leases", "/broker/owners", "/broker/tenancies", "/broker/rent-payments"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -414,12 +310,8 @@
       "key": "assistant",
       "name": "AI assistant",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/assistant"
-      ],
-      "api": [
-        "/assistant"
-      ],
+      "routes": ["/assistant"],
+      "api": ["/assistant"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -433,10 +325,7 @@
       "name": "Legacy AI tools",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/ai",
-        "/listings/ai"
-      ],
+      "api": ["/ai", "/listings/ai"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -464,19 +353,7 @@
         "/post-property",
         "/search"
       ],
-      "api": [
-        "/public",
-        "/brokers",
-        "/enquiries",
-        "/requirements",
-        "/services",
-        "/community",
-        "/trust",
-        "/rentals",
-        "/referrals",
-        "/growth",
-        "/kyc"
-      ],
+      "api": ["/public", "/brokers", "/enquiries", "/requirements", "/services", "/community", "/trust", "/rentals", "/referrals", "/growth", "/kyc"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -489,17 +366,9 @@
       "key": "campaigns",
       "name": "Campaigns",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/campaigns",
-        "/campaigns"
-      ],
-      "api": [
-        "/campaigns",
-        "/broker/campaigns"
-      ],
-      "jobs": [
-        "campaign.batch"
-      ],
+      "routes": ["/broker/campaigns", "/campaigns"],
+      "api": ["/campaigns", "/broker/campaigns"],
+      "jobs": ["campaign.batch"],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
@@ -511,13 +380,8 @@
       "key": "cobroking",
       "name": "Co-broking network",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/network",
-        "/network"
-      ],
-      "api": [
-        "/cobroking"
-      ],
+      "routes": ["/broker/network", "/network"],
+      "api": ["/cobroking"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -530,15 +394,9 @@
       "key": "social_autopost",
       "name": "Social publishing",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/social"
-      ],
-      "api": [
-        "/social"
-      ],
-      "jobs": [
-        "social.post"
-      ],
+      "routes": ["/social"],
+      "api": ["/social"],
+      "jobs": ["social.post"],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
@@ -564,12 +422,8 @@
       "key": "tenant_requirements",
       "name": "Tenant requirements",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/requirements"
-      ],
-      "api": [
-        "/requirements"
-      ],
+      "routes": ["/requirements"],
+      "api": ["/requirements"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -582,12 +436,8 @@
       "key": "slot_booking",
       "name": "Visit slot booking",
       "baselineState": "ACTIVE",
-      "routes": [
-        "/visit-slots"
-      ],
-      "api": [
-        "/broker/visit-slots"
-      ],
+      "routes": ["/visit-slots"],
+      "api": ["/broker/visit-slots"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -600,13 +450,8 @@
       "key": "visit_tokens",
       "name": "Token record",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/tokens",
-        "/tokens"
-      ],
-      "api": [
-        "/broker/tokens"
-      ],
+      "routes": ["/broker/tokens", "/tokens"],
+      "api": ["/broker/tokens"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -619,12 +464,8 @@
       "key": "locality_reviews",
       "name": "Locality reviews",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/locality-reviews"
-      ],
-      "api": [
-        "/localities"
-      ],
+      "routes": ["/locality-reviews"],
+      "api": ["/localities"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -651,12 +492,8 @@
       "key": "flatmates",
       "name": "Flatmates",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/flatmates"
-      ],
-      "api": [
-        "/flatmates"
-      ],
+      "routes": ["/flatmates"],
+      "api": ["/flatmates"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -669,13 +506,8 @@
       "key": "rent_agreement",
       "name": "Rent agreement",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/agreements",
-        "/agreements"
-      ],
-      "api": [
-        "/agreements"
-      ],
+      "routes": ["/broker/agreements", "/agreements"],
+      "api": ["/agreements"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -688,12 +520,8 @@
       "key": "move_in_services",
       "name": "Move-in services",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/services"
-      ],
-      "api": [
-        "/services"
-      ],
+      "routes": ["/services"],
+      "api": ["/services"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -707,9 +535,7 @@
       "name": "WhatsApp search bot",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/wabot"
-      ],
+      "api": ["/wabot"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -722,12 +548,8 @@
       "key": "photo_branding",
       "name": "Photo watermark & enhance",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/photo-branding"
-      ],
-      "api": [
-        "/broker/branding"
-      ],
+      "routes": ["/photo-branding"],
+      "api": ["/broker/branding"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -740,12 +562,8 @@
       "key": "visiting_card",
       "name": "Digital visiting card",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/visiting-card"
-      ],
-      "api": [
-        "/public/card"
-      ],
+      "routes": ["/visiting-card"],
+      "api": ["/public/card"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -758,13 +576,8 @@
       "key": "comparison_pdf",
       "name": "Comparison PDF",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/comparisons"
-      ],
-      "api": [
-        "/broker/comparisons",
-        "/public/comparisons"
-      ],
+      "routes": ["/comparisons"],
+      "api": ["/broker/comparisons", "/public/comparisons"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -777,14 +590,8 @@
       "key": "broker_reports",
       "name": "Reports export",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/broker/reports",
-        "/reports"
-      ],
-      "api": [
-        "/broker/reports",
-        "/public/reports"
-      ],
+      "routes": ["/broker/reports", "/reports"],
+      "api": ["/broker/reports", "/public/reports"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -798,9 +605,7 @@
       "name": "Owner report link",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/public/owner-report"
-      ],
+      "api": ["/public/owner-report"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -813,12 +618,8 @@
       "key": "rent_tracker",
       "name": "Rent reminders & receipts",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/my-rent"
-      ],
-      "api": [
-        "/me/rent"
-      ],
+      "routes": ["/my-rent"],
+      "api": ["/me/rent"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -831,12 +632,8 @@
       "key": "inspections",
       "name": "Move-in/out checklist",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/inspection"
-      ],
-      "api": [
-        "/public/inspections"
-      ],
+      "routes": ["/inspection"],
+      "api": ["/public/inspections"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -850,9 +647,7 @@
       "name": "Fair rent estimator",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/public/fair-rent"
-      ],
+      "api": ["/public/fair-rent"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -866,9 +661,7 @@
       "name": "Video visits",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/video-visits"
-      ],
+      "api": ["/video-visits"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -882,9 +675,7 @@
       "name": "Agreement OTP-sign",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/public/sign"
-      ],
+      "api": ["/public/sign"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -897,14 +688,8 @@
       "key": "compare_shortlist",
       "name": "Compare & shared shortlist",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/compare"
-      ],
-      "api": [
-        "/public/compare",
-        "/public/shortlist",
-        "/me/shortlist"
-      ],
+      "routes": ["/compare"],
+      "api": ["/public/compare", "/public/shortlist", "/me/shortlist"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -918,9 +703,7 @@
       "name": "Website push notifications",
       "baselineState": "COMING_SOON",
       "routes": [],
-      "api": [
-        "/public/webpush-key"
-      ],
+      "api": ["/public/webpush-key"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -933,12 +716,8 @@
       "key": "referrals",
       "name": "Invite friends",
       "baselineState": "COMING_SOON",
-      "routes": [
-        "/invite"
-      ],
-      "api": [
-        "/me/referral"
-      ],
+      "routes": ["/invite"],
+      "api": ["/me/referral"],
       "jobs": [],
       "implementation": "NOT_AUDITED",
       "webRender": "PENDING",
@@ -1642,15 +1421,16 @@
   "moduleReleases": [
     {
       "module": "Inventory Sharing",
-      "status": "IN_PROGRESS_NOT_DEPLOYED",
-      "testedCommit": null,
+      "status": "UI_REJECTED_REDESIGN_REQUIRED_NOT_DEPLOYED",
+      "testedCommit": "9b7bdda3c5962448f10248d2202fc9cda9eb3771",
       "target": "existing connected staging first; production gates preserved",
       "webMobileAvailability": "LOCAL_SOURCE_ONLY",
-      "next": "Complete applicable module gates; pin and release before next product module"
+      "next": "Complete applicable module gates; pin and release before next product module",
+      "androidBuild": "133_OLD_UI_SUPERSEDED_NOT_PUBLISHED"
     }
   ],
   "sharingLocalization": {
-    "messages": 214,
+    "messages": 217,
     "languages": 13,
     "catalogAndPlaceholderTests": "PASSED",
     "webMediaDialog390": "RENDERED_ALL_13_NO_HORIZONTAL_OVERFLOW",
@@ -1672,7 +1452,7 @@
     }
   ],
   "sharingServerCompatibility": {
-    "state": "IN_PROGRESS",
+    "state": "LOCAL_HTTP_UI_VERIFIED",
     "reason": "New APK must verify current server Half capability before grant or approval so prepublication on old API cannot silently create Full grants",
     "oldClientRecovery": "Retain privacy-aware API while reverting Web/APK only; never restore Half-unaware Build132 API after Half records exist"
   },
@@ -1688,5 +1468,74 @@
     "evidence": "evidence/sharing-expiry-review.md",
     "signedArtifact": "PENDING",
     "physicalDevice": "PENDING"
+  },
+  "sharingBackup": {
+    "snapshot": "20261207T164207Z",
+    "tables": 127,
+    "mediaFiles": 4375,
+    "mediaBytes": 3221881899,
+    "encryptedOffhostRestore": "PASSED",
+    "additiveMigrationPreservation": "PASSED",
+    "recoveryDrill": "PASSED_ISOLATED_HTTP_AND_OLD132_WEB",
+    "liveMigrationsApplied": false
+  },
+  "visualRedesign": {
+    "scope": "WHOLE_PRODUCT_EXISTING_AND_NEW_MODULES_ALL_ROLES_WEB_NATIVE_CONNECT",
+    "previousUiApproval": "REJECTED_BY_USER",
+    "direction": "REDESIGN.md",
+    "references": ["references/approved-direction-web.png", "references/approved-direction-native.png"],
+    "moduleDeploymentApproval": "EXPLICIT_USER_APPROVAL_REQUIRED_AFTER_TESTS_AND_FINAL_PREVIEWS",
+    "implementation": "FOUNDATION_REPLACEMENT_IN_PROGRESS",
+    "currentUiPass": "DESIGN_ONLY_COMPACT_INVENTORY_LEADS_KYC_PROPERTY; FINAL_RENDER_AND_USER_REVIEW_PENDING",
+    "compactNativePreview": {
+      "status": "THREE_NATIVE_PREVIEWS_USER_APPROVED",
+      "evidence": "evidence/redesign/compact-review-index.json",
+      "screens": ["Inventory overview", "Leads overview", "KYC team", "Property detail"],
+      "fullProductAccepted": false,
+      "deployed": false,
+      "approvalEvidence": "evidence/redesign/compact-review-index.json"
+    }
+  },
+  "performanceEvidence": {
+    "reporterRecovery": {
+      "state": "PASSED_LOCAL",
+      "largeArraySamples": 500001,
+      "testsPassed": 2,
+      "productionRulesChanged": false,
+      "evidence": "performance-soak-20261208.md"
+    },
+    "priorSoak": {
+      "state": "FAILED_FINAL_REPORTER",
+      "log": "/tmp/brokeriq-sharing-soak-100.log",
+      "reason": "V8 argument overflow from Math.max(...values); final soak summary/raw metrics were not persisted; no PASS claim"
+    },
+    "shortLoadRerun": {
+      "state": "PASSED_ISOLATED_LOCAL",
+      "runId": "dad0802f-898d-4a50-aba1-8ad9fc827065",
+      "concurrentSessions": 100,
+      "requests": 2600,
+      "failures": 0,
+      "log": "/tmp/brokeriq-sharing-load-reporter-100.log",
+      "checkpoint": "/tmp/brokeriq-sharing-load-reporter-100.metrics.json.load.json"
+    },
+    "soakRerun": {
+      "state": "FAILED_ISOLATED_LOCAL",
+      "runId": "eb3be9ac-be40-43a4-b88c-ddb02c8b4141",
+      "startedAt": "2026-12-07T18:30:36.216Z",
+      "commandSession": 23684,
+      "concurrentSessions": 100,
+      "requiredDurationSeconds": 7200,
+      "log": "/tmp/brokeriq-sharing-soak-100-rerun.log",
+      "checkpoint": "/tmp/brokeriq-sharing-soak-100-rerun.metrics.json",
+      "database": "brokeriq_test_launch_20261207_resume",
+      "acceptance": "NOT_ACCEPTED",
+      "rounds": 538,
+      "elapsedSeconds": 7322.47,
+      "maxGapSeconds": 905.11,
+      "minimumRounds": 600,
+      "maximumAllowedGapSeconds": 30,
+      "observedRequestFailures": 0,
+      "reason": "Jest timeout; insufficient cadence and rounds. Persisted metrics do not establish passing soak."
+    }
   }
 }

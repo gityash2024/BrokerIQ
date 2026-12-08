@@ -1,4 +1,6 @@
 'use client';
+import { useFormDraft } from '@/lib/use-form-draft';
+import { FormDraftNotice } from '@/components/broker/form-draft-notice';
 import { BackButton } from '@/components/ui/back-button';
 import { hasPreviousPage, pushRouteView, useGoBack, useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
@@ -10,19 +12,23 @@ import { CheckCircle2, Copy, FileText, Plus, Send, Settings2, Trash2 } from 'luc
 import { formatINR, hasDelegatedAccess, whatsappLink } from '@brokeriq/shared';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { api, errorMessage } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { patch, post, useApiMutation } from '@/lib/hooks';
-import { formatDate } from '@/lib/utils';
+import { API_URL, formatDate } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
 import { Segmented } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { Badge, Empty, Switch } from '@/components/ui/misc';
 import { Dialog } from '@/components/ui/dialog';
+import { InvoicePayments } from '@/components/broker/invoice-payments';
+import { emptyInvoiceAutoFields, nextInvoiceAutoFields, validInvoiceCreate, validInvoiceDueDate } from '@/lib/invoice-prefill';
 
 const TONE: Record<string, any> = { DRAFT: 'neutral', SENT: 'warning', PAID: 'success', CANCELLED: 'neutral' };
 
 function InvoicesInner() {
+  const { t, lang } = useI18n();
   const sp = useSearchParams();
   const { user } = useAuth();
   const admin = user?.role === 'BROKER_ADMIN';
@@ -38,6 +44,7 @@ function InvoicesInner() {
   }, [deal, router]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paying, setPaying] = useState<any>(null);
+  const [payments, setPayments] = useState<any>(null);
   const [editingId, setEditingId] = useRouteState<string | null>('invoices.editing', null);
   const list = useQuery({
     queryKey: ['invoices', status, page],
@@ -48,7 +55,8 @@ function InvoicesInner() {
   });
   const editing = canEdit && list.data?.items.find(({ id, status }) => id === editingId && (status === 'DRAFT' || status === 'SENT'));
   const cancel = useApiMutation((id: string) => patch(`/broker/invoices/${id}`, { status: 'CANCELLED' }), {
-    success: 'Invoice cancelled', invalidate: [['invoices']],
+    success: 'Invoice cancelled',
+    invalidate: [['invoices']],
   });
   const settings = useQuery({ queryKey: ['payment-settings'], queryFn: () => api<any>('/broker/payment-settings') });
   const send = async (id: string) => {
@@ -62,7 +70,7 @@ function InvoicesInner() {
   };
   const total = list.data?.pendingTotal ?? 0;
   return (
-    <>
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'}>
       <PageHeader
         title="Invoices"
         subtitle="Brokerage invoice बनाएँ, client को WhatsApp पर भेजें — client सीधे आपके UPI पर pay करता है"
@@ -71,7 +79,7 @@ function InvoicesInner() {
             <Button access={admin} size="sm" variant="secondary" onClick={() => setSettingsOpen(true)}>
               <Settings2 className="size-4" /> UPI settings
             </Button>
-            <Button size="sm" href="/broker/invoices/new">
+            <Button access={hasDelegatedAccess(user, 'deals', 'view', 'create')} size="sm" href="/broker/invoices/new">
               <Plus className="size-4" /> नया invoice
             </Button>
           </div>
@@ -122,27 +130,39 @@ function InvoicesInner() {
             <div key={i.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-semibold">{i.number}</span>
+                  <span data-no-i18n className="font-mono font-semibold">
+                    {i.number}
+                  </span>
                   <Badge tone={TONE[i.status]}>
                     {i.status === 'SENT' ? (i.dueDate && new Date(i.dueDate) < new Date() ? 'Overdue' : 'Pending') : i.status}
                   </Badge>
                 </div>
                 <p className="mt-1 text-sm">
-                  <span data-no-i18n>{i.clientName}</span> · <b>{formatINR(i.total)}</b>
+                  <span data-no-i18n>{i.privacyRestricted ? t('Client') : i.clientName}</span> · <b>{formatINR(i.total)}</b>
                   {i.dueDate ? ` · due ${formatDate(i.dueDate)}` : ''}
                 </p>
+                {i.paidAmount > 0 && i.status !== 'PAID' && (
+                  <p className="text-xs text-muted">
+                    Received {formatINR(i.paidAmount)} · Outstanding {formatINR(i.outstandingAmount ?? Math.max(0, i.total - i.paidAmount))}
+                  </p>
+                )}
                 {i.status === 'PAID' && (
                   <p className="text-xs text-emerald-600">
                     Paid {i.paidAt ? formatDate(i.paidAt) : ''}
                     {i.paidMode ? ` · ${i.paidMode}` : ''}
-                    {i.paidRef ? ` · ${i.paidRef}` : ''}
+                    {i.paidRef ? <span data-no-i18n>{` · ${i.paidRef}`}</span> : ''}
                   </p>
                 )}
               </div>
+              {i.privacyRestricted && <p className="text-xs text-muted">Property details are restricted by the current access grant.</p>}
               <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setPayments(i)}>
+                  <FileText className="size-4" /> Payments
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"
+                  disabled={!!i.privacyRestricted}
                   onClick={async () => {
                     const d = await api<any>(`/broker/invoices/${i.id}`);
                     await navigator.clipboard.writeText(d.link);
@@ -151,24 +171,63 @@ function InvoicesInner() {
                 >
                   <Copy className="size-4" /> Link
                 </Button>
+                {i.status !== 'DRAFT' && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!!i.privacyRestricted}
+                    onClick={async () => {
+                      try {
+                        const record = await api<any>(`/broker/invoices/${i.id}`);
+                        const token = new URL(record.link).pathname.split('/').pop();
+                        window.open(`${API_URL}/api/public/invoices/${encodeURIComponent(token || '')}/pdf?lang=${lang ?? 'en'}`, '_blank', 'noopener');
+                      } catch (error) {
+                        toast.error(errorMessage(error));
+                      }
+                    }}
+                  >
+                    <FileText className="size-4" /> PDF
+                  </Button>
+                )}
                 {i.status === 'SENT' && (
                   <>
-                    <Button size="sm" variant="secondary" onClick={() => send(i.id)}>
+                    <Button size="sm" variant="secondary" disabled={!!i.privacyRestricted} onClick={() => send(i.id)}>
                       <Send className="size-4" /> भेजें
                     </Button>
-                    {(user?.role !== 'SUB_BROKER_ADMIN' || canEdit) && <Button size="sm" onClick={() => setPaying(i)}>
-                      <CheckCircle2 className="size-4" /> Paid
-                    </Button>}
+                    {(user?.role !== 'SUB_BROKER_ADMIN' || canEdit) && (
+                      <Button size="sm" onClick={() => setPaying(i)}>
+                        <CheckCircle2 className="size-4" /> Paid
+                      </Button>
+                    )}
                   </>
                 )}
-                {(i.status === 'SENT' || i.status === 'DRAFT') && <>
-                  {canEdit && <Button size="sm" variant="secondary" onClick={() => {
-                    if (!pushRouteView({ 'invoices.editing': i.id })) setEditingId(i.id);
-                  }}>Edit</Button>}
-                  {canCancel && <Button size="sm" variant="secondary" disabled={cancel.isPending} onClick={() => {
-                    if (window.confirm(`Cancel invoice ${i.number}? The invoice will remain in your history.`)) cancel.mutate(i.id);
-                  }}>Cancel invoice</Button>}
-                </>}
+                {(i.status === 'SENT' || i.status === 'DRAFT') && (
+                  <>
+                    {canEdit && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          if (!pushRouteView({ 'invoices.editing': i.id })) setEditingId(i.id);
+                        }}
+                      >
+                        Edit
+                      </Button>
+                    )}
+                    {canCancel && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={cancel.isPending}
+                        onClick={() => {
+                          if (window.confirm(`${t(`Cancel invoice ${i.number}?`)} ${t('The invoice will remain in your history.')}`)) cancel.mutate(i.id);
+                        }}
+                      >
+                        Cancel invoice
+                      </Button>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           ))}
@@ -188,33 +247,118 @@ function InvoicesInner() {
         </div>
       )}
       <PaymentSettings open={settingsOpen} data={settings.data} onClose={() => setSettingsOpen(false)} />
-      <MarkPaid inv={paying} onClose={() => setPaying(null)} />
-      {editing && <EditInvoice key={editing.id} invoice={editing} close={() => {
-        if (hasPreviousPage({ samePath: true })) window.history.back();
-        else setEditingId(null);
-      }} />}
-    </>
+      <MarkPaid key={paying?.id ?? 'closed'} inv={paying} onClose={() => setPaying(null)} />
+      {payments && (
+        <InvoicePayments
+          key={`${user?.id}:${user?.organization?.id}:${payments.id}`}
+          invoice={payments}
+          canReport={hasDelegatedAccess(user, 'deals', 'view', 'edit')}
+          canReview={canEdit}
+          close={() => setPayments(null)}
+        />
+      )}
+      {editing && (
+        <EditInvoice
+          key={editing.id}
+          invoice={editing}
+          close={() => {
+            if (hasPreviousPage({ samePath: true })) window.history.back();
+            else setEditingId(null);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
-function EditInvoice({ invoice, close }: { invoice: { id: string; number: string; dueDate?: string; notes?: string }; close: () => void }) {
+function EditInvoice({
+  invoice: initialInvoice,
+  close,
+}: {
+  invoice: { id: string; number: string; dueDate?: string; notes?: string; updatedAt?: string; privacyRestricted?: boolean };
+  close: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const [invoice] = useState(initialInvoice);
+  const restricted = !!(initialInvoice.privacyRestricted || invoice.privacyRestricted);
   const [dueDate, setDueDate] = useState(invoice.dueDate?.slice(0, 10) ?? '');
   const [notes, setNotes] = useState(invoice.notes ?? '');
+  const [saved, setSaved] = useState(false);
+  const dirty = dueDate !== (invoice.dueDate?.slice(0, 10) ?? '') || notes !== (invoice.notes ?? '');
+  const draft = useFormDraft(`invoice:edit:${invoice.id}`, { dueDate, notes }, dirty, invoice.updatedAt ?? null, (value) => {
+    setDueDate(value.dueDate);
+    setNotes(value.notes);
+  });
   const active = useRef(false);
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
+    return () => {
+      active.current = false;
+    };
   }, []);
-  const save = useApiMutation(() => patch(`/broker/invoices/${invoice.id}`, { dueDate: dueDate || null, notes: notes || null }), {
-    success: 'Invoice updated', invalidate: [['invoices']], onSuccess: () => { if (active.current) close(); },
-  });
-  return <Dialog open title={`Edit invoice ${invoice.number}`} onOpenChange={(open) => { if (!open && !save.isPending) close(); }}
-    footer={<Button loading={save.isPending} onClick={() => save.mutate(undefined)}>Save</Button>}>
-    <div className="space-y-3">
-      <Field label="Due date"><Input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></Field>
-      <Field label="Notes"><Textarea value={notes} maxLength={1000} onChange={(event) => setNotes(event.target.value)} /></Field>
-    </div>
-  </Dialog>;
+  const save = useApiMutation(
+    () =>
+      patch(`/broker/invoices/${invoice.id}`, {
+        dueDate: dueDate || null,
+        ...(!restricted ? { notes: notes || null } : {}),
+        ...(invoice.updatedAt ? { expectedUpdatedAt: invoice.updatedAt } : {}),
+      }),
+    {
+      success: 'Invoice updated',
+      invalidate: [['invoices']],
+      onSuccess: () => {
+        setSaved(true);
+        void draft
+          .clear()
+          .finally(() => {
+            if (active.current) close();
+          })
+          .catch(() => undefined);
+      },
+    },
+  );
+  return (
+    <Dialog
+      open
+      title={`Edit invoice ${invoice.number}`}
+      onOpenChange={(open) => {
+        if (!open && !save.isPending && !saved && (!dirty || window.confirm(t('Keep this local draft and close?')))) close();
+      }}
+      footer={
+        <Button loading={save.isPending} disabled={save.isPending || saved || !validInvoiceDueDate(dueDate)} onClick={() => save.mutate(undefined)}>
+          Save
+        </Button>
+      }
+    >
+      <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="space-y-3">
+        <FormDraftNotice
+          draft={draft}
+          details={
+            <div className="space-y-2">
+              <p>{draft.savedDraft?.value.dueDate}</p>
+              {!restricted && (
+                <p className="whitespace-pre-wrap break-words" data-no-i18n>
+                  {draft.savedDraft?.value.notes}
+                </p>
+              )}
+            </div>
+          }
+        />
+        {restricted && <p className="text-sm text-muted">Property details are restricted by the current access grant.</p>}
+        <Field label="Due date">
+          <Input disabled={save.isPending || saved} type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+        </Field>
+        <Field label="Notes">
+          <Textarea
+            disabled={save.isPending || saved || restricted}
+            value={restricted ? '' : notes}
+            maxLength={1000}
+            onChange={(event) => setNotes(event.target.value)}
+          />
+        </Field>
+      </div>
+    </Dialog>
+  );
 }
 
 export function InvoiceCreatePage() {
@@ -226,35 +370,76 @@ export function InvoiceCreatePage() {
 }
 
 function CreateInvoice() {
+  const { lang } = useI18n();
   const dealId = useSearchParams().get('deal');
+  const { user } = useAuth();
+  const canCreate = hasDelegatedAccess(user, 'deals', 'view', 'create');
   const router = useRouter();
   const onClose = useGoBack('/broker/invoices');
   const deals = useQuery({ queryKey: ['deals-for-invoice'], queryFn: () => api<any[]>('/deals') });
   const [f, setF] = useState({ dealId: dealId ?? '', clientName: '', clientPhone: '', clientEmail: '', gstPct: '0', dueDate: '', notes: '' });
   const [items, setItems] = useState([{ description: 'Brokerage', amount: '' }]);
+  const previousAuto = useRef(emptyInvoiceAutoFields());
+  const dirty =
+    f.dealId !== (dealId ?? '') ||
+    f.clientName !== previousAuto.current.clientName ||
+    f.clientPhone !== previousAuto.current.clientPhone ||
+    !!f.clientEmail ||
+    f.gstPct !== '0' ||
+    !!f.dueDate ||
+    !!f.notes ||
+    JSON.stringify(items) !== JSON.stringify(previousAuto.current.items);
+  const draft = useFormDraft(`invoice:new:${dealId ?? 'unlinked'}`, { f, items, autofill: previousAuto.current }, dirty, null, (value) => {
+    previousAuto.current = value.autofill;
+    setF(value.f);
+    setItems(value.items);
+  });
+  const selectedDeal = deals.data?.find((entry: any) => entry.id === f.dealId);
   useEffect(() => {
-    const d = deals.data?.find((x: any) => x.id === f.dealId);
-    if (d) {
-      setF((x) => ({ ...x, clientName: x.clientName || d.lead?.name || '', clientPhone: x.clientPhone || d.lead?.phone || '' }));
-      if (!items[0].amount && d.commissionAmount) setItems([{ description: `Brokerage — ${d.title}`, amount: String(Math.round(d.commissionAmount)) }]);
-    }
-  }, [f.dealId, deals.data]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (f.dealId && !selectedDeal) return;
+    const result = nextInvoiceAutoFields({ clientName: f.clientName, clientPhone: f.clientPhone, items }, previousAuto.current, selectedDeal);
+    previousAuto.current = result.next;
+    setF((current) => ({ ...current, clientName: result.fields.clientName, clientPhone: result.fields.clientPhone }));
+    setItems(result.fields.items);
+  }, [f.dealId, selectedDeal?.id]); // Text edits never re-trigger autofill.
+  const valid = canCreate && validInvoiceCreate(f, items, !!selectedDeal);
+  const [saved, setSaved] = useState(false);
   const save = useApiMutation(
-    () =>
-      post('/broker/invoices', {
+    () => {
+      if (!valid) throw new Error('Check the invoice details before saving.');
+      return post('/broker/invoices', {
         dealId: f.dealId || undefined,
         clientName: f.clientName,
-        clientPhone: f.clientPhone || undefined,
-        clientEmail: f.clientEmail || undefined,
-        gstPct: Number(f.gstPct) || 0,
+        useLeadContactDefaults: false,
+        clientPhone: f.clientPhone || null,
+        clientEmail: f.clientEmail || null,
+        gstPct: Number(f.gstPct),
         dueDate: f.dueDate || undefined,
         notes: f.notes || undefined,
-        items: items.filter((i) => i.description && i.amount).map((i) => ({ description: i.description, amount: Number(i.amount) })),
-      }),
-    { success: 'Invoice बन गया', invalidate: [['invoices']], onSuccess: () => onClose() },
+        items: items.map((i) => ({ description: i.description.trim(), amount: Number(i.amount) })),
+      });
+    },
+    {
+      success: 'Invoice बन गया',
+      invalidate: [['invoices']],
+      onSuccess: () => {
+        setSaved(true);
+        void draft
+          .clear()
+          .finally(onClose)
+          .catch(() => undefined);
+      },
+    },
   );
+  if (!canCreate)
+    return (
+      <>
+        <PageHeader title="New invoice" />
+        <Empty title="Access restricted" text="Ask your Broker Admin for permission." />
+      </>
+    );
   return (
-    <div className="space-y-5">
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="space-y-5">
       <PageHeader
         title="New invoice"
         actions={
@@ -263,8 +448,27 @@ function CreateInvoice() {
           </BackButton>
         }
       />
+      <FormDraftNotice
+        draft={draft}
+        details={
+          <div className="space-y-2">
+            <p className="break-words" data-no-i18n>
+              {draft.savedDraft?.value.f.clientName}
+            </p>
+            <p data-no-i18n>{draft.savedDraft?.value.f.dueDate}</p>
+            {draft.savedDraft?.value.items.map((item, index) => (
+              <p key={index} className="break-words" data-no-i18n>
+                {item.description} · ₹{item.amount}
+              </p>
+            ))}
+            <p className="whitespace-pre-wrap break-words" data-no-i18n>
+              {draft.savedDraft?.value.f.notes}
+            </p>
+          </div>
+        }
+      />
       <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
-        <div className="space-y-4">
+        <fieldset disabled={save.isPending || saved} className="space-y-4">
           <Field label="Deal (optional)">
             <Select value={f.dealId} onChange={(e) => setF({ ...f, dealId: e.target.value })}>
               <option value="">— बिना deal —</option>
@@ -300,7 +504,7 @@ function CreateInvoice() {
                   inputMode="numeric"
                   placeholder="₹"
                   value={it.amount}
-                  onChange={(e) => setItems(items.map((x, j) => (j === idx ? { ...x, amount: e.target.value.replace(/[^\d.]/g, '') } : x)))}
+                  onChange={(e) => setItems(items.map((x, j) => (j === idx ? { ...x, amount: e.target.value } : x)))}
                 />
                 {items.length > 1 && (
                   <Button variant="ghost" size="sm" onClick={() => setItems(items.filter((_, j) => j !== idx))}>
@@ -309,7 +513,7 @@ function CreateInvoice() {
                 )}
               </div>
             ))}
-            <Button size="xs" variant="ghost" onClick={() => setItems([...items, { description: '', amount: '' }])}>
+            <Button size="xs" variant="ghost" disabled={items.length >= 20} onClick={() => setItems([...items, { description: '', amount: '' }])}>
               <Plus className="size-3.5" /> Item
             </Button>
           </div>
@@ -327,8 +531,8 @@ function CreateInvoice() {
           <Field label="Notes">
             <Textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
           </Field>
-        </div>
-        <Button onClick={() => save.mutate(undefined)} loading={save.isPending} disabled={!f.clientName || !items.some((item) => item.amount)}>
+        </fieldset>
+        <Button onClick={() => save.mutate(undefined)} loading={save.isPending} disabled={!valid || save.isPending || saved}>
           Create invoice
         </Button>
       </section>
@@ -383,7 +587,7 @@ function MarkPaid({ inv, onClose }: { inv: any; onClose: () => void }) {
   return (
     <Dialog
       open={!!inv}
-      onOpenChange={(v) => !v && onClose()}
+      onOpenChange={(v) => !v && !save.isPending && onClose()}
       title={`${inv?.number ?? ''} — payment मिला`}
       footer={
         <Button onClick={() => save.mutate(undefined)} loading={save.isPending}>
@@ -393,14 +597,14 @@ function MarkPaid({ inv, onClose }: { inv: any; onClose: () => void }) {
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="कैसे मिला">
-          <Select value={f.paidMode} onChange={(e) => setF({ ...f, paidMode: e.target.value })}>
+          <Select disabled={save.isPending} value={f.paidMode} onChange={(e) => setF({ ...f, paidMode: e.target.value })}>
             {['UPI', 'Cash', 'Bank transfer', 'Cheque'].map((m) => (
               <option key={m}>{m}</option>
             ))}
           </Select>
         </Field>
         <Field label="Reference (UTR / cheque no.)">
-          <Input value={f.paidRef} onChange={(e) => setF({ ...f, paidRef: e.target.value })} />
+          <Input disabled={save.isPending} value={f.paidRef} onChange={(e) => setF({ ...f, paidRef: e.target.value })} />
         </Field>
       </div>
     </Dialog>

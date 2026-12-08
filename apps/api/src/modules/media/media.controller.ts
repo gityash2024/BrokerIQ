@@ -68,7 +68,9 @@ export class MediaController {
     if (!this.store.enabled) throw new NotFoundException();
     const claims = this.store.verifyToken(token);
     const data = await this.branding.apply(claims.key, claims.ct, await readBody(req, claims.max));
-    const contentType = await this.store.store(claims.key, claims.ct, data);
+    // Financial evidence keeps the exact original; all established listing/media transforms stay unchanged.
+    const preserveEvidence = /^(?:paymentproof|dealdocument)\//.test(claims.key);
+    const contentType = await this.store.store(claims.key, claims.ct, data, preserveEvidence);
     return { ok: true, key: claims.key, contentType };
   }
 
@@ -100,7 +102,8 @@ export class MediaController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    if (!this.store.enabled || ['importattachment', 'rendition', 'propertyvideo', 'halfpreview'].includes(p.kind)) throw new NotFoundException();
+    if (!this.store.enabled || ['importattachment', 'rendition', 'propertyvideo', 'halfpreview', 'paymentproof', 'dealdocument'].includes(p.kind))
+      throw new NotFoundException();
     const key = `${p.kind}/${p.owner}/${p.month}/${p.id}`;
     const width = p.kind === 'kyc' ? undefined : RESIZE_WIDTHS.find((x) => String(x) === w);
     const etag = `"${p.id}${width ? `-${width}` : ''}"`;

@@ -1,0 +1,939 @@
+{
+  "environment": "ISOLATED_LOOPBACK_QA",
+  "readOnly": true,
+  "deployed": false,
+  "capturedAt": "2026-12-08T05:34:54.497Z",
+  "results": [
+    {
+      "language": "en",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "en",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "en",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "en",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "en",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "screen": "payments",
+      "viewport": 1440,
+      "dialogX": 464,
+      "dialogRight": 976,
+      "dialogScrollWidth": 510,
+      "dialogClientWidth": 510,
+      "direction": "ltr",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    },
+    {
+      "language": "en",
+      "screen": "payments",
+      "viewport": 390,
+      "dialogX": 12,
+      "dialogRight": 378,
+      "dialogScrollWidth": 364,
+      "dialogClientWidth": 364,
+      "direction": "ltr",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    },
+    {
+      "language": "hi",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "hi",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "hi",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "hi",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "hi",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "hi",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "hi",
+      "screen": "payments",
+      "viewport": 1440,
+      "dialogX": 464,
+      "dialogRight": 976,
+      "dialogScrollWidth": 510,
+      "dialogClientWidth": 510,
+      "direction": "ltr",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    },
+    {
+      "language": "hi",
+      "screen": "payments",
+      "viewport": 390,
+      "dialogX": 12,
+      "dialogRight": 378,
+      "dialogScrollWidth": 364,
+      "dialogClientWidth": 364,
+      "direction": "ltr",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    },
+    {
+      "language": "bn",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "bn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "bn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "bn",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "bn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "bn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "mr",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "mr",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "mr",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "mr",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "mr",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "mr",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "te",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "te",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "te",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "te",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "te",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "te",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ta",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ta",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ta",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ta",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ta",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ta",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "gu",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "gu",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "gu",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "gu",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "gu",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "gu",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "kn",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "kn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "kn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "kn",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "kn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "kn",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ml",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ml",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ml",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ml",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ml",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ml",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "or",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "or",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "or",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "or",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "or",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "or",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "pa",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "pa",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "pa",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "pa",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "pa",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "pa",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "as",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "as",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "as",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "as",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "as",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "as",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "ltr",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ur",
+      "screen": "deals",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ur",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "rtl",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ur",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "rtl",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "openLabelPresent": true,
+          "recordTitlePreserved": true,
+          "clientNamePreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ur",
+      "screen": "invoices",
+      "invoiceNumber": "INV-0010",
+      "checks": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "lang": "ur",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "rtl",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "lang": "ur",
+          "dir": "",
+          "mainDirection": "ltr",
+          "moduleDirection": "rtl",
+          "replacementGlyphs": false,
+          "headlinePresent": true,
+          "paymentActionTranslated": true,
+          "clientNamePreserved": true,
+          "invoiceNumberPreserved": true
+        }
+      ]
+    },
+    {
+      "language": "ur",
+      "screen": "payments",
+      "viewport": 1440,
+      "dialogX": 464,
+      "dialogRight": 976,
+      "dialogScrollWidth": 510,
+      "dialogClientWidth": 510,
+      "direction": "rtl",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    },
+    {
+      "language": "ur",
+      "screen": "payments",
+      "viewport": 390,
+      "dialogX": 12,
+      "dialogRight": 378,
+      "dialogScrollWidth": 364,
+      "dialogClientWidth": 364,
+      "direction": "rtl",
+      "verifiedLabelTranslated": true,
+      "outstandingLabelTranslated": true,
+      "reportActionTranslated": true,
+      "invoiceNumberPreserved": true
+    }
+  ],
+  "errors": [],
+  "blockedWrites": 0
+}

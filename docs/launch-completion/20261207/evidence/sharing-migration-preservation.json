@@ -1,0 +1,25 @@
+{
+  "result": "SHARING_SCRATCH_MIGRATIONS_PRESERVED",
+  "commit": "9b7bdda3c5962448f10248d2202fc9cda9eb3771",
+  "scratchDatabase": "brokeriq_restore_sharing_20261207_164207",
+  "backupDumpSha256": "7e3724c755eea4993107f37b1641261d94af341b8b8d7bed1463c897c789ce8d",
+  "backupVerifiedAt": "2026-12-07T16:47:07.097264+00:00",
+  "existingRowsPreserved": true,
+  "originalTablesVerified": 127,
+  "newTablesEmpty": ["InventoryHalfMedia", "InventorySectorAccessItem", "InventorySectorDelegation"],
+  "migrations": {
+    "20261207120000_inventory_sector_delegations": "97f18656f1cd077ecf93bbd11a6b692ef8474b3491cd9dc4bf3cb7b88615e4b5",
+    "20261207140000_inventory_individual_access_mode": "bb8021f46a04ffc2c0e22acc76271091045c5d67065fce1f6934a0227228bbb3",
+    "20261207160000_inventory_half_media_privacy": "8a2db983e95d9df69cc621ba8efd768780a57b81b816b1296130425c1959cf49",
+    "20261207163000_inventory_privacy_invalidation": "f20f8e928ddb2254d0f7398092f29a37d45570f8fe67ae11d5605fe125cf5b25"
+  },
+  "checks": {
+    "invalidLegacyModes": 0,
+    "invalidPrivacyRevisions": 0,
+    "triggers": 2,
+    "modeConstraint": 1
+  },
+  "applicationStarted": false,
+  "recoveryDrill": "NOT_RUN",
+  "verifiedAt": "2026-12-07T16:55:21.235154+00:00"
+}

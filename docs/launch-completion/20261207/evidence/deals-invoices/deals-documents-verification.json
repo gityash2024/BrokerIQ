@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-12-08T05:23:38.172882+00:00",
+  "environment": "isolated loopback PostgreSQL, no provider sends or production writes",
+  "command": "pnpm --filter @brokeriq/api test:e2e \"deal-documents|deals-integrity|invoice-payments\" --runInBand",
+  "suitesPassed": 3,
+  "testsPassed": 45,
+  "testsFailed": 0,
+  "expectedErrorLogs": "Deliberate PostgreSQL audit failure triggers test atomic rollback; no unexpected test failures",
+  "evidence": [
+    "Full/Half/expired/revoked document authorization including original scopes after clearing/relinking",
+    "Version replacement concurrency, idempotency, scoped private PDF multi-page preview and exact original PNG bytes",
+    "Legacy echoed masked notes/title preserve originals while authorized financial updates continue",
+    "Close transactional outbox survives suppressed immediate events and concurrent tenancy recovery creates one tenancy",
+    "Pending/partial/final payment verification, replay/overpayment/audit rollback, reminder ambiguity and manual review"
+  ],
+  "sourceSha256": {
+    "apps/api/src/modules/leads/deal-documents.service.ts": "9bb851c64a5145c3901bfbf082c1c3edaccbc902b9458fcacfbd145f89211f76",
+    "apps/api/src/modules/leads/deal-documents.controller.ts": "8d6a031929d45fc2aeffaef9024435e9756eadf1e7ff46d43d01a09cc4abf2ee",
+    "apps/api/src/modules/leads/tasks.controller.ts": "1d5c70fc18c5646bec2aee4fee2d1dc68a6f95773f7c6650d7146ade4eb4594b",
+    "apps/api/src/modules/media/media.controller.ts": "9f36aff7a1741a2a434c16968bbb503ee5e1f1bc967b50bb32aabdb7f6edf605",
+    "apps/api/src/modules/owners/owners.service.ts": "531277d824c13b21f2ea0f48cf74fbf2df48dc48648008166b4fe9edc7ae83a0",
+    "apps/api/src/modules/invoices/invoices.service.ts": "1d0e288f7f7793fdbdcc7171444288f229b79582c9b0b6ba7f98fb9d637f691f",
+    "apps/api/src/core/mail/mail.service.ts": "75e7fd10bb286b9db709c27bbe40536aaa4a9d8c63aae83154882cc545da8205",
+    "apps/api/test/deal-documents.e2e-spec.ts": "1d45d686524b6bf4629c1dc13a01d960ddf3294ce5dbf2db3704ac227f72ec63",
+    "apps/api/test/deals-integrity.e2e-spec.ts": "813d663ceecd0130c97091b14a0b726cec3c59764dce71e15cc3adf1bdb7c866",
+    "apps/api/test/invoice-payments.e2e-spec.ts": "be2561e69609377a467573c2c117a6e490948e89104b3ceb233fe176d9bcdbce"
+  },
+  "deployment": false,
+  "physicalDevice": false
+}

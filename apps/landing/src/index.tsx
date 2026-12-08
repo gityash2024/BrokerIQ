@@ -19,11 +19,26 @@ const capabilities = [
   ['Owner and customer portals', 'Owner submissions, published rentals and customer enquiries.'],
 ];
 const questions = [
-  ['Which portal should I use?', 'Use the Broker Portal for firm operations, the Owner Portal for your properties and submissions, and the User Portal to explore published rentals.'],
-  ['Can agents see every inventory detail?', 'Broker Admins choose Agent permissions and can grant property or sector access for a set duration, with optional detail updates. Export needs an explicit grant.'],
-  ['How do I bring in inventory?', 'Use Add property, Survey, document capture or PDF Inventory. Review extracted records through the existing approval workflow.'],
-  ['Where do I check messaging setup?', 'Your firm’s Settings and Connections show integration configuration and connection status. Access depends on your role.'],
-  ['Do Web and Android use separate inventories?', 'Both connect to the same workspace and account permissions. Mobile provides native lists, forms and field-work controls.'],
+  [
+    'Which portal should I use?',
+    'Use the Broker Portal for firm operations, the Owner Portal for your properties and submissions, and the User Portal to explore published rentals.',
+  ],
+  [
+    'Can agents see every inventory detail?',
+    'Broker Admins choose Agent permissions and can grant property or sector access for a set duration, with optional detail updates. Export needs an explicit grant.',
+  ],
+  [
+    'How do I bring in inventory?',
+    'Use Add property, Survey, document capture or PDF Inventory. Review extracted records through the existing approval workflow.',
+  ],
+  [
+    'Where do I check messaging setup?',
+    'Your firm’s Settings and Connections show integration configuration and connection status. Access depends on your role.',
+  ],
+  [
+    'Do Web and Android use separate inventories?',
+    'Both connect to the same workspace and account permissions. Mobile provides native lists, forms and field-work controls.',
+  ],
 ];
 const portalCards = [
   {
@@ -118,7 +133,11 @@ export function BrokerIQLanding({
           )}
         </nav>
         <details className="biq-mobile-menu">
-          <summary aria-label="Open navigation menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></summary>
+          <summary aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </summary>
           <nav aria-label="Mobile navigation">
             <a href="#platform">How it works</a>
             <a href="#portals">Choose a portal</a>
@@ -134,86 +153,170 @@ export function BrokerIQLanding({
         <div className="biq-hero-canvas">
           <img className="biq-hero-scene" src="/product/brokeriq-property-workspace-v2.webp" alt="" aria-hidden="true" width="1440" height="960" />
           <section className="biq-hero biq-wrap">
-          <div className="biq-hero-copy" data-biq-reveal>
-            <h1>
-              Your brokerage,
-              <br />
-              <em>organised.</em>
-            </h1>
-            <p className="biq-intro">
-              Keep your inventory, client conversations and team’s next steps connected—on Web and Android.
-            </p>
-            <div className="biq-actions">
-              <a className="biq-button" href="/login?next=/broker">Open workspace <span aria-hidden="true">↗</span></a>
-              <a className="biq-secondary" href="/user">Explore rentals</a>
+            <div className="biq-hero-copy" data-biq-reveal>
+              <h1>
+                Your brokerage,
+                <br />
+                <em>organised.</em>
+              </h1>
+              <p className="biq-intro">Keep your inventory, client conversations and team’s next steps connected—on Web and Android.</p>
+              <div className="biq-actions">
+                <a className="biq-button" href="/login?next=/broker">
+                  Open workspace <span aria-hidden="true">↗</span>
+                </a>
+                <a className="biq-secondary" href="/user">
+                  Explore rentals
+                </a>
+              </div>
+              <p className="biq-small">Built for Gurugram real estate · हिंदी & English</p>
             </div>
-            <p className="biq-small">Built for Gurugram real estate · हिंदी & English</p>
-          </div>
-          <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
-            <div className="biq-hero-browser">
-              <div className="biq-browser-bar"><img src="/brand/mark-transparent-v2.png" width="18" height="18" alt="" /><span>BrokerIQ workspace</span><span>Web</span></div>
-              <img src="/product/ui125-web-broker-inventory.webp" alt="BrokerIQ property entry in the Web workspace; private details concealed" width="1440" height="1000" fetchPriority="high" />
+            <figure className="biq-hero-art" data-biq-reveal data-biq-delay="1">
+              <div className="biq-hero-browser">
+                <div className="biq-browser-bar">
+                  <img src="/brand/mark-transparent-v2.png" width="18" height="18" alt="" />
+                  <span>BrokerIQ workspace</span>
+                  <span>Web</span>
+                </div>
+                <img
+                  src="/product/ui125-web-broker-inventory.webp"
+                  alt="BrokerIQ property entry in the Web workspace; private details concealed"
+                  width="1440"
+                  height="1000"
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="biq-hero-phone">
+                <img src="/product/ui125-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" />
+              </div>
+              <figcaption>The same workspace, wherever the day takes you.</figcaption>
+            </figure>
+            <div className="biq-hero-proof" data-biq-reveal="surface">
+              <p>One clear workspace for inventory, people and next steps.</p>
+              <div className="biq-hero-proof-line">
+                <span>Web workspace</span>
+                <span>Android app</span>
+                <span>Gurugram teams</span>
+              </div>
             </div>
-            <div className="biq-hero-phone"><img src="/product/ui125-native-000-add-property.webp" alt="BrokerIQ native Android property form" width="720" height="1600" /></div>
-            <figcaption>The same workspace, wherever the day takes you.</figcaption>
-          </figure>
-          <div className="biq-hero-proof" data-biq-reveal="surface"><p>One clear workspace for inventory, people and next steps.</p><div className="biq-hero-proof-line"><span>Web workspace</span><span>Android app</span><span>Gurugram teams</span></div></div>
-        </section></div>
+          </section>
+        </div>
         <section id="portals" className="biq-portal-section biq-wrap" aria-labelledby="portals-title" tabIndex={-1}>
-          <div className="biq-portal-heading" data-biq-reveal="heading"><h2 id="portals-title">Start where you need to.</h2><p>Find a rental, run your firm or manage your properties.</p></div>
+          <div className="biq-portal-heading" data-biq-reveal="heading">
+            <h2 id="portals-title">Start where you need to.</h2>
+            <p>Find a rental, run your firm or manage your properties.</p>
+          </div>
           <div className="biq-portals">
             {[portalCards[1], portalCards[0], portalCards[2], portalCards[3]].map(({ key, title, description, action, href, icon }, index) => (
-              <a key={key} className={`biq-portal-entry biq-portal-entry--${key}`} href={key === 'android' ? apkUrl || href : href}
-                target={key === 'broker' ? '_blank' : undefined} rel={key === 'broker' ? 'noopener noreferrer' : undefined}
-                data-biq-reveal={key === 'broker' ? 'surface' : 'row'} data-biq-delay={Math.min(index, 2)}>
-                <span className="biq-portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg></span>
-                <div className="biq-portal-copy"><h3>{title}</h3><p>{description}</p></div>
-                <span className="biq-portal-action">{action}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+              <a
+                key={key}
+                className={`biq-portal-entry biq-portal-entry--${key}`}
+                href={key === 'android' ? apkUrl || href : href}
+                target={key === 'broker' ? '_blank' : undefined}
+                rel={key === 'broker' ? 'noopener noreferrer' : undefined}
+                data-biq-reveal={key === 'broker' ? 'surface' : 'row'}
+                data-biq-delay={Math.min(index, 2)}
+              >
+                <span className="biq-portal-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={icon} />
+                  </svg>
+                </span>
+                <div className="biq-portal-copy">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+                <span className="biq-portal-action">
+                  {action}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </span>
               </a>
             ))}
           </div>
           {releaseUpdates && (
             <dl className="biq-build-updates" aria-label="Latest build updates" data-no-i18n>
-              <div><dt>Web updated</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.broker} /></dd></div>
-              <div><dt>Android{releaseUpdates.androidVersion ? ` v${releaseUpdates.androidVersion}` : ''}{releaseUpdates.androidBuild ? ` · Build ${releaseUpdates.androidBuild}` : ''}</dt><dd>Built <ReleaseTimestamp updatedAt={releaseUpdates.androidBuiltAt || releaseUpdates.android} /></dd></div>
+              <div>
+                <dt>Web updated</dt>
+                <dd>
+                  <ReleaseTimestamp updatedAt={releaseUpdates.broker} />
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  Android{releaseUpdates.androidVersion ? ` v${releaseUpdates.androidVersion}` : ''}
+                  {releaseUpdates.androidBuild ? ` · Build ${releaseUpdates.androidBuild}` : ''}
+                </dt>
+                <dd>
+                  Built <ReleaseTimestamp updatedAt={releaseUpdates.androidBuiltAt || releaseUpdates.android} />
+                </dd>
+              </div>
             </dl>
+          )}
+          {releaseUpdates && (
+            <a className="biq-small" href="/updates">
+              View module release history →
+            </a>
           )}
         </section>
         <section id="platform" className="biq-section biq-wrap" tabIndex={-1}>
           <div className="biq-section-heading" data-biq-reveal="heading">
             <div>
-              <h2>
-                Keep the day moving.
-              </h2>
+              <h2>Keep the day moving.</h2>
             </div>
             <p>Find the right record. Pick up where you left off.</p>
           </div>
-          <div className="biq-workflow-composition"><figure className="biq-workflow-scene" data-biq-reveal="surface" data-biq-scroll="architecture"><img src="/product/brokeriq-property-workspace-v2.webp" alt="Conceptual architectural illustration, not a property listing" width="1440" height="960" loading="lazy" /><figcaption>Made for Gurugram property teams.</figcaption></figure><div className="biq-workflows">
-            {workflows.map(([n, title, text], index) => (
-              <article key={n} data-biq-reveal data-biq-delay={index}>
+          <div className="biq-workflow-composition">
+            <figure className="biq-workflow-scene" data-biq-reveal="surface" data-biq-scroll="architecture">
+              <img
+                src="/product/brokeriq-property-workspace-v2.webp"
+                alt="Conceptual architectural illustration, not a property listing"
+                width="1440"
+                height="960"
+                loading="lazy"
+              />
+              <figcaption>Made for Gurugram property teams.</figcaption>
+            </figure>
+            <div className="biq-workflows">
+              {workflows.map(([n, title, text], index) => (
+                <article key={n} data-biq-reveal data-biq-delay={index}>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        {galleries.length > 0 && (
+          <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
+            <div className="biq-section-heading">
+              <h2 id="screenshots-title">See BrokerIQ at work.</h2>
+              <p>Explore the interface. Private details are concealed.</p>
+            </div>
+            <ProductTour galleries={galleries} />
+          </section>
+        )}
+        <section className="biq-section biq-wrap" aria-labelledby="capabilities-title">
+          <div className="biq-section-heading" data-biq-reveal="heading">
+            <div>
+              <h2 id="capabilities-title">The tools your day depends on.</h2>
+            </div>
+            <p>Inventory, clients and field work, connected.</p>
+          </div>
+          <div className="biq-capabilities">
+            {capabilities.map(([title, text], index) => (
+              <article key={title} data-biq-reveal="row" data-biq-delay={index % 2}>
                 <h3>{title}</h3>
                 <p>{text}</p>
+                <span aria-hidden="true">↗</span>
               </article>
             ))}
-          </div></div>
-        </section>
-        {galleries.length > 0 && <section id="screenshots" className="biq-section biq-wrap" aria-labelledby="screenshots-title">
-          <div className="biq-section-heading"><h2 id="screenshots-title">See BrokerIQ at work.</h2><p>Explore the interface. Private details are concealed.</p></div>
-          <ProductTour galleries={galleries} />
-        </section>}
-        <section className="biq-section biq-wrap" aria-labelledby="capabilities-title">
-          <div className="biq-section-heading" data-biq-reveal="heading"><div><h2 id="capabilities-title">The tools your day depends on.</h2></div>
-            <p>Inventory, clients and field work, connected.</p></div>
-          <div className="biq-capabilities">
-            {capabilities.map(([title, text], index) => <article key={title} data-biq-reveal="row" data-biq-delay={index % 2}><h3>{title}</h3><p>{text}</p><span aria-hidden="true">↗</span></article>)}
           </div>
           <p className="biq-setup-note">Available features depend on your firm’s modules, permissions and configured connections.</p>
         </section>
         <section id="android" className="biq-section biq-wrap biq-mobile" tabIndex={-1}>
           <div data-biq-reveal>
-            <h2>
-              Your workspace goes with you.
-            </h2>
+            <h2>Your workspace goes with you.</h2>
             <p>Look up inventory, capture documents and follow up while you’re out. Saved broker drafts stay on your device when you’re offline.</p>
             <div className="biq-actions">
               {apkUrl && (
@@ -232,7 +335,25 @@ export function BrokerIQLanding({
             <p>
               <a href="/guides">Read the broker setup guide</a>
             </p>
-            {releaseUpdates && <details className="biq-release-info"><summary>Release information</summary><dl><div><dt>Web portals</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.broker} /></dd></div><div><dt>Android app</dt><dd><ReleaseTimestamp updatedAt={releaseUpdates.android} /></dd></div></dl></details>}
+            {releaseUpdates && (
+              <details className="biq-release-info">
+                <summary>Release information</summary>
+                <dl>
+                  <div>
+                    <dt>Web portals</dt>
+                    <dd>
+                      <ReleaseTimestamp updatedAt={releaseUpdates.broker} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Android app</dt>
+                    <dd>
+                      <ReleaseTimestamp updatedAt={releaseUpdates.android} />
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            )}
             {checksum && (
               <details>
                 <summary>Verify the APK checksum</summary>
@@ -244,13 +365,9 @@ export function BrokerIQLanding({
         <section id="support" className="biq-section biq-wrap" aria-labelledby="support-title">
           <div className="biq-section-heading" data-biq-reveal="heading">
             <div>
-              <h2 id="support-title">
-                A little help, right when you need it.
-              </h2>
+              <h2 id="support-title">A little help, right when you need it.</h2>
             </div>
-            <p>
-              Clear guides in Hindi and English, plus support for your account and firm.
-            </p>
+            <p>Clear guides in Hindi and English, plus support for your account and firm.</p>
           </div>
           <div className="biq-support-grid">
             <article data-biq-reveal="row">
@@ -271,14 +388,24 @@ export function BrokerIQLanding({
           </div>
         </section>
         <section id="faq" className="biq-section biq-wrap biq-faq-section" aria-labelledby="faq-title" tabIndex={-1}>
-          <div className="biq-section-heading" data-biq-reveal="heading"><h2 id="faq-title">Answers before you get started.</h2></div>
-          <div className="biq-faq" data-biq-reveal="surface">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
+          <div className="biq-section-heading" data-biq-reveal="heading">
+            <h2 id="faq-title">Answers before you get started.</h2>
+          </div>
+          <div className="biq-faq" data-biq-reveal="surface">
+            {questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
         <section className="biq-wrap">
           <div className="biq-cta" data-biq-reveal>
-            <h2>
-              Bring your property work together.
-            </h2>
+            <h2>Bring your property work together.</h2>
             <div className="biq-actions">
               <a href="/user" className="biq-button">
                 Find a rental
@@ -291,7 +418,16 @@ export function BrokerIQLanding({
         </section>
       </main>
       <footer className="biq-footer" data-biq-scroll="footer">
-        <img className="biq-footer-scene" src="/product/brokeriq-footer-skyline-v1.webp" width="1920" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <img
+          className="biq-footer-scene"
+          src="/product/brokeriq-footer-skyline-v1.webp"
+          width="1920"
+          height="640"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
         <div className="biq-wrap">
           <div className="biq-footer-top" data-biq-reveal="row">
             <div className="biq-footer-brand">
@@ -299,10 +435,12 @@ export function BrokerIQLanding({
                 <img src="/brand/mark-transparent-v2.png" alt="" width="38" height="38" />
                 Broker<span>IQ</span>
               </a>
-              <p>
-                Your property work, connected.
+              <p>Your property work, connected.</p>
+              <p className="biq-footer-description">
+                Inventory. Clients. Conversations.
+                <br />
+                On Web and Android.
               </p>
-              <p className="biq-footer-description">Inventory. Clients. Conversations.<br />On Web and Android.</p>
               <div className="biq-footer-contact">
                 {contact?.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
                 {contact?.phone && <a href={`tel:${contact.phone}`}>{contact.phone}</a>}
@@ -337,7 +475,10 @@ export function BrokerIQLanding({
           <div className="biq-footer-bottom">
             <span>© {new Date().getFullYear()} BrokerIQ</span>
             <span>
-              <a href={BROKERIQ_COMPANY.website} target="_blank" rel="noopener noreferrer" className="company-credit-link">{BROKERIQ_COMPANY.name}</a> · CIN {BROKERIQ_COMPANY.cin}
+              <a href={BROKERIQ_COMPANY.website} target="_blank" rel="noopener noreferrer" className="company-credit-link">
+                {BROKERIQ_COMPANY.name}
+              </a>{' '}
+              · CIN {BROKERIQ_COMPANY.cin}
             </span>
           </div>
         </div>

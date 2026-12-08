@@ -1333,6 +1333,10 @@ model SiteVisit {
 }
 
 model Deal {
+  privacyInventoryIds String[] @default([])
+  inventoryId        String?
+  inventory          InventoryItem? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
+  documents          DealDocument[]
   id                 String     @id @default(cuid())
   organizationId     String
   leadId             String
@@ -1360,6 +1364,29 @@ model Deal {
   invoices       ClientInvoice[]
 
   @@index([organizationId, status])
+  @@index([inventoryId])
+}
+
+/// Immutable private versions. The original property scope survives relinking the Deal.
+model DealDocument {
+  id String @id @default(cuid())
+  dealId String
+  documentId String
+  version Int
+  title String
+  documentKey String @unique
+  contentType String
+  bytes Int
+  sha256 String
+  inventoryScopeIds String[] @default([])
+  createdById String
+  supersedesId String?
+  idempotencyKey String
+  createdAt DateTime @default(now())
+  deal Deal @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  @@unique([dealId, documentId, version])
+  @@unique([dealId, idempotencyKey])
+  @@index([dealId, createdAt, id])
 }
 
 model ShareLink {
@@ -2117,6 +2144,7 @@ model ClientInvoice {
   subtotal       Float
   gstPct         Float         @default(0)
   total          Float
+  paidAmount     Float         @default(0)
   dueDate        DateTime?
   status         InvoiceStatus @default(SENT)
   paidAt         DateTime?
@@ -2132,6 +2160,7 @@ model ClientInvoice {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   deal         Deal?        @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  payments     ClientInvoicePayment[]
 
   @@unique([organizationId, number])
   @@index([organizationId, status])
@@ -2609,6 +2638,7 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
+  deals Deal[]
   privacyRevision Int @default(1)
   halfMedia InventoryHalfMedia[]
   propertyCode String @unique @default(dbgenerated("brokeriq_next_property_code()"))
@@ -3322,4 +3352,30 @@ model InventoryHalfMedia {
   revokedAt DateTime?
   inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
   @@index([inventoryId, privacyRevision])
+}
+
+
+/// Append-only receipt history: verification and reasoned voids preserve original evidence.
+model ClientInvoicePayment {
+  id               String   @id @default(cuid())
+  invoiceId        String
+  amount           Float
+  mode             String
+  reference        String?
+  proofMediaId     String?
+  proofSha256      String?
+  status           String   @default("PENDING")
+  idempotencyKey   String
+  createdById      String
+  verifiedById     String?
+  reviewReason     String?
+  commissionDelta  Float    @default(0)
+  createdAt        DateTime @default(now())
+  verifiedAt       DateTime?
+  reviewedAt       DateTime?
+
+  invoice ClientInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  @@unique([invoiceId, idempotencyKey])
+  @@unique([proofMediaId])
+  @@index([invoiceId, createdAt])
 }

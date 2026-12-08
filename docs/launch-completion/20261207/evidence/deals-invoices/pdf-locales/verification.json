@@ -1,0 +1,182 @@
+{
+  "environment": "ISOLATED_UNIT_RENDERING_FIXTURE_ONLY",
+  "liveBusinessData": false,
+  "deployed": false,
+  "checks": [
+    "20 invoice PDF tests pass",
+    "all13 requested locales rendered with embedded regular/bold multiscript fonts",
+    "all PDF labels present in both font cmaps",
+    "unchanged invoice number, phone, email extracted from every locale",
+    "Urdu UAX9 embedding direction drives actual glyph shaping; Arabic digit dates/currency and Latin identifiers retain correct visual order",
+    "unsupported glyph rejects without changing original invoice text",
+    "long notes span multiple pages",
+    "Maximum supported20items x160character descriptions +1000character notes +QR render across3 inspected pages, all20 item identifiers extracted",
+    "Cancelled invoice displays clear status, suppresses QR even when renderer receives a QR buffer, original contact/money/history unchanged"
+  ],
+  "visualReview": "Contact sheet and selected full-size renders inspected; no physical print test",
+  "items": [
+    {
+      "language": "en",
+      "sha256": "f480baa14df064b0da3cf48ebba7d5675fa645597489e36c02083d1e8bd63be5",
+      "bytes": 27502,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "hi",
+      "sha256": "7653b7cd3f45d33e8601783a31f74789fc846d62a2d25415fe18fca4e0198547",
+      "bytes": 28945,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "bn",
+      "sha256": "5f31631bcd13ce74b5dc284619f1d0fb616784169f3af3b1b431cd56e20a63f0",
+      "bytes": 29914,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "mr",
+      "sha256": "bd12ec4b8d552135a095ad5f238ad9121e7e71364419ed804c7fc129edd47f41",
+      "bytes": 29646,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "te",
+      "sha256": "a3cedb7dc525d00369315b3bdd6818129260d912bd63154e3260562377e4073c",
+      "bytes": 34180,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "ta",
+      "sha256": "bdca30b7e8af5e0726c4967460103a3d20a71a1b850f6990c9e53a1517eb839b",
+      "bytes": 31590,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "gu",
+      "sha256": "20a1a8201aa9e8f4717d3b09b8db6d2a477e421ce2ca706f9fd6d0aeb90a656a",
+      "bytes": 30382,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "kn",
+      "sha256": "b0b1136e52e2121eb3572141ab00d81cfaf5a04e8ac01bbc1186f7127a726480",
+      "bytes": 34410,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "ml",
+      "sha256": "b033ef6ce10af4698cb9fa57b117850a211e3d47fc23a59595d243abbeca0d11",
+      "bytes": 33189,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "or",
+      "sha256": "45346632d45f7d9f7dabd366580b36892ac15f2fe6678bed0193f63195b76d29",
+      "bytes": 32067,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "pa",
+      "sha256": "6ed87d8a45a3964a47971ed7f57d1cc70425b963752d3fa10f5f68c3eff2085b",
+      "bytes": 30459,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "as",
+      "sha256": "d4589a52ab5b93d0319d0e99b273139a8e8bf5ab6286c7eb41f094ff88edd9a5",
+      "bytes": 30719,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    },
+    {
+      "language": "ur",
+      "sha256": "d1de0c10073ae6e248e2d1a39d7ce12488d5af8f4478a8ecdfa1620c0191cca1",
+      "bytes": 30907,
+      "pages": 1,
+      "missingLabelGlyphs": {
+        "Regular": [],
+        "Bold": []
+      },
+      "literalInvoiceNumberPhoneEmailExtracted": true
+    }
+  ],
+  "verifiedAt": "2026-12-08T05:40:33.888036+00:00",
+  "sourceSha256": {
+    "apps/api/src/modules/invoices/invoice-pdf.ts": "19d5139bbe61cb9acc2a5a2183ec4766d5f050b4c1e1a444a30c7f8257ae3eee",
+    "apps/api/src/modules/invoices/invoice-pdf.spec.ts": "d2e38273e60b7def72ead2a218e4c80523ff1e12052131ee3af386e4e826bbe9",
+    "apps/api/assets/fonts/invoice-font-sources.json": "c31d38a6c6f823ed721cf3bcf1c437a28026eae8e5db61e3c5a9fe54ceae16b9"
+  },
+  "additionalCases": [
+    {
+      "file": "invoice-pagination-ur.pdf",
+      "pages": 3,
+      "all20ItemIdentifiersExtracted": true,
+      "visualReview": "All3 pages inspected; no clipping/overlap"
+    },
+    {
+      "file": "invoice-cancelled-en.pdf",
+      "pages": 1,
+      "paymentQrAbsent": true,
+      "factsUnchanged": true
+    }
+  ]
+}

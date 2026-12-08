@@ -1,0 +1,62 @@
+{
+  "state": "IMPLEMENTED_LOCAL_REVIEW_CANDIDATE",
+  "userApproved": false,
+  "deployed": false,
+  "physicalDeviceAccepted": false,
+  "apiUnit": {
+    "suites": 41,
+    "passed": 351
+  },
+  "postgresHTTP": {
+    "suites": 4,
+    "passed": 52,
+    "mode": "BROKER_FIRST_TRUE"
+  },
+  "native": {
+    "suites": 63,
+    "passed": 361
+  },
+  "sharedPassed": 172,
+  "webFormPassed": 8,
+  "apiBuild": "PASS",
+  "webBuild": "PASS_WITH_EXISTING_MANIFEST_TRACING_WARNING",
+  "apiTypecheck": "PASS",
+  "nativeTypecheck": "PASS",
+  "captureEnvironment": "ISOLATED_REGRESSION_FIXTURES_NOT_LIVE_DATA",
+  "remainingAcceptance": "../../modules/deals-invoices.md",
+  "captures": [
+    {
+      "image": "native-deals-en-360-1.png",
+      "metadata": "native-deals-en-360-1.metadata.json"
+    },
+    {
+      "image": "native-invoices-en-360-1.png",
+      "metadata": "native-invoices-en-360-1.metadata.json"
+    },
+    {
+      "image": "native-deal-new-en-360-1.png",
+      "metadata": "native-deal-new-en-360-1.metadata.json"
+    },
+    {
+      "image": "native-payments-en-360-1.png",
+      "metadata": "native-payments-en-360-1.metadata.json"
+    }
+  ],
+  "webSmoke": "web-preview-smoke.json",
+  "pdfRender": "pdf-locales/verification.json",
+  "migrationPreservation": "invoice-migration-preservation.json",
+  "legacyRegression": {
+    "suites": 3,
+    "passed": 44
+  },
+  "pdfTestsPassed": 20,
+  "workspaceTypechecks": "PASS",
+  "exactCandidateChecks": "PENDING",
+  "financialLoad": "deals-financial-load-100.json",
+  "halfAccessUserDecision": "AMOUNTS_STATUS_AND_PAYMENT_REPORTING_RETAINED_CONTACTS_PRIVATE_TEXT_PROOF_PDF_PUBLIC_SHARING_REQUIRE_FULL",
+  "webLocaleMatrix": "web-locale-matrix.json",
+  "halfWeb": "invoice-half-web-review.json",
+  "halfNative": "invoice-half-native-review.json",
+  "releaseHistory": "release-history-preview.json",
+  "capturedAt": "2026-12-08T06:05:01.486273+00:00"
+}

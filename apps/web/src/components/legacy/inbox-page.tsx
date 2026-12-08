@@ -354,17 +354,25 @@ function InboxInner() {
               type="button"
               aria-pressed={channel === 'SMS'}
               onClick={() => setParam({ channel: 'SMS', c: null, lead: null })}
-              className={cn('flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn(
+                'flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold',
+                channel === 'SMS' ? 'bg-surface text-fg shadow-xs' : 'text-muted',
+              )}
             >
-              <Smartphone className="size-3.5 text-brand-600" /><span>SMS</span> {unreadStats.data?.sms?.unreadConversations > 0 ? `(${unreadStats.data.sms.unreadConversations})` : ''}
+              <Smartphone className="size-3.5 text-brand-600" />
+              <span>SMS</span> {unreadStats.data?.sms?.unreadConversations > 0 ? `(${unreadStats.data.sms.unreadConversations})` : ''}
             </button>
             <button
               type="button"
               aria-pressed={channel === 'EMAIL'}
               onClick={() => setParam({ channel: 'EMAIL', c: null, lead: null })}
-              className={cn('flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold', channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted')}
+              className={cn(
+                'flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold',
+                channel === 'EMAIL' ? 'bg-surface text-fg shadow-xs' : 'text-muted',
+              )}
             >
-              <Mail className="size-3.5 text-brand-600" /><span>Gmail</span>
+              <Mail className="size-3.5 text-brand-600" />
+              <span>Gmail</span>
             </button>
           </div>
 
@@ -461,7 +469,8 @@ function InboxInner() {
                   if (event.target !== event.currentTarget) return;
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    folders.selecting ? folders.toggle(c.id) : handleSelectChat(c);
+                    if (folders.selecting) folders.toggle(c.id);
+                    else handleSelectChat(c);
                   }
                 }}
                 {...folders.rowDragProps(c.id)}
@@ -859,7 +868,12 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
   return (
     <>
       {/* Message List Canvas */}
-      <div {...messageScroll} data-wa-thread data-thread-messages="whatsapp" className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50">
+      <div
+        {...messageScroll}
+        data-wa-thread
+        data-thread-messages="whatsapp"
+        className="inbox-message-pane min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 bg-bg/50"
+      >
         {grouped.map((g) => (
           <div key={g.day} className="space-y-3">
             <div className="flex justify-center my-3">
@@ -938,11 +952,18 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
                     : 'Review the contact’s phone number to continue in WhatsApp.'}
             </span>
             {manualDraft && sendFailure && (
-              <Button size="xs" variant="secondary" disabled={sending} onClick={() => {
-                setDraftInbound(undefined);
-                setSendFailure('');
-                void q.refetch();
-              }}>Retry in app</Button>
+              <Button
+                size="xs"
+                variant="secondary"
+                disabled={sending}
+                onClick={() => {
+                  setDraftInbound(undefined);
+                  setSendFailure('');
+                  void q.refetch();
+                }}
+              >
+                Retry in app
+              </Button>
             )}
             {draftUrl && (
               <Button size="xs" variant="whatsapp" href={draftUrl} external disabled={!ready || sending} onClick={checkDraftAccount}>
@@ -953,7 +974,13 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         )}
 
         {canCompose && (
-          <div data-no-i18n translate="no" role="group" aria-label="Quick replies" className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div
+            data-no-i18n
+            translate="no"
+            role="group"
+            aria-label="Quick replies"
+            className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none"
+          >
             <span className="flex items-center gap-1 text-[11px] font-semibold text-subtle shrink-0 mr-1">
               <Sparkles className="size-3 text-emerald-600" />
               Quick replies

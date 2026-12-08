@@ -171,6 +171,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     'Deals & invoices',
     ['/broker/deals', '/broker/invoices', '/invoices'],
     ['/deals', '/invoices', '/broker/invoices', '/broker/payment-settings', '/public/invoices'],
+    ['deal.closed'],
   ),
   core('team', 'Team & agents', 'Invite sub-agents, manage firm members and assigned leads', '/broker/team', ['/broker/team'], ['/broker/team']),
   core(

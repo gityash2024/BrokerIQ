@@ -1,3 +1,5 @@
+import { CompactActionRail } from '@/components/compact-action-rail';
+import { KycMemberIdentity } from '@/components/kyc-member-identity';
 import { ChoiceField } from '@/launch/form';
 import { canRejectVerifiedKyc, KYC_CORRECTION_REASONS } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
@@ -9,7 +11,7 @@ import { useState, useEffect } from 'react';
 import { Alert, Modal, TextInput, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Building2, CheckCircle2, CreditCard, Eye, FileText, Shield, ShieldCheck, Users, X, XCircle } from 'lucide-react-native';
+import { Building2, CheckCircle2, CreditCard, Eye, FileText, Shield, ShieldCheck, Users, UserRound, X, XCircle } from 'lucide-react-native';
 import { BrokerScreen } from '@/launch/screen';
 import { Txt, Button, Card, Badge, Avatar, Row } from '@/ui';
 import { useTheme } from '@/lib/theme';
@@ -130,61 +132,31 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
   const verifiedCount = members.filter((m: any) => m.kycStatus === 'VERIFIED').length;
 
   return (
-    <BrokerScreen
-      title="KYC"
-      subtitle="टीम का सत्यापन व फर्म स्टेटस"
-      action={<Button title="मेरा KYC" size="sm" variant="secondary" onPress={onOpenMine ?? (() => router.push('/agent-kyc'))} />}
-    >
+    <BrokerScreen title="KYC" subtitle="टीम का सत्यापन व फर्म स्टेटस">
       {/* Header with Tab switcher */}
       <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, gap: 10 }}>
-        {/* Tab switch pills */}
-        <Row gap={8}>
-          <TouchableOpacity
-            onPress={() => setActiveTab('team')}
-            accessibilityRole="tab"
-            accessibilityLabel={`Team KYC, ${pendingCount} pending`}
-            accessibilityState={{ selected: activeTab === 'team' }}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              paddingVertical: 10,
-              borderRadius: 14,
-              backgroundColor: activeTab === 'team' ? c.brand : isDark ? '#1C2138' : '#F1F5F9',
-            }}
-          >
-            <Users size={16} color={activeTab === 'team' ? '#fff' : c.muted} />
-            <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'team' ? '#fff' : c.fg }}>
-              Team KYC ({pendingCount})
-            </Txt>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setActiveTab('firm')}
-            accessibilityRole="tab"
-            accessibilityLabel="Firm KYC"
-            accessibilityState={{ selected: activeTab === 'firm' }}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              paddingVertical: 10,
-              borderRadius: 14,
-              backgroundColor: activeTab === 'firm' ? c.brand : isDark ? '#1C2138' : '#F1F5F9',
-            }}
-          >
-            <Building2 size={16} color={activeTab === 'firm' ? '#fff' : c.muted} />
-            <Txt v="small" style={{ fontWeight: '600', color: activeTab === 'firm' ? '#fff' : c.fg }}>
-              Firm KYC
-            </Txt>
-          </TouchableOpacity>
-        </Row>
+        <CompactActionRail
+          accessibilityLabel="KYC sections"
+          tabs
+          actions={[
+            {
+              key: 'team',
+              label: `Team KYC (${pendingCount})`,
+              accessibilityLabel: `Team KYC, ${pendingCount} pending`,
+              selected: activeTab === 'team',
+              icon: <Users size={18} color={c.brand} />,
+              onPress: () => setActiveTab('team'),
+            },
+            {
+              key: 'firm',
+              label: 'Firm KYC',
+              selected: activeTab === 'firm',
+              icon: <Building2 size={18} color={c.brand} />,
+              onPress: () => setActiveTab('firm'),
+            },
+            { key: 'mine', label: 'मेरा KYC', icon: <UserRound size={18} color={c.brand} />, onPress: onOpenMine ?? (() => router.push('/agent-kyc')) },
+          ]}
+        />
 
         {/* Filter Pills (when Team KYC is active) */}
         {activeTab === 'team' && (
@@ -255,36 +227,12 @@ function BrokerAdminKycManagement({ onOpenMine }: { onOpenMine?: () => void }) {
               <Card
                 style={{
                   padding: 14,
-                  gap: 12,
+                  gap: 8,
                   borderColor: m.kycStatus === 'PENDING' ? '#F59E0B' : m.kycStatus === 'VERIFIED' ? '#10B981' : c.line,
                   borderWidth: m.kycStatus === 'PENDING' ? 1.5 : 1,
                 }}
               >
-                {/* Member header */}
-                <Row justify="space-between" align="center">
-                  <Row gap={10} align="center">
-                    <Avatar name={m.name} uri={m.avatarUrl} size={42} />
-                    <View>
-                      <Txt v="bodyStrong">{m.name}</Txt>
-                      <Txt v="caption" color="muted">
-                        {m.email || m.phone}
-                      </Txt>
-                    </View>
-                  </Row>
-
-                  <Badge
-                    label={
-                      m.kycStatus === 'VERIFIED'
-                        ? 'Verified'
-                        : m.kycStatus === 'PENDING'
-                          ? 'Pending'
-                          : m.kycStatus === 'REJECTED'
-                            ? 'Rejected'
-                            : 'Not Submitted'
-                    }
-                    color={m.kycStatus === 'VERIFIED' ? '#10B981' : m.kycStatus === 'PENDING' ? '#F59E0B' : m.kycStatus === 'REJECTED' ? '#EF4444' : c.muted}
-                  />
-                </Row>
+                <KycMemberIdentity member={m} />
 
                 <NativeKycWorkflowActions members={members} member={m} />
                 {user && canRejectVerifiedKyc(user, m) && <Button size="sm" variant="danger" title="Reject verified KYC" onPress={() => handleReject(m)} />}

@@ -18,7 +18,10 @@ export class ModuleGuard implements CanActivate {
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
     if (user?.role === 'BROKER_AGENT') {
-      const route = String(req.route?.path ?? requestPath).replace(/^\/api(?=\/|$)/i, '').replace(/\/+$/, '').toLowerCase();
+      const route = String(req.route?.path ?? requestPath)
+        .replace(/^\/api(?=\/|$)/i, '')
+        .replace(/\/+$/, '')
+        .toLowerCase();
       const permission = delegatedEndpoint(route, req.method, req.body);
       if (permission?.actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(permission.module, 'export')))
         throw new ForbiddenException('Export requires an explicit grant from your Broker Admin');
@@ -175,7 +178,15 @@ export class ModuleGuard implements CanActivate {
       key === 'slot_booking' &&
       /^\/listings\/[^/]+\/slots$/.test(path) &&
       this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
-    await this.modules.assertPath(path, agentConnect ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'));
+    // Opaque invoice links are intentionally readable by the client without an account.
+    // The broker module must still be active; this never opens financial mutation/proof routes.
+    const publicInvoice =
+      !user &&
+      key === 'deals' &&
+      ['GET', 'HEAD'].includes(req.method) &&
+      /^\/public\/invoices\/[^/]+(?:\/(?:pdf|qr))?$/.test(path) &&
+      this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
+    await this.modules.assertPath(path, agentConnect || publicInvoice ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'));
     return true;
   }
   private async requireFirmPermissions(

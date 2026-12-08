@@ -1,0 +1,9 @@
+{
+  "environment": "ISOLATED_LOOPBACK_QA",
+  "fixtureKind": "ISOLATED_REAL_HTTP_REGRESSION_ROWS_ONLY_NOT_LIVE_BUSINESS_DATA",
+  "errors": [],
+  "blockedMutationRequests": 0,
+  "horizontalOverflow390": false,
+  "capturedAt": "2026-12-08T05:19:48.704Z",
+  "deployed": false
+}

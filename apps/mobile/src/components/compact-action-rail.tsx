@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, Text } from 'react-native';
+import { useTheme, fonts } from '@/lib/theme';
+import { useT, useTextDir } from '@/lib/i18n';
+
+type RailAction = {
+  key: string;
+  label: string;
+  accessibilityLabel?: string;
+  icon: ReactNode;
+  onPress: () => void;
+  selected?: boolean;
+  disabled?: boolean;
+};
+
+/** One unwrapped row: larger/localized copy scrolls instead of squeezing or hiding actions. */
+export function CompactActionRail({ actions, accessibilityLabel, tabs = false }: { actions: RailAction[]; accessibilityLabel: string; tabs?: boolean }) {
+  const { c } = useTheme();
+  const t = useT();
+  const dir = useTextDir();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      accessibilityLabel={t(accessibilityLabel)}
+      style={{ flexGrow: 0 }}
+      contentContainerStyle={{ flexGrow: 1, gap: 4 }}
+    >
+      {actions.map((action) => (
+        <Pressable
+          key={action.key}
+          onPress={action.onPress}
+          disabled={action.disabled}
+          accessibilityRole={tabs ? 'tab' : 'button'}
+          accessibilityLabel={t(action.accessibilityLabel ?? action.label)}
+          accessibilityState={{ selected: action.selected, disabled: action.disabled }}
+          style={({ pressed }) => ({
+            flexGrow: 1,
+            minWidth: 56,
+            minHeight: 52,
+            paddingHorizontal: 8,
+            paddingVertical: 5,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 3,
+            borderRadius: 12,
+            backgroundColor: action.selected ? c.brandSoft : pressed ? c.surface2 : 'transparent',
+            opacity: action.disabled ? 0.5 : 1,
+          })}
+        >
+          {action.icon}
+          <Text style={[{ fontFamily: fonts.semibold, fontSize: 12, lineHeight: 17, textAlign: 'center', color: action.selected ? c.brand : c.muted }, dir]}>
+            {t(action.label)}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}

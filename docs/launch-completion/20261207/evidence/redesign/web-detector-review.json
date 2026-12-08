@@ -1,0 +1,26 @@
+{
+  "tool": "Impeccable detect --json --changed",
+  "scope": "CHANGED_WEB_FILES_ONLY",
+  "primary": 46,
+  "advisories": 145,
+  "classification": {
+    "overused-font": {
+      "count": 26,
+      "assessment": "Explicit user reference direction uses Inter; preserved historical font-face declarations are not visible-font regressions. No typeface replacement recommended."
+    },
+    "design-system-font": {
+      "count": 20,
+      "assessment": "Historical Montserrat/Plus Jakarta and script fallback faces remain in CSS for backwards compatibility. Current aliases explicitly resolve Inter; documentation omission requires inventory alignment, not UI rollback."
+    },
+    "design-system-color": {
+      "count": 73,
+      "assessment": "Palette/hover/semantic variants need durable token documentation review. Literal reference gradients and semantic states are intentional; not all are regressions."
+    },
+    "design-system-radius": {
+      "count": 72,
+      "assessment": "Component-specific corners require durable design-token documentation review. Main cards/control/sheet shapes follow supplied reference."
+    }
+  },
+  "fixesMade": false,
+  "acceptanceBoundary": "Source detector only, not rendered contrast or whole-product acceptance"
+}

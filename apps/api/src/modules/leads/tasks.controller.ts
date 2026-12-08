@@ -15,7 +15,7 @@ import {
 import { createHash } from 'node:crypto';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Prisma } from '@prisma/client';
+import { Prisma, type Deal } from '@prisma/client';
 import {
   dealInputSchema,
   followUpInputSchema,
@@ -36,6 +36,7 @@ import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { requireOrg } from '../../common/utils';
 import { VisitsService } from './visits.service';
 import { FeaturesService } from '../../core/features/features.service';
+import { DealDocumentsService } from './deal-documents.service';
 
 const followUpUpdate = z.object({
   expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
@@ -43,6 +44,14 @@ const followUpUpdate = z.object({
   dueAt: z.string().datetime({ offset: true }).optional(),
   note: z.string().max(1000).nullable().optional(),
   outcomeNote: z.string().max(1000).optional(),
+});
+
+const dealStatusSchema = z.enum(['OPEN', 'CLOSED', 'CANCELLED']);
+const dealQuerySchema = z.object({ status: z.preprocess((value) => (value === '' ? undefined : value), dealStatusSchema.optional()) });
+const dealUpdateSchema = dealInputSchema.partial().extend({
+  status: dealStatusSchema.optional(),
+  correctionReason: z.string().trim().min(2).max(1000).optional().nullable(),
+  expectedUpdatedAt: z.string().datetime().optional(),
 });
 
 @ApiTags('crm')
@@ -55,6 +64,7 @@ export class TasksController {
     private readonly events: EventsService,
     private readonly features: FeaturesService,
     private readonly visitService: VisitsService,
+    private readonly documents: DealDocumentsService,
   ) {}
 
   private mineFilter(user: RequestUser) {
@@ -276,9 +286,17 @@ export class TasksController {
     return this.prisma.$transaction(async (tx) => {
       const fu = await this.lockFollowUp(tx, user, id);
       await tx.followUp.delete({ where: { id } });
-      await tx.auditLog.create({ data: { actorId: user.id, actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
-        organizationId: fu.organizationId, action: 'follow-up.delete', entity: 'FollowUp', entityId: id,
-        meta: { leadId: fu.leadId, status: fu.status, dueAt: fu.dueAt.toISOString() } } });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+          organizationId: fu.organizationId,
+          action: 'follow-up.delete',
+          entity: 'FollowUp',
+          entityId: id,
+          meta: { leadId: fu.leadId, status: fu.status, dueAt: fu.dueAt.toISOString() },
+        },
+      });
       await this.refreshFollowUp(tx, fu.leadId);
       return { ok: true };
     });
@@ -314,12 +332,12 @@ export class TasksController {
 
   // ------------------------------------------------------------------ deals
   @Get('deals')
-  deals(@CurrentUser() user: RequestUser, @Query() q: { status?: string }) {
-    return this.prisma.deal.findMany({
+  async deals(@CurrentUser() user: RequestUser, @Query(new ZodPipe(dealQuerySchema)) q: z.infer<typeof dealQuerySchema>) {
+    const rows = await this.prisma.deal.findMany({
       where: {
         organizationId: requireOrg(user),
         ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}),
-        ...(q.status ? { status: q.status as any } : {}),
+        ...(q.status ? { status: q.status } : {}),
       },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -328,79 +346,323 @@ export class TasksController {
         agent: { select: { id: true, name: true } },
       },
     });
+    const inventory = await this.documents.inventorySummaries(
+      rows.flatMap((row) => (row.inventoryId ? [row.inventoryId] : [])),
+      user,
+    );
+    return (await this.documents.presentDeals(rows, user)).map((row) => ({
+      ...row,
+      inventory: row.inventoryId ? (inventory.get(row.inventoryId) ?? null) : null,
+    }));
   }
 
   @Post('deals')
   async createDeal(@CurrentUser() user: RequestUser, @Body(new ZodPipe(dealInputSchema)) body: z.infer<typeof dealInputSchema>) {
-    const lead = await this.leads.getScoped(body.leadId, user);
+    const organizationId = requireOrg(user);
+    const closedAt = this.dealClosedAt(body.closedAt);
     const commissionAmount = body.commissionAmount ?? (body.commissionPct ? (body.dealValue * body.commissionPct) / 100 : null);
-    const deal = await this.prisma.deal.create({
-      data: {
-        organizationId: lead.organizationId,
-        leadId: lead.id,
-        listingId: body.listingId,
-        agentId: lead.assignedToId ?? user.id,
-        title: body.title,
-        dealValue: body.dealValue,
-        commissionPct: body.commissionPct,
-        commissionAmount,
-        agentSharePct: body.agentSharePct,
-        commissionReceived: body.commissionReceived ?? 0,
-        notes: body.notes,
-        status: body.closedAt ? 'CLOSED' : 'OPEN',
-        closedAt: body.closedAt ? new Date(body.closedAt) : null,
-      },
-    });
-    if (body.closedAt) {
-      await this.leads.changeStage(lead.id, 'WON', user);
-      if (body.listingId) {
-        const listing = await this.prisma.listing.findFirst({ where: { id: body.listingId, organizationId: lead.organizationId } });
-        if (listing) await this.prisma.listing.update({ where: { id: listing.id }, data: { status: listing.purpose === 'RENT' ? 'RENTED' : 'SOLD' } });
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Lead" WHERE id=${body.leadId} AND "organizationId"=${organizationId} FOR UPDATE`;
+      const lead = await tx.lead.findFirst({ where: { id: body.leadId, ...this.leads.scope(user) } });
+      if (!lead) throw new NotFoundException('Lead नहीं मिली');
+      if (body.listingId != null) {
+        const [listing] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "Listing" WHERE id=${body.listingId}
+          AND "organizationId"=${lead.organizationId} AND "deletedAt" IS NULL ${closedAt ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`}`;
+        if (!listing) throw new NotFoundException('Listing not found');
       }
-      this.events.emit('deal.closed', { dealId: deal.id, orgId: lead.organizationId, userId: user.id });
-    }
-    return deal;
+      if (body.inventoryId) {
+        const inventory = await this.documents.assertInventoryLink(body.inventoryId, user, tx);
+        if (body.listingId && inventory.publishedListingId !== body.listingId)
+          throw new BadRequestException('Inventory and listing must refer to the same property');
+      }
+      const created = await tx.deal.create({
+        data: {
+          organizationId: lead.organizationId,
+          leadId: lead.id,
+          listingId: body.listingId,
+          inventoryId: body.inventoryId,
+          privacyInventoryIds: await this.documents.scopeIds(
+            { organizationId: lead.organizationId, inventoryId: body.inventoryId ?? null, listingId: body.listingId ?? null },
+            tx,
+          ),
+          agentId: lead.assignedToId ?? user.id,
+          title: body.title,
+          dealValue: body.dealValue,
+          commissionPct: body.commissionPct,
+          commissionAmount,
+          agentSharePct: body.agentSharePct,
+          commissionReceived: body.commissionReceived ?? 0,
+          notes: body.notes,
+          status: closedAt ? 'CLOSED' : 'OPEN',
+          closedAt: closedAt ?? null,
+        },
+      });
+      const stage = closedAt ? await this.closeDealInTransaction(tx, created, user) : null;
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+          organizationId: lead.organizationId,
+          action: 'deal.create',
+          entity: 'Deal',
+          entityId: created.id,
+          meta: { after: this.dealSnapshot(created), reasonSource: 'INITIAL_RECORD' },
+        },
+      });
+      return { deal: created, stage };
+    });
+    this.emitDealClosed(result.deal, result.stage, user);
+    return this.documents.presentDeal(result.deal, user);
   }
 
   @Patch('deals/:id')
-  async updateDeal(
-    @CurrentUser() user: RequestUser,
-    @Param('id') id: string,
-    @Body(new ZodPipe(dealInputSchema.partial().extend({ status: z.enum(['OPEN', 'CLOSED', 'CANCELLED']).optional() }))) body: any,
-  ) {
+  async updateDeal(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(dealUpdateSchema)) body: z.infer<typeof dealUpdateSchema>) {
     const organizationId = requireOrg(user);
-    const d = await this.prisma.deal.findFirst({ where: { id, organizationId, ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}) } });
-    if (body.listingId && !(await this.prisma.listing.count({ where: { organizationId, id: body.listingId, deletedAt: null } }))) {
-      throw new NotFoundException('Listing not found');
+    const closedAt = this.dealClosedAt(body.closedAt);
+    if (body.status === 'CANCELLED') {
+      const { leadId, closedAt: _closedAt, correctionReason, expectedUpdatedAt, ...patch } = body;
+      void leadId;
+      return this.documents.presentDeal(
+        await this.cancelScopedDeal(
+          user,
+          id,
+          { ...patch, commissionReceived: patch.commissionReceived ?? undefined, ...(closedAt ? { closedAt } : {}) },
+          correctionReason,
+          expectedUpdatedAt,
+        ),
+        user,
+      );
     }
-    if (!d) throw new NotFoundException();
-    const { leadId, closedAt, ...rest } = body;
-    void leadId;
-    const updated = await this.prisma.deal.update({
-      where: { id },
-      data: { ...rest, closedAt: closedAt ? new Date(closedAt) : rest.status === 'CLOSED' && !d.closedAt ? new Date() : undefined },
+    const closeReference =
+      body.status === 'CLOSED'
+        ? await this.prisma.deal.findFirst({
+            where: { id, organizationId, ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}) },
+            select: { leadId: true },
+          })
+        : null;
+    if (body.status === 'CLOSED' && !closeReference) throw new NotFoundException();
+    const result = await this.prisma.$transaction(async (tx) => {
+      // Invoice creation also locks Lead before Deal: retain one order across both workflows.
+      if (closeReference) await tx.$queryRaw`SELECT id FROM "Lead" WHERE id=${closeReference.leadId} AND "organizationId"=${organizationId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "Deal" WHERE id=${id} AND "organizationId"=${organizationId} FOR UPDATE`;
+      const current = await tx.deal.findFirst({ where: { id, organizationId, ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}) } });
+      if (!current) throw new NotFoundException();
+      if (body.expectedUpdatedAt && current.updatedAt.toISOString() !== body.expectedUpdatedAt)
+        throw new ConflictException('Deal changed; refresh before saving so newer collections are preserved');
+      if (closeReference && current.leadId !== closeReference.leadId) throw new ConflictException('Deal changed; refresh before closing');
+      const closing = body.status === 'CLOSED' && current.status !== 'CLOSED';
+      if (body.listingId != null) {
+        const [listing] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "Listing" WHERE id=${body.listingId} AND "organizationId"=${organizationId} AND "deletedAt" IS NULL ${closing ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`}`;
+        if (!listing) throw new NotFoundException('Listing not found');
+      }
+      const effectiveInventoryId = body.inventoryId === undefined ? current.inventoryId : body.inventoryId;
+      if (effectiveInventoryId && (body.inventoryId !== undefined || body.listingId !== undefined)) {
+        const inventory = await this.documents.assertInventoryLink(effectiveInventoryId, user, tx);
+        const listingId = body.listingId === undefined ? current.listingId : body.listingId;
+        if (listingId && inventory.publishedListingId !== listingId) throw new BadRequestException('Inventory and listing must refer to the same property');
+      }
+      const { leadId, closedAt: _closedAt, correctionReason, expectedUpdatedAt: _expectedUpdatedAt, ...rest } = body;
+      void leadId; // Installed clients cannot move an existing deal to another lead.
+      const privacyInventoryIds = [
+        ...new Set([
+          ...(await this.documents.scopeIds(current, tx)),
+          ...(await this.documents.scopeIds(
+            { ...current, inventoryId: effectiveInventoryId ?? null, listingId: body.listingId === undefined ? current.listingId : body.listingId },
+            tx,
+          )),
+        ]),
+      ];
+      // Installed full-form clients may echo the masked title/null notes. Never erase originals.
+      if (await this.documents.privacyRestricted({ ...current, privacyInventoryIds }, user, tx)) {
+        delete rest.title;
+        delete rest.notes;
+      }
+      const updated = await tx.deal.update({
+        where: { id },
+        data: {
+          ...rest,
+          privacyInventoryIds,
+          commissionReceived: rest.commissionReceived ?? undefined,
+          closedAt: closedAt ?? (rest.status === 'CLOSED' && !current.closedAt ? new Date() : undefined),
+        },
+      });
+      const stage = closing ? await this.closeDealInTransaction(tx, updated, user) : null;
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+          organizationId,
+          action: closing ? 'deal.close' : 'deal.update',
+          entity: 'Deal',
+          entityId: id,
+          meta: {
+            before: this.dealSnapshot(current),
+            after: this.dealSnapshot(updated),
+            correctionReason: correctionReason ?? null,
+            reasonSource: correctionReason ? 'USER_PROVIDED' : 'LEGACY_CLIENT_NO_REASON',
+          },
+        },
+      });
+      return { deal: updated, stage };
     });
-    if (rest.status === 'CLOSED' && d.status !== 'CLOSED') {
-      await this.leads.changeStage(d.leadId, 'WON', user);
-      this.events.emit('deal.closed', { dealId: d.id, orgId: d.organizationId, userId: user.id });
+    this.emitDealClosed(result.deal, result.stage, user);
+    return this.documents.presentDeal(result.deal, user);
+  }
+
+  private dealClosedAt(value?: string | null) {
+    if (!value) return undefined;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) throw new BadRequestException('Deal close date is invalid');
+    return date;
+  }
+
+  private dealSnapshot(deal: Deal): Prisma.InputJsonObject {
+    return {
+      leadId: deal.leadId,
+      listingId: deal.listingId,
+      inventoryId: deal.inventoryId,
+      agentId: deal.agentId,
+      title: deal.title,
+      dealValue: deal.dealValue,
+      commissionPct: deal.commissionPct,
+      commissionAmount: deal.commissionAmount,
+      agentSharePct: deal.agentSharePct,
+      commissionReceived: deal.commissionReceived,
+      status: deal.status,
+      closedAt: deal.closedAt?.toISOString() ?? null,
+      notes: deal.notes,
+    };
+  }
+
+  private async closeDealInTransaction(tx: Prisma.TransactionClient, deal: Deal, user: RequestUser) {
+    const stage = await this.leads.changeStageInTransaction(tx, deal.leadId, 'WON', user);
+    if (deal.listingId) {
+      const [listing] = await tx.$queryRaw<{ id: string; purpose: string }[]>`
+        SELECT id, purpose FROM "Listing" WHERE id=${deal.listingId} AND "organizationId"=${deal.organizationId}
+        AND "deletedAt" IS NULL FOR UPDATE`;
+      if (!listing) throw new NotFoundException('Listing not found');
+      await tx.listing.update({ where: { id: listing.id }, data: { status: listing.purpose === 'RENT' ? 'RENTED' : 'SOLD' } });
     }
-    return updated;
+    // Durable outbox commits with the deal; a crash after commit cannot lose tenancy creation.
+    await tx.job.createMany({
+      data: [
+        {
+          type: 'deal.closed',
+          key: `deal.closed:${deal.id}:${deal.updatedAt.getTime()}`,
+          payload: { dealId: deal.id, orgId: deal.organizationId, userId: user.id },
+          maxAttempts: 10,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    return stage;
+  }
+
+  private emitDealClosed(deal: Deal, stage: Awaited<ReturnType<LeadsService['changeStageInTransaction']>> | null, user: RequestUser) {
+    if (!stage) return;
+    if (stage.changed)
+      this.events.emit('lead.stage_changed', { leadId: deal.leadId, orgId: deal.organizationId, from: stage.from, to: 'WON', userId: user.id });
+    this.events.emit('deal.closed', { dealId: deal.id, orgId: deal.organizationId, userId: user.id });
   }
 
   @Delete('deals/:id')
   async cancelDeal(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    await this.cancelScopedDeal(user, id);
+    return { ok: true };
+  }
+
+  /** Both installed-client cancellation routes preserve the same history and authorization. */
+  private async cancelScopedDeal(
+    user: RequestUser,
+    id: string,
+    patch: Prisma.DealUncheckedUpdateInput = {},
+    correctionReason?: string | null,
+    expectedUpdatedAt?: string,
+  ) {
+    const actor = { ...user, role: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role };
+    if (!hasDelegatedAccess(actor, 'deals', 'delete')) throw new ForbiddenException('Deal cancellation requires delete permission');
     const organizationId = requireOrg(user);
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Deal" WHERE id=${id} AND "organizationId"=${organizationId} FOR UPDATE`;
-      const deal = await tx.deal.findFirst({ where: { id, organizationId, ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}) },
-        select: { id: true, status: true, _count: { select: { invoices: true, tenancies: true } } } });
+      const deal = await tx.deal.findFirst({
+        where: { id, organizationId, ...(user.role === 'BROKER_AGENT' ? { agentId: user.id } : {}) },
+        include: { _count: { select: { invoices: true, tenancies: true, documents: true } } },
+      });
       if (!deal) throw new NotFoundException('Deal not found');
-      if (deal.status === 'CANCELLED') return { ok: true };
-      if (deal.status !== 'OPEN' || deal._count.invoices || deal._count.tenancies) throw new ConflictException('This deal has closed or has linked documents');
-      await tx.deal.update({ where: { id }, data: { status: 'CANCELLED' } });
-      await tx.auditLog.create({ data: { actorId: user.id, actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
-        organizationId, action: 'deal.cancel', entity: 'Deal', entityId: id } });
-      return { ok: true };
+      const { _count, ...current } = deal;
+      if (deal.status === 'CANCELLED') return current;
+      if (expectedUpdatedAt && deal.updatedAt.toISOString() !== expectedUpdatedAt) throw new ConflictException('Deal changed; refresh before cancelling');
+      const closedHistory =
+        !!deal.closedAt ||
+        (await tx.auditLog.count({
+          where: {
+            organizationId,
+            entity: 'Deal',
+            entityId: id,
+            OR: [
+              { action: 'deal.close' },
+              { meta: { path: ['before', 'status'], equals: 'CLOSED' } },
+              { meta: { path: ['after', 'status'], equals: 'CLOSED' } },
+            ],
+          },
+        }));
+      if (deal.status !== 'OPEN' || closedHistory || deal._count.invoices || deal._count.tenancies || deal._count.documents)
+        throw new ConflictException('This deal has closed or has linked documents');
+      if (typeof patch.listingId === 'string') {
+        const [listing] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "Listing" WHERE id=${patch.listingId}
+          AND "organizationId"=${organizationId} AND "deletedAt" IS NULL FOR SHARE`;
+        if (!listing) throw new NotFoundException('Listing not found');
+      }
+      const effectiveInventoryId = patch.inventoryId === undefined ? deal.inventoryId : patch.inventoryId;
+      if (typeof effectiveInventoryId === 'string' && (patch.inventoryId !== undefined || patch.listingId !== undefined)) {
+        const inventory = await this.documents.assertInventoryLink(effectiveInventoryId, user, tx);
+        const listingId = patch.listingId === undefined ? deal.listingId : patch.listingId;
+        if (typeof listingId === 'string' && inventory.publishedListingId !== listingId)
+          throw new BadRequestException('Inventory and listing must refer to the same property');
+      }
+      const privacyInventoryIds = [
+        ...new Set([
+          ...(await this.documents.scopeIds(deal, tx)),
+          ...(await this.documents.scopeIds(
+            {
+              ...deal,
+              inventoryId: typeof effectiveInventoryId === 'string' ? effectiveInventoryId : null,
+              listingId: typeof patch.listingId === 'string' || patch.listingId === null ? patch.listingId : deal.listingId,
+            },
+            tx,
+          )),
+        ]),
+      ];
+      if (await this.documents.privacyRestricted({ ...deal, privacyInventoryIds }, user, tx)) {
+        delete patch.title;
+        delete patch.notes;
+      }
+      const updated = await tx.deal.update({ where: { id }, data: { ...patch, privacyInventoryIds, status: 'CANCELLED' } });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+          organizationId,
+          action: 'deal.cancel',
+          entity: 'Deal',
+          entityId: id,
+          meta: {
+            previousStatus: deal.status,
+            status: updated.status,
+            updatedFields: Object.entries(patch)
+              .filter(([key, value]) => key !== 'status' && value !== undefined)
+              .map(([key]) => key),
+            before: this.dealSnapshot(deal),
+            after: this.dealSnapshot(updated),
+            correctionReason: correctionReason ?? null,
+            reasonSource: correctionReason ? 'USER_PROVIDED' : 'LEGACY_CLIENT_NO_REASON',
+          },
+        },
+      });
+      return updated;
     });
   }
 }

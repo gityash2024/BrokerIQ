@@ -2,13 +2,12 @@ import { NativeProductTour } from '@/components/product-tour';
 import { workspaceIcon } from '@/lib/workspace-icon';
 import { AssistantMenuAction } from '@/components/assistant-menu-action';
 import { NativeFormContext } from '@/lib/native-form';
-import { NativeBackdrop } from '@/components/native-backdrop';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
-import { ChevronLeft, Languages, LogOut, Moon, MoreHorizontal, Sun, UserRound } from 'lucide-react-native';
+import { ArrowLeft, Languages, LogOut, Moon, MoreHorizontal, Sun, UserRound } from 'lucide-react-native';
 import { Button, Card, IconBtn, Sheet, Txt } from '@/ui';
 import { useTheme, useThemeMode } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
@@ -25,6 +24,7 @@ export function BrokerScreen({
   back = false,
   action,
   toolbar,
+  assistantInHeader = false,
 }: {
   title: string;
   subtitle?: string;
@@ -32,6 +32,7 @@ export function BrokerScreen({
   back?: boolean;
   action?: React.ReactNode;
   toolbar?: React.ReactNode;
+  assistantInHeader?: boolean;
 }) {
   const { c, isDark } = useTheme();
   const setMode = useThemeMode((s) => s.setMode);
@@ -49,6 +50,7 @@ export function BrokerScreen({
   const PageIcon = workspaceIcon(title);
   const { width, fontScale } = useWindowDimensions();
   const compact = width / Math.max(1, fontScale) < 600;
+  const showHeaderAssistant = assistantInHeader || (compact && !toolbar && ['/leads', '/kyc'].includes(path));
 
   const toggleTheme = () => {
     setMode(isDark ? 'light' : 'dark');
@@ -57,32 +59,30 @@ export function BrokerScreen({
   return (
     <NativeFormContext.Provider value>
       <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: c.bg }}>
-        <NativeBackdrop />
         <View
+          testID="workspace-header"
           style={{
             paddingHorizontal: 12,
-            paddingVertical: 4,
-            minHeight: 52,
+            paddingVertical: 10,
+            minHeight: 68,
             marginBottom: 0,
             flexDirection: 'row',
             flexWrap: 'nowrap',
             alignItems: 'center',
             gap: 8,
-            backgroundColor: isDark ? c.surface : '#F5F1FF',
-            borderBottomWidth: 1,
-            borderBottomColor: c.line,
+            backgroundColor: c.bg,
           }}
         >
           {back && (
-            <IconBtn accessibilityLabel="Back" onPress={() => goBack()} style={{ backgroundColor: 'transparent', flexShrink: 0 }}>
-              <ChevronLeft size={20} color={c.fg} />
+            <IconBtn accessibilityLabel="Back" onPress={() => goBack()} style={{ flexShrink: 0 }}>
+              <ArrowLeft size={22} color={c.fg} />
             </IconBtn>
           )}
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              {!back && <Image source={require('../../assets/splash-logo.png')} style={{ width: 26, height: 26, borderRadius: 7 }} />}
+              {!back && <Image source={require('../../assets/splash-logo.png')} style={{ width: 32, height: 32, borderRadius: 10 }} />}
               {back && !compact && <PageIcon size={22} color={c.brand} accessible={false} />}
-              <Txt v="h2" style={{ flex: 1, fontSize: back ? 17 : 19, lineHeight: 25 }} numberOfLines={1}>
+              <Txt v="h2" style={{ flex: 1, fontSize: back ? 18 : 22, lineHeight: back ? 24 : 28 }} numberOfLines={back ? 2 : 1}>
                 {title}
               </Txt>
             </View>
@@ -102,10 +102,10 @@ export function BrokerScreen({
             }}
           >
             {toolbar}
-            <NativeProductTour />
+            {showHeaderAssistant ? <AssistantMenuAction compact onOpen={() => setSettingsOpen(false)} /> : !compact ? <NativeProductTour /> : null}
             {!back && !toolbar && <NotificationBell />}
             {compact || back ? (
-              <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: 'transparent' }}>
+              <IconBtn accessibilityLabel="More options" onPress={() => setSettingsOpen(true)} style={{ backgroundColor: c.surface }}>
                 <MoreHorizontal size={20} color={c.fg} />
               </IconBtn>
             ) : (
@@ -114,12 +114,12 @@ export function BrokerScreen({
                   accessibilityLabel="Toggle Theme"
                   onPress={toggleTheme}
                   style={{
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: 12,
-                    backgroundColor: c.surface2,
+                    borderRadius: 24,
+                    backgroundColor: c.surface,
                     borderWidth: 1,
                     borderColor: c.line,
                   }}
@@ -130,12 +130,12 @@ export function BrokerScreen({
                   accessibilityLabel="Select Language"
                   onPress={() => setLangSheetOpen(true)}
                   style={{
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: 12,
-                    backgroundColor: c.surface2,
+                    borderRadius: 24,
+                    backgroundColor: c.surface,
                     borderWidth: 1,
                     borderColor: c.line,
                   }}
@@ -161,7 +161,7 @@ export function BrokerScreen({
                   </IconBtn>
                 )}
                 {platformMonitor && (
-                  <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: 'transparent' }}>
+                  <IconBtn accessibilityLabel="Log out" onPress={confirmLogout} style={{ backgroundColor: c.surface }}>
                     <LogOut size={18} color={c.fg} />
                   </IconBtn>
                 )}
@@ -230,10 +230,7 @@ export function BrokerScreen({
 export function NativeCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
   const { c } = useTheme();
   return (
-    <Card
-      onPress={onPress}
-      style={[{ padding: 12, gap: 8, borderRadius: 12, borderWidth: 1, borderColor: c.line, shadowOpacity: 0.025, backgroundColor: c.surface }, style]}
-    >
+    <Card onPress={onPress} style={[{ padding: 16, gap: 12, borderRadius: 22, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface }, style]}>
       {children}
     </Card>
   );

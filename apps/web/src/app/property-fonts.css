@@ -1,4 +1,4 @@
-/* Montserrat is bundled locally; Devanagari retains its existing native-script fallback. */
+/* Historical Montserrat assets remain for backwards compatibility. Inter owns the current UI. */
 @font-face {
   font-family: Montserrat;
   font-style: normal;
@@ -365,7 +365,7 @@
   size-adjust: 106.33%;
 }
 :root {
-  --font-inter: 'Montserrat', 'Inter Fallback';
-  --font-jakarta: 'Montserrat', 'Plus Jakarta Sans Fallback';
+  --font-inter: 'Inter', 'Inter Fallback';
+  --font-jakarta: 'Inter', 'Inter Fallback';
   --font-deva: 'Noto Sans Devanagari', 'Noto Sans Devanagari Fallback';
 }

@@ -3,10 +3,13 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
+import { summarizeCrmSamples, writeCrmLoadCheckpoint } from './crm-load-metrics';
 
 const loadEnabled = process.env.RUN_CRM_LOAD === 'true';
 const requestedSessions = process.env.CRM_LOAD_SESSIONS ?? '20';
@@ -31,6 +34,8 @@ const sessionCount = loadEnabled ? Number(requestedSessions) : 20;
     delegationId?: string;
   }[] = [];
   const stamp = randomUUID().slice(0, 8);
+  const runId = randomUUID();
+  const metricsPath = process.env.CRM_LOAD_METRICS_PATH || join(tmpdir(), `brokeriq-crm-metrics-${runId}.json`);
   const samples = { list: [] as number[], detail: [] as number[], mutation: [] as number[], refresh: [] as number[] };
   const failures = { list: 0, detail: 0, mutation: 0, refresh: 0 };
   let rounds = 0;
@@ -247,41 +252,51 @@ const sessionCount = loadEnabled ? Number(requestedSessions) : 20;
     );
     rounds++;
   }
-  const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.max(0, Math.ceil(values.length * p) - 1)] ?? null;
-  function report(kind: string, elapsedSeconds: number, cadence?: { maxGapSeconds: number }) {
-    const summary = Object.fromEntries(
-      Object.entries(samples).map(([key, values]) => [
-        key,
-        { requests: values.length, p50Ms: percentile(values, 0.5), p95Ms: percentile(values, 0.95), maxMs: values.length ? Math.max(...values) : null },
-      ]),
-    );
-    console.log(
-      JSON.stringify({
-        kind,
-        environment: 'ISOLATED_LOCAL_NEST_POSTGRESQL',
-        concurrentSessions: actors.length,
-        rounds,
-        elapsedSeconds,
-        summary,
-        cadence,
-        failures,
-        sharing: {
-          halfGrants: actors.length - 1,
-          sectorExpiryCases: actors.filter((actor) => actor.override === 'EXPIRE').length,
-          sectorRevokeCases: actors.filter((actor) => actor.override === 'REVOKE').length,
-          fallbackApplied: sectorFallback,
-        },
-        clientAddressModel: sessionCount > 20 ? 'DISTINCT_TEST_NET_CLIENTS_BEHIND_CONFIGURED_PROXY' : 'SHARED_LOOPBACK',
-        stagingAcceptance: false,
-        providerOrDeviceAcceptance: false,
-      }),
-    );
-    expect(percentile(samples.list, 0.95)).toBeLessThanOrEqual(1000);
-    expect(percentile(samples.detail, 0.95)).toBeLessThanOrEqual(2000);
-    expect(percentile(samples.mutation, 0.95)).toBeLessThanOrEqual(2000);
+  function metrics(kind: string, elapsedSeconds: number, cadence?: { maxGapSeconds: number }) {
+    const summary = Object.fromEntries(Object.entries(samples).map(([key, values]) => [key, summarizeCrmSamples(values)]));
+    return {
+      runId,
+      kind,
+      environment: 'ISOLATED_LOCAL_NEST_POSTGRESQL',
+      concurrentSessions: actors.length,
+      rounds,
+      elapsedSeconds,
+      summary,
+      cadence,
+      failures,
+      sharing: {
+        halfGrants: actors.length - 1,
+        sectorExpiryCases: actors.filter((actor) => actor.override === 'EXPIRE').length,
+        sectorRevokeCases: actors.filter((actor) => actor.override === 'REVOKE').length,
+        fallbackApplied: sectorFallback,
+      },
+      clientAddressModel: sessionCount > 20 ? 'DISTINCT_TEST_NET_CLIENTS_BEHIND_CONFIGURED_PROXY' : 'SHARED_LOOPBACK',
+      stagingAcceptance: false,
+      providerOrDeviceAcceptance: false,
+    };
+  }
+  async function checkpoint(
+    kind: string,
+    state: 'RUNNING' | 'REPORTING' | 'COMPLETED' | 'FAILED',
+    elapsedSeconds: number,
+    cadence?: { maxGapSeconds: number },
+  ) {
+    const payload = metrics(kind, elapsedSeconds, cadence);
+    const path = kind === 'CRM_LOAD' ? `${metricsPath}.load.json` : metricsPath;
+    await writeCrmLoadCheckpoint(path, { ...payload, state, capturedAt: new Date().toISOString(), rawSamples: samples });
+    return payload;
+  }
+  async function report(kind: string, elapsedSeconds: number, cadence?: { maxGapSeconds: number }) {
+    // Persist raw measurements before console formatting or final acceptance assertions.
+    const payload = await checkpoint(kind, 'REPORTING', elapsedSeconds, cadence);
+    console.log(JSON.stringify(payload));
+    expect(payload.summary.list.p95Ms).toBeLessThanOrEqual(1000);
+    expect(payload.summary.detail.p95Ms).toBeLessThanOrEqual(2000);
+    expect(payload.summary.mutation.p95Ms).toBeLessThanOrEqual(2000);
   }
   it('measures populated list/detail/save requests and checks current Agent ownership under concurrency', async () => {
     const started = performance.now();
+    let workloadPassed = false;
     try {
       for (let n = 0; n < 5; n++) {
         if (n === 2) await endSectorOverrides();
@@ -305,8 +320,15 @@ const sessionCount = loadEnabled ? Number(requestedSessions) : 20;
           assignedToId: actor.id,
         });
       expect(Object.values(failures).every((count) => count === 0)).toBe(true);
+      workloadPassed = true;
     } finally {
-      report('CRM_LOAD', (performance.now() - started) / 1000);
+      let reportPassed = false;
+      try {
+        await report('CRM_LOAD', (performance.now() - started) / 1000);
+        reportPassed = true;
+      } finally {
+        await checkpoint('CRM_LOAD', workloadPassed && reportPassed ? 'COMPLETED' : 'FAILED', (performance.now() - started) / 1000);
+      }
     }
   }, 120_000);
 
@@ -321,20 +343,32 @@ const sessionCount = loadEnabled ? Number(requestedSessions) : 20;
       let maxGapMs = 0;
       let nextWrite = 0,
         nextRefresh = 0;
-      do {
-        const elapsed = performance.now() - started;
-        await round(elapsed >= nextWrite, elapsed >= nextRefresh);
-        if (elapsed >= nextWrite) nextWrite = elapsed + 60_000;
-        if (elapsed >= nextRefresh) nextRefresh = elapsed + 600_000;
-        // Preserve production per-IP throttles and a measured ten-second cadence.
-        await new Promise((resolve) => setTimeout(resolve, 10_000));
-        const wallTime = Date.now();
-        maxGapMs = Math.max(maxGapMs, wallTime - previousWallTime);
-        previousWallTime = wallTime;
-      } while (performance.now() - started < 7200_000);
-      report('CRM_TWO_HOUR_SOAK', (performance.now() - started) / 1000, { maxGapSeconds: maxGapMs / 1000 });
-      expect(rounds).toBeGreaterThanOrEqual(600);
-      expect(maxGapMs).toBeLessThanOrEqual(30_000);
+      let nextCheckpoint = 0;
+      let completed = false;
+      try {
+        await checkpoint('CRM_TWO_HOUR_SOAK', 'RUNNING', 0, { maxGapSeconds: 0 });
+        do {
+          const elapsed = performance.now() - started;
+          await round(elapsed >= nextWrite, elapsed >= nextRefresh);
+          if (elapsed >= nextWrite) nextWrite = elapsed + 60_000;
+          if (elapsed >= nextRefresh) nextRefresh = elapsed + 600_000;
+          // Preserve production per-IP throttles and a measured ten-second cadence.
+          await new Promise((resolve) => setTimeout(resolve, 10_000));
+          const wallTime = Date.now();
+          maxGapMs = Math.max(maxGapMs, wallTime - previousWallTime);
+          previousWallTime = wallTime;
+          if (performance.now() - started >= nextCheckpoint) {
+            await checkpoint('CRM_TWO_HOUR_SOAK', 'RUNNING', (performance.now() - started) / 1000, { maxGapSeconds: maxGapMs / 1000 });
+            nextCheckpoint = performance.now() - started + 60_000;
+          }
+        } while (performance.now() - started < 7200_000);
+        await report('CRM_TWO_HOUR_SOAK', (performance.now() - started) / 1000, { maxGapSeconds: maxGapMs / 1000 });
+        expect(rounds).toBeGreaterThanOrEqual(600);
+        expect(maxGapMs).toBeLessThanOrEqual(30_000);
+        completed = true;
+      } finally {
+        await checkpoint('CRM_TWO_HOUR_SOAK', completed ? 'COMPLETED' : 'FAILED', (performance.now() - started) / 1000, { maxGapSeconds: maxGapMs / 1000 });
+      }
     },
     7320_000,
   );

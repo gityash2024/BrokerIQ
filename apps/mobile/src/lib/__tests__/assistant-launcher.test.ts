@@ -5,9 +5,23 @@ const modules = { ...defaultModulePolicies(), assistant: { state: 'ACTIVE' as co
 const admin = { id: 'actor', role: 'BROKER_ADMIN' } as AuthUser;
 
 it('keeps editing fields clear and retains the floating entry on workspace browse screens', () => {
-  for (const path of ['/inventory-edit', '/requirement-edit', '/team-invite', '/owner-property-edit', '/team-member/member/permissions'])
+  for (const path of [
+    '/inventory-edit',
+    '/requirement-edit',
+    '/team-invite',
+    '/owner-property-edit',
+    '/team-member/member/permissions',
+    '/inventory',
+    '/leads',
+    '/kyc',
+    '/deals',
+    '/deals/new',
+    '/deals/deal-id',
+    '/invoices',
+    '/invoices/new',
+  ])
     expect(nativeAssistantUsesMenu(path)).toBe(true);
-  for (const path of ['/inventory', '/dashboard', '/leads']) expect(nativeAssistantUsesMenu(path)).toBe(false);
+  for (const path of ['/dashboard', '/inventory/property-id']) expect(nativeAssistantUsesMenu(path)).toBe(false);
 });
 it('preserves loading, module and member permission restrictions for both entry points', () => {
   expect(nativeAssistantEnabled(admin, { loaded: false, modules: modules as any }, '/inventory-edit')).toBe(false);

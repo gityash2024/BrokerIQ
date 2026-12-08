@@ -3,13 +3,21 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { phoneSchema } from '@brokeriq/shared';
+import {
+  phoneSchema,
+  invoicePaymentClaimSchema,
+  invoicePaymentReasonSchema,
+  invoicePaymentVerifySchema,
+  invoicePaymentProofUploadSchema,
+} from '@brokeriq/shared';
 import { InvoicesService } from './invoices.service';
 import { CurrentUser, Public, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { requireOrg } from '../../common/utils';
+import { renderKyc } from '../../core/media/kyc-render';
 
 const invoiceSchema = z.object({
+  useLeadContactDefaults: z.boolean().optional(),
   dealId: z.string().optional().nullable(),
   leadId: z.string().optional().nullable(),
   clientName: z.string().trim().max(80).default(''),
@@ -73,12 +81,14 @@ export class InvoicesController {
     @Body(
       new ZodPipe(
         z.object({
+          expectedUpdatedAt: z.string().datetime().optional(),
           status: z.enum(['SENT', 'PAID', 'CANCELLED']).optional(),
           paidMode: z.string().max(30).optional().nullable(),
           paidRef: z.string().max(80).optional().nullable(),
           paidAt: z.coerce.date().optional().nullable(),
           dueDate: z.coerce.date().optional().nullable(),
           notes: z.string().max(1000).optional().nullable(),
+          reason: z.string().trim().max(500).optional(),
         }),
       ),
     )
@@ -92,6 +102,103 @@ export class InvoicesController {
   @Post('broker/invoices/:id/send')
   send(@CurrentUser() user: RequestUser, @Param('id') id: string) {
     return this.svc.send(user, id);
+  }
+
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/invoices/:id/payments')
+  payments(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.svc.paymentHistory(user, id);
+  }
+
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Post('broker/invoices/:id/payment-proof-upload')
+  proofUpload(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(invoicePaymentProofUploadSchema)) body: z.infer<typeof invoicePaymentProofUploadSchema>,
+  ) {
+    return this.svc.proofUpload(user, id, body.contentType);
+  }
+
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Post('broker/invoices/:id/payments')
+  claim(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(invoicePaymentClaimSchema)) body: z.infer<typeof invoicePaymentClaimSchema>,
+  ) {
+    return this.svc.claimPayment(user, id, body);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invoices/:id/payments/:paymentId/verify')
+  verify(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+    @Body(new ZodPipe(invoicePaymentVerifySchema)) body: z.infer<typeof invoicePaymentVerifySchema>,
+  ) {
+    return this.svc.reviewPayment(user, id, paymentId, 'verify', body.reason);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invoices/:id/payments/:paymentId/reject')
+  reject(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+    @Body(new ZodPipe(invoicePaymentReasonSchema)) body: z.infer<typeof invoicePaymentReasonSchema>,
+  ) {
+    return this.svc.reviewPayment(user, id, paymentId, 'reject', body.reason);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invoices/:id/payments/:paymentId/void')
+  void(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+    @Body(new ZodPipe(invoicePaymentReasonSchema)) body: z.infer<typeof invoicePaymentReasonSchema>,
+  ) {
+    return this.svc.reviewPayment(user, id, paymentId, 'void', body.reason);
+  }
+
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/invoices/:id/payments/:paymentId/proof')
+  async proof(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+    @Query('render') render: string | undefined,
+    @Query('page') page: string | undefined,
+    @Res() res: Response,
+  ) {
+    const file = await this.svc.paymentProof(user, id, paymentId);
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (render === 'page') return res.json(await renderKyc(file, page));
+    res.setHeader('Content-Type', file.contentType);
+    res.setHeader('Content-Length', file.body.length);
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    return res.end(file.body);
+  }
+
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/invoices/:id/reminders')
+  reminders(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.svc.reminderHistory(user, id);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invoices/:id/reminders/:attemptId/review')
+  reviewReminder(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('attemptId') attemptId: string,
+    @Body(new ZodPipe(z.object({ outcome: z.enum(['CONFIRMED_SENT', 'CONFIRMED_NOT_SENT']), reason: z.string().trim().min(3).max(500) }).strict()))
+    body: { outcome: 'CONFIRMED_SENT' | 'CONFIRMED_NOT_SENT'; reason: string },
+  ) {
+    return this.svc.reviewReminder(user, id, attemptId, body.outcome, body.reason);
   }
 
   // ------------------------------------------------------------------ public client page
@@ -111,9 +218,10 @@ export class InvoicesController {
 
   @Public()
   @Get('public/invoices/:token/pdf')
-  async pdf(@Param('token') token: string, @Res() res: Response) {
+  async pdf(@Param('token') token: string, @Res() res: Response, @Query('lang') language?: string) {
+    const buffer = await this.svc.pdf(token, language);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="invoice.pdf"`);
-    res.send(await this.svc.pdf(token));
+    res.send(buffer);
   }
 }

@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-12-08T05:50:48.199034+00:00",
+  "environment": "ISOLATED_LOOPBACK_POSTGRESQL",
+  "BROKER_FIRST": true,
+  "approvedPolicy": "Half retains amount/status/payment reporting and authorized legacy whole-paid; contacts/free text/proofs/new public sharing hidden; existing Admin/client payment links retained unchanged",
+  "privacyCasesPassed": 6,
+  "combinedSuitesPassed": 4,
+  "combinedTestsPassed": 52,
+  "providerSends": false,
+  "deployed": false,
+  "physicalDevice": false,
+  "checks": [
+    "List/paginated list/get/create/update projections strip publicToken/link and mask client contacts, free text, custom payment mode",
+    "Plain payment report and idempotent replay remain PENDING without reducing outstanding; legacyPaid balance/status behavior retained",
+    "Hidden notes and existing paid-reference echoes never overwrite stored originals",
+    "Proof upload/read/attachment/send deny before outbound providers under Half or lacking Full",
+    "Sector Full overrides Half only while active; expiry/revoke and retained historical property scopes rechecked",
+    "Delegated finance reviewer verify/reject/void responses including idempotent paths mask references/reasons; amount integrity unchanged",
+    "Existing client publicView/UPI/PDF remain valid and actual publicToken never rotated"
+  ],
+  "sourceSha256": {
+    "apps/api/src/modules/invoices/invoices.service.ts": "87b0ff11a0c9a5f0614bc29d9c7d3f460de33f6b0fbc366dfe8ac88a6208c303",
+    "apps/api/src/modules/invoices/invoices.module.ts": "290c48a65328c3e14f3315c12c6883ef98971040adf080b4c1b8940b8cf924c0",
+    "apps/api/src/modules/leads/leads.module.ts": "7e1d0d602318eecfbe9f8cf7998225e12ad253926128f9347caf9c9e3d6a3588",
+    "apps/api/src/modules/leads/deal-documents.service.ts": "69fdac6b407d680408dd155d61ea05eac72d5fec9f11fa24e16b26401df80a33",
+    "apps/api/test/invoice-property-privacy.e2e-spec.ts": "1f058efcc68b382701d38c53017369609c5f5bde631f5ba5c8c7867eac1dd191"
+  }
+}

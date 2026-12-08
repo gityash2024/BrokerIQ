@@ -1,0 +1,105 @@
+{
+  "state": "THREE_NATIVE_PREVIEWS_USER_APPROVED",
+  "nativeTests": {
+    "suites": 54,
+    "passed": 292
+  },
+  "sharedTestsPassed": 155,
+  "nativeTypecheck": "PASS",
+  "controlsBoundsEvidence": "compact-control-bounds.json",
+  "preservationEvidence": "compact-screen-actions.md",
+  "deployed": false,
+  "physicalDeviceAccepted": false,
+  "reviewedBy": "ROOT_SOURCE_AND_ACTUAL_EMULATOR_RENDER; INDEPENDENT_SUBAGENT_REVIEW_UNAVAILABLE_DUE_TO_WORKSPACE_CREDITS",
+  "scope": "Compact existing native Inventory/Leads/KYC and property correction, not whole product completion",
+  "captures": [
+    {
+      "image": "native-inventory-density-360-dark.png",
+      "metadata": "native-inventory-density-360-dark.metadata.json",
+      "widthDp": 360,
+      "fontScale": 1,
+      "language": "en",
+      "theme": "dark",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:26:07Z",
+      "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f"
+    },
+    {
+      "image": "native-leads-density-360-dark.png",
+      "metadata": "native-leads-density-360-dark.metadata.json",
+      "widthDp": 360,
+      "fontScale": 1,
+      "language": "en",
+      "theme": "dark",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:26:35Z",
+      "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f"
+    },
+    {
+      "image": "native-kyc-density-360-dark.png",
+      "metadata": "native-kyc-density-360-dark.metadata.json",
+      "widthDp": 360,
+      "fontScale": 1,
+      "language": "en",
+      "theme": "dark",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:38:22Z",
+      "sourceRevision": "working-tree:e9371d4c0250853a4ed6ee7c3b18b343635500ad01357bf0ff159b86f37d6bd0"
+    },
+    {
+      "image": "native-inventory-density-320-light.png",
+      "metadata": "native-inventory-density-320-light.metadata.json",
+      "widthDp": 320,
+      "fontScale": 1,
+      "language": "en",
+      "theme": "light",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:28:33Z",
+      "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f"
+    },
+    {
+      "image": "native-kyc-density-320-hi-large.png",
+      "metadata": "native-kyc-density-320-hi-large.metadata.json",
+      "widthDp": 320,
+      "fontScale": 1.2999999523162842,
+      "language": "hi",
+      "theme": "light",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:37:41Z",
+      "sourceRevision": "working-tree:e9371d4c0250853a4ed6ee7c3b18b343635500ad01357bf0ff159b86f37d6bd0"
+    },
+    {
+      "image": "native-leads-density-412-ur.png",
+      "metadata": "native-leads-density-412-ur.metadata.json",
+      "widthDp": 412,
+      "fontScale": 1,
+      "language": "ur",
+      "theme": "light",
+      "navigation": "ACTUAL_NATIVE_TAB_TAP",
+      "capturedAt": "2026-12-08T02:29:04Z",
+      "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f"
+    },
+    {
+      "image": "native-property-final-360.png",
+      "metadata": "native-property-final-360.metadata.json",
+      "widthDp": 360,
+      "fontScale": 1,
+      "language": "en",
+      "theme": "light",
+      "navigation": "ACTUAL_INVENTORY_TAB_THEN_ISOLATED_QA_PROPERTY_ROUTE",
+      "capturedAt": "2026-12-08T02:31:59Z",
+      "sourceRevision": "working-tree:95ac601a46f7495aa9b3405b667948c438645961b87642a13f05c0fefa53ef4f"
+    }
+  ],
+  "largeFontKycStatus": "RECAPTURED_FULL_STATUS_VISIBLE_320DP_130PCT_HINDI",
+  "remainingUiFindings": [
+    "320dp/130% font bottom navigation long-label wrapping; shared navigation acceptance pending",
+    "Some KYC reminder explanatory text remains English; whole-product localization acceptance pending"
+  ],
+  "userApproval": {
+    "date": "2026-12-08",
+    "message": "These screens looking fine. Continue your work and move on next module to completion for the master plan and product.",
+    "scope": ["native-inventory-density-360-dark.png", "native-leads-density-360-dark.png", "native-kyc-density-360-dark.png"],
+    "excludes": ["Unreviewed property and sharing revisions", "Whole-product or all-language acceptance", "Physical-device and release verification"]
+  }
+}

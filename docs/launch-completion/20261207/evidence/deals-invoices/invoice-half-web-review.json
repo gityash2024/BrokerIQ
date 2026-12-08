@@ -1,0 +1,14 @@
+{
+  "environment": "ISOLATED_HALF_ACCESS_UI_FIXTURE",
+  "screens": ["1440", "390"],
+  "sharingControlsLocked": true,
+  "proofUploadLocked": true,
+  "plainReportingWorks": true,
+  "reportStatus": "PENDING",
+  "paidAmountUnchanged": true,
+  "adminOriginalAndExistingClientTokenPreserved": true,
+  "errors": [],
+  "blockedUnexpectedWrites": 0,
+  "capturedAt": "2026-12-08T05:52:24.175Z",
+  "deployed": false
+}

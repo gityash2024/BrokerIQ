@@ -4,7 +4,7 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { ConnectProfile } from './connect-profile';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
@@ -25,6 +25,8 @@ import {
   ShieldCheck,
   FileText,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   type LucideIcon,
 } from 'lucide-react';
 import { timeAgo, type NotificationsResponse } from '@brokeriq/shared';
@@ -76,19 +78,6 @@ function isActive(pathname: string, item: NavItem, search: URLSearchParams) {
 }
 
 function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
-  if (item.iconGradient && item.icon) {
-    return (
-      <div
-        className={cn(
-          'relative size-7 shrink-0 flex items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-110 shadow-sm',
-          `bg-gradient-to-br ${item.iconGradient} text-white ${item.iconShadow || ''}`,
-          active ? 'ring-2 ring-brand-500/40 shadow-md scale-105' : 'opacity-90 group-hover:opacity-100',
-        )}
-      >
-        <item.icon className="size-4 text-white stroke-[2.2] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" />
-      </div>
-    );
-  }
   if (item.iconImage) {
     return (
       <div
@@ -107,9 +96,9 @@ function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
     );
   }
   if (item.icon) {
-    return <item.icon className={cn('relative size-[18px]', active ? 'text-brand-600 dark:text-brand-300' : 'text-subtle group-hover:text-fg')} />;
+    return <item.icon aria-hidden="true" className={cn('panel-nav-icon relative size-[21px] shrink-0 stroke-[1.9]', active && 'is-active')} />;
   }
-  return <Building2 className={cn('relative size-[18px] shrink-0', active ? 'text-brand-600 dark:text-brand-300' : 'text-subtle')} />;
+  return <Building2 aria-hidden="true" className="panel-nav-icon relative size-[21px] shrink-0 stroke-[1.9]" />;
 }
 
 function NavEntry({
@@ -121,6 +110,8 @@ function NavEntry({
   role,
   searching,
   discovery,
+  railCollapsed,
+  onExpand,
 }: {
   item: NavItem;
   pathname: string;
@@ -130,6 +121,8 @@ function NavEntry({
   role?: string;
   searching?: boolean;
   discovery?: boolean;
+  railCollapsed?: boolean;
+  onExpand?: () => void;
 }) {
   const allowedChildren = (item.children ?? []).filter(
     (child) =>
@@ -141,7 +134,7 @@ function NavEntry({
 
   const hasChildren = allowedChildren.length > 0;
   const hasActiveChild = allowedChildren.some((child) => isActive(pathname, child, query));
-  const isSelfActive = !item.children?.some((child) => child.activeQuery) && isActive(pathname, item, query);
+  const isSelfActive = isActive(pathname, item, query) && (!item.children?.some((child) => child.activeQuery) || pathname !== item.href.split('?')[0]);
   const isItemActive = isSelfActive || hasActiveChild;
 
   // Automatically open/expand if current pathname matches any child's href
@@ -168,6 +161,7 @@ function NavEntry({
           } else onNavigate?.();
         }}
         aria-current={isSelfActive ? 'page' : undefined}
+        data-active={isSelfActive || undefined}
         className={cn(
           'panel-nav-entry group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
           isSelfActive ? 'text-brand-700 dark:text-white' : 'text-muted hover:bg-surface-2 hover:text-fg',
@@ -195,7 +189,13 @@ function NavEntry({
         type="button"
         aria-label={item.label}
         title={item.label}
-        onClick={() => setIsOpen((prev) => !prev)}
+        data-active={isItemActive || undefined}
+        onClick={() => {
+          if (railCollapsed && window.matchMedia('(min-width: 1024px)').matches) {
+            onExpand?.();
+            setIsOpen(true);
+          } else setIsOpen((prev) => !prev);
+        }}
         aria-expanded={!!(isOpen || searching)}
         className={cn(
           'panel-nav-entry group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition text-left select-none',
@@ -268,7 +268,7 @@ function NavEntry({
   );
 }
 
-function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
+function Nav({ groups, onNavigate, railCollapsed, onExpand }: { groups: NavGroup[]; onNavigate?: () => void; railCollapsed?: boolean; onExpand?: () => void }) {
   const pathname = usePathname();
   const query = useSearchParams();
   const baseConfig = useConfig();
@@ -308,6 +308,9 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
           aria-label="Find a module or tool"
           placeholder="Find a module or tool"
           value={search}
+          onFocus={() => {
+            if (railCollapsed && window.matchMedia('(min-width: 1024px)').matches) onExpand?.();
+          }}
           onChange={(e) => setSearch(e.target.value)}
           className="h-10 w-full rounded-xl border border-line bg-surface-2 pl-9 pr-3 text-xs outline-none focus:border-brand-500"
         />
@@ -327,6 +330,8 @@ function Nav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => vo
                 role={role}
                 searching={!!term}
                 discovery={discovery}
+                railCollapsed={railCollapsed}
+                onExpand={onExpand}
               />
             ))}
           </div>
@@ -364,13 +369,17 @@ function MobileWorkspaceShortcuts({ groups, onNavigate }: { groups: NavGroup[]; 
   const config = delegated ? { ...baseConfig, modules: delegatedModulePolicies(baseConfig.modules, actor.delegatedPermissions ?? []) } : baseConfig;
   const role = delegated ? 'BROKER_ADMIN' : actor?.role;
   const discovery = ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(actor?.role ?? '');
-  const shortcuts = groups.flatMap((group) => group.items).filter((item) => {
-    if (item.accessReason || !isGateOpen(config, item.flag)) return false;
-    if (discovery) return true;
-    const module = moduleForPath(item.href);
-    return (!module || moduleAllowed(config.modules, module, role ?? '')) &&
-      (!item.roles || role === 'SUPER_ADMIN' || (!!role && item.roles.includes(role)));
-  });
+  const shortcuts = groups
+    .flatMap((group) => group.items)
+    .filter((item) => {
+      if (item.accessReason || !isGateOpen(config, item.flag)) return false;
+      if (discovery) return true;
+      const targetModule = moduleForPath(item.href);
+      return (
+        (!targetModule || moduleAllowed(config.modules, targetModule, role ?? '')) &&
+        (!item.roles || role === 'SUPER_ADMIN' || (!!role && item.roles.includes(role)))
+      );
+    });
 
   if (!shortcuts.length) return null;
   return (
@@ -387,7 +396,9 @@ function MobileWorkspaceShortcuts({ groups, onNavigate }: { groups: NavGroup[]; 
               aria-label={item.label}
               className={cn(
                 'flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
-                active ? 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-600 dark:bg-brand-500/15 dark:text-brand-300' : 'border-line bg-surface-2 text-muted hover:border-brand-200 hover:text-fg',
+                active
+                  ? 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-600 dark:bg-brand-500/15 dark:text-brand-300'
+                  : 'border-line bg-surface-2 text-muted hover:border-brand-200 hover:text-fg',
               )}
             >
               <NavIcon item={item} active={!!active} />
@@ -422,7 +433,10 @@ export function NotificationsBell({ href }: { href: string }) {
   };
   return (
     <DM.Root>
-      <DM.Trigger className="relative grid size-10 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg" aria-label="Notifications">
+      <DM.Trigger
+        className="panel-topbar-control relative grid size-10 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg"
+        aria-label="Notifications"
+      >
         <Bell className="size-5" />
         {unread > 0 && (
           <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
@@ -493,8 +507,51 @@ export function PanelShell({
   const { user, logout } = useAuth();
   const { app } = useConfig();
   const [open, setOpen] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const accountHref = user?.role === 'SUPER_ADMIN' ? '/admin/settings/app' : user?.role === 'USER' ? '/user/account/profile' : '/broker/settings';
+  const sidebarPreference = `biq.sidebar.${user?.id ?? 'guest'}.${user?.organization?.id ?? 'platform'}.${title}`;
   const pathname = usePathname();
+  useEffect(() => {
+    try {
+      setRailCollapsed(localStorage.getItem(sidebarPreference) === 'collapsed');
+    } catch {
+      setRailCollapsed(false);
+    }
+  }, [sidebarPreference]);
+  const toggleSidebar = () =>
+    setRailCollapsed((previous) => {
+      const next = !previous;
+      try {
+        localStorage.setItem(sidebarPreference, next ? 'collapsed' : 'expanded');
+      } catch {}
+      return next;
+    });
+  const expandSidebar = useCallback(() => {
+    setRailCollapsed(false);
+    try {
+      localStorage.setItem(sidebarPreference, 'expanded');
+    } catch {}
+  }, [sidebarPreference]);
+  const focusWorkspaceSearch = useCallback(() => {
+    expandSidebar();
+    if (window.innerWidth < 1024 && !document.querySelector('.panel-topbar-search input')) setOpen(true);
+    window.setTimeout(() => {
+      const selector =
+        window.innerWidth < 1024 ? '.panel-drawer input[aria-label="Find a module or tool"]' : '.panel-sidebar input[aria-label="Find a module or tool"]';
+      (document.querySelector<HTMLInputElement>('.panel-topbar-search input') ?? document.querySelector<HTMLInputElement>(selector))?.focus();
+    }, 80);
+  }, [expandSidebar]);
+  useEffect(() => {
+    const searchKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        focusWorkspaceSearch();
+      }
+    };
+    window.addEventListener('keydown', searchKey);
+    return () => window.removeEventListener('keydown', searchKey);
+  }, [focusWorkspaceSearch]);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -502,7 +559,7 @@ export function PanelShell({
     <div className="panel-sidebar-body flex h-full flex-col">
       <div className="panel-brand flex h-16 items-center gap-2 px-4">
         <Link aria-label="BrokerIQ home" href={user?.role === 'SUPER_ADMIN' ? '/admin' : user?.role === 'USER' ? '/user/account' : '/broker'}>
-          <Logo name={app.siteName} className="text-lg" />
+          <Logo light name={app.siteName} className="text-xl font-bold" />
         </Link>
         <Badge tone={accent === 'dark' ? 'danger' : 'brand'} className="ml-auto text-[10px]">
           {title}
@@ -510,13 +567,13 @@ export function PanelShell({
       </div>
       <div className="panel-nav-scroll flex-1 overflow-y-auto px-3 py-4">
         <Suspense>
-          <Nav groups={groups} onNavigate={() => setOpen(false)} />
+          <Nav groups={groups} onNavigate={() => setOpen(false)} railCollapsed={railCollapsed} onExpand={expandSidebar} />
         </Suspense>
       </div>
       {footer}
       <div className="panel-settings border-t border-line px-3 pt-2">
         <Link
-          href={user?.role === 'SUPER_ADMIN' ? '/admin/settings/app' : user?.role === 'USER' ? '/user/account/profile' : '/broker/settings'}
+          href={accountHref}
           aria-label={user?.role === 'BROKER_AGENT' ? 'My account' : 'Settings'}
           title={user?.role === 'BROKER_AGENT' ? 'My account' : 'Settings'}
           onClick={() => setOpen(false)}
@@ -545,7 +602,10 @@ export function PanelShell({
     </div>
   );
   return (
-    <div className={cn('workspace-shell min-h-dvh', ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && 'broker-workspace')}>
+    <div
+      data-sidebar={railCollapsed ? 'collapsed' : 'expanded'}
+      className={cn('workspace-shell min-h-dvh', ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && 'broker-workspace')}
+    >
       <aside aria-label="Workspace sidebar" className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden border-r lg:block">
         {sidebar}
       </aside>
@@ -557,12 +617,37 @@ export function PanelShell({
           <button className="rounded-xl p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Menu">
             <Menu className="size-5" />
           </button>
-          <div className="min-w-0 flex-1">{headerExtra}</div>
+          <button
+            type="button"
+            className="panel-collapse-control panel-topbar-control hidden lg:grid"
+            onClick={toggleSidebar}
+            aria-label={railCollapsed ? 'Expand workspace navigation' : 'Collapse workspace navigation'}
+            aria-expanded={!railCollapsed}
+          >
+            {railCollapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
+          </button>
+          <div className="panel-topbar-search min-w-0 flex-1">
+            {headerExtra ?? (
+              <button type="button" className="panel-search-launcher" aria-label="Find a module or tool" onClick={focusWorkspaceSearch}>
+                <Search className="size-5" />
+                <span>Find a module or tool</span>
+                <kbd>⌘ K</kbd>
+              </button>
+            )}
+          </div>
           <div id="workspace-assistant-slot" className="flex shrink-0 items-center" />
           <WorkspaceProductTour />
           <LanguagePicker />
           <ThemeToggle />
           <NotificationsBell href={notificationsHref} />
+          <Link
+            href={accountHref}
+            aria-label="My account"
+            className="panel-topbar-account hidden shrink-0 rounded-full sm:block"
+            title={user?.name ?? 'My account'}
+          >
+            <Avatar name={user?.name} src={user?.avatarUrl} size={40} />
+          </Link>
         </header>
         <Suspense>
           <MobileWorkspaceShortcuts groups={groups} onNavigate={() => setOpen(false)} />
@@ -618,11 +703,8 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <div className="workspace-page-header mb-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-200/50 bg-brand-100/60 text-brand-700 dark:border-brand-700/40 dark:bg-brand-900/40 dark:text-brand-300"
-        >
-          <Icon className="size-5" />
+        <span aria-hidden="true" className="workspace-icon-tile">
+          <Icon className="size-6" />
         </span>
         <div className="min-w-0">
           <h1 className="[overflow-wrap:anywhere] font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>

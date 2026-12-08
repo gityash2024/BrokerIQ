@@ -27,7 +27,7 @@ export function LeadPicker({
   if (value)
     return (
       <div className="flex h-11 items-center justify-between rounded-xl border border-brand-300 bg-brand-50/50 px-3.5 text-sm dark:bg-brand-500/10">
-        <span className="font-semibold">
+        <span data-no-i18n className="font-semibold">
           {value.name || 'Lead'} <span className="font-normal text-muted">· {value.phone}</span>
         </span>
         <button type="button" onClick={() => onChange(null)} className="text-subtle hover:text-rose-600" aria-label="Clear">
@@ -51,7 +51,12 @@ export function LeadPicker({
               className="flex w-full items-center justify-between gap-2 border-b border-line px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-surface-2"
             >
               <span>
-                <span className="font-semibold">{l.name || '—'}</span> <span className="text-muted">· {l.phone}</span>
+                <span data-no-i18n className="font-semibold">
+                  {l.name || '—'}
+                </span>{' '}
+                <span data-no-i18n className="text-muted">
+                  · {l.phone}
+                </span>
               </span>
               <StageBadge stage={l.stage} />
             </button>
@@ -92,7 +97,7 @@ export function ListingPicker({
     >
       <option value="">{placeholder}</option>
       {res.data?.items.map((l) => (
-        <option key={l.id} value={l.id}>
+        <option data-no-i18n key={l.id} value={l.id}>
           {l.title}
         </option>
       ))}
@@ -140,7 +145,7 @@ export function MultipleListingPicker({
                 checked={selected.has(item.id)}
                 onChange={() => onChange(selected.has(item.id) ? values.filter((v) => v.id !== item.id) : [...values, { id: item.id, title: item.title }])}
               />
-              {item.title}
+              <span data-no-i18n>{item.title}</span>
             </label>
           ))}
         {list.isPending && <p className="p-3 text-sm">Loading…</p>}
