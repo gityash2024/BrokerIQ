@@ -566,7 +566,16 @@ export class AuthService implements OnApplicationBootstrap {
       await this.linkReferral(created.id, input.ref);
       user = await this.findUser({ id: created.id });
     } else if (!user.emailVerified) {
-      await this.prisma.user.update({ where: { id: user.id }, data: { emailVerified: true, inviteEmailVerificationRequired: false } });
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerified: true,
+          inviteEmailVerificationRequired: false,
+          // An independent verified login must not activate a password chosen
+          // before the invited email owner proved their identity.
+          ...(this.pendingInviteEmailVerification(user) ? { passwordHash: null, sessionVersion: { increment: 1 } } : {}),
+        },
+      });
       user.emailVerified = true;
       user.inviteEmailVerificationRequired = false;
     }
@@ -617,6 +626,7 @@ export class AuthService implements OnApplicationBootstrap {
           googleId: user.googleId ?? payload.sub,
           emailVerified: true,
           inviteEmailVerificationRequired: false,
+          ...(this.pendingInviteEmailVerification(user) ? { passwordHash: null, sessionVersion: { increment: 1 } } : {}),
           avatarUrl: user.avatarUrl ?? payload.picture,
         },
         include: { organization: true },

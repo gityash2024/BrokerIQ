@@ -147,6 +147,29 @@ describe('Broker invite signup identity, atomicity and first-firm trial', () => 
     }
   });
 
+  it.each(['otp', 'google'] as const)('does not activate a pre-verification password when the recipient independently verifies through %s', async (method) => {
+    const address = email(`independent-proof-${method}`),
+      row = await invite(address);
+    await challenge(register(address, row.code));
+    const before = await db.user.findFirstOrThrow({ where: { email: address } });
+    if (method === 'otp') await createOtp(address);
+    const google = method === 'google' ? googleIdentity(address) : null;
+    try {
+      const result =
+        method === 'otp' ? await auth.verifyOtp({ email: address, code: '123456' }, meta) : await auth.google('isolated-independent-proof', undefined, meta);
+      expect(result.user.id).toBe(before.id);
+      const verified = await db.user.findUniqueOrThrow({ where: { id: before.id } });
+      expect(verified.emailVerified).toBe(true);
+      expect(verified.inviteEmailVerificationRequired).toBe(false);
+      expect(verified.passwordHash).toBeNull();
+      expect(verified.sessionVersion).toBe(before.sessionVersion + 1);
+      await expect(auth.login(address, password, meta)).rejects.toMatchObject({ status: 401 });
+      expect((await db.brokerInvite.findUniqueOrThrow({ where: { id: row.id } })).uses).toBe(1);
+    } finally {
+      google?.mockRestore();
+    }
+  });
+
   it.each(['password', 'otp', 'google'] as const)('rejects another email for a bound invite in the %s path without orphan records', async (method) => {
     const address = email(`wrong-${method}`),
       row = await invite(email(`right-${method}`));

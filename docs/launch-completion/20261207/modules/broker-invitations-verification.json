@@ -4,7 +4,7 @@
   "userScreenshotApproval": "PENDING",
   "fullApi": {
     "suitesPassed": 112,
-    "testsPassed": 922,
+    "testsPassed": 924,
     "suitesSkipped": 7,
     "testsSkipped": 38
   },
@@ -34,7 +34,8 @@
   "physicalDevice": "NOT_VERIFIED",
   "newSignedReleaseApk": "PENDING",
   "exactCommitCI": "PENDING_PUSH",
-  "brokerFirstInvitationTestsPassed": 27,
+  "brokerFirstInvitationTestsPassed": 29,
   "moduleLintErrors": 0,
-  "moduleLintWarnings": 0
+  "moduleLintWarnings": 0,
+  "authIdentityRecoveryTestsPassed": 44
 }
