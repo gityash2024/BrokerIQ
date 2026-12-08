@@ -24,8 +24,8 @@ const deliveryLabels = {
   UNCERTAIN: 'Email needs review',
 } as const;
 const invitationActionStyle = {
-  width: 44,
-  height: 44,
+  width: 48,
+  height: 48,
   borderRadius: 12,
   borderWidth: 0,
   elevation: 0,

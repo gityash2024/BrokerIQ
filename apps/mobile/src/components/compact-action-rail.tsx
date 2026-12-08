@@ -48,7 +48,7 @@ export function CompactActionRail({
           style={({ pressed }) => ({
             flexGrow: 1,
             minWidth: 56,
-            minHeight: inline ? 44 : 52,
+            minHeight: inline ? 48 : 52,
             flexDirection: inline ? 'row' : 'column',
             paddingHorizontal: 8,
             paddingVertical: 5,
