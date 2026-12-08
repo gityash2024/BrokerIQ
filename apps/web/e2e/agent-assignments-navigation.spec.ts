@@ -21,9 +21,13 @@ test('Back restores all assignment drill-throughs, pagination and dialog scroll'
     const task = { ...assigned, leadId: lead.id };
     await db.siteVisit.create({ data: { ...task, scheduledAt: new Date() } });
     await db.followUp.create({ data: { ...task, dueAt: new Date() } });
-    await db.followUp.createMany({ data: Array.from({ length: 38 }, (_, index) => ({
-      ...task, dueAt: new Date(Date.now() - (index + 1) * 60_000), note: 'Follow-up ' + (index + 1),
-    })) });
+    await db.followUp.createMany({
+      data: Array.from({ length: 38 }, (_, index) => ({
+        ...task,
+        dueAt: new Date(Date.now() - (index + 1) * 60_000),
+        note: 'Follow-up ' + (index + 1),
+      })),
+    });
     await page.goto('/login');
     await page.evaluate((value) => localStorage.setItem('biq.auth', JSON.stringify(value)), session);
     await page.goto('/broker');
@@ -61,7 +65,7 @@ test('Back restores all assignment drill-throughs, pagination and dialog scroll'
     await page.goBack();
     await expect(category).toHaveAttribute('aria-pressed', 'true');
     await expect(dialog.getByText('Page 2', { exact: true })).toBeVisible();
-    await expect.poll(async () => Math.abs(await scrollArea.evaluate((element) => element.scrollTop) - scrollBefore)).toBeLessThan(12);
+    await expect.poll(async () => Math.abs((await scrollArea.evaluate((element) => element.scrollTop)) - scrollBefore)).toBeLessThan(12);
     await page.goForward();
     await expect(page).toHaveURL((url) => url.pathname === '/broker/leads/' + lead.id);
     await page.goBack();

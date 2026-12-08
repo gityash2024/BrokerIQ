@@ -54,7 +54,10 @@ export function Switch({ checked, onCheckedChange, disabled, className, ...props
       checked={checked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
-      className={cn('relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 data-[state=checked]:bg-brand-600 disabled:opacity-50 dark:bg-slate-700', className)}
+      className={cn(
+        'relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 data-[state=checked]:bg-brand-600 disabled:opacity-50 dark:bg-slate-700',
+        className,
+      )}
     >
       <SwitchPrim.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow transition data-[state=checked]:translate-x-[22px]" />
     </SwitchPrim.Root>

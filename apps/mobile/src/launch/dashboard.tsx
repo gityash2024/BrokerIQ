@@ -205,10 +205,14 @@ function NativeMetric({ metric: m, index, compact = false, columns = 2 }: { metr
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>
-        <View style={{ padding: 6, backgroundColor: c.surface2, borderRadius: 8 }}><MetricIcon size={16} color={c.brand} /></View>
+        <View style={{ padding: 6, backgroundColor: c.surface2, borderRadius: 8 }}>
+          <MetricIcon size={16} color={c.brand} />
+        </View>
         <ArrowUpRight size={14} color={c.brand} />
       </View>
-      <Txt v="caption" color="muted" style={{ alignSelf: 'stretch', marginTop: 4 }}>{m.label}</Txt>
+      <Txt v="caption" color="muted" style={{ alignSelf: 'stretch', marginTop: 4 }}>
+        {m.label}
+      </Txt>
       <Txt v="h2" style={{ fontSize: 27, lineHeight: 34, marginTop: 6 }}>
         {m.value === null ? '—' : m.value.toLocaleString('en-IN')}
       </Txt>
@@ -223,7 +227,15 @@ export function useDashboardPeriod() {
   return { days, custom, applied, error };
 }
 
-export function NativeDashboard({ role, overview, period }: { role: 'broker' | 'user'; overview?: React.ReactNode; period?: ReturnType<typeof useDashboardPeriod> }) {
+export function NativeDashboard({
+  role,
+  overview,
+  period,
+}: {
+  role: 'broker' | 'user';
+  overview?: React.ReactNode;
+  period?: ReturnType<typeof useDashboardPeriod>;
+}) {
   const t = useT();
   const { c } = useTheme();
   const { user } = useAuth();
@@ -232,7 +244,12 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
   const metricColumns = contentWidth / Math.max(1, fontScale) >= 650 ? 4 : 2;
   const [periodOpen, setPeriodOpen] = useState(false);
   const localPeriod = useDashboardPeriod();
-  const { days: [days, setDays], custom: [custom, setCustom], applied: [applied, setApplied], error: [error, setError] } = period ?? localPeriod;
+  const {
+    days: [days, setDays],
+    custom: [custom, setCustom],
+    applied: [applied, setApplied],
+    error: [error, setError],
+  } = period ?? localPeriod;
   const query = applied ? new URLSearchParams(applied).toString() : 'days=' + days;
   const q = useQuery({
     queryKey: ['enterprise-native', role, user?.id, query],
@@ -248,42 +265,44 @@ export function NativeDashboard({ role, overview, period }: { role: 'broker' | '
         <Button size="sm" variant="secondary" title={applied ? 'Custom period' : `${days} days`} onPress={() => setPeriodOpen(true)} />
       </View>
       <Sheet open={periodOpen} onClose={() => setPeriodOpen(false)} title="Report period" footer={<Button title="Done" onPress={() => setPeriodOpen(false)} />}>
-        <Txt v="caption" color="muted">{role === 'broker' ? 'Your inventory, relationships and next actions.' : 'Your favourites, conversations and next visit.'}</Txt>
-      <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-        {['7', '30', '90'].map((v) => (
-          <Button
-            key={v}
-            size="sm"
-            variant={days === v && !applied ? 'primary' : 'secondary'}
-            title={v + ' days'}
-            onPress={() => {
-              setDays(v);
-              setApplied(null);
-              setShowCustom(false);
-            }}
-          />
-        ))}
-        <Button size="sm" variant="secondary" title="Custom" onPress={() => setShowCustom(!showCustom)} />
-      </View>
-      {showCustom && (
-        <View style={{ gap: 10 }}>
-          <Input dateMode="date" label="From (DD/MM/YYYY)" value={custom.from} onChangeText={(from) => setCustom({ ...custom, from })} />
-          <Input dateMode="date" label="To (DD/MM/YYYY)" value={custom.to} onChangeText={(to) => setCustom({ ...custom, to })} />
-          <Button
-            size="sm"
-            title="Apply dates"
-            onPress={() => {
-              const parsed = dashboardQuerySchema.safeParse(custom);
-              if (!parsed.success) setError(parsed.error.issues[0].message);
-              else {
-                setError('');
-                setApplied(custom);
-              }
-            }}
-          />
-          {!!error && <Txt color="danger">{error}</Txt>}
+        <Txt v="caption" color="muted">
+          {role === 'broker' ? 'Your inventory, relationships and next actions.' : 'Your favourites, conversations and next visit.'}
+        </Txt>
+        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+          {['7', '30', '90'].map((v) => (
+            <Button
+              key={v}
+              size="sm"
+              variant={days === v && !applied ? 'primary' : 'secondary'}
+              title={v + ' days'}
+              onPress={() => {
+                setDays(v);
+                setApplied(null);
+                setShowCustom(false);
+              }}
+            />
+          ))}
+          <Button size="sm" variant="secondary" title="Custom" onPress={() => setShowCustom(!showCustom)} />
         </View>
-      )}
+        {showCustom && (
+          <View style={{ gap: 10 }}>
+            <Input dateMode="date" label="From (DD/MM/YYYY)" value={custom.from} onChangeText={(from) => setCustom({ ...custom, from })} />
+            <Input dateMode="date" label="To (DD/MM/YYYY)" value={custom.to} onChangeText={(to) => setCustom({ ...custom, to })} />
+            <Button
+              size="sm"
+              title="Apply dates"
+              onPress={() => {
+                const parsed = dashboardQuerySchema.safeParse(custom);
+                if (!parsed.success) setError(parsed.error.issues[0].message);
+                else {
+                  setError('');
+                  setApplied(custom);
+                }
+              }}
+            />
+            {!!error && <Txt color="danger">{error}</Txt>}
+          </View>
+        )}
       </Sheet>
       {overview && !q.data && <View style={{ gap: 10 }}>{overview}</View>}
       {q.error && <ErrorView error={q.error} onRetry={() => q.refetch()} />}

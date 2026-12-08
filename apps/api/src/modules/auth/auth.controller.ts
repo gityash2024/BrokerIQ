@@ -44,7 +44,16 @@ export class AuthController {
   @HttpCode(200)
   @Post('login/select-role')
   selectRole(
-    @Body(new ZodPipe(z.object({ challenge: z.string().min(32).max(4096), role: z.enum(['SUPER_ADMIN', 'BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT', 'PROPERTY_OWNER', 'USER', 'MODERATOR', 'SUPPORT']) }).strict()))
+    @Body(
+      new ZodPipe(
+        z
+          .object({
+            challenge: z.string().min(32).max(4096),
+            role: z.enum(['SUPER_ADMIN', 'BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT', 'PROPERTY_OWNER', 'USER', 'MODERATOR', 'SUPPORT']),
+          })
+          .strict(),
+      ),
+    )
     body: { challenge: string; role: AuthUser['role'] },
     @Req() req: any,
   ) {
@@ -147,9 +156,7 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(200)
   @Post('connect-link/start')
-  startConnectLink(
-    @Body(new ZodPipe(z.object({ verifierHash: z.string().regex(/^[a-f0-9]{64}$/) }).strict())) body: { verifierHash: string },
-  ) {
+  startConnectLink(@Body(new ZodPipe(z.object({ verifierHash: z.string().regex(/^[a-f0-9]{64}$/) }).strict())) body: { verifierHash: string }) {
     return this.auth.startConnectLink(body.verifierHash);
   }
 

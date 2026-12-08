@@ -34,9 +34,6 @@ export const productGalleries = [
   },
   {
     title: 'Super Admin',
-    screenshots: [
-      web('admin-modules', 'Modules and role permissions'),
-      web('admin-system', 'System workspace'),
-    ],
+    screenshots: [web('admin-modules', 'Modules and role permissions'), web('admin-system', 'System workspace')],
   },
 ];

@@ -9,7 +9,8 @@ function setup(error?: unknown) {
   const ai = { chatWithTools: error ? jest.fn().mockRejectedValue(error) : jest.fn().mockResolvedValue({ content: 'Model answer' }) };
   return { service: new AssistantService(ai as any, {} as any, {} as any, {} as any), ai };
 }
-const chat = (service: AssistantService, text: string, actor = user) => service.chat(actor, 'Bearer unit-test-only', { messages: [{ role: 'user', content: text }], lang: 'hi' });
+const chat = (service: AssistantService, text: string, actor = user) =>
+  service.chat(actor, 'Bearer unit-test-only', { messages: [{ role: 'user', content: text }], lang: 'hi' });
 it('help works without provider capacity, writes, credentials or database access', async () => {
   const { service, ai } = setup(new IntegrationFailedException('openrouter', 'provider busy'));
   const reply = await chat(service, 'what you can do for me?');
@@ -18,14 +19,17 @@ it('help works without provider capacity, writes, credentials or database access
   expect(reply.pending).toBeUndefined();
   expect(ai.chatWithTools).not.toHaveBeenCalled();
 });
-it.each(['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT', 'USER', 'PROPERTY_OWNER', 'SUPER_ADMIN', 'MODERATOR', 'SUPPORT'])('free-provider failure has a useful answer without leaking provider errors for %s', async (role) => {
-  const { service } = setup(new IntegrationFailedException('openrouter', 'free model not available'));
-  const reply = await chat(service, 'Please explain my next task in detail', { ...user, role });
-  expect(reply.mode).toBe('workspace');
-  expect(reply.reply).not.toMatch(/openrouter|free model|internet/i);
-  expect(reply.used).toEqual([]);
-  expect(reply.pending).toBeUndefined();
-});
+it.each(['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT', 'USER', 'PROPERTY_OWNER', 'SUPER_ADMIN', 'MODERATOR', 'SUPPORT'])(
+  'free-provider failure has a useful answer without leaking provider errors for %s',
+  async (role) => {
+    const { service } = setup(new IntegrationFailedException('openrouter', 'free model not available'));
+    const reply = await chat(service, 'Please explain my next task in detail', { ...user, role });
+    expect(reply.mode).toBe('workspace');
+    expect(reply.reply).not.toMatch(/openrouter|free model|internet/i);
+    expect(reply.used).toEqual([]);
+    expect(reply.pending).toBeUndefined();
+  },
+);
 it('never turns a write request into a read-only recovery command', () => {
   expect(workspaceReadIntent('Delete hot leads')).toBeUndefined();
   expect(workspaceReadIntent('show hot leads and message everyone')).toBeUndefined();

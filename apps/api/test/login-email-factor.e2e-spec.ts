@@ -133,10 +133,12 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
   it('requires OTP above five sessions and preserves the existing sessions', async () => {
     const user = await actor();
     const sessions = await Promise.all(Array.from({ length: 6 }, () => auth.issue(user)));
-    const legacySelection = app.get(JwtService).sign(
-      { sub: user.id, purpose: 'replace-device-session', sessionVersion: user.sessionVersion, nonce: user.id, emailOtpVerified: false },
-      { secret: environment.env().JWT_REFRESH_SECRET, expiresIn: '5m' },
-    );
+    const legacySelection = app
+      .get(JwtService)
+      .sign(
+        { sub: user.id, purpose: 'replace-device-session', sessionVersion: user.sessionVersion, nonce: user.id, emailOtpVerified: false },
+        { secret: environment.env().JWT_REFRESH_SECRET, expiresIn: '5m' },
+      );
     const firstSession = await db.refreshToken.findFirstOrThrow({ where: { userId: user.id } });
     await request(app.getHttpServer()).post('/api/auth/sessions/replace').set(ua).send({ challenge: legacySelection, sessionId: firstSession.id }).expect(401);
     const challenge = await begin(user.email);
@@ -144,8 +146,7 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
     const newSession = await verify(challenge).expect(200);
     expect(await db.refreshToken.count({ where: { userId: user.id, revokedAt: null } })).toBe(7);
     await request(app.getHttpServer()).get('/api/auth/me').auth(newSession.body.accessToken, { type: 'bearer' }).expect(200);
-    for (const session of sessions)
-      await request(app.getHttpServer()).get('/api/auth/me').auth(session.accessToken, { type: 'bearer' }).expect(200);
+    for (const session of sessions) await request(app.getHttpServer()).get('/api/auth/me').auth(session.accessToken, { type: 'bearer' }).expect(200);
     await request(app.getHttpServer()).post('/api/auth/refresh').send({ refreshToken: sessions[0].refreshToken }).expect(200);
   });
 
@@ -246,7 +247,8 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
     expect(choice.body.code).toBe('LOGIN_ROLE_REQUIRED');
     expect(choice.body.details.roles.map((option: any) => option.role).sort()).toEqual(['BROKER_ADMIN', 'SUPER_ADMIN']);
     expect(choice.body.accessToken).toBeUndefined();
-    const select = (role: string, challenge = choice.body.details.challenge) => request(app.getHttpServer()).post('/api/auth/login/select-role').set(ua).send({ challenge, role });
+    const select = (role: string, challenge = choice.body.details.challenge) =>
+      request(app.getHttpServer()).post('/api/auth/login/select-role').set(ua).send({ challenge, role });
     await select('USER').expect(401);
     await select('SUPER_ADMIN', choice.body.details.challenge.slice(0, -5) + 'wrong').expect(401);
     const factor = await select('SUPER_ADMIN').expect(428);
@@ -271,9 +273,13 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
   it('offers dual roles for Google and email OTP and rejects expired role challenges', async () => {
     const broker = await actor('BROKER_ADMIN');
     await db.user.create({ data: { name: broker.name, email: broker.email, role: 'SUPER_ADMIN', passwordHash: broker.passwordHash } });
-    await settings.updateAppConfig({ auth: { ...previous.auth, requireLoginEmailOtp: false, allowPasswordLogin: true, allowGoogle: true, allowEmailOtp: true } });
+    await settings.updateAppConfig({
+      auth: { ...previous.auth, requireLoginEmailOtp: false, allowPasswordLogin: true, allowGoogle: true, allowEmailOtp: true },
+    });
     jest.spyOn(settings, 'require').mockResolvedValue({ webClientId: 'isolated-google-client' } as never);
-    jest.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({ getPayload: () => ({ sub: `dual-google-${broker.id}`, email: broker.email, email_verified: true }) } as never);
+    jest
+      .spyOn(OAuth2Client.prototype, 'verifyIdToken')
+      .mockResolvedValue({ getPayload: () => ({ sub: `dual-google-${broker.id}`, email: broker.email, email_verified: true }) } as never);
     const google = await request(app.getHttpServer()).post('/api/auth/google').set(ua).send({ idToken: 'isolated-dual-token' }).expect(409);
     expect(google.body.code).toBe('LOGIN_ROLE_REQUIRED');
     const mobile = await request(app.getHttpServer()).post('/api/auth/google').set(ua).send({ idToken: 'isolated-dual-token', client: 'mobile' }).expect(200);
@@ -287,5 +293,4 @@ describe('Password/Google/signup followed by an account-bound email factor', () 
     const expired = app.get(JwtService).sign(payload, { secret: environment.env().JWT_REFRESH_SECRET, expiresIn: -1 });
     await request(app.getHttpServer()).post('/api/auth/login/select-role').set(ua).send({ challenge: expired, role: 'SUPER_ADMIN' }).expect(401);
   });
-
 });

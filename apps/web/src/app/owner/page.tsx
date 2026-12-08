@@ -55,7 +55,9 @@ function OwnerProperties() {
   return (
     <main className="owner-workspace">
       <header className="owner-appbar">
-        <Link href="/" aria-label="BrokerIQ home"><Logo /></Link>
+        <Link href="/" aria-label="BrokerIQ home">
+          <Logo />
+        </Link>
         <span className="owner-account-name">{user?.name}</span>
         <div className="flex flex-wrap items-center gap-2">
           <WorkspaceProductTour />
@@ -71,55 +73,65 @@ function OwnerProperties() {
         </div>
       </header>
       <div className="owner-workspace-content">
-      <div className="owner-page-heading"><Building2 className="size-5 text-brand-600" /><div><h1>My properties</h1><p>{user?.organization?.name}</p></div></div>
-      {editor === null && (
-        <div className="owner-search-toolbar"><Search className="size-4 text-muted" /><input
-          className="h-10 w-full max-w-xs rounded-lg border border-line bg-surface px-3 text-sm"
-          aria-label="Property ID"
-          placeholder="Search Property ID"
-          value={search}
-          maxLength={32}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(1);
-          }}
-        /><span>{list.data ? `${list.data.items.length} on this page` : 'Loading…'}</span></div>
-      )}
-      {editor !== null ? (
-        <OwnerEditor
-          key={editor}
-          id={editor === 'new' ? null : editor}
-          onClose={closeEditor}
-          onSaved={() => {
-            setEditor(null);
-            closeEditor();
-            void list.refetch();
-          }}
-        />
-      ) : list.error ? (
-        <ApiErrorState error={list.error} onRetry={() => list.refetch()} />
-      ) : list.isPending ? (
-        <p role="status">Loading properties…</p>
-      ) : (
-        <>
-          {!list.data.items.length && (
-            <p className="card p-4">{search ? 'No matching property.' : 'Add a property or ask your broker to link an existing one.'}</p>
-          )}
-          {list.data.items.map((property) => (
-            <OwnerPropertyCard key={property.id} property={property} onEdit={() => openEditor(property.id)} refresh={() => void list.refetch()} />
-          ))}
-          {(page > 1 || list.data.hasMore) && (
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Previous
-              </Button>
-              <Button size="sm" variant="secondary" disabled={!list.data.hasMore} onClick={() => setPage(page + 1)}>
-                Next
-              </Button>
-            </div>
-          )}
-        </>
-      )}
+        <div className="owner-page-heading">
+          <Building2 className="size-5 text-brand-600" />
+          <div>
+            <h1>My properties</h1>
+            <p>{user?.organization?.name}</p>
+          </div>
+        </div>
+        {editor === null && (
+          <div className="owner-search-toolbar">
+            <Search className="size-4 text-muted" />
+            <input
+              className="h-10 w-full max-w-xs rounded-lg border border-line bg-surface px-3 text-sm"
+              aria-label="Property ID"
+              placeholder="Search Property ID"
+              value={search}
+              maxLength={32}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+            <span>{list.data ? `${list.data.items.length} on this page` : 'Loading…'}</span>
+          </div>
+        )}
+        {editor !== null ? (
+          <OwnerEditor
+            key={editor}
+            id={editor === 'new' ? null : editor}
+            onClose={closeEditor}
+            onSaved={() => {
+              setEditor(null);
+              closeEditor();
+              void list.refetch();
+            }}
+          />
+        ) : list.error ? (
+          <ApiErrorState error={list.error} onRetry={() => list.refetch()} />
+        ) : list.isPending ? (
+          <p role="status">Loading properties…</p>
+        ) : (
+          <>
+            {!list.data.items.length && (
+              <p className="card p-4">{search ? 'No matching property.' : 'Add a property or ask your broker to link an existing one.'}</p>
+            )}
+            {list.data.items.map((property) => (
+              <OwnerPropertyCard key={property.id} property={property} onEdit={() => openEditor(property.id)} refresh={() => void list.refetch()} />
+            ))}
+            {(page > 1 || list.data.hasMore) && (
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  Previous
+                </Button>
+                <Button size="sm" variant="secondary" disabled={!list.data.hasMore} onClick={() => setPage(page + 1)}>
+                  Next
+                </Button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </main>
   );

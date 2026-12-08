@@ -24,14 +24,16 @@ export default function Pipeline() {
   const canEdit = hasDelegatedAccess(useAuth().user, 'leads', 'edit');
   const q = useQuery({ queryKey: ['kanban'], queryFn: () => api<any[]>('/leads/kanban') });
   const [move, setMove] = useState<any>(null);
-  useFocusEffect(useCallback(() => {
-    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (router.canGoBack()) return false;
-      router.replace('/(broker)/leads');
-      return true;
-    });
-    return () => listener.remove();
-  }, []));
+  useFocusEffect(
+    useCallback(() => {
+      const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (router.canGoBack()) return false;
+        router.replace('/(broker)/leads');
+        return true;
+      });
+      return () => listener.remove();
+    }, []),
+  );
   const doMove = async (lead: any, to: LeadStage) => {
     setMove(null);
     if (to === 'SHORTLISTED') return router.push({ pathname: '/lead/[id]', params: { id: lead.id, tab: 'shortlist' } });

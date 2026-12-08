@@ -65,7 +65,9 @@ it('manual entry uses day/month/year and does not replace saved values with inva
 
 it('retains manual entry and the real calendar when presented as a compact control', () => {
   const change = jest.fn();
-  act(() => { tree = create(<PropertyDateField compact label="Possession date" value="2026-12-01" onChange={change} />); });
+  act(() => {
+    tree = create(<PropertyDateField compact label="Possession date" value="2026-12-01" onChange={change} />);
+  });
   const calendar = tree.root.findAllByType('button').find((node: any) => node.props.accessibilityLabel === 'Possession date');
   act(() => calendar.props.onPress());
   const options = (DateTimePickerAndroid.open as jest.Mock).mock.calls[0][0];

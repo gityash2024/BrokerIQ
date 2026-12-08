@@ -481,34 +481,40 @@ function AdminCrudContent({
           <div className="space-y-3 md:hidden">
             {filtered.map((row, index) => {
               const identityColumn = columns.find((column) => String(get(row, column.key) ?? '') === String(itemTitle(row) ?? ''));
-              return <article key={row.id ?? index} className="admin-record-mobile">
-                <div className="mb-4 flex items-start justify-between gap-3">
-                  <div role="heading" aria-level={2} className="font-display text-base font-semibold">{identityColumn?.render ? identityColumn.render(row) : itemTitle(row) || title}</div>
-                  <div className="flex gap-1">
-                    <Button size="icon-sm" variant="secondary" href={editorUrl(row.id)} aria-label={`Edit ${itemTitle(row) || title}`}>
-                      <Pencil className="size-4" />
-                    </Button>
-                    {canDelete && (
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        onClick={() => confirm(`Delete ${itemTitle(row)}?`) && remove.mutate(row.id)}
-                        aria-label={deleteLabel}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-                  {columns.filter((column) => column !== identityColumn && (column.render || String(get(row, column.key) ?? '') !== String(itemTitle(row) ?? ''))).map((column) => (
-                    <div key={column.key} className="min-w-0 break-words">
-                      <dt className="mb-1 text-xs font-medium text-muted">{column.label || 'Details'}</dt>
-                      <dd className="text-xs leading-5">{column.render ? column.render(row) : String(get(row, column.key) ?? '—')}</dd>
+              return (
+                <article key={row.id ?? index} className="admin-record-mobile">
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div role="heading" aria-level={2} className="font-display text-base font-semibold">
+                      {identityColumn?.render ? identityColumn.render(row) : itemTitle(row) || title}
                     </div>
-                  ))}
-                </dl>
-              </article>;
+                    <div className="flex gap-1">
+                      <Button size="icon-sm" variant="secondary" href={editorUrl(row.id)} aria-label={`Edit ${itemTitle(row) || title}`}>
+                        <Pencil className="size-4" />
+                      </Button>
+                      {canDelete && (
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => confirm(`Delete ${itemTitle(row)}?`) && remove.mutate(row.id)}
+                          aria-label={deleteLabel}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+                    {columns
+                      .filter((column) => column !== identityColumn && (column.render || String(get(row, column.key) ?? '') !== String(itemTitle(row) ?? '')))
+                      .map((column) => (
+                        <div key={column.key} className="min-w-0 break-words">
+                          <dt className="mb-1 text-xs font-medium text-muted">{column.label || 'Details'}</dt>
+                          <dd className="text-xs leading-5">{column.render ? column.render(row) : String(get(row, column.key) ?? '—')}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </article>
+              );
             })}
           </div>
           <div className="admin-record-table hidden overflow-x-auto md:block">

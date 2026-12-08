@@ -40,7 +40,12 @@ export default function TeamPermissions() {
           ) : !(roleMode ? ['BROKER_AGENT', 'BROKER_ADMIN'] : ['BROKER_AGENT', 'SUB_BROKER_ADMIN']).includes(member.role) ? (
             <Txt>This member’s permissions cannot be changed here.</Txt>
           ) : (
-            <PermissionEditor key={member.id + ':' + roleMode} roleMode={roleMode} member={member} onReload={async () => (await q.refetch({ throwOnError: true })).data!.member} />
+            <PermissionEditor
+              key={member.id + ':' + roleMode}
+              roleMode={roleMode}
+              member={member}
+              onReload={async () => (await q.refetch({ throwOnError: true })).data!.member}
+            />
           )}
         </NativeCard>
       </ScrollView>
@@ -55,9 +60,9 @@ function PermissionEditor({ member, onReload, roleMode }: { member: Member; role
   const [reloaded, setReloaded] = useState(false);
   const { user } = useAuth();
   const { modules, loaded } = useConfig();
-  const defaults = (record: Member) => defaultRoleModuleGrants(modules, record.role)
-    .filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
-  const current = (record: Member) => roleMode ? record.rolePermissions ?? defaults(record) : record.delegatedPermissions ?? [];
+  const defaults = (record: Member) =>
+    defaultRoleModuleGrants(modules, record.role).filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
+  const current = (record: Member) => (roleMode ? (record.rolePermissions ?? defaults(record)) : (record.delegatedPermissions ?? []));
   const [draftGrants, setGrants] = useState<string[] | null>(null);
   const grants = draftGrants ?? current(member);
   const [agentDraft, setAgentDraft] = useState<{ baseline: string[]; selected: string[] }>();
@@ -75,15 +80,17 @@ function PermissionEditor({ member, onReload, roleMode }: { member: Member; role
     assignmentAgents.data?.agents.filter(({ name, email }) => `${name} ${email}`.toLowerCase().includes(agentSearch.trim().toLowerCase())) ?? [];
   const save = useApiMutation(
     () =>
-      roleMode ? patch(`/broker/team/members/${encodeURIComponent(member.id)}/module-access`, {
-        expectedUpdatedAt: baseline.updatedAt,
-        rolePermissions: grants,
-      }) : patch(`/broker/team/${encodeURIComponent(member.id)}`, {
-        expectedUpdatedAt: baseline.updatedAt,
-        role: 'SUB_BROKER_ADMIN',
-        delegatedPermissions: grants,
-        ...(agentDraft ? { assignmentDashboardAgentIds: agentDraft.selected } : {}),
-      }),
+      roleMode
+        ? patch(`/broker/team/members/${encodeURIComponent(member.id)}/module-access`, {
+            expectedUpdatedAt: baseline.updatedAt,
+            rolePermissions: grants,
+          })
+        : patch(`/broker/team/${encodeURIComponent(member.id)}`, {
+            expectedUpdatedAt: baseline.updatedAt,
+            role: 'SUB_BROKER_ADMIN',
+            delegatedPermissions: grants,
+            ...(agentDraft ? { assignmentDashboardAgentIds: agentDraft.selected } : {}),
+          }),
     {
       success: roleMode ? 'Module permissions saved' : 'Sub-Broker Admin permissions saved',
       invalidate: [['team']],
@@ -118,46 +125,48 @@ function PermissionEditor({ member, onReload, roleMode }: { member: Member; role
   }
   return (
     <>
-      {!roleMode && <NativeCard>
-        <Txt v="bodyStrong">Agents in assignment dashboard</Txt>
-        <Txt v="caption" color="muted">
-          Enable Today and Team viewing, plus Leads or Inventory viewing for the corresponding counts.
-        </Txt>
-        {assignmentAgents.isPending ? (
-          <Loader />
-        ) : assignmentAgents.error ? (
-          <ErrorView error={assignmentAgents.error} onRetry={() => assignmentAgents.refetch()} />
-        ) : (
-          <>
-            <Input
-              accessibilityLabel="Find agents"
-              placeholder="Find agents"
-              value={agentSearch}
-              onChangeText={(value) => {
-                setAgentSearch(value);
-                setLimit(12);
-              }}
-            />
-            <Txt v="caption" color="muted">
-              {selectedAgents.length} selected
-            </Txt>
-            {!matchedAgents.length && <Txt color="muted">No eligible agents match.</Txt>}
-            {matchedAgents.slice(0, limit).map(({ id, name, email }) => (
-              <View key={id} style={{ gap: 2 }}>
-                <Chip
-                  label={name}
-                  active={selectedAgents.includes(id)}
-                  onPress={() => selectAgents(selectedAgents.includes(id) ? selectedAgents.filter((agentId) => agentId !== id) : [...selectedAgents, id])}
-                />
-                <Txt v="caption" color="muted">
-                  {email}
-                </Txt>
-              </View>
-            ))}
-            {matchedAgents.length > limit && <Button title="Show more agents" variant="secondary" size="sm" onPress={() => setLimit(limit + 12)} />}
-          </>
-        )}
-      </NativeCard>}
+      {!roleMode && (
+        <NativeCard>
+          <Txt v="bodyStrong">Agents in assignment dashboard</Txt>
+          <Txt v="caption" color="muted">
+            Enable Today and Team viewing, plus Leads or Inventory viewing for the corresponding counts.
+          </Txt>
+          {assignmentAgents.isPending ? (
+            <Loader />
+          ) : assignmentAgents.error ? (
+            <ErrorView error={assignmentAgents.error} onRetry={() => assignmentAgents.refetch()} />
+          ) : (
+            <>
+              <Input
+                accessibilityLabel="Find agents"
+                placeholder="Find agents"
+                value={agentSearch}
+                onChangeText={(value) => {
+                  setAgentSearch(value);
+                  setLimit(12);
+                }}
+              />
+              <Txt v="caption" color="muted">
+                {selectedAgents.length} selected
+              </Txt>
+              {!matchedAgents.length && <Txt color="muted">No eligible agents match.</Txt>}
+              {matchedAgents.slice(0, limit).map(({ id, name, email }) => (
+                <View key={id} style={{ gap: 2 }}>
+                  <Chip
+                    label={name}
+                    active={selectedAgents.includes(id)}
+                    onPress={() => selectAgents(selectedAgents.includes(id) ? selectedAgents.filter((agentId) => agentId !== id) : [...selectedAgents, id])}
+                  />
+                  <Txt v="caption" color="muted">
+                    {email}
+                  </Txt>
+                </View>
+              ))}
+              {matchedAgents.length > limit && <Button title="Show more agents" variant="secondary" size="sm" onPress={() => setLimit(limit + 12)} />}
+            </>
+          )}
+        </NativeCard>
+      )}
       <DelegatedPermissions role={roleMode ? member.role : undefined} value={grants} onChange={setGrants} />
       <Button title="Save permissions" loading={save.isPending} disabled={!loaded || conflict || reloading} onPress={() => save.mutate(undefined)} />
       {conflict && (

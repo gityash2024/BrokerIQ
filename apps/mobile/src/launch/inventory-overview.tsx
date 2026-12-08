@@ -86,132 +86,162 @@ export function NativeInventoryOverview({ onMapInteractionChange }: { onMapInter
             <Button size="sm" title="Filters" variant="secondary" accessibilityState={{ expanded: filtersOpen }} onPress={() => setFiltersOpen(!filtersOpen)} />
           </View>
           {filtersOpen && (
-          <NativeCard style={{ gap: 10 }}>
-            <CompactFilterGrid>
-              <ChoiceField
-                label="Transaction"
-                value={filters.purpose || 'ALL'}
-                choices={['ALL', 'RENT', 'SALE']}
-                labels={{ ALL: 'Rent & Sale' }}
-                onChange={(v) => setFilters({ ...filters, purpose: v === 'ALL' ? '' : (v ?? '') })}
-              />
-              <ChoiceField
-                label="Category"
-                value={filters.category || 'ALL'}
-                choices={['ALL', 'RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
-                labels={{ ALL: 'All categories' }}
-                onChange={(v) => setFilters({ ...filters, category: v === 'ALL' ? '' : (v ?? '') })}
-              />
-              <ChoiceField
-                label="BHK / configuration"
-                value={filters.bhk || 'ALL'}
-                choices={['ALL', ...bhks]}
-                labels={{ ALL: 'All configurations' }}
-                onChange={(v) => setFilters({ ...filters, bhk: v === 'ALL' ? '' : (v ?? '') })}
-              />
-              <Button
-                title={filters.sectors?.length ? `${filters.sectors.length} sectors selected ▾` : 'All sectors ▾'}
-                variant="secondary"
-                onPress={() => setSectorOpen(true)}
-              />
-
-              <ChoiceField
-                label="Property type"
-                value={filters.propertyType || 'ALL'}
-                choices={['ALL', ...INVENTORY_PROPERTY_TYPES]}
-                labels={{ ALL: 'All property types', ...Object.fromEntries(INVENTORY_PROPERTY_TYPES.map((value) => [value, readableValue(value)])) }}
-                onChange={(value) => setFilters({ ...filters, propertyType: value === 'ALL' ? '' : (value ?? '') })}
-              />
-              <ChoiceField
-                label="Furnishing"
-                value={filters.furnishing || 'ALL'}
-                choices={['ALL', 'UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED']}
-                onChange={(value) => setFilters({ ...filters, furnishing: value === 'ALL' ? '' : (value ?? '') })}
-              />
-              <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
-              <Input
-                area
-                areaUnit={filters.areaUnit}
-                label="Minimum area"
-                keyboardType="numeric"
-                value={filters.minArea ?? ''}
-                onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
-              />
-              <Input
-                area
-                areaUnit={filters.areaUnit}
-                label="Maximum area"
-                keyboardType="numeric"
-                value={filters.maxArea ?? ''}
-                onChangeText={(value) => setFilters({ ...filters, maxArea: value.replace(/[^0-9.]/g, '') })}
-              />
-              <ChoiceField
-                label="Area unit"
-                value={filters.areaUnit || 'ALL'}
-                choices={['ALL', 'SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE']}
-                onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
-              />
-              <Input
-                budget
-                label="Minimum price ₹"
-                keyboardType="numeric"
-                budgetPurpose={filters.purpose}
-                value={filters.minBudget ?? ''}
-                onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
-              />
-              <Input
-                budget
-                label="Maximum price ₹"
-                keyboardType="numeric"
-                budgetPurpose={filters.purpose}
-                value={filters.maxBudget ?? ''}
-                onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
-              />
-            </CompactFilterGrid>
-            <Sheet open={sectorOpen} title="Choose sectors" onClose={() => setSectorOpen(false)}>
-              <Input label="Search sectors" value={sectorSearch} onChangeText={setSectorSearch} />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Button title="Select all sectors" size="sm" variant="secondary" onPress={() => setFilters((previous) => ({ ...previous, sectors: sectorChoices }))} />
-                <Button
-                  title="Clear sector selection"
-                  size="sm"
-                  variant="ghost"
-                  disabled={!filters.sectors?.length && !sectorSearch && !selected}
-                  onPress={() => {
-                    setFilters((previous) => ({ ...previous, sectors: [] }));
-                    setSectorSearch('');
-                    setSelected('');
-                  }}
+            <NativeCard style={{ gap: 10 }}>
+              <CompactFilterGrid>
+                <ChoiceField
+                  label="Transaction"
+                  value={filters.purpose || 'ALL'}
+                  choices={['ALL', 'RENT', 'SALE']}
+                  labels={{ ALL: 'Rent & Sale' }}
+                  onChange={(v) => setFilters({ ...filters, purpose: v === 'ALL' ? '' : (v ?? '') })}
                 />
-              </View>
-              <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
-                {filters.sectors?.length ? `${filters.sectors.length} sectors selected` : '0 selected · All sectors shown'}
+                <ChoiceField
+                  label="Category"
+                  value={filters.category || 'ALL'}
+                  choices={['ALL', 'RESIDENTIAL', 'COMMERCIAL', 'PLOT', 'LAND']}
+                  labels={{ ALL: 'All categories' }}
+                  onChange={(v) => setFilters({ ...filters, category: v === 'ALL' ? '' : (v ?? '') })}
+                />
+                <ChoiceField
+                  label="BHK / configuration"
+                  value={filters.bhk || 'ALL'}
+                  choices={['ALL', ...bhks]}
+                  labels={{ ALL: 'All configurations' }}
+                  onChange={(v) => setFilters({ ...filters, bhk: v === 'ALL' ? '' : (v ?? '') })}
+                />
+                <Button
+                  title={filters.sectors?.length ? `${filters.sectors.length} sectors selected ▾` : 'All sectors ▾'}
+                  variant="secondary"
+                  onPress={() => setSectorOpen(true)}
+                />
+
+                <ChoiceField
+                  label="Property type"
+                  value={filters.propertyType || 'ALL'}
+                  choices={['ALL', ...INVENTORY_PROPERTY_TYPES]}
+                  labels={{ ALL: 'All property types', ...Object.fromEntries(INVENTORY_PROPERTY_TYPES.map((value) => [value, readableValue(value)])) }}
+                  onChange={(value) => setFilters({ ...filters, propertyType: value === 'ALL' ? '' : (value ?? '') })}
+                />
+                <ChoiceField
+                  label="Furnishing"
+                  value={filters.furnishing || 'ALL'}
+                  choices={['ALL', 'UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED']}
+                  onChange={(value) => setFilters({ ...filters, furnishing: value === 'ALL' ? '' : (value ?? '') })}
+                />
+                <Input label="Floor" placeholder="e.g. 1 or Ground" value={filters.floor ?? ''} onChangeText={(floor) => setFilters({ ...filters, floor })} />
+                <Input
+                  area
+                  areaUnit={filters.areaUnit}
+                  label="Minimum area"
+                  keyboardType="numeric"
+                  value={filters.minArea ?? ''}
+                  onChangeText={(value) => setFilters({ ...filters, minArea: value.replace(/[^0-9.]/g, '') })}
+                />
+                <Input
+                  area
+                  areaUnit={filters.areaUnit}
+                  label="Maximum area"
+                  keyboardType="numeric"
+                  value={filters.maxArea ?? ''}
+                  onChangeText={(value) => setFilters({ ...filters, maxArea: value.replace(/[^0-9.]/g, '') })}
+                />
+                <ChoiceField
+                  label="Area unit"
+                  value={filters.areaUnit || 'ALL'}
+                  choices={['ALL', 'SQ_FT', 'SQ_YD', 'SQ_M', 'ACRE', 'HECTARE']}
+                  onChange={(value) => setFilters({ ...filters, areaUnit: value === 'ALL' ? '' : (value ?? '') })}
+                />
+                <Input
+                  budget
+                  label="Minimum price ₹"
+                  keyboardType="numeric"
+                  budgetPurpose={filters.purpose}
+                  value={filters.minBudget ?? ''}
+                  onChangeText={(value) => setFilters({ ...filters, minBudget: value.replace(/[^0-9.]/g, '') })}
+                />
+                <Input
+                  budget
+                  label="Maximum price ₹"
+                  keyboardType="numeric"
+                  budgetPurpose={filters.purpose}
+                  value={filters.maxBudget ?? ''}
+                  onChangeText={(value) => setFilters({ ...filters, maxBudget: value.replace(/[^0-9.]/g, '') })}
+                />
+              </CompactFilterGrid>
+              <Sheet open={sectorOpen} title="Choose sectors" onClose={() => setSectorOpen(false)}>
+                <Input label="Search sectors" value={sectorSearch} onChangeText={setSectorSearch} />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <Button
+                    title="Select all sectors"
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => setFilters((previous) => ({ ...previous, sectors: sectorChoices }))}
+                  />
+                  <Button
+                    title="Clear sector selection"
+                    size="sm"
+                    variant="ghost"
+                    disabled={!filters.sectors?.length && !sectorSearch && !selected}
+                    onPress={() => {
+                      setFilters((previous) => ({ ...previous, sectors: [] }));
+                      setSectorSearch('');
+                      setSelected('');
+                    }}
+                  />
+                </View>
+                <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
+                  {filters.sectors?.length ? `${filters.sectors.length} sectors selected` : '0 selected · All sectors shown'}
+                </Txt>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {sectorChoices
+                    .filter((sector) => sector.toLowerCase().includes(sectorSearch.toLowerCase()))
+                    .map((sector) => (
+                      <Pressable
+                        key={sector}
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={sector}
+                        accessibilityState={{ checked: !!filters.sectors?.includes(sector) }}
+                        onPress={() => toggleSector(sector)}
+                        style={{
+                          flexBasis: '47%',
+                          flexGrow: 1,
+                          minHeight: 48,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 8,
+                          paddingHorizontal: 10,
+                          paddingVertical: 8,
+                          borderWidth: 1,
+                          borderColor: filters.sectors?.includes(sector) ? c.brand : c.line,
+                          borderRadius: 10,
+                          backgroundColor: filters.sectors?.includes(sector) ? c.brandSoft : c.surface,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 18,
+                            height: 18,
+                            borderWidth: 1,
+                            borderColor: filters.sectors?.includes(sector) ? c.brand : c.muted,
+                            borderRadius: 4,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {filters.sectors?.includes(sector) && <Check size={14} color={c.brand} />}
+                        </View>
+                        <Txt v="small" style={{ flex: 1 }}>
+                          {sector}
+                        </Txt>
+                      </Pressable>
+                    ))}
+                </View>
+                <Button title="Done" onPress={() => setSectorOpen(false)} />
+              </Sheet>
+              <Txt v="caption" color="muted">
+                Rent uses monthly price; Sale uses total price.
               </Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {sectorChoices
-                .filter((sector) => sector.toLowerCase().includes(sectorSearch.toLowerCase()))
-                .map((sector) => (
-                  <Pressable
-                    key={sector}
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={sector}
-                    accessibilityState={{ checked: !!filters.sectors?.includes(sector) }}
-                    onPress={() => toggleSector(sector)}
-                    style={{ flexBasis: '47%', flexGrow: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: filters.sectors?.includes(sector) ? c.brand : c.line, borderRadius: 10, backgroundColor: filters.sectors?.includes(sector) ? c.brandSoft : c.surface }}
-                  >
-                    <View style={{ width: 18, height: 18, borderWidth: 1, borderColor: filters.sectors?.includes(sector) ? c.brand : c.muted, borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
-                      {filters.sectors?.includes(sector) && <Check size={14} color={c.brand} />}
-                    </View>
-                    <Txt v="small" style={{ flex: 1 }}>{sector}</Txt>
-                  </Pressable>
-                ))}
-              </View>
-              <Button title="Done" onPress={() => setSectorOpen(false)} />
-            </Sheet>
-            <Txt v="caption" color="muted">
-              Rent uses monthly price; Sale uses total price.
-            </Txt>
-          </NativeCard>
+            </NativeCard>
           )}
           {query.error && <ErrorView error={query.error} onRetry={() => query.refetch()} />}
           {query.isPending && <Txt color="muted">Loading available inventory…</Txt>}

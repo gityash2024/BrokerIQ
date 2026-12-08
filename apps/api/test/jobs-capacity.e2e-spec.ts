@@ -109,14 +109,19 @@ describe('bounded import job capacity and lease ownership', () => {
   it('defers quota-limited Connect work without consuming its attempts or blocking CRM jobs', async () => {
     const service = worker();
     const until = new Date(Date.now() + 60_000);
-    service.register('connect.process', async () => { throw new JobDeferred('Waiting for free AI', until); });
+    service.register('connect.process', async () => {
+      throw new JobDeferred('Waiting for free AI', until);
+    });
     service.register('test.light', async () => undefined);
     const connect = await service.enqueue('connect.process', {}, { maxAttempts: 1 });
     const crm = await service.enqueue('test.light');
     await service.tick();
     await drain();
     expect(await db.job.findUniqueOrThrow({ where: { id: connect.id } })).toMatchObject({
-      status: 'PENDING', runAt: until, attempts: 0, lockedAt: null,
+      status: 'PENDING',
+      runAt: until,
+      attempts: 0,
+      lockedAt: null,
     });
     expect(await db.job.findUniqueOrThrow({ where: { id: crm.id } })).toMatchObject({ status: 'DONE', attempts: 1 });
   });

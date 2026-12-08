@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatINR, formatPriceShort, normalizeIndianPhone, phoneForWhatsApp, slugify, renderTemplate, calculateEmi, whatsappLink, whatsappComposerMode } from '../utils';
+import {
+  formatINR,
+  formatPriceShort,
+  normalizeIndianPhone,
+  phoneForWhatsApp,
+  slugify,
+  renderTemplate,
+  calculateEmi,
+  whatsappLink,
+  whatsappComposerMode,
+} from '../utils';
 import { INTEGRATIONS } from '../integrations/registry';
 import { DEFAULT_APP_CONFIG } from '../app-config';
 

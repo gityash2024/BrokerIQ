@@ -24,7 +24,9 @@ function currentEntry(): Entry | undefined {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 function publish() {
@@ -48,7 +50,7 @@ export function installNavigationHistory() {
   const history = window.history;
   const pushState = history.pushState;
   const replaceState = history.replaceState;
-  const pathFor = (url?: string | URL | null) => url ? new URL(url, window.location.href).pathname : window.location.pathname;
+  const pathFor = (url?: string | URL | null) => (url ? new URL(url, window.location.href).pathname : window.location.pathname);
   const newEntry = (path: string, previousPath?: string): Entry => ({ id: ++serial, scope, path, previousPath });
   const withEntry = (state: unknown, entry: Entry) => ({ ...(state as object), [HISTORY_KEY]: entry });
   const accountKey = () => {
@@ -106,7 +108,9 @@ export function installNavigationHistory() {
           scrollFrame = window.requestAnimationFrame(restore);
         } else cancelRestore();
       };
-      scrollFrame = window.requestAnimationFrame(() => { scrollFrame = window.requestAnimationFrame(restore); });
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = window.requestAnimationFrame(restore);
+      });
     }
     publish();
   };
@@ -167,25 +171,32 @@ export function installNavigationHistory() {
 export function useRouteState<T>(key: string, initial: T | (() => T)) {
   const pathname = usePathname();
   const [fallback, setFallback] = useState(initial);
-  const id = useSyncExternalStore(subscribe, () => {
-    const entry = currentEntry();
-    return entry?.path === pathname ? entry.id : undefined;
-  }, () => undefined);
+  const id = useSyncExternalStore(
+    subscribe,
+    () => {
+      const entry = currentEntry();
+      return entry?.path === pathname ? entry.id : undefined;
+    },
+    () => undefined,
+  );
   const read = () => {
     const values = id === undefined ? undefined : views.get(id)?.values;
-    return values?.has(key) ? values.get(key) as T : fallback;
+    return values?.has(key) ? (values.get(key) as T) : fallback;
   };
   const value = useSyncExternalStore(subscribe, read, () => fallback);
-  const setValue = useCallback((next: SetStateAction<T>) => {
-    if (id === undefined) return setFallback(next);
-    if (currentEntry()?.id !== id) return;
-    const values = viewFor(id).values;
-    const previous = values.has(key) ? values.get(key) as T : fallback;
-    const result = typeof next === 'function' ? (next as (value: T) => T)(previous) : next;
-    if (Object.is(previous, result)) return;
-    values.set(key, result);
-    publish();
-  }, [id, key, fallback]);
+  const setValue = useCallback(
+    (next: SetStateAction<T>) => {
+      if (id === undefined) return setFallback(next);
+      if (currentEntry()?.id !== id) return;
+      const values = viewFor(id).values;
+      const previous = values.has(key) ? (values.get(key) as T) : fallback;
+      const result = typeof next === 'function' ? (next as (value: T) => T)(previous) : next;
+      if (Object.is(previous, result)) return;
+      values.set(key, result);
+      publish();
+    },
+    [id, key, fallback],
+  );
   return [value, setValue] as const;
 }
 

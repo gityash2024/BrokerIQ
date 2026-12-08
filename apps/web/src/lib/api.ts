@@ -44,7 +44,12 @@ export const authStore = {
     if (typeof window === 'undefined') return;
     const stored = authStore.get();
     const previous = stored?.user;
-    const changed = !v || previous?.id !== v.user.id || previous?.role !== v.user.role || previous?.organization?.id !== v.user.organization?.id || JSON.stringify(previous?.rolePermissions ?? null) !== JSON.stringify(v.user.rolePermissions ?? null);
+    const changed =
+      !v ||
+      previous?.id !== v.user.id ||
+      previous?.role !== v.user.role ||
+      previous?.organization?.id !== v.user.organization?.id ||
+      JSON.stringify(previous?.rolePermissions ?? null) !== JSON.stringify(v.user.rolePermissions ?? null);
     if (changed) {
       guestEpoch++;
       cacheResets.forEach((reset) => reset());
@@ -146,9 +151,13 @@ async function request<T>(path: string, opts: Opts): Promise<T> {
     res = await send();
   } catch (error) {
     if (error instanceof AccountScopeChangedError) throw error;
-    throw new ApiError(0, { statusCode: 0, code: 'INTERNAL', message: path.startsWith('/assistant/')
-      ? 'AI सेवा से जवाब नहीं मिला। थोड़ी देर बाद फिर कोशिश करें; यह केवल internet की समस्या होना ज़रूरी नहीं है।'
-      : 'Server से connect नहीं हो पाया — internet check करें' });
+    throw new ApiError(0, {
+      statusCode: 0,
+      code: 'INTERNAL',
+      message: path.startsWith('/assistant/')
+        ? 'AI सेवा से जवाब नहीं मिला। थोड़ी देर बाद फिर कोशिश करें; यह केवल internet की समस्या होना ज़रूरी नहीं है।'
+        : 'Server से connect नहीं हो पाया — internet check करें',
+    });
   }
   assertOwner();
   if (res.status === 401 && auth && authStore.get()?.refreshToken && (await refresh())) res = await send();

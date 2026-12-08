@@ -13,7 +13,7 @@ jest.mock('@/ui', () => {
   const { Text, Pressable } = require('react-native');
   return {
     Txt: Text,
-    Sheet: ({ open, children }: any) => open ? <>{children}</> : null,
+    Sheet: ({ open, children }: any) => (open ? <>{children}</> : null),
     Button: ({ title, ...props }: any) => (
       <Pressable {...props}>
         <Text>{title}</Text>

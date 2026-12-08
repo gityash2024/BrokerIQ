@@ -21,7 +21,9 @@ it('hides timed data when the deadline passes between render and effect setup', 
     useLayoutEffect(() => jest.setSystemTime(1002), []);
     return null;
   }
-  act(() => { tree = create(<Screen />); });
+  act(() => {
+    tree = create(<Screen />);
+  });
   expect(hidden).toBe(false);
   await act(async () => jest.advanceTimersByTime(0));
   expect(hidden).toBe(true);
@@ -37,7 +39,9 @@ it('ignores an expired cached row when scheduling the next live row deadline', a
     hidden = inventoryAccessNeedsRefresh(items[1], now);
     return null;
   }
-  act(() => { tree = create(<Screen />); });
+  act(() => {
+    tree = create(<Screen />);
+  });
   expect(hidden).toBe(false);
   await act(async () => jest.advanceTimersByTime(1001));
   expect(hidden).toBe(true);

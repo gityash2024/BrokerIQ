@@ -11,7 +11,20 @@ import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, ClipboardList, Folder, KeyRound, Phone, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Folder,
+  KeyRound,
+  Phone,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   hasDelegatedAccess,
@@ -241,364 +254,409 @@ export function InventoryFoldersPage({
               sector={sector}
               customFolderId={customFolderId}
             />
-
           </>
         }
       />
       <InventoryTabs active={survey ? '/broker/inventory?survey=1' : '/broker/inventory'} />
       <div className="inventory-workbench">
-      <aside className="inventory-refinements" aria-label="Inventory filters" data-open={refinementsOpen}>
-        <div className="inventory-refinements-heading"><SlidersHorizontal className="size-4" /><h2>Refine inventory</h2></div>
-        <button type="button" className="inventory-mobile-filters" aria-expanded={refinementsOpen} onClick={() => setRefinementsOpen(!refinementsOpen)}>
-          <SlidersHorizontal className="size-4" /> Filters <ChevronRight className={`ml-auto size-4 ${refinementsOpen ? 'rotate-90' : ''}`} />
-        </button>
-      <div className="inventory-filters">
-        <div className="inventory-refinement-fields">
-
-          <input
-            aria-label="Sector / locality"
-            className={inputClass}
-            placeholder="Sector / locality"
-            value={filters.sector}
-            onChange={(event) => {
-              setFilters({ ...filters, sector: event.target.value });
-              setPage(1);
-            }}
-          />
-          <div className="min-w-0">
-          <p className="mb-1 text-xs font-medium text-muted">Minimum price</p>
-          <BudgetInput
-            purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
-            aria-label="Minimum price"
-            className={inputClass}
-            type="number"
-            min={0}
-            placeholder="Min ₹"
-            value={filters.minBudget}
-            onChange={(event) => {
-              setFilters({ ...filters, minBudget: event.target.value });
-              setPage(1);
-            }}
-          />
+        <aside className="inventory-refinements" aria-label="Inventory filters" data-open={refinementsOpen}>
+          <div className="inventory-refinements-heading">
+            <SlidersHorizontal className="size-4" />
+            <h2>Refine inventory</h2>
           </div>
-          <div className="min-w-0">
-          <p className="mb-1 text-xs font-medium text-muted">Maximum price</p>
-          <BudgetInput
-            purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
-            aria-label="Maximum price"
-            className={inputClass}
-            type="number"
-            min={0}
-            placeholder="Max ₹"
-            value={filters.maxBudget}
-            onChange={(event) => {
-              setFilters({ ...filters, maxBudget: event.target.value });
-              setPage(1);
-            }}
-          />
-          </div>
-          <button
-            type="button"
-            className={inputClass + ' flex items-center gap-2 text-left'}
-            onClick={() => {
-              setDates({ from: filters.dateFrom, to: filters.dateTo });
-              setDatesOpen(true);
-            }}
-          >
-            <CalendarDays className="size-4 shrink-0" /> {filters.dateFrom || filters.dateTo ? 'Record dates applied' : 'Record dates'}
+          <button type="button" className="inventory-mobile-filters" aria-expanded={refinementsOpen} onClick={() => setRefinementsOpen(!refinementsOpen)}>
+            <SlidersHorizontal className="size-4" /> Filters <ChevronRight className={`ml-auto size-4 ${refinementsOpen ? 'rotate-90' : ''}`} />
           </button>
-          <button
-            type="button"
-            onClick={() => setAdvancedDraft({ ...filters, dateFrom: filter.dateFrom, dateTo: filter.dateTo })}
-            className="inventory-advanced-filter inline-flex items-center gap-2 py-2 text-sm font-semibold text-brand-600"
-          >
-            <SlidersHorizontal className="size-4" /> Advanced filters
-          </button>
-        </div>
-      </div>
-      </aside>
-      <section className="inventory-results" aria-label="Inventory workspace">
-        <div className="inventory-results-top">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl bg-surface-2 p-1" role="group" aria-label="Availability">
-            {(['AVAILABLE', 'RENTED', 'SURVEY'] as const).map((status) => (
+          <div className="inventory-filters">
+            <div className="inventory-refinement-fields">
+              <input
+                aria-label="Sector / locality"
+                className={inputClass}
+                placeholder="Sector / locality"
+                value={filters.sector}
+                onChange={(event) => {
+                  setFilters({ ...filters, sector: event.target.value });
+                  setPage(1);
+                }}
+              />
+              <div className="min-w-0">
+                <p className="mb-1 text-xs font-medium text-muted">Minimum price</p>
+                <BudgetInput
+                  purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
+                  aria-label="Minimum price"
+                  className={inputClass}
+                  type="number"
+                  min={0}
+                  placeholder="Min ₹"
+                  value={filters.minBudget}
+                  onChange={(event) => {
+                    setFilters({ ...filters, minBudget: event.target.value });
+                    setPage(1);
+                  }}
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="mb-1 text-xs font-medium text-muted">Maximum price</p>
+                <BudgetInput
+                  purpose={availableGroup === 'SALE' ? 'SALE' : availableGroup === 'RENT' ? 'RENT' : undefined}
+                  aria-label="Maximum price"
+                  className={inputClass}
+                  type="number"
+                  min={0}
+                  placeholder="Max ₹"
+                  value={filters.maxBudget}
+                  onChange={(event) => {
+                    setFilters({ ...filters, maxBudget: event.target.value });
+                    setPage(1);
+                  }}
+                />
+              </div>
               <button
-                key={status}
-                aria-pressed={mode === status}
-                onClick={() => setShelf(status)}
-                className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${mode === status ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-fg'}`}
+                type="button"
+                className={inputClass + ' flex items-center gap-2 text-left'}
+                onClick={() => {
+                  setDates({ from: filters.dateFrom, to: filters.dateTo });
+                  setDatesOpen(true);
+                }}
               >
-                {status === 'AVAILABLE' ? <Building2 className="size-4" aria-hidden="true" /> : status === 'SURVEY' ? <ClipboardList className="size-4" aria-hidden="true" /> : <KeyRound className="size-4" aria-hidden="true" />}
-                {status === 'AVAILABLE' ? 'Available' : status === 'SURVEY' ? 'Survey' : 'Rented out'}
+                <CalendarDays className="size-4 shrink-0" /> {filters.dateFrom || filters.dateTo ? 'Record dates applied' : 'Record dates'}
               </button>
-            ))}
-          </div>
-          {survey && (
-            <div className="inventory-survey-controls flex flex-wrap gap-2" role="group" aria-label="Survey status">
-              <Button size="sm" variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'} aria-pressed={surveyShelf === 'PENDING'} onClick={() => { setSurveyShelf('PENDING'); setPage(1); }}>
-                <CalendarDays className="size-4" aria-hidden="true" /> Pending {folders.data?.surveyCounts?.pending ?? ''}
-              </Button>
-              <Button size="sm" variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'} aria-pressed={surveyShelf === 'NO_ANSWER'} onClick={() => { setSurveyShelf('NO_ANSWER'); setPage(1); }}>
-                <Phone className="size-4" aria-hidden="true" /> No answer {folders.data?.surveyCounts?.noAnswer ?? ''}
-              </Button>
-              {user?.role === 'BROKER_ADMIN' && (
-                <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
-                  <ClipboardList className="size-4" aria-hidden="true" /> WhatsApp notes
-                </Button>
-              )}
+              <button
+                type="button"
+                onClick={() => setAdvancedDraft({ ...filters, dateFrom: filter.dateFrom, dateTo: filter.dateTo })}
+                className="inventory-advanced-filter inline-flex items-center gap-2 py-2 text-sm font-semibold text-brand-600"
+              >
+                <SlidersHorizontal className="size-4" /> Advanced filters
+              </button>
             </div>
-          )}
-          {!leaf && <label className="inventory-nonempty-toggle flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideEmptyFolders} onChange={(event) => setHideEmptyFolders(event.target.checked)} />Show only folders with properties</label>}
-          {survey ? (
-            <p className="basis-full text-sm text-muted">Call the contact and confirm availability before moving a survey property.</p>
-          ) : (
-            <p className="basis-full text-sm text-muted sm:order-last">
-              Browse properties with complete details. Review older or incomplete records in{' '}
-              <Link href="/broker/inventory/data" className="font-semibold text-brand-600">
-                All Inventory
-              </Link>
-              .
-            </p>
-          )}
-        </div>
-        {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
-          <div className="mt-3 space-y-2 rounded-xl border border-line bg-surface p-3">
-            {notes.isLoading && <p className="text-sm">Loading notes…</p>}
-            {notes.isError && <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>Retry notes</Button>}
-            {notes.data?.length === 0 && <p className="text-sm text-muted">No WhatsApp notes to review.</p>}
-            {notes.data?.map((note) => (
-              <Link key={note.id} href={`/broker/inbox?c=${note.conversationId}`} className="block rounded-lg bg-surface-2 p-2">
-                <strong className="text-sm">{note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} · {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}</strong>
-                <p className="line-clamp-2 whitespace-pre-wrap text-sm text-muted">{note.body}</p>
-              </Link>
-            ))}
           </div>
-        )}
-        </div>
-        <div className="inventory-search-toolbar">
-          <label className="inventory-search relative">
-            <span className="sr-only">Search inventory</span>
-            <Search className="absolute left-3 top-3 size-4 text-muted" />
-            <input
-              className={inputClass + ' pl-9'}
-              placeholder="Search Property ID, house, sector or contact"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-            />
-          </label>          <span className="inventory-view-label"><Folder className="size-4" />{leaf ? 'Property records' : 'Folder explorer'}</span>
-        </div>
-      <Dialog
-        open={advancedDraft !== null}
-        onOpenChange={(open) => {
-          if (!open) setAdvancedDraft(null);
-        }}
-        title="Filter inventory"
-      >
-        {advancedDraft && (
-          <InventoryFilterFields
-            filters={advancedDraft}
-            setFilters={setAdvancedDraft}
-            sectors={sectors.data?.map(({ sector }) => sector) ?? []}
-            canViewArchived={user?.role !== 'BROKER_AGENT'}
-          />
-        )}
-        <div className="mt-5 flex gap-2">
-          <Button type="button" variant="secondary" onClick={() => setAdvancedDraft(initial)}>
-            Reset filters
-          </Button>
-          <Button type="button" onClick={applyAdvancedFilters}>
-            Show results
-          </Button>
-        </div>
-      </Dialog>
-      <div className="inventory-results-heading">
-      <nav aria-label="Inventory folder path" className="inventory-breadcrumb flex flex-wrap items-center gap-2 text-sm">
-        <button className="font-semibold text-brand-600" onClick={() => changePath([])}>
-          {mode === 'AVAILABLE' ? 'Available' : readableValue(mode)}
-        </button>
-        {path.map((folder, index) => (
-          <button className="text-muted hover:text-fg" key={folder.key} onClick={() => changePath(path.slice(0, index + 1))}>
-            / {folder.label}
-          </button>
-        ))}
-        {path.length > 0 && (
-          <button aria-label="Parent folder" onClick={() => changePath(path.slice(0, -1))}>
-            <ArrowLeft className="size-4" />
-          </button>
-        )}
-      </nav>
-      {photoCounts && (
-        <div className="inventory-photo-summary flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          <span>With photos: {photoCounts.withPhotos}</span>
-          <span>Without photos: {photoCounts.withoutPhotos}</span>
-        </div>
-      )}
-        <div className="inventory-folder-tools">
-            <InventoryFolderControls
-              onCreated={(folder) =>
-                changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
-              }
-            />
-        </div>
-      </div>
-      {activeQuery.isPending ? (
-        <LoadingArtwork label="Loading inventory" />
-      ) : activeQuery.isError ? (
-        <ApiErrorState error={activeQuery.error} onRetry={() => activeQuery.refetch()} />
-      ) : leaf ? (
-        <>
-          <ListJump page={page} totalPages={records.data?.totalPages ?? 1} onPage={setPage} />
-          {canEdit && (
-            <InventoryBulkActions
-              key={bulkScope}
-              selected={selection}
-              onSelect={select}
-              pageIds={visibleRecords.filter((item) => item.canEdit !== false).map(({ id }) => id)}
-              filters={{ ...filter, ...shelf }}
-              count={records.data?.total ?? 0}
-            />
-          )}
-          {!visibleRecords.length && <p className="rounded-2xl border border-line p-4 text-muted">No properties match this view.</p>}
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {visibleRecords.map((item) => (
-              <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-                {!!selection.length && item.canEdit !== false && (
-                  <label className="flex items-center gap-2 px-4 py-2 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={selection.includes(item.id)}
-                      onChange={(event) => select(event.target.checked ? [...selection, item.id] : selection.filter((id) => id !== item.id))}
-                    />
-                    Select {item.propertyCode}
-                  </label>
-                )}
-                <Link className="block" href={`/broker/inventory/${encodeURIComponent(item.id)}`}>
-                  {item.agentCoverPhotoUrl || item.photoUrls?.[0] ? (
-                    // Real property media supplied by the firm.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.agentCoverPhotoUrl || item.photoUrls?.[0]}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="h-32 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-20 items-center bg-brand-500/5 px-5 text-brand-600">
-                      <Building2 className="size-7" />
-                    </div>
-                  )}
-                  <div className="space-y-1 p-4 pb-2">
-                    {mode !== 'RENTED' && (
-                      <p className="text-sm font-semibold text-brand-600">
-                        {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today
-                          ? inventoryAvailabilityLabel(item)
-                          : inventoryPossessionLabel(item)}
-                      </p>
-                    )}
-                    {!survey && <p className="text-lg font-semibold">{inventoryPrice(item)}</p>}
-                    <h3 className="break-words font-semibold">{inventoryCardTitle(item)}</h3>
-                    {item.propertyCode && <p className="text-xs text-muted">{item.propertyCode}</p>}
-                    <p className="text-sm text-muted">
-                      {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
-                    </p>
-                    <p className="text-xs text-muted">
-                      {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
-                    </p>
-                  </div>
-                </Link>
-                <div className="mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-line py-2">
-                  <Link
-                    href={`/broker/inventory/${encodeURIComponent(item.id)}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600"
+        </aside>
+        <section className="inventory-results" aria-label="Inventory workspace">
+          <div className="inventory-results-top">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex rounded-xl bg-surface-2 p-1" role="group" aria-label="Availability">
+                {(['AVAILABLE', 'RENTED', 'SURVEY'] as const).map((status) => (
+                  <button
+                    key={status}
+                    aria-pressed={mode === status}
+                    onClick={() => setShelf(status)}
+                    className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${mode === status ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-fg'}`}
                   >
-                    View details <ArrowUpRight className="size-4" />
-                  </Link>
-                  <InventoryRecordActions item={item} />
-                  {survey ? (
-                    <>
-                      {lastSurveyNoAnswer(item.notes) && <span className="basis-full text-xs text-muted">{lastSurveyNoAnswer(item.notes)}</span>}
-                      <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void markNoAnswer(item)}>
-                        <Phone className="size-4" aria-hidden="true" /> No answer
-                      </Button>
-                      {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
-                        <a
-                          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-brand-600"
-                          href={`tel:${item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone}`}
-                        >
-                          <Phone className="size-4" aria-hidden="true" /> Call contact
-                        </a>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={!canEdit || item.canEdit === false}
-                        href={`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`}
-                      >
-                        <CheckCircle2 className="size-4" aria-hidden="true" /> Confirm availability
-                      </Button>
-                      <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void rentOut(item)}>
-                        <KeyRound className="size-4" aria-hidden="true" /> Mark rented out
-                      </Button>
-                    </>
-                  ) : (
-                    <AvailabilitySwitch
-                      active={mode === 'AVAILABLE'}
-                      label={mode === 'AVAILABLE' ? 'Mark property rented out' : 'Make property available'}
-                      disabled={!canEdit || item.canEdit === false || !!busy}
-                      onToggle={() =>
-                        mode === 'AVAILABLE' ? void rentOut(item) : router.push(`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`)
-                      }
-                    />
+                    {status === 'AVAILABLE' ? (
+                      <Building2 className="size-4" aria-hidden="true" />
+                    ) : status === 'SURVEY' ? (
+                      <ClipboardList className="size-4" aria-hidden="true" />
+                    ) : (
+                      <KeyRound className="size-4" aria-hidden="true" />
+                    )}
+                    {status === 'AVAILABLE' ? 'Available' : status === 'SURVEY' ? 'Survey' : 'Rented out'}
+                  </button>
+                ))}
+              </div>
+              {survey && (
+                <div className="inventory-survey-controls flex flex-wrap gap-2" role="group" aria-label="Survey status">
+                  <Button
+                    size="sm"
+                    variant={surveyShelf === 'PENDING' ? 'primary' : 'secondary'}
+                    aria-pressed={surveyShelf === 'PENDING'}
+                    onClick={() => {
+                      setSurveyShelf('PENDING');
+                      setPage(1);
+                    }}
+                  >
+                    <CalendarDays className="size-4" aria-hidden="true" /> Pending {folders.data?.surveyCounts?.pending ?? ''}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={surveyShelf === 'NO_ANSWER' ? 'primary' : 'secondary'}
+                    aria-pressed={surveyShelf === 'NO_ANSWER'}
+                    onClick={() => {
+                      setSurveyShelf('NO_ANSWER');
+                      setPage(1);
+                    }}
+                  >
+                    <Phone className="size-4" aria-hidden="true" /> No answer {folders.data?.surveyCounts?.noAnswer ?? ''}
+                  </Button>
+                  {user?.role === 'BROKER_ADMIN' && (
+                    <Button size="sm" variant="secondary" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
+                      <ClipboardList className="size-4" aria-hidden="true" /> WhatsApp notes
+                    </Button>
                   )}
                 </div>
-              </article>
-            ))}
+              )}
+              {!leaf && (
+                <label className="inventory-nonempty-toggle flex min-h-11 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={hideEmptyFolders} onChange={(event) => setHideEmptyFolders(event.target.checked)} />
+                  Show only folders with properties
+                </label>
+              )}
+              {survey ? (
+                <p className="basis-full text-sm text-muted">Call the contact and confirm availability before moving a survey property.</p>
+              ) : (
+                <p className="basis-full text-sm text-muted sm:order-last">
+                  Browse properties with complete details. Review older or incomplete records in{' '}
+                  <Link href="/broker/inventory/data" className="font-semibold text-brand-600">
+                    All Inventory
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+            {survey && notesOpen && user?.role === 'BROKER_ADMIN' && (
+              <div className="mt-3 space-y-2 rounded-xl border border-line bg-surface p-3">
+                {notes.isLoading && <p className="text-sm">Loading notes…</p>}
+                {notes.isError && (
+                  <Button size="sm" variant="secondary" onClick={() => void notes.refetch()}>
+                    Retry notes
+                  </Button>
+                )}
+                {notes.data?.length === 0 && <p className="text-sm text-muted">No WhatsApp notes to review.</p>}
+                {notes.data?.map((note) => (
+                  <Link key={note.id} href={`/broker/inbox?c=${note.conversationId}`} className="block rounded-lg bg-surface-2 p-2">
+                    <strong className="text-sm">
+                      {note.conversation.contactName || note.conversation.contactPhone || 'WhatsApp'} ·{' '}
+                      {note.state === 'REVIEW' ? 'Needs review' : 'No Survey match'}
+                    </strong>
+                    <p className="line-clamp-2 whitespace-pre-wrap text-sm text-muted">{note.body}</p>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-          {(records.data?.totalPages ?? 0) > 1 && (
-            <div className="flex items-center gap-3">
-              <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Previous
+          <div className="inventory-search-toolbar">
+            <label className="inventory-search relative">
+              <span className="sr-only">Search inventory</span>
+              <Search className="absolute left-3 top-3 size-4 text-muted" />
+              <input
+                className={inputClass + ' pl-9'}
+                placeholder="Search Property ID, house, sector or contact"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>{' '}
+            <span className="inventory-view-label">
+              <Folder className="size-4" />
+              {leaf ? 'Property records' : 'Folder explorer'}
+            </span>
+          </div>
+          <Dialog
+            open={advancedDraft !== null}
+            onOpenChange={(open) => {
+              if (!open) setAdvancedDraft(null);
+            }}
+            title="Filter inventory"
+          >
+            {advancedDraft && (
+              <InventoryFilterFields
+                filters={advancedDraft}
+                setFilters={setAdvancedDraft}
+                sectors={sectors.data?.map(({ sector }) => sector) ?? []}
+                canViewArchived={user?.role !== 'BROKER_AGENT'}
+              />
+            )}
+            <div className="mt-5 flex gap-2">
+              <Button type="button" variant="secondary" onClick={() => setAdvancedDraft(initial)}>
+                Reset filters
               </Button>
-              <span className="text-sm">
-                Page {page} of {records.data?.totalPages}
-              </span>
-              <Button variant="secondary" disabled={page >= (records.data?.totalPages ?? 1)} onClick={() => setPage(page + 1)}>
-                Next
+              <Button type="button" onClick={applyAdvancedFilters}>
+                Show results
               </Button>
             </div>
-          )}
-        </>
-      ) : (
-        <div className="inventory-folder-list">
-          <div className="inventory-folder-list-head" aria-hidden="true"><span>Folder</span><span>Properties</span><span /></div>
-          {folderRows
-            .filter((folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()))
-            .map((folder) => (
-              <div key={folder.key} className="flex items-center gap-2">
-              <button
-                onClick={() => changePath([...path, folder])}
-                className="inventory-folder-row group min-w-0 flex-1"
-              >
-                <span
-                  className={`grid size-10 shrink-0 place-items-center rounded-xl ${folder.count ? 'bg-brand-500/10 text-brand-600' : 'bg-surface-2 text-muted'}`}
-                >
-                  <Folder className="size-5" />
-                </span>
-                <span className="inventory-folder-name">{folder.label}</span>
-                <span className="inventory-folder-count">{folder.count.toLocaleString('en-IN')}<span className="sr-only"> {folder.count === 1 ? 'property' : 'properties'}</span></span>
-                <ChevronRight className="size-4 shrink-0 text-muted" />
+          </Dialog>
+          <div className="inventory-results-heading">
+            <nav aria-label="Inventory folder path" className="inventory-breadcrumb flex flex-wrap items-center gap-2 text-sm">
+              <button className="font-semibold text-brand-600" onClick={() => changePath([])}>
+                {mode === 'AVAILABLE' ? 'Available' : readableValue(mode)}
               </button>
-              {survey && surveyShelf === 'PENDING' && folder.count > 0 && !path.length && folder.kind !== 'CUSTOM' && <SectorDelegation sector={folder.key} scope="SURVEY_PENDING" />}
+              {path.map((folder, index) => (
+                <button className="text-muted hover:text-fg" key={folder.key} onClick={() => changePath(path.slice(0, index + 1))}>
+                  / {folder.label}
+                </button>
+              ))}
+              {path.length > 0 && (
+                <button aria-label="Parent folder" onClick={() => changePath(path.slice(0, -1))}>
+                  <ArrowLeft className="size-4" />
+                </button>
+              )}
+            </nav>
+            {photoCounts && (
+              <div className="inventory-photo-summary flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                <span>With photos: {photoCounts.withPhotos}</span>
+                <span>Without photos: {photoCounts.withoutPhotos}</span>
               </div>
-            ))}
-          {!folderRows.length && <p className="col-span-full py-6 text-muted">No folders match this view.</p>}
-        </div>
-      )}
-      </section>
+            )}
+            <div className="inventory-folder-tools">
+              <InventoryFolderControls
+                onCreated={(folder) =>
+                  changePath([{ key: folder.kind === 'CUSTOM' ? folder.id : folder.label, label: folder.label, kind: folder.kind, count: 0 }])
+                }
+              />
+            </div>
+          </div>
+          {activeQuery.isPending ? (
+            <LoadingArtwork label="Loading inventory" />
+          ) : activeQuery.isError ? (
+            <ApiErrorState error={activeQuery.error} onRetry={() => activeQuery.refetch()} />
+          ) : leaf ? (
+            <>
+              <ListJump page={page} totalPages={records.data?.totalPages ?? 1} onPage={setPage} />
+              {canEdit && (
+                <InventoryBulkActions
+                  key={bulkScope}
+                  selected={selection}
+                  onSelect={select}
+                  pageIds={visibleRecords.filter((item) => item.canEdit !== false).map(({ id }) => id)}
+                  filters={{ ...filter, ...shelf }}
+                  count={records.data?.total ?? 0}
+                />
+              )}
+              {!visibleRecords.length && <p className="rounded-2xl border border-line p-4 text-muted">No properties match this view.</p>}
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {visibleRecords.map((item) => (
+                  <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+                    {!!selection.length && item.canEdit !== false && (
+                      <label className="flex items-center gap-2 px-4 py-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={selection.includes(item.id)}
+                          onChange={(event) => select(event.target.checked ? [...selection, item.id] : selection.filter((id) => id !== item.id))}
+                        />
+                        Select {item.propertyCode}
+                      </label>
+                    )}
+                    <Link className="block" href={`/broker/inventory/${encodeURIComponent(item.id)}`}>
+                      {item.agentCoverPhotoUrl || item.photoUrls?.[0] ? (
+                        // Real property media supplied by the firm.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.agentCoverPhotoUrl || item.photoUrls?.[0]}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-32 w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-20 items-center bg-brand-500/5 px-5 text-brand-600">
+                          <Building2 className="size-7" />
+                        </div>
+                      )}
+                      <div className="space-y-1 p-4 pb-2">
+                        {mode !== 'RENTED' && (
+                          <p className="text-sm font-semibold text-brand-600">
+                            {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today
+                              ? inventoryAvailabilityLabel(item)
+                              : inventoryPossessionLabel(item)}
+                          </p>
+                        )}
+                        {!survey && <p className="text-lg font-semibold">{inventoryPrice(item)}</p>}
+                        <h3 className="break-words font-semibold">{inventoryCardTitle(item)}</h3>
+                        {item.propertyCode && <p className="text-xs text-muted">{item.propertyCode}</p>}
+                        <p className="text-sm text-muted">
+                          {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+                        </p>
+                      </div>
+                    </Link>
+                    <div className="mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-line py-2">
+                      <Link
+                        href={`/broker/inventory/${encodeURIComponent(item.id)}`}
+                        className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600"
+                      >
+                        View details <ArrowUpRight className="size-4" />
+                      </Link>
+                      <InventoryRecordActions item={item} />
+                      {survey ? (
+                        <>
+                          {lastSurveyNoAnswer(item.notes) && <span className="basis-full text-xs text-muted">{lastSurveyNoAnswer(item.notes)}</span>}
+                          <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void markNoAnswer(item)}>
+                            <Phone className="size-4" aria-hidden="true" /> No answer
+                          </Button>
+                          {!!(item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone) && (
+                            <a
+                              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-brand-600"
+                              href={`tel:${item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone}`}
+                            >
+                              <Phone className="size-4" aria-hidden="true" /> Call contact
+                            </a>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={!canEdit || item.canEdit === false}
+                            href={`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`}
+                          >
+                            <CheckCircle2 className="size-4" aria-hidden="true" /> Confirm availability
+                          </Button>
+                          <Button size="sm" variant="ghost" disabled={!canEdit || item.canEdit === false || !!busy} onClick={() => void rentOut(item)}>
+                            <KeyRound className="size-4" aria-hidden="true" /> Mark rented out
+                          </Button>
+                        </>
+                      ) : (
+                        <AvailabilitySwitch
+                          active={mode === 'AVAILABLE'}
+                          label={mode === 'AVAILABLE' ? 'Mark property rented out' : 'Make property available'}
+                          disabled={!canEdit || item.canEdit === false || !!busy}
+                          onToggle={() =>
+                            mode === 'AVAILABLE' ? void rentOut(item) : router.push(`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`)
+                          }
+                        />
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {(records.data?.totalPages ?? 0) > 1 && (
+                <div className="flex items-center gap-3">
+                  <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                    Previous
+                  </Button>
+                  <span className="text-sm">
+                    Page {page} of {records.data?.totalPages}
+                  </span>
+                  <Button variant="secondary" disabled={page >= (records.data?.totalPages ?? 1)} onClick={() => setPage(page + 1)}>
+                    Next
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="inventory-folder-list">
+              <div className="inventory-folder-list-head" aria-hidden="true">
+                <span>Folder</span>
+                <span>Properties</span>
+                <span />
+              </div>
+              {folderRows
+                .filter((folder) => !survey || !term || folder.label.toLowerCase().includes(term.toLowerCase()))
+                .map((folder) => (
+                  <div key={folder.key} className="flex items-center gap-2">
+                    <button onClick={() => changePath([...path, folder])} className="inventory-folder-row group min-w-0 flex-1">
+                      <span
+                        className={`grid size-10 shrink-0 place-items-center rounded-xl ${folder.count ? 'bg-brand-500/10 text-brand-600' : 'bg-surface-2 text-muted'}`}
+                      >
+                        <Folder className="size-5" />
+                      </span>
+                      <span className="inventory-folder-name">{folder.label}</span>
+                      <span className="inventory-folder-count">
+                        {folder.count.toLocaleString('en-IN')}
+                        <span className="sr-only"> {folder.count === 1 ? 'property' : 'properties'}</span>
+                      </span>
+                      <ChevronRight className="size-4 shrink-0 text-muted" />
+                    </button>
+                    {survey && surveyShelf === 'PENDING' && folder.count > 0 && !path.length && folder.kind !== 'CUSTOM' && (
+                      <SectorDelegation sector={folder.key} scope="SURVEY_PENDING" />
+                    )}
+                  </div>
+                ))}
+              {!folderRows.length && <p className="col-span-full py-6 text-muted">No folders match this view.</p>}
+            </div>
+          )}
+        </section>
       </div>
       <Dialog open={datesOpen} onOpenChange={setDatesOpen} title="Record dates" size="sm">
         <form

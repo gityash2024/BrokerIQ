@@ -6,10 +6,22 @@ import { organicRecordInput, type OrganicRecordInput } from '@brokeriq/shared';
 
 const privateNetwork = new BlockList();
 for (const [address, size] of [
-  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
-  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
-  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
-] as const) privateNetwork.addSubnet(address, size, 'ipv4');
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 4],
+  ['240.0.0.0', 4],
+] as const)
+  privateNetwork.addSubnet(address, size, 'ipv4');
 
 export function sourceEndpoint(input: string) {
   const url = new URL(input);
@@ -31,40 +43,46 @@ export async function readOrganicSource(input: string, etag?: string | null, tim
   const addresses = await resolve4(url.hostname);
   if (!addresses.length || addresses.some((address) => privateNetwork.check(address))) throw new Error('Source is not on a public network');
   return new Promise<{ text: string | null; etag: string | null }>((resolve, reject) => {
-    const req = request(url, {
-      agent: false, family: 4, signal: AbortSignal.timeout(timeoutMs),
-      lookup: (_hostname, _options, callback) => callback(null, addresses[0], 4),
-      headers: { 'User-Agent': 'BrokerIQ Organic Discovery', ...(etag ? { 'If-None-Match': etag } : {}) },
-    }, (res) => {
-      if (res.statusCode === 304) {
-        res.resume();
-        resolve({ text: null, etag: etag ?? null });
-        return;
-      }
-      if (res.statusCode !== 200) {
-        res.resume();
-        reject(new OrganicSourceHttpError(res.statusCode ?? 502));
-        return;
-      }
-      const parts: Buffer[] = [];
-      let size = 0;
-      res.on('data', (part: Buffer) => {
-        size += part.length;
-        if (size > 3 * 1024 * 1024) {
-          req.destroy(new Error('Source exceeded 3 MB'));
+    const req = request(
+      url,
+      {
+        agent: false,
+        family: 4,
+        signal: AbortSignal.timeout(timeoutMs),
+        lookup: (_hostname, _options, callback) => callback(null, addresses[0], 4),
+        headers: { 'User-Agent': 'BrokerIQ Organic Discovery', ...(etag ? { 'If-None-Match': etag } : {}) },
+      },
+      (res) => {
+        if (res.statusCode === 304) {
+          res.resume();
+          resolve({ text: null, etag: etag ?? null });
           return;
         }
-        parts.push(part);
-      });
-      res.on('error', reject);
-      res.on('end', () => resolve({ text: Buffer.concat(parts).toString('utf8'), etag: res.headers.etag?.slice(0, 200) ?? null }));
-    });
+        if (res.statusCode !== 200) {
+          res.resume();
+          reject(new OrganicSourceHttpError(res.statusCode ?? 502));
+          return;
+        }
+        const parts: Buffer[] = [];
+        let size = 0;
+        res.on('data', (part: Buffer) => {
+          size += part.length;
+          if (size > 3 * 1024 * 1024) {
+            req.destroy(new Error('Source exceeded 3 MB'));
+            return;
+          }
+          parts.push(part);
+        });
+        res.on('error', reject);
+        res.on('end', () => resolve({ text: Buffer.concat(parts).toString('utf8'), etag: res.headers.etag?.slice(0, 200) ?? null }));
+      },
+    );
     req.on('error', reject);
     req.end();
   });
 }
 
-const string = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const string = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const date = (value: unknown) => {
   const text = string(value, 100);
   if (!text) return undefined;
@@ -95,7 +113,9 @@ function htmlRows(input: string) {
     try {
       const data = JSON.parse(entry[1]);
       return Array.isArray(data) ? data : Array.isArray(data?.['@graph']) ? data['@graph'] : [data];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   });
 }
 
@@ -109,15 +129,35 @@ function registryProjects(input: string, baseUrl: string): OrganicRecordInput[] 
     const href = string(row.url, 900);
     if (!title || !reference || !href) return [];
     let link: URL;
-    try { link = new URL(href, baseUrl); } catch { return []; }
+    try {
+      link = new URL(href, baseUrl);
+    } catch {
+      return [];
+    }
     if (link.origin !== 'https://reale.in' || !link.pathname.startsWith('/haryana/p/')) return [];
-    const category = row.project_type === 'residential' ? 'RESIDENTIAL' : row.project_type === 'commercial' ? 'COMMERCIAL'
-      : row.project_type === 'plotted' ? 'LAND' : undefined;
+    const category =
+      row.project_type === 'residential'
+        ? 'RESIDENTIAL'
+        : row.project_type === 'commercial'
+          ? 'COMMERCIAL'
+          : row.project_type === 'plotted'
+            ? 'LAND'
+            : undefined;
     const registered = string(row.registration_date, 10);
     const project = organicRecordInput.safeParse({
-      kind: 'SUPPLY', title, url: link.href, externalId: reference, city: 'Gurugram', locality: string(row.locality, 300) || undefined,
-      address: string(row.address, 300) || undefined, category, ownership: 'DEVELOPER', availability: 'UNKNOWN',
-      registryReference: true, registryRegistration: reference, registryRegisteredAt: /^\d{4}-\d{2}-\d{2}$/.test(registered) ? registered : undefined,
+      kind: 'SUPPLY',
+      title,
+      url: link.href,
+      externalId: reference,
+      city: 'Gurugram',
+      locality: string(row.locality, 300) || undefined,
+      address: string(row.address, 300) || undefined,
+      category,
+      ownership: 'DEVELOPER',
+      availability: 'UNKNOWN',
+      registryReference: true,
+      registryRegistration: reference,
+      registryRegisteredAt: /^\d{4}-\d{2}-\d{2}$/.test(registered) ? registered : undefined,
       description: 'Project registration reference. Data: reale.in (CC BY 4.0).',
     });
     return project.success ? [project.data] : [];
@@ -145,7 +185,11 @@ export function decodeOrganicSource(input: string, format: string, itemsPath: st
     const sourceLink = string(raw.url ?? raw.link ?? raw.mainEntityOfPage, 900);
     if (!title || !sourceLink) return [];
     let link: URL;
-    try { link = new URL(sourceLink, baseUrl); } catch { return []; }
+    try {
+      link = new URL(sourceLink, baseUrl);
+    } catch {
+      return [];
+    }
     if (link.protocol !== 'https:' || link.username || link.password) return [];
     link.hash = '';
     const optional = {

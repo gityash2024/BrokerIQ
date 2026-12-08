@@ -302,7 +302,9 @@ export function InventoryWhatsAppDialog({ open, onOpenChange, item, brokerName =
         {/* Message preview and editor */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{templateType === 'owner' ? 'Message to Owner' : 'Message to Client'}</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">
+              {templateType === 'owner' ? 'Message to Owner' : 'Message to Client'}
+            </span>
             <span className="text-[11px] text-subtle">Editable text</span>
           </div>
           <textarea

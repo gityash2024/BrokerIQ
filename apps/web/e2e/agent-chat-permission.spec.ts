@@ -14,7 +14,8 @@ test('a firm admin can remove and restore Chat on an active broker agent session
   expect(registration.status()).toBe(201);
   const account = await registration.json();
   const membership = await request.post(API + '/invites/' + invite + '/accept', {
-    headers: { Authorization: 'Bearer ' + account.accessToken }, data: {},
+    headers: { Authorization: 'Bearer ' + account.accessToken },
+    data: {},
   });
   expect(membership.status()).toBe(201);
   const agent = await membership.json();

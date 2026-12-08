@@ -21,10 +21,7 @@ export function useInventoryFolderDefinitions(enabled = true) {
   });
 }
 
-export function InventoryFolderControls({ onCreated, sectorsOnly = false }: {
-  onCreated: (folder: InventoryFolderDefinition) => void;
-  sectorsOnly?: boolean;
-}) {
+export function InventoryFolderControls({ onCreated, sectorsOnly = false }: { onCreated: (folder: InventoryFolderDefinition) => void; sectorsOnly?: boolean }) {
   const { user } = useAuth();
   const cache = useQueryClient();
   const [kind, setKind] = useState<'SECTOR' | 'CUSTOM' | null>(null);
@@ -45,22 +42,51 @@ export function InventoryFolderControls({ onCreated, sectorsOnly = false }: {
       void cache.invalidateQueries({ predicate: ({ queryKey }) => /^(inventory-folder|ledger-sectors)/.test(String(queryKey[0])) });
       onCreated(folder);
       setKind(null);
-    } catch (error) { toast.error(errorMessage(error)); }
-    finally { setBusy(false); }
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <div className="inventory-folder-actions flex flex-wrap gap-2">
       <div className="inventory-folder-options flex flex-wrap gap-2">
-      <Button type="button" size="sm" variant="secondary" onClick={() => open('SECTOR')}><MapPinned className="size-4" aria-hidden="true" /> Create sector folder</Button>
-      {!sectorsOnly && <Button type="button" size="sm" variant="secondary" onClick={() => open('CUSTOM')}><FolderPlus className="size-4" aria-hidden="true" /> Create folder</Button>}
+        <Button type="button" size="sm" variant="secondary" onClick={() => open('SECTOR')}>
+          <MapPinned className="size-4" aria-hidden="true" /> Create sector folder
+        </Button>
+        {!sectorsOnly && (
+          <Button type="button" size="sm" variant="secondary" onClick={() => open('CUSTOM')}>
+            <FolderPlus className="size-4" aria-hidden="true" /> Create folder
+          </Button>
+        )}
       </div>
-      <Dialog open={!!kind} onOpenChange={(shown) => { if (!shown && !busy) setKind(null); }}
+      <Dialog
+        open={!!kind}
+        onOpenChange={(shown) => {
+          if (!shown && !busy) setKind(null);
+        }}
         title={kind === 'SECTOR' ? 'Create sector folder' : 'Create folder'}
-        footer={<Button type="button" onClick={() => void save()} disabled={busy || !label.trim()}>Create</Button>}>
-        <label className="block text-sm">Folder name
-          <input className="mt-1 w-full rounded-xl border border-line bg-surface p-2" maxLength={100} value={label}
-            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void save(); } }}
-            onChange={(event) => setLabel(event.target.value)} placeholder={kind === 'SECTOR' ? 'Sector 30' : undefined} />
+        footer={
+          <Button type="button" onClick={() => void save()} disabled={busy || !label.trim()}>
+            Create
+          </Button>
+        }
+      >
+        <label className="block text-sm">
+          Folder name
+          <input
+            className="mt-1 w-full rounded-xl border border-line bg-surface p-2"
+            maxLength={100}
+            value={label}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                void save();
+              }
+            }}
+            onChange={(event) => setLabel(event.target.value)}
+            placeholder={kind === 'SECTOR' ? 'Sector 30' : undefined}
+          />
         </label>
       </Dialog>
     </div>

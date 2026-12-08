@@ -27,9 +27,14 @@ test('Agent and Sub-Broker Admin with Inbox grants can open the same WhatsApp dr
   const headers = { Authorization: 'Bearer ' + admin.accessToken };
   for (const role of ['BROKER_AGENT', 'SUB_BROKER_ADMIN'] as const) {
     const identity = { name: role + ' Inbox verification', email: `draft.${crypto.randomUUID()}@e2e.test` };
-    const invite = await request.post(API + '/broker/team/invite', { headers, data: {
-      ...identity, role, ...(role === 'SUB_BROKER_ADMIN' ? { delegatedPermissions: ['inbox:view', 'inbox:edit', 'inbox:send', 'leads:view'] } : {}),
-    } });
+    const invite = await request.post(API + '/broker/team/invite', {
+      headers,
+      data: {
+        ...identity,
+        role,
+        ...(role === 'SUB_BROKER_ADMIN' ? { delegatedPermissions: ['inbox:view', 'inbox:edit', 'inbox:send', 'leads:view'] } : {}),
+      },
+    });
     expect(invite.status()).toBe(201);
     const registered = await request.post(API + '/auth/register', {
       data: { ...identity, password: 'FixtureInbox123', accountType: 'USER' },
@@ -37,15 +42,21 @@ test('Agent and Sub-Broker Admin with Inbox grants can open the same WhatsApp dr
     expect(registered.status()).toBe(201);
     const invited = (await invite.json()).link.split('/').pop();
     const accepted = await request.post(API + '/invites/' + invited + '/accept', {
-      headers: { Authorization: 'Bearer ' + (await registered.json()).accessToken }, data: {},
+      headers: { Authorization: 'Bearer ' + (await registered.json()).accessToken },
+      data: {},
     });
     expect(accepted.status()).toBe(201);
     const session = await accepted.json();
     expect(session.user.role).toBe(role);
     const phone = role === 'BROKER_AGENT' ? '+919700000302' : '+919700000303';
-    const lead = await request.post(API + '/leads', { headers, data: {
-      name: 'WhatsApp role regression', phone, ...(role === 'BROKER_AGENT' ? { assignedToId: session.user.id } : {}),
-    } });
+    const lead = await request.post(API + '/leads', {
+      headers,
+      data: {
+        name: 'WhatsApp role regression',
+        phone,
+        ...(role === 'BROKER_AGENT' ? { assignedToId: session.user.id } : {}),
+      },
+    });
     expect(lead.status()).toBe(201);
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     try {

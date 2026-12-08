@@ -38,7 +38,10 @@ export class ShareKitService {
   private fonts?: { bold: opentype.Font; medium: opentype.Font };
   private cache = new Map<string, { at: number; png: Buffer }>();
 
-  constructor(private readonly prisma: PrismaService, private readonly propertyPhotos: PropertyPhotoService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly propertyPhotos: PropertyPhotoService,
+  ) {}
 
   private font() {
     if (!this.fonts) {

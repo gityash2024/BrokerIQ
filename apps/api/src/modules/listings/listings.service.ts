@@ -228,7 +228,12 @@ export class ListingsService {
       }),
       this.prisma.listing.count({ where }),
     ]);
-    return paged(items.map((item) => this.propertyPhotos.listing(item)), total, f.page, f.pageSize);
+    return paged(
+      items.map((item) => this.propertyPhotos.listing(item)),
+      total,
+      f.page,
+      f.pageSize,
+    );
   }
 
   /**
@@ -262,7 +267,12 @@ export class ListingsService {
       .filter((l) => l.commute.minutes <= max);
     if (f.sort === 'commute') scored.sort((a, b) => a.commute.minutes - b.commute.minutes);
     const items = scored.slice((f.page - 1) * f.pageSize, f.page * f.pageSize);
-    return paged(items.map((item) => this.propertyPhotos.listing(item)), scored.length, f.page, f.pageSize);
+    return paged(
+      items.map((item) => this.propertyPhotos.listing(item)),
+      scored.length,
+      f.page,
+      f.pageSize,
+    );
   }
 
   async mapPoints(f: ListingSearchInput) {
@@ -604,7 +614,14 @@ export class ListingsService {
         if (input.photos) {
           await tx.listingMedia.deleteMany({ where: { listingId: id } });
           await tx.listingMedia.createMany({
-            data: input.photos.map((p, i) => ({ listingId: id, url: this.propertyPhotos.source(p.url, existing.propertyCode), caption: p.caption, publicId: p.publicId, sortOrder: i, kind: p.kind ?? 'PHOTO' })),
+            data: input.photos.map((p, i) => ({
+              listingId: id,
+              url: this.propertyPhotos.source(p.url, existing.propertyCode),
+              caption: p.caption,
+              publicId: p.publicId,
+              sortOrder: i,
+              kind: p.kind ?? 'PHOTO',
+            })),
           });
           const cover = (input.photos.find((p) => p.kind !== 'PANORAMA') ?? input.photos[0])?.url;
           data.coverUrl = cover ? this.propertyPhotos.source(cover, existing.propertyCode) : null;
@@ -697,7 +714,11 @@ export class ListingsService {
         ? { AND: [{ OR: [{ postedById: user.id }, { inventoryOrigin: { is: { OR: [{ createdById: user.id }, { assignedToId: user.id }] } } }] }] }
         : {}),
       ...(q.status ? { status: q.status as any } : {}),
-      ...(propertyCode ? { propertyCode } : q.search ? { OR: [{ title: { contains: q.search, mode: 'insensitive' } }, { societyName: { contains: q.search, mode: 'insensitive' } }] } : {}),
+      ...(propertyCode
+        ? { propertyCode }
+        : q.search
+          ? { OR: [{ title: { contains: q.search, mode: 'insensitive' } }, { societyName: { contains: q.search, mode: 'insensitive' } }] }
+          : {}),
     };
     const [items, total, counts] = await Promise.all([
       this.prisma.listing.findMany({
@@ -720,7 +741,15 @@ export class ListingsService {
         _count: { _all: true },
       }),
     ]);
-    return { ...paged(items.map((item) => this.propertyPhotos.listing(item)), total, page, pageSize), statusCounts: Object.fromEntries(counts.map((c) => [c.status, c._count._all])) };
+    return {
+      ...paged(
+        items.map((item) => this.propertyPhotos.listing(item)),
+        total,
+        page,
+        pageSize,
+      ),
+      statusCounts: Object.fromEntries(counts.map((c) => [c.status, c._count._all])),
+    };
   }
 
   // ------------------------------------------------------------------ saved / recent

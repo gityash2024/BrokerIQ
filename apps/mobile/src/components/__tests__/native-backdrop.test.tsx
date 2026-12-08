@@ -68,11 +68,18 @@ describe('native dust motion lifecycle', () => {
 
   it('stays static until the accessibility preference is known', async () => {
     let resolvePreference!: (value: boolean) => void;
-    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockReturnValue(new Promise((resolve) => { resolvePreference = resolve; }));
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreference = resolve;
+      }),
+    );
     await mount();
     expect(withRepeat).not.toHaveBeenCalled();
     expect(drift().value).toBe(0);
-    await act(async () => { resolvePreference(false); await Promise.resolve(); });
+    await act(async () => {
+      resolvePreference(false);
+      await Promise.resolve();
+    });
     expect(withRepeat).toHaveBeenCalledTimes(1);
   });
 
@@ -114,14 +121,21 @@ describe('native dust motion lifecycle', () => {
 
   it('removes subscriptions and cancels animation on unmount, including a late preference response', async () => {
     let resolvePreference!: (value: boolean) => void;
-    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockReturnValue(new Promise((resolve) => { resolvePreference = resolve; }));
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreference = resolve;
+      }),
+    );
     await mount();
     act(() => tree.unmount());
     tree = undefined;
     expect(removeAccessibility).toHaveBeenCalledTimes(1);
     expect(removeAppState).toHaveBeenCalledTimes(1);
     expect(cancelAnimation).toHaveBeenLastCalledWith(drift());
-    await act(async () => { resolvePreference(false); await Promise.resolve(); });
+    await act(async () => {
+      resolvePreference(false);
+      await Promise.resolve();
+    });
     expect(withRepeat).not.toHaveBeenCalled();
   });
 });

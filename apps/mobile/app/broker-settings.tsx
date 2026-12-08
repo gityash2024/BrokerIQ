@@ -608,19 +608,25 @@ function FirmWorkflowSettings({ userId }: { userId: string }) {
   return (
     <NativeCard>
       <Txt v="h3">Messaging & Owner</Txt>
-      <Txt v="caption" color="muted">Free-only applies to firm messages, campaigns and automations. WhatsApp and SMS API sends require verified zero cost.</Txt>
+      <Txt v="caption" color="muted">
+        Free-only applies to firm messages, campaigns and automations. WhatsApp and SMS API sends require verified zero cost.
+      </Txt>
       <Button
         title={freeOnly ? 'Free-only messaging is on' : 'Turn on Free-only messaging'}
         variant="secondary"
         disabled={saving}
-        onPress={() => freeOnly
-          ? Alert.alert('Turn off Free-only?', 'Your providers may charge for customer messages.', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Allow provider charges', onPress: () => void save({ freeOnly: false, confirmCharges: true }) },
-          ])
-          : void save({ freeOnly: true })}
+        onPress={() =>
+          freeOnly
+            ? Alert.alert('Turn off Free-only?', 'Your providers may charge for customer messages.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Allow provider charges', onPress: () => void save({ freeOnly: false, confirmCharges: true }) },
+              ])
+            : void save({ freeOnly: true })
+        }
       />
-      <Txt v="caption" color="muted">Auto applies eligible updates to existing linked properties. New Owner properties require acceptance.</Txt>
+      <Txt v="caption" color="muted">
+        Auto applies eligible updates to existing linked properties. New Owner properties require acceptance.
+      </Txt>
       <Button
         title={ownerAuto ? 'Owner updates · Auto' : 'Owner updates · Manual'}
         variant="secondary"

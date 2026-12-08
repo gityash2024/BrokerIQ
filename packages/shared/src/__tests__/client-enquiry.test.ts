@@ -49,6 +49,15 @@ test('one gallery link keeps the new broker message order with no operational me
 test('video gallery captions include video, while private video paths stay unshareable', async () => {
   const { shareablePropertyVideoUrls } = await import('../inventory');
   const video = 'https://res.cloudinary.com/firm/video/upload/v1/house.mp4';
-  assert.deepEqual(shareablePropertyVideoUrls([video, video, 'https://api.example/api/media/f/propertyvideo/private/file.mp4', 'https://api.example/private/file.mp4', 'javascript:alert(1)']), [video]);
+  assert.deepEqual(
+    shareablePropertyVideoUrls([
+      video,
+      video,
+      'https://api.example/api/media/f/propertyvideo/private/file.mp4',
+      'https://api.example/private/file.mp4',
+      'javascript:alert(1)',
+    ]),
+    [video],
+  );
   assert.match(propertyGalleryDraft('Details', 'https://brokeriq.example/photos/' + 'a'.repeat(48), true), /photos and videos/);
 });

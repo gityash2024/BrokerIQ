@@ -209,68 +209,82 @@ export default function Team() {
                       </View>
                     </Row>
 
-                    <Chip label={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'} onPress={() => setPerformanceOpen((current) => current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id])} />
+                    <Chip
+                      label={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'}
+                      onPress={() => setPerformanceOpen((current) => (current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id]))}
+                    />
                     {/* Middle Row: Live Location & Target Progress */}
-                    {performanceOpen.includes(m.id) && <View
-                      style={{
-                        padding: 10,
-                        borderRadius: 12,
-                        backgroundColor: isDark ? '#141829' : '#F8FAFC',
-                        gap: 6,
-                      }}
-                    >
-                      <Row justify="space-between" align="center">
-                        {/* Live Location pill */}
-                        {loc ? (
-                          <Row gap={6} align="center">
-                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981' }} />
-                            <Txt v="caption" style={{ fontWeight: '600', color: isDark ? '#34D399' : '#047857' }}>
-                              पिछली लोकेशन: {timeAgo(loc.capturedAt)}
-                            </Txt>
-                          </Row>
-                        ) : (
-                          <Row gap={6} align="center">
-                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.muted }} />
-                            <Txt v="caption" color="muted">
-                              Offline
-                            </Txt>
-                          </Row>
-                        )}
+                    {performanceOpen.includes(m.id) && (
+                      <View
+                        style={{
+                          padding: 10,
+                          borderRadius: 12,
+                          backgroundColor: isDark ? '#141829' : '#F8FAFC',
+                          gap: 6,
+                        }}
+                      >
+                        <Row justify="space-between" align="center">
+                          {/* Live Location pill */}
+                          {loc ? (
+                            <Row gap={6} align="center">
+                              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981' }} />
+                              <Txt v="caption" style={{ fontWeight: '600', color: isDark ? '#34D399' : '#047857' }}>
+                                पिछली लोकेशन: {timeAgo(loc.capturedAt)}
+                              </Txt>
+                            </Row>
+                          ) : (
+                            <Row gap={6} align="center">
+                              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.muted }} />
+                              <Txt v="caption" color="muted">
+                                Offline
+                              </Txt>
+                            </Row>
+                          )}
 
-                        {/* KYC status */}
-                        <Txt
-                          v="caption"
-                          style={{
-                            fontWeight: '600',
-                            color: m.kycStatus === 'VERIFIED' ? (isDark ? '#34D399' : '#047857') : m.kycStatus === 'PENDING' ? (isDark ? '#FBBF24' : '#92400E') : c.muted,
-                          }}
-                        >
-                          KYC: {m.kycStatus || 'Not Submitted'}
-                        </Txt>
-                      </Row>
-
-                      {/* Target Progress Bar */}
-                      <View style={{ gap: 3, marginTop: 2 }}>
-                        <Row justify="space-between">
-                          <Txt v="caption" color="muted">
-                            मासिक डील्स लक्ष्य:
-                          </Txt>
-                          <Txt v="caption" style={{ fontWeight: '600' }}>
-                            {dealsWon} won · {dealsTarget == null ? 'Target not set' : `${dealsTarget} target (${dealsPct}%)`}
+                          {/* KYC status */}
+                          <Txt
+                            v="caption"
+                            style={{
+                              fontWeight: '600',
+                              color:
+                                m.kycStatus === 'VERIFIED'
+                                  ? isDark
+                                    ? '#34D399'
+                                    : '#047857'
+                                  : m.kycStatus === 'PENDING'
+                                    ? isDark
+                                      ? '#FBBF24'
+                                      : '#92400E'
+                                    : c.muted,
+                            }}
+                          >
+                            KYC: {m.kycStatus || 'Not Submitted'}
                           </Txt>
                         </Row>
-                        <View style={{ height: 5, borderRadius: 3, backgroundColor: isDark ? '#232A42' : '#E2E8F0', overflow: 'hidden' }}>
-                          <View
-                            style={{
-                              height: '100%',
-                              width: `${dealsPct}%`,
-                              backgroundColor: dealsPct >= 100 ? '#10B981' : dealsPct >= 50 ? '#F59E0B' : c.brand,
-                              borderRadius: 3,
-                            }}
-                          />
+
+                        {/* Target Progress Bar */}
+                        <View style={{ gap: 3, marginTop: 2 }}>
+                          <Row justify="space-between">
+                            <Txt v="caption" color="muted">
+                              मासिक डील्स लक्ष्य:
+                            </Txt>
+                            <Txt v="caption" style={{ fontWeight: '600' }}>
+                              {dealsWon} won · {dealsTarget == null ? 'Target not set' : `${dealsTarget} target (${dealsPct}%)`}
+                            </Txt>
+                          </Row>
+                          <View style={{ height: 5, borderRadius: 3, backgroundColor: isDark ? '#232A42' : '#E2E8F0', overflow: 'hidden' }}>
+                            <View
+                              style={{
+                                height: '100%',
+                                width: `${dealsPct}%`,
+                                backgroundColor: dealsPct >= 100 ? '#10B981' : dealsPct >= 50 ? '#F59E0B' : c.brand,
+                                borderRadius: 3,
+                              }}
+                            />
+                          </View>
                         </View>
                       </View>
-                    </View>}
+                    )}
 
                     {/* Bottom Row: Leads & Activity stats */}
                     <Row justify="space-between" align="center">

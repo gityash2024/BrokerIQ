@@ -104,12 +104,16 @@ describe('AiService', () => {
   it('returns an explicit capacity response after all assistant model fallbacks are rate limited', async () => {
     respond = () => ({ status: 429, json: {}, headers: new Headers({ 'Retry-After': '30' }) });
     const ai = new AiService(settings({ openrouter: { apiKey: 'k', textModel: 'a:free', fallbackModels: 'b:free' } }), prisma);
-    const error = await ai.chatWithTools([{ role: 'user', content: 'Help' }], [], {
-      feature: 'assistant', openRouterOnly: true, deadlineAt: Date.now() + 32_000,
-    }).catch(error => error);
+    const error = await ai
+      .chatWithTools([{ role: 'user', content: 'Help' }], [], {
+        feature: 'assistant',
+        openRouterOnly: true,
+        deadlineAt: Date.now() + 32_000,
+      })
+      .catch((error) => error);
     expect(error.getStatus()).toBe(429);
     expect(error.getResponse()).toMatchObject({ code: 'RATE_LIMITED', details: { retryAfterSeconds: expect.any(Number) } });
-    expect(calls.map(call => call.model)).toEqual(['a:free', 'b:free', 'openrouter/free']);
+    expect(calls.map((call) => call.model)).toEqual(['a:free', 'b:free', 'openrouter/free']);
   });
 
   it('stops outbound OpenRouter attempts when its shared daily budget is consumed', async () => {

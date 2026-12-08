@@ -31,7 +31,10 @@ export function qaMail(record: (delivery: QaDelivery) => void): Pick<MailService
     await send({
       to,
       subject: typeof code === 'string' && /^\d{6}$/.test(code) ? `OTP ${code} — ${key}` : key,
-      html: Object.entries(variables).filter(([, value]) => typeof value === 'string').map(([name, value]) => `${name} ${value}`).join('\n'),
+      html: Object.entries(variables)
+        .filter(([, value]) => typeof value === 'string')
+        .map(([name, value]) => `${name} ${value}`)
+        .join('\n'),
     });
   }
 
@@ -51,11 +54,7 @@ export function qaMail(record: (delivery: QaDelivery) => void): Pick<MailService
   };
 }
 
-export function captureQaWhatsApp(
-  service: WhatsAppService,
-  record: (delivery: QaDelivery) => void,
-  organizationId: string,
-) {
+export function captureQaWhatsApp(service: WhatsAppService, record: (delivery: QaDelivery) => void, organizationId: string) {
   service.send = async (orgId, number, message, options) => {
     const phone = normalizeIndianPhone(number);
     if (orgId !== organizationId || !phone || !qaPhones.some((candidate) => candidate === phone) || message.type !== 'text' || !options?.ownNumberOnly) {

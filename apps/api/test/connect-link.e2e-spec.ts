@@ -28,10 +28,18 @@ it('links an approved BrokerIQ session once with its verifier and rejects a revo
     const http = () => request(app.getHttpServer());
     const verifier = randomToken(32);
     const start = async () =>
-      (await http().post('/api/auth/connect-link/start').send({ verifierHash: sha256(verifier) }).expect(200)).body as { id: string; code: string };
+      (
+        await http()
+          .post('/api/auth/connect-link/start')
+          .send({ verifierHash: sha256(verifier) })
+          .expect(200)
+      ).body as { id: string; code: string };
     const link = await start();
     const approve = (accessToken: string, pair: { id: string; code: string }) =>
-      http().post('/api/auth/connect-link/approve').set('Authorization', 'Bearer ' + accessToken).send(pair);
+      http()
+        .post('/api/auth/connect-link/approve')
+        .set('Authorization', 'Bearer ' + accessToken)
+        .send(pair);
     const exchange = (id: string, proof = verifier) => http().post('/api/auth/connect-link/exchange').send({ id, verifier: proof });
     await http().post('/api/auth/connect-link/approve').send({ id: link.id, code: link.code }).expect(401);
     await approve(source.accessToken, { id: link.id, code: link.code === '123456' ? '654321' : '123456' }).expect(401);
@@ -44,17 +52,30 @@ it('links an approved BrokerIQ session once with its verifier and rejects a revo
     expect(target.user.id).toBe(user.id);
     expect(target.refreshToken).not.toBe(source.refreshToken);
     expect(await db.refreshToken.count({ where: { userId: user.id, revokedAt: null } })).toBe(7);
-    for (const session of existing) await http().get('/api/auth/me').set('Authorization', 'Bearer ' + session.accessToken).expect(200);
-    await http().post('/api/connect/devices').set('Authorization', 'Bearer ' + target.accessToken)
-      .send({ installId: randomUUID(), label: 'Android handset', version: 4 }).expect(201)
+    for (const session of existing)
+      await http()
+        .get('/api/auth/me')
+        .set('Authorization', 'Bearer ' + session.accessToken)
+        .expect(200);
+    await http()
+      .post('/api/connect/devices')
+      .set('Authorization', 'Bearer ' + target.accessToken)
+      .send({ installId: randomUUID(), label: 'Android handset', version: 4 })
+      .expect(201)
       .expect(({ body }) => expect(body.settings).toMatchObject({ consent: false }));
-    await http().get('/api/auth/me').set('Authorization', 'Bearer ' + source.accessToken).expect(200);
+    await http()
+      .get('/api/auth/me')
+      .set('Authorization', 'Bearer ' + source.accessToken)
+      .expect(200);
 
     const next = await start();
     await approve(source.accessToken, { id: next.id, code: next.code }).expect(200);
     await auth.logout(source.refreshToken);
     await exchange(next.id).expect(401);
-    await http().get('/api/auth/me').set('Authorization', 'Bearer ' + target.accessToken).expect(200);
+    await http()
+      .get('/api/auth/me')
+      .set('Authorization', 'Bearer ' + target.accessToken)
+      .expect(200);
   } finally {
     config.CONNECT_ENABLED = original;
     await app.close();

@@ -19,6 +19,10 @@ test('locality names and out-of-range numbers remain distinct', () => {
 
 test('Survey master sectors deduplicate canonical numeric aliases and retain numeric ordering', () => {
   assert.deepEqual(surveySectors(['Sector 69', 'Sector sector 46', 'Sector 46', 'Sec 045', 'Sector Heights']), [
-    'Sector 27', 'Sector 45', 'Sector 46', 'Sector 69', 'Sector Heights',
+    'Sector 27',
+    'Sector 45',
+    'Sector 46',
+    'Sector 69',
+    'Sector Heights',
   ]);
 });

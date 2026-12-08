@@ -20,11 +20,29 @@ export default function BrokerTabs() {
   const policies = delegated ? delegatedModulePolicies(config.modules, user.delegatedPermissions ?? []) : undefined;
   const show = (key: string) => !delegated || moduleAllowed(policies, key, 'BROKER_ADMIN');
   return (
-    <Tabs backBehavior="fullHistory" screenLayout={NativeScreenLayout} screenOptions={{ headerShown: false, tabBarPosition: width >= 600 ? 'left' : 'bottom' }} tabBar={(props) => <TabBar {...props} />}>
+    <Tabs
+      backBehavior="fullHistory"
+      screenLayout={NativeScreenLayout}
+      screenOptions={{ headerShown: false, tabBarPosition: width >= 600 ? 'left' : 'bottom' }}
+      tabBar={(props) => <TabBar {...props} />}
+    >
       <Tabs.Screen name="dashboard" options={{ title: 'Today', tabBarIcon: ({ color }) => <LayoutDashboard size={21} color={color} /> }} />
-      <Tabs.Screen name="inventory" options={{ title: 'Inventory', href: show('inventory') ? undefined : null, tabBarIcon: ({ color }) => <Building2 size={21} color={color} /> }} />
-      <Tabs.Screen name="leads" options={{ title: 'Leads', href: show('leads') ? undefined : null, tabBarIcon: ({ color }) => <Inbox size={21} color={color} /> }} />
-      <Tabs.Screen name="inbox" options={{ title: 'Inbox', href: show('inbox') && canUseBrokerChat(user) ? undefined : null, tabBarIcon: ({ color }) => <MessagesSquare size={21} color={color} /> }} />
+      <Tabs.Screen
+        name="inventory"
+        options={{ title: 'Inventory', href: show('inventory') ? undefined : null, tabBarIcon: ({ color }) => <Building2 size={21} color={color} /> }}
+      />
+      <Tabs.Screen
+        name="leads"
+        options={{ title: 'Leads', href: show('leads') ? undefined : null, tabBarIcon: ({ color }) => <Inbox size={21} color={color} /> }}
+      />
+      <Tabs.Screen
+        name="inbox"
+        options={{
+          title: 'Inbox',
+          href: show('inbox') && canUseBrokerChat(user) ? undefined : null,
+          tabBarIcon: ({ color }) => <MessagesSquare size={21} color={color} />,
+        }}
+      />
       <Tabs.Screen
         name="kyc"
         options={{

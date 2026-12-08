@@ -1,15 +1,24 @@
 import { z } from 'zod';
 
-export const connectSurveyFieldSchema = z.object({
-  label: z.string().trim().min(2).max(48).regex(/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .()/-]*$/u),
-  type: z.enum(['TEXT', 'NUMBER', 'YES_NO']),
-  required: z.boolean(),
-}).strict();
+export const connectSurveyFieldSchema = z
+  .object({
+    label: z
+      .string()
+      .trim()
+      .min(2)
+      .max(48)
+      .regex(/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .()/-]*$/u),
+    type: z.enum(['TEXT', 'NUMBER', 'YES_NO']),
+    required: z.boolean(),
+  })
+  .strict();
 
 export type ConnectSurveyField = z.infer<typeof connectSurveyFieldSchema>;
 export const connectSurveyFieldTypes: Record<ConnectSurveyField['type'], string> = { TEXT: 'Text', NUMBER: 'Number', YES_NO: 'Yes / No' };
 export const connectSurveyKey = (label: string) => label.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
-export const connectSurveyFieldsSchema = z.array(connectSurveyFieldSchema).max(12)
+export const connectSurveyFieldsSchema = z
+  .array(connectSurveyFieldSchema)
+  .max(12)
   .refine((fields) => new Set(fields.map(({ label }) => connectSurveyKey(label))).size === fields.length, 'Field names must be unique');
 export const connectSurveyValuesSchema = z.record(z.string(), z.object({ label: z.string(), value: z.union([z.string(), z.number(), z.boolean()]) }));
 export type ConnectSurveyValues = z.infer<typeof connectSurveyValuesSchema>;
@@ -29,7 +38,6 @@ export type ConnectSurveySuggestion = {
 export const formatConnectSurveyValue = (value: ConnectSurveySuggestion['proposed']) =>
   value === true ? 'Yes' : value === false ? 'No' : value == null ? 'Empty' : String(value);
 
-
 export type ConnectCallMetadata = {
   direction: 'INBOUND' | 'OUTBOUND';
   outcome: 'DETECTED' | 'COMPLETED' | 'MISSED' | 'REJECTED';
@@ -45,9 +53,10 @@ export function formatConnectCall(call: ConnectCallMetadata): string {
     call.number || 'Unknown number',
     call.simLabel,
     call.durationSec === undefined ? undefined : call.durationSec + ' s',
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
-
 
 export type ConnectDestination = {
   module: 'Calls' | 'Leads' | 'Inventory' | 'Survey';

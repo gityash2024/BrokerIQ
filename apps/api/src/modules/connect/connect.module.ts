@@ -5,8 +5,18 @@ import { CurrentUser, Public, Roles, type RequestUser } from '../../common/decor
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { AuthModule } from '../auth/auth.module';
 import { ConnectService } from './connect.service';
-import { connectCapture, connectFirmPolicyUpdate, connectRecording, connectRegistration, connectSettings,
-  type ConnectCapture, type ConnectFirmPolicy, type ConnectRecording, type ConnectRegistration, type ConnectSettings } from './connect.schemas';
+import {
+  connectCapture,
+  connectFirmPolicyUpdate,
+  connectRecording,
+  connectRegistration,
+  connectSettings,
+  type ConnectCapture,
+  type ConnectFirmPolicy,
+  type ConnectRecording,
+  type ConnectRegistration,
+  type ConnectSettings,
+} from './connect.schemas';
 
 type SessionRequest = Request & { sessionId: string };
 const optionalId = z.string().min(1).max(100).optional();
@@ -17,7 +27,9 @@ class ConnectController {
 
   @Get('profile')
   @Header('Cache-Control', 'private, no-store')
-  profile(@CurrentUser() user: RequestUser, @Req() request: SessionRequest) { return this.connect.profile(user, request.sessionId); }
+  profile(@CurrentUser() user: RequestUser, @Req() request: SessionRequest) {
+    return this.connect.profile(user, request.sessionId);
+  }
 
   @Roles('BROKER_ADMIN')
   @Patch('firm-policy')
@@ -39,11 +51,17 @@ class ConnectController {
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Delete('devices/:id')
-  revoke(@CurrentUser() user: RequestUser, @Param('id') id: string) { return this.connect.revoke(user, id); }
+  revoke(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.connect.revoke(user, id);
+  }
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('directory')
-  directory(@CurrentUser() user: RequestUser, @Req() request: SessionRequest, @Query(new ZodPipe(z.object({ after: optionalId }))) { after }: { after?: string }) {
+  directory(
+    @CurrentUser() user: RequestUser,
+    @Req() request: SessionRequest,
+    @Query(new ZodPipe(z.object({ after: optionalId }))) { after }: { after?: string },
+  ) {
     return this.connect.directory(user, request.sessionId, after);
   }
 
@@ -68,15 +86,20 @@ class ConnectController {
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('events')
   @Header('Cache-Control', 'private, no-store')
-  activity(@CurrentUser() user: RequestUser, @Query(new ZodPipe(z.object({ leadId: optionalId, after: optionalId })))
-    { leadId, after }: { leadId?: string; after?: string }) {
+  activity(
+    @CurrentUser() user: RequestUser,
+    @Query(new ZodPipe(z.object({ leadId: optionalId, after: optionalId })))
+    { leadId, after }: { leadId?: string; after?: string },
+  ) {
     return this.connect.activity(user, leadId, after);
   }
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('events/:id')
   @Header('Cache-Control', 'private, no-store')
-  details(@CurrentUser() user: RequestUser, @Param('id') id: string) { return this.connect.detail(user, id); }
+  details(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.connect.detail(user, id);
+  }
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('events/:id/recording')
@@ -90,18 +113,25 @@ class ConnectController {
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Patch('events/:id/review')
-  review(@CurrentUser() user: RequestUser, @Param('id') id: string,
-    @Body(new ZodPipe(z.object({ decision: z.enum(['REVIEWED', 'DISMISSED']) }).strict())) input: { decision: 'REVIEWED' | 'DISMISSED' }) {
+  review(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ decision: z.enum(['REVIEWED', 'DISMISSED']) }).strict())) input: { decision: 'REVIEWED' | 'DISMISSED' },
+  ) {
     return this.connect.review(user, id, input.decision);
   }
 
   @Roles('BROKER_ADMIN')
   @Delete('events/:id')
-  remove(@CurrentUser() user: RequestUser, @Param('id') id: string) { return this.connect.remove(user, id); }
+  remove(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.connect.remove(user, id);
+  }
 
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('events/:id/retry')
-  retry(@CurrentUser() user: RequestUser, @Param('id') id: string) { return this.connect.retry(user, id); }
+  retry(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.connect.retry(user, id);
+  }
 }
 
 @Controller('media/connect-apk')

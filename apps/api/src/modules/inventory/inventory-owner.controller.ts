@@ -55,7 +55,10 @@ const ownerLink = z.strictObject({ ownerUserId: z.string().min(1).max(100).nulla
 
 @Controller('inventory')
 export class InventoryOwnerController {
-  constructor(private readonly owners: InventoryOwnerService, private readonly survey: SurveyWhatsAppService) {}
+  constructor(
+    private readonly owners: InventoryOwnerService,
+    private readonly survey: SurveyWhatsAppService,
+  ) {}
 
   @Roles('BROKER_ADMIN')
   @Get('survey-notes')

@@ -21,12 +21,7 @@ export function inboxMessageBody(body: string | null | undefined, type: string, 
   return body ?? `[${type.toLowerCase()}]`;
 }
 
-export function InboxMessageMedia({ uri, type, outgoing, onOpen }: {
-  uri: string;
-  type: string;
-  outgoing: boolean;
-  onOpen: () => void;
-}) {
+export function InboxMessageMedia({ uri, type, outgoing, onOpen }: { uri: string; type: string; outgoing: boolean; onOpen: () => void }) {
   const { c } = useTheme();
   const { user } = useAuth();
   const { width, height } = useWindowDimensions();
@@ -44,41 +39,70 @@ export function InboxMessageMedia({ uri, type, outgoing, onOpen }: {
     setRatio(4 / 3);
   }, [uri, scope]);
   if (!image) return <InboxAttachmentPlayer key={`${scope}:${uri}:${type}`} uri={uri} type={type.toUpperCase()} outgoing={outgoing} onOpen={onOpen} />;
-  if (image && source && !failed) return (
-    <>
-      <Pressable accessibilityRole="button" accessibilityLabel="View image attachment" onPress={() => setOpen(true)}>
-        <Image
-          key={`${scope}:${uri}:${attempt}`}
-          source={source}
-          cachePolicy="none"
-          contentFit="cover"
-          onError={() => setFailed(true)}
-          onLoad={(event) => {
-            if (event.source.width && event.source.height) setRatio(Math.max(0.6, Math.min(1.8, event.source.width / event.source.height)));
-          }}
-          style={{ width: Math.min(270, width * 0.82 - 52), aspectRatio: ratio, borderRadius: 10 }}
-        />
-      </Pressable>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Image attachment">
-        <Image source={source} cachePolicy="none" contentFit="contain" style={{ width: '100%', height: height * 0.65 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Open image in another app" onPress={onOpen} style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Txt color="brand">Open image</Txt>
+  if (image && source && !failed)
+    return (
+      <>
+        <Pressable accessibilityRole="button" accessibilityLabel="View image attachment" onPress={() => setOpen(true)}>
+          <Image
+            key={`${scope}:${uri}:${attempt}`}
+            source={source}
+            cachePolicy="none"
+            contentFit="cover"
+            onError={() => setFailed(true)}
+            onLoad={(event) => {
+              if (event.source.width && event.source.height) setRatio(Math.max(0.6, Math.min(1.8, event.source.width / event.source.height)));
+            }}
+            style={{ width: Math.min(270, width * 0.82 - 52), aspectRatio: ratio, borderRadius: 10 }}
+          />
         </Pressable>
-      </Sheet>
-    </>
-  );
+        <Sheet open={open} onClose={() => setOpen(false)} title="Image attachment">
+          <Image source={source} cachePolicy="none" contentFit="contain" style={{ width: '100%', height: height * 0.65 }} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open image in another app"
+            onPress={onOpen}
+            style={{ minHeight: 48, justifyContent: 'center' }}
+          >
+            <Txt color="brand">Open image</Txt>
+          </Pressable>
+        </Sheet>
+      </>
+    );
   const Icon = image ? RefreshCw : type.toUpperCase() === 'AUDIO' ? Music2 : type.toUpperCase() === 'VIDEO' ? Play : FileText;
-  const label = image ? 'Retry image preview' : type.toUpperCase() === 'AUDIO' ? 'Audio attachment' : type.toUpperCase() === 'VIDEO' ? 'Video attachment' : 'Document attachment';
+  const label = image
+    ? 'Retry image preview'
+    : type.toUpperCase() === 'AUDIO'
+      ? 'Audio attachment'
+      : type.toUpperCase() === 'VIDEO'
+        ? 'Video attachment'
+        : 'Document attachment';
   return (
     <View style={{ gap: 4 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={image && source ? () => { setFailed(false); setAttempt(attempt + 1); } : onOpen}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 8 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={
+          image && source
+            ? () => {
+                setFailed(false);
+                setAttempt(attempt + 1);
+              }
+            : onOpen
+        }
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 8 }}
+      >
         <Icon size={22} color={foreground} />
-        <Txt v="caption" color={foreground}>{label}</Txt>
+        <Txt v="caption" color={foreground}>
+          {label}
+        </Txt>
       </Pressable>
-      {image && <Pressable accessibilityRole="button" accessibilityLabel="Open image attachment" onPress={onOpen} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Txt v="caption" color={foreground}>Open image</Txt>
-      </Pressable>}
+      {image && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Open image attachment" onPress={onOpen} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Txt v="caption" color={foreground}>
+            Open image
+          </Txt>
+        </Pressable>
+      )}
     </View>
   );
 }

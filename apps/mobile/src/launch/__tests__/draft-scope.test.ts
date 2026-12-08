@@ -392,12 +392,16 @@ it('keeps a survey photo queued and reuses its uploaded URL and record key after
 
 it('appends units while editing through one atomic request and retains the draft for a safe retry', async () => {
   await login('inventory-append');
-  const record = { id: 'existing-property', expectedRevision: 7, monthlyRent: 26000,
+  const record = {
+    id: 'existing-property',
+    expectedRevision: 7,
+    monthlyRent: 26000,
     _additionalUnits: [{ configuration: '2_BHK', floor: '2', photoUrls: ['https://inventory.example/new-unit.jpg'] }],
   };
   const draft = await saveDraft('PROPERTY_EDIT', record.id, record);
   await queueDraft(draft);
-  const request = jest.spyOn(globalThis, 'fetch')
+  const request = jest
+    .spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'Please retry' }), { status: 503 }))
     .mockResolvedValueOnce(new Response(JSON.stringify({ id: record.id, items: [{ id: record.id }, { id: 'new-unit' }] })));
   try {
@@ -421,5 +425,7 @@ it('appends units while editing through one atomic request and retains the draft
       expect(init?.method).toBe('POST');
     }
     expect(await getLocalDraft(draft)).toMatchObject({ state: 'SYNCED', server_id: record.id });
-  } finally { request.mockRestore(); }
+  } finally {
+    request.mockRestore();
+  }
 });

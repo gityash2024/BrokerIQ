@@ -330,7 +330,12 @@ function AdminKycManagementView({ user }: { user: any }) {
                     className="pl-9 pr-7 h-9 text-xs"
                   />
                   {searchQuery && (
-                    <button type="button" aria-label="Clear KYC search" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
+                    <button
+                      type="button"
+                      aria-label="Clear KYC search"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg"
+                    >
                       <X className="size-3.5" />
                     </button>
                   )}

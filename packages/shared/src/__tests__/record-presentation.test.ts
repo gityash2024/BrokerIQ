@@ -23,7 +23,10 @@ test('calendar facts and owner review summaries use day/month/year without chang
     { label: 'Possession date', value: '02/12/2026' },
     { label: 'Available from', value: '09/01/2027' },
   ]);
-  assert.deepEqual(ownerChangeSummary({ details }).map(({ display }) => display), ['02/12/2026', '09/01/2027']);
+  assert.deepEqual(
+    ownerChangeSummary({ details }).map(({ display }) => display),
+    ['02/12/2026', '09/01/2027'],
+  );
   assert.equal(details.availableFrom, '2027/1/9');
   const invalid = inventoryFactGroups({ details: { possessionDate: '2026-02-30' } } as unknown as LedgerItem);
   assert.equal(invalid[0].facts[0].value, '2026-02-30');
@@ -31,10 +34,12 @@ test('calendar facts and owner review summaries use day/month/year without chang
 });
 
 test('inventory timelines show created and optional possession dates without inventing either value', () => {
-  const facts = inventoryFactGroups({ createdAt: '2026-12-05T10:00:00.000Z', details: {} } as unknown as LedgerItem)
-    .flatMap((group) => group.facts);
+  const facts = inventoryFactGroups({ createdAt: '2026-12-05T10:00:00.000Z', details: {} } as unknown as LedgerItem).flatMap((group) => group.facts);
   assert.ok(facts.some((fact) => fact.label === 'Created on' && fact.value === '05/12/2026'));
-  assert.equal(facts.some((fact) => fact.label === 'Possession date'), false);
+  assert.equal(
+    facts.some((fact) => fact.label === 'Possession date'),
+    false,
+  );
   assert.equal(inventoryCreatedLabel({ createdAt: '2026-12-05T10:00:00.000Z' }), 'Created: 05/12/2026');
 });
 

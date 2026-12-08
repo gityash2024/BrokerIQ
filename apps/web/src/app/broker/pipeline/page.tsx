@@ -103,7 +103,13 @@ export default function PipelinePage() {
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="w-full sm:w-72">
-          <Input icon={<Search className="size-4" />} placeholder="नाम, phone या Lead ID…" value={search} onChange={(e) => setSearch(e.target.value)} className="h-10" />
+          <Input
+            icon={<Search className="size-4" />}
+            placeholder="नाम, phone या Lead ID…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-10"
+          />
         </div>
         <Select aria-label="Pipeline lead source" value={source} onChange={(e) => setSource(e.target.value)} className="h-10 w-44">
           <option value="">सभी sources</option>

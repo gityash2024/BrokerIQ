@@ -31,7 +31,10 @@ it('offers a private APK while capture is paused and rejects tampered, expired a
     const { accessToken } = await app.get(AuthService).issue(user);
     const http = () => request(app.getHttpServer());
     await http().get('/api/connect/profile').expect(401);
-    const profile = await http().get('/api/connect/profile').set('Authorization', 'Bearer ' + accessToken).expect(200);
+    const profile = await http()
+      .get('/api/connect/profile')
+      .set('Authorization', 'Bearer ' + accessToken)
+      .expect(200);
     expect(profile.body).toMatchObject({ enabled: false, latestVersion: 3 });
     expect(profile.headers['cache-control']).toBe('private, no-store');
     const path = new URL(profile.body.downloadUrl).pathname;
@@ -42,20 +45,28 @@ it('offers a private APK while capture is paused and rejects tampered, expired a
     for (const role of roles) {
       if (config.BROKER_FIRST && (role === 'MODERATOR' || role === 'SUPPORT')) continue;
       const account = await db.user.create({
-        data: { role, organizationId: firm.id, name: 'Connect download check', email: `${user.id}-${role}@e2e.test` }, include: { organization: true },
+        data: { role, organizationId: firm.id, name: 'Connect download check', email: `${user.id}-${role}@e2e.test` },
+        include: { organization: true },
       });
       const session = await app.get(AuthService).issue(account);
-      const response = await http().get('/api/connect/profile').set('Authorization', 'Bearer ' + session.accessToken).expect(200);
+      const response = await http()
+        .get('/api/connect/profile')
+        .set('Authorization', 'Bearer ' + session.accessToken)
+        .expect(200);
       expect(new URL(response.body.downloadUrl).pathname.startsWith(prefix)).toBe(true);
     }
     const result = await http().get(path).expect(200).expect('Cache-Control', 'private, no-store');
     expect(result.headers['content-disposition']).toContain('BrokerIQ-Connect.apk');
     expect(result.headers['content-length']).toBe(String(fixture.length));
-    await http().get(prefix + 'invalid-ticket').expect(404);
+    await http()
+      .get(prefix + 'invalid-ticket')
+      .expect(404);
     const crypto = app.get(CryptoService);
     const ticket = JSON.parse(crypto.decrypt(decodeURIComponent(path.slice(prefix.length))));
     const expired = crypto.encrypt(JSON.stringify({ ...ticket, expiresAt: Date.now() - 1000 }));
-    await http().get(prefix + encodeURIComponent(expired)).expect(404);
+    await http()
+      .get(prefix + encodeURIComponent(expired))
+      .expect(404);
     await db.refreshToken.update({ where: { id: ticket.sessionId }, data: { revokedAt: new Date() } });
     await http().get(path).expect(404);
   } finally {

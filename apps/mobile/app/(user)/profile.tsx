@@ -58,7 +58,11 @@ function Item({
 }) {
   const { c } = useTheme();
   return (
-    <PressableScale accessibilityLabel={label} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14 }}>
+    <PressableScale
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14 }}
+    >
       <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: `${tint ?? c.brand}1c`, alignItems: 'center', justifyContent: 'center' }}>
         {icon}
       </View>
@@ -168,10 +172,23 @@ export default function Profile() {
                 key={action.path}
                 accessibilityLabel={action.label}
                 onPress={() => router.push((user ? action.path : '/login') as any)}
-                style={{ width: '48%', minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}
+                style={{
+                  width: '48%',
+                  minHeight: 74,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: 12,
+                  borderRadius: 14,
+                  backgroundColor: c.surface,
+                  borderWidth: 1,
+                  borderColor: c.line,
+                }}
               >
                 <action.icon size={21} color={c.brand} />
-                <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>{action.label}</Txt>
+                <Txt v="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>
+                  {action.label}
+                </Txt>
               </PressableScale>
             ))}
           </View>

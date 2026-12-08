@@ -72,7 +72,14 @@ export function AgentAssignments() {
                 {!rows.length && <Txt color="muted">No agents match your search.</Txt>}
                 {rows.slice(0, limit).map(({ id, name, counts }) => (
                   <View key={id} style={{ paddingTop: 8, borderTopWidth: 1, borderTopColor: c.line, gap: 4 }}>
-                    <Button title={name} accessibilityLabel={`Open assignments for ${name}`} size="sm" variant="secondary" style={{ alignSelf: 'flex-start' }} onPress={() => router.push({ pathname: '/agent-assignments/[id]', params: { id } })} />
+                    <Button
+                      title={name}
+                      accessibilityLabel={`Open assignments for ${name}`}
+                      size="sm"
+                      variant="secondary"
+                      style={{ alignSelf: 'flex-start' }}
+                      onPress={() => router.push({ pathname: '/agent-assignments/[id]', params: { id } })}
+                    />
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 2 }}>
                       {columns.map(({ key, label }) => (
                         <Txt key={key} v="caption" color="muted">

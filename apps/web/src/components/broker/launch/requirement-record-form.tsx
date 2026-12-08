@@ -23,22 +23,23 @@ export function RequirementRecordForm({
   return (
     <div className="requirement-record-editor">
       <div className="requirement-record-context">
-      <Field label="Record type">
-        <Select
-          value={intent}
-          onChange={(e) => {
-            setIntent(e.target.value as typeof intent);
-            onDirty?.();
-          }}
-        >
-          <option value="DEMAND">Customer requirement</option>
-          <option value="OFFER">Available property offer</option>
-          <option value="UNKNOWN">Unclear · review required</option>
-        </Select>
-      </Field>
-      <details className="workspace-form-help"><summary>About source records</summary><p>
-        Imports और available-property offers यहाँ स्वतंत्र records रहते हैं। Inventory केवल अलग reviewed conversion से बनेगी।
-      </p></details>
+        <Field label="Record type">
+          <Select
+            value={intent}
+            onChange={(e) => {
+              setIntent(e.target.value as typeof intent);
+              onDirty?.();
+            }}
+          >
+            <option value="DEMAND">Customer requirement</option>
+            <option value="OFFER">Available property offer</option>
+            <option value="UNKNOWN">Unclear · review required</option>
+          </Select>
+        </Field>
+        <details className="workspace-form-help">
+          <summary>About source records</summary>
+          <p>Imports और available-property offers यहाँ स्वतंत्र records रहते हैं। Inventory केवल अलग reviewed conversion से बनेगी।</p>
+        </details>
       </div>
       {intent === 'DEMAND' ? (
         <RequirementForm key="demand" initial={{ ...initial, intent: 'DEMAND', offerDetails: null }} onDirty={onDirty} onSave={save} />

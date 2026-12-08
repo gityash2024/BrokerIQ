@@ -57,28 +57,29 @@ export default function Requirements() {
     queryFn: () => api<any>(`/broker-requirements/${selected}/matches`),
     enabled: !!selected,
   });
-  const convertOffer = (item: any) => Alert.alert(
-    'Create inventory record?',
-    'Confirm the offered property purpose, locality and details first using Edit. This creates one independent inventory record and retains the original requirement.',
-    [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Confirm conversion',
-        onPress: async () => {
-          setConverting(item.id);
-          try {
-            await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
-            await list.refetch();
-            toast.success('Independent inventory record created');
-          } catch (error) {
-            toast.error(errorMessage(error));
-          } finally {
-            setConverting(null);
-          }
+  const convertOffer = (item: any) =>
+    Alert.alert(
+      'Create inventory record?',
+      'Confirm the offered property purpose, locality and details first using Edit. This creates one independent inventory record and retains the original requirement.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Confirm conversion',
+          onPress: async () => {
+            setConverting(item.id);
+            try {
+              await api(`/broker-requirements/${item.id}/convert`, { body: { expectedRevision: item.revision } });
+              await list.refetch();
+              toast.success('Independent inventory record created');
+            } catch (error) {
+              toast.error(errorMessage(error));
+            } finally {
+              setConverting(null);
+            }
+          },
         },
-      },
-    ],
-  );
+      ],
+    );
   return (
     <BrokerScreen title="Requirements" subtitle="Separate needs, clear matching reasons." back>
       <JumpFlatList
@@ -117,7 +118,13 @@ export default function Requirements() {
               ]}
             />
             <Row gap={8}>
-              <Button title="Scan / paste" icon={<ScanLine size={17} color={c.brand} />} style={{ flex: 1 }} variant="secondary" onPress={() => router.push('/capture?target=REQUIREMENT' as any)} />
+              <Button
+                title="Scan / paste"
+                icon={<ScanLine size={17} color={c.brand} />}
+                style={{ flex: 1 }}
+                variant="secondary"
+                onPress={() => router.push('/capture?target=REQUIREMENT' as any)}
+              />
               <Button
                 title="Add requirement"
                 icon={<Plus size={17} color={c.onPrimary} />}
@@ -192,8 +199,19 @@ export default function Requirements() {
                   onPress={() => Linking.openURL(`tel:${item.contactPhone}`).catch((error) => toast.error(errorMessage(error)))}
                 />
               )}
-              {(item.intent === 'DEMAND' || !item.intent) && <Button title="Find matches" icon={<Eye size={16} color={c.brand} />} variant="secondary" size="sm" onPress={() => setSelected(item.id)} />}
-              {canEdit && <Button title="Edit" accessibilityLabel="Review or edit requirement" icon={<Pencil size={16} color={c.brand} />} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)} />}
+              {(item.intent === 'DEMAND' || !item.intent) && (
+                <Button title="Find matches" icon={<Eye size={16} color={c.brand} />} variant="secondary" size="sm" onPress={() => setSelected(item.id)} />
+              )}
+              {canEdit && (
+                <Button
+                  title="Edit"
+                  accessibilityLabel="Review or edit requirement"
+                  icon={<Pencil size={16} color={c.brand} />}
+                  variant="secondary"
+                  size="sm"
+                  onPress={() => router.push({ pathname: '/requirement-edit', params: { id: item.id } } as any)}
+                />
+              )}
               <Button
                 title={expanded.includes(item.id) ? 'Less' : 'Details & actions'}
                 icon={expanded.includes(item.id) ? <ChevronUp size={16} color={c.brand} /> : <ChevronDown size={16} color={c.brand} />}

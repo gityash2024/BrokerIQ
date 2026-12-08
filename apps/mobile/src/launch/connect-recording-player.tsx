@@ -15,8 +15,10 @@ export default function ConnectRecordingPlayer({ eventId }: { eventId: string })
     player.play();
   }
 
-  return <Row gap={6}>
-    <Button title="Play private recording" size="sm" onPress={play} />
-    <Button title="Pause" size="sm" variant="secondary" onPress={() => player.pause()} />
-  </Row>;
+  return (
+    <Row gap={6}>
+      <Button title="Play private recording" size="sm" onPress={play} />
+      <Button title="Pause" size="sm" variant="secondary" onPress={() => player.pause()} />
+    </Row>
+  );
 }

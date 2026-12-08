@@ -61,7 +61,10 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
         </div>
       )}
       <header
-        className={cn('site-topbar sticky top-0 z-40 transition-all duration-300', solid ? 'border-b border-line/70 bg-surface/80 backdrop-blur-xl' : 'bg-transparent')}
+        className={cn(
+          'site-topbar sticky top-0 z-40 transition-all duration-300',
+          solid ? 'border-b border-line/70 bg-surface/80 backdrop-blur-xl' : 'bg-transparent',
+        )}
       >
         <div className="container-x flex min-h-16 items-center gap-3 py-2">
           <button className={cn('rounded-xl p-2 xl:hidden', solid ? 'text-fg' : 'text-white')} onClick={() => setOpen(true)} aria-label="Menu">
@@ -89,7 +92,8 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <WorkspaceProductTour /><LanguagePicker light={!solid} />
+            <WorkspaceProductTour />
+            <LanguagePicker light={!solid} />
             <ThemeToggle className={cn('hidden sm:grid', !solid && 'text-white hover:bg-white/10 hover:text-white')} />
             {!isBroker && !isAdmin && (
               <Button href="/user/post-property" size="sm" variant={solid ? 'accent' : 'accent'} className="hidden sm:inline-flex">
@@ -154,16 +158,25 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           </div>
         </div>
         <nav className={cn('container-x flex items-center gap-2 overflow-x-auto pb-2 sm:hidden', solid ? 'text-fg' : 'text-white')} aria-label="Quick actions">
-          <Link href="/user/search" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+          <Link
+            href="/user/search"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          >
             <Search className="size-5" aria-hidden="true" /> Search
           </Link>
           {!isBroker && !isAdmin && (
-            <Link href="/user/post-property" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+            <Link
+              href="/user/post-property"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            >
               <Plus className="size-5" aria-hidden="true" /> Post property
             </Link>
           )}
           {user && !isBroker && !isAdmin && (
-            <Link href="/user/account/saved" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+            <Link
+              href="/user/account/saved"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            >
               <Heart className="size-5" aria-hidden="true" /> Saved
             </Link>
           )}
@@ -186,7 +199,8 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           </div>
           <div className="mt-4 flex items-center justify-between px-4">
             <span className="text-sm text-muted">Theme</span>
-            <WorkspaceProductTour /><ThemeToggle />
+            <WorkspaceProductTour />
+            <ThemeToggle />
           </div>
         </div>
       </Sheet>

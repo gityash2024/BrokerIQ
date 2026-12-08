@@ -9,7 +9,11 @@ jest.mock('lucide-react-native', () => ({ MoreHorizontal: require('react-native'
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/config', () => ({ useConfig: () => ({ modules: mockPolicies }) }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { bg: '#fff', brand: '#44f' }, isDark: false }) }));
-jest.mock('@/ui', () => ({ Txt: require('react-native').Text, Sheet: ({ open, children }: any) => open ? <>{children}</> : null, Button: ({ title }: any) => <>{title}</> }));
+jest.mock('@/ui', () => ({
+  Txt: require('react-native').Text,
+  Sheet: ({ open, children }: any) => (open ? <>{children}</> : null),
+  Button: ({ title }: any) => <>{title}</>,
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Light: 'Light' } }));
 
@@ -19,21 +23,35 @@ it('renders and navigates the granted broker tabs under the delegated role', () 
   const navigation = { emit: jest.fn().mockReturnValue({}), navigate: jest.fn() };
   const component = <TabBar state={{ routes, index: 0 }} descriptors={descriptors} navigation={navigation} />;
   let tree: ReturnType<typeof create>;
-  const tabs = () => tree.root.findAll((node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string');
+  const tabs = () =>
+    tree.root.findAll((node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string');
   const labels = () => tabs().map((node: { props: { accessibilityLabel: string } }) => node.props.accessibilityLabel);
-  mockUser = { role: 'SUB_BROKER_ADMIN', delegatedPermissions: delegableModules(mockPolicies).flatMap(({ key, actions }) => actions.map((a) => delegatedGrant(key, a))) };
-  act(() => { tree = create(component); });
+  mockUser = {
+    role: 'SUB_BROKER_ADMIN',
+    delegatedPermissions: delegableModules(mockPolicies).flatMap(({ key, actions }) => actions.map((a) => delegatedGrant(key, a))),
+  };
+  act(() => {
+    tree = create(component);
+  });
   expect(labels()).toEqual(routes.map(({ name }) => name));
-  act(() => { tabs()[2].props.onPress(); });
+  act(() => {
+    tabs()[2].props.onPress();
+  });
   expect(navigation.navigate).toHaveBeenCalledWith('leads');
 
   mockUser = { role: 'SUB_BROKER_ADMIN', delegatedPermissions: ['leads:view', 'inventory:edit'] };
-  act(() => { tree.update(React.cloneElement(component)); });
+  act(() => {
+    tree.update(React.cloneElement(component));
+  });
   expect(labels()).toEqual(['dashboard', 'leads']);
   mockUser = { role: 'SUB_BROKER_ADMIN', delegatedPermissions: [] };
-  act(() => { tree.update(React.cloneElement(component)); });
+  act(() => {
+    tree.update(React.cloneElement(component));
+  });
   expect(labels()).toEqual(['dashboard']);
-  act(() => { tree.unmount(); });
+  act(() => {
+    tree.unmount();
+  });
 });
 
 it('hides and restores the Inbox tab when an active agent’s permission changes', () => {
@@ -41,21 +59,30 @@ it('hides and restores the Inbox tab when an active agent’s permission changes
   const descriptors = Object.fromEntries(routes.map(({ key }) => [key, { options: { title: key } }]));
   const component = <TabBar state={{ routes, index: 0 }} descriptors={descriptors} navigation={{}} />;
   let tree: ReturnType<typeof create>;
-  const labels = () => tree.root.findAll((node: any) =>
-    node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string'
-  ).map((node: any) => node.props.accessibilityLabel);
+  const labels = () =>
+    tree.root
+      .findAll((node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string')
+      .map((node: any) => node.props.accessibilityLabel);
   mockUser = { role: 'BROKER_AGENT' };
-  act(() => { tree = create(component); });
+  act(() => {
+    tree = create(component);
+  });
   expect(labels()).toEqual(['dashboard', 'leads', 'inbox']);
 
   mockUser = { ...mockUser, agentChatEnabled: false };
-  act(() => { tree.update(React.cloneElement(component)); });
+  act(() => {
+    tree.update(React.cloneElement(component));
+  });
   expect(labels()).toEqual(['dashboard', 'leads']);
 
   mockUser = { ...mockUser, agentChatEnabled: true };
-  act(() => { tree.update(React.cloneElement(component)); });
+  act(() => {
+    tree.update(React.cloneElement(component));
+  });
   expect(labels()).toEqual(['dashboard', 'leads', 'inbox']);
-  act(() => { tree.unmount(); });
+  act(() => {
+    tree.unmount();
+  });
 });
 
 it('shows every permitted broker destination directly in the phone dock', () => {
@@ -63,10 +90,17 @@ it('shows every permitted broker destination directly in the phone dock', () => 
   const routes = ['dashboard', 'inventory', 'leads', 'inbox', 'kyc', 'automations'].map((name) => ({ name, key: name }));
   const descriptors = Object.fromEntries(routes.map(({ key }) => [key, { options: { title: key } }]));
   const navigation = { emit: jest.fn().mockReturnValue({}), navigate: jest.fn() };
-  mockUser = { role: 'SUB_BROKER_ADMIN', delegatedPermissions: delegableModules(mockPolicies).flatMap(({ key, actions }) => actions.map((action) => delegatedGrant(key, action))) };
+  mockUser = {
+    role: 'SUB_BROKER_ADMIN',
+    delegatedPermissions: delegableModules(mockPolicies).flatMap(({ key, actions }) => actions.map((action) => delegatedGrant(key, action))),
+  };
   let tree: ReturnType<typeof create>;
-  act(() => { tree = create(<TabBar state={{ routes, index: 0 }} descriptors={descriptors} navigation={navigation} />); });
-  const tabs = tree.root.findAll((node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string');
+  act(() => {
+    tree = create(<TabBar state={{ routes, index: 0 }} descriptors={descriptors} navigation={navigation} />);
+  });
+  const tabs = tree.root.findAll(
+    (node: any) => node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function' && typeof node.type !== 'string',
+  );
   expect(tabs.map((node: any) => node.props.accessibilityLabel)).toEqual(routes.map(({ name }) => name));
   act(() => tabs[5].props.onPress());
   expect(navigation.emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'automations', canPreventDefault: true });

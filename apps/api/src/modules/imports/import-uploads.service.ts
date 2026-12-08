@@ -34,8 +34,10 @@ export const uploadStartSchema = z
   )
   .refine((value) => (value.sourceType === 'IMAGE') === value.contentType.startsWith('image/'), 'Source type does not match file')
   .refine((value) => (value.sourceType === 'PDF') === (value.contentType === 'application/pdf'), 'Source type does not match PDF')
-  .refine((value) => value.sourceType !== 'PDF' || (value.target === 'AUTO' && !value.groupName && value.totalBytes <= PDF_INVENTORY_MAX_BYTES),
-    'PDF inventory accepts a PDF up to 32 MB');
+  .refine(
+    (value) => value.sourceType !== 'PDF' || (value.target === 'AUTO' && !value.groupName && value.totalBytes <= PDF_INVENTORY_MAX_BYTES),
+    'PDF inventory accepts a PDF up to 32 MB',
+  );
 
 export const uploadChunkSchema = z.object({
   data: z
@@ -88,20 +90,26 @@ export class ImportUploadsService {
     const scope = this.scope(user);
     const where = { organizationId_createdById_clientKey: { ...scope, clientKey: input.clientKey } };
     const cutover = env().CONNECT_ENABLED && env().CONNECT_WHATSAPP_CUTOVER && input.sourceType === 'CHAT_EXPORT';
-    if (input.registerFolderId && !(await this.prisma.inventoryFolderDefinition.count({
-      where: { id: input.registerFolderId, organizationId: scope.organizationId, kind: 'CUSTOM' },
-    }))) throw new NotFoundException('Selected register folder was not found');
-    const row = cutover ? await this.prisma.importUpload.findUnique({ where }) : await this.prisma.importUpload
-      .upsert({
-        where,
-        create: { ...scope, ...input },
-        update: {},
-      })
-      .catch((error) => {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
-          throw new ConflictException('This register page already has a saved upload. Resume it or start a new register.');
-        throw error;
-      });
+    if (
+      input.registerFolderId &&
+      !(await this.prisma.inventoryFolderDefinition.count({
+        where: { id: input.registerFolderId, organizationId: scope.organizationId, kind: 'CUSTOM' },
+      }))
+    )
+      throw new NotFoundException('Selected register folder was not found');
+    const row = cutover
+      ? await this.prisma.importUpload.findUnique({ where })
+      : await this.prisma.importUpload
+          .upsert({
+            where,
+            create: { ...scope, ...input },
+            update: {},
+          })
+          .catch((error) => {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+              throw new ConflictException('This register page already has a saved upload. Resume it or start a new register.');
+            throw error;
+          });
     if (!row) throw new ConflictException('WhatsApp ZIP/TXT imports have moved to BrokerIQ Connect. Scanner, PDF Inventory and import history are available.');
     for (const name of ['fileName', 'contentType', 'sourceType', 'totalBytes', 'target'] as const) {
       if (row[name] !== input[name]) throw new ConflictException('Upload identity changed. Keep the original and start a new upload.');
@@ -191,7 +199,16 @@ export class ImportUploadsService {
               requestedTarget: row.target,
               totalBytes: row.totalBytes,
               chunked: true,
-              ...(row.registerSessionId ? { register: { sessionId: row.registerSessionId, pageNo: row.registerPageNo, sector: row.registerSector, customFolderId: row.registerFolderId } } : {}),
+              ...(row.registerSessionId
+                ? {
+                    register: {
+                      sessionId: row.registerSessionId,
+                      pageNo: row.registerPageNo,
+                      sector: row.registerSector,
+                      customFolderId: row.registerFolderId,
+                    },
+                  }
+                : {}),
               ...(row.target === 'INVENTORY' && row.directoryMonth ? { directoryMonth: row.directoryMonth } : {}),
             },
           },

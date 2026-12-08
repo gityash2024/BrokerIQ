@@ -2,8 +2,5 @@
   "prompt": "Actual BrokerIQ Android QA emulator capture, 2026-12-03. Current original-colour Montserrat UI. Blank workflow form, consent or feature navigation; no account/client records or fabricated records displayed.",
   "createdAt": "2026-12-03T16:04:06.317678+00:00",
   "route": "/product-tools",
-  "dimensions": [
-    1080,
-    2400
-  ]
+  "dimensions": [1080, 2400]
 }

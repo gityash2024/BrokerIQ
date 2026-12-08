@@ -74,16 +74,15 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
   );
   const cache = useQueryClient();
   const chatAccess = useApiMutation(
-    (enabled: boolean) => patch<{ enabled: boolean; previousUpdatedAt: string; updatedAt: string }>(`/broker/team/members/${member.id}/chat-access`, { enabled }),
+    (enabled: boolean) =>
+      patch<{ enabled: boolean; previousUpdatedAt: string; updatedAt: string }>(`/broker/team/members/${member.id}/chat-access`, { enabled }),
     {
       invalidate: [['team']],
       success: 'Chat access अपडेट हो गया',
       onSuccess: (result) => {
-        setBaseline((old) => old === result.previousUpdatedAt ? result.updatedAt : old);
+        setBaseline((old) => (old === result.previousUpdatedAt ? result.updatedAt : old));
         cache.setQueryData<{ member: Member }>(['team', 'member', user?.id, member.id], (old) =>
-          old && old.member.updatedAt <= result.updatedAt
-            ? { member: { ...old.member, agentChatEnabled: result.enabled, updatedAt: result.updatedAt } }
-            : old,
+          old && old.member.updatedAt <= result.updatedAt ? { member: { ...old.member, agentChatEnabled: result.enabled, updatedAt: result.updatedAt } } : old,
         );
       },
     },
@@ -126,8 +125,12 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
             <Card style={{ padding: 12, gap: 8 }}>
               <Txt v="bodyStrong">Chat access</Txt>
               <Txt color="muted">{chatEnabled ? 'Enabled' : 'Disabled'}</Txt>
-              <Button variant="secondary" loading={chatAccess.isPending} title={chatEnabled ? 'Remove Chat access' : 'Allow Chat access'}
-                onPress={() => chatAccess.mutate(!chatEnabled)} />
+              <Button
+                variant="secondary"
+                loading={chatAccess.isPending}
+                title={chatEnabled ? 'Remove Chat access' : 'Allow Chat access'}
+                onPress={() => chatAccess.mutate(!chatEnabled)}
+              />
             </Card>
           )}
           {member.updatedAt !== baseline && (
@@ -236,8 +239,12 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
         <Card style={{ padding: 12, gap: 8 }}>
           <Txt v="bodyStrong">Team actions</Txt>
           {user?.role === 'BROKER_ADMIN' && !user.rolePermissions && ['BROKER_AGENT', 'BROKER_ADMIN'].includes(member.role) && (
-            <Button title="Edit module permissions" variant="secondary" disabled={busy || baseline !== member.updatedAt}
-              onPress={() => router.push({ pathname: '/team-member/[id]/permissions', params: { id: member.id, mode: 'role' } })} />
+            <Button
+              title="Edit module permissions"
+              variant="secondary"
+              disabled={busy || baseline !== member.updatedAt}
+              onPress={() => router.push({ pathname: '/team-member/[id]/permissions', params: { id: member.id, mode: 'role' } })}
+            />
           )}
           {!owner && member.role !== 'BROKER_ADMIN' && (
             <Button

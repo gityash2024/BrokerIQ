@@ -31,7 +31,17 @@ function Link({ href, children, ...props }: { href: string; children: React.Reac
 }
 const COLORS = ['#4f46e5', '#0369a1', '#c27817', '#b95368', '#6269ad', '#458768', '#667b80'];
 function MetricIcon({ name }: { name: string }) {
-  const Icon = /visit|schedule/i.test(name) ? CalendarDays : /follow|overdue/i.test(name) ? Clock3 : /lead|user|member|agent/i.test(name) ? Users : /message|chat|enquir/i.test(name) ? Inbox : /source|review|requirement/i.test(name) ? ClipboardList : Building2;
+  const Icon = /visit|schedule/i.test(name)
+    ? CalendarDays
+    : /follow|overdue/i.test(name)
+      ? Clock3
+      : /lead|user|member|agent/i.test(name)
+        ? Users
+        : /message|chat|enquir/i.test(name)
+          ? Inbox
+          : /source|review|requirement/i.test(name)
+            ? ClipboardList
+            : Building2;
   return <Icon className="size-4" aria-hidden="true" />;
 }
 function Chart({ chart }: { chart: DashboardChart }) {
@@ -233,17 +243,24 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
             { href: '/admin/team/time-logging', label: 'Time logging', icon: Clock3 },
             { href: '/admin/modules', label: 'Modules', icon: Building2 },
             { href: '/admin/settings/integrations', label: 'Connections', icon: Activity },
-          ].filter((item) => workspaceHrefAllowed(modules, user?.role ?? 'PUBLIC', item.href)).map((item) => (
-            <NextLink
-              key={item.href}
-              href={item.href}
-              className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-fg shadow-[var(--shadow-card)] transition-colors hover:border-brand-200 hover:bg-brand-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-brand-500/10"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100/70 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"><item.icon className="size-4" aria-hidden="true" /></span>
-              <span>{item.label}</span>
-              <ArrowUpRight className="ml-auto size-4 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-            </NextLink>
-          ))}
+          ]
+            .filter((item) => workspaceHrefAllowed(modules, user?.role ?? 'PUBLIC', item.href))
+            .map((item) => (
+              <NextLink
+                key={item.href}
+                href={item.href}
+                className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-fg shadow-[var(--shadow-card)] transition-colors hover:border-brand-200 hover:bg-brand-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-brand-500/10"
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100/70 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                  <item.icon className="size-4" aria-hidden="true" />
+                </span>
+                <span>{item.label}</span>
+                <ArrowUpRight
+                  className="ml-auto size-4 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </NextLink>
+            ))}
         </nav>
       )}
       <div className="dashboard-report-controls">
@@ -322,7 +339,9 @@ export function EnterpriseDashboard({ role, overview, children }: { role: Dashbo
               {d.metrics.map((m) => (
                 <Link key={m.key} href={m.href} title={m.definition} className="dashboard-metric group relative">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="dashboard-metric-icon"><MetricIcon name={m.key + ' ' + m.label} /></span>
+                    <span className="dashboard-metric-icon">
+                      <MetricIcon name={m.key + ' ' + m.label} />
+                    </span>
                     <p className="metric-label">{m.label}</p>
                     <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5" />
                   </div>

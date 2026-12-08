@@ -219,8 +219,14 @@ describe('Property identity, watermark and video extraction', () => {
         .set('Content-Type', 'video/mp4')
         .send(await readFile(file))
         .expect(200);
-      await http().post('/api/media/property-video/' + abandoned.body.id + '/start').set(auth()).expect(201);
-      await http().delete('/api/media/property-video/' + abandoned.body.id).set(auth()).expect(200);
+      await http()
+        .post('/api/media/property-video/' + abandoned.body.id + '/start')
+        .set(auth())
+        .expect(201);
+      await http()
+        .delete('/api/media/property-video/' + abandoned.body.id)
+        .set(auth())
+        .expect(200);
       expect((await db.propertyVideoExtraction.findUniqueOrThrow({ where: { id: abandoned.body.id } })).state).toBe('CANCELLED');
       await (app.get(PropertyVideoService) as any).extract(upload.id);
       const { body: result } = await http()
@@ -247,9 +253,16 @@ describe('Property identity, watermark and video extraction', () => {
       const saved = await db.inventoryItem.findUniqueOrThrow({ where: { id: property.id } });
       expect(saved.photoUrls).toEqual([normalPhoto, ...first.body.urls]);
       expect(saved.revision).toBe(property.revision + 1);
-      const cover = await http().patch(`/api/inventory/${property.id}/agent-cover-photo`).set(auth()).send({ url: first.body.urls[0], expectedRevision: saved.revision }).expect(200);
+      const cover = await http()
+        .patch(`/api/inventory/${property.id}/agent-cover-photo`)
+        .set(auth())
+        .send({ url: first.body.urls[0], expectedRevision: saved.revision })
+        .expect(200);
       expect(cover.body.agentCoverPhotoUrl).toBe(cover.body.photoUrls[1]);
-      await db.inventoryItem.update({ where: { id: property.id }, data: { status: 'ACTIVE', verificationStatus: 'VERIFIED', availability: 'AVAILABLE', directoryMonth: inventoryMonth() } });
+      await db.inventoryItem.update({
+        where: { id: property.id },
+        data: { status: 'ACTIVE', verificationStatus: 'VERIFIED', availability: 'AVAILABLE', directoryMonth: inventoryMonth() },
+      });
       const locked = await http().get(`/api/inventory/${property.id}`).set(auth(agent)).expect(200);
       expect(locked.body.detailAccess).toBe('LOCKED');
       expect(locked.body.agentCoverPhotoUrl).toBeTruthy();
@@ -265,8 +278,13 @@ describe('Property identity, watermark and video extraction', () => {
         .post('/api/media/property-video/' + upload.id + '/complete')
         .set(auth())
         .expect(201);
-      await http().post('/api/media/property-video/' + upload.id + '/complete').set(auth()).expect(201);
-      expect((await http().get('/api/media/property-video').set(auth()).expect(200)).body).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: upload.id })]));
+      await http()
+        .post('/api/media/property-video/' + upload.id + '/complete')
+        .set(auth())
+        .expect(201);
+      expect((await http().get('/api/media/property-video').set(auth()).expect(200)).body).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: upload.id })]),
+      );
       await expect(app.get(LocalStorageService).read(row.sourceKey)).rejects.toThrow();
       await http().get(new URL(first.body.urls[0]).pathname).expect(200);
     } finally {

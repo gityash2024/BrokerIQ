@@ -57,7 +57,9 @@ test('lead view only does not request the assignee list or blocked modules', asy
   const broker = await createBrokerFixture(request);
   const session = await inviteDelegate(request, broker.session.accessToken, ['leads:view']);
   const requests: string[] = [];
-  page.on('request', (req) => { if (req.url().startsWith(API)) requests.push(new URL(req.url()).pathname); });
+  page.on('request', (req) => {
+    if (req.url().startsWith(API)) requests.push(new URL(req.url()).pathname);
+  });
   await page.goto('/login');
   await page.evaluate((value) => localStorage.setItem('biq.auth', JSON.stringify(value)), session);
   await page.goto('/broker/leads');

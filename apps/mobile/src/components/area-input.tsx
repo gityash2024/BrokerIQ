@@ -53,7 +53,14 @@ export function AreaInput({ label, unit, value = '', onChangeText, editable, ...
         >
           <Text style={[color, { fontSize: 22 }]}>+</Text>
         </Pressable>
-        <Pressable disabled={editable === false} accessibilityRole="button" accessibilityLabel="Clear area" hitSlop={4} style={{ minWidth: 40, minHeight: 40, justifyContent: 'center', alignItems: 'center' }} onPress={() => onChangeText?.('')}>
+        <Pressable
+          disabled={editable === false}
+          accessibilityRole="button"
+          accessibilityLabel="Clear area"
+          hitSlop={4}
+          style={{ minWidth: 40, minHeight: 40, justifyContent: 'center', alignItems: 'center' }}
+          onPress={() => onChangeText?.('')}
+        >
           <Text style={small}>Clear</Text>
         </Pressable>
       </View>
@@ -112,7 +119,16 @@ export function AreaInput({ label, unit, value = '', onChangeText, editable, ...
           keyboardType="decimal-pad"
           placeholder="Enter exact area"
           placeholderTextColor={c.muted}
-          style={{ borderWidth: 1, borderColor: c.line, color: c.fg, backgroundColor: c.surface, paddingHorizontal: 10, paddingVertical: 8, minHeight: 44, borderRadius: 10 }}
+          style={{
+            borderWidth: 1,
+            borderColor: c.line,
+            color: c.fg,
+            backgroundColor: c.surface,
+            paddingHorizontal: 10,
+            paddingVertical: 8,
+            minHeight: 44,
+            borderRadius: 10,
+          }}
         />
       )}
       {Number(value) > scale.max && !manual && <Text style={small}>Saved area retained. Use + to edit.</Text>}

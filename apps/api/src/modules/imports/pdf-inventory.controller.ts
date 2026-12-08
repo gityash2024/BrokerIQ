@@ -1,6 +1,13 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { pdfInventoryBulkPreview, pdfInventoryFilters, pdfInventoryUpdate, type PdfInventoryBulkInput, type PdfInventoryFilters, type PdfInventoryUpdate } from '@brokeriq/shared';
+import {
+  pdfInventoryBulkPreview,
+  pdfInventoryFilters,
+  pdfInventoryUpdate,
+  type PdfInventoryBulkInput,
+  type PdfInventoryFilters,
+  type PdfInventoryUpdate,
+} from '@brokeriq/shared';
 import { z } from 'zod';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
@@ -10,7 +17,10 @@ import { PdfInventoryService } from './pdf-inventory.service';
 @Roles('BROKER_ADMIN')
 @Controller('inventory-pdf')
 export class PdfInventoryController {
-  constructor(private readonly imports: PdfInventoryService, private readonly uploads: ImportUploadsService) {}
+  constructor(
+    private readonly imports: PdfInventoryService,
+    private readonly uploads: ImportUploadsService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: RequestUser, @Query(new ZodPipe(pdfInventoryFilters)) query: PdfInventoryFilters) {
@@ -24,8 +34,12 @@ export class PdfInventoryController {
 
   @Post('uploads/:id/chunks/:index')
   @Throttle({ default: { limit: 200, ttl: 60_000 } })
-  chunk(@Param('id') id: string, @Param('index', new ZodPipe(z.coerce.number().int().min(0).max(31))) index: number,
-    @CurrentUser() user: RequestUser, @Body(new ZodPipe(uploadChunkSchema)) input: z.infer<typeof uploadChunkSchema>) {
+  chunk(
+    @Param('id') id: string,
+    @Param('index', new ZodPipe(z.coerce.number().int().min(0).max(31))) index: number,
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodPipe(uploadChunkSchema)) input: z.infer<typeof uploadChunkSchema>,
+  ) {
     return this.uploads.chunk(id, index, input.data, user, true);
   }
 
@@ -45,8 +59,7 @@ export class PdfInventoryController {
   }
 
   @Post('bulk/apply')
-  applyBulk(@CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(z.object({ token: z.string().min(1).max(1_000_000) }).strict())) input: { token: string }) {
+  applyBulk(@CurrentUser() user: RequestUser, @Body(new ZodPipe(z.object({ token: z.string().min(1).max(1_000_000) }).strict())) input: { token: string }) {
     return this.imports.queueBulk(user, input.token);
   }
 

@@ -418,9 +418,10 @@ export class AiService {
     this.logger.warn(`AI ${opts.feature} failed on all models: ${errors.join(' | ')}`);
     if (opts.feature === 'assistant' && rateLimited.length) {
       const retryAt = new Date(Math.min(...rateLimited.map((date) => date.valueOf())));
-      throw new AppException(429, ErrorCode.RATE_LIMITED,
-        'AI provider की free capacity अभी busy है। थोड़ी देर बाद फिर कोशिश करें।',
-        { retryAt: retryAt.toISOString(), retryAfterSeconds: Math.max(1, Math.ceil((retryAt.valueOf() - Date.now()) / 1000)) });
+      throw new AppException(429, ErrorCode.RATE_LIMITED, 'AI provider की free capacity अभी busy है। थोड़ी देर बाद फिर कोशिश करें।', {
+        retryAt: retryAt.toISOString(),
+        retryAfterSeconds: Math.max(1, Math.ceil((retryAt.valueOf() - Date.now()) / 1000)),
+      });
     }
     throw new IntegrationFailedException(providers[0].name, `AI अभी busy है — थोड़ी देर में फिर कोशिश करें। (${errors.length} models tried)`);
   }

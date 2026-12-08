@@ -23,7 +23,7 @@ export function QuickLeadSearch() {
   const { user } = useAuth();
   const { modules } = useConfig();
   const { loaded } = useConfigStatus();
-  const policyRole = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : user?.role ?? '';
+  const policyRole = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const leadsAllowed = loaded && !!user && moduleAllowed(modules, 'leads', policyRole) && hasDelegatedAccess(user, 'leads', 'view');
   const inventoryAllowed = loaded && !!user && moduleAllowed(modules, 'inventory', policyRole) && hasDelegatedAccess(user, 'inventory', 'view');
   const searches = [
@@ -83,7 +83,12 @@ export function QuickLeadSearch() {
             aria-label="Search your workspace"
             value={q}
             onFocus={() => setOpen(true)}
-            onKeyDown={e => { if(e.key==='Escape'){setOpen(false);e.currentTarget.blur()} }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setOpen(false);
+                e.currentTarget.blur();
+              }
+            }}
             onChange={(e) => {
               setQ(e.target.value);
               setOpen(true);

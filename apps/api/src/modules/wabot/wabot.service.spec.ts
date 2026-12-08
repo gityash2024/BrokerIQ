@@ -2,7 +2,9 @@ import { WaBotService } from './wabot.service';
 function setup() {
   const prisma = {
     whatsAppSubscriber: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn(), update: jest.fn() },
-    savedSearch: { updateMany: jest.fn() }, conversation: { findUnique: jest.fn() }, message: { count: jest.fn().mockResolvedValue(0) },
+    savedSearch: { updateMany: jest.fn() },
+    conversation: { findUnique: jest.fn() },
+    message: { count: jest.fn().mockResolvedValue(0) },
     locality: { findFirst: jest.fn().mockResolvedValue({ slug: 'sector-54', name: 'Sector 54' }) },
   };
   const listings = { search: jest.fn().mockResolvedValue({ total: 0, items: [] }) };

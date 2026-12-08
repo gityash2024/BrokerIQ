@@ -8,316 +8,127 @@
         "role": "primary",
         "displayName": "Primary",
         "canonical": "#4F20FF",
-        "tonalRamp": [
-          "#1E1B4B",
-          "#312E81",
-          "#3730A3",
-          "#4338CA",
-          "#4F46E5",
-          "#818CF8",
-          "#C7D2FE",
-          "#EEF2FF"
-        ]
+        "tonalRamp": ["#1E1B4B", "#312E81", "#3730A3", "#4338CA", "#4F46E5", "#818CF8", "#C7D2FE", "#EEF2FF"]
       },
       "on-primary": {
         "role": "neutral",
         "displayName": "On Primary",
         "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "brand-text": {
         "role": "primary",
         "displayName": "Brand Text",
         "canonical": "#4F20FF",
-        "tonalRamp": [
-          "#1E1B4B",
-          "#312E81",
-          "#3730A3",
-          "#4338CA",
-          "#4F46E5",
-          "#818CF8",
-          "#C7D2FE",
-          "#EEF2FF"
-        ]
+        "tonalRamp": ["#1E1B4B", "#312E81", "#3730A3", "#4338CA", "#4F46E5", "#818CF8", "#C7D2FE", "#EEF2FF"]
       },
       "brand-soft": {
         "role": "primary",
         "displayName": "Brand Soft",
         "canonical": "#EEE9FF",
-        "tonalRamp": [
-          "#1E1B4B",
-          "#312E81",
-          "#3730A3",
-          "#4338CA",
-          "#4F46E5",
-          "#818CF8",
-          "#C7D2FE",
-          "#EEF2FF"
-        ]
+        "tonalRamp": ["#1E1B4B", "#312E81", "#3730A3", "#4338CA", "#4F46E5", "#818CF8", "#C7D2FE", "#EEF2FF"]
       },
       "canvas": {
         "role": "neutral",
         "displayName": "Canvas",
         "canonical": "#FAFAFF",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
         "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "surface-secondary": {
         "role": "neutral",
         "displayName": "Surface Secondary",
         "canonical": "#F1EEFC",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "line": {
         "role": "neutral",
         "displayName": "Line",
         "canonical": "#E3DFF1",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
         "canonical": "#0F172A",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
         "canonical": "#475569",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "subtle": {
         "role": "neutral",
         "displayName": "Subtle",
         "canonical": "#64748B",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-canvas": {
         "role": "neutral",
         "displayName": "Dark Canvas",
         "canonical": "#0B0D17",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-surface": {
         "role": "neutral",
         "displayName": "Dark Surface",
         "canonical": "#131626",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-surface-secondary": {
         "role": "neutral",
         "displayName": "Dark Surface Secondary",
         "canonical": "#1C2033",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-line": {
         "role": "neutral",
         "displayName": "Dark Line",
         "canonical": "#272C44",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-ink": {
         "role": "neutral",
         "displayName": "Dark Ink",
         "canonical": "#F1F5F9",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-muted": {
         "role": "neutral",
         "displayName": "Dark Muted",
         "canonical": "#A7B0C4",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-subtle": {
         "role": "neutral",
         "displayName": "Dark Subtle",
         "canonical": "#94A3B8",
-        "tonalRamp": [
-          "#0B0D17",
-          "#131626",
-          "#1C2033",
-          "#272C44",
-          "#475569",
-          "#64748B",
-          "#F1EEFC",
-          "#FFFFFF"
-        ]
+        "tonalRamp": ["#0B0D17", "#131626", "#1C2033", "#272C44", "#475569", "#64748B", "#F1EEFC", "#FFFFFF"]
       },
       "dark-brand-text": {
         "role": "primary",
         "displayName": "Dark Brand Text",
         "canonical": "#818CF8",
-        "tonalRamp": [
-          "#1E1B4B",
-          "#312E81",
-          "#3730A3",
-          "#4338CA",
-          "#4F46E5",
-          "#818CF8",
-          "#C7D2FE",
-          "#EEF2FF"
-        ]
+        "tonalRamp": ["#1E1B4B", "#312E81", "#3730A3", "#4338CA", "#4F46E5", "#818CF8", "#C7D2FE", "#EEF2FF"]
       },
       "accent": {
         "role": "secondary",
         "displayName": "Accent",
         "canonical": "#F59E0B",
-        "tonalRamp": [
-          "#78350F",
-          "#92400E",
-          "#B45309",
-          "#D97706",
-          "#F59E0B",
-          "#FBBF24",
-          "#FDE68A",
-          "#FFFBEB"
-        ]
+        "tonalRamp": ["#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FBBF24", "#FDE68A", "#FFFBEB"]
       },
       "dark-accent": {
         "role": "secondary",
         "displayName": "Dark Accent",
         "canonical": "#FBBF24",
-        "tonalRamp": [
-          "#78350F",
-          "#92400E",
-          "#B45309",
-          "#D97706",
-          "#F59E0B",
-          "#FBBF24",
-          "#FDE68A",
-          "#FFFBEB"
-        ]
+        "tonalRamp": ["#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FBBF24", "#FDE68A", "#FFFBEB"]
       }
     },
     "typographyMeta": {

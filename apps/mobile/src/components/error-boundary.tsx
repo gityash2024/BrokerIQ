@@ -19,7 +19,19 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text style={{ marginTop: 8, fontSize: 15, lineHeight: 22, color: dark ? '#A3ADC4' : '#475569', textAlign: 'center' }}>
         यह screen ठीक से नहीं खुल पाई। हमारी team को अपने-आप खबर मिल गई है।
       </Text>
-      <Pressable accessibilityRole="button" onPress={() => retry()} style={{ marginTop: 20, minHeight: 48, justifyContent: 'center', backgroundColor: '#4F46E5', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10 }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => retry()}
+        style={{
+          marginTop: 20,
+          minHeight: 48,
+          justifyContent: 'center',
+          backgroundColor: '#4F46E5',
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          borderRadius: 10,
+        }}
+      >
         <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>दोबारा कोशिश करें</Text>
       </Pressable>
     </View>

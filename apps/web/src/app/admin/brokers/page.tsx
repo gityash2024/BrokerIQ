@@ -48,7 +48,12 @@ export default function BrokersPage() {
             onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
           />
         </div>
-        <Select aria-label="Firm verification status" className="h-10 w-44" value={f.verification} onChange={(e) => setF({ ...f, verification: e.target.value, page: 1 })}>
+        <Select
+          aria-label="Firm verification status"
+          className="h-10 w-44"
+          value={f.verification}
+          onChange={(e) => setF({ ...f, verification: e.target.value, page: 1 })}
+        >
           <option value="">All verification</option>
           {['VERIFIED', 'PENDING', 'UNVERIFIED', 'REJECTED'].map((v) => (
             <option key={v} value={v}>

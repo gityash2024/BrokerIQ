@@ -49,10 +49,18 @@ export function TeamPermissionsPage() {
         <ApiErrorState error={member.error} onRetry={() => member.refetch()} />
       ) : !record ? (
         <LoadingArtwork className="h-16" label="Loading team member…" />
-      ) : (roleMode ? !['BROKER_AGENT', 'BROKER_ADMIN'].includes(record.role) : record.role !== 'BROKER_AGENT' && (isSuper || record.role !== 'SUB_BROKER_ADMIN')) ? (
+      ) : (
+          roleMode ? !['BROKER_AGENT', 'BROKER_ADMIN'].includes(record.role) : record.role !== 'BROKER_AGENT' && (isSuper || record.role !== 'SUB_BROKER_ADMIN')
+        ) ? (
         <p>This member’s permissions cannot be changed here.</p>
       ) : (
-        <PermissionForm key={record.id + ':' + roleMode} roleMode={roleMode} member={record} back={back} onReload={async () => (await member.refetch({ throwOnError: true })).data!.member} />
+        <PermissionForm
+          key={record.id + ':' + roleMode}
+          roleMode={roleMode}
+          member={record}
+          back={back}
+          onReload={async () => (await member.refetch({ throwOnError: true })).data!.member}
+        />
       )}
     </div>
   );
@@ -62,9 +70,9 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
   const router = useRouter();
   const { loaded } = useConfigStatus();
   const { modules } = useConfig();
-  const defaults = (record: Member) => defaultRoleModuleGrants(modules, record.role)
-    .filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
-  const current = (record: Member) => roleMode ? record.rolePermissions ?? defaults(record) : record.delegatedPermissions ?? [];
+  const defaults = (record: Member) =>
+    defaultRoleModuleGrants(modules, record.role).filter((grant) => record.agentChatEnabled !== false || grant !== 'inbox:view');
+  const current = (record: Member) => (roleMode ? (record.rolePermissions ?? defaults(record)) : (record.delegatedPermissions ?? []));
   const { user } = useAuth();
   const editAssignmentAgents = !roleMode && user?.role === 'BROKER_ADMIN';
   const [agentDraft, setAgentDraft] = useState<{ baseline: string[]; selected: string[] }>();
@@ -86,18 +94,21 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
   const grants = draftGrants ?? current(member);
   const save = useApiMutation(
     () =>
-      roleMode ? patch(`/broker/team/members/${encodeURIComponent(member.id)}/module-access`, {
-        expectedUpdatedAt: baseline.updatedAt, rolePermissions: grants,
-      }) : patch(`/broker/team/${encodeURIComponent(member.id)}`, {
-        expectedUpdatedAt: baseline.updatedAt,
-        role: 'SUB_BROKER_ADMIN',
-        delegatedPermissions: grants,
-        ...(agentDraft ? { assignmentDashboardAgentIds: agentDraft.selected } : {}),
-      }),
+      roleMode
+        ? patch(`/broker/team/members/${encodeURIComponent(member.id)}/module-access`, {
+            expectedUpdatedAt: baseline.updatedAt,
+            rolePermissions: grants,
+          })
+        : patch(`/broker/team/${encodeURIComponent(member.id)}`, {
+            expectedUpdatedAt: baseline.updatedAt,
+            role: 'SUB_BROKER_ADMIN',
+            delegatedPermissions: grants,
+            ...(agentDraft ? { assignmentDashboardAgentIds: agentDraft.selected } : {}),
+          }),
     {
       success: roleMode ? 'Module permissions saved' : 'Sub-Broker Admin permissions saved',
       invalidate: [['team']],
-      onSuccess: () => shouldReturnTo(back) ? router.back() : router.replace(back),
+      onSuccess: () => (shouldReturnTo(back) ? router.back() : router.replace(back)),
     },
   );
   const conflict = baseline.updatedAt !== member.updatedAt || (save.error instanceof ApiError && save.error.status === 409);

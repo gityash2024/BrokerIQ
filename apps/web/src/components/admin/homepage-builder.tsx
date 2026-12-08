@@ -219,7 +219,6 @@ function SectionEditor({ section, onClose }: { section: any; onClose: () => void
                 onChange={(v) => setF({ ...f, config: v })}
               />
             </Field>
-
           </div>
           <div className="flex justify-end gap-2 border-t border-line p-4">
             <Button variant="secondary" onClick={onClose}>

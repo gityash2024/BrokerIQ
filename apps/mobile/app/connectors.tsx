@@ -200,7 +200,8 @@ export default function Connectors() {
               </Row>
               {cn.state && (
                 <Txt v="caption" color="muted">
-                  {cn.state.leadsImported} leads imported{cn.state.lastSyncAt ? ` · last sync ${formatUiDateTime(new Date(cn.state.lastSyncAt), { hour: '2-digit', minute: '2-digit' })}` : ''}
+                  {cn.state.leadsImported} leads imported
+                  {cn.state.lastSyncAt ? ` · last sync ${formatUiDateTime(new Date(cn.state.lastSyncAt), { hour: '2-digit', minute: '2-digit' })}` : ''}
                 </Txt>
               )}
               {cn.state?.lastError && (

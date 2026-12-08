@@ -12,9 +12,7 @@ import { parseJsonLoose } from '../src/core/ai/ai.service';
 import { isFreeOpenRouterModel, openRouterFreeRouting } from '../src/core/ai/openrouter-policy';
 
 const KEY = process.env.OPENROUTER_API_KEY;
-const MODELS = (
-  process.env.AI_EVAL_MODELS ?? 'openrouter/free'
-)
+const MODELS = (process.env.AI_EVAL_MODELS ?? 'openrouter/free')
   .split(',')
   .map((m) => m.trim())
   .filter(Boolean);
@@ -108,7 +106,11 @@ async function run(model: string, c: Case) {
     method: 'POST',
     headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-Title': 'BrokerIQ eval' },
     body: JSON.stringify({
-      model, messages: c.messages, temperature: 0.3, max_tokens: 800, provider: openRouterFreeRouting,
+      model,
+      messages: c.messages,
+      temperature: 0.3,
+      max_tokens: 800,
+      provider: openRouterFreeRouting,
       ...(c.json ? { response_format: { type: 'json_object' } } : {}),
     }),
     signal: AbortSignal.timeout(60_000),

@@ -167,9 +167,14 @@ describe('Internal lead composer and conversation ownership', () => {
     }
   });
   it('returns a machine-readable recovery code when Meta closes the window after the composer loads', async () => {
-    const provider = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
-      error: { code: 131047, message: 'Re-engagement message' },
-    }), { status: 400 }));
+    const provider = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { code: 131047, message: 'Re-engagement message' },
+        }),
+        { status: 400 },
+      ),
+    );
     try {
       const result = await req().post('/api/whatsapp/send').set(h()).send({ conversationId, text: 'Draft after window closure' }).expect(502);
       expect(result.body.code).toBe('WHATSAPP_WINDOW_CLOSED');
@@ -186,7 +191,10 @@ describe('Internal lead composer and conversation ownership', () => {
     let fetchAdapter: jest.SpyInstance;
     let sends: number;
     const send = (body: { text?: string; mediaUrl?: string } = { text: 'Reply within the customer window' }) =>
-      req().post('/api/whatsapp/send').set(h()).send({ conversationId, ...body });
+      req()
+        .post('/api/whatsapp/send')
+        .set(h())
+        .send({ conversationId, ...body });
 
     beforeAll(async () => {
       await db.orgSetting.create({ data: { organizationId: org, key: 'workflow.options', value: { freeOnly: true } } });
@@ -210,10 +218,13 @@ describe('Internal lead composer and conversation ownership', () => {
         const fields = url.searchParams.get('fields');
         if (fields === 'service_pricing_policy') return Response.json({ service_pricing_policy: providerPolicy }, { status: policyStatus });
         if (!fields?.includes('analytics.start(')) throw new Error('Unexpected Graph request');
-        return Response.json({
-          phone_numbers: { data: linked ? [{ id: phoneNumberId, display_phone_number: '+91 97000 00299' }] : [] },
-          analytics: { granularity: 'DAY', phone_numbers: ['919700000299'], data_points: [{ sent: providerUsage, delivered: providerUsage }] },
-        }, { status: analyticsStatus });
+        return Response.json(
+          {
+            phone_numbers: { data: linked ? [{ id: phoneNumberId, display_phone_number: '+91 97000 00299' }] : [] },
+            analytics: { granularity: 'DAY', phone_numbers: ['919700000299'], data_points: [{ sent: providerUsage, delivered: providerUsage }] },
+          },
+          { status: analyticsStatus },
+        );
       });
     });
 
@@ -277,13 +288,19 @@ describe('Internal lead composer and conversation ownership', () => {
     });
 
     it('keeps free broadcast quota checks independent from inbox replies', async () => {
-      const own = jest.spyOn(app.get(SettingsService), 'resolveOrganizationOnly')
-        .mockResolvedValue({ businessAccountId, phoneNumberId });
+      const own = jest.spyOn(app.get(SettingsService), 'resolveOrganizationOnly').mockResolvedValue({ businessAccountId, phoneNumberId });
       try {
         providerUsage = 1000;
-        await expect(wa.send(org, '+919700000201', { type: 'text', text: 'Free broadcast remains bounded' }, {
-          broadcast: { accountId: businessAccountId, phoneNumberId, allowMetaCharges: false },
-        })).rejects.toThrow('Free-only messaging');
+        await expect(
+          wa.send(
+            org,
+            '+919700000201',
+            { type: 'text', text: 'Free broadcast remains bounded' },
+            {
+              broadcast: { accountId: businessAccountId, phoneNumberId, allowMetaCharges: false },
+            },
+          ),
+        ).rejects.toThrow('Free-only messaging');
         expect(sends).toBe(0);
         expect(fetchAdapter.mock.calls.some(([url]) => String(url).includes('analytics.start'))).toBe(true);
       } finally {

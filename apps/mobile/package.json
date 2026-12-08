@@ -82,7 +82,9 @@
   "expo": {
     "autolinking": {
       "android": {
-        "buildFromSource": ["expo-screen-capture"]
+        "buildFromSource": [
+          "expo-screen-capture"
+        ]
       }
     }
   },

@@ -170,7 +170,10 @@ export default function Property() {
     const r = contact ?? (await reveal());
     if (r?.whatsapp)
       Linking.openURL(
-        whatsappLink(r.whatsapp, `नमस्ते, मुझे ${app.siteName} पर यह property पसंद आई: ${l.title} (${formatPriceShort(l.price)}). ${l.propertyCode || `Ref #${l.refNo}`}`),
+        whatsappLink(
+          r.whatsapp,
+          `नमस्ते, मुझे ${app.siteName} पर यह property पसंद आई: ${l.title} (${formatPriceShort(l.price)}). ${l.propertyCode || `Ref #${l.refNo}`}`,
+        ),
       );
   };
   const chat = async () => {
@@ -269,7 +272,11 @@ export default function Property() {
           <Txt v="h2" style={{ marginTop: 8 }}>
             {l.title}
           </Txt>
-          {l.propertyCode && <Txt v="caption" color="muted">{l.propertyCode}</Txt>}
+          {l.propertyCode && (
+            <Txt v="caption" color="muted">
+              {l.propertyCode}
+            </Txt>
+          )}
           <PressableScale onPress={() => router.push(`/locality/${l.locality.slug}`)}>
             <Row gap={4}>
               <MapPin size={15} color={c.brand} />
@@ -474,7 +481,11 @@ export default function Property() {
           <Row gap={8}>
             <IconBtn
               accessibilityLabel="Share property"
-              onPress={() => Share.share({ message: `${l.title} — ${formatPriceShort(l.price)}\n${l.propertyCode ? l.propertyCode + '\n' : ''}${app.siteUrl || ''}/property/${l.slug}` })}
+              onPress={() =>
+                Share.share({
+                  message: `${l.title} — ${formatPriceShort(l.price)}\n${l.propertyCode ? l.propertyCode + '\n' : ''}${app.siteUrl || ''}/property/${l.slug}`,
+                })
+              }
               style={{ backgroundColor: 'rgba(255,255,255,0.9)' }}
             >
               <Share2 size={19} color="#0F172A" />
@@ -502,13 +513,36 @@ export default function Property() {
         }}
       >
         <Row gap={8}>
-          <Button accessibilityLabel="Call property contact" icon={<Phone size={18} color={c.fg} />} variant="secondary" onPress={call} style={{ width: 52, paddingHorizontal: 0 }} />
-          <Button accessibilityLabel="Message property contact on WhatsApp" icon={<MessageCircle size={18} color="#fff" />} variant="whatsapp" onPress={wa} style={{ width: 52, paddingHorizontal: 0 }} />
+          <Button
+            accessibilityLabel="Call property contact"
+            icon={<Phone size={18} color={c.fg} />}
+            variant="secondary"
+            onPress={call}
+            style={{ width: 52, paddingHorizontal: 0 }}
+          />
+          <Button
+            accessibilityLabel="Message property contact on WhatsApp"
+            icon={<MessageCircle size={18} color="#fff" />}
+            variant="whatsapp"
+            onPress={wa}
+            style={{ width: 52, paddingHorizontal: 0 }}
+          />
           {chatOn && l.organization && (
-            <Button accessibilityLabel="Chat with broker" icon={<MessagesSquare size={18} color={c.fg} />} variant="secondary" onPress={chat} style={{ width: 52, paddingHorizontal: 0 }} />
+            <Button
+              accessibilityLabel="Chat with broker"
+              icon={<MessagesSquare size={18} color={c.fg} />}
+              variant="secondary"
+              onPress={chat}
+              style={{ width: 52, paddingHorizontal: 0 }}
+            />
           )}
           {l.organization && slotsOn && (
-            <Button title="Visit" icon={<CalendarDays size={17} color={c.brand} />} variant="secondary" onPress={() => (user ? setSlots(true) : router.push('/login'))} />
+            <Button
+              title="Visit"
+              icon={<CalendarDays size={17} color={c.brand} />}
+              variant="secondary"
+              onPress={() => (user ? setSlots(true) : router.push('/login'))}
+            />
           )}
         </Row>
         <Button title={l.organization ? 'Enquire' : 'Enquire / Visit'} full onPress={() => setEnquire(true)} />

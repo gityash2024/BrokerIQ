@@ -3,7 +3,21 @@ import { useRouteState } from '@/lib/navigation';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BadgeCheck, Building2, Camera, Clock, ContactRound, ExternalLink, Globe, ImagePlus, MessageSquareText, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  Building2,
+  Camera,
+  Clock,
+  ContactRound,
+  ExternalLink,
+  Globe,
+  ImagePlus,
+  MessageSquareText,
+  ShieldCheck,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { api, compressImage, errorMessage, uploadFile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { patch, useApiMutation } from '@/lib/hooks';
@@ -45,7 +59,10 @@ export default function SettingsPage() {
 
 function FirmSettingsPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useRouteState<'firm' | 'hours' | 'branding' | 'card' | 'verify' | 'me' | 'workflow'>('settings.tab', user?.role === 'BROKER_AGENT' ? 'me' : 'firm');
+  const [tab, setTab] = useRouteState<'firm' | 'hours' | 'branding' | 'card' | 'verify' | 'me' | 'workflow'>(
+    'settings.tab',
+    user?.role === 'BROKER_AGENT' ? 'me' : 'firm',
+  );
   const cardOn = useFlag('visiting_card');
   const q = useQuery({ queryKey: ['broker-profile', user?.id, user?.organizationId], queryFn: () => api<any>('/broker/profile'), enabled: !!user });
   if (!user || q.isLoading) return <PageLoader />;
@@ -208,7 +225,12 @@ function FirmForm({ org, microsite, onSaved }: { org: any; microsite: string; on
       <div className="firm-profile-card card overflow-hidden">
         <label className={cn('firm-cover group relative block cursor-pointer bg-brand-600', f.coverUrl ? 'h-40' : 'firm-cover-empty')}>
           {f.coverUrl && <img src={img(f.coverUrl, 1200)} alt="" className="h-full w-full object-cover" />}
-          <span className={cn('absolute inset-0 flex items-center justify-end px-4 text-sm font-semibold text-white transition', f.coverUrl ? 'bg-black/30 opacity-0 group-hover:opacity-100' : 'opacity-100')}>
+          <span
+            className={cn(
+              'absolute inset-0 flex items-center justify-end px-4 text-sm font-semibold text-white transition',
+              f.coverUrl ? 'bg-black/30 opacity-0 group-hover:opacity-100' : 'opacity-100',
+            )}
+          >
             <span className="flex items-center gap-2">
               <ImagePlus className="size-4" /> {f.coverUrl ? 'Cover photo बदलें' : 'Add cover photo'}
             </span>
@@ -423,15 +445,22 @@ function FirmWorkflowSettings({ userId }: { userId: string }) {
       <div className="space-y-2">
         <label className="flex items-center justify-between gap-4">
           <span className="font-semibold">Free-only messaging</span>
-          <Switch checked={query.data.freeOnly} disabled={saving} onCheckedChange={(enabled) => enabled ? void save({ freeOnly: true }) : setConfirm(true)} />
+          <Switch checked={query.data.freeOnly} disabled={saving} onCheckedChange={(enabled) => (enabled ? void save({ freeOnly: true }) : setConfirm(true))} />
         </label>
-        <p className="text-sm text-muted">Applies to firm messages, campaigns and automations. WhatsApp and SMS API sends require verified zero cost. WhatsApp Business can open the draft for manual sending.</p>
+        <p className="text-sm text-muted">
+          Applies to firm messages, campaigns and automations. WhatsApp and SMS API sends require verified zero cost. WhatsApp Business can open the draft for
+          manual sending.
+        </p>
         {confirm && (
           <div className="space-y-2 rounded-xl border border-line p-3">
             <p className="text-sm">Your providers may charge for customer messages when Free-only is off.</p>
             <div className="flex gap-2">
-              <Button type="button" size="sm" disabled={saving} onClick={() => void save({ freeOnly: false, confirmCharges: true })}>Allow provider charges</Button>
-              <Button type="button" size="sm" variant="secondary" disabled={saving} onClick={() => setConfirm(false)}>Cancel</Button>
+              <Button type="button" size="sm" disabled={saving} onClick={() => void save({ freeOnly: false, confirmCharges: true })}>
+                Allow provider charges
+              </Button>
+              <Button type="button" size="sm" variant="secondary" disabled={saving} onClick={() => setConfirm(false)}>
+                Cancel
+              </Button>
             </div>
           </div>
         )}

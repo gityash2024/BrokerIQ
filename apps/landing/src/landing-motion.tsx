@@ -30,8 +30,7 @@ export function LandingMotion() {
       const progress = Math.max(0, Math.min(1, -bounds.top / distance));
       root.style.setProperty('--biq-progress', String(progress));
       const heroBounds = hero?.getBoundingClientRect();
-      const depth = heroBounds && !preference.matches && !document.hidden
-        ? Math.max(0, Math.min(1, -heroBounds.top / heroBounds.height)) : 0;
+      const depth = heroBounds && !preference.matches && !document.hidden ? Math.max(0, Math.min(1, -heroBounds.top / heroBounds.height)) : 0;
       root.style.setProperty('--biq-hero-depth', String(depth));
       if (!preference.matches && !document.hidden) {
         for (const scene of visibleScenes) {
@@ -100,8 +99,8 @@ export function LandingMotion() {
     function tiltPreview(event: PointerEvent) {
       if (!preview || preference.matches || !finePointer.matches) return;
       const box = preview.getBoundingClientRect();
-      preview.style.setProperty('--biq-tilt-x', `${((event.clientY - box.top) / box.height - .5) * -3}deg`);
-      preview.style.setProperty('--biq-tilt-y', `${((event.clientX - box.left) / box.width - .5) * 3}deg`);
+      preview.style.setProperty('--biq-tilt-x', `${((event.clientY - box.top) / box.height - 0.5) * -3}deg`);
+      preview.style.setProperty('--biq-tilt-y', `${((event.clientX - box.left) / box.width - 0.5) * 3}deg`);
     }
     function resetPreview() {
       preview?.style.removeProperty('--biq-tilt-x');
@@ -123,14 +122,17 @@ export function LandingMotion() {
       menu?.querySelector<HTMLElement>('summary')?.focus();
     }
 
-    sceneObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const scene = entry.target as HTMLElement;
-        if (entry.isIntersecting) visibleScenes.add(scene);
-        else visibleScenes.delete(scene);
-      }
-      scheduleProgress();
-    }, {rootMargin: '120px 0px'});
+    sceneObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const scene = entry.target as HTMLElement;
+          if (entry.isIntersecting) visibleScenes.add(scene);
+          else visibleScenes.delete(scene);
+        }
+        scheduleProgress();
+      },
+      { rootMargin: '120px 0px' },
+    );
     for (const scene of scenes) sceneObserver.observe(scene);
     configureMotion();
     updateProgress();

@@ -54,7 +54,9 @@ describe('OTP verification through isolated delivery', () => {
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(MailService).useValue(qaMail((message) => delivery.push(message))).compile();
+      .overrideProvider(MailService)
+      .useValue(qaMail((message) => delivery.push(message)))
+      .compile();
     app = module.createNestApplication();
     configureApp(app);
     await app.listen(0, '127.0.0.1');
@@ -142,8 +144,11 @@ describe('OTP verification through isolated delivery', () => {
     const loginResult = await login(broker.email).expect(428);
     const admin = (await verify(loginResult.body.details.challenge, codeFor(broker.email)).expect(200)).body;
     const email = `${randomUUID()}@brokeriq.test`;
-    const invite = await http().post('/api/broker/team/invite').auth(admin.accessToken, { type: 'bearer' })
-      .send({ name: 'QA invited owner', email, role: 'PROPERTY_OWNER' }).expect(201);
+    const invite = await http()
+      .post('/api/broker/team/invite')
+      .auth(admin.accessToken, { type: 'bearer' })
+      .send({ name: 'QA invited owner', email, role: 'PROPERTY_OWNER' })
+      .expect(201);
     const signup = await http().post('/api/auth/register').send({ name: 'QA invited owner', email, password }).expect(428);
     const user = (await verify(signup.body.details.challenge, codeFor(email)).expect(200)).body;
     await http().get('/api/owner/properties').auth(user.accessToken, { type: 'bearer' }).expect(403);
@@ -157,32 +162,54 @@ describe('OTP verification through isolated delivery', () => {
     const broker = await fixture('BROKER_ADMIN');
     const loginResult = await login(broker.email).expect(428);
     const admin = (await verify(loginResult.body.details.challenge, codeFor(broker.email)).expect(200)).body;
-    const agreement = await http().post('/api/agreements').auth(admin.accessToken, { type: 'bearer' }).send({
-      landlordName: 'QA landlord',
-      landlordPhone: qaPhones[0],
-      tenantName: 'QA tenant',
-      propertyAddress: 'Sector 46, Gurugram',
-      rent: 30000,
-      deposit: 60000,
-      startDate: new Date().toISOString().slice(0, 10),
-    }).expect(201);
-    await http().post(`/api/agreements/${agreement.body.id}/sign`).auth(admin.accessToken, { type: 'bearer' })
-      .send({ tenantEmail: 'qa-tenant@brokeriq.test' }).expect(201);
+    const agreement = await http()
+      .post('/api/agreements')
+      .auth(admin.accessToken, { type: 'bearer' })
+      .send({
+        landlordName: 'QA landlord',
+        landlordPhone: qaPhones[0],
+        tenantName: 'QA tenant',
+        propertyAddress: 'Sector 46, Gurugram',
+        rent: 30000,
+        deposit: 60000,
+        startDate: new Date().toISOString().slice(0, 10),
+      })
+      .expect(201);
+    await http()
+      .post(`/api/agreements/${agreement.body.id}/sign`)
+      .auth(admin.accessToken, { type: 'bearer' })
+      .send({ tenantEmail: 'qa-tenant@brokeriq.test' })
+      .expect(201);
     const message = delivery.filter((item) => item.to === qaPhones[0]).at(-1);
     const token = /\/sign\/([\w-]+)/.exec(message?.body ?? '')?.[1];
     expect(token).toBeTruthy();
     const path = `/api/public/sign/${token}`;
-    await http().post(path + '/otp').expect(201);
+    await http()
+      .post(path + '/otp')
+      .expect(201);
     const code = codeFor(qaPhones[0]);
-    await http().post(path + '/confirm').send({ otp: '1999' }).expect(400);
-    await http().post(path + '/confirm').send({ otp: code }).expect(201);
-    await http().post(path + '/otp').expect(400);
+    await http()
+      .post(path + '/confirm')
+      .send({ otp: '1999' })
+      .expect(400);
+    await http()
+      .post(path + '/confirm')
+      .send({ otp: code })
+      .expect(201);
+    await http()
+      .post(path + '/otp')
+      .expect(400);
   });
 
   it('captures fixture WhatsApp delivery and refuses recipients outside local QA', async () => {
     const whatsapp = app.get(WhatsAppService);
     const code = String(100000 + Math.floor(Math.random() * 900000));
-    await whatsapp.send(organizationId, qaPhones[0], { type: 'text', text: `Confirmation OTP: ${code}` }, { ownNumberOnly: true, storedBody: 'Confirmation OTP: ******' });
+    await whatsapp.send(
+      organizationId,
+      qaPhones[0],
+      { type: 'text', text: `Confirmation OTP: ${code}` },
+      { ownNumberOnly: true, storedBody: 'Confirmation OTP: ******' },
+    );
     expect(codeFor(qaPhones[0])).toBe(code);
     await expect(whatsapp.send('another-firm', qaPhones[0], { type: 'text', text: 'test' }, { ownNumberOnly: true })).rejects.toMatchObject({ status: 403 });
     await expect(app.get(MailService).send({ to: 'person@example.com', subject: 'Test', html: '<p>Test</p>' })).rejects.toMatchObject({ status: 403 });

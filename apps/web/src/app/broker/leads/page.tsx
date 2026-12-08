@@ -9,8 +9,34 @@ import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CalendarCheck2, ClipboardList, Columns3, Download, Filter, Inbox, Mail, MessageCircle, MessageSquareText, Phone, Search, Trash2, Upload, UserPlus, X, Clock3 } from 'lucide-react';
-import { clientBedroomChoices, leadEnquiryOverview, LEAD_SOURCES, LEAD_SOURCE_LABELS, LEAD_STAGES, LEAD_STAGE_LABELS, formatPriceShort, timeAgo } from '@brokeriq/shared';
+import {
+  CalendarCheck2,
+  ClipboardList,
+  Columns3,
+  Download,
+  Filter,
+  Inbox,
+  Mail,
+  MessageCircle,
+  MessageSquareText,
+  Phone,
+  Search,
+  Trash2,
+  Upload,
+  UserPlus,
+  X,
+  Clock3,
+} from 'lucide-react';
+import {
+  clientBedroomChoices,
+  leadEnquiryOverview,
+  LEAD_SOURCES,
+  LEAD_SOURCE_LABELS,
+  LEAD_STAGES,
+  LEAD_STAGE_LABELS,
+  formatPriceShort,
+  timeAgo,
+} from '@brokeriq/shared';
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
@@ -104,39 +130,60 @@ function LeadsInner() {
           </>
         }
       />
-      <nav className="crm-section-tabs" aria-label="Client workspace"><Link href="/broker/leads" aria-current="page"><Inbox className="size-4" aria-hidden="true" />Lead inbox</Link>
-        <Link href="/broker/leads/requirements"><ClipboardList className="size-4" aria-hidden="true" />Requirements</Link>
-        <Link href="/broker/pipeline"><Columns3 className="size-4" aria-hidden="true" />Pipeline</Link>
-        <Link href="/broker/follow-ups"><Clock3 className="size-4" aria-hidden="true" />Follow-ups</Link>
-        <Link href="/broker/visits"><CalendarCheck2 className="size-4" aria-hidden="true" />Site visits</Link>
+      <nav className="crm-section-tabs" aria-label="Client workspace">
+        <Link href="/broker/leads" aria-current="page">
+          <Inbox className="size-4" aria-hidden="true" />
+          Lead inbox
+        </Link>
+        <Link href="/broker/leads/requirements">
+          <ClipboardList className="size-4" aria-hidden="true" />
+          Requirements
+        </Link>
+        <Link href="/broker/pipeline">
+          <Columns3 className="size-4" aria-hidden="true" />
+          Pipeline
+        </Link>
+        <Link href="/broker/follow-ups">
+          <Clock3 className="size-4" aria-hidden="true" />
+          Follow-ups
+        </Link>
+        <Link href="/broker/visits">
+          <CalendarCheck2 className="size-4" aria-hidden="true" />
+          Site visits
+        </Link>
       </nav>
-      <details className="crm-date-refinements" open={!!(f.from || f.to || f.responseSla)}><summary><Filter className="size-4" /> Record dates</summary><div className="crm-date-fields">
-        <label className="text-xs text-muted">
-          From date
-          <Input aria-label="From date" type="date" value={f.from?.slice(0, 10) ?? ''} onChange={(e) => setF({ from: e.target.value || null })} />
-        </label>
-        <label className="text-xs text-muted">
-          To date
-          <Input aria-label="To date" type="date" value={f.to?.slice(0, 10) ?? ''} onChange={(e) => setF({ to: e.target.value || null })} />
-        </label>
-        <label className="text-xs text-muted">
-          Date field
-          <Select value={f.dateField ?? 'createdAt'} onChange={(e) => setF({ dateField: e.target.value })}>
-            <option value="createdAt">Lead created</option>
-            <option value="stageChangedAt">Stage changed</option>
-          </Select>
-        </label>
-        {f.responseSla && (
-          <Button size="sm" variant="secondary" onClick={() => setF({ responseSla: null })}>
-            SLA eligible leads · clear
-          </Button>
-        )}
-        {(f.from || f.to) && (
-          <Button size="sm" variant="ghost" onClick={() => setF({ from: null, to: null, dateField: null, responseSla: null })}>
-            Clear dates
-          </Button>
-        )}
-      </div></details>
+      <details className="crm-date-refinements" open={!!(f.from || f.to || f.responseSla)}>
+        <summary>
+          <Filter className="size-4" /> Record dates
+        </summary>
+        <div className="crm-date-fields">
+          <label className="text-xs text-muted">
+            From date
+            <Input aria-label="From date" type="date" value={f.from?.slice(0, 10) ?? ''} onChange={(e) => setF({ from: e.target.value || null })} />
+          </label>
+          <label className="text-xs text-muted">
+            To date
+            <Input aria-label="To date" type="date" value={f.to?.slice(0, 10) ?? ''} onChange={(e) => setF({ to: e.target.value || null })} />
+          </label>
+          <label className="text-xs text-muted">
+            Date field
+            <Select value={f.dateField ?? 'createdAt'} onChange={(e) => setF({ dateField: e.target.value })}>
+              <option value="createdAt">Lead created</option>
+              <option value="stageChangedAt">Stage changed</option>
+            </Select>
+          </label>
+          {f.responseSla && (
+            <Button size="sm" variant="secondary" onClick={() => setF({ responseSla: null })}>
+              SLA eligible leads · clear
+            </Button>
+          )}
+          {(f.from || f.to) && (
+            <Button size="sm" variant="ghost" onClick={() => setF({ from: null, to: null, dateField: null, responseSla: null })}>
+              Clear dates
+            </Button>
+          )}
+        </div>
+      </details>
       <div className="crm-list-controls">
         <Segmented value={f.view ?? ''} onChange={(v) => setF({ view: v || null })} options={views} />
         <div className="flex flex-wrap items-center gap-2">
@@ -166,15 +213,30 @@ function LeadsInner() {
           </Select>
           <Select aria-label="Bedrooms" className="h-10 w-32 text-sm" value={f.bedrooms ?? ''} onChange={(e) => setF({ bedrooms: e.target.value || null })}>
             <option value="">Any BHK</option>
-            {clientBedroomChoices.map((rooms) => <option key={rooms} value={rooms}>{rooms} BHK</option>)}
+            {clientBedroomChoices.map((rooms) => (
+              <option key={rooms} value={rooms}>
+                {rooms} BHK
+              </option>
+            ))}
           </Select>
-          <Select aria-label="Lead temperature" className="h-10 w-32 text-sm" value={f.temperature ?? ''} onChange={(e) => setF({ temperature: e.target.value || null })}>
+          <Select
+            aria-label="Lead temperature"
+            className="h-10 w-32 text-sm"
+            value={f.temperature ?? ''}
+            onChange={(e) => setF({ temperature: e.target.value || null })}
+          >
             <option value="">Any temp</option>
             <option value="HOT">🔥 Hot</option>
             <option value="WARM">☀️ Warm</option>
             <option value="COLD">❄️ Cold</option>
           </Select>
-          <Select aria-label="Lead assignee" disabled={!admin} className="h-10 w-40 text-sm" value={f.assignedToId ?? ''} onChange={(e) => setF({ assignedToId: e.target.value || null })}>
+          <Select
+            aria-label="Lead assignee"
+            disabled={!admin}
+            className="h-10 w-40 text-sm"
+            value={f.assignedToId ?? ''}
+            onChange={(e) => setF({ assignedToId: e.target.value || null })}
+          >
             <option value="">Anyone</option>
             <option value="none">Unassigned</option>
             {team.data?.members.map((m: any) => (

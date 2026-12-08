@@ -318,41 +318,49 @@ export default function TeamPage() {
 
       {ranked.length > 1 && (
         <div className="team-performance-snapshot">
-        <button type="button" className="team-performance-toggle" aria-expanded={performanceExpanded} onClick={() => setPerformanceExpanded(!performanceExpanded)}><Trophy className="size-4" /> Performance snapshot</button>
-        <div className="team-top-performers grid gap-2.5 md:grid-cols-3" data-open={performanceExpanded}>
-          {ranked.slice(0, 3).map((m, i) => (
-            <motion.div
-              key={m.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
-              className={cn('card relative overflow-hidden p-4', i === 0 && 'border-saffron-300 dark:border-saffron-500/40')}
-            >
-              {i === 0 && <div className="absolute -top-12 -right-12 size-40 rounded-full bg-saffron-400/20 blur-2xl" />}
-              <div className="relative flex items-center gap-3">
-                <div className="relative">
-                  <Avatar name={m.name} src={m.avatarUrl} size={42} />
-                  <span
-                    className={cn(
-                      'absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full text-[10px] font-semibold text-white ring-2 ring-surface',
-                      ['bg-saffron-500', 'bg-slate-400', 'bg-amber-700'][i],
-                    )}
-                  >
-                    {i + 1}
-                  </span>
+          <button
+            type="button"
+            className="team-performance-toggle"
+            aria-expanded={performanceExpanded}
+            onClick={() => setPerformanceExpanded(!performanceExpanded)}
+          >
+            <Trophy className="size-4" /> Performance snapshot
+          </button>
+          <div className="team-top-performers grid gap-2.5 md:grid-cols-3" data-open={performanceExpanded}>
+            {ranked.slice(0, 3).map((m, i) => (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08 }}
+                className={cn('card relative overflow-hidden p-4', i === 0 && 'border-saffron-300 dark:border-saffron-500/40')}
+              >
+                {i === 0 && <div className="absolute -top-12 -right-12 size-40 rounded-full bg-saffron-400/20 blur-2xl" />}
+                <div className="relative flex items-center gap-3">
+                  <div className="relative">
+                    <Avatar name={m.name} src={m.avatarUrl} size={42} />
+                    <span
+                      className={cn(
+                        'absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full text-[10px] font-semibold text-white ring-2 ring-surface',
+                        ['bg-saffron-500', 'bg-slate-400', 'bg-amber-700'][i],
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-sm">{m.name}</p>
+                    {isSuper && <p className="text-xs text-muted">{(m as any).organization?.name}</p>}
+                    <p className="text-xs text-muted">
+                      {m.stats.won30d} won · {m.stats.activities30d} activities (30 दिन)
+                    </p>
+                  </div>
+                  {i === 0 && <Trophy className="size-5 text-saffron-500" />}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-sm">{m.name}</p>
-                  {isSuper && <p className="text-xs text-muted">{(m as any).organization?.name}</p>}
-                  <p className="text-xs text-muted">
-                    {m.stats.won30d} won · {m.stats.activities30d} activities (30 दिन)
-                  </p>
-                </div>
-                {i === 0 && <Trophy className="size-5 text-saffron-500" />}
-              </div>
-            </motion.div>
-          ))}
-        </div></div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
       )}
 
       {isSuper && (
@@ -392,7 +400,12 @@ export default function TeamPage() {
                 className="pl-9 pr-7 h-9 text-xs"
               />
               {searchQuery && (
-                <button type="button" aria-label="Clear team search" onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg">
+                <button
+                  type="button"
+                  aria-label="Clear team search"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg"
+                >
                   <X className="size-3.5" />
                 </button>
               )}
@@ -409,63 +422,77 @@ export default function TeamPage() {
               </Select>
             </div>
 
-            <button type="button" className="team-secondary-filters-toggle" aria-expanded={filtersExpanded} onClick={() => setFiltersExpanded(!filtersExpanded)}><SlidersHorizontal className="size-4" /> More filters</button>
+            <button
+              type="button"
+              className="team-secondary-filters-toggle"
+              aria-expanded={filtersExpanded}
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
+            >
+              <SlidersHorizontal className="size-4" /> More filters
+            </button>
             <div className="team-status-filters" aria-label="Team status filters">
-            {/* Account Status Filter */}
-            <div className="w-32">
-              <Select aria-label="Filter account status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 text-xs">
-                <option value="ALL">सभी स्थिति (Status)</option>
-                <option value="ACTIVE">सक्रिय (Active)</option>
-                <option value="SUSPENDED">निलंबित (Suspended)</option>
-              </Select>
-            </div>
+              {/* Account Status Filter */}
+              <div className="w-32">
+                <Select
+                  aria-label="Filter account status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as any)}
+                  className="h-9 text-xs"
+                >
+                  <option value="ALL">सभी स्थिति (Status)</option>
+                  <option value="ACTIVE">सक्रिय (Active)</option>
+                  <option value="SUSPENDED">निलंबित (Suspended)</option>
+                </Select>
+              </div>
 
-            {/* Live Location Filter */}
-            <div className="w-36">
-              <Select aria-label="Filter location status" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value as any)} className="h-9 text-xs">
-                <option value="ALL">सभी लोकेशन (Location)</option>
-                <option value="LIVE">🟢 लाइव (Active Now)</option>
-                <option value="OFFLINE">ऑफलाइन (Offline)</option>
-              </Select>
-            </div>
+              {/* Live Location Filter */}
+              <div className="w-36">
+                <Select
+                  aria-label="Filter location status"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value as any)}
+                  className="h-9 text-xs"
+                >
+                  <option value="ALL">सभी लोकेशन (Location)</option>
+                  <option value="LIVE">🟢 लाइव (Active Now)</option>
+                  <option value="OFFLINE">ऑफलाइन (Offline)</option>
+                </Select>
+              </div>
 
-            {/* KYC Status Filter */}
-            <div className="w-36">
-              <Select aria-label="Filter KYC status" value={kycFilter} onChange={(e) => setKycFilter(e.target.value as any)} className="h-9 text-xs">
-                <option value="ALL">सभी KYC स्थिति</option>
-                <option value="VERIFIED">✅ प्रमाणित (Verified)</option>
-                <option value="PENDING">⏳ समीक्षाधीन (Pending)</option>
-                <option value="REQUIRED">⚠️ अप्रमाणित (Required)</option>
-              </Select>
-            </div>
-
+              {/* KYC Status Filter */}
+              <div className="w-36">
+                <Select aria-label="Filter KYC status" value={kycFilter} onChange={(e) => setKycFilter(e.target.value as any)} className="h-9 text-xs">
+                  <option value="ALL">सभी KYC स्थिति</option>
+                  <option value="VERIFIED">✅ प्रमाणित (Verified)</option>
+                  <option value="PENDING">⏳ समीक्षाधीन (Pending)</option>
+                  <option value="REQUIRED">⚠️ अप्रमाणित (Required)</option>
+                </Select>
+              </div>
             </div>
             <div className="team-secondary-filters" data-open={filtersExpanded}>
+              {/* Agent Selector Dropdown */}
+              <div className="w-40">
+                <Select aria-label="Filter team member" value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
+                  <option value="ALL">सभी सदस्य (All Agents)</option>
+                  {members.map((m: any) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({firmRoleLabel(m.role)})
+                    </option>
+                  ))}
+                </Select>
+              </div>
 
-            {/* Agent Selector Dropdown */}
-            <div className="w-40">
-              <Select aria-label="Filter team member" value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="h-9 text-xs">
-                <option value="ALL">सभी सदस्य (All Agents)</option>
-                {members.map((m: any) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} ({firmRoleLabel(m.role)})
-                  </option>
-                ))}
-              </Select>
-            </div>
+              {/* Date Range Preset Filter */}
+              <DateRangeFilter value={dateRange} onChange={setDateRange} size="xs" className="min-w-[190px]" />
 
-            {/* Date Range Preset Filter */}
-            <DateRangeFilter value={dateRange} onChange={setDateRange} size="xs" className="min-w-[190px]" />
-
-            {/* Sort By */}
-            <div className="w-36">
-              <Select aria-label="Sort team members" value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
-                <option value="PERFORMANCE">डील्स परफ़ॉर्मेंस</option>
-                <option value="LEADS">ओपन लीड्स</option>
-                <option value="NAME">नाम (A से Z)</option>
-              </Select>
-            </div>
-
+              {/* Sort By */}
+              <div className="w-36">
+                <Select aria-label="Sort team members" value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
+                  <option value="PERFORMANCE">डील्स परफ़ॉर्मेंस</option>
+                  <option value="LEADS">ओपन लीड्स</option>
+                  <option value="NAME">नाम (A से Z)</option>
+                </Select>
+              </div>
             </div>
             {/* Clear Filter button */}
             {hasActiveFilters && (
@@ -530,17 +557,38 @@ export default function TeamPage() {
         <div className="card overflow-x-auto">
           <div className="team-card-sort flex flex-wrap items-center gap-2 border-b border-line p-3" aria-label="Sort team roster">
             <label className="mr-2 flex min-h-11 items-center gap-2 text-xs font-semibold text-muted">
-              <IndeterminateCheckbox checked={isAllFilteredSelected} indeterminate={isSomeFilteredSelected} onChange={toggleSelectAll} aria-label="सभी सदस्य चुनें (Select all)" />
+              <IndeterminateCheckbox
+                checked={isAllFilteredSelected}
+                indeterminate={isSomeFilteredSelected}
+                onChange={toggleSelectAll}
+                aria-label="सभी सदस्य चुनें (Select all)"
+              />
               Select all
             </label>
             <span className="text-xs font-semibold text-muted">Sort:</span>
-            {([
-              ['name', 'Name'], ['role', 'Role'], ['location', 'Location'], ['target', 'Target'],
-              ['kyc', 'KYC'], ['leads', 'Leads'], ['won', 'Won'],
-            ] as const).map(([column, label]) => (
-              <button key={column} type="button" onClick={() => handleSort(column)} aria-pressed={sortColumn === column}
-                className={cn('min-h-11 rounded-xl border px-3 text-xs font-semibold', sortColumn === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted')}>
-                {label}{sortColumn === column ? sortDirection === 'asc' ? ' ↑' : ' ↓' : ''}
+            {(
+              [
+                ['name', 'Name'],
+                ['role', 'Role'],
+                ['location', 'Location'],
+                ['target', 'Target'],
+                ['kyc', 'KYC'],
+                ['leads', 'Leads'],
+                ['won', 'Won'],
+              ] as const
+            ).map(([column, label]) => (
+              <button
+                key={column}
+                type="button"
+                onClick={() => handleSort(column)}
+                aria-pressed={sortColumn === column}
+                className={cn(
+                  'min-h-11 rounded-xl border px-3 text-xs font-semibold',
+                  sortColumn === column ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-muted',
+                )}
+              >
+                {label}
+                {sortColumn === column ? (sortDirection === 'asc' ? ' ↑' : ' ↓') : ''}
               </button>
             ))}
           </div>
@@ -687,8 +735,14 @@ export default function TeamPage() {
                       )}
                     </td>
 
-                    <td className="px-4 py-3 text-center font-semibold"><span className="team-mobile-field-label">Open leads</span>{m.stats?.openLeads ?? m.fulfillment?.leadsOpen ?? 0}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-emerald-600"><span className="team-mobile-field-label">Won (30d)</span>{m.stats?.won30d ?? m.fulfillment?.dealsWonMonth ?? 0}</td>
+                    <td className="px-4 py-3 text-center font-semibold">
+                      <span className="team-mobile-field-label">Open leads</span>
+                      {m.stats?.openLeads ?? m.fulfillment?.leadsOpen ?? 0}
+                    </td>
+                    <td className="px-4 py-3 text-center font-semibold text-emerald-600">
+                      <span className="team-mobile-field-label">Won (30d)</span>
+                      {m.stats?.won30d ?? m.fulfillment?.dealsWonMonth ?? 0}
+                    </td>
 
                     {/* Actions */}
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>

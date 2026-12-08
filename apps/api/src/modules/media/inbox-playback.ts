@@ -24,8 +24,30 @@ export async function compatibleInboxPlayback(contentType: string, body: Buffer)
     await writeFile(input, body, { mode: 0o600 });
     const scoped = '/opt/brokeriq/runtime/property-video/bin/ffmpeg';
     const binary = env().PROPERTY_VIDEO_FFMPEG ?? (existsSync(scoped) ? scoped : 'ffmpeg');
-    const args = ['-hide_banner', '-loglevel', 'error', '-nostdin', '-threads', '1', '-filter_threads', '1', '-filter_complex_threads', '1',
-      '-protocol_whitelist', 'file,pipe', '-format_whitelist', 'mov,matroska,webm,avi,ogg,wav,mp3,aac,amr,flac', '-i', input, '-map_metadata', '-1', '-sn', '-dn', '-threads', '1'];
+    const args = [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-nostdin',
+      '-threads',
+      '1',
+      '-filter_threads',
+      '1',
+      '-filter_complex_threads',
+      '1',
+      '-protocol_whitelist',
+      'file,pipe',
+      '-format_whitelist',
+      'mov,matroska,webm,avi,ogg,wav,mp3,aac,amr,flac',
+      '-i',
+      input,
+      '-map_metadata',
+      '-1',
+      '-sn',
+      '-dn',
+      '-threads',
+      '1',
+    ];
     if (audio) args.push('-vn', '-map', '0:a:0', '-c:a', 'libmp3lame', '-b:a', '96k', '-f', 'mp3', 'pipe:1');
     else {
       args.push('-map', '0:v:0', '-map', '0:a:0?', '-vf', "scale='min(1280,iw)':-2");
@@ -37,13 +59,16 @@ export async function compatibleInboxPlayback(contentType: string, body: Buffer)
     const output = await new Promise<Buffer>((resolve, reject) => {
       const child = spawn(binary, args, { stdio: ['ignore', 'pipe', 'pipe'] });
       const chunks: Buffer[] = [];
-      let total = 0, settled = false;
+      let total = 0,
+        settled = false;
       const finish = (error?: Error) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        if (error) { child.kill('SIGKILL'); reject(error); }
-        else resolve(Buffer.concat(chunks));
+        if (error) {
+          child.kill('SIGKILL');
+          reject(error);
+        } else resolve(Buffer.concat(chunks));
       };
       const timer = setTimeout(() => finish(new ServiceUnavailableException('Attachment playback timed out. Retry or save the original.')), 45000);
       child.on('error', () => finish(new ServiceUnavailableException('Attachment compatibility player is unavailable.')));
@@ -53,11 +78,16 @@ export async function compatibleInboxPlayback(contentType: string, body: Buffer)
         else chunks.push(chunk);
       });
       child.stderr.resume(); // Decoder errors can include private metadata. Never log them.
-      child.on('close', (code) => finish(code === 0 && total > 0 ? undefined : new BadRequestException('Attachment could not be played. Retry or save the original.')));
+      child.on('close', (code) =>
+        finish(code === 0 && total > 0 ? undefined : new BadRequestException('Attachment could not be played. Retry or save the original.')),
+      );
     });
     return { contentType: audio ? 'audio/mpeg' : 'video/mp4', body: output };
   } finally {
-    try { if (scratch) await rm(scratch, { recursive: true, force: true }); }
-    finally { converting--; }
+    try {
+      if (scratch) await rm(scratch, { recursive: true, force: true });
+    } finally {
+      converting--;
+    }
   }
 }

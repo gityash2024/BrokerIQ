@@ -28,7 +28,8 @@ export default function GuidesPage() {
         <header className="max-w-2xl space-y-3">
           <h1 className="font-display text-4xl font-semibold tracking-tight">BrokerIQ user guides</h1>
           <p className="text-muted">
-            Current Hindi and English instructions for inventory folders, Survey, PDF review, conversations, permissions and Web or Android navigation. Private details are concealed in the interface illustrations.
+            Current Hindi and English instructions for inventory folders, Survey, PDF review, conversations, permissions and Web or Android navigation. Private
+            details are concealed in the interface illustrations.
           </p>
         </header>
         <div className="grid gap-4 md:grid-cols-2">

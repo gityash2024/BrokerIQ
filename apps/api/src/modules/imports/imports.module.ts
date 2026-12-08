@@ -6,5 +6,9 @@ import { OcrService } from './ocr.service';
 import { InventoryModule } from '../inventory/inventory.module';
 import { PdfInventoryController } from './pdf-inventory.controller';
 import { PdfInventoryService } from './pdf-inventory.service';
-@Module({ imports: [InventoryModule], controllers: [ImportsController, PdfInventoryController], providers: [ImportsService, OcrService, ImportUploadsService, PdfInventoryService] })
+@Module({
+  imports: [InventoryModule],
+  controllers: [ImportsController, PdfInventoryController],
+  providers: [ImportsService, OcrService, ImportUploadsService, PdfInventoryService],
+})
 export class ImportsModule {}

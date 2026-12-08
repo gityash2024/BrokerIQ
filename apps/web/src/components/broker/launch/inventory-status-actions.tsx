@@ -5,14 +5,29 @@ import * as DM from '@radix-ui/react-dropdown-menu';
 import type { LedgerItem } from '@brokeriq/shared';
 import { Button } from '@/components/ui/button';
 
-export function InventoryStatusActions({ item, disabled = false, menu = false }: { menu?: boolean; item: Pick<LedgerItem, 'id' | 'availability'>; disabled?: boolean }) {
+export function InventoryStatusActions({
+  item,
+  disabled = false,
+  menu = false,
+}: {
+  menu?: boolean;
+  item: Pick<LedgerItem, 'id' | 'availability'>;
+  disabled?: boolean;
+}) {
   const router = useRouter();
   const active = item.availability === 'AVAILABLE';
   const route = `/broker/inventory/${encodeURIComponent(item.id)}/edit`;
-  if (menu) return <>
-    <DM.Item className="inventory-menu-item" disabled={disabled} onSelect={() => router.push(route + '?makeAvailable=1')}>Make available</DM.Item>
-    <DM.Item className="inventory-menu-item" disabled={disabled} onSelect={() => router.push(route + '?makeRented=1')}>Mark rented out</DM.Item>
-  </>;
+  if (menu)
+    return (
+      <>
+        <DM.Item className="inventory-menu-item" disabled={disabled} onSelect={() => router.push(route + '?makeAvailable=1')}>
+          Make available
+        </DM.Item>
+        <DM.Item className="inventory-menu-item" disabled={disabled} onSelect={() => router.push(route + '?makeRented=1')}>
+          Mark rented out
+        </DM.Item>
+      </>
+    );
   return (
     <div className="flex flex-wrap items-center gap-2">
       <AvailabilitySwitch

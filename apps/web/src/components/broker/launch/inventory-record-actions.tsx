@@ -34,14 +34,33 @@ export function InventoryRecordActions({ item, menu = false }: { item: LedgerIte
   }
 
   if (!canDelete && !canEdit) return null;
-  if (menu) return <>
-    {canEdit && <DM.Item asChild className="inventory-menu-item"><Link href={`/broker/inventory/${id}/edit`}>Edit</Link></DM.Item>}
-    {canDelete && <DM.Item className="inventory-menu-item text-rose-600" disabled={busy} onSelect={() => void archive()}>Archive</DM.Item>}
-  </>;
+  if (menu)
+    return (
+      <>
+        {canEdit && (
+          <DM.Item asChild className="inventory-menu-item">
+            <Link href={`/broker/inventory/${id}/edit`}>Edit</Link>
+          </DM.Item>
+        )}
+        {canDelete && (
+          <DM.Item className="inventory-menu-item text-rose-600" disabled={busy} onSelect={() => void archive()}>
+            Archive
+          </DM.Item>
+        )}
+      </>
+    );
   return (
     <span className="inline-flex gap-1">
-      {canEdit && <Button size="sm" variant="ghost" href={`/broker/inventory/${id}/edit`}>Edit</Button>}
-      {canDelete && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void archive()}>Archive</Button>}
+      {canEdit && (
+        <Button size="sm" variant="ghost" href={`/broker/inventory/${id}/edit`}>
+          Edit
+        </Button>
+      )}
+      {canDelete && (
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void archive()}>
+          Archive
+        </Button>
+      )}
     </span>
   );
 }

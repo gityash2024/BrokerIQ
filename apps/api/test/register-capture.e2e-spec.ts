@@ -241,7 +241,8 @@ describe('Register scan context, source facts and rented-only approval', () => {
     expect(fresh.metadata).not.toHaveProperty('register.sector');
   });
   it('saves reviewed survey scan rows in their sector while preserving the original source link', async () => {
-    const custom = (await api().post('/api/inventory/folder-definitions').set(header()).send({ kind: 'CUSTOM', label: 'Register survey batch' }).expect(201)).body;
+    const custom = (await api().post('/api/inventory/folder-definitions').set(header()).send({ kind: 'CUSTOM', label: 'Register survey batch' }).expect(201))
+      .body;
     const survey = await upload(1, 'SURVEY', randomUUID(), image, custom.id);
     await api()
       .post('/api/imports/uploads')

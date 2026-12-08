@@ -30,7 +30,12 @@ jest.mock('@/launch/survey-contact-fields', () => ({ SurveyContactFields: () => 
 jest.mock('@/launch/survey-location-field', () => ({ SurveyLocationField: () => null }));
 jest.mock('@/launch/survey-property-matches', () => ({ SurveyPropertyMatches: () => null }));
 jest.mock('@/launch/inventory-unit-fields', () => ({ InventoryUnitFields: () => null }));
-jest.mock('@/launch/drafts', () => ({ editableDraft: async () => mockDraft, getLocalDraft: async () => mockDraft, decodeDraft: (draft: any) => ({ ...draft.payload }), saveDraft: jest.fn(async () => undefined) }));
+jest.mock('@/launch/drafts', () => ({
+  editableDraft: async () => mockDraft,
+  getLocalDraft: async () => mockDraft,
+  decodeDraft: (draft: any) => ({ ...draft.payload }),
+  saveDraft: jest.fn(async () => undefined),
+}));
 jest.mock('@/ui', () => {
   const { View, Text } = require('react-native');
   return { Txt: Text, Input: () => null, Button: View, Row: View, Screen: View, Header: View };

@@ -15,18 +15,24 @@ function followHistory(event: MouseEvent) {
 /** Keep the existing link target for direct entries and modified clicks. */
 export function BackButton({ onClick, ...props }: ButtonProps & { href: string }) {
   return (
-    <Button {...props} onClick={(event) => {
-      onClick?.(event);
-      followHistory(event);
-    }} />
+    <Button
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        followHistory(event);
+      }}
+    />
   );
 }
 
 export function BackLink({ onClick, ...props }: Omit<ComponentProps<typeof Link>, 'key'>) {
   return (
-    <Link {...props} onClick={(event) => {
-      onClick?.(event);
-      followHistory(event);
-    }} />
+    <Link
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        followHistory(event);
+      }}
+    />
   );
 }

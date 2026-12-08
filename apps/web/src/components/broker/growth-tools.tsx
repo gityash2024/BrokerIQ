@@ -130,7 +130,9 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
               {posts.data.slice(0, 8).map((p) => (
                 <li key={p.id} className="flex items-center gap-2">
                   <Badge tone={p.status === 'POSTED' ? 'success' : 'danger'}>{p.platform === 'FACEBOOK' ? 'Facebook' : 'Instagram'}</Badge>
-                  <span className="truncate text-xs text-muted">{p.status === 'POSTED' ? formatUiDateTime(new Date(p.createdAt), { hour: '2-digit', minute: '2-digit' }) : p.error}</span>
+                  <span className="truncate text-xs text-muted">
+                    {p.status === 'POSTED' ? formatUiDateTime(new Date(p.createdAt), { hour: '2-digit', minute: '2-digit' }) : p.error}
+                  </span>
                 </li>
               ))}
             </ul>

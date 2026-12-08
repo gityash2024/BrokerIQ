@@ -14,7 +14,21 @@ describe('private compatibility playback', () => {
     expect(result.body.subarray(0, 3).toString()).toBe('ID3');
   });
   it('converts real video with browser-compatible H264/AAC and fragmented MP4', async () => {
-    const input = execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=size=160x120:rate=10:duration=0.5', '-c:v', 'mpeg4', '-movflags', 'frag_keyframe+empty_moov', '-f', 'mp4', 'pipe:1']);
+    const input = execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=size=160x120:rate=10:duration=0.5',
+      '-c:v',
+      'mpeg4',
+      '-movflags',
+      'frag_keyframe+empty_moov',
+      '-f',
+      'mp4',
+      'pipe:1',
+    ]);
     const result = await compatibleInboxPlayback('video/mp4', input);
     expect(result.contentType).toBe('video/mp4');
     expect(result.body.subarray(4, 8).toString()).toBe('ftyp');
@@ -30,7 +44,9 @@ describe('private compatibility playback', () => {
       const result = await compatibleInboxPlayback('video/mp4', input);
       expect(result.contentType).toBe('video/mp4');
       expect(result.body.includes(Buffer.from('avc1'))).toBe(true);
-    } finally { await rm(fixture, { recursive: true, force: true }); }
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
   });
   it('does not follow playlists disguised as media to remote or local files', async () => {
     const playlist = Buffer.from('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\nhttp://127.0.0.1/private\n#EXT-X-ENDLIST');

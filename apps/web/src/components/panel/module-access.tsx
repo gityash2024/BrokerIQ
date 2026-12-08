@@ -1,7 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { hasDelegatedAccess, delegatedModulePolicies, roleModulePolicies, moduleAllowed, moduleForPath, defaultModulePolicies, PLATFORM_MODULES } from '@brokeriq/shared';
+import {
+  hasDelegatedAccess,
+  delegatedModulePolicies,
+  roleModulePolicies,
+  moduleAllowed,
+  moduleForPath,
+  defaultModulePolicies,
+  PLATFORM_MODULES,
+} from '@brokeriq/shared';
 import { Clock3, LockKeyhole, EyeOff } from 'lucide-react';
 import { useConfig, useConfigStatus } from '@/lib/config';
 import { useAuth } from '@/lib/auth';

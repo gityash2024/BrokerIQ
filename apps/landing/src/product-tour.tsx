@@ -10,7 +10,12 @@ export type ProductGallery = {
 
 export function ProductTour({ galleries }: { galleries: ProductGallery[] }) {
   const id = useId();
-  const [role, setRole] = useState(() => Math.max(0, galleries.findIndex((item) => item.title === 'Broker workspace')));
+  const [role, setRole] = useState(() =>
+    Math.max(
+      0,
+      galleries.findIndex((item) => item.title === 'Broker workspace'),
+    ),
+  );
   const [screen, setScreen] = useState(0);
   const gallery = galleries[role];
   const shot = gallery?.screenshots[screen];
@@ -35,7 +40,16 @@ export function ProductTour({ galleries }: { galleries: ProductGallery[] }) {
             tabIndex={index === role ? 0 : -1}
             onClick={() => selectRole(index)}
             onKeyDown={(event) => {
-              const next = event.key === 'ArrowRight' ? (index + 1) % galleries.length : event.key === 'ArrowLeft' ? (index + galleries.length - 1) % galleries.length : event.key === 'Home' ? 0 : event.key === 'End' ? galleries.length - 1 : null;
+              const next =
+                event.key === 'ArrowRight'
+                  ? (index + 1) % galleries.length
+                  : event.key === 'ArrowLeft'
+                    ? (index + galleries.length - 1) % galleries.length
+                    : event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? galleries.length - 1
+                        : null;
               if (next === null) return;
               event.preventDefault();
               selectRole(next);
@@ -60,12 +74,15 @@ export function ProductTour({ galleries }: { galleries: ProductGallery[] }) {
           <div className="biq-tour-screens" aria-label={`${gallery.title} screens`}>
             {gallery.screenshots.map((item, index) => (
               <button key={item.src} type="button" aria-pressed={index === screen} onClick={() => setScreen(index)}>
-                {item.label}<span aria-hidden="true">↗</span>
+                {item.label}
+                <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
           <p className="biq-tour-caption">{shot.caption}</p>
-          <a className="biq-tour-open" href={shot.src}>Open full-size screenshot <span aria-hidden="true">↗</span></a>
+          <a className="biq-tour-open" href={shot.src}>
+            Open full-size screenshot <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     </div>

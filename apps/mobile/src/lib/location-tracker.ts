@@ -12,8 +12,9 @@ export function useAgentLocationReporter() {
   const shift = useTimeTrackingStore((s) => s.activeShift);
   const paused = useTimeTrackingStore((s) => s.isPaused);
   const reason = useTimeTrackingStore((s) => s.pauseReason);
-  const canTrack = !!user && (['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role) ||
-    (user.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'time_logging', 'create')));
+  const canTrack =
+    !!user &&
+    (['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role) || (user.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'time_logging', 'create')));
   useEffect(() => {
     const restore = async () => {
       if (!user || !canTrack) {

@@ -14,10 +14,20 @@ export function inboxDocumentText(contentType: string, body: Buffer) {
     if (!xml || xml.length > maxXml) throw new Error('Missing or oversized document');
     const source = Buffer.from(xml).toString('utf8');
     if (/<!DOCTYPE|<!ENTITY/i.test(source)) throw new Error('Document declarations are not supported');
-    const doc = new DOMParser({ onError: () => { throw new Error('Invalid document XML'); } }).parseFromString(source, 'application/xml');
+    const doc = new DOMParser({
+      onError: () => {
+        throw new Error('Invalid document XML');
+      },
+    }).parseFromString(source, 'application/xml');
     const namespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
     const paragraphs = Array.from(doc.getElementsByTagNameNS(namespace, 'p'));
-    const text = paragraphs.map((paragraph) => Array.from(paragraph.getElementsByTagNameNS(namespace, 't')).map((node) => node.textContent ?? '').join('')).join('\n');
+    const text = paragraphs
+      .map((paragraph) =>
+        Array.from(paragraph.getElementsByTagNameNS(namespace, 't'))
+          .map((node) => node.textContent ?? '')
+          .join(''),
+      )
+      .join('\n');
     if (!text.trim()) throw new Error('No document text');
     return { text: text.slice(0, 250000), truncated: text.length > 250000 };
   } catch {

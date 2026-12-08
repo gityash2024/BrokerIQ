@@ -107,7 +107,9 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <FieldContext.Provider value={{ id, labelledby: label ? id + '-label' : undefined, description: error || hint ? id + '-description' : undefined, invalid: !!error, required }}>
+    <FieldContext.Provider
+      value={{ id, labelledby: label ? id + '-label' : undefined, description: error || hint ? id + '-description' : undefined, invalid: !!error, required }}
+    >
       <div className={className}>
         {label && (
           <Label id={id + '-label'} htmlFor={id} required={required}>

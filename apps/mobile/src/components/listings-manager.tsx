@@ -124,7 +124,7 @@ export function ListingsManager({ header, activeOnly = false }: { header: React.
       {q.isError ? (
         <ErrorView error={q.error} />
       ) : (
-        <JumpFlatList<NonNullable<typeof q.data>["items"][number]>
+        <JumpFlatList<NonNullable<typeof q.data>['items'][number]>
           data={q.data?.items ?? []}
           ListFooterComponent={
             activeOnly && (q.data?.totalPages ?? 0) > 1 ? (

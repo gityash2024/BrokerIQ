@@ -84,14 +84,18 @@ it('keeps the compact ledger review action disabled without delegated edit permi
 });
 it('preserves the CRM share destination in compact ledger rows', () => {
   render('BROKER_ADMIN', [], item, true);
-  const control = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Share property in CRM Inbox' && typeof node.props.onPress === 'function')[0];
+  const control = tree.root.findAll(
+    (node: any) => node.props.accessibilityLabel === 'Share property in CRM Inbox' && typeof node.props.onPress === 'function',
+  )[0];
   act(() => control.props.onPress());
   expect(router.push).toHaveBeenCalledWith('/inventory/owned-inventory?share=1');
 });
 it('keeps compact row selection separate from opening the property', () => {
   (useAuth as jest.Mock).mockReturnValue({ user: { role: 'BROKER_ADMIN' } });
   const onSelect = jest.fn();
-  act(() => { tree = create(<PropertyCard item={item} compact selected={false} onSelect={onSelect} />); });
+  act(() => {
+    tree = create(<PropertyCard item={item} compact selected={false} onSelect={onSelect} />);
+  });
   const control = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Property 384' && typeof node.props.onPress === 'function')[0];
   act(() => control.props.onPress());
   expect(onSelect).toHaveBeenCalledTimes(1);

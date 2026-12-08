@@ -108,13 +108,21 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
             void save();
           }}
         >
-          {!sector && <label className="block text-sm font-semibold">
-            Sector / locality
-            <input maxLength={200} value={manualSector} disabled={busy} onChange={(event) => {
-              setManualSector(event.target.value);
-              mutationId.current = null;
-            }} className="mt-1 block min-h-10 w-full rounded-lg border border-line bg-surface px-2" />
-          </label>}
+          {!sector && (
+            <label className="block text-sm font-semibold">
+              Sector / locality
+              <input
+                maxLength={200}
+                value={manualSector}
+                disabled={busy}
+                onChange={(event) => {
+                  setManualSector(event.target.value);
+                  mutationId.current = null;
+                }}
+                className="mt-1 block min-h-10 w-full rounded-lg border border-line bg-surface px-2"
+              />
+            </label>
+          )}
           <label className="block text-sm font-semibold">
             House / plot no.
             <input

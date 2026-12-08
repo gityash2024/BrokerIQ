@@ -80,7 +80,11 @@ export default function Enquiries() {
                       </Txt>
                     )}
                     <Row wrap style={{ marginTop: 4 }}>
-                      <IconBtn accessibilityLabel={`Call ${e.name || e.phone}`} onPress={() => Linking.openURL(`tel:${e.phone}`)} style={{ backgroundColor: c.surface2 }}>
+                      <IconBtn
+                        accessibilityLabel={`Call ${e.name || e.phone}`}
+                        onPress={() => Linking.openURL(`tel:${e.phone}`)}
+                        style={{ backgroundColor: c.surface2 }}
+                      >
                         <Phone size={18} color={c.fg} />
                       </IconBtn>
                       <IconBtn
@@ -91,7 +95,13 @@ export default function Enquiries() {
                         <MessageCircle size={18} color="#16A34A" />
                       </IconBtn>
                       {e.status !== 'CLOSED' && (
-                        <Button title={e.status === 'NEW' ? 'Responded mark करें' : 'Close करें'} size="sm" variant="secondary" icon={<CheckCircle2 size={16} color={c.brand} />} onPress={() => upd.mutate({ id: e.id, status: e.status === 'NEW' ? 'RESPONDED' : 'CLOSED' })} />
+                        <Button
+                          title={e.status === 'NEW' ? 'Responded mark करें' : 'Close करें'}
+                          size="sm"
+                          variant="secondary"
+                          icon={<CheckCircle2 size={16} color={c.brand} />}
+                          onPress={() => upd.mutate({ id: e.id, status: e.status === 'NEW' ? 'RESPONDED' : 'CLOSED' })}
+                        />
                       )}
                     </Row>
                   </>

@@ -61,8 +61,18 @@ export const organicSourceInput = z.object({
   supports: z.array(organicKind).min(1).max(2),
   enabled: z.boolean().default(false),
   contactRedistribution: z.boolean().default(false),
-  itemsPath: z.string().regex(/^[a-zA-Z0-9_.]*$/).max(100).default(''),
-  searchPathPrefix: z.string().trim().max(240).regex(/^\/(?:(?:[a-z0-9_-]+)\/)+$/i).nullable().optional(),
+  itemsPath: z
+    .string()
+    .regex(/^[a-zA-Z0-9_.]*$/)
+    .max(100)
+    .default(''),
+  searchPathPrefix: z
+    .string()
+    .trim()
+    .max(240)
+    .regex(/^\/(?:(?:[a-z0-9_-]+)\/)+$/i)
+    .nullable()
+    .optional(),
   minIntervalMinutes: z.number().int().min(15).max(1440).default(60),
   priority: z.number().int().min(0).max(100).default(50),
 });
@@ -89,19 +99,35 @@ export const organicDeliveryInput = z.object({
 });
 export type OrganicDeliveryInput = z.infer<typeof organicDeliveryInput>;
 export const organicQuery = z.object({
-  kind: organicKind, page: z.coerce.number().int().min(1).max(10000).default(1),
+  kind: organicKind,
+  page: z.coerce.number().int().min(1).max(10000).default(1),
   view: z.enum(['DIRECT_OWNERS', 'OWNER_REVIEW', 'GENUINE_DEMAND', 'ALL']).optional(),
-  status: organicStatus.optional(), sourceId: z.string().max(80).optional(),
-  since: z.iso.date().optional(), until: z.iso.date().optional(), dateField: z.enum(['PUBLISHED', 'DISCOVERED', 'UNKNOWN']).default('PUBLISHED'),
-  sectors: z.string().max(1500).optional(), locality: text.optional(), society: text.optional(), propertyType: text.optional(),
-  purpose: organicRecordInput.shape.purpose, category: organicRecordInput.shape.category, intent: organicRecordInput.shape.intent,
-  bhk: z.coerce.number().int().min(1).max(100).optional(), furnishing: organicRecordInput.shape.furnishing,
-  ownership: organicRecordInput.shape.ownership, urgency: organicRecordInput.shape.urgency,
+  status: organicStatus.optional(),
+  sourceId: z.string().max(80).optional(),
+  since: z.iso.date().optional(),
+  until: z.iso.date().optional(),
+  dateField: z.enum(['PUBLISHED', 'DISCOVERED', 'UNKNOWN']).default('PUBLISHED'),
+  sectors: z.string().max(1500).optional(),
+  locality: text.optional(),
+  society: text.optional(),
+  propertyType: text.optional(),
+  purpose: organicRecordInput.shape.purpose,
+  category: organicRecordInput.shape.category,
+  intent: organicRecordInput.shape.intent,
+  bhk: z.coerce.number().int().min(1).max(100).optional(),
+  furnishing: organicRecordInput.shape.furnishing,
+  ownership: organicRecordInput.shape.ownership,
+  urgency: organicRecordInput.shape.urgency,
   availability: organicRecordInput.shape.availability.unwrap().optional(),
-  minPrice: z.coerce.number().min(0).optional(), maxPrice: z.coerce.number().min(0).optional(),
-  minArea: z.coerce.number().min(0).optional(), maxArea: z.coerce.number().min(0).optional(),
-  priority: z.enum(['HIGH', 'MEDIUM', 'LOW', 'REVIEW']).optional(), minConfidence: z.coerce.number().int().min(0).max(100).optional(),
-  delivered: z.enum(['yes', 'no']).optional(), organizationId: z.string().max(80).optional(), search: text.optional(),
+  minPrice: z.coerce.number().min(0).optional(),
+  maxPrice: z.coerce.number().min(0).optional(),
+  minArea: z.coerce.number().min(0).optional(),
+  maxArea: z.coerce.number().min(0).optional(),
+  priority: z.enum(['HIGH', 'MEDIUM', 'LOW', 'REVIEW']).optional(),
+  minConfidence: z.coerce.number().int().min(0).max(100).optional(),
+  delivered: z.enum(['yes', 'no']).optional(),
+  organizationId: z.string().max(80).optional(),
+  search: text.optional(),
 });
 export const organicTarget = organicDeliveryInput.pick({ organizationId: true, brokerAdminId: true });
 export type OrganicQuery = z.infer<typeof organicQuery>;

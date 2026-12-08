@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/field';
 
 export function AdminBusinessWorkspace({ initial }: { initial: Record<string, string> }) {
-  const [resource, setResource] = useRouteState<AdminBusinessResource>('business-workspace.resource',
+  const [resource, setResource] = useRouteState<AdminBusinessResource>(
+    'business-workspace.resource',
     Object.hasOwn(ADMIN_BUSINESS_RESOURCES, initial.resource) ? (initial.resource as AdminBusinessResource) : 'leads',
   );
   const [org, setOrg] = useRouteState('business-workspace.org', initial.organizationId ?? '');

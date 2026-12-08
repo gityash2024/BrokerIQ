@@ -483,7 +483,11 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
                         </label>
                       )}
                       {a.type === 'ASSIGN_TO' && (
-                        <Select aria-label="Assign automation lead to member" value={p.userId ?? ''} onChange={(e) => setA(a._k, { params: { userId: e.target.value } })}>
+                        <Select
+                          aria-label="Assign automation lead to member"
+                          value={p.userId ?? ''}
+                          onChange={(e) => setA(a._k, { params: { userId: e.target.value } })}
+                        >
                           <option value="">Member चुनें</option>
                           {team.data?.members.map((m: any) => (
                             <option key={m.id} value={m.id}>
@@ -494,7 +498,11 @@ function Builder({ rule, onClose }: { rule: any; onClose: () => void }) {
                       )}
                       {a.type === 'CREATE_FOLLOW_UP' && (
                         <div className="grid gap-2 sm:grid-cols-3">
-                          <Select aria-label="Automation follow-up type" value={p.type ?? 'CALL'} onChange={(e) => setA(a._k, { params: { type: e.target.value } })}>
+                          <Select
+                            aria-label="Automation follow-up type"
+                            value={p.type ?? 'CALL'}
+                            onChange={(e) => setA(a._k, { params: { type: e.target.value } })}
+                          >
                             {['CALL', 'WHATSAPP', 'MEETING', 'EMAIL', 'SMS'].map((t) => (
                               <option key={t} value={t}>
                                 {t}

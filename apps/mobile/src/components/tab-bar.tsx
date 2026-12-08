@@ -34,15 +34,14 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
   const policies = delegated ? delegatedModulePolicies(modules, user.delegatedPermissions ?? []) : roleModulePolicies(modules, user);
 
-  const visibleRoutes = state.routes
-          .filter(
-            (route: any) =>
-              keys[route.name] &&
-              (route.name !== 'inbox' || canUseBrokerChat(user)) &&
-              (delegated
-                ? route.name === 'dashboard' || moduleAllowed(policies, keys[route.name], 'BROKER_ADMIN')
-                : moduleAllowed(modules, keys[route.name], user?.role ?? 'PUBLIC')),
-          );
+  const visibleRoutes = state.routes.filter(
+    (route: any) =>
+      keys[route.name] &&
+      (route.name !== 'inbox' || canUseBrokerChat(user)) &&
+      (delegated
+        ? route.name === 'dashboard' || moduleAllowed(policies, keys[route.name], 'BROKER_ADMIN')
+        : moduleAllowed(modules, keys[route.name], user?.role ?? 'PUBLIC')),
+  );
   const selectTab = (route: any) => {
     const focused = focusedTab === route.name;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
@@ -82,89 +81,88 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
           elevation: 0,
         }}
       >
-        {visibleRoutes
-          .map((route: any) => {
-            const options = descriptors[route.key].options;
-            const focused = focusedTab === route.name;
-            const activeColor = c.fg;
-            const inactiveColor = c.muted;
+        {visibleRoutes.map((route: any) => {
+          const options = descriptors[route.key].options;
+          const focused = focusedTab === route.name;
+          const activeColor = c.fg;
+          const inactiveColor = c.muted;
 
-            return (
-              <Pressable
-                key={route.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: focused }}
-                accessibilityLabel={options.title}
-                onPress={() => selectTab(route)}
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={options.title}
+              onPress={() => selectTab(route)}
+              style={{
+                flexGrow: rail ? 0 : 1,
+                flexBasis: rail ? undefined : 0,
+                minHeight: rail ? 72 : largeText ? 74 : 64,
+                minWidth: 0,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingVertical: 6,
+                paddingHorizontal: 0,
+                gap: 3,
+              }}
+            >
+              {/* Active Capsule Dock */}
+              <View
                 style={{
-                  flexGrow: rail ? 0 : 1,
-                  flexBasis: rail ? undefined : 0,
-                  minHeight: rail ? 72 : largeText ? 74 : 64,
-                  minWidth: 0,
+                  paddingHorizontal: visibleRoutes.length > 5 && !rail ? 8 : 14,
+                  paddingVertical: 5,
+                  borderRadius: 16,
+                  backgroundColor: focused ? c.brandSoft : 'transparent',
+                  borderWidth: 1,
+                  borderColor: 'transparent',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  paddingVertical: 6,
-                  paddingHorizontal: 0,
-                  gap: 3,
                 }}
               >
-                {/* Active Capsule Dock */}
-                <View
-                  style={{
-                    paddingHorizontal: visibleRoutes.length > 5 && !rail ? 8 : 14,
-                    paddingVertical: 5,
-                    borderRadius: 16,
-                    backgroundColor: focused ? c.brandSoft : 'transparent',
-                    borderWidth: 1,
-                    borderColor: 'transparent',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {options.tabBarIcon?.({
-                    focused,
-                    color: focused ? c.brand : inactiveColor,
-                    size: 20,
-                  })}
+                {options.tabBarIcon?.({
+                  focused,
+                  color: focused ? c.brand : inactiveColor,
+                  size: 20,
+                })}
 
-                  {/* Badge Notification */}
-                  {badges[route.name] > 0 && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        right: 2,
-                        top: 2,
-                        minWidth: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: c.danger,
-                        borderWidth: 1,
-                        borderColor: c.nav,
-                      }}
-                    />
-                  )}
-                </View>
+                {/* Badge Notification */}
+                {badges[route.name] > 0 && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      right: 2,
+                      top: 2,
+                      minWidth: 8,
+                      height: 8,
+                      borderRadius: 4,
+                      backgroundColor: c.danger,
+                      borderWidth: 1,
+                      borderColor: c.nav,
+                    }}
+                  />
+                )}
+              </View>
 
-                {/* Tab Label */}
-                <Txt
-                  v="caption"
-                  style={{
-                    fontSize: visibleRoutes.length > 5 && !rail ? 10 : 11,
-                    lineHeight: 15,
-                    textAlign: 'center',
-                    alignSelf: 'stretch',
-                    paddingHorizontal: 1,
-                    color: focused ? activeColor : inactiveColor,
-                    fontWeight: '500',
-                    letterSpacing: 0,
-                  }}
-                  numberOfLines={2}
-                >
-                  {options.title}
-                </Txt>
-              </Pressable>
-            );
-          })}
+              {/* Tab Label */}
+              <Txt
+                v="caption"
+                style={{
+                  fontSize: visibleRoutes.length > 5 && !rail ? 10 : 11,
+                  lineHeight: 15,
+                  textAlign: 'center',
+                  alignSelf: 'stretch',
+                  paddingHorizontal: 1,
+                  color: focused ? activeColor : inactiveColor,
+                  fontWeight: '500',
+                  letterSpacing: 0,
+                }}
+                numberOfLines={2}
+              >
+                {options.title}
+              </Txt>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );

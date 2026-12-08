@@ -96,7 +96,9 @@ function OwnerDialog({ id, onClose }: { id: string | null; onClose: () => void }
   const canEdit = hasDelegatedAccess(user, 'owners', 'view', 'edit');
   const canDelete = ['BROKER_ADMIN', 'SUB_BROKER_ADMIN'].includes(user?.role ?? '') && hasDelegatedAccess(user, 'owners', 'view', 'delete');
   const remove = useApiMutation(() => del('/broker/owners/' + id), {
-    success: 'Owner deleted', invalidate: [['owners'], ['owner', id]], onSuccess: onClose,
+    success: 'Owner deleted',
+    invalidate: [['owners'], ['owner', id]],
+    onSuccess: onClose,
   });
   const q = useQuery({ queryKey: ['owner', id], queryFn: () => api<any>(`/broker/owners/${id}`), enabled: !!id });
   const o = q.data;
@@ -115,11 +117,25 @@ function OwnerDialog({ id, onClose }: { id: string | null; onClose: () => void }
               <MessageCircle className="size-4" /> WhatsApp
             </Button>
           </div>
-          {(canEdit || canDelete) && <div className="flex flex-wrap gap-2">
-            {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit owner</Button>}
-            {canDelete && !o.listings.length && !o.tenancies.length && <Button size="sm" variant="danger" loading={remove.isPending}
-              onClick={() => window.confirm('Delete this owner contact?') && remove.mutate(undefined)}>Delete owner</Button>}
-          </div>}
+          {(canEdit || canDelete) && (
+            <div className="flex flex-wrap gap-2">
+              {canEdit && (
+                <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+                  Edit owner
+                </Button>
+              )}
+              {canDelete && !o.listings.length && !o.tenancies.length && (
+                <Button
+                  size="sm"
+                  variant="danger"
+                  loading={remove.isPending}
+                  onClick={() => window.confirm('Delete this owner contact?') && remove.mutate(undefined)}
+                >
+                  Delete owner
+                </Button>
+              )}
+            </div>
+          )}
           <div>
             <p className="mb-2 text-sm font-semibold">Properties</p>
             {o.listings.length ? (
@@ -174,12 +190,17 @@ type OwnerDraft = { id: string; name: string; phone: string; email?: string | nu
 
 function AddOwner({ open, onClose, owner }: { open: boolean; onClose: () => void; owner?: OwnerDraft }) {
   const [f, setF] = useState({ name: owner?.name ?? '', phone: owner?.phone ?? '', email: owner?.email ?? '', notes: owner?.notes ?? '' });
-  const save = useApiMutation(() => owner ? patch('/broker/owners/' + owner.id, { ...f, email: f.email || null, notes: f.notes || null })
-    : post('/broker/owners', { ...f, email: f.email || undefined }), {
-    success: owner ? 'Owner updated' : 'Owner जोड़ा गया',
-    invalidate: owner ? [['owners'], ['owner', owner.id]] : [['owners']],
-    onSuccess: () => (onClose(), setF({ name: '', phone: '', email: '', notes: '' })),
-  });
+  const save = useApiMutation(
+    () =>
+      owner
+        ? patch('/broker/owners/' + owner.id, { ...f, email: f.email || null, notes: f.notes || null })
+        : post('/broker/owners', { ...f, email: f.email || undefined }),
+    {
+      success: owner ? 'Owner updated' : 'Owner जोड़ा गया',
+      invalidate: owner ? [['owners'], ['owner', owner.id]] : [['owners']],
+      onSuccess: () => (onClose(), setF({ name: '', phone: '', email: '', notes: '' })),
+    },
+  );
   return (
     <Dialog
       open={open}
@@ -280,10 +301,16 @@ function Leases() {
                     <Button access={canEdit} size="sm" variant="secondary" onClick={() => renew.mutate(t.id)}>
                       <RefreshCw className="size-4" /> Renew
                     </Button>
-                    {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(t)}>Edit lease</Button>}
-                    {canEnd && <Button size="sm" variant="ghost" onClick={() => window.confirm('End this lease and keep its history?') && end.mutate(t.id)}>
-                      बंद करें
-                    </Button>}
+                    {canEdit && (
+                      <Button size="sm" variant="secondary" onClick={() => setEditing(t)}>
+                        Edit lease
+                      </Button>
+                    )}
+                    {canEnd && (
+                      <Button size="sm" variant="ghost" onClick={() => window.confirm('End this lease and keep its history?') && end.mutate(t.id)}>
+                        बंद करें
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
@@ -302,13 +329,26 @@ function Leases() {
 type LeaseDraft = { id: string; tenantName: string; tenantPhone?: string | null; rent: number; startDate: string; endDate: string };
 
 function AddLease({ open, onClose, lease }: { open: boolean; onClose: () => void; lease?: LeaseDraft }) {
-  const [f, setF] = useState({ tenantName: lease?.tenantName ?? '', tenantPhone: lease?.tenantPhone ?? '', rent: lease ? String(lease.rent) : '',
-    startDate: lease?.startDate.slice(0, 10) ?? '', endDate: lease?.endDate.slice(0, 10) ?? '' });
-  const save = useApiMutation(() => {
-    const body = { tenantName: f.tenantName, tenantPhone: f.tenantPhone || null, rent: Number(f.rent),
-      startDate: f.startDate, endDate: f.endDate || undefined };
-    return lease ? patch('/broker/tenancies/' + lease.id, body) : post('/broker/tenancies', body);
-  }, { success: lease ? 'Lease updated' : 'Lease जोड़ा गया', invalidate: [['tenancies'], ['owner']], onSuccess: onClose });
+  const [f, setF] = useState({
+    tenantName: lease?.tenantName ?? '',
+    tenantPhone: lease?.tenantPhone ?? '',
+    rent: lease ? String(lease.rent) : '',
+    startDate: lease?.startDate.slice(0, 10) ?? '',
+    endDate: lease?.endDate.slice(0, 10) ?? '',
+  });
+  const save = useApiMutation(
+    () => {
+      const body = {
+        tenantName: f.tenantName,
+        tenantPhone: f.tenantPhone || null,
+        rent: Number(f.rent),
+        startDate: f.startDate,
+        endDate: f.endDate || undefined,
+      };
+      return lease ? patch('/broker/tenancies/' + lease.id, body) : post('/broker/tenancies', body);
+    },
+    { success: lease ? 'Lease updated' : 'Lease जोड़ा गया', invalidate: [['tenancies'], ['owner']], onSuccess: onClose },
+  );
   return (
     <Dialog
       open={open}

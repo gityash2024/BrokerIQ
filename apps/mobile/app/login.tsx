@@ -124,7 +124,16 @@ export default function Login() {
     });
   const verifyOtp = () =>
     run(async () =>
-      done(await post<AuthResponse>('/auth/otp/verify', { email: f.email.trim(), code: f.code, name: f.name || undefined, accountType, inviteCode: invite, client: 'mobile' })),
+      done(
+        await post<AuthResponse>('/auth/otp/verify', {
+          email: f.email.trim(),
+          code: f.code,
+          name: f.name || undefined,
+          accountType,
+          inviteCode: invite,
+          client: 'mobile',
+        }),
+      ),
     );
   const login = () => run(async () => done(await post<AuthResponse>('/auth/login', { email: f.email.trim(), password: f.password, client: 'mobile' })));
   const signup = () =>
@@ -196,11 +205,28 @@ export default function Login() {
         colors={['#1e1b4b', '#1e1b4b']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 44, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+        style={{
+          paddingHorizontal: 16,
+          paddingTop: insets.top + 12,
+          paddingBottom: 44,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+          overflow: 'hidden',
+        }}
       >
-        <Image source={require('../assets/backgrounds/brokeriq-architecture-v1.webp')} accessible={false} contentFit="cover" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '100%', opacity: 0.2 }} />
+        <Image
+          source={require('../assets/backgrounds/brokeriq-architecture-v1.webp')}
+          accessible={false}
+          contentFit="cover"
+          style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '100%', opacity: 0.2 }}
+        />
         <Row style={{ justifyContent: 'space-between' }}>
-          <Row gap={8}><Image source={require('../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h3" color="white">{app.siteName}</Txt></Row>
+          <Row gap={8}>
+            <Image source={require('../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} />
+            <Txt v="h3" color="white">
+              {app.siteName}
+            </Txt>
+          </Row>
           <IconBtn onPress={() => (router.canGoBack() ? router.back() : router.replace('/(user)/home'))} style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
             <X size={20} color="#fff" />
           </IconBtn>

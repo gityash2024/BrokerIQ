@@ -9,9 +9,33 @@ export function LeadContactActions({ lead, onOpen }: { lead: { id: string; phone
   if (!canUseBrokerChat(user)) return null;
   return (
     <>
-      {!!lead.phone && <Chip label="WhatsApp" onPress={() => { onOpen?.(); openLeadInbox(lead.id); }} />}
-      {!!lead.phone && <Chip label="SMS" onPress={() => { onOpen?.(); openLeadInbox(lead.id, undefined, 'SMS'); }} />}
-      {!!lead.email && <Chip label="Email" onPress={() => { onOpen?.(); openLeadInbox(lead.id, undefined, 'EMAIL'); }} />}
+      {!!lead.phone && (
+        <Chip
+          label="WhatsApp"
+          onPress={() => {
+            onOpen?.();
+            openLeadInbox(lead.id);
+          }}
+        />
+      )}
+      {!!lead.phone && (
+        <Chip
+          label="SMS"
+          onPress={() => {
+            onOpen?.();
+            openLeadInbox(lead.id, undefined, 'SMS');
+          }}
+        />
+      )}
+      {!!lead.email && (
+        <Chip
+          label="Email"
+          onPress={() => {
+            onOpen?.();
+            openLeadInbox(lead.id, undefined, 'EMAIL');
+          }}
+        />
+      )}
     </>
   );
 }

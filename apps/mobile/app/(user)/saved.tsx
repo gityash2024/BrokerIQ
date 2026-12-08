@@ -105,7 +105,10 @@ export default function Saved() {
                     {item.alertsEnabled ? 'Alerts ON' : 'Alerts OFF'}
                   </Txt>
                 </View>
-                <IconBtn accessibilityLabel={item.alertsEnabled ? `Turn off alerts for ${item.name}` : `Turn on alerts for ${item.name}`} onPress={() => toggle.mutate(item)}>
+                <IconBtn
+                  accessibilityLabel={item.alertsEnabled ? `Turn off alerts for ${item.name}` : `Turn on alerts for ${item.name}`}
+                  onPress={() => toggle.mutate(item)}
+                >
                   {item.alertsEnabled ? <Bell size={20} color={c.brand} /> : <BellOff size={20} color={c.subtle} />}
                 </IconBtn>
                 <IconBtn accessibilityLabel={`Remove saved search ${item.name}`} onPress={() => remove.mutate(item.id)}>

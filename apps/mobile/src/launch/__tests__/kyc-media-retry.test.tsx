@@ -19,24 +19,34 @@ it('keeps thumbnail failure accessible and retries into the same private preview
   mockApi.mockRejectedValueOnce(new Error('Not Found')).mockResolvedValueOnce({ data: 'cHJldmlldw==', contentType: 'image/png', pages: 1, page: 1 });
   let tree: any;
   try {
-    await act(async () => { tree = create(<KycMedia thumbnail uri={uri} style={{ width: 50, height: 50 }} />); });
+    await act(async () => {
+      tree = create(<KycMedia thumbnail uri={uri} style={{ width: 50, height: 50 }} />);
+    });
     const retry = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Retry KYC document preview' && node.props.onPress)[0];
     expect(retry).toBeDefined();
     expect(retry.props.accessibilityLabel).toBe('Retry KYC document preview');
     expect(retry.props.accessibilityHint).toBe('Not Found');
     expect(tree.root.findAllByType('RetryButton')).toHaveLength(0);
-    await act(async () => { retry.props.onPress(); });
+    await act(async () => {
+      retry.props.onPress();
+    });
     expect(mockApi).toHaveBeenCalledTimes(2);
     expect(mockApi.mock.calls[1][0]).toBe('/media/kyc/document?render=page&page=1');
     expect(tree.root.findByType('PreviewImage').props.source.uri).toBe('data:image/png;base64,cHJldmlldw==');
-  } finally { act(() => tree?.unmount()); }
+  } finally {
+    act(() => tree?.unmount());
+  }
 });
 it('retains the explanatory error and Retry action for a full-size viewer', async () => {
   mockApi.mockRejectedValue(new Error('Preview unavailable'));
   let tree: any;
   try {
-    await act(async () => { tree = create(<KycMedia uri={uri} style={{ width: '100%', height: 300 }} />); });
+    await act(async () => {
+      tree = create(<KycMedia uri={uri} style={{ width: '100%', height: 300 }} />);
+    });
     expect(JSON.stringify(tree.toJSON())).toContain('Preview unavailable');
     expect(tree.root.findByType('RetryButton').props.title).toBe('Retry');
-  } finally { act(() => tree?.unmount()); }
+  } finally {
+    act(() => tree?.unmount());
+  }
 });

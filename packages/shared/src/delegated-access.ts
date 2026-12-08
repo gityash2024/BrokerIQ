@@ -84,13 +84,9 @@ export function roleModulePolicies(policies: ModulePolicies | undefined, actor: 
 }
 
 /** For a delegated account, every requested action must be explicitly granted. */
-export function hasDelegatedAccess(
-  user: FirmPermissionsActor | null | undefined,
-  module: string,
-  ...actions: DelegatedAction[]
-) {
+export function hasDelegatedAccess(user: FirmPermissionsActor | null | undefined, module: string, ...actions: DelegatedAction[]) {
   if (user?.role === 'BROKER_AGENT' && actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(module, 'export'))) return false;
-  const grants = user?.role === 'SUB_BROKER_ADMIN' ? user.delegatedPermissions ?? [] : user?.rolePermissions;
+  const grants = user?.role === 'SUB_BROKER_ADMIN' ? (user.delegatedPermissions ?? []) : user?.rolePermissions;
   return !grants || actions.every((action) => grants.includes(delegatedGrant(module, action)));
 }
 

@@ -20,9 +20,13 @@ jest.mock('@/lib/hooks', () => ({
 jest.mock('@/ui', () => {
   const { View, Text, Pressable } = require('react-native');
   return {
-    Card: View, Row: View, Txt: Text,
+    Card: View,
+    Row: View,
+    Txt: Text,
     Button: ({ title, onPress }: { title: string; onPress: () => void }) => (
-      <Pressable accessibilityLabel={title} onPress={onPress}><Text>{title}</Text></Pressable>
+      <Pressable accessibilityLabel={title} onPress={onPress}>
+        <Text>{title}</Text>
+      </Pressable>
     ),
   };
 });
@@ -31,7 +35,9 @@ it('shows the distinct inventory locations and only queues the selected historic
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   let tree: any;
   try {
-    act(() => { tree = create(<SurveyPropertyMatches sector="Sec-30" houseNo="48" />); });
+    act(() => {
+      tree = create(<SurveyPropertyMatches sector="Sec-30" houseNo="48" />);
+    });
     expect(tree.root.findAll((element: any) => element.props.children === 'First · A · Available Inventory').length).toBeGreaterThan(0);
     expect(tree.root.findAll((element: any) => element.props.children === 'Second · B · All Inventory').length).toBeGreaterThan(0);
     const controls = tree.root.findAll((element: any) => element.props.title === 'Return to Survey' && typeof element.props.onPress === 'function');

@@ -147,17 +147,20 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
       q.refetch();
       return true;
     } catch (e) {
-      if (e instanceof ApiError && thread?.conversation?.channel === 'WHATSAPP' && !body.mediaType && typeof body.text === 'string' &&
-          ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)) {
+      if (
+        e instanceof ApiError &&
+        thread?.conversation?.channel === 'WHATSAPP' &&
+        !body.mediaType &&
+        typeof body.text === 'string' &&
+        ['MESSAGING_FREE_ONLY', 'WHATSAPP_WINDOW_CLOSED', 'INTEGRATION_NOT_CONFIGURED'].includes(e.body.code)
+      ) {
         setDraftInbound(lastInbound);
         const message = errorMessage(e);
         setSendFailure(message);
         toast.error(message + ' Your draft is saved in BrokerIQ.');
         return false;
       }
-      const { draftUrl } = e instanceof ApiError && e.body.code === 'MESSAGING_FREE_ONLY'
-        ? (e.body.details ?? {}) as { draftUrl?: string }
-        : {};
+      const { draftUrl } = e instanceof ApiError && e.body.code === 'MESSAGING_FREE_ONLY' ? ((e.body.details ?? {}) as { draftUrl?: string }) : {};
       if (draftUrl?.startsWith('https://wa.me/')) {
         Alert.alert('Free-only messaging', 'Send the saved draft in WhatsApp Business.', [
           { text: 'Cancel', style: 'cancel' },
@@ -180,14 +183,21 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
   const email = conv.channel === 'EMAIL';
   const sms = conv.channel === 'SMS';
   const mode = whatsappComposerMode({
-    canSend, blocked: !!conv.blockedAt, phone: conv.contactPhone, leadPhone: conv.lead?.phone,
-    connected: thread!.connected ?? true, windowOpen: !!thread!.windowOpen, preferDraft: draftInbound === lastInbound,
+    canSend,
+    blocked: !!conv.blockedAt,
+    phone: conv.contactPhone,
+    leadPhone: conv.lead?.phone,
+    connected: thread!.connected ?? true,
+    windowOpen: !!thread!.windowOpen,
+    preferDraft: draftInbound === lastInbound,
   });
   const manualDraft = !sms && !email && mode === 'draft';
   const canCompose = sms || email || mode === 'send' || manualDraft;
   const canTemplate = !sms && !email && canCompose && (thread!.connected ?? true) && !thread!.freeOnly;
   async function chooseAttachment() {
-    const files = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'audio/*', 'video/mp4', 'application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.*'] });
+    const files = await DocumentPicker.getDocumentAsync({
+      type: ['image/*', 'audio/*', 'video/mp4', 'application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.*'],
+    });
     if (!files.canceled) setAttachment(files.assets[0]);
   }
   async function sendAttachment() {
@@ -216,9 +226,18 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
     if (!(await Sharing.isAvailableAsync())) throw new Error('This device could not open attachments');
     assertAccountContext(owner);
     const extensions: Record<string, string> = {
-      'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/3gpp': '3gp',
-      'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/amr': 'amr',
-      'application/pdf': 'pdf', 'text/plain': 'txt',
+      'image/webp': 'webp',
+      'image/png': 'png',
+      'image/jpeg': 'jpg',
+      'video/mp4': 'mp4',
+      'video/3gpp': '3gp',
+      'audio/mp4': 'm4a',
+      'audio/mpeg': 'mp3',
+      'audio/ogg': 'ogg',
+      'audio/aac': 'aac',
+      'audio/amr': 'amr',
+      'application/pdf': 'pdf',
+      'text/plain': 'txt',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
       'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
@@ -245,17 +264,23 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
     } catch {
       Alert.alert('Could not open WhatsApp', 'Open WhatsApp Business or WhatsApp on your device. Your draft is still here.', [
         { text: 'Close', style: 'cancel' },
-        ...(text.trim() ? [{
-          text: 'Copy draft',
-          onPress: () => {
-            try {
-              assertAccountContext(owner);
-              void Clipboard.setStringAsync(text).then(() => toast.success('Draft copied')).catch(showError);
-            } catch (error) {
-              showError(error);
-            }
-          },
-        }] : []),
+        ...(text.trim()
+          ? [
+              {
+                text: 'Copy draft',
+                onPress: () => {
+                  try {
+                    assertAccountContext(owner);
+                    void Clipboard.setStringAsync(text)
+                      .then(() => toast.success('Draft copied'))
+                      .catch(showError);
+                  } catch (error) {
+                    showError(error);
+                  }
+                },
+              },
+            ]
+          : []),
       ]);
     }
   }
@@ -303,9 +328,13 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
           data={thread!.items}
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ padding: 14, gap: 6 }}
-          ListEmptyComponent={!email && !sms ? (
-            <Txt v="small" color="muted" style={{ textAlign: 'center', paddingVertical: 16 }}>No messages yet</Txt>
-          ) : undefined}
+          ListEmptyComponent={
+            !email && !sms ? (
+              <Txt v="small" color="muted" style={{ textAlign: 'center', paddingVertical: 16 }}>
+                No messages yet
+              </Txt>
+            ) : undefined
+          }
           renderItem={({ item: m }) => {
             const out = m.direction === 'OUTBOUND';
             const body = inboxMessageBody(m.body, m.type, !!m.mediaUrl);
@@ -334,16 +363,19 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
                     borderColor: c.line,
                   }}
                 >
-                  {!sms && !email && m.mediaUrl && <InboxMessageMedia uri={m.mediaUrl} type={m.type} outgoing={out}
-                    onOpen={() => void openAttachment(m.mediaUrl).catch(showError)} />}
+                  {!sms && !email && m.mediaUrl && (
+                    <InboxMessageMedia uri={m.mediaUrl} type={m.type} outgoing={out} onOpen={() => void openAttachment(m.mediaUrl).catch(showError)} />
+                  )}
                   {!!m.templateName && (
                     <Txt v="caption" color={out ? 'rgba(255,255,255,0.7)' : 'subtle'}>
                       📄 {m.templateName}
                     </Txt>
                   )}
-                  {body && <Txt color={out ? 'white' : 'fg'}>
-                    <LinkedMessage text={body} />
-                  </Txt>}
+                  {body && (
+                    <Txt color={out ? 'white' : 'fg'}>
+                      <LinkedMessage text={body} />
+                    </Txt>
+                  )}
                   <Row gap={4} style={{ alignSelf: 'flex-end', marginTop: 2 }}>
                     <Txt v="caption" color={out ? 'rgba(255,255,255,0.7)' : 'subtle'}>
                       {new Date(m.createdAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
@@ -379,39 +411,69 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
         {!sms && !email && mode !== 'send' && (
           <Row style={{ gap: 8, paddingHorizontal: 14, paddingVertical: 6, flexWrap: sendFailure ? 'wrap' : 'nowrap' }}>
             <Txt v="caption" color="muted" style={{ flex: 1, ...(sendFailure ? { flexBasis: '100%' as const } : {}) }}>
-              {manualDraft ? sendFailure || 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.' :
-                conv.blockedAt ? 'This conversation is blocked.' :
-                mode === 'read-only' ? 'You can view this conversation.' : 'Review the contact’s phone number to continue in WhatsApp.'}
+              {manualDraft
+                ? sendFailure || 'Write here or continue in WhatsApp. Your draft stays in BrokerIQ.'
+                : conv.blockedAt
+                  ? 'This conversation is blocked.'
+                  : mode === 'read-only'
+                    ? 'You can view this conversation.'
+                    : 'Review the contact’s phone number to continue in WhatsApp.'}
             </Txt>
-            {manualDraft && !!sendFailure && <Button title="Retry in app" size="sm" variant="secondary" disabled={sending} onPress={() => {
-              setDraftInbound(undefined);
-              setSendFailure('');
-              void q.refetch();
-            }} />}
+            {manualDraft && !!sendFailure && (
+              <Button
+                title="Retry in app"
+                size="sm"
+                variant="secondary"
+                disabled={sending}
+                onPress={() => {
+                  setDraftInbound(undefined);
+                  setSendFailure('');
+                  void q.refetch();
+                }}
+              />
+            )}
             {manualDraft && <Button title="Open WhatsApp" size="sm" variant="whatsapp" disabled={sending} onPress={() => void openDraft()} />}
           </Row>
         )}
         {canSend && canCompose && !sms && !email && (
-          <InboxQuickReplies onSelect={(reply) => {
-            edited.current = true;
-            const next = text ? text + ' ' + reply : reply;
-            setText(next);
-            saveInboxDraft(id, next, owner).catch(showError);
-          }} />
+          <InboxQuickReplies
+            onSelect={(reply) => {
+              edited.current = true;
+              const next = text ? text + ' ' + reply : reply;
+              setText(next);
+              saveInboxDraft(id, next, owner).catch(showError);
+            }}
+          />
         )}
-        <NativeInboxAssist key={id} id={id} text={text} onChange={(value) => { edited.current = true; setText(value); saveInboxDraft(id, value, owner).catch(showError); }} disabled={!canSend || !canCompose || sending} leadId={conv.lead?.id} />
-        {attachment && <Row style={{ paddingHorizontal: 14, justifyContent: 'space-between' }}>
-          <Txt numberOfLines={1} style={{ flex: 1 }}>{attachment.name}</Txt>
-          <Button title="Remove" size="sm" variant="ghost" disabled={attachmentBusy} onPress={() => setAttachment(null)} />
-        </Row>}
+        <NativeInboxAssist
+          key={id}
+          id={id}
+          text={text}
+          onChange={(value) => {
+            edited.current = true;
+            setText(value);
+            saveInboxDraft(id, value, owner).catch(showError);
+          }}
+          disabled={!canSend || !canCompose || sending}
+          leadId={conv.lead?.id}
+        />
+        {attachment && (
+          <Row style={{ paddingHorizontal: 14, justifyContent: 'space-between' }}>
+            <Txt numberOfLines={1} style={{ flex: 1 }}>
+              {attachment.name}
+            </Txt>
+            <Button title="Remove" size="sm" variant="ghost" disabled={attachmentBusy} onPress={() => setAttachment(null)} />
+          </Row>
+        )}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.surface }}>
           <IconBtn accessibilityLabel="Share property" disabled={!canSend || !canCompose} onPress={() => setPropertyOpen(true)}>
             <Building2 size={21} color={c.muted} />
           </IconBtn>
-          {!sms && !email && mode === 'send' && <IconBtn accessibilityLabel="Attach file" disabled={!canSend || attachmentBusy || sending}
-            onPress={() => void chooseAttachment().catch(showError)}>
-            <Paperclip size={21} color={c.muted} />
-          </IconBtn>}
+          {!sms && !email && mode === 'send' && (
+            <IconBtn accessibilityLabel="Attach file" disabled={!canSend || attachmentBusy || sending} onPress={() => void chooseAttachment().catch(showError)}>
+              <Paperclip size={21} color={c.muted} />
+            </IconBtn>
+          )}
           {!sms && !email && (
             <IconBtn accessibilityLabel="Templates" disabled={!canTemplate} onPress={() => setTpl(true)}>
               <FileText size={21} color={c.muted} />
@@ -450,7 +512,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
           <IconBtn
             accessibilityLabel={manualDraft ? 'Open WhatsApp draft' : 'Send in BrokerIQ'}
             disabled={!canSend || !canCompose || sending || attachmentBusy || (!text.trim() && !(attachment && mode === 'send'))}
-            onPress={() => manualDraft ? void openDraft() : attachment ? void sendAttachment() : void send({ text })}
+            onPress={() => (manualDraft ? void openDraft() : attachment ? void sendAttachment() : void send({ text }))}
             style={{ backgroundColor: '#25D366', width: 46, height: 46, borderRadius: 23, opacity: !canCompose || sending || !text.trim() ? 0.5 : 1 }}
           >
             <Send size={19} color="#fff" />

@@ -24,15 +24,31 @@ export function InboxDocumentTextPreview({ path, scope }: { path: string; scope:
         if (active) setResult({ scope, path, value });
       })
       .catch((reason) => active && setError(errorMessage(reason)));
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [path, scope, attempt]);
   const value = result?.scope === scope && result.path === path ? result.value : null;
   return (
     <div className="w-64 max-w-full space-y-2">
       <p className="text-xs font-semibold">Document text preview</p>
-      {error ? <div className="text-xs"><p role="status">Document text preview unavailable</p><button type="button" onClick={() => setAttempt((current) => current + 1)} className="inline-flex min-h-11 items-center gap-1 underline"><RotateCcw className="size-3.5" /> Retry document preview</button></div> : value ? (
-        <pre aria-label="Document text preview" className="max-h-80 w-full overflow-auto whitespace-pre-wrap break-words rounded-lg border border-current/20 p-3 font-sans text-sm">{value.text || 'This document has no readable text.'}</pre>
-      ) : <LoadingArtwork variant="media" label="Loading document text" className="h-40 w-full rounded-lg" />}
+      {error ? (
+        <div className="text-xs">
+          <p role="status">Document text preview unavailable</p>
+          <button type="button" onClick={() => setAttempt((current) => current + 1)} className="inline-flex min-h-11 items-center gap-1 underline">
+            <RotateCcw className="size-3.5" /> Retry document preview
+          </button>
+        </div>
+      ) : value ? (
+        <pre
+          aria-label="Document text preview"
+          className="max-h-80 w-full overflow-auto whitespace-pre-wrap break-words rounded-lg border border-current/20 p-3 font-sans text-sm"
+        >
+          {value.text || 'This document has no readable text.'}
+        </pre>
+      ) : (
+        <LoadingArtwork variant="media" label="Loading document text" className="h-40 w-full rounded-lg" />
+      )}
       {value?.truncated && <p className="text-xs">Preview shortened. Download the original for the complete document.</p>}
     </div>
   );

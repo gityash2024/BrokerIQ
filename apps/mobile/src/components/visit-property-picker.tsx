@@ -111,9 +111,19 @@ export function VisitPropertyPicker({
       )}
       {multiple && (
         <>
-          <Txt v="caption" color="muted">{multiple.values.length} selected · Search and load more without losing your selection.</Txt>
+          <Txt v="caption" color="muted">
+            {multiple.values.length} selected · Search and load more without losing your selection.
+          </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <Button size="sm" title="Select all matching properties" variant="secondary" loading={selectingAll} disabled={selectingAll} onPress={() => void selectAll()} style={{ flexGrow: 1, flexBasis: '60%' }} />
+            <Button
+              size="sm"
+              title="Select all matching properties"
+              variant="secondary"
+              loading={selectingAll}
+              disabled={selectingAll}
+              onPress={() => void selectAll()}
+              style={{ flexGrow: 1, flexBasis: '60%' }}
+            />
             <Button
               size="sm"
               title={`Filters${Object.keys(filterQuery).length ? ` (${Object.keys(filterQuery).length})` : ''}`}
@@ -121,15 +131,13 @@ export function VisitPropertyPicker({
               accessibilityState={{ expanded: filterOpen }}
               onPress={() => setFilterOpen(!filterOpen)}
             />
-            {!!multiple.values.length && <Button size="sm" title="Clear selection" variant="ghost" onPress={() => (selectionRun.current++, multiple.onChange([]))} />}
+            {!!multiple.values.length && (
+              <Button size="sm" title="Clear selection" variant="ghost" onPress={() => (selectionRun.current++, multiple.onChange([]))} />
+            )}
           </View>
         </>
       )}
-      {multiple && (
-        <>
-          {filterOpen && <ShareInventoryFilterFields value={filters} onChange={setFilters} />}
-        </>
-      )}
+      {multiple && <>{filterOpen && <ShareInventoryFilterFields value={filters} onChange={setFilters} />}</>}
       <Input value={search} onChangeText={setSearch} accessibilityLabel="Search properties" placeholder="House / floor / sector / address" />
       {list.isError ? (
         <ErrorView error={list.error} />

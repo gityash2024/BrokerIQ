@@ -130,7 +130,15 @@ export default function PrivacyScreen() {
           </Txt>
         </Card>
       </View>
-    <Txt accessibilityRole="link" color="brand" v="small" style={{paddingVertical:12}} onPress={() => void Linking.openURL(BROKERIQ_COMPANY.website).catch(showError)}>{BROKERIQ_COMPANY.name}</Txt>
+      <Txt
+        accessibilityRole="link"
+        color="brand"
+        v="small"
+        style={{ paddingVertical: 12 }}
+        onPress={() => void Linking.openURL(BROKERIQ_COMPANY.website).catch(showError)}
+      >
+        {BROKERIQ_COMPANY.name}
+      </Txt>
     </Screen>
   );
 }

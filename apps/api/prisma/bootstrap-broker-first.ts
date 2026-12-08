@@ -29,7 +29,9 @@ async function main() {
       update: {},
     });
     if (!(await tx.user.findFirst({ where: { email: brokerEmail, role: 'BROKER_ADMIN' } })))
-      await tx.user.create({ data: { email: brokerEmail, name: 'Rahul Upadhyay', role: 'BROKER_ADMIN', emailVerified: true, organizationId: firm.id, passwordHash: brokerHash } });
+      await tx.user.create({
+        data: { email: brokerEmail, name: 'Rahul Upadhyay', role: 'BROKER_ADMIN', emailVerified: true, organizationId: firm.id, passwordHash: brokerHash },
+      });
     const plan = await tx.plan.findFirst({ where: { priceMonthly: 0, isActive: true }, orderBy: { sortOrder: 'asc' } });
     if (plan)
       await tx.subscription.upsert({ where: { organizationId: firm.id }, create: { organizationId: firm.id, planId: plan.id, status: 'ACTIVE' }, update: {} });

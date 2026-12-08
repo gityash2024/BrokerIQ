@@ -134,60 +134,66 @@ export function AddLeadPage() {
           <p className="text-sm font-semibold">Requirement</p>
           <div className="workspace-field-grid">
             <Field label="Transaction">
-          <Select aria-label="Requirement transaction" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
-            <option value="RENT">Rent</option>
-            <option value="SALE">Sale</option>
-          </Select>
+              <Select aria-label="Requirement transaction" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>
+                <option value="RENT">Rent</option>
+                <option value="SALE">Sale</option>
+              </Select>
             </Field>
-            <div><p className="mb-2 text-xs font-medium">Property types</p>
-          <div className="flex flex-wrap gap-2">
-            {['APARTMENT', 'BUILDER_FLOOR', 'VILLA', 'PG', 'OFFICE', 'SHOP'].map((t) => (
-              <Chip key={t} active={f.types.includes(t)} onClick={() => setF({ ...f, types: toggle(f.types, t) })}>
-                {PROPERTY_TYPE_LABELS[t as keyof typeof PROPERTY_TYPE_LABELS]}
-              </Chip>
-            ))}
-          </div>
+            <div>
+              <p className="mb-2 text-xs font-medium">Property types</p>
+              <div className="flex flex-wrap gap-2">
+                {['APARTMENT', 'BUILDER_FLOOR', 'VILLA', 'PG', 'OFFICE', 'SHOP'].map((t) => (
+                  <Chip key={t} active={f.types.includes(t)} onClick={() => setF({ ...f, types: toggle(f.types, t) })}>
+                    {PROPERTY_TYPE_LABELS[t as keyof typeof PROPERTY_TYPE_LABELS]}
+                  </Chip>
+                ))}
+              </div>
             </div>
-            <div><p className="mb-2 text-xs font-medium">Room counts</p>
-          <div className="flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5].map((b) => (
-              <Chip key={b} active={f.bedrooms.includes(b)} onClick={() => setF({ ...f, bedrooms: toggle(f.bedrooms, b) })}>
-                {b} BHK
-              </Chip>
-            ))}
-          </div>
+            <div>
+              <p className="mb-2 text-xs font-medium">Room counts</p>
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3, 4, 5].map((b) => (
+                  <Chip key={b} active={f.bedrooms.includes(b)} onClick={() => setF({ ...f, bedrooms: toggle(f.bedrooms, b) })}>
+                    {b} BHK
+                  </Chip>
+                ))}
+              </div>
             </div>
           </div>
           <div className="workspace-field-grid">
             <div className="sm:col-span-2">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              budget
-              budgetPurpose={f.purpose}
-              inputMode="numeric"
-              placeholder="Min budget (₹)"
-              value={f.minBudget}
-              onChange={(e) => setF({ ...f, minBudget: e.target.value.replace(/\D/g, '') })}
-            />
-            <Input
-              budget
-              budgetPurpose={f.purpose}
-              inputMode="numeric"
-              placeholder="Max budget (₹)"
-              value={f.maxBudget}
-              onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })}
-            />
-          </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  budget
+                  budgetPurpose={f.purpose}
+                  inputMode="numeric"
+                  placeholder="Min budget (₹)"
+                  value={f.minBudget}
+                  onChange={(e) => setF({ ...f, minBudget: e.target.value.replace(/\D/g, '') })}
+                />
+                <Input
+                  budget
+                  budgetPurpose={f.purpose}
+                  inputMode="numeric"
+                  placeholder="Max budget (₹)"
+                  value={f.maxBudget}
+                  onChange={(e) => setF({ ...f, maxBudget: e.target.value.replace(/\D/g, '') })}
+                />
+              </div>
             </div>
             <Field label="Preferred locality">
-<Select aria-label="Add preferred locality" value="" onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}>
-            <option value="">+ Preferred locality जोड़ें</option>
-            {locs?.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+              <Select
+                aria-label="Add preferred locality"
+                value=""
+                onChange={(e) => e.target.value && setF({ ...f, localityIds: toggle(f.localityIds, e.target.value) })}
+              >
+                <option value="">+ Preferred locality जोड़ें</option>
+                {locs?.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </Select>
             </Field>
           </div>
           {f.localityIds.length > 0 && (

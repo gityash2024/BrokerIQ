@@ -13,12 +13,22 @@ test('an empty property gallery offers normal upload and saves reviewed video fr
   const file = resolve(folder, 'walkthrough.mp4');
   try {
     execFileSync(process.env.PROPERTY_VIDEO_FFMPEG ?? 'ffmpeg', [
-      '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=duration=2:size=320x240:rate=10', '-an', '-c:v', 'mpeg4', file,
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=duration=2:size=320x240:rate=10',
+      '-an',
+      '-c:v',
+      'mpeg4',
+      file,
     ]);
     const { session } = await createBrokerFixture(request);
     const headers = { Authorization: 'Bearer ' + session.accessToken };
     const response = await request.post(API + '/inventory', {
-      headers, data: { houseNo: 'Video test', sector: 'Sector 45', purpose: 'RENT', propertyType: 'APARTMENT', availability: 'UNKNOWN' },
+      headers,
+      data: { houseNo: 'Video test', sector: 'Sector 45', purpose: 'RENT', propertyType: 'APARTMENT', availability: 'UNKNOWN' },
     });
     expect(response.status()).toBe(201);
     const item = await response.json();
@@ -54,19 +64,36 @@ test('WhatsApp Share property marks shareable photos before choosing a property'
   try {
     const organizationId = session.user.organization!.id;
     const lead = await db.lead.create({ data: { organizationId, name: 'Isolated sharing recipient', phone: '+919811100063', source: 'HOUSING' } });
-    const conversation = await db.conversation.create({ data: {
-      organizationId, leadId: lead.id, channel: 'WHATSAPP', contactKey: '919811100063', contactPhone: '+919811100063',
-    } });
+    const conversation = await db.conversation.create({
+      data: {
+        organizationId,
+        leadId: lead.id,
+        channel: 'WHATSAPP',
+        contactKey: '919811100063',
+        contactPhone: '+919811100063',
+      },
+    });
     conversationId = conversation.id;
   } finally {
     await db.$disconnect();
   }
   const property = {
-    sector: 'Sector 45', purpose: 'RENT', category: 'RESIDENTIAL', propertyType: 'APARTMENT',
-    roomKind: 'BHK', bhk: 2, area: 1100, areaUnit: 'SQ_FT', monthlyRent: 26000, furnishing: 'SEMI_FURNISHED',
+    sector: 'Sector 45',
+    purpose: 'RENT',
+    category: 'RESIDENTIAL',
+    propertyType: 'APARTMENT',
+    roomKind: 'BHK',
+    bhk: 2,
+    area: 1100,
+    areaUnit: 'SQ_FT',
+    monthlyRent: 26000,
+    furnishing: 'SEMI_FURNISHED',
     directoryMonth: inventoryMonth(),
   };
-  for (const [houseNo, photoUrls] of [['Photo picker A', ['https://example.test/property-a.jpg']], ['Photo picker B', []]] as const) {
+  for (const [houseNo, photoUrls] of [
+    ['Photo picker A', ['https://example.test/property-a.jpg']],
+    ['Photo picker B', []],
+  ] as const) {
     const response = await request.post(API + '/inventory', { headers, data: { ...property, houseNo, photoUrls } });
     expect(response.status()).toBe(201);
   }

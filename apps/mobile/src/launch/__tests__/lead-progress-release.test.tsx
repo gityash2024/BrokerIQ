@@ -75,7 +75,8 @@ jest.mock('@/ui', () => {
 let tree: any;
 const allButtons = (root = tree.root) => root.findAll((node: any) => typeof node.props.onPress === 'function' && typeof node.type !== 'string');
 const button = (name: string) => allButtons().find((node: any) => node.props.accessibilityLabel === name);
-const stageButton = (name: string) => allButtons(tree.root.findByProps({ accessibilityLabel: 'Lead stage' })).find((node: any) => node.props.accessibilityLabel === name);
+const stageButton = (name: string) =>
+  allButtons(tree.root.findByProps({ accessibilityLabel: 'Lead stage' })).find((node: any) => node.props.accessibilityLabel === name);
 const openStage = () => act(() => button(`Stage · ${LEAD_STAGE_LABELS[mockLead.stage as LeadStage]}`).props.onPress());
 const render = () =>
   act(() => {
@@ -150,14 +151,15 @@ it('retains legacy Shortlisted selection and applies delegated create and inbox 
   expect(mockMutate).not.toHaveBeenCalled();
 });
 
-
 it.each([
   ['WhatsApp', undefined],
   ['SMS', 'SMS'],
   ['Email', 'EMAIL'],
 ] as const)('dismisses the parent actions sheet before opening %s', (label, channel) => {
   const close = jest.fn();
-  act(() => { tree = create(<LeadContactActions lead={{ ...mockLead, email: 'lead@example.test' }} onOpen={close} />); });
+  act(() => {
+    tree = create(<LeadContactActions lead={{ ...mockLead, email: 'lead@example.test' }} onOpen={close} />);
+  });
   act(() => tree.root.findByProps({ label }).props.onPress());
   expect(close).toHaveBeenCalledTimes(1);
   expect(openLeadInbox).toHaveBeenCalledWith(...(channel ? ['lead-id', undefined, channel] : ['lead-id']));

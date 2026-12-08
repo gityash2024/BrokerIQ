@@ -87,7 +87,9 @@ it('locks only the parent page during map touches and releases it on end, cancel
 
 it('clears sector selection, its search and the selected map focus together', () => {
   let tree: any;
-  act(() => { tree = create(<NativeInventoryOverview />); });
+  act(() => {
+    tree = create(<NativeInventoryOverview />);
+  });
   const button = (title: string) => tree.root.findAll((node: any) => node.props.title === title)[0];
   try {
     act(() => button('Show sectors & map ▾').props.onPress());
@@ -106,5 +108,7 @@ it('clears sector selection, its search and the selected map focus together', ()
     const choices = tree.root.findAll((node: any) => node.props.accessibilityRole === 'checkbox' && node.props.onPress);
     expect(choices.length).toBeGreaterThan(0);
     expect(choices.every((node: any) => node.props.accessibilityState.checked === false)).toBe(true);
-  } finally { act(() => tree.unmount()); }
+  } finally {
+    act(() => tree.unmount());
+  }
 });

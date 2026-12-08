@@ -16,7 +16,6 @@ async function uploadAttachment(request: APIRequestContext, headers: Record<stri
   return signed.publicUrl ?? (await upload.json()).url;
 }
 
-
 test('private WhatsApp images render inline, retry safely, and quick replies stay readable with the composer focused', async ({ page, request }, testInfo) => {
   test.setTimeout(90_000);
   const { session } = await createBrokerFixture(request);
@@ -38,15 +37,23 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   const db = new PrismaClient();
   let conversationId: string;
   try {
-    const conversation = await db.conversation.create({ data: {
-      organizationId: session.user.organization!.id, channel: 'WHATSAPP', contactKey: '919811100064', contactPhone: '+919811100064', contactName: 'Private media regression',
-      lastInboundAt: new Date(),
-    } });
+    const conversation = await db.conversation.create({
+      data: {
+        organizationId: session.user.organization!.id,
+        channel: 'WHATSAPP',
+        contactKey: '919811100064',
+        contactPhone: '+919811100064',
+        contactName: 'Private media regression',
+        lastInboundAt: new Date(),
+      },
+    });
     conversationId = conversation.id;
-    await db.message.createMany({ data: [
-      { conversationId, direction: 'INBOUND', type: 'IMAGE', status: 'RECEIVED', body: '[image]', mediaUrl },
-      { conversationId, direction: 'INBOUND', type: 'DOCUMENT', status: 'RECEIVED', body: 'Signed agreement', mediaUrl: documentUrl },
-    ] });
+    await db.message.createMany({
+      data: [
+        { conversationId, direction: 'INBOUND', type: 'IMAGE', status: 'RECEIVED', body: '[image]', mediaUrl },
+        { conversationId, direction: 'INBOUND', type: 'DOCUMENT', status: 'RECEIVED', body: 'Signed agreement', mediaUrl: documentUrl },
+      ],
+    });
   } finally {
     await db.$disconnect();
   }
@@ -78,7 +85,11 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   await expect(viewer.getByRole('img')).toBeVisible();
   await viewer.getByRole('button', { name: 'Close', exact: true }).click();
 
-  for (const [width, height] of [[1440, 900], [390, 844], [390, 500]]) {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [390, 500],
+  ]) {
     await page.setViewportSize({ width, height });
     const composer = page.getByRole('textbox', { name: /^Write a message/ });
     await composer.focus();
@@ -104,9 +115,14 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   let sendAttempts = 0;
   await page.route(API + '/whatsapp/send', async (route) => {
     sendAttempts += 1;
-    await route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({
-      code: 'MESSAGING_FREE_ONLY', message: 'API send temporarily unavailable',
-    }) });
+    await route.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 'MESSAGING_FREE_ONLY',
+        message: 'API send temporarily unavailable',
+      }),
+    });
   });
   await page.reload();
   const composer = page.getByRole('textbox', { name: /^Write a message/ });
@@ -118,9 +134,7 @@ test('private WhatsApp images render inline, retry safely, and quick replies sta
   await expect(page.getByRole('button', { name: 'Send in BrokerIQ', exact: true })).toBeEnabled();
   await expect(composer).toHaveValue('Keep this message after a failed send');
   expect(sendAttempts).toBe(1);
-
 });
-
 
 test('inbound scan-bucket voice notes, videos and documents stay in chat with private scope fencing', async ({ page, request }, testInfo) => {
   test.setTimeout(120_000);
@@ -134,22 +148,50 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', '-c:a', 'libopus', voice]);
     execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', '-c:a', 'aac', audio]);
     execFileSync(ffmpeg, ['-v', 'error', '-i', voice, '-c:a', 'libmp3lame', fallback]);
-    execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=duration=4:size=240x160:rate=10', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', video]);
+    execFileSync(ffmpeg, [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=duration=4:size=240x160:rate=10',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      '-an',
+      video,
+    ]);
     const { session } = await createBrokerFixture(request);
     const headers = { Authorization: 'Bearer ' + session.accessToken };
     const requireApi = createRequire(resolve(__dirname, '../../api/package.json'));
     const { zipSync, strToU8 } = requireApi('fflate');
-    const docx = Buffer.from(zipSync({
-      '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-      '_rels/.rels': strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
-      'word/document.xml': strToU8('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Original property agreement</w:t></w:r></w:p><w:p><w:r><w:t>&lt;script&gt;window.docxExecuted = true&lt;/script&gt;</w:t></w:r></w:p></w:body></w:document>'),
-    }));
+    const docx = Buffer.from(
+      zipSync({
+        '[Content_Types].xml': strToU8(
+          '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+        ),
+        '_rels/.rels': strToU8(
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+        ),
+        'word/document.xml': strToU8(
+          '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Original property agreement</w:t></w:r></w:p><w:p><w:r><w:t>&lt;script&gt;window.docxExecuted = true&lt;/script&gt;</w:t></w:r></w:p></w:body></w:document>',
+        ),
+      }),
+    );
     const media = [
       { type: 'AUDIO', mime: 'audio/ogg', body: '[audio]', bytes: readFileSync(voice) },
       { type: 'AUDIO', mime: 'audio/mp4', body: '[audio]', bytes: readFileSync(audio) },
       { type: 'VIDEO', mime: 'video/mp4', body: 'Walkthrough caption', bytes: readFileSync(video) },
       { type: 'DOCUMENT', mime: 'application/pdf', body: 'Broker guide', bytes: readFileSync(resolve('public/guides/BrokerIQ-broker-en.pdf')) },
-      { type: 'DOCUMENT', mime: 'text/plain', body: 'Property note', bytes: Buffer.from('Original property note\n<script>window.attachmentExecuted = true</script>') },
+      {
+        type: 'DOCUMENT',
+        mime: 'text/plain',
+        body: 'Property note',
+        bytes: Buffer.from('Original property note\n<script>window.attachmentExecuted = true</script>'),
+      },
       { type: 'DOCUMENT', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: 'Original document', bytes: docx },
       { type: 'IMAGE', mime: 'image/jpeg', body: '[image]', bytes: readFileSync(resolve('public/directory/essel-towers-commons.jpg')) },
     ];
@@ -180,12 +222,30 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     const db = new PrismaClient();
     let conversationId: string;
     try {
-      const conversation = await db.conversation.create({ data: {
-        organizationId: session.user.organization!.id, channel: 'WHATSAPP', contactKey: '919811100065', contactPhone: '+919811100065', contactName: 'Private playable attachments', lastInboundAt: new Date(),
-      } });
+      const conversation = await db.conversation.create({
+        data: {
+          organizationId: session.user.organization!.id,
+          channel: 'WHATSAPP',
+          contactKey: '919811100065',
+          contactPhone: '+919811100065',
+          contactName: 'Private playable attachments',
+          lastInboundAt: new Date(),
+        },
+      });
       conversationId = conversation.id;
-      await db.message.createMany({ data: uploaded.map(({ type, body, mediaUrl }) => ({ conversationId, direction: 'INBOUND' as const, type: type as any, status: 'RECEIVED' as const, body, mediaUrl })) });
-    } finally { await db.$disconnect(); }
+      await db.message.createMany({
+        data: uploaded.map(({ type, body, mediaUrl }) => ({
+          conversationId,
+          direction: 'INBOUND' as const,
+          type: type as any,
+          status: 'RECEIVED' as const,
+          body,
+          mediaUrl,
+        })),
+      });
+    } finally {
+      await db.$disconnect();
+    }
 
     // Simulate legacy generic MIME for one voice note; decode from the signature, not the URL.
     await page.route(uploaded[0].mediaUrl, async (route) => {
@@ -204,7 +264,10 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     await page.addInitScript(() => {
       const original = URL.revokeObjectURL.bind(URL);
       (window as any).revokedAttachments = [];
-      URL.revokeObjectURL = (url: string) => { (window as any).revokedAttachments.push(url); original(url); };
+      URL.revokeObjectURL = (url: string) => {
+        (window as any).revokedAttachments.push(url);
+        original(url);
+      };
     });
     await page.goto('/broker/inbox?channel=WHATSAPP&c=' + conversationId);
     const dismiss = page.getByRole('button', { name: 'Not now', exact: true });
@@ -223,14 +286,20 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     for (const audioElement of await audios.all()) {
       await expect(audioElement).toHaveAttribute('src', /^blob:/);
       await expect.poll(() => audioElement.evaluate((element: HTMLAudioElement) => element.readyState)).toBeGreaterThanOrEqual(1);
-      await audioElement.evaluate((element: HTMLAudioElement) => { element.currentTime = 0.5; return element.play(); });
+      await audioElement.evaluate((element: HTMLAudioElement) => {
+        element.currentTime = 0.5;
+        return element.play();
+      });
       await expect.poll(() => audioElement.evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0.5);
     }
     // Starting a different attachment stops the first voice note, matching chat playback.
     expect(await audios.first().evaluate((element: HTMLAudioElement) => element.paused)).toBe(true);
     await expect(clip).toHaveAttribute('playsinline', '');
     await expect.poll(() => clip.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(240);
-    await clip.evaluate((element: HTMLVideoElement) => { element.currentTime = 0.5; return element.play(); });
+    await clip.evaluate((element: HTMLVideoElement) => {
+      element.currentTime = 0.5;
+      return element.play();
+    });
     await expect.poll(() => clip.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.5);
     expect(await audios.nth(1).evaluate((element: HTMLAudioElement) => element.paused)).toBe(true);
     await clip.evaluate((element: HTMLVideoElement) => element.pause());
@@ -295,8 +364,15 @@ test('inbound scan-bucket voice notes, videos and documents stay in chat with pr
     expect(page.context().pages()).toHaveLength(1);
     await page.screenshot({ path: testInfo.outputPath('in-chat-playable-media.png') });
 
-    const oldUrls = await page.locator('audio,video,iframe[title="PDF attachment"]').evaluateAll((elements) => elements.map((element) => element.getAttribute('src')));
-    await page.evaluate(() => { localStorage.removeItem('biq.auth'); window.dispatchEvent(new Event('biq-auth')); });
+    const oldUrls = await page
+      .locator('audio,video,iframe[title="PDF attachment"]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('src')));
+    await page.evaluate(() => {
+      localStorage.removeItem('biq.auth');
+      window.dispatchEvent(new Event('biq-auth'));
+    });
     await expect.poll(() => page.evaluate((urls) => urls.every((url) => (window as any).revokedAttachments.includes(url)), oldUrls)).toBe(true);
-  } finally { rmSync(folder, { recursive: true, force: true }); }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

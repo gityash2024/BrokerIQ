@@ -265,8 +265,15 @@ export default function VisitsPage() {
                       </Button>
                     )}
                     {open && canCancel && (
-                      <Button size="icon-sm" variant="ghost" disabled={cancel.isPending} aria-label="Cancel visit"
-                        onClick={() => { if (window.confirm('Cancel this site visit?')) cancel.mutate(v.id); }}>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        disabled={cancel.isPending}
+                        aria-label="Cancel visit"
+                        onClick={() => {
+                          if (window.confirm('Cancel this site visit?')) cancel.mutate(v.id);
+                        }}
+                      >
                         <X className="size-4" />
                       </Button>
                     )}

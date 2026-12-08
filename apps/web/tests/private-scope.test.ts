@@ -434,19 +434,23 @@ test('archives validation-rejected task input and allows a corrected submission'
   assert.notEqual(sent[0].clientMutationId, sent[1].clientMutationId);
 });
 
-
 test('assistant network failures are not misreported as a confirmed internet outage', async () => {
   login('assistant-network');
-  mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch'); });
-  await assert.rejects(api('/assistant/chat', { body: { messages: [] } }), error =>
-    error instanceof Error && error.message.includes('AI सेवा') && !error.message.includes('internet check'));
+  mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  await assert.rejects(
+    api('/assistant/chat', { body: { messages: [] } }),
+    (error) => error instanceof Error && error.message.includes('AI सेवा') && !error.message.includes('internet check'),
+  );
   assert.equal(authStore.get()?.user.id, 'assistant-network');
 });
 test('assistant capacity response preserves the actionable API error and session', async () => {
   login('assistant-capacity');
-  mock.method(globalThis, 'fetch', async () => response({ statusCode: 429, code: 'RATE_LIMITED', message: 'AI free capacity busy', details: { retryAfterSeconds: 30 } }, 429));
-  await assert.rejects(api('/assistant/chat', { body: { messages: [] } }), error =>
-    error instanceof Error && error.message === 'AI free capacity busy');
+  mock.method(globalThis, 'fetch', async () =>
+    response({ statusCode: 429, code: 'RATE_LIMITED', message: 'AI free capacity busy', details: { retryAfterSeconds: 30 } }, 429),
+  );
+  await assert.rejects(api('/assistant/chat', { body: { messages: [] } }), (error) => error instanceof Error && error.message === 'AI free capacity busy');
   assert.equal(authStore.get()?.user.id, 'assistant-capacity');
 });
 test('multi-recipient property drafts preserve a different existing message atomically', async () => {
@@ -460,13 +464,21 @@ test('multi-recipient property drafts preserve a different existing message atom
   assert.equal(await readInboxDraft('empty-prepared'), 'Property');
 });
 
-
 test('a late original attachment download cannot create a URL after the account changes', async () => {
   login('attachment-owner');
   const owner = captureAccountContext();
   let release!: (response: Response) => void;
-  const fetched = mock.method(globalThis, 'fetch', () => new Promise<Response>((resolve) => { release = resolve; }));
-  const created = mock.method(URL, 'createObjectURL', () => { throw new Error('Old account bytes must never become downloadable'); });
+  const fetched = mock.method(
+    globalThis,
+    'fetch',
+    () =>
+      new Promise<Response>((resolve) => {
+        release = resolve;
+      }),
+  );
+  const created = mock.method(URL, 'createObjectURL', () => {
+    throw new Error('Old account bytes must never become downloadable');
+  });
   const pending = downloadInboxOriginal('/media/f/scan/attachment-owner/202612/original?render=playback', owner);
   const rejected = assert.rejects(pending, AccountScopeChangedError);
   assert.equal(String(fetched.mock.calls[0]?.arguments[0]).endsWith('/original'), true);

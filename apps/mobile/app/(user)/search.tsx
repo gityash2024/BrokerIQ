@@ -178,8 +178,20 @@ export default function SearchScreen() {
         </Animated.View>
       ) : null}
       <Row wrap gap={8} style={{ rowGap: 8 }}>
-        <Chip label="Furnished" icon={<Sofa size={16} color={c.brand} />} active={(f.furnishing ?? '').split(',').includes('FULLY_FURNISHED')} onPress={() => toggleCsv('furnishing', 'FULLY_FURNISHED')} style={{ minHeight: 44 }} />
-        <Chip label="PG / Co-living" icon={<BedDouble size={16} color={c.brand} />} active={(f.types ?? '').split(',').includes('PG')} onPress={() => toggleCsv('types', 'PG')} style={{ minHeight: 44 }} />
+        <Chip
+          label="Furnished"
+          icon={<Sofa size={16} color={c.brand} />}
+          active={(f.furnishing ?? '').split(',').includes('FULLY_FURNISHED')}
+          onPress={() => toggleCsv('furnishing', 'FULLY_FURNISHED')}
+          style={{ minHeight: 44 }}
+        />
+        <Chip
+          label="PG / Co-living"
+          icon={<BedDouble size={16} color={c.brand} />}
+          active={(f.types ?? '').split(',').includes('PG')}
+          onPress={() => toggleCsv('types', 'PG')}
+          style={{ minHeight: 44 }}
+        />
         {(['RESIDENTIAL', 'COMMERCIAL'] as const).map((cat) => (
           <Chip
             key={cat}

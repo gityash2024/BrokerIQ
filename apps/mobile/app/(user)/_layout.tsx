@@ -29,7 +29,8 @@ export default function UserTabs() {
   });
   const unread = (threads.data ?? []).filter((t) => t.lastInboundAt && t.lastMessageAt && t.lastMessageAt !== t.lastInboundAt).length;
   return (
-    <Tabs backBehavior="fullHistory"
+    <Tabs
+      backBehavior="fullHistory"
       screenLayout={NativeScreenLayout}
       screenOptions={{ headerShown: false, tabBarPosition: width >= 600 ? 'left' : 'bottom' }}
       tabBar={(p) => <TabBar {...p} badges={{ messages: unread || undefined, profile: notif.data?.unreadCount || undefined }} />}

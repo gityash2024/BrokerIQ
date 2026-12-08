@@ -26,7 +26,10 @@ import {
 @Controller('time-logging')
 @Roles('BROKER_AGENT', 'BROKER_ADMIN', 'SUPER_ADMIN')
 export class TimeLoggingController {
-  constructor(private readonly service: TimeLoggingService, private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly service: TimeLoggingService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   @Roles('BROKER_ADMIN')
   @Get('members')

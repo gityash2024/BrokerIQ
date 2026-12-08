@@ -113,13 +113,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const support = pathname === '/admin/support';
   const moderation = pathname === '/admin/moderation';
   return (
-    <RequireAuth roles={moderation ? ['SUPER_ADMIN', 'MODERATOR'] : support ? ['SUPER_ADMIN', 'SUPPORT'] : ['SUPER_ADMIN']} preserveSearch={moderation || support}>
+    <RequireAuth
+      roles={moderation ? ['SUPER_ADMIN', 'MODERATOR'] : support ? ['SUPER_ADMIN', 'SUPPORT'] : ['SUPER_ADMIN']}
+      preserveSearch={moderation || support}
+    >
       {user?.role === 'SUPPORT' ? (
         <main className="mx-auto max-w-5xl p-4 sm:p-6">
-          <div className="mb-4 flex justify-end"><Button variant="ghost" onClick={() => void logout()}>Sign out</Button></div>
+          <div className="mb-4 flex justify-end">
+            <Button variant="ghost" onClick={() => void logout()}>
+              Sign out
+            </Button>
+          </div>
           {children}
         </main>
-      ) : user?.role === 'MODERATOR' ? <main className="mx-auto max-w-5xl p-4 sm:p-4">{children}</main> : <Inner>{children}</Inner>}
+      ) : user?.role === 'MODERATOR' ? (
+        <main className="mx-auto max-w-5xl p-4 sm:p-4">{children}</main>
+      ) : (
+        <Inner>{children}</Inner>
+      )}
     </RequireAuth>
   );
 }

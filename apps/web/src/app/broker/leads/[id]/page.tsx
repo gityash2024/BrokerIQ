@@ -302,7 +302,14 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
                 Email
               </Button>
             </>
-            <Select id="lead-assignee" aria-label="Assigned agent" disabled={!canAssign} className="h-11 w-44" value={l.assignedTo?.id ?? ''} onChange={(e) => assign.mutate(e.target.value || null)}>
+            <Select
+              id="lead-assignee"
+              aria-label="Assigned agent"
+              disabled={!canAssign}
+              className="h-11 w-44"
+              value={l.assignedTo?.id ?? ''}
+              onChange={(e) => assign.mutate(e.target.value || null)}
+            >
               <option value="">Unassigned</option>
               {team.data?.members
                 .filter((m: any) => !m.status || m.status === 'ACTIVE')
@@ -315,7 +322,13 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
           </div>
         </div>
         {/* Stage stepper */}
-        <div id="lead-stage-controls" tabIndex={-1} role="group" aria-label="Lead progress" className="flex overflow-x-auto border-t border-line scrollbar-none">
+        <div
+          id="lead-stage-controls"
+          tabIndex={-1}
+          role="group"
+          aria-label="Lead progress"
+          className="flex overflow-x-auto border-t border-line scrollbar-none"
+        >
           {LEAD_STAGES.map((s, i) => {
             const active = s === l.stage;
             const past = i < stageIdx && s !== 'NOT_INTERESTED' && l.stage !== 'LOST' && l.stage !== 'NOT_INTERESTED';
@@ -466,18 +479,31 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
         onOpenChange={(open) => !open && setActivityReview(null)}
         title={activityReview?.kind === 'assignment' ? 'Assignment activity' : 'Stage activity'}
         description={l.name}
-        footer={activityReview?.kind === 'assignment' ? (
-          canAssign && <Button variant="secondary" onClick={() => reviewCurrentControl('lead-assignee')}>Review current assignment</Button>
-        ) : (
-          canEdit && <Button variant="secondary" onClick={() => reviewCurrentControl('lead-stage-controls')}>Review current stage</Button>
-        )}
+        footer={
+          activityReview?.kind === 'assignment'
+            ? canAssign && (
+                <Button variant="secondary" onClick={() => reviewCurrentControl('lead-assignee')}>
+                  Review current assignment
+                </Button>
+              )
+            : canEdit && (
+                <Button variant="secondary" onClick={() => reviewCurrentControl('lead-stage-controls')}>
+                  Review current stage
+                </Button>
+              )
+        }
       >
         {activityReview && (
           <div className="space-y-3 text-sm">
-            <p className="text-xs text-muted">{formatDateTime(activityReview.activity.createdAt)} · {activityReview.activity.user?.name ?? 'System'}</p>
+            <p className="text-xs text-muted">
+              {formatDateTime(activityReview.activity.createdAt)} · {activityReview.activity.user?.name ?? 'System'}
+            </p>
             {activityReview.activity.content && <p className="whitespace-pre-line break-words">{activityReview.activity.content}</p>}
             {activityReview.kind === 'stage' && typeof activityReview.activity.meta?.to === 'string' && (
-              <Row k="Recorded stage" v={LEAD_STAGE_LABELS[activityReview.activity.meta.to as keyof typeof LEAD_STAGE_LABELS] ?? activityReview.activity.meta.to} />
+              <Row
+                k="Recorded stage"
+                v={LEAD_STAGE_LABELS[activityReview.activity.meta.to as keyof typeof LEAD_STAGE_LABELS] ?? activityReview.activity.meta.to}
+              />
             )}
             <Row k="Current stage" v={LEAD_STAGE_LABELS[l.stage as keyof typeof LEAD_STAGE_LABELS] ?? l.stage} />
             <Row k="Current assignment" v={l.assignedTo?.name ?? 'Unassigned'} />
@@ -629,7 +655,9 @@ function Timeline({ lead, onChange, onOpenActivity }: { lead: any; onChange: () 
                   {a.type.replace('_', ' ')}
                   {a.callOutcome ? ` · ${a.callOutcome.replace('_', ' ').toLowerCase()}` : ''}
                 </span>
-                <span>{a.user?.name ?? 'System'} · {timeAgo(a.createdAt)}</span>
+                <span>
+                  {a.user?.name ?? 'System'} · {timeAgo(a.createdAt)}
+                </span>
               </span>
               {a.content && <span className="mt-1 block text-sm whitespace-pre-line">{a.content}</span>}
             </>
@@ -640,10 +668,18 @@ function Timeline({ lead, onChange, onOpenActivity }: { lead: any; onChange: () 
                 {Icon === Avatar ? <Zap className="size-3" /> : <Icon className="size-3" />}
               </span>
               {context ? (
-                <button id={`lead-activity-${a.id}`} type="button" onClick={() => onOpenActivity(a)} aria-label={`Open ${a.type.replaceAll('_', ' ').toLowerCase()} activity ${formatDateTime(a.createdAt)}`} className="card block w-full p-3.5 text-left transition hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                <button
+                  id={`lead-activity-${a.id}`}
+                  type="button"
+                  onClick={() => onOpenActivity(a)}
+                  aria-label={`Open ${a.type.replaceAll('_', ' ').toLowerCase()} activity ${formatDateTime(a.createdAt)}`}
+                  className="card block w-full p-3.5 text-left transition hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                >
                   {activityContent}
                 </button>
-              ) : <div className="card p-3.5">{activityContent}</div>}
+              ) : (
+                <div className="card p-3.5">{activityContent}</div>
+              )}
             </motion.div>
           );
         })}
@@ -747,12 +783,10 @@ function Tasks({
   activityContext: Extract<LeadActivityContext, { kind: 'follow-ups' | 'visits' }> | null;
   clearActivityContext: () => void;
 }) {
-  const followUps = activityContext?.kind === 'follow-ups' && activityContext.recordId
-    ? lead.followUps.filter((f: any) => f.id === activityContext.recordId)
-    : lead.followUps;
-  const visits = activityContext?.kind === 'visits' && activityContext.recordId
-    ? lead.visits.filter((v: any) => v.id === activityContext.recordId)
-    : lead.visits;
+  const followUps =
+    activityContext?.kind === 'follow-ups' && activityContext.recordId ? lead.followUps.filter((f: any) => f.id === activityContext.recordId) : lead.followUps;
+  const visits =
+    activityContext?.kind === 'visits' && activityContext.recordId ? lead.visits.filter((v: any) => v.id === activityContext.recordId) : lead.visits;
   useEffect(() => {
     if (!activityContext) return;
     const section = activityContext.kind === 'follow-ups' ? 'lead-follow-ups' : 'lead-site-visits';
@@ -797,116 +831,141 @@ function Tasks({
       {activityContext && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p>{activityContext.recordId ? 'Linked activity' : `${activityContext.kind === 'follow-ups' ? 'Follow-ups' : 'Site visits'} for ${lead.name}`}</p>
-          <Button variant="secondary" size="sm" onClick={clearActivityContext}>Show all tasks</Button>
+          <Button variant="secondary" size="sm" onClick={clearActivityContext}>
+            Show all tasks
+          </Button>
         </div>
       )}
       <div className={cn('grid gap-4', !activityContext && 'lg:grid-cols-2')}>
-      {(!activityContext || activityContext.kind === 'follow-ups') && <div id="lead-follow-ups" tabIndex={-1} aria-label="Lead follow-ups" className="card space-y-3 p-5">
-        <h3 className="flex items-center gap-2 font-display font-semibold">
-          <CalendarPlus className="size-5 text-brand-600" /> Follow-up
-        </h3>
-        {!activityContext && <>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              ['1 घंटा', 1],
-              ['4 घंटे', 4],
-              ['कल', 20],
-              ['3 दिन', 72],
-            ].map(([l, h]) => (
-              <Chip key={l as string} onClick={() => quick(h as number)}>
-                {l}
-              </Chip>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Select disabled={!canCreate} value={fu.type} onChange={(e) => setFu({ ...fu, type: e.target.value })}>
-              {['CALL', 'WHATSAPP', 'MEETING', 'EMAIL', 'SMS', 'OTHER'].map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </Select>
-            <Input disabled={!canCreate} type="datetime-local" value={fu.dueAt} onChange={(e) => setFu({ ...fu, dueAt: e.target.value })} />
-          </div>
-          <Input disabled={!canCreate} placeholder="Note" value={fu.note} onChange={(e) => setFu({ ...fu, note: e.target.value })} />
-          <Button access={canCreate} disabled={!fu.dueAt} onClick={() => addFu.mutate(undefined)} loading={addFu.isPending}>
-            Schedule
-          </Button>
-          <Button access={canCreate} variant="secondary" className="ml-2" disabled={addFu.isPending} onClick={() => addFu.mutate(true)}>
-            Retry saved
-          </Button>
-        </>}
-        <div className="space-y-2 pt-2">
-          {activityContext && !followUps.length && <Empty title={activityContext.recordId ? 'Linked follow-up unavailable' : 'No follow-ups for this lead'} text="Show all tasks to review this lead's current follow-ups and visits." />}
-          {followUps.map((f: any) => (
-            <div key={f.id} id={`lead-follow-up-${f.id}`} tabIndex={-1} className={cn('flex items-center gap-2 rounded-xl border border-line p-2.5 text-sm', f.status !== 'PENDING' && 'opacity-60')}>
-              <button
-                disabled={!canEdit || f.status !== 'PENDING'}
-                onClick={() => doneFu.mutate(f.id)}
-                className={cn(
-                  'grid size-6 shrink-0 place-items-center rounded-full border-2',
-                  f.status === 'DONE' ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-line hover:border-emerald-500',
-                )}
-                aria-label="Mark done"
-              >
-                {f.status === 'DONE' && <Check className="size-3.5" />}
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className={cn('font-medium', f.status === 'DONE' && 'line-through')}>
-                  {f.type} · {formatDateTime(f.dueAt)}
-                </p>
-                {f.note && <p className="truncate text-xs text-muted">{f.note}</p>}
-              </div>
-              {f.status === 'PENDING' && new Date(f.dueAt) < new Date() && <Badge tone="danger">Overdue</Badge>}
-            </div>
-          ))}
-        </div>
-      </div>}
-      {(!activityContext || activityContext.kind === 'visits') && <div id="lead-site-visits" tabIndex={-1} aria-label="Lead site visits" className="card space-y-3 p-5">
-        <h3 className="flex items-center gap-2 font-display font-semibold">
-          <CalendarCheck className="size-5 text-brand-600" /> Site visit
-        </h3>
-        {!activityContext && <Button access={canCreate} href={`/broker/visits/new?lead=${encodeURIComponent(lead.id)}`}>
-          Schedule visit
-        </Button>}
-        <div className="space-y-2 pt-2">
-          {activityContext && !visits.length && <Empty title={activityContext.recordId ? 'Linked site visit unavailable' : 'No site visits for this lead'} text="Show all tasks to review this lead's current follow-ups and visits." />}
-          {visits.map((v: any) => (
-            <div key={v.id} id={`lead-visit-${v.id}`} tabIndex={-1} className="rounded-xl border border-line p-3 text-sm">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">{formatDateTime(v.scheduledAt)}</p>
-                <Badge tone={v.status === 'COMPLETED' ? 'success' : v.status === 'CANCELLED' || v.status === 'NO_SHOW' ? 'danger' : 'info'}>
-                  {VISIT_STATUS_LABELS[v.status as keyof typeof VISIT_STATUS_LABELS]}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted">
-                {visitShortlistedIds(v.propertySnapshot).length ? null : v.propertySnapshot?.title || v.listing?.title || v.address}
-              </p>
-              <VisitItinerary snapshot={v.propertySnapshot} remainingOnly />
-              {['SCHEDULED', 'CONFIRMED'].includes(v.status) && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <VideoJoin visit={v} size="xs" />
-                  <>
-                    <Button
-                      access={canEdit}
-                      size="xs"
-                      variant="success"
-                      disabled={visitSt.isPending}
-                      onClick={() => visitSt.mutate({ id: v.id, status: 'COMPLETED' })}
-                    >
-                      Done
-                    </Button>
-                    <Button access={canEdit} size="xs" variant="secondary" onClick={() => visitSt.mutate({ id: v.id, status: 'NO_SHOW' })}>
-                      No-show
-                    </Button>
-                    <Button access={canEdit} size="xs" variant="ghost" onClick={() => visitSt.mutate({ id: v.id, status: 'CANCELLED' })}>
-                      Cancel
-                    </Button>
-                  </>
+        {(!activityContext || activityContext.kind === 'follow-ups') && (
+          <div id="lead-follow-ups" tabIndex={-1} aria-label="Lead follow-ups" className="card space-y-3 p-5">
+            <h3 className="flex items-center gap-2 font-display font-semibold">
+              <CalendarPlus className="size-5 text-brand-600" /> Follow-up
+            </h3>
+            {!activityContext && (
+              <>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    ['1 घंटा', 1],
+                    ['4 घंटे', 4],
+                    ['कल', 20],
+                    ['3 दिन', 72],
+                  ].map(([l, h]) => (
+                    <Chip key={l as string} onClick={() => quick(h as number)}>
+                      {l}
+                    </Chip>
+                  ))}
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Select disabled={!canCreate} value={fu.type} onChange={(e) => setFu({ ...fu, type: e.target.value })}>
+                    {['CALL', 'WHATSAPP', 'MEETING', 'EMAIL', 'SMS', 'OTHER'].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
+                  <Input disabled={!canCreate} type="datetime-local" value={fu.dueAt} onChange={(e) => setFu({ ...fu, dueAt: e.target.value })} />
+                </div>
+                <Input disabled={!canCreate} placeholder="Note" value={fu.note} onChange={(e) => setFu({ ...fu, note: e.target.value })} />
+                <Button access={canCreate} disabled={!fu.dueAt} onClick={() => addFu.mutate(undefined)} loading={addFu.isPending}>
+                  Schedule
+                </Button>
+                <Button access={canCreate} variant="secondary" className="ml-2" disabled={addFu.isPending} onClick={() => addFu.mutate(true)}>
+                  Retry saved
+                </Button>
+              </>
+            )}
+            <div className="space-y-2 pt-2">
+              {activityContext && !followUps.length && (
+                <Empty
+                  title={activityContext.recordId ? 'Linked follow-up unavailable' : 'No follow-ups for this lead'}
+                  text="Show all tasks to review this lead's current follow-ups and visits."
+                />
               )}
+              {followUps.map((f: any) => (
+                <div
+                  key={f.id}
+                  id={`lead-follow-up-${f.id}`}
+                  tabIndex={-1}
+                  className={cn('flex items-center gap-2 rounded-xl border border-line p-2.5 text-sm', f.status !== 'PENDING' && 'opacity-60')}
+                >
+                  <button
+                    disabled={!canEdit || f.status !== 'PENDING'}
+                    onClick={() => doneFu.mutate(f.id)}
+                    className={cn(
+                      'grid size-6 shrink-0 place-items-center rounded-full border-2',
+                      f.status === 'DONE' ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-line hover:border-emerald-500',
+                    )}
+                    aria-label="Mark done"
+                  >
+                    {f.status === 'DONE' && <Check className="size-3.5" />}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn('font-medium', f.status === 'DONE' && 'line-through')}>
+                      {f.type} · {formatDateTime(f.dueAt)}
+                    </p>
+                    {f.note && <p className="truncate text-xs text-muted">{f.note}</p>}
+                  </div>
+                  {f.status === 'PENDING' && new Date(f.dueAt) < new Date() && <Badge tone="danger">Overdue</Badge>}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>}
+          </div>
+        )}
+        {(!activityContext || activityContext.kind === 'visits') && (
+          <div id="lead-site-visits" tabIndex={-1} aria-label="Lead site visits" className="card space-y-3 p-5">
+            <h3 className="flex items-center gap-2 font-display font-semibold">
+              <CalendarCheck className="size-5 text-brand-600" /> Site visit
+            </h3>
+            {!activityContext && (
+              <Button access={canCreate} href={`/broker/visits/new?lead=${encodeURIComponent(lead.id)}`}>
+                Schedule visit
+              </Button>
+            )}
+            <div className="space-y-2 pt-2">
+              {activityContext && !visits.length && (
+                <Empty
+                  title={activityContext.recordId ? 'Linked site visit unavailable' : 'No site visits for this lead'}
+                  text="Show all tasks to review this lead's current follow-ups and visits."
+                />
+              )}
+              {visits.map((v: any) => (
+                <div key={v.id} id={`lead-visit-${v.id}`} tabIndex={-1} className="rounded-xl border border-line p-3 text-sm">
+                  <div className="flex items-center justify-between">
+                    <p className="font-medium">{formatDateTime(v.scheduledAt)}</p>
+                    <Badge tone={v.status === 'COMPLETED' ? 'success' : v.status === 'CANCELLED' || v.status === 'NO_SHOW' ? 'danger' : 'info'}>
+                      {VISIT_STATUS_LABELS[v.status as keyof typeof VISIT_STATUS_LABELS]}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted">
+                    {visitShortlistedIds(v.propertySnapshot).length ? null : v.propertySnapshot?.title || v.listing?.title || v.address}
+                  </p>
+                  <VisitItinerary snapshot={v.propertySnapshot} remainingOnly />
+                  {['SCHEDULED', 'CONFIRMED'].includes(v.status) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <VideoJoin visit={v} size="xs" />
+                      <>
+                        <Button
+                          access={canEdit}
+                          size="xs"
+                          variant="success"
+                          disabled={visitSt.isPending}
+                          onClick={() => visitSt.mutate({ id: v.id, status: 'COMPLETED' })}
+                        >
+                          Done
+                        </Button>
+                        <Button access={canEdit} size="xs" variant="secondary" onClick={() => visitSt.mutate({ id: v.id, status: 'NO_SHOW' })}>
+                          No-show
+                        </Button>
+                        <Button access={canEdit} size="xs" variant="ghost" onClick={() => visitSt.mutate({ id: v.id, status: 'CANCELLED' })}>
+                          Cancel
+                        </Button>
+                      </>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

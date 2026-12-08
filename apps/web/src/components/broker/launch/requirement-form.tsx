@@ -66,9 +66,10 @@ export function RequirementForm({
   );
   return (
     <form onSubmit={submit} onChange={onDirty} className="workspace-form requirement-editor-form">
-      <details className="workspace-form-help"><summary>Matching information</summary><p>
-        Keep each client need separate. Matching uses the recorded locality, budget and configuration; unknown availability remains clearly marked.
-      </p></details>
+      <details className="workspace-form-help">
+        <summary>Matching information</summary>
+        <p>Keep each client need separate. Matching uses the recorded locality, budget and configuration; unknown availability remains clearly marked.</p>
+      </details>
       <fieldset disabled={busy} className="compact-form-groups">
         <section className="compact-form-group">
           <h2 className="compact-form-heading flex items-center gap-2 font-display font-semibold">

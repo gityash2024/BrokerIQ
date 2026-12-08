@@ -2,7 +2,36 @@ import { useState } from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
-import { ArrowUpRight, Blocks, Clock3, ChevronRight, Search, CalendarCheck2, Building2, ClipboardCheck, Files, FileCheck2, Send, ContactRound, ListFilter, GitBranch, Bell, MapPin, MessagesSquare, ScanLine, ClipboardPaste, ShieldCheck, Users, Timer, Trophy, Workflow, Plug, Handshake, Receipt, Wrench } from 'lucide-react-native';
+import {
+  ArrowUpRight,
+  Blocks,
+  Clock3,
+  ChevronRight,
+  Search,
+  CalendarCheck2,
+  Building2,
+  ClipboardCheck,
+  Files,
+  FileCheck2,
+  Send,
+  ContactRound,
+  ListFilter,
+  GitBranch,
+  Bell,
+  MapPin,
+  MessagesSquare,
+  ScanLine,
+  ClipboardPaste,
+  ShieldCheck,
+  Users,
+  Timer,
+  Trophy,
+  Workflow,
+  Plug,
+  Handshake,
+  Receipt,
+  Wrench,
+} from 'lucide-react-native';
 import { canUseBrokerChat, delegatedModulePolicies, brokerWorkspaceGroups, brokerUpcomingModules, catalogModules, workspaceLinkAccess } from '@brokeriq/shared';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
@@ -33,29 +62,53 @@ export default function ProductTools() {
     return (
       <BrokerScreen title="Product features" subtitle="Workspace modules and tools" back>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 12, paddingBottom: 32 }}>
-          <Input accessibilityLabel="Find a module or tool" placeholder="Find a module or tool" value={search} onChangeText={setSearch} icon={<Search size={18} color={c.muted} />} />
+          <Input
+            accessibilityLabel="Find a module or tool"
+            placeholder="Find a module or tool"
+            value={search}
+            onChangeText={setSearch}
+            icon={<Search size={18} color={c.muted} />}
+          />
           <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', alignItems: 'flex-start', gap: 12 }}>
             {groups.map((group) => (
               <View key={group.key} style={{ width: expanded ? '48%' : '100%', flexGrow: expanded ? 1 : undefined, gap: 6 }}>
-                {!(group.links.length === 1 && group.links[0].label === group.label) && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4, marginTop: 4 }}>{group.label}</Txt>}
+                {!(group.links.length === 1 && group.links[0].label === group.label) && (
+                  <Txt v="caption" color="muted" style={{ paddingHorizontal: 4, marginTop: 4 }}>
+                    {group.label}
+                  </Txt>
+                )}
                 <View style={{ backgroundColor: c.surface, borderRadius: 10, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
                   {group.links.map((link, index) => {
                     const Icon = menuIcon(link.nativeHref || '');
-                    return <Pressable
-                      key={link.href}
-                      accessibilityRole="button"
-                      accessibilityLabel={link.label}
-                      onPress={() => {
-                        const reason = workspaceLinkAccess(user, modules, link);
-                        if (reason) toast.info(reason);
-                        else router.push(link.nativeHref as any);
-                      }}
-                      style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderTopColor: c.line, backgroundColor: pressed ? c.surface2 : c.surface })}
-                    >
-                      <Icon size={19} color={c.brand} strokeWidth={1.8} />
-                      <Txt v="small" style={{ flex: 1 }}>{link.label}</Txt>
-                      <ChevronRight size={16} color={c.muted} />
-                    </Pressable>;
+                    return (
+                      <Pressable
+                        key={link.href}
+                        accessibilityRole="button"
+                        accessibilityLabel={link.label}
+                        onPress={() => {
+                          const reason = workspaceLinkAccess(user, modules, link);
+                          if (reason) toast.info(reason);
+                          else router.push(link.nativeHref as any);
+                        }}
+                        style={({ pressed }) => ({
+                          minHeight: 48,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 10,
+                          paddingHorizontal: 12,
+                          paddingVertical: 10,
+                          borderTopWidth: index ? 1 : 0,
+                          borderTopColor: c.line,
+                          backgroundColor: pressed ? c.surface2 : c.surface,
+                        })}
+                      >
+                        <Icon size={19} color={c.brand} strokeWidth={1.8} />
+                        <Txt v="small" style={{ flex: 1 }}>
+                          {link.label}
+                        </Txt>
+                        <ChevronRight size={16} color={c.muted} />
+                      </Pressable>
+                    );
                   })}
                 </View>
               </View>
@@ -63,15 +116,27 @@ export default function ProductTools() {
           </View>
           {!!upcoming.length && (
             <View style={{ gap: 6 }}>
-              <Txt v="caption" color="muted" style={{ paddingHorizontal: 4, marginTop: 4 }}>Coming soon</Txt>
+              <Txt v="caption" color="muted" style={{ paddingHorizontal: 4, marginTop: 4 }}>
+                Coming soon
+              </Txt>
               <View style={{ backgroundColor: c.surface, borderRadius: 10, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
                 {upcoming.map((item, index) => (
-                  <View key={item.key} accessibilityState={{ disabled: true }} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderTopWidth: index ? 1 : 0, borderTopColor: c.line }}>
+                  <View
+                    key={item.key}
+                    accessibilityState={{ disabled: true }}
+                    style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderTopWidth: index ? 1 : 0, borderTopColor: c.line }}
+                  >
                     <Clock3 size={19} color={c.muted} />
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Txt v="small" color="muted">{item.name}</Txt>
-                      <Txt v="caption" color="muted">{item.description}</Txt>
-                      <Txt v="caption" color="muted">Coming soon · Disabled</Txt>
+                      <Txt v="small" color="muted">
+                        {item.name}
+                      </Txt>
+                      <Txt v="caption" color="muted">
+                        {item.description}
+                      </Txt>
+                      <Txt v="caption" color="muted">
+                        Coming soon · Disabled
+                      </Txt>
                     </View>
                   </View>
                 ))}
@@ -162,7 +227,6 @@ export default function ProductTools() {
     </BrokerScreen>
   );
 }
-
 
 function menuIcon(path: string) {
   if (path.includes('dashboard')) return CalendarCheck2;

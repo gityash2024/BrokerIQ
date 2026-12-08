@@ -10,8 +10,17 @@ test('the organic workspaces open in Super Admin', async ({ page }) => {
   const recordTitle = 'Sector 30 rental';
   const values = { title: recordTitle, kind: 'SUPPLY', ownership: 'OWNER_CONFIRMED', availability: 'AVAILABLE', sectors: ['Sector 30'] };
   try {
-    await db.organicRecord.upsert({ where: { kind_key: { kind: 'SUPPLY', key: 'organic-navigation-test' } }, update: {},
-      create: { ...values, key: 'organic-navigation-test', priority: 'MEDIUM', confidence: 80, values: { ...values, url: 'https://example.test/sector-30-rental' } } });
+    await db.organicRecord.upsert({
+      where: { kind_key: { kind: 'SUPPLY', key: 'organic-navigation-test' } },
+      update: {},
+      create: {
+        ...values,
+        key: 'organic-navigation-test',
+        priority: 'MEDIUM',
+        confidence: 80,
+        values: { ...values, url: 'https://example.test/sector-30-rental' },
+      },
+    });
   } finally {
     await db.$disconnect();
   }
@@ -75,10 +84,16 @@ test('PDF Inventory has its own upload and filters on desktop and narrow screens
   const db = new PrismaClient();
   const organizationId = session.user.organization!.id;
   try {
-    await db.importBatch.create({ data: {
-      organizationId, sourceType: 'PDF', sourceHash: 'pdf-navigation-test', fileName: 'PDF navigation.pdf', status: 'COMPLETE',
-      pdfRows: { create: { organizationId, pageNo: 4, rowNo: 1, address: 'Sector 30, Gurgaon', rawText: 'Sector 30, Gurgaon', sector: 'Sector 30' } },
-    } });
+    await db.importBatch.create({
+      data: {
+        organizationId,
+        sourceType: 'PDF',
+        sourceHash: 'pdf-navigation-test',
+        fileName: 'PDF navigation.pdf',
+        status: 'COMPLETE',
+        pdfRows: { create: { organizationId, pageNo: 4, rowNo: 1, address: 'Sector 30, Gurgaon', rawText: 'Sector 30, Gurgaon', sector: 'Sector 30' } },
+      },
+    });
   } finally {
     await db.$disconnect();
   }

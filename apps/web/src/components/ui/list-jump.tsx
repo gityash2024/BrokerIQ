@@ -30,23 +30,56 @@ export function ListJump({ totalPages = 1, page = 1, onPage }: { totalPages?: nu
     window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
-  return <div aria-label="Jump in results" className="fixed bottom-20 right-4 z-20 grid gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-lg lg:bottom-6">
-    {([{ key: 'top', label: 'Start of results', Icon: ArrowUpToLine },
-      { key: 'middle', label: 'Middle of results', Icon: MoveVertical },
-      { key: 'bottom', label: 'End of results', Icon: ArrowDownToLine }] as const).map(({ key, label, Icon }) =>
-      <button key={key} type="button" title={label} aria-label={label} onClick={() => jump(key)}
-        className="grid size-10 place-items-center rounded-xl text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
-        <Icon className="size-4" aria-hidden />
-      </button>)}
-  </div>;
+  return (
+    <div aria-label="Jump in results" className="fixed bottom-20 right-4 z-20 grid gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-lg lg:bottom-6">
+      {(
+        [
+          { key: 'top', label: 'Start of results', Icon: ArrowUpToLine },
+          { key: 'middle', label: 'Middle of results', Icon: MoveVertical },
+          { key: 'bottom', label: 'End of results', Icon: ArrowDownToLine },
+        ] as const
+      ).map(({ key, label, Icon }) => (
+        <button
+          key={key}
+          type="button"
+          title={label}
+          aria-label={label}
+          onClick={() => jump(key)}
+          className="grid size-10 place-items-center rounded-xl text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <Icon className="size-4" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const listingRoutes = new Set([
-  '/broker/leads', '/broker/pipeline', '/broker/follow-ups', '/broker/visits', '/broker/inbox', '/broker/team',
-  '/broker/listings', '/broker/deals', '/broker/invoices', '/broker/owners', '/broker/automations',
-  '/user/search', '/user/account/saved', '/user/account/messages', '/owner',
-  '/admin/team', '/admin/business', '/admin/organic/supply', '/admin/organic/demand', '/admin/organic/delivery', '/admin/organic/sources',
-  '/blog', '/brokers', '/projects', '/localities',
+  '/broker/leads',
+  '/broker/pipeline',
+  '/broker/follow-ups',
+  '/broker/visits',
+  '/broker/inbox',
+  '/broker/team',
+  '/broker/listings',
+  '/broker/deals',
+  '/broker/invoices',
+  '/broker/owners',
+  '/broker/automations',
+  '/user/search',
+  '/user/account/saved',
+  '/user/account/messages',
+  '/owner',
+  '/admin/team',
+  '/admin/business',
+  '/admin/organic/supply',
+  '/admin/organic/demand',
+  '/admin/organic/delivery',
+  '/admin/organic/sources',
+  '/blog',
+  '/brokers',
+  '/projects',
+  '/localities',
 ]);
 
 export function WorkspaceListJump() {

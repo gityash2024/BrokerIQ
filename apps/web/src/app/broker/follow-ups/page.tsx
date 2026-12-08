@@ -359,13 +359,23 @@ export default function FollowUpsPage() {
                           </div>
                         )}
                         {canEdit && (
-                          <Button size="xs" variant="secondary" onClick={() => setEdit({ id: f.id, date: toLocalInput(new Date(f.dueAt)), note: f.note ?? '', updatedAt: f.updatedAt })}>
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            onClick={() => setEdit({ id: f.id, date: toLocalInput(new Date(f.dueAt)), note: f.note ?? '', updatedAt: f.updatedAt })}
+                          >
                             Edit follow-up
                           </Button>
                         )}
                         {canDelete && (
-                          <Button size="icon-sm" variant="ghost" aria-label="Delete follow-up"
-                            onClick={() => { if (window.confirm('Delete this follow-up?')) remove.mutate(f.id); }}>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Delete follow-up"
+                            onClick={() => {
+                              if (window.confirm('Delete this follow-up?')) remove.mutate(f.id);
+                            }}
+                          >
                             <Trash2 className="size-4" />
                           </Button>
                         )}
@@ -418,16 +428,36 @@ export default function FollowUpsPage() {
       >
         <Textarea autoFocus value={outcome} onChange={(e) => setOutcome(e.target.value)} placeholder="जैसे: Sunday को visit के लिए तैयार, budget 1.5 Cr तक" />
       </Dialog>
-      <Dialog open={!!edit} onOpenChange={(open) => { if (!open) setEdit(null); }} title="Edit follow-up" size="sm">
-        {edit && <form className="space-y-3" onSubmit={(event) => {
-          event.preventDefault();
-          update.mutate({ id: edit.id, dueAt: new Date(edit.date).toISOString(), note: edit.note || null, expectedUpdatedAt: edit.updatedAt },
-            { onSuccess: () => setEdit(null) });
-        }}>
-          <Field label="Due date"><Input type="datetime-local" required value={edit.date} onChange={(event) => setEdit({ ...edit, date: event.target.value })} /></Field>
-          <Field label="Note"><Textarea maxLength={1000} value={edit.note} onChange={(event) => setEdit({ ...edit, note: event.target.value })} /></Field>
-          <Button type="submit" loading={update.isPending}>Save</Button>
-        </form>}
+      <Dialog
+        open={!!edit}
+        onOpenChange={(open) => {
+          if (!open) setEdit(null);
+        }}
+        title="Edit follow-up"
+        size="sm"
+      >
+        {edit && (
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              update.mutate(
+                { id: edit.id, dueAt: new Date(edit.date).toISOString(), note: edit.note || null, expectedUpdatedAt: edit.updatedAt },
+                { onSuccess: () => setEdit(null) },
+              );
+            }}
+          >
+            <Field label="Due date">
+              <Input type="datetime-local" required value={edit.date} onChange={(event) => setEdit({ ...edit, date: event.target.value })} />
+            </Field>
+            <Field label="Note">
+              <Textarea maxLength={1000} value={edit.note} onChange={(event) => setEdit({ ...edit, note: event.target.value })} />
+            </Field>
+            <Button type="submit" loading={update.isPending}>
+              Save
+            </Button>
+          </form>
+        )}
       </Dialog>
       <AddFollowUp open={addOpen} onOpenChange={setAddOpen} />
     </>

@@ -44,10 +44,7 @@ export default function ConnectApproval() {
           approved ? (
             <>
               <Txt>Device link approved. Return to BrokerIQ Connect to finish signing in.</Txt>
-              <Button
-                title="Return to Connect"
-                onPress={() => Linking.openURL('brokeriq-connect://resume').catch(showError)}
-              />
+              <Button title="Return to Connect" onPress={() => Linking.openURL('brokeriq-connect://resume').catch(showError)} />
             </>
           ) : (
             <>
@@ -66,7 +63,9 @@ export default function ConnectApproval() {
             </>
           )
         ) : (
-          <Txt>{valid ? 'Sign in to BrokerIQ as a Broker Admin or Agent, then start a new link from Connect.' : 'Open Connect and start a new device link.'}</Txt>
+          <Txt>
+            {valid ? 'Sign in to BrokerIQ as a Broker Admin or Agent, then start a new link from Connect.' : 'Open Connect and start a new device link.'}
+          </Txt>
         )}
         <Button title="Close" variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Card>

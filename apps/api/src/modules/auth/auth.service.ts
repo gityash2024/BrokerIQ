@@ -60,7 +60,8 @@ export class AuthService implements OnApplicationBootstrap {
         if (!superAdmin.emailVerified) await this.prisma.user.update({ where: { id: superAdmin.id }, data: { emailVerified: true } });
         continue;
       }
-      const passwordHash = existing.find((user) => user.passwordHash)?.passwordHash ?? (SUPER_ADMIN_PASSWORD ? await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12) : null);
+      const passwordHash =
+        existing.find((user) => user.passwordHash)?.passwordHash ?? (SUPER_ADMIN_PASSWORD ? await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12) : null);
       await this.prisma.user.create({
         data: {
           email,
@@ -198,11 +199,9 @@ export class AuthService implements OnApplicationBootstrap {
 
   async approveConnectLink(user: { id: string; role: string; orgId: string | null }, sessionId: string, id: string, code: string) {
     this.assertConnectLinkEnabled();
-    if (!user.orgId || !['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role))
-      throw new ForbiddenException('Connect requires a Broker Admin or Agent account.');
+    if (!user.orgId || !['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role)) throw new ForbiddenException('Connect requires a Broker Admin or Agent account.');
     const request = await this.prisma.connectLinkRequest.findUnique({ where: { id } });
-    if (!request || request.codeHash !== sha256(request.verifierHash + code))
-      throw new UnauthorizedException('The Connect request or code is invalid.');
+    if (!request || request.codeHash !== sha256(request.verifierHash + code)) throw new UnauthorizedException('The Connect request or code is invalid.');
     const now = new Date();
     const saved = await this.prisma.connectLinkRequest.updateMany({
       where: { id, expiresAt: { gt: now }, consumedAt: null, OR: [{ approvedSessionId: null }, { approvedSessionId: sessionId }] },
@@ -238,8 +237,17 @@ export class AuthService implements OnApplicationBootstrap {
       });
       if (updated.count !== 1) throw new UnauthorizedException('The Connect request has expired or already been used.');
       const session = await this.createSession(tx, user, meta);
-      await tx.auditLog.create({ data: { actorId: user.id, actorRole: user.role, organizationId: user.organizationId, action: 'auth.connect_link',
-        entity: 'User', entityId: user.id, meta: { requestId: id } } });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: user.role,
+          organizationId: user.organizationId,
+          action: 'auth.connect_link',
+          entity: 'User',
+          entityId: user.id,
+          meta: { requestId: id },
+        },
+      });
       return session;
     });
   }
@@ -388,9 +396,14 @@ export class AuthService implements OnApplicationBootstrap {
     }
     const challenge = this.jwt.sign(
       {
-        purpose: 'login-role-selection', method,
-        accounts: candidates.map((user) => ({ id: user.id, credential: sha256(`${user.sessionVersion}:${user.passwordHash ?? ''}:${user.role}:${user.organizationId ?? ''}`) })),
-        client: sha256(meta.userAgent?.slice(0, 250) ?? ''), nonce: randomToken(12),
+        purpose: 'login-role-selection',
+        method,
+        accounts: candidates.map((user) => ({
+          id: user.id,
+          credential: sha256(`${user.sessionVersion}:${user.passwordHash ?? ''}:${user.role}:${user.organizationId ?? ''}`),
+        })),
+        client: sha256(meta.userAgent?.slice(0, 250) ?? ''),
+        nonce: randomToken(12),
       },
       { secret: env().JWT_REFRESH_SECRET, expiresIn: '2m' },
     );
@@ -406,7 +419,14 @@ export class AuthService implements OnApplicationBootstrap {
     await this.access.assertNotBlocked({ email: user.email, phone: user.phone, ip: meta.ip });
     const app = await this.settings.getAppConfig();
     if (method !== 'OTP' && this.requiresLoginEmailOtp(app.auth.requireLoginEmailOtp, user)) return this.loginVerification.start(user, method, meta);
-    await this.audit.log({ id: user.id, role: user.role, orgId: user.organizationId }, 'auth.login', 'User', user.id, { method: method.toLowerCase() }, meta.ip);
+    await this.audit.log(
+      { id: user.id, role: user.role, orgId: user.organizationId },
+      'auth.login',
+      'User',
+      user.id,
+      { method: method.toLowerCase() },
+      meta.ip,
+    );
     return this.issue(user, meta);
   }
 
@@ -417,9 +437,17 @@ export class AuthService implements OnApplicationBootstrap {
     } catch {
       throw new UnauthorizedException('Workspace selection expire हो गया। फिर से login करें।');
     }
-    if (payload.purpose !== 'login-role-selection' || !payload.accounts?.length || !['PASSWORD', 'GOOGLE', 'OTP'].includes(payload.method ?? '') || payload.client !== sha256(meta.userAgent?.slice(0, 250) ?? ''))
+    if (
+      payload.purpose !== 'login-role-selection' ||
+      !payload.accounts?.length ||
+      !['PASSWORD', 'GOOGLE', 'OTP'].includes(payload.method ?? '') ||
+      payload.client !== sha256(meta.userAgent?.slice(0, 250) ?? '')
+    )
       throw new UnauthorizedException('Workspace selection invalid है।');
-    const user = await this.prisma.user.findFirst({ where: { id: { in: payload.accounts.map((account) => account.id) }, role, deletedAt: null }, include: { organization: true } });
+    const user = await this.prisma.user.findFirst({
+      where: { id: { in: payload.accounts.map((account) => account.id) }, role, deletedAt: null },
+      include: { organization: true },
+    });
     const selected = payload.accounts.find((account) => account.id === user?.id);
     if (!user || !selected || selected.credential !== sha256(`${user.sessionVersion}:${user.passwordHash ?? ''}:${user.role}:${user.organizationId ?? ''}`))
       throw new UnauthorizedException('यह workspace अब उपलब्ध नहीं है। फिर से login करें।');
@@ -476,7 +504,10 @@ export class AuthService implements OnApplicationBootstrap {
     if (consumed.count !== 1) throw new UnauthorizedException('OTP expire हो गया — नया OTP मँगाएँ');
   }
 
-  async verifyOtp(input: { email: string; code: string; name?: string; accountType?: 'USER' | 'BROKER'; inviteCode?: string; ref?: string; client?: 'mobile' }, meta: ClientMeta) {
+  async verifyOtp(
+    input: { email: string; code: string; name?: string; accountType?: 'USER' | 'BROKER'; inviteCode?: string; ref?: string; client?: 'mobile' },
+    meta: ClientMeta,
+  ) {
     const auth = (await this.settings.getAppConfig()).auth;
     if (auth.requireLoginEmailOtp || !auth.allowEmailOtp)
       throw new ForbiddenException('Email और password या Google से login शुरू करें; उसके बाद OTP पूरा करें।');
@@ -702,7 +733,9 @@ export class AuthService implements OnApplicationBootstrap {
     if (!users.length) throw new UnauthorizedException('Account नहीं मिला');
     const passwordHash = await bcrypt.hash(password, 12);
     await this.prisma.$transaction([
-      ...users.map((user) => this.prisma.user.update({ where: { id: user.id }, data: { passwordHash, emailVerified: true, sessionVersion: { increment: 1 } } })),
+      ...users.map((user) =>
+        this.prisma.user.update({ where: { id: user.id }, data: { passwordHash, emailVerified: true, sessionVersion: { increment: 1 } } }),
+      ),
       ...users.map((user) => this.prisma.refreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } })),
     ]);
     users.forEach((user) => this.realtime.disconnectUser(user.id));

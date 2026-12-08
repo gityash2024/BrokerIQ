@@ -1,7 +1,16 @@
 import { conversationMessageTime } from '../utils';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { displayCalendarDate, parseCalendarInput, budgetScale, budgetSliderAmount, areaScale, areaSliderAmount, formatUiDate, formatUiDateTime } from '../input-controls';
+import {
+  displayCalendarDate,
+  parseCalendarInput,
+  budgetScale,
+  budgetSliderAmount,
+  areaScale,
+  areaSliderAmount,
+  formatUiDate,
+  formatUiDateTime,
+} from '../input-controls';
 import { shareInventoryFilterQuery } from '../share-inventory-filters';
 test('day/month/year entry roundtrips without timezone conversion and rejects invalid calendar days', () => {
   assert.equal(displayCalendarDate('2026-12-02'), '02/12/2026');

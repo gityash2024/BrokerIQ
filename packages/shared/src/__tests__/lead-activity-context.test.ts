@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { leadActivityContext } from '../lead-activity-context';
 
 test('task activities open their existing record when metadata is available', () => {
-  assert.deepEqual(leadActivityContext({ type: 'FOLLOW_UP', meta: { followUpId: 'existing-follow-up' } }), { kind: 'follow-ups', recordId: 'existing-follow-up' });
+  assert.deepEqual(leadActivityContext({ type: 'FOLLOW_UP', meta: { followUpId: 'existing-follow-up' } }), {
+    kind: 'follow-ups',
+    recordId: 'existing-follow-up',
+  });
   assert.deepEqual(leadActivityContext({ type: 'SITE_VISIT', meta: { visitId: 'existing-visit' } }), { kind: 'visits', recordId: 'existing-visit' });
 });
 

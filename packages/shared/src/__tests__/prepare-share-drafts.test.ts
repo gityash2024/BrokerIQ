@@ -21,6 +21,11 @@ test('multi-recipient preparation preserves existing drafts and deduplicates sel
   assert.deepEqual(writes, ['three']);
 });
 test('reports a race with an editor as a conflict instead of overwriting it', async () => {
-  const result = await prepareShareDrafts(['one'], 'New message', async () => '', async () => false);
+  const result = await prepareShareDrafts(
+    ['one'],
+    'New message',
+    async () => '',
+    async () => false,
+  );
   assert.deepEqual(result, { prepared: [], conflicts: ['one'] });
 });

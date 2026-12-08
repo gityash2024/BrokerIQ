@@ -22,9 +22,17 @@ describe('Mobile notification delivery boundaries', () => {
   it('sends once per device and keeps notification identity separate from untrusted custom data', async () => {
     db.pushToken.findMany.mockResolvedValue([token('ExpoPushToken[one]'), token('ExpoPushToken[one]')]);
     send.mockResolvedValue(response([{ status: 'ok', id: 'ticket' }]));
-    await service.push(['recipient'], 'Title', 'Body', { notificationId: 'wrong', recipientUserId: 'wrong' }, {
-      recipient: { notificationId: 'durable-id', recipientUserId: 'recipient' },
-    }, true, true);
+    await service.push(
+      ['recipient'],
+      'Title',
+      'Body',
+      { notificationId: 'wrong', recipientUserId: 'wrong' },
+      {
+        recipient: { notificationId: 'durable-id', recipientUserId: 'recipient' },
+      },
+      true,
+      true,
+    );
     const messages = JSON.parse(send.mock.calls[0][1].body);
     expect(messages).toHaveLength(1);
     expect(messages[0].data).toMatchObject({ notificationId: 'durable-id', recipientUserId: 'recipient' });

@@ -112,7 +112,10 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       .expect(403);
     const affordable = await api().get('/api/broker/inventory-overview?minBudget=31000&maxBudget=33000').set(headers(token)).expect(200);
     expect(affordable.body.cells.reduce((sum: number, cell: any) => sum + cell.count, 0)).toBe(1);
-    const physicallyFiltered = await api().get('/api/broker/inventory-overview?propertyType=APARTMENT&furnishing=SEMI_FURNISHED&minArea=900&maxArea=1100&areaUnit=SQ_FT').set(headers(token)).expect(200);
+    const physicallyFiltered = await api()
+      .get('/api/broker/inventory-overview?propertyType=APARTMENT&furnishing=SEMI_FURNISHED&minArea=900&maxArea=1100&areaUnit=SQ_FT')
+      .set(headers(token))
+      .expect(200);
     expect(physicallyFiltered.body.cells.reduce((sum: number, cell: any) => sum + cell.count, 0)).toBe(1);
     const wrongFurnishing = await api().get('/api/broker/inventory-overview?furnishing=UNFURNISHED').set(headers(token)).expect(200);
     expect(wrongFurnishing.body.cells).toEqual([]);
@@ -192,9 +195,14 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       expect(sectors.folders).toEqual([{ key: 'Sector 45', label: 'Sector 45', count: ids.length }]);
       const sectorQuery = { ...view, availableGroup: group, folderSector: 'Sector 45' };
       const furnishings = (await api().get('/api/inventory/folders').set(headers()).query(sectorQuery).expect(200)).body;
-      expect(furnishings.folders).toEqual(group === 'RENT'
-        ? [{ key: 'FULLY_FURNISHED', label: 'Fully Furnished', count: 1 }, { key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 }]
-        : [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: ids.length }]);
+      expect(furnishings.folders).toEqual(
+        group === 'RENT'
+          ? [
+              { key: 'FULLY_FURNISHED', label: 'Fully Furnished', count: 1 },
+              { key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 },
+            ]
+          : [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: ids.length }],
+      );
       for (const folder of furnishings.folders) {
         const selected = { ...sectorQuery, folderFurnishing: folder.key };
         const leaf = (await api().get('/api/inventory').set(headers()).query(selected).expect(200)).body;
@@ -203,10 +211,17 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
         expect(leaf.items.every((item: any) => ids.includes(item.id))).toBe(true);
         expect((await api().get('/api/inventory/folders').set(headers()).query(selected).expect(200)).body.folders).toEqual([]);
       }
-      const excluded = (await api().get('/api/inventory/folders').set(headers()).query({ ...sectorQuery, minBudget: 20000000 }).expect(200)).body;
+      const excluded = (
+        await api()
+          .get('/api/inventory/folders')
+          .set(headers())
+          .query({ ...sectorQuery, minBudget: 20000000 })
+          .expect(200)
+      ).body;
       expect(excluded.folders).toEqual([]);
-      expect((await api().get('/api/inventory/folders').set(headers(outsider)).query(sectorQuery).expect(200)).body.folders)
-        .toEqual(group === 'RENT' ? [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 }] : []);
+      expect((await api().get('/api/inventory/folders').set(headers(outsider)).query(sectorQuery).expect(200)).body.folders).toEqual(
+        group === 'RENT' ? [{ key: 'SEMI_FURNISHED', label: 'Semi Furnished', count: 1 }] : [],
+      );
       const records = (
         await api()
           .get('/api/inventory')
@@ -229,7 +244,13 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
 
   it('merges legacy numeric sector aliases in folders, drilldowns, filters and exports without changing stored properties', async () => {
     const make = async (name: string, token = admin) =>
-      (await api().post('/api/inventory').set(headers(token)).send({ ...unit, sector: 'Sector 46', houseNo: name, directoryMonth: inventoryMonth() }).expect(201)).body;
+      (
+        await api()
+          .post('/api/inventory')
+          .set(headers(token))
+          .send({ ...unit, sector: 'Sector 46', houseNo: name, directoryMonth: inventoryMonth() })
+          .expect(201)
+      ).body;
     const canonical = await make('Canonical sector unit');
     const legacy = await make('Legacy repeated-prefix unit');
     const repeated = await make('Legacy padded sector unit');
@@ -248,7 +269,13 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       const folders = (await api().get('/api/inventory/folders').set(headers()).query(view).expect(200)).body.folders;
       expect(folders.filter((folder: any) => folder.key === 'Sector 46')).toEqual([{ key: 'Sector 46', label: 'Sector 46', count: 3 }]);
       expect(folders.some((folder: any) => /sector sector/i.test(folder.key))).toBe(false);
-      for (const selection of [{ folderSector: 'Sector 46' }, { folderSector: 'Sector sector 46' }, { sector: 'Sector 46' }, { sector: 'Sec. Sector 0046' }, { selectedSectors: 'Sector 46' }]) {
+      for (const selection of [
+        { folderSector: 'Sector 46' },
+        { folderSector: 'Sector sector 46' },
+        { sector: 'Sector 46' },
+        { sector: 'Sec. Sector 0046' },
+        { selectedSectors: 'Sector 46' },
+      ]) {
         const query = { ...view, ...selection };
         const rows = (await api().get('/api/inventory').set(headers()).query(query).expect(200)).body;
         expect(rows.total).toBe(3);
@@ -258,15 +285,28 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
       }
       const sectors = (await api().get('/api/inventory/sectors').set(headers()).expect(200)).body;
       expect(sectors.filter((row: any) => row.sector === 'Sector 46')).toEqual([{ sector: 'Sector 46', count: 3 }]);
-      const matches = await api().get('/api/inventory/survey-property-matches').set(headers()).query({ sector: 'Sector 46', houseNo: 'Legacy repeated-prefix unit' }).expect(200);
+      const matches = await api()
+        .get('/api/inventory/survey-property-matches')
+        .set(headers())
+        .query({ sector: 'Sector 46', houseNo: 'Legacy repeated-prefix unit' })
+        .expect(200);
       expect(matches.body.map((row: any) => row.id)).toEqual([legacy.id]);
-      const exported = await api().get('/api/inventory/export').set(headers()).query({ ...view, folderSector: 'Sector 46' }).expect(200);
+      const exported = await api()
+        .get('/api/inventory/export')
+        .set(headers())
+        .query({ ...view, folderSector: 'Sector 46' })
+        .expect(200);
       expect(exported.text).toContain('Legacy repeated-prefix unit');
       expect(exported.text).toContain('Legacy padded sector unit');
       expect(exported.text).not.toContain('Other firm repeated-prefix unit');
-      const preview = await api().post('/api/inventory/bulk/preview').set(headers()).send({
-        action: 'inactive', selection: { mode: 'filtered', filters: { ...view, folderSector: 'Sector 46' } },
-      }).expect(201);
+      const preview = await api()
+        .post('/api/inventory/bulk/preview')
+        .set(headers())
+        .send({
+          action: 'inactive',
+          selection: { mode: 'filtered', filters: { ...view, folderSector: 'Sector 46' } },
+        })
+        .expect(201);
       expect(preview.body.selected).toBe(3);
       const normalized = await api().post('/api/inventory/folder-definitions').set(headers()).send({ kind: 'SECTOR', label: 'Sector 46' }).expect(201);
       expect(normalized.body).toMatchObject({ id: definition.id, kind: 'SECTOR', label: 'Sector 46' });
@@ -545,7 +585,8 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     expect(empty.folders).toEqual(expect.arrayContaining([{ key: 'Sector 30', label: 'Sector 30', count: 0 }]));
 
     const folder = (await create('CUSTOM', 'Site captures')).body;
-    const emptyFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200)).body;
+    const emptyFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200))
+      .body;
     expect(emptyFiltered.folders.every(({ count }: { count: number }) => count > 0)).toBe(true);
     expect(emptyFiltered.folders.some(({ key }: { key: string }) => key === 'Sector 30')).toBe(false);
     expect(emptyFiltered.extraFolders ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ key: folder.id })]));
@@ -563,7 +604,8 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
         .expect(201)
     ).body;
     expect(saved).toMatchObject({ sector: 'Sector 30', customFolderId: folder.id });
-    const populatedFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200)).body;
+    const populatedFiltered = (await api().get('/api/inventory/folders?folderMode=SURVEY&surveyShelf=PENDING&hideEmptyFolders=true').set(headers()).expect(200))
+      .body;
     expect(populatedFiltered.folders).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'Sector 30', count: 1 })]));
     expect(populatedFiltered.extraFolders).toEqual(expect.arrayContaining([expect.objectContaining({ key: folder.id, count: 1 })]));
     const query = '/api/inventory?folderMode=SURVEY&customFolderId=' + folder.id;
@@ -749,7 +791,10 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     const withoutPossession = await api().post('/api/inventory').set(headers(agent)).send(sparse).expect(201);
     expect(withoutPossession.body).toMatchObject({ sourceType: 'SURVEY', status: 'DRAFT', availability: 'UNKNOWN' });
     expect(withoutPossession.body.details?.possessionDate).toBeUndefined();
-    await api().delete('/api/inventory/' + withoutPossession.body.id).set(headers(admin)).expect(200);
+    await api()
+      .delete('/api/inventory/' + withoutPossession.body.id)
+      .set(headers(admin))
+      .expect(200);
     const details = { possessionDate: '2027-01-05', petFriendly: false, foodPreference: 'VEGETARIAN_ONLY' };
     const photoUrls = ['https://inventory.example/property.jpg'];
     const create = await api()
@@ -1101,13 +1146,24 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     }
   });
   it('atomically edits an existing property and appends units without replacing its media or identity', async () => {
-    const original = (await api().post('/api/inventory').set(headers()).send({
-      ...unit, houseNo: 'append-' + stamp, directoryMonth: inventoryMonth(),
-      photoUrls: ['https://inventory.example/base.jpg'], videoUrls: ['https://inventory.example/base.mp4'],
-      details: { possessionDate: '2026-12-06' }, contacts: [{ name: 'Recorded owner', role: 'OWNER' }],
-    }).expect(201)).body;
+    const original = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({
+          ...unit,
+          houseNo: 'append-' + stamp,
+          directoryMonth: inventoryMonth(),
+          photoUrls: ['https://inventory.example/base.jpg'],
+          videoUrls: ['https://inventory.example/base.mp4'],
+          details: { possessionDate: '2026-12-06' },
+          contacts: [{ name: 'Recorded owner', role: 'OWNER' }],
+        })
+        .expect(201)
+    ).body;
     const payload = {
-      clientMutationId: randomUUID(), property: { expectedRevision: original.revision, notes: 'Saved with another unit' },
+      clientMutationId: randomUUID(),
+      property: { expectedRevision: original.revision, notes: 'Saved with another unit' },
       units: [{ configuration: '3_BHK', furnishing: 'SEMI_FURNISHED', floor: '2', area: 1200, areaUnit: 'SQ_FT', monthlyRent: 45000 }],
     };
     const append = (body = payload, token = admin) => api().post(`/api/inventory/${original.id}/units`).set(headers(token)).send(body);
@@ -1116,8 +1172,15 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
     await append({ ...payload, units: [{ ...payload.units[0], area: null }] } as any).expect(400);
     expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: original.id } })).revision).toBe(original.revision);
     const [base, added] = (await append().expect(201)).body.items;
-    expect(base).toMatchObject({ id: original.id, createdAt: original.createdAt, notes: payload.property.notes,
-      revision: original.revision + 1, photoUrls: original.photoUrls, videoUrls: original.videoUrls, details: original.details });
+    expect(base).toMatchObject({
+      id: original.id,
+      createdAt: original.createdAt,
+      notes: payload.property.notes,
+      revision: original.revision + 1,
+      photoUrls: original.photoUrls,
+      videoUrls: original.videoUrls,
+      details: original.details,
+    });
     expect(added).toMatchObject({ houseNo: original.houseNo, bhk: 3, floor: '2', monthlyRent: 45000, photoUrls: [], videoUrls: [] });
     expect(added.contacts.map(({ name }: any) => name)).toEqual(['Recorded owner']);
     const retries = await Promise.all([append().expect(201), append().expect(201)]);
@@ -1128,16 +1191,41 @@ describe('Inventory directories, reviewed capture and visit directions', () => {
   });
 
   it('requires both edit and create grants for append and assignment grants for nested edits', async () => {
-    const original = (await api().post('/api/inventory').set(headers()).send({ ...unit, houseNo: 'append-permissions-' + stamp }).expect(201)).body;
-    const actor = await db.user.create({ data: { name: 'Unit permissions', role: 'SUB_BROKER_ADMIN', organizationId: firmId,
-      email: `unit-permissions.${stamp}@e2e.test`, delegatedPermissions: ['inventory:view', 'inventory:edit'] }, include: { organization: true } });
-    const login = async () => (await app.get(AuthService).issue(await db.user.findUniqueOrThrow({ where: { id: actor.id }, include: { organization: true } }))).accessToken;
+    const original = (
+      await api()
+        .post('/api/inventory')
+        .set(headers())
+        .send({ ...unit, houseNo: 'append-permissions-' + stamp })
+        .expect(201)
+    ).body;
+    const actor = await db.user.create({
+      data: {
+        name: 'Unit permissions',
+        role: 'SUB_BROKER_ADMIN',
+        organizationId: firmId,
+        email: `unit-permissions.${stamp}@e2e.test`,
+        delegatedPermissions: ['inventory:view', 'inventory:edit'],
+      },
+      include: { organization: true },
+    });
+    const login = async () =>
+      (await app.get(AuthService).issue(await db.user.findUniqueOrThrow({ where: { id: actor.id }, include: { organization: true } }))).accessToken;
     const payload = { clientMutationId: randomUUID(), property: { expectedRevision: original.revision }, units: [{ configuration: '3_BHK', floor: '9' }] };
-    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login())).send(payload).expect(403);
+    await api()
+      .post(`/api/inventory/${original.id}/units`)
+      .set(headers(await login()))
+      .send(payload)
+      .expect(403);
     await db.user.update({ where: { id: actor.id }, data: { delegatedPermissions: ['inventory:view', 'inventory:edit', 'inventory:create'] } });
-    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login()))
-      .send({ ...payload, property: { ...payload.property, assignedToId: agentId } }).expect(403);
-    await api().post(`/api/inventory/${original.id}/units`).set(headers(await login())).send(payload).expect(201);
+    await api()
+      .post(`/api/inventory/${original.id}/units`)
+      .set(headers(await login()))
+      .send({ ...payload, property: { ...payload.property, assignedToId: agentId } })
+      .expect(403);
+    await api()
+      .post(`/api/inventory/${original.id}/units`)
+      .set(headers(await login()))
+      .send(payload)
+      .expect(201);
   });
-
 });

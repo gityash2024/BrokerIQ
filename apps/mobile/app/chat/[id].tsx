@@ -145,7 +145,16 @@ export function NativeChatThread({ id, name, embedded = false }: { id: string; n
             }}
           />
         )}
-        {!q.data?.conversation?.blockedAt && <NativeInboxAssist key={id} id={id} text={text} onChange={setText} disabled={sending} leadId={isBroker?q.data?.conversation.leadId??undefined:undefined} />}
+        {!q.data?.conversation?.blockedAt && (
+          <NativeInboxAssist
+            key={id}
+            id={id}
+            text={text}
+            onChange={setText}
+            disabled={sending}
+            leadId={isBroker ? (q.data?.conversation.leadId ?? undefined) : undefined}
+          />
+        )}
         {q.data?.conversation?.blockedAt ? (
           <Txt color="muted" style={{ textAlign: 'center', padding: 14, borderTopWidth: 1, borderColor: c.line }}>
             यह chat BrokerIQ team ने बंद कर दी है।

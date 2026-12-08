@@ -9,11 +9,15 @@ jest.mock('expo-image', () => ({ Image: (props: any) => require('react').createE
 jest.mock('expo-audio', () => ({ useAudioPlayer: () => ({}), useAudioPlayerStatus: () => ({}) }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => ({}), VideoView: () => null }));
 jest.mock('expo-router', () => ({ useFocusEffect: (callback: any) => require('react').useEffect(callback, [callback]) }));
-jest.mock('@/lib/api', () => ({ API_URL: 'https://api.brokeriq.test/api', authStore: { get: () => ({ accessToken: 'local-test-token' }) }, captureAccountContext: () => ({ scope: 'org-a' }) }));
+jest.mock('@/lib/api', () => ({
+  API_URL: 'https://api.brokeriq.test/api',
+  authStore: { get: () => ({ accessToken: 'local-test-token' }) },
+  captureAccountContext: () => ({ scope: 'org-a' }),
+}));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'broker-a', role: 'BROKER_ADMIN', organization: { id: 'org-a' } } }) }));
 jest.mock('@/lib/theme', () => ({ fonts: { body: 'Montserrat' }, useTheme: () => ({ c: { fg: '#191332', line: '#D6D0E8' } }) }));
 jest.mock('@/ui', () => ({
-  Sheet: (props: any) => props.open ? require('react').createElement('Sheet', props, props.children) : null,
+  Sheet: (props: any) => (props.open ? require('react').createElement('Sheet', props, props.children) : null),
   Txt: (props: any) => require('react').createElement(require('react-native').Text, props, props.children),
   PressableScale: (props: any) => require('react').createElement(require('react-native').Pressable, props, props.children),
 }));
@@ -22,7 +26,9 @@ afterEach(() => act(() => tree?.unmount()));
 
 it('keeps quick reply text visible and tappable in a shrinking keyboard layout', () => {
   const select = jest.fn();
-  act(() => { tree = create(<InboxQuickReplies onSelect={select} />); });
+  act(() => {
+    tree = create(<InboxQuickReplies onSelect={select} />);
+  });
   const rail = tree.root.findByType(ScrollView);
   expect(StyleSheet.flatten(rail.props.style)).toMatchObject({ flexShrink: 0, minHeight: 52 });
   expect(StyleSheet.flatten(rail.props.style).maxHeight).toBeUndefined();
@@ -39,9 +45,14 @@ it('keeps quick reply text visible and tappable in a shrinking keyboard layout',
   }
 });
 it('renders private images inline, keeps credentials in headers and enlarges on tap', () => {
-  act(() => { tree = create(<InboxMessageMedia uri="/media/f/whatsappattachment/org/photo" type="IMAGE" outgoing={false} onOpen={jest.fn()} />); });
+  act(() => {
+    tree = create(<InboxMessageMedia uri="/media/f/whatsappattachment/org/photo" type="IMAGE" outgoing={false} onOpen={jest.fn()} />);
+  });
   const image = tree.root.findByType('ExpoImage');
-  expect(image.props.source).toEqual({ uri: 'https://api.brokeriq.test/api/media/f/whatsappattachment/org/photo', headers: { Authorization: 'Bearer local-test-token' } });
+  expect(image.props.source).toEqual({
+    uri: 'https://api.brokeriq.test/api/media/f/whatsappattachment/org/photo',
+    headers: { Authorization: 'Bearer local-test-token' },
+  });
   expect(image.props.cachePolicy).toBe('none');
   expect(image.props.source.uri).not.toContain('token');
   act(() => tree.root.findByProps({ accessibilityLabel: 'View image attachment' }).props.onPress());
@@ -49,7 +60,9 @@ it('renders private images inline, keeps credentials in headers and enlarges on 
 });
 it('offers retry and the existing attachment opener when a preview fails', () => {
   const open = jest.fn();
-  act(() => { tree = create(<InboxMessageMedia uri="/media/f/chat/org/photo" type="IMAGE" outgoing={false} onOpen={open} />); });
+  act(() => {
+    tree = create(<InboxMessageMedia uri="/media/f/chat/org/photo" type="IMAGE" outgoing={false} onOpen={open} />);
+  });
   act(() => tree.root.findByType('ExpoImage').props.onError());
   expect(tree.root.findAllByType('ExpoImage')).toHaveLength(0);
   act(() => tree.root.findByProps({ accessibilityLabel: 'Open image attachment' }).props.onPress());
@@ -62,7 +75,9 @@ it('never attaches bearer headers to provider URLs and opens documents in the ch
   expect(inboxMediaSource('/media/f/chat/org/photo')).toBeNull();
   expect(inboxMediaSource('javascript:alert(1)', 'secret')).toBeNull();
   const open = jest.fn();
-  act(() => { tree = create(<InboxMessageMedia uri="https://provider.test/file.pdf" type="DOCUMENT" outgoing onOpen={open} />); });
+  act(() => {
+    tree = create(<InboxMessageMedia uri="https://provider.test/file.pdf" type="DOCUMENT" outgoing onOpen={open} />);
+  });
   act(() => tree.root.findByProps({ accessibilityLabel: 'Document attachment' }).props.onPress());
   expect(open).not.toHaveBeenCalled();
   expect(tree.root.findAllByType('Sheet')).toHaveLength(1);

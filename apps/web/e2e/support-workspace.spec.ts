@@ -10,7 +10,8 @@ test('Support can handle tickets without entering another administrator workspac
   expect(registered.status()).toBe(201);
   const customer = await registered.json();
   const role = await request.patch(API + '/admin/users/' + customer.user.id, {
-    headers: { Authorization: 'Bearer ' + browserAdminSession().accessToken }, data: { role: 'SUPPORT' },
+    headers: { Authorization: 'Bearer ' + browserAdminSession().accessToken },
+    data: { role: 'SUPPORT' },
   });
   expect(role.status()).toBe(200);
   const login = await request.post(API + '/auth/login', { data: { email, password } });
@@ -18,7 +19,9 @@ test('Support can handle tickets without entering another administrator workspac
   const session = await login.json();
   expect(session.user.role).toBe('SUPPORT');
   const subject = 'Support verification ' + randomUUID();
-  const ticket = await request.post(API + '/public/contact', { data: { name: 'Browser support fixture', subject, message: 'Verify ticket handling in the isolated test database.' } });
+  const ticket = await request.post(API + '/public/contact', {
+    data: { name: 'Browser support fixture', subject, message: 'Verify ticket handling in the isolated test database.' },
+  });
   expect(ticket.status()).toBe(201);
   const id = (await ticket.json()).id;
   const forbiddenRequests: string[] = [];

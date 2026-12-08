@@ -61,8 +61,14 @@ test('overview opens Available inventory with all chosen transaction/category/co
 });
 test('sector multi-selection matches complete sector names and retains physical filters on drilldown', async () => {
   const { inventoryOverviewTarget, inventoryOverviewQuery } = await import('../inventory-overview');
-  assert.deepEqual(inventoryOverviewSectors(data, { sectors: ['45', 'Sector 57'] }).map((sector) => sector.count), [6, 4]);
+  assert.deepEqual(
+    inventoryOverviewSectors(data, { sectors: ['45', 'Sector 57'] }).map((sector) => sector.count),
+    [6, 4],
+  );
   assert.deepEqual(inventoryOverviewSectors(data, { sectors: ['Sector 4'] }), []);
-  assert.deepEqual(inventoryOverviewQuery({ sectors: ['45'], propertyType: 'APARTMENT', furnishing: 'FULLY_FURNISHED', minArea: '800', maxArea: '1200', areaUnit: 'SQ_FT' }), { propertyType: 'APARTMENT', furnishing: 'FULLY_FURNISHED', minArea: '800', maxArea: '1200', areaUnit: 'SQ_FT' });
+  assert.deepEqual(
+    inventoryOverviewQuery({ sectors: ['45'], propertyType: 'APARTMENT', furnishing: 'FULLY_FURNISHED', minArea: '800', maxArea: '1200', areaUnit: 'SQ_FT' }),
+    { propertyType: 'APARTMENT', furnishing: 'FULLY_FURNISHED', minArea: '800', maxArea: '1200', areaUnit: 'SQ_FT' },
+  );
   assert.equal(inventoryOverviewTarget('Sector 45', { floor: '1', minBudget: '30000', maxArea: '1200' }).floor, '1');
 });

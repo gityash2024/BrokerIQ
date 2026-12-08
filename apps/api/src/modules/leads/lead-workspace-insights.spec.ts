@@ -1,5 +1,13 @@
 import { leadWorkspaceInsights } from './lead-workspace-insights';
-const lead = { name: 'Test', stage: 'NEW', score: 41, temperature: 'WARM', activities: [], visits: [], requirement: { purpose: 'SALE', bedrooms: [2], maxBudget: 8000000 } };
+const lead = {
+  name: 'Test',
+  stage: 'NEW',
+  score: 41,
+  temperature: 'WARM',
+  activities: [],
+  visits: [],
+  requirement: { purpose: 'SALE', bedrooms: [2], maxBudget: 8000000 },
+};
 it('summarises real CRM facts without inventing availability or replacing the rule-based score', () => {
   const out = leadWorkspaceInsights(lead);
   expect(out.mode).toBe('workspace');

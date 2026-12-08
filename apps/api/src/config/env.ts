@@ -32,8 +32,14 @@ const envSchema = z.object({
   MEDIA_ROOT: z.string().optional(),
   PROPERTY_VIDEO_FFMPEG: z.string().min(1).optional(),
   PROPERTY_VIDEO_FFPROBE: z.string().min(1).optional(),
-  CONNECT_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
-  CONNECT_WHATSAPP_CUTOVER: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  CONNECT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  CONNECT_WHATSAPP_CUTOVER: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   CONNECT_APK_URL: z.url({ protocol: /^https$/ }).optional(),
   CONNECT_APK_PATH: z.string().startsWith('/').optional(),
   CONNECT_APK_VERSION: z.coerce.number().int().positive().default(1),
@@ -41,7 +47,17 @@ const envSchema = z.object({
   CONNECT_WHISPER_PYTHON: z.string().min(1).default('python3'),
   SUPER_ADMIN_EMAIL: z.string().email().optional(),
   /** Comma-separated additional Super Admin emails. Credentials are provisioned from existing matching users when possible. */
-  SUPER_ADMIN_EMAILS: z.string().refine((value) => value.split(',').filter((email) => email.trim()).every((email) => z.email().safeParse(email.trim()).success), 'Use comma-separated valid email addresses').optional(),
+  SUPER_ADMIN_EMAILS: z
+    .string()
+    .refine(
+      (value) =>
+        value
+          .split(',')
+          .filter((email) => email.trim())
+          .every((email) => z.email().safeParse(email.trim()).success),
+      'Use comma-separated valid email addresses',
+    )
+    .optional(),
   SUPER_ADMIN_PASSWORD: z.string().min(8).optional(),
   SUPER_ADMIN_NAME: z.string().default('Super Admin'),
   JOBS_ENABLED: z

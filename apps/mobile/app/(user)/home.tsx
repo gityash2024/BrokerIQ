@@ -53,16 +53,24 @@ function Hero({ s }: { s: any }) {
             <Txt v="caption" color="rgba(255,255,255,0.7)">
               {user ? `नमस्ते, ${user.name.split(' ')[0]} 👋` : `${app.city} में आपका स्वागत है`}
             </Txt>
-            <Row gap={8}><Image source={require('../../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} /><Txt v="h2" color="white">{app.siteName}</Txt></Row>
+            <Row gap={8}>
+              <Image source={require('../../assets/splash-logo.png')} style={{ width: 28, height: 28, borderRadius: 7 }} />
+              <Txt v="h2" color="white">
+                {app.siteName}
+              </Txt>
+            </Row>
           </View>
-          <Row gap={4}><NativeProductTour iconColor="#fff" /><IconBtn
-            accessibilityLabel="Notifications"
-            onPress={() => router.push(user ? '/notifications' : '/login')}
-            badge={notif.data?.unreadCount}
-            style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
-          >
-            <Bell size={20} color="#fff" />
-          </IconBtn></Row>
+          <Row gap={4}>
+            <NativeProductTour iconColor="#fff" />
+            <IconBtn
+              accessibilityLabel="Notifications"
+              onPress={() => router.push(user ? '/notifications' : '/login')}
+              badge={notif.data?.unreadCount}
+              style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+            >
+              <Bell size={20} color="#fff" />
+            </IconBtn>
+          </Row>
         </Row>
         <Animated.View entering={FadeInDown.duration(500)}>
           <Txt v="display" color="white" style={{ marginTop: 16 }}>

@@ -35,9 +35,14 @@ const scaled = (amount: string, suffix?: string) =>
 export function captureLocalities(text: string) {
   text = text.normalize('NFKC');
   const result: string[] = [];
-  for (const m of text.matchAll(/(?:\b(?:sector|sec\.?|s-)|(?<![\p{L}\p{M}])सेक्टर)\s*[-:]?\s*(\d{1,3}(?:\s*[a-z])?(?:\s*[,&/]\s*\d{1,3}(?:\s*[a-z])?)*)\b/giu)) {
+  for (const m of text.matchAll(
+    /(?:\b(?:sector|sec\.?|s-)|(?<![\p{L}\p{M}])सेक्टर)\s*[-:]?\s*(\d{1,3}(?:\s*[a-z])?(?:\s*[,&/]\s*\d{1,3}(?:\s*[a-z])?)*)\b/giu,
+  )) {
     for (const item of m[1].split(/[,&/]/)) {
-      const sector = item.replace(/\s+/g, '').toUpperCase().replace(/^0+(?=\d)/, '');
+      const sector = item
+        .replace(/\s+/g, '')
+        .toUpperCase()
+        .replace(/^0+(?=\d)/, '');
       result.push(`Sector ${sector}`);
     }
   }
@@ -45,8 +50,7 @@ export function captureLocalities(text: string) {
   const phaseNumber = (n: string) => roman[n.toUpperCase()] ?? n;
   for (const m of text.matchAll(/\bsushant\s+lok[\s-]*(III|II|I|[123])\b/gi)) result.push(`Sushant Lok ${phaseNumber(m[1])}`);
   for (const m of text.matchAll(/\bsouth\s*city[\s-]*([12])\b/gi)) result.push(`South City ${m[1]}`);
-  for (const m of text.matchAll(/\bdlf\s+(?:city\s+)?(?:phase|ph\.?)\s*[-:]?\s*(IV|III|II|V|I|[1-5])\b/gi))
-    result.push(`DLF Phase ${phaseNumber(m[1])}`);
+  for (const m of text.matchAll(/\bdlf\s+(?:city\s+)?(?:phase|ph\.?)\s*[-:]?\s*(IV|III|II|V|I|[1-5])\b/gi)) result.push(`DLF Phase ${phaseNumber(m[1])}`);
   for (const m of text.matchAll(/\budyog\s+vihar(?:\s+(?:phase|ph\.?)\s*[-:]?\s*(VI|IV|III|II|V|I|[1-6]))?\b/gi))
     result.push(`Udyog Vihar${m[1] ? ` Phase ${phaseNumber(m[1])}` : ''}`);
   for (const m of text.matchAll(/\b(wazirabad|mohyal\s+colony|saraswati\s+kunj)\b/gi)) result.push(m[1].replace(/\s+/g, ' '));
@@ -98,7 +102,10 @@ function numberedOfferRows(text: string): { purpose: 'SALE' | 'RENT'; rows: stri
 
 /** Explicit project headings may scope a list of independent unit rows. */
 function projectOfferRows(text: string): string[] | null {
-  const lines = text.split(/\r?\n/).map((line) => line.trim().replace(/^[\s*•▪🏠📍]+|[\s*]+$/gu, '')).filter(Boolean);
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[\s*•▪🏠📍]+|[\s*]+$/gu, ''))
+    .filter(Boolean);
   const offer = /^(?:properties\s+)?(?:available\s+)?for\s+(sale|rent)[:.!]*$/i.exec(lines[0] ?? '');
   if (!offer || lines.length > 110) return null;
   const purpose = offer[1].toLowerCase();
@@ -119,9 +126,16 @@ function projectOfferRows(text: string): string[] | null {
       continue;
     }
     const amount = price.exec(line);
-    if (!project || !unit.test(line) || !amount || !amount[2] ||
+    if (
+      !project ||
+      !unit.test(line) ||
+      !amount ||
+      !amount[2] ||
       /\b(?:or|to|sold|rented|required|requirement|wanted|sale|resale|lease|premium|booking|deposit)\b|\/\s*month/i.test(line) ||
-      (purpose === 'sale' && /\brent\b/i.test(line)) || captureLocalities(line).length) return null;
+      (purpose === 'sale' && /\brent\b/i.test(line)) ||
+      captureLocalities(line).length
+    )
+      return null;
     const label = purpose === 'rent' ? 'Rent' : 'Asking';
     rows.push(`For ${purpose}\n${project}\n${line.slice(0, amount.index).trim()}\n${label} ${amount[1]}${amount[2]}`);
     unitsInProject += 1;
@@ -144,7 +158,9 @@ export function extractCapture(text: string): CapturedEntity[] {
     ];
   }
   const blocks =
-    numberedOffers?.rows ?? projectOfferRows(normalized) ?? normalized.split(/\n\s*\n(?=\s*[🔥⭐🌟🏠🌿]*\s*[^\n]{0,90}(?:sector|sec\s*[-:]?\d|for\s+(?:sale|rent)))/iu).filter((b) => b.trim());
+    numberedOffers?.rows ??
+    projectOfferRows(normalized) ??
+    normalized.split(/\n\s*\n(?=\s*[🔥⭐🌟🏠🌿]*\s*[^\n]{0,90}(?:sector|sec\s*[-:]?\d|for\s+(?:sale|rent)))/iu).filter((b) => b.trim());
   return blocks.map((raw): CapturedEntity => {
     // Group exports include recruiting posts with “Requirement” and salary ranges.
     // They are source evidence, not a customer's property demand or budget.
@@ -163,8 +179,7 @@ export function extractCapture(text: string): CapturedEntity[] {
     const hasRequirement = /requirement|required|looking\s+for|चाहिए|ज़रूरत|जरूरत/i.test(raw);
     // "Required ... for rent" is a demand, not two contradictory records.
     // An explicit "available for ..." section alongside a demand still needs splitting.
-    const hasSupply = /available\s+(?:for\s+)?(?:sale|rent|lease)\b/i.test(raw) ||
-      (!hasRequirement && /for\s+(?:sale|rent|lease)\b/i.test(raw));
+    const hasSupply = /available\s+(?:for\s+)?(?:sale|rent|lease)\b/i.test(raw) || (!hasRequirement && /for\s+(?:sale|rent|lease)\b/i.test(raw));
     const roomMentions = [...raw.matchAll(/(?<![\d.])\b\d{1,2}(?:\.\d+)?\s*(?:BHK|RK|br(?:\+sq)?|bed(?:room)?s?)\b/gi)];
     const sizeMentions = [...raw.matchAll(/\b\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*ft\.?|sqft|sq\.?\s*yd\.?|acre?s?|hectare?s?)\b/gi)];
     // OCR of columns or several chat bubbles can interleave unrelated facts. Never
@@ -190,8 +205,8 @@ export function extractCapture(text: string): CapturedEntity[] {
         : /unfurnished|\bunf\b/i.test(raw)
           ? 'UNFURNISHED'
           : null;
-    const sale = /\b(?:sale|resale|sell)\b|सेल|बिक्री/i.test(raw) ||
-      (hasRequirement && /\b(?:for\s+purchase|(?:required|looking\s+for)\s+to\s+buy)\b/i.test(raw));
+    const sale =
+      /\b(?:sale|resale|sell)\b|सेल|बिक्री/i.test(raw) || (hasRequirement && /\b(?:for\s+purchase|(?:required|looking\s+for)\s+to\s+buy)\b/i.test(raw));
     const rentIntent = /\b(?:rent|rental)\b|\b(?:for\s+lease|available\s+to\s+lease)\b|किराया|रेंट/i.test(raw);
     const purpose = numberedOffers?.purpose ?? (sale ? 'SALE' : rentIntent ? 'RENT' : null);
     const category = /\bacre|एकड़|\bland\b|जमीन/i.test(raw)

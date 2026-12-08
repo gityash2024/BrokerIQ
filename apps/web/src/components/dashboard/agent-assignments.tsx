@@ -89,7 +89,9 @@ export function AgentAssignments() {
                           {rows.map(({ id, name, counts }) => (
                             <tr key={id} className="border-t border-line">
                               <th scope="row" className="px-3 py-2 font-medium">
-                                <Button variant="link" aria-label={`Open assignments for ${name}`} onClick={() => openAssignments(id)}>{name}</Button>
+                                <Button variant="link" aria-label={`Open assignments for ${name}`} onClick={() => openAssignments(id)}>
+                                  {name}
+                                </Button>
                               </th>
                               {columns.map(({ key }) => (
                                 <td key={key} className="px-3 py-2 text-right tabular-nums">

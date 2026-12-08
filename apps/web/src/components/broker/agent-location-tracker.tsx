@@ -10,8 +10,9 @@ import { startShiftLocationPolling } from '@/lib/shift-location-poller';
 export function AgentLocationTracker() {
   const { user } = useAuth();
   const lastSentRef = useRef(0);
-  const canTrack = !!user && (['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role) ||
-    (user.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'time_logging', 'create')));
+  const canTrack =
+    !!user &&
+    (['BROKER_AGENT', 'BROKER_ADMIN'].includes(user.role) || (user.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'time_logging', 'create')));
   const status = useQuery({
     queryKey: ['time-logging-status', user?.id],
     queryFn: () => api<{ activeShift: { id: string; status: string; pauseReason?: string } | null }>('/time-logging/status'),

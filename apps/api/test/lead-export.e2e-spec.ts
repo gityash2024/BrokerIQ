@@ -22,7 +22,13 @@ describe('Lead filters and complete scoped CSV (real PostgreSQL)', () => {
     db = app.get(PrismaService);
     orgId = (await db.organization.create({ data: { name: 'Lead export fixture', slug: 'lead-export-' + uid } })).id;
     const actor = await db.user.create({
-      data: { organizationId: orgId, role: 'BROKER_AGENT', name: 'Export Agent', email: 'lead-export-' + uid + '@e2e.test', delegatedPermissions: [ROLE_PERMISSIONS_MARKER, ...defaultRoleModuleGrants(undefined, 'BROKER_AGENT'), 'leads:export'] },
+      data: {
+        organizationId: orgId,
+        role: 'BROKER_AGENT',
+        name: 'Export Agent',
+        email: 'lead-export-' + uid + '@e2e.test',
+        delegatedPermissions: [ROLE_PERMISSIONS_MARKER, ...defaultRoleModuleGrants(undefined, 'BROKER_AGENT'), 'leads:export'],
+      },
       include: { organization: true },
     });
     agentId = actor.id;

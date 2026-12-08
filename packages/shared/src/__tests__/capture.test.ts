@@ -5,7 +5,10 @@ import { ledgerMatch, inventoryInputSchema, prepareInventoryEditorInput, offered
 
 test('printed named localities retain phase numbers and hyphens without looking up a project location', () => {
   assert.deepEqual(captureLocalities('SUSHANT LOK-1, Udyog Vihar Phase 5, DLF City Phase-II and South City-2'), [
-    'Sushant Lok 1', 'South City 2', 'DLF Phase 2', 'Udyog Vihar Phase 5',
+    'Sushant Lok 1',
+    'South City 2',
+    'DLF Phase 2',
+    'Udyog Vihar Phase 5',
   ]);
   assert.deepEqual(captureLocalities('Smartworld Gems-89 and M3M Capital113'), []);
 });
@@ -277,7 +280,11 @@ test('project offer lists keep each unit price and sector under its own project 
   );
   assert.deepEqual(
     rows.map(({ inventory }) => [inventory?.sector, inventory?.bhk, inventory?.area, inventory?.monthlyRent]),
-    [['Sector 63A', 2, 1250, 45000], ['Sector 63A', 3, 1600, 60000], ['Sector 88B', 2, 1100, 35000]],
+    [
+      ['Sector 63A', 2, 1250, 45000],
+      ['Sector 63A', 3, 1600, 60000],
+      ['Sector 88B', 2, 1100, 35000],
+    ],
   );
   assert.ok(rows.every(({ inventory }) => inventory?.verificationStatus === 'NEEDS_REVIEW'));
 });

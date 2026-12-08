@@ -182,16 +182,26 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </Txt>
         </View>
       )}
-
     </NativeCard>
   );
-  return <>
-    <Button title={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'} variant="secondary" size="sm" onPress={() => setPanelOpen(true)} />
-    <Sheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Owner management">{content}</Sheet>
+  return (
+    <>
+      <Button
+        title={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'}
+        variant="secondary"
+        size="sm"
+        onPress={() => setPanelOpen(true)}
+      />
+      <Sheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Owner management">
+        {content}
+      </Sheet>
       <Sheet
         open={editing}
         onClose={() => {
-          if (!busy) { setEditing(false); setPanelOpen(true); }
+          if (!busy) {
+            setEditing(false);
+            setPanelOpen(true);
+          }
         }}
         title="Manage owner"
         footer={<Button title="Save owner" loading={busy} disabled={candidate === (info.data?.owner?.id ?? null)} onPress={() => void link()} />}
@@ -215,5 +225,6 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
           </Txt>
         )}
       </Sheet>
-  </>;
+    </>
+  );
 }

@@ -77,7 +77,13 @@ describe('Production agent/firm record boundaries', () => {
       data: { organizationId: org, name: 'Contact edit', phone: '+919700008802', stage: 'CONTACTED', tags: ['keep'], email: 'preserve@e2e.test' },
     });
     const user = await db.user.create({
-      data: { organizationId: org, role: 'SUB_BROKER_ADMIN', name: 'Lead editor', email: 'lead-editor.' + uid + '@e2e.test', delegatedPermissions: ['leads:view', 'leads:edit'] },
+      data: {
+        organizationId: org,
+        role: 'SUB_BROKER_ADMIN',
+        name: 'Lead editor',
+        email: 'lead-editor.' + uid + '@e2e.test',
+        delegatedPermissions: ['leads:view', 'leads:edit'],
+      },
       include: { organization: true },
     });
     const login = await app.get(AuthService).issue(user);

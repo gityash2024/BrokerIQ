@@ -73,7 +73,13 @@ export default function InvitePage() {
                 <Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
               </Field>
               <Field label="Role" hint="Admin: billing, connectors, automations, पूरी team की leads। Agent: सिर्फ़ अपनी assigned leads।">
-                <Select value={f.role} onChange={(e) => { setF({ ...f, role: e.target.value }); setPermissions(null); }}>
+                <Select
+                  value={f.role}
+                  onChange={(e) => {
+                    setF({ ...f, role: e.target.value });
+                    setPermissions(null);
+                  }}
+                >
                   <option value="BROKER_AGENT">Agent</option>
                   <option value="BROKER_ADMIN">Admin</option>
                   <option value="SUB_BROKER_ADMIN">Sub-Broker Admin</option>

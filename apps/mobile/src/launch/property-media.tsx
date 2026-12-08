@@ -171,7 +171,7 @@ export function NativePropertyMedia({
       const result = await api<PropertyVideoStatus>(`/media/property-video/${id}`, { ownerContext });
       if (result.state === 'READY' || result.state === 'SAVED') {
         attachedFrames.current.clear();
-        const frames = result.state === 'SAVED' ? result.urls ?? [] : result.frames;
+        const frames = result.state === 'SAVED' ? (result.urls ?? []) : result.frames;
         if (!frames.length) throw new Error('No photos are available in this extraction. Discard it and choose another video.');
         const selectedFrames = result.state === 'SAVED' ? frames : frames.slice(0, 50 - photos.length);
         setExtraction({ id, result: { ...result, frames }, selected: selectedFrames.map((_, index) => index) });
@@ -193,8 +193,12 @@ export function NativePropertyMedia({
     setError('');
     try {
       setUnfinished(await api<UnfinishedPropertyVideo[]>('/media/property-video', { ownerContext }));
-    } catch (cause) { setError(errorMessage(cause)); }
-    finally { running.current = false; setPending(false); }
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      running.current = false;
+      setPending(false);
+    }
   }
 
   async function recoverExtraction(row: UnfinishedPropertyVideo, discard: boolean) {
@@ -212,8 +216,13 @@ export function NativePropertyMedia({
         if (row.state === 'AWAITING_UPLOAD' || row.state === 'PROCESSING') await api(`/media/property-video/${row.id}/start`, { method: 'POST', ownerContext });
         await pollExtraction(row.id, ownerContext);
       }
-    } catch (cause) { setError(errorMessage(cause)); }
-    finally { running.current = false; setPending(false); onUploading?.(false); }
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      running.current = false;
+      setPending(false);
+      onUploading?.(false);
+    }
   }
 
   if (extractionOnly && photos.length >= 50 && !extraction && !error) return null;
@@ -235,15 +244,31 @@ export function NativePropertyMedia({
           onPress={() => void extract()}
         />
       )}
-      {canExtract && !extraction && <Button title="Review unfinished extractions" variant="ghost" size="sm" disabled={disabled || pending} onPress={() => void reviewUnfinished()} />}
-      {unfinished && <View style={{ gap: 8 }}>
-        <Txt v="caption" color="muted">{unfinished.length ? 'Review photos before adding them to this property, or discard an unfinished extraction.' : 'No unfinished extractions.'}</Txt>
-        {unfinished.map((row, index) => <View key={row.id} style={{ gap: 6 }}>
-          <Txt v="caption">Extraction {index + 1} · {row.state.replaceAll('_', ' ').toLowerCase()}</Txt>
-          <Button title={`Review extraction ${index + 1}`} size="sm" disabled={pending} onPress={() => void recoverExtraction(row, false)} />
-          <Button title={`Discard extraction ${index + 1}`} variant="secondary" size="sm" disabled={pending} onPress={() => void recoverExtraction(row, true)} />
-        </View>)}
-      </View>}
+      {canExtract && !extraction && (
+        <Button title="Review unfinished extractions" variant="ghost" size="sm" disabled={disabled || pending} onPress={() => void reviewUnfinished()} />
+      )}
+      {unfinished && (
+        <View style={{ gap: 8 }}>
+          <Txt v="caption" color="muted">
+            {unfinished.length ? 'Review photos before adding them to this property, or discard an unfinished extraction.' : 'No unfinished extractions.'}
+          </Txt>
+          {unfinished.map((row, index) => (
+            <View key={row.id} style={{ gap: 6 }}>
+              <Txt v="caption">
+                Extraction {index + 1} · {row.state.replaceAll('_', ' ').toLowerCase()}
+              </Txt>
+              <Button title={`Review extraction ${index + 1}`} size="sm" disabled={pending} onPress={() => void recoverExtraction(row, false)} />
+              <Button
+                title={`Discard extraction ${index + 1}`}
+                variant="secondary"
+                size="sm"
+                disabled={pending}
+                onPress={() => void recoverExtraction(row, true)}
+              />
+            </View>
+          ))}
+        </View>
+      )}
       {extraction && (
         <View style={{ gap: 8 }}>
           <Txt v="caption">

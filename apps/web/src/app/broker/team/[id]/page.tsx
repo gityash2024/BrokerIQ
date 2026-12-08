@@ -60,16 +60,15 @@ function Editor({ member }: { member: Member }) {
   );
   const cache = useQueryClient();
   const chatAccess = useApiMutation(
-    (enabled: boolean) => patch<{ enabled: boolean; previousUpdatedAt: string; updatedAt: string }>(`/broker/team/members/${member.id}/chat-access`, { enabled }),
+    (enabled: boolean) =>
+      patch<{ enabled: boolean; previousUpdatedAt: string; updatedAt: string }>(`/broker/team/members/${member.id}/chat-access`, { enabled }),
     {
       invalidate: [['team']],
       success: 'Chat access अपडेट हो गया',
       onSuccess: (result) => {
-        setBaseline((old) => old === result.previousUpdatedAt ? result.updatedAt : old);
+        setBaseline((old) => (old === result.previousUpdatedAt ? result.updatedAt : old));
         cache.setQueryData<{ member: Member }>(['team', 'member', user?.id, member.id], (old) =>
-          old && old.member.updatedAt <= result.updatedAt
-            ? { member: { ...old.member, agentChatEnabled: result.enabled, updatedAt: result.updatedAt } }
-            : old,
+          old && old.member.updatedAt <= result.updatedAt ? { member: { ...old.member, agentChatEnabled: result.enabled, updatedAt: result.updatedAt } } : old,
         );
       },
     },
@@ -78,7 +77,10 @@ function Editor({ member }: { member: Member }) {
   const remove = useApiMutation(() => del(`/broker/team/${member.id}`), {
     success: 'सदस्य टीम से हटाया गया',
     invalidate: [['team']],
-    onSuccess: () => { setAction(null); setRemoved(true); },
+    onSuccess: () => {
+      setAction(null);
+      setRemoved(true);
+    },
   });
   const owner = member.role === 'PROPERTY_OWNER';
   const canEdit = user?.role === 'BROKER_ADMIN' || user?.role === 'SUPER_ADMIN';
@@ -120,7 +122,10 @@ function Editor({ member }: { member: Member }) {
           </div>
           {user?.role === 'BROKER_ADMIN' && member.role === 'BROKER_AGENT' && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-3">
-              <div><h2 className="font-semibold">Chat access</h2><p className="text-sm text-muted">{chatEnabled ? 'Enabled' : 'Disabled'}</p></div>
+              <div>
+                <h2 className="font-semibold">Chat access</h2>
+                <p className="text-sm text-muted">{chatEnabled ? 'Enabled' : 'Disabled'}</p>
+              </div>
               <Button variant="secondary" loading={chatAccess.isPending} onClick={() => chatAccess.mutate(!chatEnabled)}>
                 {chatEnabled ? 'Remove Chat access' : 'Allow Chat access'}
               </Button>

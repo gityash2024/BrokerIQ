@@ -54,7 +54,6 @@ test('team renders real stats after assignee screens, creates and lists an invit
   expect(errors).toEqual([]);
 });
 
-
 test('Broker Admin invites a Sub-Broker Admin with one action and the browser uses the restricted session', async ({ page, request }) => {
   const broker = await createBrokerFixture(request);
   await page.goto('/login');

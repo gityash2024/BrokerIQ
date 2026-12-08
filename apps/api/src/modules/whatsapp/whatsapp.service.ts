@@ -26,11 +26,18 @@ export interface WaCreds {
   values: IntegrationValues;
 }
 
-const isWhatsAppOptOut = (message: string) => ['stop', 'unsubscribe', 'stop all', 'band', 'बंद', 'बंद करो']
-  .includes(message.trim().toLowerCase().replace(/[.!]+$/, ''));
+const isWhatsAppOptOut = (message: string) =>
+  ['stop', 'unsubscribe', 'stop all', 'band', 'बंद', 'बंद करो'].includes(
+    message
+      .trim()
+      .toLowerCase()
+      .replace(/[.!]+$/, ''),
+  );
 
 export class WhatsAppBillingException extends IntegrationFailedException {
-  constructor() { super('whatsapp', 'Meta needs an active payment method or funds. Review your firm’s Meta Billing workspace.'); }
+  constructor() {
+    super('whatsapp', 'Meta needs an active payment method or funds. Review your firm’s Meta Billing workspace.');
+  }
 }
 class UnmatchedWhatsAppReceiptError extends Error {}
 class OversizedWhatsAppMediaError extends Error {}
@@ -168,8 +175,14 @@ export class WhatsAppService {
       const linkedPhone = usage?.phone_numbers?.data?.find((p: { id: string }) => p.id === String(values.phoneNumberId));
       const phone = typeof linkedPhone?.display_phone_number === 'string' ? linkedPhone.display_phone_number.replace(/\D/g, '') : '';
       const analytics = usage?.analytics;
-      if (!phone || analytics?.granularity !== 'DAY' || !Array.isArray(analytics.phone_numbers) || !analytics.phone_numbers.includes(phone) ||
-          !Array.isArray(analytics.data_points)) return null;
+      if (
+        !phone ||
+        analytics?.granularity !== 'DAY' ||
+        !Array.isArray(analytics.phone_numbers) ||
+        !analytics.phone_numbers.includes(phone) ||
+        !Array.isArray(analytics.data_points)
+      )
+        return null;
       let providerUsage = 0;
       for (const point of analytics.data_points) {
         if (!Number.isSafeInteger(point?.sent) || point.sent < 0 || !Number.isSafeInteger(point?.delivered) || point.delivered < 0) return null;
@@ -196,8 +209,9 @@ export class WhatsAppService {
       if (first) this.uploadedMedia.delete(first);
     }
     this.uploadedMedia.set(cacheKey, { reuseUntil: Date.now() + 60 * 60_000, id: promise });
-    try { return { id: await promise }; }
-    catch (error) {
+    try {
+      return { id: await promise };
+    } catch (error) {
       if (this.uploadedMedia.get(cacheKey)?.id === promise) this.uploadedMedia.delete(cacheKey);
       throw error;
     }
@@ -210,10 +224,14 @@ export class WhatsAppService {
       contentType = 'image/jpeg';
     }
     const types: Record<string, Record<string, string>> = {
-      image: { 'image/jpeg': 'jpg' }, document: { 'application/pdf': 'pdf', 'text/plain': 'txt',
+      image: { 'image/jpeg': 'jpg' },
+      document: {
+        'application/pdf': 'pdf',
+        'text/plain': 'txt',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx' },
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+      },
       audio: { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/amr': 'amr' },
       video: { 'video/mp4': 'mp4', 'video/3gpp': '3gp' },
     };
@@ -224,8 +242,11 @@ export class WhatsAppService {
     data.append('messaging_product', 'whatsapp');
     data.append('file', new Blob([new Uint8Array(body)], { type: contentType }), 'attachment.' + extension);
     const response = await fetch(`${GRAPH}/${values.phoneNumberId}/media`, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
-      headers: { Authorization: 'Bearer ' + values.accessToken }, body: data,
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: 'Bearer ' + values.accessToken },
+      body: data,
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || typeof result.id !== 'string') throw new IntegrationFailedException('whatsapp', 'Meta rejected the attachment');
@@ -236,11 +257,15 @@ export class WhatsAppService {
     const allowance = await this.freeServiceAllowance(values, new Date());
     if (!allowance) return null;
     if (allowance === 'exempt') return Number.MAX_SAFE_INTEGER;
-    const attempts = await this.prisma.message.count({ where: {
-      direction: 'OUTBOUND', type: { in: ['TEXT', 'IMAGE', 'DOCUMENT', 'VIDEO', 'AUDIO'] },
-      createdAt: { gte: allowance.since }, conversation: { channel: 'WHATSAPP' },
-      OR: [{ conversation: { organizationId: orgId } }, { meta: { path: ['waAccountId'], equals: String(values.businessAccountId) } }],
-    } });
+    const attempts = await this.prisma.message.count({
+      where: {
+        direction: 'OUTBOUND',
+        type: { in: ['TEXT', 'IMAGE', 'DOCUMENT', 'VIDEO', 'AUDIO'] },
+        createdAt: { gte: allowance.since },
+        conversation: { channel: 'WHATSAPP' },
+        OR: [{ conversation: { organizationId: orgId } }, { meta: { path: ['waAccountId'], equals: String(values.businessAccountId) } }],
+      },
+    });
     return Math.max(0, META_FREE_SERVICE_LIMIT - allowance.providerUsage - attempts);
   }
 
@@ -272,19 +297,29 @@ export class WhatsAppService {
     if (opts.ownNumberOnly && creds.scope !== 'organization') throw new IntegrationNotConfiguredException('whatsapp', NOT_CONNECTED);
     const conv = await this.conversationFor(orgId, phone, { leadId: opts.leadId, name: opts.contactName });
     const freeOnly = opts.broadcast ? !opts.broadcast.allowMetaCharges : (await this.workflows.get(orgId)).freeOnly;
-    if (opts.broadcast && msg.type !== 'template' && (!conv.lastInboundAt || conv.lastInboundAt > new Date() ||
-      Date.now() - conv.lastInboundAt.valueOf() >= DAY_MS)) throw new WhatsAppWindowClosedException();
+    if (
+      opts.broadcast &&
+      msg.type !== 'template' &&
+      (!conv.lastInboundAt || conv.lastInboundAt > new Date() || Date.now() - conv.lastInboundAt.valueOf() >= DAY_MS)
+    )
+      throw new WhatsAppWindowClosedException();
     const freeOnlyError = () => {
       const draft = opts.storedBody || msg.type === 'template' ? undefined : msg.type === 'text' ? msg.text : [msg.caption, msg.url].filter(Boolean).join('\n');
-      return new AppException(HttpStatus.FORBIDDEN, ErrorCode.MESSAGING_FREE_ONLY,
-        'Free-only messaging: WhatsApp API cost could not be confirmed as ₹0.',
-        { draftUrl: opts.userId && !opts.storedBody ? whatsappLink(phone, draft) : undefined });
+      return new AppException(HttpStatus.FORBIDDEN, ErrorCode.MESSAGING_FREE_ONLY, 'Free-only messaging: WhatsApp API cost could not be confirmed as ₹0.', {
+        draftUrl: opts.userId && !opts.storedBody ? whatsappLink(phone, draft) : undefined,
+      });
     };
     let allowance: Awaited<ReturnType<WhatsAppService['freeServiceAllowance']>> = null;
     if (freeOnly) {
       const now = new Date();
-      if (msg.type === 'template' || creds.scope !== 'organization' || !conv.lastInboundAt ||
-          conv.lastInboundAt > now || now.getTime() - conv.lastInboundAt.getTime() >= DAY_MS) throw freeOnlyError();
+      if (
+        msg.type === 'template' ||
+        creds.scope !== 'organization' ||
+        !conv.lastInboundAt ||
+        conv.lastInboundAt > now ||
+        now.getTime() - conv.lastInboundAt.getTime() >= DAY_MS
+      )
+        throw freeOnlyError();
       if (opts.broadcast) {
         allowance = await this.freeServiceAllowance(creds.values, now);
         if (!allowance) throw freeOnlyError();
@@ -292,8 +327,12 @@ export class WhatsAppService {
         throw freeOnlyError();
       }
     }
-    const media = 'url' in msg ? await this.attachment(creds.values, msg.url, opts.userId, msg.type)
-      : msg.type === 'template' && msg.header ? await this.attachment(creds.values, msg.header.url, opts.userId, msg.header.type) : null;
+    const media =
+      'url' in msg
+        ? await this.attachment(creds.values, msg.url, opts.userId, msg.type)
+        : msg.type === 'template' && msg.header
+          ? await this.attachment(creds.values, msg.header.url, opts.userId, msg.header.type)
+          : null;
     const body =
       opts.storedBody ??
       (msg.type === 'text'
@@ -301,7 +340,18 @@ export class WhatsAppService {
         : msg.type === 'template'
           ? `[Template] ${msg.name}${msg.params.length ? `: ${msg.params.join(' | ')}` : ''}`
           : (msg.caption ?? ''));
-    const type: MessageType = msg.type === 'text' ? 'TEXT' : msg.type === 'template' ? 'TEMPLATE' : msg.type === 'image' ? 'IMAGE' : msg.type === 'video' ? 'VIDEO' : msg.type === 'audio' ? 'AUDIO' : 'DOCUMENT';
+    const type: MessageType =
+      msg.type === 'text'
+        ? 'TEXT'
+        : msg.type === 'template'
+          ? 'TEMPLATE'
+          : msg.type === 'image'
+            ? 'IMAGE'
+            : msg.type === 'video'
+              ? 'VIDEO'
+              : msg.type === 'audio'
+                ? 'AUDIO'
+                : 'DOCUMENT';
     const messageData: Prisma.MessageUncheckedCreateInput = {
       conversationId: conv.id,
       direction: 'OUTBOUND',
@@ -313,29 +363,26 @@ export class WhatsAppService {
       status: 'QUEUED',
       meta: { scope: creds.scope, ...(opts.meta ?? {}), waAccountId: String(creds.values.businessAccountId) } as Prisma.InputJsonValue,
     };
-    const record = allowance && allowance !== 'exempt'
-      ? await this.prisma.$transaction(async (tx) => {
-          const accountId = String(creds.values.businessAccountId);
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`wa-free-tier:${accountId}`}))`;
-          const attempts = await tx.message.count({
-            where: {
-              direction: 'OUTBOUND',
-              type: { in: ['TEXT', 'IMAGE', 'DOCUMENT', 'VIDEO', 'AUDIO'] },
-              createdAt: { gte: allowance.since },
-              conversation: { channel: 'WHATSAPP' },
-              OR: [
-                { conversation: { organizationId: orgId } },
-                { meta: { path: ['waAccountId'], equals: accountId } },
-              ],
-            },
-          });
-          if (allowance.providerUsage + attempts >= META_FREE_SERVICE_LIMIT) throw freeOnlyError();
-          return tx.message.create({ data: messageData });
-        })
-      : await this.prisma.message.create({ data: messageData });
+    const record =
+      allowance && allowance !== 'exempt'
+        ? await this.prisma.$transaction(async (tx) => {
+            const accountId = String(creds.values.businessAccountId);
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`wa-free-tier:${accountId}`}))`;
+            const attempts = await tx.message.count({
+              where: {
+                direction: 'OUTBOUND',
+                type: { in: ['TEXT', 'IMAGE', 'DOCUMENT', 'VIDEO', 'AUDIO'] },
+                createdAt: { gte: allowance.since },
+                conversation: { channel: 'WHATSAPP' },
+                OR: [{ conversation: { organizationId: orgId } }, { meta: { path: ['waAccountId'], equals: accountId } }],
+              },
+            });
+            if (allowance.providerUsage + attempts >= META_FREE_SERVICE_LIMIT) throw freeOnlyError();
+            return tx.message.create({ data: messageData });
+          })
+        : await this.prisma.message.create({ data: messageData });
     const payload: Record<string, unknown> = { to: phoneForWhatsApp(phone) };
-    if (msg.type === 'text')
-      Object.assign(payload, { type: 'text', text: { body: msg.text, preview_url: true } });
+    if (msg.type === 'text') Object.assign(payload, { type: 'text', text: { body: msg.text, preview_url: true } });
     else if (msg.type === 'template')
       Object.assign(payload, {
         type: 'template',
@@ -351,7 +398,10 @@ export class WhatsAppService {
     else {
       const isRendition = msg.type === 'image' && msg.url.startsWith(env().PUBLIC_API_URL.replace(/\/$/, '') + '/api/media/property-photo/');
       const url = isRendition ? msg.url + (msg.url.includes('?') ? '&' : '?') + 'format=jpeg' : msg.url;
-      Object.assign(payload, { type: msg.type, [msg.type]: { ...(isRendition ? { link: url } : media), ...(msg.type !== 'audio' && msg.caption ? { caption: msg.caption } : {}) } });
+      Object.assign(payload, {
+        type: msg.type,
+        [msg.type]: { ...(isRendition ? { link: url } : media), ...(msg.type !== 'audio' && msg.caption ? { caption: msg.caption } : {}) },
+      });
     }
 
     try {
@@ -441,7 +491,8 @@ export class WhatsAppService {
           const businessPhone = value.metadata?.display_phone_number;
           const contacts: any[] = value.contacts ?? [];
           const verifiedFirmNumber = !!featureNumber && String(featureNumber) === String(value.metadata?.phone_number_id);
-          for (const m of value.messages ?? []) await this.onInbound(target.orgId, m, contacts.find((c) => c.wa_id === m.from)?.profile?.name, businessPhone, verifiedFirmNumber);
+          for (const m of value.messages ?? [])
+            await this.onInbound(target.orgId, m, contacts.find((c) => c.wa_id === m.from)?.profile?.name, businessPhone, verifiedFirmNumber);
           for (const s of value.statuses ?? []) {
             try {
               await this.onStatus(s, target.orgId);
@@ -582,19 +633,21 @@ export class WhatsAppService {
     try {
       saved = await this.prisma.$transaction(async (tx) => {
         const message = await tx.message.create({
-        data: {
-          conversationId: conv.id,
-          direction: 'INBOUND',
-          type,
-          body: text,
-          mediaUrl,
-          status: 'RECEIVED',
-          externalId: m.id,
-          meta: { raw: m } as Prisma.InputJsonValue,
-        },
+          data: {
+            conversationId: conv.id,
+            direction: 'INBOUND',
+            type,
+            body: text,
+            mediaUrl,
+            status: 'RECEIVED',
+            externalId: m.id,
+            meta: { raw: m } as Prisma.InputJsonValue,
+          },
         });
         if (orgId && verifiedFirmNumber && !otpAsk && !leadId && (type === 'TEXT' || type === 'IMAGE')) {
-          await tx.job.create({ data: { type: surveyIntakeJob, payload: { orgId, organizationId: orgId, messageId: message.id }, key: surveyIntakeJob + ':' + message.id } });
+          await tx.job.create({
+            data: { type: surveyIntakeJob, payload: { orgId, organizationId: orgId, messageId: message.id }, key: surveyIntakeJob + ':' + message.id },
+          });
         }
         return message;
       });
@@ -625,7 +678,10 @@ export class WhatsAppService {
     this.events.emit('message.inbound', { conversationId: conv.id, orgId, leadId });
     if (orgId && otpAsk) this.events.emit('whatsapp.otp_request', { orgId, phone, code: otpAsk[1].toUpperCase() });
     if (orgId && isWhatsAppOptOut(text)) {
-      await this.prisma.whatsAppBroadcastContact.updateMany({ where: { organizationId: orgId, phone: phoneForWhatsApp(phone), optedOutAt: null }, data: { optedOutAt: new Date() } });
+      await this.prisma.whatsAppBroadcastContact.updateMany({
+        where: { organizationId: orgId, phone: phoneForWhatsApp(phone), optedOutAt: null },
+        data: { optedOutAt: new Date() },
+      });
     }
     if (orgId && leadId) await this.handleOptOut(orgId, leadId, phone, text).catch((e) => this.logger.warn(`opt-out: ${(e as Error).message}`));
   }
@@ -702,9 +758,16 @@ export class WhatsAppService {
         where: { id: msg.id },
         data: { status, error: status === 'FAILED' ? String(s.errors?.[0]?.title ?? 'Failed').slice(0, 500) : null },
       });
-      if ((status === 'DELIVERED' || status === 'READ') && msg.senderUserId && msg.conversation.leadId && (msg.type === 'IMAGE' || msg.body?.includes('https://'))) {
+      if (
+        (status === 'DELIVERED' || status === 'READ') &&
+        msg.senderUserId &&
+        msg.conversation.leadId &&
+        (msg.type === 'IMAGE' || msg.body?.includes('https://'))
+      ) {
         await tx.job.createMany({
-          data: [{ type: 'whatsapp.photo-stage', payload: { messageId: msg.id, orgId: msg.conversation.organizationId }, key: 'whatsapp-photo-stage:' + msg.id }],
+          data: [
+            { type: 'whatsapp.photo-stage', payload: { messageId: msg.id, orgId: msg.conversation.organizationId }, key: 'whatsapp-photo-stage:' + msg.id },
+          ],
           skipDuplicates: true,
         });
       }

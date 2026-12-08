@@ -48,10 +48,12 @@ describe('Stable device sessions without a device cap', () => {
   });
 
   it('a previously issued replacement challenge can still revoke only the selected device', async () => {
-    const challenge = app.get(JwtService).sign(
-      { sub: user.id, purpose: 'replace-device-session', sessionVersion: user.sessionVersion, nonce: uid, emailOtpVerified: true },
-      { secret: env().JWT_REFRESH_SECRET, expiresIn: '5m' },
-    );
+    const challenge = app
+      .get(JwtService)
+      .sign(
+        { sub: user.id, purpose: 'replace-device-session', sessionVersion: user.sessionVersion, nonce: uid, emailOtpVerified: true },
+        { secret: env().JWT_REFRESH_SECRET, expiresIn: '5m' },
+      );
     await request(app.getHttpServer()).get('/api/auth/me').auth(challenge, { type: 'bearer' }).expect(401);
     await request(app.getHttpServer()).post('/api/auth/sessions/replace').send({ challenge, sessionId: 'foreign-session' }).expect(409);
     expect(await activeCount(user.id)).toBe(8);

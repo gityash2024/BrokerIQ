@@ -30,7 +30,18 @@ export default async function Home() {
       galleries={productGalleries}
       apkUrl={release?.android.url}
       checksum={release?.android.sha256}
-      releaseUpdates={release ? { user: release.portals.publishedAt, broker: release.portals.publishedAt, android: release.android.publishedAt, androidBuiltAt: release.android.builtAt, androidVersion: release.android.version, androidBuild: release.android.versionCode } : undefined}
+      releaseUpdates={
+        release
+          ? {
+              user: release.portals.publishedAt,
+              broker: release.portals.publishedAt,
+              android: release.android.publishedAt,
+              androidBuiltAt: release.android.builtAt,
+              androidVersion: release.android.version,
+              androidBuild: release.android.versionCode,
+            }
+          : undefined
+      }
     />
   );
 }

@@ -40,7 +40,11 @@ export function InboxFolderBar({ state }: { state: InboxFoldersState }) {
         {chip('', 'All chats', data?.allCount || 0)}
         {chip('UNFILED', 'Unfiled', data?.unfiledCount || 0)}
         {data?.folders.map((folder) => chip(folder.id, folder.name, folder.count, folder.color))}
-        <button type="button" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10" onClick={() => setEditing(null)}>
+        <button
+          type="button"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10"
+          onClick={() => setEditing(null)}
+        >
           <FolderPlus className="size-4" aria-hidden="true" /> New folder
         </button>
       </div>
@@ -58,13 +62,23 @@ export function InboxFolderBar({ state }: { state: InboxFoldersState }) {
           {state.selecting ? <X className="size-4" aria-hidden="true" /> : <ListChecks className="size-4" aria-hidden="true" />}
           {state.selecting ? 'Cancel selection' : 'Select chats'}
         </button>
-        <button type="button" disabled={state.busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-semibold text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50" onClick={() => setManage(true)}>
+        <button
+          type="button"
+          disabled={state.busy}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-semibold text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+          onClick={() => setManage(true)}
+        >
           <FolderCog className="size-4" aria-hidden="true" /> Manage folders
         </button>
         {state.selecting && (
           <>
             <span>{state.selectedIds.length} selected</span>
-            <button type="button" disabled={state.busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-semibold text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50" onClick={state.selectLoaded}>
+            <button
+              type="button"
+              disabled={state.busy}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-semibold text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+              onClick={state.selectLoaded}
+            >
               <ListChecks className="size-4" aria-hidden="true" /> Select loaded chats
             </button>
             <Button size="sm" variant="secondary" disabled={state.busy || !state.selectedIds.length} onClick={() => setMoving(true)}>

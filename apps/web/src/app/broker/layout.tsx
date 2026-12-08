@@ -152,10 +152,10 @@ function Inner({ children }: { children: React.ReactNode }) {
                     : link.href === '/broker/inventory'
                       ? { activeQuery: { key: 'survey', value: '0', defaultValue: '0' } }
                       : link.href === '/broker/imports?target=INVENTORY'
-                    ? { activeQuery: { key: 'target', value: 'INVENTORY', defaultValue: '' } }
-                    : link.href === '/broker/imports'
-                      ? { activeQuery: { key: 'target', value: '', defaultValue: '' } }
-                      : {}),
+                        ? { activeQuery: { key: 'target', value: 'INVENTORY', defaultValue: '' } }
+                        : link.href === '/broker/imports'
+                          ? { activeQuery: { key: 'target', value: '', defaultValue: '' } }
+                          : {}),
                 }))
               : undefined,
         })),

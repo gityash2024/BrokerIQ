@@ -34,7 +34,8 @@ export function KycMedia({ src, alt, className }: { src: string; alt: string; cl
         {error}
       </p>
     );
-  if (!result || result.src !== src || result.scope !== scope) return <LoadingArtwork variant="media" className={className || 'h-52 w-full'} label="दस्तावेज़ खुल रहा है…" />;
+  if (!result || result.src !== src || result.scope !== scope)
+    return <LoadingArtwork variant="media" className={className || 'h-52 w-full'} label="दस्तावेज़ खुल रहा है…" />;
   return result.type === 'application/pdf' ? (
     <iframe src={result.url} title={alt} className={className || 'h-[65vh] w-full'} />
   ) : (

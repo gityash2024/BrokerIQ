@@ -16,7 +16,10 @@ export const pdfInventoryFields = z.object({
   monthlyRent: optionalNumber,
   availability: z.enum(['AVAILABLE', 'RENTED', 'UNKNOWN']).optional(),
   ownerName: optionalText,
-  contacts: z.array(z.string().regex(/^\+91[6-9]\d{9}$/)).max(8).optional(),
+  contacts: z
+    .array(z.string().regex(/^\+91[6-9]\d{9}$/))
+    .max(8)
+    .optional(),
   notes: z.string().trim().max(1000).nullable().optional(),
 });
 export const pdfInventoryUpdate = pdfInventoryFields.partial().extend({
@@ -99,14 +102,28 @@ export type PdfInventoryBatch = {
 };
 
 export const pdfInventoryFilterFields = [
-  ['search', 'Search address or owner'], ['locality', 'Locality'], ['sector', 'Sector'],
-  ['propertyType', 'Property type'], ['floor', 'Floor'], ['configuration', 'BHK / RK'],
-  ['furnishing', 'Furnishing'], ['minArea', 'Minimum area'], ['maxArea', 'Maximum area'],
-  ['minRent', 'Minimum rent'], ['maxRent', 'Maximum rent'],
+  ['search', 'Search address or owner'],
+  ['locality', 'Locality'],
+  ['sector', 'Sector'],
+  ['propertyType', 'Property type'],
+  ['floor', 'Floor'],
+  ['configuration', 'BHK / RK'],
+  ['furnishing', 'Furnishing'],
+  ['minArea', 'Minimum area'],
+  ['maxArea', 'Maximum area'],
+  ['minRent', 'Minimum rent'],
+  ['maxRent', 'Maximum rent'],
 ] as const;
 export const pdfInventoryEditableFields = [
-  ['locality', 'Locality'], ['sector', 'Sector'], ['address', 'Society / address'],
-  ['propertyType', 'Property type'], ['areaSqft', 'Area in sq ft'], ['floor', 'Floor'],
-  ['configuration', 'BHK / RK'], ['furnishing', 'Furnishing'], ['monthlyRent', 'Monthly rent'],
-  ['ownerName', 'Owner'], ['notes', 'Notes'],
+  ['locality', 'Locality'],
+  ['sector', 'Sector'],
+  ['address', 'Society / address'],
+  ['propertyType', 'Property type'],
+  ['areaSqft', 'Area in sq ft'],
+  ['floor', 'Floor'],
+  ['configuration', 'BHK / RK'],
+  ['furnishing', 'Furnishing'],
+  ['monthlyRent', 'Monthly rent'],
+  ['ownerName', 'Owner'],
+  ['notes', 'Notes'],
 ] as const;
