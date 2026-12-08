@@ -1,17 +1,19 @@
 # BrokerIQ completion progress
 
-Updated 2026-12-08T11:28:51+05:30 — Deals & Invoices local source and UI verification completed; preparing the exact review candidate. No new release deployed.
+Updated 2026-12-08T12:18:00+05:30 — Deals scoped candidate verified; broader regression/resource gates remain open. No new release deployed.
 
 
 ## Current module checkpoint — 8 December
 
-Deals & Invoices now includes versioned immutable documents, direct private-inventory linking, historical Half-access protection, scoped local draft recovery, verified receipt ledger/corrections, durable close recovery, delivery review,13-language UI and invoice PDFs. The user explicitly confirmed linked-invoice Half financial visibility/reporting while requiring Full for private text/contacts/evidence/sharing. Existing Admin/client payment links remain valid.
+Exact candidate `51a866f` in the separate `deals-review` checkout passes API build/typecheck,351 unit tests,52 Broker-first integration tests,44 legacy integration tests,62 native suites357tests,172shared tests,34Web form/storage checks,3native prebuild protection tests, ESLint with no errors and required formatting check. Web production build passes with the existing dynamic-manifest tracing warning. Specific unapproved Property/Sharing layout changes remain safely in the launch worktree.
 
-Current passing checks:41 API unit suites351tests; four Broker-first PostgreSQL suites52tests; three historical Growth/follow-up suites44tests;63 native suites361tests; shared172tests;20invoice-PDF cases.100financial sessions/2,100requests passed with50Half/50Full and no private leaks, duplicate writes or errors. Web32locale/state scenarios (52list renders plus six payment render checks), native12normal/large-font/Hindi/Urdu/dark captures, actual Web document upload/save/preview and actual Half Web/native controls are recorded locally. Checks are scoped; no physical-device/provider delivery claim.
+The user-confirmed linked-invoice Half policy retains financial amounts/status/plain reporting; contacts/private text/proof/PDF/public sharing require Full. Existing Admin/client payment tokens remain valid. Actual isolated Web captures verify this, plus document upload/save/authenticated preview and13locale/desktop/narrow renders.
 
-Final user screenshot approval, exact selected-commit candidate verification, signed APK/upgrade, applicable release/restore/live checks and the separate full-product two-hour soak remain release gates. Earlier rejected Property/Sharing layouts remain local work in progress and must not be shipped by the Deals candidate. Original reference screenshots/auth runners/image/PDF/UI-dump handoffs stay local because origin is public. Sanitized evidence metadata is versioned.
+**The module is not release-ready.** The broader47-browser regression found an Inbox composer bottom-clipping defect at390x500; a spacing-only repair retains all actions and its exact failing browser test now passes at1440x900/390x844/390x500. The run then hit local ENOSPC and is not accepted. Broader full-platform API tests also remain incomplete: the first clean harness omitted local media/HTTPS public-origin settings, and disk exhaustion interrupted the run. Those are not green results. The independent CRM soak ended at514rounds/~5635seconds when ENOSPC interrupted processes/checkpoint writes; the last raw RUNNING checkpoint is stale and does not certify two hours. Native cold-start Expo useLinking warning and resource-interrupted final matrix repeat remain recorded; separate Urdu captures passed without suppressing framework errors.
 
-The current public landing/staging manifest remains v2.3.91/Build132, commit f2dc373f05a451474b6b899281f6b1daf280d6e4. New module availability is not advertised. The local /updates page and landing history link display actual platform release metadata; the history recorder requires the reviewed pinned release and real active Web/API/APK verification before adding availability.
+Final screenshot approval, completed applicable regression/device/provider checks, a fresh signed APK/upgrade, pinned backup/restore/live smoke and actual module activation/release recording remain gates. User was asked to free10GB because repeated local resource exhaustion prevents safe remaining verification/APK work. Only stopped task-server regenerable caches were removed; source, uploads, evidence and existing APKs were preserved.
+
+The public landing/staging remains v2.3.91/Build132,commit f2dc373f05a451474b6b899281f6b1daf280d6e4. No new release or module availability is advertised. The local `/updates` page/history link uses actual platform release metadata; its recorder requires a reviewed pinned release and real active Web/API/APK verification.
 
 ## Current binding direction
 

@@ -1,0 +1,25 @@
+{
+  "financialSourceCommit": "51a866f2fac42f8ea70614fd69efa1d2193458e1",
+  "status": "SCOPED_VERIFIED_UI_REVIEW_BROADER_RELEASE_GATES_OPEN",
+  "latestAdditionalSourceChange": "Inbox short-height CSS repair tested at1440x900,390x844,390x500; no financial screen behavior change",
+  "screens": [
+    "web-deals-1440.png",
+    "web-invoices-1440.png",
+    "native-deals-en-360-1.png",
+    "native-invoices-en-360-1.png",
+    "native-payments-en-360-1.png",
+    "web-invoice-half-payments-390.png"
+  ],
+  "testData": "ISOLATED_HTTP_REGRESSION_FIXTURES_NOT_LIVE_BUSINESS_DATA",
+  "appDefaultDataSeedAdded": false,
+  "deployed": false,
+  "publicBuild": 132,
+  "rawScreenshotsCommitted": false,
+  "blockedGates": [
+    "full browser/API regression acceptance",
+    "uninterrupted 2hCRM soak",
+    "fresh signed APK/upgrade and physical acceptance",
+    "final revision UI approval and pinned release/backup/live checks"
+  ],
+  "resource": "Local disk needs10GBfree before remaining heavy checks and signed packaging"
+}

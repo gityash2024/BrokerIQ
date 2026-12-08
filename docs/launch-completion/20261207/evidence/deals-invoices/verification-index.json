@@ -13,8 +13,8 @@
     "mode": "BROKER_FIRST_TRUE"
   },
   "native": {
-    "suites": 63,
-    "passed": 361
+    "suites": 62,
+    "passed": 357
   },
   "sharedPassed": 172,
   "webFormPassed": 8,
@@ -51,12 +51,35 @@
   },
   "pdfTestsPassed": 20,
   "workspaceTypechecks": "PASS",
-  "exactCandidateChecks": "PENDING",
+  "exactCandidateChecks": "SCOPED_PASS_BROADER_REGRESSIONS_INCOMPLETE",
   "financialLoad": "deals-financial-load-100.json",
   "halfAccessUserDecision": "AMOUNTS_STATUS_AND_PAYMENT_REPORTING_RETAINED_CONTACTS_PRIVATE_TEXT_PROOF_PDF_PUBLIC_SHARING_REQUIRE_FULL",
   "webLocaleMatrix": "web-locale-matrix.json",
   "halfWeb": "invoice-half-web-review.json",
   "halfNative": "invoice-half-native-review.json",
   "releaseHistory": "release-history-preview.json",
-  "capturedAt": "2026-12-08T06:05:01.486273+00:00"
+  "capturedAt": "2026-12-08T06:05:01.486273+00:00",
+  "exactCandidateCommit": "51a866f",
+  "webFormAndStoragePassed": 34,
+  "prebuildProtectionPassed": 3,
+  "eslint": "PASS_NO_ERRORS",
+  "format": "PASS_AT_51a866f_BEFORE_NEW_CAPTURE_METADATA",
+  "exactApi": {
+    "unit": 351,
+    "brokerFirst": 52,
+    "legacy": 44
+  },
+  "browserRegression": "BROADER_RUN_INTERRUPTED_ENOSPC_INBOX_SHORT_HEIGHT_REPAIR_TARGETED_TEST_PASSED",
+  "fullApiRegression": "INTERRUPTED_ENVIRONMENT_MEDIA_ROOT_AND_DISK_FAILURES_NOT_ACCEPTED",
+  "crmTwoHourSoak": "INTERRUPTED_ENVIRONMENT_DISK_FULL_NOT_ACCEPTED",
+  "nativeColdStart": "EXPO_USE_LINKING_WARNING_ONE_RUN_SEPARATE_URDU_RERUN_PASSED_NO_VENDOR_SUPPRESSION",
+  "exactNativeMatrix": "ENGLISH_AND_HINDI_CAPTURES_PARTIAL_FINAL_REPEAT_INTERRUPTED_RESOURCE_TIMEOUT_URDU_SEPARATE_PASS",
+  "inboxShortHeightRepair": {
+    "test": "private WhatsApp images render inline, retry safely, and quick replies stay readable with the composer focused",
+    "passed": 1,
+    "viewports": ["1440x900", "390x844", "390x500"],
+    "environment": "ISOLATED_BROWSER_DB_COMPILED_EXACT_API_WITH_SAME_EXISTING_WEB_FIXTURES",
+    "fullSuiteAccepted": false
+  },
+  "localPostgresRecovery": "TASK_PG16_REPLAYED_WAL_ON_FREE_LOOPBACK_PORT_55438_TASK_DATABASES_PRESENT_NO_RESET_OTHER_PG14_UNCHANGED"
 }

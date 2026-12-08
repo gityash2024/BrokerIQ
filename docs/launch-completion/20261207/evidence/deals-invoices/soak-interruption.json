@@ -1,0 +1,18 @@
+{
+  "runId": "21e55734-de1d-4a88-a9dd-f31150435b72",
+  "state": "INTERRUPTED_ENVIRONMENT_DISK_FULL",
+  "roundsBeforeInterruption": 514,
+  "elapsedSecondsBeforeInterruption": 5635.317694625,
+  "cadenceBeforeInterruption": {
+    "maxGapSeconds": 17.295
+  },
+  "lastCheckpointFailures": {
+    "list": 0,
+    "detail": 0,
+    "mutation": 0,
+    "refresh": 0
+  },
+  "accepted": false,
+  "reason": "Local ENOSPC interrupted Nest/Jest and checkpoint writes before 7200 seconds. Raw last checkpoint says RUNNING but is no longer a live run.",
+  "liveBusinessData": false
+}

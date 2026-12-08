@@ -1,0 +1,9 @@
+{
+  "environment": "ISOLATED_LOCAL_PG16_RECOVERY_ON_55438",
+  "halfFinancialResponseVisible": true,
+  "halfContactsAndPublicTokenMasked": true,
+  "adminAndExistingClientTokenPreserved": true,
+  "publicClientReadStatus": 200,
+  "mutations": 0,
+  "deployed": false
+}

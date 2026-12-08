@@ -55,6 +55,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils
           command -v pdfinfo pdftoppm
       - name: API e2e tests (real Postgres)
+        env:
+          MEDIA_ROOT: ${{ runner.temp }}/brokeriq-api-e2e-media
+          PUBLIC_API_URL: https://api.brokeriq.e2e.invalid
+          PUBLIC_WEB_URL: https://brokeriq.e2e.invalid
         run: |
           bash apps/api/test/setup-db.sh
           pnpm --filter @brokeriq/api test:e2e

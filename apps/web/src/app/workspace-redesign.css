@@ -2983,3 +2983,17 @@ body:has(.workspace-savebar) .assistant-launcher {
 .panel-sidebar-body :focus-visible {
   outline-color: #d1baff;
 }
+@media (max-height: 600px) {
+  .inbox-workbench > section > header {
+    padding-block: 6px;
+  }
+  .inbox-message-pane {
+    padding-block: 4px;
+  }
+  [data-thread-composer='whatsapp'] {
+    padding: 8px;
+  }
+  [data-thread-composer='whatsapp'] > * + * {
+    margin-top: 6px;
+  }
+}

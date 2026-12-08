@@ -168,7 +168,7 @@
       "routes": ["/broker/deals", "/broker/invoices", "/invoices"],
       "api": ["/deals", "/invoices", "/broker/invoices", "/broker/payment-settings", "/public/invoices"],
       "jobs": ["deal.closed durable outbox", "invoice reminder durable attempt/review"],
-      "implementation": "IMPLEMENTED_LOCAL_REVIEW_CANDIDATE",
+      "implementation": "IMPLEMENTED_SCOPED_CHECKS_PASS_BROADER_REGRESSION_OPEN",
       "webRender": "ACTUAL_WEB_DESKTOP_MOBILE_13_LOCALE_PENDING_REVIEW",
       "mobileRender": "ACTUAL_EMULATOR_320_360_FONT_SCALE_RTL_PENDING_REVIEW",
       "actionEvidence": ["modules/deals-invoices.md", "evidence/deals-invoices/verification-index.json"],
@@ -190,23 +190,31 @@
         },
         {
           "kind": "NATIVE_ALL",
-          "suites": 63,
-          "passed": 361
+          "suites": 62,
+          "passed": 357
         },
         {
           "kind": "SHARED",
           "passed": 172
         },
         {
-          "kind": "WEB_FORM",
-          "passed": 8
+          "kind": "WEB_FORM_AND_STORAGE",
+          "passed": 34
         },
         {
           "kind": "INVOICE_PDF",
           "passed": 20
         }
       ],
-      "releaseReady": false
+      "releaseReady": false,
+      "exactCandidateCommit": "51a866f",
+      "regressionOpen": [
+        "Inbox short-height repair targeted test passed; full browser rerun still required",
+        "Full browser/API run interrupted by local ENOSPC",
+        "Two-hour CRM soak interrupted at ~5635seconds; not accepted",
+        "Native framework cold-start warning and final matrix repeat",
+        "Signed APK/physical/provider/release gates"
+      ]
     },
     {
       "key": "team",
