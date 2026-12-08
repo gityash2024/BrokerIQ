@@ -1,0 +1,30 @@
+{
+  "environment": "ISOLATED_WEB_REAL_API_POSTGRES_AND_NATIVE_COMPONENTS",
+  "readOnlyRoles": ["BROKER_ADMIN", "BROKER_AGENT", "SUB_BROKER_ADMIN"],
+  "nativeTargeted": {
+    "suites": 3,
+    "passed": 18
+  },
+  "nativeFull": {
+    "suites": 62,
+    "passed": 362
+  },
+  "nativeTypecheck": "PASS",
+  "webTypecheck": "PASS",
+  "lint": "PASS_NO_ERRORS",
+  "webBrowser": {
+    "passed": 1,
+    "test": "invoice finance and send controls respect explicit read-only grants without changing the authorized flow",
+    "realInviteAcceptance": true,
+    "originalAuthorizedPaidAndSendPreserved": true,
+    "readOnlyFinancialWriteStatus": 403,
+    "originalInvoiceStatusPreserved": "SENT",
+    "providerCredentialsIncluded": false
+  },
+  "independentEditAndSendGrants": true,
+  "defaultAuthorizedAgentLegacyPaidPreserved": true,
+  "halfFinancialVisibilityAndReportingPreserved": true,
+  "apiBusinessCodeChanged": false,
+  "physicalDevice": false,
+  "deployed": false
+}

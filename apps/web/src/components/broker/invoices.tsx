@@ -35,6 +35,8 @@ function InvoicesInner() {
   const mayManage = admin || user?.role === 'SUB_BROKER_ADMIN';
   const canEdit = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'edit');
   const canCancel = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'delete');
+  const canUpdateFinance = hasDelegatedAccess(user, 'deals', 'view', 'edit');
+  const canSend = hasDelegatedAccess(user, 'deals', 'view', 'send');
   const [status, setStatus] = useRouteState('invoices.status', '');
   const [page, setPage] = useRouteState('invoices.page', 1);
   const router = useRouter();
@@ -127,10 +129,10 @@ function InvoicesInner() {
       ) : (
         <div className="space-y-3">
           {list.data.items.map((i) => (
-            <div key={i.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <div key={i.id} role="group" aria-labelledby={`invoice-number-${i.id}`} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span data-no-i18n className="font-mono font-semibold">
+                  <span id={`invoice-number-${i.id}`} data-no-i18n className="font-mono font-semibold">
                     {i.number}
                   </span>
                   <Badge tone={TONE[i.status]}>
@@ -191,10 +193,10 @@ function InvoicesInner() {
                 )}
                 {i.status === 'SENT' && (
                   <>
-                    <Button size="sm" variant="secondary" disabled={!!i.privacyRestricted} onClick={() => send(i.id)}>
+                    <Button size="sm" variant="secondary" disabled={!!i.privacyRestricted || !canSend} onClick={() => send(i.id)}>
                       <Send className="size-4" /> भेजें
                     </Button>
-                    {(user?.role !== 'SUB_BROKER_ADMIN' || canEdit) && (
+                    {canUpdateFinance && (
                       <Button size="sm" onClick={() => setPaying(i)}>
                         <CheckCircle2 className="size-4" /> Paid
                       </Button>

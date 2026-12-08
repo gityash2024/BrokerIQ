@@ -1,6 +1,6 @@
 # BrokerIQ completion progress
 
-Updated 2026-12-08T12:46:14+05:30 — full remote CI passed at0898f0b; final copy follow-up and release gates remain. No deployment.
+Updated 2026-12-08T12:46:14+05:30 — full remote CI passed at0898f0b; final copy/permission follow-up and release gates remain. No deployment.
 
 
 ## Current module checkpoint — 8 December
@@ -9,7 +9,7 @@ Exact candidate `51a866f` in the separate `deals-review` checkout passes API bui
 
 The user-confirmed linked-invoice Half policy retains financial amounts/status/plain reporting; contacts/private text/proof/PDF/public sharing require Full. Existing Admin/client payment tokens remain valid. Actual isolated Web captures verify this, plus document upload/save/authenticated preview and13locale/desktop/narrow renders.
 
-**Remote CI passed at `0898f0b`:**109API suites/890passed (38mode/opt-in skips),9Broker-first suites/75passed,62native suites/357passed,46browser cases passed (one parked Support case skipped), typechecks/lint/format and Web/API builds. This supersedes the interrupted local broad regression as functional evidence. The Inbox390x500 composer repair passed the full browser suite. The next small copy-only commit completes five dynamic invoice templates across13languages;172localshared tests pass and its own CI result remains pending.
+**Remote CI passed at `0898f0b`:**109API suites/890passed (38mode/opt-in skips),9Broker-first suites/75passed,62native suites/357passed,46browser cases passed (one parked Support case skipped), typechecks/lint/format and Web/API builds. This supersedes the interrupted local broad regression as functional evidence. The Inbox390x500 composer repair passed the full browser suite. The next small copy-only commit completes five dynamic invoice templates across13languages;172localshared tests pass and its own CI result remains pending. A final UI permission alignment now keeps explicit read-only roles from seeing Paid/enabling Send, while preserving authorized legacy actions;362native tests, Web/native typechecks, and one real Web/API permission regression pass. No API business rules changed.
 
 **The module is not release-ready.** A fresh signed APK/upgrade, physical acceptance, applicable provider/backup/live verification and final exact-revision UI approval remain open. The independent full-product CRM soak ended at514rounds/~5635seconds on ENOSPC; it is not a completed two-hour run. Native cold-start Expo useLinking warning and the resource-interrupted final repeat remain recorded; separate Urdu captures passed without suppressing framework errors.
 

@@ -171,3 +171,20 @@ it('hides notes on an open Full-to-Half metadata editor without erasing original
   );
   expect(patch).toHaveBeenLastCalledWith('/broker/invoices/invoice-a', { dueDate: null });
 });
+
+it.each(['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'])('keeps read-only %s financial controls aligned with server grants', (role) => {
+  mount({ role, rolePermissions: ['deals:view'], delegatedPermissions: ['deals:view'] } as any);
+  expect(actions().find((action: any) => action.key === 'paid')).toBeUndefined();
+  expect(actions().find((action: any) => action.key === 'send').disabled).toBe(true);
+  expect(actions().find((action: any) => action.key === 'payments').disabled).not.toBe(true);
+  expect(patch).not.toHaveBeenCalled();
+});
+it.each([
+  { grants: ['deals:view', 'deals:edit'], canPay: true, canSend: false },
+  { grants: ['deals:view', 'deals:send'], canPay: false, canSend: true },
+])('keeps explicit Agent finance and send grants independent: $grants', ({ grants, canPay, canSend }) => {
+  mount({ role: 'BROKER_AGENT', rolePermissions: grants } as any);
+  expect(!!actions().find((action: any) => action.key === 'paid')).toBe(canPay);
+  expect(!actions().find((action: any) => action.key === 'send').disabled).toBe(canSend);
+  expect(patch).not.toHaveBeenCalled();
+});

@@ -14,7 +14,7 @@
   },
   "native": {
     "suites": 62,
-    "passed": 357
+    "passed": 362
   },
   "sharedPassed": 172,
   "webFormPassed": 8,
@@ -90,5 +90,7 @@
     "result": "PASS",
     "runtimeIdentifiersPreserved": true
   },
-  "formatOnlyAudit": "format-only-verification.json"
+  "formatOnlyAudit": "format-only-verification.json",
+  "financialControlsPermissionCheck": "financial-controls-permission-verification.json",
+  "latestSourceChecks": "NEW_UI_GRANT_ALIGNMENT_NATIVE362_TYPES_AND_REAL_WEB_PERMISSION_TEST_PASS_NEXT_CI_PENDING"
 }

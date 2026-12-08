@@ -30,6 +30,8 @@ export default function Invoices() {
   const mayManage = isBrokerAdmin || user?.role === 'SUB_BROKER_ADMIN';
   const canEdit = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'edit');
   const canCancel = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'delete');
+  const canUpdateFinance = hasDelegatedAccess(user, 'deals', 'view', 'edit');
+  const canSend = hasDelegatedAccess(user, 'deals', 'view', 'send');
   const [status, setStatus] = useState('');
   const [upi, setUpi] = useState(false);
   const [payments, setPayments] = useState<any>(null);
@@ -142,13 +144,13 @@ export default function Invoices() {
                     ? [
                         {
                           key: 'send',
-                          disabled: !!i.privacyRestricted,
+                          disabled: !!i.privacyRestricted || !canSend,
                           label: 'Send',
                           accessibilityLabel: 'Send invoice',
                           icon: <Send size={17} color={c.brand} />,
                           onPress: () => void send(i.id),
                         },
-                        ...(user?.role !== 'SUB_BROKER_ADMIN' || canEdit
+                        ...(canUpdateFinance
                           ? [
                               {
                                 key: 'paid',

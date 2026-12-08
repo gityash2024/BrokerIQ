@@ -191,7 +191,7 @@
         {
           "kind": "NATIVE_ALL",
           "suites": 62,
-          "passed": 357
+          "passed": 362
         },
         {
           "kind": "SHARED",
@@ -209,12 +209,13 @@
       "releaseReady": false,
       "exactCandidateCommit": "51a866f",
       "regressionOpen": [
-        "Latest dynamic-copy commit CI result",
+        "Latest copy and UI permission alignment CI result",
         "Fresh signed APK/physical acceptance and applicable provider/release gates",
         "Final exact-revision UI approval"
       ],
       "remoteCIEvidence": "evidence/deals-invoices/remote-ci-green.json",
-      "wholeProductSoak": "INTERRUPTED_NOT_ACCEPTED"
+      "wholeProductSoak": "INTERRUPTED_NOT_ACCEPTED",
+      "permissionEvidence": "evidence/deals-invoices/financial-controls-permission-verification.json"
     },
     {
       "key": "team",
