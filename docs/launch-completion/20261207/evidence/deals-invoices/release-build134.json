@@ -1,0 +1,21 @@
+{
+  "commit": "a794e31abf83f3bc8edc27d00939d38682537458",
+  "version": "2.3.93",
+  "androidBuild": 134,
+  "publishedAt": "2026-12-08T13:54:11.631Z",
+  "apkSha256": "a1404444f85416929f26b80e8d51f2c295c459096fc03e15b0143b8a8cca53d0",
+  "apkBytes": 190968028,
+  "publicIdentitiesVerified": true,
+  "moduleActivated": "deals",
+  "landingAndRuntimeDownloadUpdated": true,
+  "ciRun": "https://github.com/gityash2024/BrokerIQ/actions/runs/48035258621",
+  "originalTablesPreserved": 127,
+  "backupMediaVerified": 4429,
+  "additiveMigrations": 7,
+  "oldClientRecoveryRequests": 51,
+  "serverSmokeRequests": 12,
+  "physicalDeviceAccepted": false,
+  "fullProductAccepted": false,
+  "performanceStatus": "P95_AND_UNINTERRUPTED_SOAK_PENDING",
+  "releaseAuthorization": "User explicitly requested release of completed work now and will test"
+}

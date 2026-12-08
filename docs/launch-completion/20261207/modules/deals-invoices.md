@@ -1,6 +1,6 @@
-# Deals & Invoices completion review
+# Deals & Invoices completion and release
 
-State: IMPLEMENTED_LOCAL_REVIEW_CANDIDATE. The requested financial implementation and scoped automated/rendered checks pass. Full remote regression passed at0898f0b. A copy-only follow-up and final UI/device/release gates are open. This is not a deployed release or whole-product completion.
+State: DEPLOYED_STAGING_USER_ACCEPTANCE_PENDING. Build134/v2.3.93, exact source `a794e31abf83f3bc8edc27d00939d38682537458`, published8December2026 at19:24IST. The user explicitly requested release now and will test; remaining performance/device verification continues.
 
 ## Behavior and preservation
 
@@ -12,24 +12,10 @@ State: IMPLEMENTED_LOCAL_REVIEW_CANDIDATE. The requested financial implementatio
 - Outstanding is consistent across lists, client invoice, UPI/QR/PDF and reminders. Durable reminder attempts prevent retry after uncertain acceptance; only authorized audited review releases uncertainty. Unknown transport/post-provider persistence errors are uncertain. Explicit rejection is retryable. Provider acceptance does not certify delivery to a recipient.
 - Web and native keep original permitted actions in compact groups. All13locale catalogs cover transaction text; raw names/IDs/URLs/references are protected from DOM translation. Urdu module content is RTL; global product-wide RTL acceptance is separate. Invoice-only licensed fonts preserve multiscript facts, correctly order Urdu numeric/Latin runs, label cancellation, omit cancelled QR and paginate maximum supported invoices.
 
-## Current verified evidence
+## Verified release evidence
 
-- API units:41suites351tests. Real Broker-first PostgreSQL/HTTP:4suites52tests, including dedicated property-invoice privacy. Existing full-platform Growth/follow-up:3suites44tests. Intentional audit500 exceptions are passing rollback cases.
-- Exact selected candidate Native:62suites357tests. Shared:172tests. Web form/storage:34tests. Native prebuild protection:3tests. Web pure form checks and build/typecheck logs are indexed separately. API/Web production builds and workspace typechecks pass; existing Web dynamic manifest tracing warning remains a packaging consideration, not deployment acceptance.
-- Financial load:100concurrent sessions,50Half/50Full,2,100requests, p95 about206ms, no leaks/errors/duplicate receipt writes. The initial200socket harness burst exceeded this Mac's128connection accept backlog; final100session runs keep per-session replay sequential. Same-receipt true races are tested separately. Production throttles/host settings were not changed.
-- Three additive migrations preserve original-column/document digests. No invented historical proof/reviewer/ledger rows. Public client links remain valid through the confirmed Half transition.
-- Actual Web desktop/390px,13locale render matrix, native320/360dp/130%font/Hindi/Urdu/dark captures, document upload/save/authenticated preview, Half reporting/locked controls and13locale PDF/three-page/cancelled renders are in local evidence.32Weblocale/state entries contain52list renders and six payment render checks. Twelve native matrix captures have route/render assertions and environment/source hashes; Half capture uses an actual Payments tap.
+See [current status](../STATUS.md) and [sanitized Build134 proof](../evidence/deals-invoices/release-build134.json). Exact-pin CI passed; all seven additive migrations preserved old columns; fresh encrypted off-host restore covered127tables/4429media files; final old-client recovery had51 actual browser/API calls, and server candidate financial/privacy smoke had12 HTTP calls. Public Web/API/APK versions and checksum match. Deals is active; landing, `/updates` and the Android download/update pointer are current.
 
-## Release boundaries
+Email delivery was confirmed by the user. WhatsApp remains unconfigured. Physical face capture and authenticated device/draft acceptance remain pending. Emulator upgrade/cold launch is separate evidence. Full-product100-session p95 and uninterrupted two-hour soak are still open, with failed/interrupted runs retained. No whole-product or production-cutover signoff is implied.
 
-1. Exact candidate51a866f excludes specific unapproved Property/Sharing layouts and passes scoped checks; other work remains preserved locally. The new Inbox short-height CSS repair passes its exact failing browser test at1440x900/390x844/390x500.
-2. User reviews the final Web/mobile screenshots and approves that revision before deployment. No deployment has happened; the public staging manifest is still Build132.
-3. Signed production-identity APK/upgrade, private distribution, physical-phone acceptance, scoped provider delivery, actual pinned backup/restore/live smoke and accurate module activation/release history are separate applicable gates. Physical device and real-recipient provider delivery have not been claimed.
-4. The independent full-product CRM soak was interrupted by local ENOSPC at514rounds/~5635seconds; its raw last RUNNING checkpoint is stale and is not accepted. Broader browser/API runs also encountered disk exhaustion. Browser testing exposed an Inbox390x500 composer defect; the repaired full remote suite now passes46cases with one parked Support skip. These checks do not replace financial-module load evidence.
-5. Future finance exports/reports must reuse this property-aware financial projection; their unrelated coming-soon modules are not released by this work.
-
-Original user references, private QA auth/session runners and image/PDF/UI dumps remain local handoff artifacts because origin is public. Sanitized verification metadata, source/tests and font licenses may be committed. No live business data, production setting, integration or neighboring service was changed.
-
-Latest remote evidence: [remote-ci-green.json](../evidence/deals-invoices/remote-ci-green.json). API109suites/890passed plus nine Broker-first suites/75passed; native357 and browser46 passed. Expected mode/opt-in skips are recorded. The later copy-only patch has172localshared tests passing, including dynamic invoice edit/cancel/due/UPI/payment labels with unchanged identifiers in13locales; its own CI result is pending. No signed APK or deployment is claimed.
-
-Final UI permission alignment: explicit read-only Broker Admin/Agent/Sub-Broker grants no longer expose Paid or enable Send; default authorized Agent Paid and independent edit/send grants remain.362native tests and Web/native types pass; the real browser invitation/role test also confirms403 on an unauthorized write and unchanged SENT status. See financial-controls-permission-verification.json. Latest complete CI result remains for0898f0b until the final follow-up run completes.
+The specific unapproved Property/Sharing redesign remains in the launch checkout. No live customer fixtures, credentials, audio or private screenshots were pushed. Existing active records, legacy grants, client tokens and neighboring services were preserved. Future exports/reports must reuse the property-aware financial projection.

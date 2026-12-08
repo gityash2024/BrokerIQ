@@ -4,7 +4,9 @@ The user-approved plan in this chat on 7 December 2026 is authoritative. This di
 
 ## Release status
 
-**NOT READY. Nothing in this worktree is deployed.** Source coverage, local tests, actual render/action verification, staging, physical-device acceptance and production acceptance are separate states. `coverage.json` starts every unaudited module/screen pending. Never infer completion from an existing route or a shared-component edit. Do not enable coming-soon modules before their end-to-end acceptance.
+**Build134/v2.3.93 is deployed to the existing staging Web/API and Android download.** Exact source `a794e31abf83f3bc8edc27d00939d38682537458`. Deals & Invoices is active; landing and `/updates` show the real Web/mobile release. See [STATUS.md](STATUS.md). Whole-product completion, remaining screen reviews, physical-device acceptance and final production cutover remain separate.
+
+On8December the user explicitly authorized releasing all completed work now and testing it while remaining performance/device checks continue. The failed latency/soak checks remain pending; this exception does not create future module approval or whole-product acceptance. The specific unapproved Property/Sharing layouts stay in the launch checkout.
 
 ## Binding access contract
 

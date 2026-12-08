@@ -6,26 +6,26 @@
     "androidBuild": 132
   },
   "approvalSource": "User-approved completion and launch plan in this chat (2026-12-07)",
-  "releaseStatus": "NOT_READY",
+  "releaseStatus": "PARTIAL_MODULE_RELEASED",
   "expectedCoverage": {
     "registeredModules": 45,
     "comingSoonEntries": 32,
     "screenshotReferences": 89
   },
   "reviewGates": {
-    "foundationWebMobile": "REJECTED_REDESIGN_REQUIRED",
+    "foundationWebMobile": "COMPACT_OVERVIEWS_APPROVED_OTHER_SCREENS_PENDING",
     "moduleGroups": "PENDING",
     "finalProductReview": "PENDING",
     "physicalAndroid": "PENDING",
     "providers": "PENDING",
-    "load100Sessions": "PASSED_ISOLATED_LOCAL",
-    "soakTwoHours": "FAILED_CADENCE_ISOLATED_LOCAL",
+    "load100Sessions": "FAILED_SERVER_P95_OPTIMIZATION_PENDING",
+    "soakTwoHours": "NO_PASSING_UNINTERRUPTED_RUN",
     "productionCutover": "PENDING"
   },
   "modules": [
     {
       "key": "consumer",
-      "name": "User marketplace • ग्राहक पोर्टल",
+      "name": "User marketplace \u2022 \u0917\u094d\u0930\u093e\u0939\u0915 \u092a\u094b\u0930\u094d\u091f\u0932",
       "baselineState": "ACTIVE",
       "routes": ["/user", "/account", "/rent", "/buy", "/plots", "/commercial", "/property", "/localities", "/locality", "/post-property", "/brokers"],
       "api": [
@@ -53,7 +53,7 @@
     },
     {
       "key": "today",
-      "name": "Today • आज का काम",
+      "name": "Today \u2022 \u0906\u091c \u0915\u093e \u0915\u093e\u092e",
       "baselineState": "ACTIVE",
       "routes": ["/broker/dashboard", "/broker/activity", "/broker/performance"],
       "api": ["/broker/dashboard", "/broker/today", "/broker/performance"],
@@ -67,7 +67,7 @@
     },
     {
       "key": "directory",
-      "name": "Area Directory • क्षेत्र निर्देशिका",
+      "name": "Area Directory \u2022 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0915\u093e",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory/directory"],
       "api": ["/area-directory"],
@@ -81,7 +81,7 @@
     },
     {
       "key": "inventory",
-      "name": "Inventory • इन्वेंटरी",
+      "name": "Inventory \u2022 \u0907\u0928\u094d\u0935\u0947\u0902\u091f\u0930\u0940",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory", "/broker/scanner", "/broker/listings", "/broker/publications"],
       "api": ["/inventory", "/inventory-pdf", "/listings", "/ai/scan", "/media/property-video"],
@@ -95,7 +95,7 @@
     },
     {
       "key": "leads",
-      "name": "Leads & Requirements • लीड्स",
+      "name": "Leads & Requirements \u2022 \u0932\u0940\u0921\u094d\u0938",
       "baselineState": "ACTIVE",
       "routes": ["/broker/leads", "/broker/pipeline", "/broker/follow-ups", "/broker/visits"],
       "api": ["/leads", "/follow-ups", "/visits", "/requirements/broker", "/broker-requirements"],
@@ -109,7 +109,7 @@
     },
     {
       "key": "inbox",
-      "name": "Inbox • इनबॉक्स",
+      "name": "Inbox \u2022 \u0907\u0928\u092c\u0949\u0915\u094d\u0938",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inbox", "/broker/imports", "/broker/whatsapp-broadcast"],
       "api": ["/whatsapp", "/broker/whatsapp", "/webhooks/whatsapp", "/messaging", "/webhooks/textbee", "/webhooks/gmail", "/chat", "/imports"],
@@ -134,7 +134,7 @@
     },
     {
       "key": "automation",
-      "name": "Automation & Housing • ऑटोमेशन",
+      "name": "Automation & Housing \u2022 \u0911\u091f\u094b\u092e\u0947\u0936\u0928",
       "baselineState": "ACTIVE",
       "routes": ["/broker/automations", "/broker/connectors"],
       "api": ["/automations", "/broker/connectors", "/broker/portal-pack", "/broker/integrations", "/webhooks/leads", "/webhooks/meta-leads", "/connect"],
@@ -168,44 +168,11 @@
       "routes": ["/broker/deals", "/broker/invoices", "/invoices"],
       "api": ["/deals", "/invoices", "/broker/invoices", "/broker/payment-settings", "/public/invoices"],
       "jobs": ["deal.closed durable outbox", "invoice reminder durable attempt/review"],
-      "implementation": "IMPLEMENTED_FULL_REMOTE_REGRESSION_PASS_COPY_FOLLOWUP_LOCAL_PASS",
-      "webRender": "ACTUAL_WEB_DESKTOP_MOBILE_13_LOCALE_PENDING_REVIEW",
-      "mobileRender": "ACTUAL_EMULATOR_320_360_FONT_SCALE_RTL_PENDING_REVIEW",
+      "implementation": "DEPLOYED_STAGING_USER_ACCEPTANCE_PENDING",
+      "webRender": "APPROVED_MODULE_PREVIEWS",
+      "mobileRender": "APPROVED_MODULE_PREVIEWS",
       "actionEvidence": ["modules/deals-invoices.md", "evidence/deals-invoices/verification-index.json"],
-      "regressionEvidence": [
-        {
-          "kind": "BROKER_FIRST_POSTGRES_HTTP",
-          "suites": 4,
-          "passed": 52
-        },
-        {
-          "kind": "LEGACY_POSTGRES_HTTP",
-          "suites": 3,
-          "passed": 44
-        },
-        {
-          "kind": "API_UNIT",
-          "suites": 41,
-          "passed": 351
-        },
-        {
-          "kind": "NATIVE_ALL",
-          "suites": 62,
-          "passed": 362
-        },
-        {
-          "kind": "SHARED",
-          "passed": 172
-        },
-        {
-          "kind": "WEB_FORM_AND_STORAGE",
-          "passed": 34
-        },
-        {
-          "kind": "INVOICE_PDF",
-          "passed": 20
-        }
-      ],
+      "regressionEvidence": ["evidence/deals-invoices/release-build134.json"],
       "releaseReady": false,
       "exactCandidateCommit": "51a866f",
       "regressionOpen": [
@@ -215,7 +182,10 @@
       ],
       "remoteCIEvidence": "evidence/deals-invoices/remote-ci-green.json",
       "wholeProductSoak": "INTERRUPTED_NOT_ACCEPTED",
-      "permissionEvidence": "evidence/deals-invoices/financial-controls-permission-verification.json"
+      "permissionEvidence": "evidence/deals-invoices/financial-controls-permission-verification.json",
+      "deployedCommit": "a794e31abf83f3bc8edc27d00939d38682537458",
+      "androidBuild": 134,
+      "remainingAcceptance": ["physical device", "CRM p95 optimization and two-hour soak"]
     },
     {
       "key": "team",
@@ -247,7 +217,7 @@
     },
     {
       "key": "time_logging",
-      "name": "Time Logging • समय ट्रैकिंग",
+      "name": "Time Logging \u2022 \u0938\u092e\u092f \u091f\u094d\u0930\u0948\u0915\u093f\u0902\u0917",
       "baselineState": "ACTIVE",
       "routes": ["/broker/team/time-logging"],
       "api": ["/time-logging"],
@@ -266,7 +236,7 @@
       "routes": ["/broker/invite-brokers"],
       "api": ["/broker-invites"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "AUDITED_IMPLEMENTATION_IN_PROGRESS",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
       "actionEvidence": [],
@@ -1546,5 +1516,13 @@
       "observedRequestFailures": 0,
       "reason": "Jest timeout; insufficient cadence and rounds. Persisted metrics do not establish passing soak."
     }
+  },
+  "activeRelease": {
+    "commit": "a794e31abf83f3bc8edc27d00939d38682537458",
+    "androidBuild": 134,
+    "version": "2.3.93",
+    "publishedAt": "2026-12-08T13:54:11.631Z",
+    "environment": "EXISTING_STAGING_DOMAINS",
+    "fullProductAccepted": false
   }
 }
