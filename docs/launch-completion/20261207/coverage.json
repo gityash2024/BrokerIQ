@@ -25,7 +25,7 @@
   "modules": [
     {
       "key": "consumer",
-      "name": "User marketplace \u2022 \u0917\u094d\u0930\u093e\u0939\u0915 \u092a\u094b\u0930\u094d\u091f\u0932",
+      "name": "User marketplace • ग्राहक पोर्टल",
       "baselineState": "ACTIVE",
       "routes": ["/user", "/account", "/rent", "/buy", "/plots", "/commercial", "/property", "/localities", "/locality", "/post-property", "/brokers"],
       "api": [
@@ -53,7 +53,7 @@
     },
     {
       "key": "today",
-      "name": "Today \u2022 \u0906\u091c \u0915\u093e \u0915\u093e\u092e",
+      "name": "Today • आज का काम",
       "baselineState": "ACTIVE",
       "routes": ["/broker/dashboard", "/broker/activity", "/broker/performance"],
       "api": ["/broker/dashboard", "/broker/today", "/broker/performance"],
@@ -67,7 +67,7 @@
     },
     {
       "key": "directory",
-      "name": "Area Directory \u2022 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0915\u093e",
+      "name": "Area Directory • क्षेत्र निर्देशिका",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory/directory"],
       "api": ["/area-directory"],
@@ -81,7 +81,7 @@
     },
     {
       "key": "inventory",
-      "name": "Inventory \u2022 \u0907\u0928\u094d\u0935\u0947\u0902\u091f\u0930\u0940",
+      "name": "Inventory • इन्वेंटरी",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory", "/broker/scanner", "/broker/listings", "/broker/publications"],
       "api": ["/inventory", "/inventory-pdf", "/listings", "/ai/scan", "/media/property-video"],
@@ -95,7 +95,7 @@
     },
     {
       "key": "leads",
-      "name": "Leads & Requirements \u2022 \u0932\u0940\u0921\u094d\u0938",
+      "name": "Leads & Requirements • लीड्स",
       "baselineState": "ACTIVE",
       "routes": ["/broker/leads", "/broker/pipeline", "/broker/follow-ups", "/broker/visits"],
       "api": ["/leads", "/follow-ups", "/visits", "/requirements/broker", "/broker-requirements"],
@@ -109,7 +109,7 @@
     },
     {
       "key": "inbox",
-      "name": "Inbox \u2022 \u0907\u0928\u092c\u0949\u0915\u094d\u0938",
+      "name": "Inbox • इनबॉक्स",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inbox", "/broker/imports", "/broker/whatsapp-broadcast"],
       "api": ["/whatsapp", "/broker/whatsapp", "/webhooks/whatsapp", "/messaging", "/webhooks/textbee", "/webhooks/gmail", "/chat", "/imports"],
@@ -134,7 +134,7 @@
     },
     {
       "key": "automation",
-      "name": "Automation & Housing \u2022 \u0911\u091f\u094b\u092e\u0947\u0936\u0928",
+      "name": "Automation & Housing • ऑटोमेशन",
       "baselineState": "ACTIVE",
       "routes": ["/broker/automations", "/broker/connectors"],
       "api": ["/automations", "/broker/connectors", "/broker/portal-pack", "/broker/integrations", "/webhooks/leads", "/webhooks/meta-leads", "/connect"],
@@ -172,7 +172,41 @@
       "webRender": "APPROVED_MODULE_PREVIEWS",
       "mobileRender": "APPROVED_MODULE_PREVIEWS",
       "actionEvidence": ["modules/deals-invoices.md", "evidence/deals-invoices/verification-index.json"],
-      "regressionEvidence": ["evidence/deals-invoices/release-build134.json"],
+      "regressionEvidence": [
+        {
+          "kind": "BROKER_FIRST_POSTGRES_HTTP",
+          "suites": 4,
+          "passed": 52
+        },
+        {
+          "kind": "LEGACY_POSTGRES_HTTP",
+          "suites": 3,
+          "passed": 44
+        },
+        {
+          "kind": "API_UNIT",
+          "suites": 41,
+          "passed": 351
+        },
+        {
+          "kind": "NATIVE_ALL",
+          "suites": 62,
+          "passed": 362
+        },
+        {
+          "kind": "SHARED",
+          "passed": 172
+        },
+        {
+          "kind": "WEB_FORM_AND_STORAGE",
+          "passed": 34
+        },
+        {
+          "kind": "INVOICE_PDF",
+          "passed": 20
+        },
+        "evidence/deals-invoices/release-build134.json"
+      ],
       "releaseReady": false,
       "exactCandidateCommit": "51a866f",
       "regressionOpen": [
@@ -217,7 +251,7 @@
     },
     {
       "key": "time_logging",
-      "name": "Time Logging \u2022 \u0938\u092e\u092f \u091f\u094d\u0930\u0948\u0915\u093f\u0902\u0917",
+      "name": "Time Logging • समय ट्रैकिंग",
       "baselineState": "ACTIVE",
       "routes": ["/broker/team/time-logging"],
       "api": ["/time-logging"],

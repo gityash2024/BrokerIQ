@@ -45,9 +45,10 @@ export class BrokerInvitesService {
   }
 
   /** Marks the invite used by a new firm and links the referral. */
-  async consume(invite: BrokerInvite, orgId: string, tx: Tx = this.prisma) {
+  async consume(invite: BrokerInvite, orgId: string, tx: Tx = this.prisma): Promise<void> {
+    if (tx === this.prisma) return this.prisma.$transaction((transaction) => this.consume(invite, orgId, transaction));
     const consumed = await tx.brokerInvite.updateMany({
-      where: { id: invite.id, isActive: true, uses: { lt: invite.maxUses }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      where: { id: invite.id, isActive: true, uses: { lt: tx.brokerInvite.fields.maxUses }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
       data: { uses: { increment: 1 } },
     });
     if (consumed.count !== 1) throw new ForbiddenException('Invitation is expired or already used');
@@ -62,10 +63,10 @@ export class BrokerInvitesService {
     return { plan, periodEnd: invite.grantMonths > 0 ? new Date(Date.now() + invite.grantMonths * 30 * 86400_000) : null };
   }
 
-  async uniqueCode(prefix = '') {
+  async uniqueCode(prefix = '', tx: Tx = this.prisma) {
     for (;;) {
       const code = `${prefix}${shortCode(6).toUpperCase()}`;
-      if (!(await this.prisma.brokerInvite.findUnique({ where: { code } }))) return code;
+      if (!(await tx.brokerInvite.findUnique({ where: { code } }))) return code;
     }
   }
 
@@ -77,18 +78,25 @@ export class BrokerInvitesService {
   async myReferrals(orgId: string, userId: string) {
     const app = await this.settings.getAppConfig();
     const cfg = app.brokerReferrals;
-    let invite = await this.prisma.brokerInvite.findFirst({ where: { createdByOrgId: orgId, note: 'referral' }, orderBy: { createdAt: 'asc' } });
+    const lookup = { where: { createdByOrgId: orgId, note: 'referral' }, orderBy: { createdAt: 'asc' as const } };
+    let invite = await this.prisma.brokerInvite.findFirst(lookup);
     if (!invite && cfg.enabled) {
-      invite = await this.prisma.brokerInvite.create({
-        data: {
-          code: await this.uniqueCode('BIQ'),
-          note: 'referral',
-          createdById: userId,
-          createdByOrgId: orgId,
-          grantPlanCode: cfg.planCode,
-          grantMonths: cfg.months,
-          maxUses: cfg.maxUsesPerBroker,
-        },
+      invite = await this.prisma.$transaction(async (tx) => {
+        // Web/mobile requests share one stable firm code even on simultaneous first use.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`broker-referral:${orgId}`}))`;
+        const existing = await tx.brokerInvite.findFirst(lookup);
+        if (existing) return existing;
+        return tx.brokerInvite.create({
+          data: {
+            code: await this.uniqueCode('BIQ', tx),
+            note: 'referral',
+            createdById: userId,
+            createdByOrgId: orgId,
+            grantPlanCode: cfg.planCode,
+            grantMonths: cfg.months,
+            maxUses: cfg.maxUsesPerBroker,
+          },
+        });
       });
     }
     const joined = await this.prisma.organization.findMany({
