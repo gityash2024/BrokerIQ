@@ -1,6 +1,7 @@
 import {
   inventoryAvailabilityDate,
   inventoryCreatedLabel,
+  inventoryTenantLabel,
   inventoryPossessionLabel,
   inventoryDateLabel,
   clientPropertyShare,
@@ -37,6 +38,7 @@ import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/api';
 import { NativeCard } from './screen';
 import { useAuth } from '@/lib/auth';
+import { useT } from '@/lib/i18n';
 
 export function PropertyCard({
   item,
@@ -51,6 +53,7 @@ export function PropertyCard({
 }) {
   const { c } = useTheme();
   const { user } = useAuth();
+  const t = useT();
   const phone = item.contacts?.find((contact) => contact.phone)?.phone ?? item.ownerPhone;
 
   // Check if inventory is stale (>7 days since update/verification)
@@ -154,7 +157,8 @@ export function PropertyCard({
         </Pressable>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Txt v="caption" color="muted">
-            {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+            {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
+            {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
           </Txt>
           {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && (
             <Txt v="caption" color="brand">
@@ -220,7 +224,8 @@ export function PropertyCard({
       }}
     >
       <Txt v="caption" color="muted">
-        {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+        {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
+        {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
       </Txt>
       {!!inventoryAvailabilityDate(item) && (
         <Txt v="caption" color="muted">

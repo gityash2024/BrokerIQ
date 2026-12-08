@@ -22,7 +22,7 @@ jest.mock('@/components/keyboard-scroll-view', () => ({ ScrollView: ({ children 
 jest.mock('@/launch/screen', () => ({ BrokerScreen: (props: any) => mockShell(props), NativeCard: (props: any) => mockShell(props) }));
 jest.mock('@/launch/legacy-draft-recovery', () => ({ LegacyDraftRecovery: () => null }));
 jest.mock('@/launch/inventory-folder-controls', () => ({ NativeInventoryFolderControls: () => null, useInventoryFolderDefinitions: () => ({ data: [] }) }));
-jest.mock('@/launch/property-extras', () => ({ NativePropertyExtras: (props: any) => mockShell(props) }));
+jest.mock('@/launch/property-extras', () => ({ NativePropertyExtras: (props: any) => mockShell(props), NativeTenantTypes: (props: any) => mockShell(props) }));
 jest.mock('@/launch/property-media', () => ({ NativePropertyMedia: () => null }));
 jest.mock('@/launch/property-date-field', () => ({ PropertyDateField: () => null }));
 jest.mock('@/launch/form', () => ({ ChoiceField: () => null }));

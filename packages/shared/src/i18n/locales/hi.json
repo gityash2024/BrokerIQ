@@ -4332,5 +4332,9 @@
  "Edit invoice {n}": "इनवॉइस {n} संपादित करें",
  "Cancel invoice {n}?": "इनवॉइस {n} रद्द करें?",
  "UPI: {n} · बदलें": "UPI: {n} · बदलें",
- "due {n}": "देय {n}"
+ "due {n}": "देय {n}",
+ "Allowed tenants": "अनुमत किरायेदार",
+ "Created: {n}": "बनाया गया: {n}",
+ "Possession date: {n}": "कब्ज़ा तारीख: {n}",
+ "Possession date not recorded": "कब्ज़ा तारीख दर्ज नहीं है"
 }

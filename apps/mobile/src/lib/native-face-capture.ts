@@ -77,8 +77,14 @@ export async function captureGuidedFaces(owner: string, dark: boolean): Promise<
       entry = undefined;
     }
     if (!entry) {
-      const restored = await bridge.pending(captureOwner);
-      const result = restored && !restored.canceled ? restored : await bridge.capture(captureOwner, labels(), dark);
+      let result: CaptureResult;
+      try {
+        const restored = await bridge.pending(captureOwner);
+        result = restored && !restored.canceled ? restored : await bridge.capture(captureOwner, labels(), dark);
+      } catch {
+        // Native exceptions may contain the complete capture options and owner scope.
+        throw new Error(tr('Face capture could not start. Please retry or update the app.'));
+      }
       if (scope() !== originalScope) {
         await bridge.discard(result.paths).catch(() => undefined);
         assertOwner();

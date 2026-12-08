@@ -31,6 +31,7 @@ import {
   isAvailableInventoryGroup,
   inventoryPossessionLabel,
   inventoryCreatedLabel,
+  inventoryTenantLabel,
   inventoryAvailabilityDate,
   inventoryAvailabilityLabel,
   lastSurveyNoAnswer,
@@ -55,6 +56,7 @@ import { ApiErrorState } from '@/components/ui/api-error';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { useDebounced } from '@/lib/hooks';
 import { qs } from '@/lib/utils';
 import Link from 'next/link';
@@ -82,6 +84,7 @@ export function InventoryFoldersPage({
     return () => clearInterval(timer);
   }, []);
   const { user } = useAuth();
+  const { t } = useI18n();
   const qc = useQueryClient();
   const [mode, setMode] = useRouteState('inventory-folders.mode', initialMode);
   const survey = mode === 'SURVEY';
@@ -558,7 +561,8 @@ export function InventoryFoldersPage({
                           {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
                         </p>
                         <p className="text-xs text-muted">
-                          {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+                          {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
+                          {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
                         </p>
                       </div>
                     </Link>

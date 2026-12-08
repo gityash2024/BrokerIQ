@@ -3953,5 +3953,15 @@
  "Full property access is required for invoice contacts, evidence and sharing": "ఇన్‌వాయిస్ సంప్రదింపు వివరాలు, ఆధారాలు మరియు భాగస్వామ్యం కోసం ప్రాపర్టీకి పూర్తి యాక్సెస్ అవసరం.",
  "Edit invoice {n}": "ఇన్వాయిస్ {n} సవరించండి",
  "Cancel invoice {n}?": "ఇన్వాయిస్ {n} రద్దు చేయాలా?",
- "due {n}": "గడువు {n}"
+ "due {n}": "గడువు {n}",
+ "Allowed tenants": "అనుమతించిన అద్దెదారులు",
+ "FAMILY": "కుటుంబం",
+ "BACHELORS": "అవివాహితులు",
+ "GIRLS": "మహిళలు",
+ "BOYS": "పురుషులు",
+ "COMPANY": "సంస్థ",
+ "ANY": "ఎవరైనా",
+ "Created: {n}": "సృష్టించిన తేదీ: {n}",
+ "Possession date: {n}": "స్వాధీన తేదీ: {n}",
+ "Possession date not recorded": "స్వాధీన తేదీ నమోదు కాలేదు"
 }

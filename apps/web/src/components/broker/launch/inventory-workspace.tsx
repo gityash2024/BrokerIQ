@@ -17,6 +17,7 @@ import {
   floorLabel,
   inventoryPossessionLabel,
   inventoryCreatedLabel,
+  inventoryTenantLabel,
 } from '@brokeriq/shared';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -27,6 +28,7 @@ import { type LedgerItem, type PagedLedger, INVENTORY_FILTER_LABELS, formatINR }
 import { api, apiBlob, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { useDebounced } from '@/lib/hooks';
 import { qs } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
@@ -92,6 +94,7 @@ export function InventoryWorkspace() {
 }
 function LedgerInner() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const router = useRouter();
   const isSuper = user?.role === 'SUPER_ADMIN';
   const folders = useInventoryFolderDefinitions(!isSuper);
@@ -458,7 +461,8 @@ function LedgerInner() {
                     <p className="mt-2 text-xs text-muted">Available from: {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</p>
                   )}
                   <p className="mt-1 text-xs text-muted">
-                    {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+                    {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
+                    {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
                   </p>
                   <div className="mt-2.5 flex items-baseline gap-1.5">
                     <span className="font-display text-lg font-semibold tracking-tight text-fg">{inventoryPrice(item)}</span>

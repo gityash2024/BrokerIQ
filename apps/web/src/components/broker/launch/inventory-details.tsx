@@ -2,6 +2,7 @@
 import { formatUiDateTime } from '@brokeriq/shared';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { Dialog } from '@/components/ui/dialog';
 import { Building2, FileCheck2, MapPin, Phone, MessageCircle, Navigation, Pencil, Share2, Archive, ShieldCheck } from 'lucide-react';
 import {
@@ -43,6 +44,7 @@ export function InventoryDetails({
   onPublish?: () => void;
 }) {
   const [coverOpen, setCoverOpen] = useState(false);
+  const { t } = useI18n();
   const navigation = inventoryNavigation(item);
   const survey = isPendingSurvey(item);
   const halfAccess = item.detailAccessMode === 'HALF';
@@ -157,7 +159,7 @@ export function InventoryDetails({
       )}
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid gap-3 md:grid-cols-2">
-          {inventoryFactGroups(item).map((group) => (
+          {inventoryFactGroups(item, t).map((group) => (
             <section key={group.title} className="min-w-0 rounded-2xl border border-line p-4">
               <h3 className="mb-3 font-display text-base font-semibold">{group.title}</h3>
               <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">

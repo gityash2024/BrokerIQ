@@ -3133,5 +3133,9 @@
  "Full property access is required for invoice contacts, evidence and sharing": "Full property access is required for invoice contacts, evidence and sharing",
  "Edit invoice {n}": "Edit invoice {n}",
  "Cancel invoice {n}?": "Cancel invoice {n}?",
- "due {n}": "due {n}"
+ "due {n}": "due {n}",
+ "Allowed tenants": "Allowed tenants",
+ "Created: {n}": "Created: {n}",
+ "Possession date: {n}": "Possession date: {n}",
+ "Possession date not recorded": "Possession date not recorded"
 }

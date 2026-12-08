@@ -41,6 +41,7 @@ import { SharePhotoFilesButton } from '@/components/share-photo-files-button';
 import { SourceImage } from '@/launch/source-image';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
+import { useT } from '@/lib/i18n';
 import { InventoryDetailAccess } from '@/components/inventory-detail-access';
 import { InventoryHalfMedia } from '@/components/inventory-half-media';
 import { InventoryLeadShare } from '@/components/inventory-lead-share';
@@ -72,6 +73,7 @@ export default function PropertyDetail() {
   const insets = useSafeAreaInsets();
   const expanded = width >= 900;
   const { user } = useAuth();
+  const t = useT();
   const isAdmin = user?.role === 'BROKER_ADMIN';
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
   const canAssign = isAdmin || (delegated && hasDelegatedAccess(user, 'inventory', 'edit', 'assign'));
@@ -574,7 +576,7 @@ export default function PropertyDetail() {
                 </NativeCard>
 
                 {/* Fact Groups (Specs, Dimensions, Rates) */}
-                {inventoryFactGroups(item).map((group) => (
+                {inventoryFactGroups(item, t).map((group) => (
                   <NativeCard key={group.title} style={{ gap: 8, padding: 12 }}>
                     <Txt v="h3">{group.title}</Txt>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

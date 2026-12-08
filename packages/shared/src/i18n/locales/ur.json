@@ -3953,5 +3953,15 @@
  "Full property access is required for invoice contacts, evidence and sharing": "انوائس کے رابطوں، ثبوت اور شیئرنگ کے لیے پراپرٹی کی مکمل رسائی ضروری ہے۔",
  "Edit invoice {n}": "انوائس {n} میں ترمیم کریں",
  "Cancel invoice {n}?": "انوائس {n} منسوخ کریں؟",
- "due {n}": "ادائیگی کی تاریخ {n}"
+ "due {n}": "ادائیگی کی تاریخ {n}",
+ "Allowed tenants": "اجازت یافتہ کرایہ دار",
+ "FAMILY": "خاندان",
+ "BACHELORS": "غیر شادی شدہ",
+ "GIRLS": "خواتین",
+ "BOYS": "مرد",
+ "COMPANY": "کمپنی",
+ "ANY": "کوئی بھی",
+ "Created: {n}": "تخلیق: {n}",
+ "Possession date: {n}": "قبضے کی تاریخ: {n}",
+ "Possession date not recorded": "قبضے کی تاریخ درج نہیں"
 }

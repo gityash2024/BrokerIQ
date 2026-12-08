@@ -41,7 +41,7 @@ import { useTheme } from '@/lib/theme';
 import { Txt, Input, Button, Row, Screen, Header } from '@/ui';
 import { toast } from '@/lib/toast';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
-import { NativePropertyExtras } from '@/launch/property-extras';
+import { NativePropertyExtras, NativeTenantTypes } from '@/launch/property-extras';
 import { NativePropertyMedia } from '@/launch/property-media';
 import { PropertyDateField } from '@/launch/property-date-field';
 import { ChoiceField } from '@/launch/form';
@@ -147,7 +147,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const photoUrls = useRef<string[]>([]);
   photoUrls.current = form.photoUrls ?? [];
   const navigation = inventoryNavigation(form);
-  const changeDetail = (name: string, value: string | null) => change('details', { ...form.details, [name]: value });
+  const changeDetail = (name: string, value: string | string[] | null) => change('details', { ...form.details, [name]: value });
 
   useEffect(() => {
     let active = true;
@@ -729,13 +729,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                   <Txt color="muted">Choose Rent or Sale to enter the price.</Txt>
                 )}
                 <Row align="flex-start">
-                  <ChoiceField
-                    paired
-                    label="Tenant type"
-                    value={form.details?.tenantType}
-                    choices={['FAMILY', 'BACHELORS', 'GIRLS', 'BOYS', 'COMPANY', 'ANY']}
-                    onChange={(value) => changeDetail('tenantType', value)}
-                  />
+                  <NativeTenantTypes details={form.details} onChange={(values) => changeDetail('tenantTypes', values)} />
                   <ChoiceField
                     paired
                     label="Food preference"

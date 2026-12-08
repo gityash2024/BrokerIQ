@@ -12,6 +12,29 @@ export type PropertyField = {
   max?: number;
   integer?: boolean;
 };
+export const TENANT_TYPES = ['FAMILY', 'BACHELORS', 'GIRLS', 'BOYS', 'COMPANY', 'ANY'] as const;
+export type TenantType = (typeof TENANT_TYPES)[number];
+export function propertyTenantTypes(input: unknown): TenantType[] {
+  const details = input && typeof input === 'object' && !Array.isArray(input) ? (input as Record<string, unknown>) : undefined;
+  const values = Array.isArray(details?.tenantTypes) ? details.tenantTypes : [details?.tenantType];
+  return [...new Set(values.filter((value): value is TenantType => TENANT_TYPES.includes(value as TenantType)))];
+}
+export function togglePropertyTenantType(values: TenantType[], selected: TenantType): TenantType[] {
+  if (values.includes(selected)) return values.filter((value) => value !== selected);
+  return selected === 'ANY' ? ['ANY'] : [...values.filter((value) => value !== 'ANY'), selected];
+}
+/** Preserve an unchanged legacy single-select echo while respecting intentional changes. */
+export function mergePropertyDetails(previous: Record<string, unknown> = {}, patch: Record<string, unknown>) {
+  const result = { ...previous, ...patch };
+  if (Object.hasOwn(patch, 'tenantTypes')) {
+    const values = propertyTenantTypes({ tenantTypes: patch.tenantTypes ?? [] });
+    result.tenantTypes = values.length ? values : null;
+    result.tenantType = values[0] ?? null;
+  } else if (Object.hasOwn(patch, 'tenantType') && patch.tenantType !== previous.tenantType) {
+    result.tenantTypes = propertyTenantTypes({ tenantType: patch.tenantType });
+  }
+  return result;
+}
 /** One contract feeds editing, extraction, import review and filters on web/native. Null means unknown, never no. */
 export const PROPERTY_FIELDS: PropertyField[] = [
   { key: 'projectName', label: 'Project / society', group: 'Location', kind: 'text' },
@@ -77,7 +100,8 @@ export const PROPERTY_FIELDS: PropertyField[] = [
   { key: 'plotWidth', label: 'Plot width (feet)', group: 'Land & plots', kind: 'number', min: 0, max: 100000, categories: ['LAND', 'PLOT'] },
   { key: 'openSides', label: 'Open sides', group: 'Land & plots', kind: 'number', min: 0, max: 4, categories: ['LAND', 'PLOT'] },
   { key: 'boundaryWall', label: 'Boundary wall', group: 'Land & plots', kind: 'boolean', categories: ['LAND', 'PLOT'] },
-  { key: 'tenantType', label: 'Tenant type', group: 'Rental', kind: 'select', options: ['FAMILY', 'BACHELORS', 'GIRLS', 'BOYS', 'COMPANY', 'ANY'] },
+  { key: 'tenantType', label: 'Tenant type', group: 'Rental', kind: 'select', options: [...TENANT_TYPES] },
+  { key: 'tenantTypes', label: 'Allowed tenants', group: 'Rental', kind: 'multi', options: [...TENANT_TYPES] },
   { key: 'foodPreference', label: 'Food preference', group: 'Rental', kind: 'select', options: ['VEGETARIAN_ONLY', 'NO_RESTRICTION'] },
   { key: 'availableFrom', label: 'Available from', group: 'Rental', kind: 'text' },
   { key: 'petFriendly', label: 'Pets allowed', group: 'Rental', kind: 'boolean' },
@@ -110,6 +134,11 @@ for (const field of PROPERTY_FIELDS) {
           ? z.enum(field.options as [string, ...string[]])
           : z.string().trim().max(200);
   if (['possessionDate', 'availableFrom'].includes(field.key)) schema = propertyDateSchema;
+  if (field.kind === 'multi')
+    schema = z
+      .array(z.enum(TENANT_TYPES))
+      .max(TENANT_TYPES.length)
+      .refine((values) => new Set(values).size === values.length && (!values.includes('ANY') || values.length === 1), 'Choose Any or specific tenant types');
   shape[field.key] = schema.nullable().optional();
 }
 export const propertyDetailsSchema = z.object(shape).strict();
@@ -150,7 +179,7 @@ export const INVENTORY_SORTS = [
   { value: 'sector:asc', label: 'Locality A–Z' },
 ];
 export function visiblePropertyFields(category?: string | null) {
-  return PROPERTY_FIELDS.filter((f) => !category || !f.categories || f.categories.includes(category));
+  return PROPERTY_FIELDS.filter((f) => f.key !== 'tenantType' && (!category || !f.categories || f.categories.includes(category)));
 }
 
 export function preparePropertyDetails(value: Record<string, any> = {}) {

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { PROPERTY_AMENITIES, visiblePropertyFields } from '@brokeriq/shared';
+import { PROPERTY_AMENITIES, visiblePropertyFields, propertyTenantTypes, togglePropertyTenantType, TENANT_TYPES } from '@brokeriq/shared';
 import { Button, Txt, Input, Chip } from '@/ui';
 import { ChoiceField } from './form';
 import { NativePropertyMedia } from './property-media';
@@ -40,7 +40,7 @@ export function NativePropertyExtras({
     (field) =>
       (!categoryFieldsOnly || (field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
       (!excludeCategoryFields || !(field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
-      (!quickEntry || !['tenantType', 'foodPreference'].includes(field.key)) &&
+      (!quickEntry || !['tenantTypes', 'foodPreference'].includes(field.key)) &&
       (!(quickEntry || separatePossession) || field.key !== 'possessionDate'),
   );
   const details = value.details ?? {};
@@ -73,7 +73,9 @@ export function NativePropertyExtras({
           {children}
           {fields.map((f) => (
             <View key={f.key}>
-              {['possessionDate', 'availableFrom'].includes(f.key) ? (
+              {f.kind === 'multi' ? (
+                <NativeTenantTypes details={details} disabled={disabled} onChange={(values) => change(f.key, values)} />
+              ) : ['possessionDate', 'availableFrom'].includes(f.key) ? (
                 <PropertyDateField label={f.label} value={details[f.key]} onChange={(date) => change(f.key, date)} />
               ) : f.options || f.kind === 'boolean' ? (
                 <ChoiceField
@@ -114,6 +116,36 @@ export function NativePropertyExtras({
           )}
         </>
       )}
+    </View>
+  );
+}
+
+export function NativeTenantTypes({
+  details,
+  onChange,
+  disabled = false,
+}: {
+  details: Record<string, unknown> | undefined;
+  onChange: (values: string[]) => void;
+  disabled?: boolean;
+}) {
+  const selected = propertyTenantTypes(details);
+  return (
+    <View style={{ gap: 4, flex: 1, minWidth: 0 }}>
+      <Txt v="caption" color="muted">
+        Allowed tenants
+      </Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+        {TENANT_TYPES.map((value) => (
+          <Chip
+            key={value}
+            label={value}
+            active={selected.includes(value)}
+            disabled={disabled}
+            onPress={() => onChange(togglePropertyTenantType(selected, value))}
+          />
+        ))}
+      </View>
     </View>
   );
 }

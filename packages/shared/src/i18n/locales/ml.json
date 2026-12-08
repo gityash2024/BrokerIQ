@@ -3953,5 +3953,15 @@
  "Full property access is required for invoice contacts, evidence and sharing": "ഇൻവോയ്സ് ബന്ധപ്പെടൽ വിവരങ്ങൾ, തെളിവുകൾ, പങ്കിടൽ എന്നിവയ്ക്ക് പ്രോപ്പർട്ടിയുടെ പൂർണ ആക്സസ് ആവശ്യമാണ്.",
  "Edit invoice {n}": "ഇൻവോയ്സ് {n} തിരുത്തുക",
  "Cancel invoice {n}?": "ഇൻവോയ്സ് {n} റദ്ദാക്കണോ?",
- "due {n}": "അടയ്ക്കേണ്ട തീയതി {n}"
+ "due {n}": "അടയ്ക്കേണ്ട തീയതി {n}",
+ "Allowed tenants": "അനുവദനീയമായ വാടകക്കാർ",
+ "FAMILY": "കുടുംബം",
+ "BACHELORS": "അവിവാഹിതർ",
+ "GIRLS": "സ്ത്രീകൾ",
+ "BOYS": "പുരുഷന്മാർ",
+ "COMPANY": "കമ്പനി",
+ "ANY": "ആർക്കും",
+ "Created: {n}": "സൃഷ്ടിച്ചത്: {n}",
+ "Possession date: {n}": "കൈവശ തീയതി: {n}",
+ "Possession date not recorded": "കൈവശ തീയതി രേഖപ്പെടുത്തിയിട്ടില്ല"
 }

@@ -232,4 +232,65 @@ describe('Individual Half privacy and Sector Full precedence', () => {
       ).expiresAt!.getTime(),
     ).toBeLessThan(Date.now());
   });
+  it('retains multiple allowed tenants across legacy echoes and Half sparse edits without exposing owner text', async () => {
+    const item = await db.inventoryItem.create({
+      data: {
+        organizationId: orgId,
+        createdById: actors.admin.id,
+        assignedToId: actors.agent.id,
+        sector: 'Sector 46',
+        houseNo: 'PRIVATE-TENANT-HOUSE',
+        ownerPhone: phone,
+        purpose: 'RENT',
+        status: 'ACTIVE',
+        availability: 'UNKNOWN',
+        propertyType: 'APARTMENT',
+        category: 'RESIDENTIAL',
+        details: { tenantType: 'FAMILY', petFriendly: true },
+      },
+    });
+    const path = `/api/inventory/${item.id}`;
+    const patch = async (who: string, details: Record<string, unknown>) => {
+      const revision = (await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).revision;
+      return api().patch(path).set(h(who)).send({ expectedRevision: revision, details }).expect(200);
+    };
+    await patch('admin', { tenantTypes: ['FAMILY', 'GIRLS'] });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({
+      tenantType: 'FAMILY',
+      tenantTypes: ['FAMILY', 'GIRLS'],
+    });
+    await patch('admin', { tenantType: 'FAMILY', petFriendly: false });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({
+      tenantTypes: ['FAMILY', 'GIRLS'],
+      petFriendly: false,
+    });
+    await api()
+      .post(`${path}/access/grant`)
+      .set(h('admin'))
+      .send({ agentIds: [actors.agent.id], accessMode: 'HALF', durationHours: 12, editAllowed: true })
+      .expect(201);
+    const half = (await api().get(path).set(h('agent')).expect(200)).body;
+    expect(half.details.tenantTypes).toEqual(['FAMILY', 'GIRLS']);
+    expect(JSON.stringify(half)).not.toContain(phone);
+    await api().patch(path).set(h('agent')).send({ expectedRevision: half.revision, monthlyRent: 26000 }).expect(200);
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantTypes: ['FAMILY', 'GIRLS'] });
+    await patch('admin', { tenantTypes: ['BOYS', 'COMPANY'] });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({
+      tenantType: 'BOYS',
+      tenantTypes: ['BOYS', 'COMPANY'],
+      petFriendly: false,
+    });
+    const filtered = (
+      await api()
+        .get('/api/inventory')
+        .set(h('admin'))
+        .query({ detailFilters: JSON.stringify({ tenantTypes: ['COMPANY'] }) })
+        .expect(200)
+    ).body;
+    expect(filtered.items.some((row: any) => row.id === item.id)).toBe(true);
+    await patch('admin', { tenantType: 'GIRLS' });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantType: 'GIRLS', tenantTypes: ['GIRLS'] });
+    await patch('admin', { tenantTypes: [] });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantType: null, tenantTypes: null });
+  });
 });

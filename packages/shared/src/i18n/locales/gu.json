@@ -3953,5 +3953,15 @@
  "Full property access is required for invoice contacts, evidence and sharing": "ઇન્વૉઇસના સંપર્કો, પુરાવા અને શેરિંગ માટે મિલકતનો સંપૂર્ણ ઍક્સેસ જરૂરી છે.",
  "Edit invoice {n}": "ઇન્વૉઇસ {n} સંપાદિત કરો",
  "Cancel invoice {n}?": "ઇન્વૉઇસ {n} રદ કરવું છે?",
- "due {n}": "ચુકવણીની તારીખ {n}"
+ "due {n}": "ચુકવણીની તારીખ {n}",
+ "Allowed tenants": "મંજૂર ભાડૂતો",
+ "FAMILY": "પરિવાર",
+ "BACHELORS": "અપરિણીત",
+ "GIRLS": "મહિલાઓ",
+ "BOYS": "પુરુષો",
+ "COMPANY": "કંપની",
+ "ANY": "કોઈપણ",
+ "Created: {n}": "બનાવ્યું: {n}",
+ "Possession date: {n}": "કબજાની તારીખ: {n}",
+ "Possession date not recorded": "કબજાની તારીખ નોંધેલી નથી"
 }

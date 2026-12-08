@@ -32,6 +32,8 @@ import {
   normalizeIndianPhone,
   normalizePropertyCode,
   propertyDetailsSchema,
+  mergePropertyDetails,
+  TENANT_TYPES,
   PROPERTY_FIELDS,
   INVENTORY_SORTS,
   type InventoryPublishInput,
@@ -293,7 +295,17 @@ export class InventoryService {
         const field = PROPERTY_FIELDS.find((f) => f.key === key);
         if (!field) throw new BadRequestException(`Unknown property filter: ${key}`);
         if (value == null || value === '') continue;
-        if (field.kind === 'number') {
+        if (key === 'tenantType' || key === 'tenantTypes') {
+          const values = Array.isArray(value) ? value : [value];
+          if (values.length > TENANT_TYPES.length || values.some((entry) => !TENANT_TYPES.includes(entry as any)))
+            throw new BadRequestException('Invalid tenant filter choice');
+          and.push({
+            OR: values.flatMap((entry) => [
+              { details: { path: ['tenantTypes'], array_contains: [entry] as Prisma.InputJsonValue } },
+              { details: { path: ['tenantType'], equals: entry as Prisma.InputJsonValue } },
+            ]),
+          });
+        } else if (field.kind === 'number') {
           const range = value as { min?: number; max?: number };
           if (!range || typeof range !== 'object' || Object.keys(range).some((k) => !['min', 'max'].includes(k)))
             throw new BadRequestException('Invalid numeric range');
@@ -986,7 +998,7 @@ export class InventoryService {
     if (input.ownerPhone && !primaryPhone) throw new BadRequestException('Invalid Indian phone number');
     if (data.photoUrls) data.photoUrls = data.photoUrls.map((url) => this.propertyPhotos.source(url, previous?.propertyCode));
     const effective = { ...previous, ...data, ...(monthly !== undefined ? { monthlyRent: monthly, rent: monthly } : {}) };
-    const details = input.details ? { ...(previous?.details ?? {}), ...input.details } : undefined;
+    const details = input.details ? mergePropertyDetails(previous?.details ?? {}, input.details) : undefined;
     const isSurvey = input.survey || (previous?.sourceType === 'SURVEY' && previous.status === 'DRAFT');
     if (isSurvey) {
       if (!quickSurvey) {

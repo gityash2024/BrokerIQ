@@ -45,6 +45,8 @@ export interface InventoryItemForWhatsApp {
   monthlyRent?: number | null;
   totalSalePrice?: number | null;
   tenantPreference?: string | null;
+  details?: LedgerItem['details'];
+  createdAt?: LedgerItem['createdAt'];
   notes?: string | null;
 }
 

@@ -1,10 +1,45 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/field';
-import { PROPERTY_FIELDS, PROPERTY_AMENITIES, visiblePropertyFields, type PropertyField } from '@brokeriq/shared';
-const quickKeys = ['tenantType', 'foodPreference'];
+import {
+  PROPERTY_FIELDS,
+  PROPERTY_AMENITIES,
+  visiblePropertyFields,
+  propertyTenantTypes,
+  togglePropertyTenantType,
+  type TenantType,
+  type PropertyField,
+} from '@brokeriq/shared';
+const quickKeys = ['tenantTypes', 'foodPreference'];
 
 function PropertyExtraField({ field: f, initial }: { field: PropertyField; initial: Record<string, any> }) {
+  const [selected, setSelected] = useState(() => propertyTenantTypes(initial.details));
+  const [touched, setTouched] = useState(false);
+  if (f.kind === 'multi')
+    return (
+      <fieldset className="min-w-0 text-xs font-semibold text-muted">
+        <legend>{f.label}</legend>
+        <input type="hidden" name={`details.${f.key}`} value="" />
+        <input type="hidden" name={`details.${f.key}.touched`} value={String(touched)} />
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+          {f.options!.map((option) => (
+            <label key={option} className="inline-flex min-h-11 items-center gap-1.5">
+              <input
+                type="checkbox"
+                name={`details.${f.key}`}
+                value={option}
+                checked={selected.includes(option as TenantType)}
+                onChange={() => {
+                  setTouched(true);
+                  setSelected(togglePropertyTenantType(selected, option as TenantType));
+                }}
+              />
+              {option.replace(/_/g, ' ')}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
   return (
     <label key={f.key} className="text-xs font-semibold text-muted">
       {f.label}
@@ -92,6 +127,10 @@ export function readPropertyExtras(form: HTMLFormElement) {
   const values = new FormData(form);
   const details: Record<string, any> = {};
   for (const f of PROPERTY_FIELDS) {
+    if (f.kind === 'multi') {
+      if (values.get(`details.${f.key}.touched`) === 'true') details[f.key] = values.getAll(`details.${f.key}`).map(String).filter(Boolean);
+      continue;
+    }
     const raw = values.get(`details.${f.key}`);
     if (raw !== null) details[f.key] = raw === '' ? null : f.kind === 'number' ? Number(raw) : f.kind === 'boolean' ? raw === 'true' : raw;
   }

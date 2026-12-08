@@ -3953,5 +3953,15 @@
  "Full property access is required for invoice contacts, evidence and sharing": "விலைப்பட்டியல் தொடர்புகள், சான்றுகள் மற்றும் பகிர்வுக்கு சொத்தின் முழு அணுகல் தேவை.",
  "Edit invoice {n}": "விலைப்பட்டியல் {n} ஐத் திருத்தவும்",
  "Cancel invoice {n}?": "விலைப்பட்டியல் {n} ஐ ரத்து செய்யவா?",
- "due {n}": "செலுத்த வேண்டிய தேதி {n}"
+ "due {n}": "செலுத்த வேண்டிய தேதி {n}",
+ "Allowed tenants": "அனுமதிக்கப்படும் வாடகையாளர்கள்",
+ "FAMILY": "குடும்பம்",
+ "BACHELORS": "திருமணமாகாதவர்கள்",
+ "GIRLS": "பெண்கள்",
+ "BOYS": "ஆண்கள்",
+ "COMPANY": "நிறுவனம்",
+ "ANY": "யாரும்",
+ "Created: {n}": "உருவாக்கியது: {n}",
+ "Possession date: {n}": "ஒப்படைப்பு தேதி: {n}",
+ "Possession date not recorded": "ஒப்படைப்பு தேதி பதிவு செய்யப்படவில்லை"
 }

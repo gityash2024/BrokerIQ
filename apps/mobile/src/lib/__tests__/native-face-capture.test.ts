@@ -95,3 +95,19 @@ it('clears pending files on session reset even when native cancellation is delay
   await reset;
   expect(bridge.discard).toHaveBeenCalledWith(paths);
 });
+
+it.each(['pending', 'capture'])('keeps %s native failures private and permits a clean retry', async (method) => {
+  const nativeDetails = 'Attempting to launch unregistered ActivityResultLauncher CaptureOptions(owner=private-owner, labels=private-labels)';
+  bridge[method].mockRejectedValueOnce(new Error(nativeDetails));
+  await expect(captureGuidedFaces(user.id, false)).rejects.toEqual(new Error('Face capture could not start. Please retry or update the app.'));
+  expect(uploadUri).not.toHaveBeenCalled();
+  expect(hasPendingFaceCaptures(user.id)).toBe(false);
+  await expect(captureGuidedFaces(user.id, false)).resolves.toMatchObject({ straightUrl: '/api/media/kyc/STRAIGHT.jpg' });
+});
+
+it('preserves the permission-specific retry guidance returned by the native activity', async () => {
+  bridge.capture.mockResolvedValueOnce({ ...result(), canceled: true, paths: [], error: 'CAMERA_PERMISSION_REQUIRED' });
+  await expect(captureGuidedFaces(user.id, false)).rejects.toThrow('Camera permission is required.');
+  expect(uploadUri).not.toHaveBeenCalled();
+  await expect(captureGuidedFaces(user.id, false)).resolves.toMatchObject({ straightUrl: '/api/media/kyc/STRAIGHT.jpg' });
+});

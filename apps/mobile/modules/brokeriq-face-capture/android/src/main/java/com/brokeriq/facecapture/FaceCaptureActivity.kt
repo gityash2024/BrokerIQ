@@ -52,7 +52,13 @@ import kotlin.math.abs
 class FaceCaptureActivity : ComponentActivity() {
   companion object {
     private var active: WeakReference<FaceCaptureActivity>? = null
-    fun cancelActive() { active?.get()?.let { activity -> activity.runOnUiThread { activity.finish() } } }
+    fun cancelActive(requestId: String? = null) {
+      active?.get()?.let { activity ->
+        activity.runOnUiThread {
+          if (requestId == null || activity.options.requestId == requestId) activity.finish()
+        }
+      }
+    }
   }
   private lateinit var options: CaptureOptions
   private lateinit var root: LinearLayout
@@ -96,8 +102,10 @@ class FaceCaptureActivity : ComponentActivity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    options = intent.getSerializableExtra("options") as? CaptureOptions ?: run { finish(); return }
+    options = runCatching { intent.getSerializableExtra("options") as? CaptureOptions }.getOrNull() ?: run { finish(); return }
     if (!options.owner.matches(Regex("[A-Za-z0-9_-]{1,64}"))) { finish(); return }
+    setResult(Activity.RESULT_CANCELED, resultIntent())
+    if (captureRequests.isCanceled(options.requestId)) { finish(); return }
     active = WeakReference(this)
     root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
     root.setOnApplyWindowInsetsListener { view, insets ->
@@ -138,6 +146,7 @@ class FaceCaptureActivity : ComponentActivity() {
   }
   override fun onDestroy() {
     stopCamera(); if (::detector.isInitialized) detector.close(); executor.shutdown()
+    if (!isChangingConfigurations && ::options.isInitialized) captureRequests.releaseCancellation(options.requestId)
     if (!returned && !isChangingConfigurations) (files.filterNotNull() + listOfNotNull(pending)).toSet().forEach { it.delete() }
     if (active?.get() === this) active = null
     super.onDestroy()
@@ -195,7 +204,7 @@ class FaceCaptureActivity : ComponentActivity() {
     root.addView(button(label("finish", "Use all three captures")) {
       if (files.any { it == null || !it.exists() }) { summary = false; step = files.indexOfFirst { it == null || !it.exists() }.coerceAtLeast(0); render(); return@button }
       returned = true
-      setResult(Activity.RESULT_OK, Intent().putStringArrayListExtra("paths", ArrayList(files.map { Uri.fromFile(it!!).toString() })))
+      setResult(Activity.RESULT_OK, resultIntent().putStringArrayListExtra("paths", ArrayList(files.map { Uri.fromFile(it!!).toString() })))
       finish()
     })
   }
@@ -305,5 +314,6 @@ class FaceCaptureActivity : ComponentActivity() {
     val root = File(cacheDir, "brokeriq-kyc-captures/$owner").canonicalFile
     if (file.parentFile == root && file.name.matches(Regex("[a-f0-9-]+_(STRAIGHT|LEFT|RIGHT)\\.jpg"))) file else null
   } catch (_: Exception) { null }
-  private fun fail(code: String) { setResult(Activity.RESULT_CANCELED, Intent().putExtra("error", code)); finish() }
+  private fun resultIntent() = Intent().putExtra("owner", options.owner).putExtra("requestId", options.requestId)
+  private fun fail(code: String) { setResult(Activity.RESULT_CANCELED, resultIntent().putExtra("error", code)); finish() }
 }
