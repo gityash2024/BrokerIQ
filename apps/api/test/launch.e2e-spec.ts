@@ -51,6 +51,10 @@ describe('Launch readiness (e2e)', () => {
       .send({ name: 'Launch Broker', email: email('broker'), password: 'Passw0rd!', accountType: 'BROKER', firmName: `Launch Realty ${uniq}` })
       .expect(201);
     broker = { token: b.body.accessToken, orgId: b.body.user.organizationId };
+    // Signup now grants the approved Business trial. These checks exercise Free
+    // limits, so select that fixture explicitly instead of relying on signup's plan.
+    const free = await prisma.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
+    await prisma.subscription.update({ where: { organizationId: broker.orgId }, data: { planId: free.id, status: 'ACTIVE', trialEndsAt: null } });
   });
 
   afterAll(async () => {

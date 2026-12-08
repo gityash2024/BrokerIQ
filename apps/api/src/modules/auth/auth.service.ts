@@ -113,6 +113,10 @@ export class AuthService implements OnApplicationBootstrap {
     return required && !(user.role === 'PROPERTY_OWNER' && user.emailVerified && user.organizationId);
   }
 
+  private pendingInviteEmailVerification(user: UserWithOrg) {
+    return user.role === 'BROKER_ADMIN' && !user.emailVerified && user.inviteEmailVerificationRequired;
+  }
+
   private response(user: UserWithOrg, sessionId: string, refreshToken: string): AuthResponse {
     const accessToken = this.jwt.sign({
       sub: user.id,
@@ -154,6 +158,9 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   async issue(user: UserWithOrg, meta: ClientMeta = {}, existingSessionId?: string): Promise<AuthResponse> {
+    // New email-bound invitations require identity proof even when ordinary password
+    // logins do not. Historical/non-invite accounts keep their existing login flow.
+    if (this.pendingInviteEmailVerification(user)) return this.loginVerification.start(user, 'SIGNUP', meta);
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id + ':sessions'}))`;
       const current = await tx.user.findUniqueOrThrow({ where: { id: user.id }, include: { organization: true } });
@@ -291,19 +298,39 @@ export class AuthService implements OnApplicationBootstrap {
     return this.prisma.user.findFirst({ where: { ...where, deletedAt: null }, include: { organization: true } });
   }
 
-  private async uniqueOrgSlug(name: string) {
+  private async uniqueOrgSlug(name: string, tx: Prisma.TransactionClient) {
     const base = slugify(name) || 'broker';
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${base + ':broker-org-slug'}))`;
     let slug = base;
-    for (let i = 0; await this.prisma.organization.findUnique({ where: { slug } }); i++) slug = `${base}-${shortCode(4).toLowerCase()}`;
+    for (let i = 0; await tx.organization.findUnique({ where: { slug } }); i++) slug = `${base}-${shortCode(4).toLowerCase()}`;
     return slug;
   }
 
   /** Creates a broker firm for the user and makes them BROKER_ADMIN with the default plan. */
-  async createBrokerOrg(userId: string, firmName: string, tx: Prisma.TransactionClient | PrismaService = this.prisma, invite: BrokerInvite | null = null) {
-    const org = await tx.organization.create({ data: { name: firmName, slug: await this.uniqueOrgSlug(firmName) } });
+  async createBrokerOrg(
+    userId: string,
+    firmName: string,
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
+    invite: BrokerInvite | null = null,
+  ): Promise<Organization> {
+    if (tx === this.prisma) return this.prisma.$transaction((transaction) => this.createBrokerOrg(userId, firmName, transaction, invite));
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId + ':broker-org'}))`;
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+    // Repeated onboarding must not create another workspace or renew the trial.
+    if (user.organizationId) return tx.organization.findUniqueOrThrow({ where: { id: user.organizationId } });
+    if (invite) invite = await this.invites.validateForRecipient(invite.code, user.email, tx);
+    const org = await tx.organization.create({ data: { name: firmName, slug: await this.uniqueOrgSlug(firmName, tx) } });
     const granted = await this.invites.grantedPlan(invite, tx);
     if (granted) {
-      await tx.subscription.create({ data: { organizationId: org.id, planId: granted.plan.id, status: 'ACTIVE', currentPeriodEnd: granted.periodEnd } });
+      await tx.subscription.create({
+        data: {
+          organizationId: org.id,
+          planId: granted.plan.id,
+          status: granted.trial ? 'TRIALING' : 'ACTIVE',
+          currentPeriodEnd: granted.periodEnd,
+          trialEndsAt: granted.trial ? granted.periodEnd : null,
+        },
+      });
     }
     if (invite) await this.invites.consume(invite, org.id, tx);
     const plan = granted
@@ -320,7 +347,23 @@ export class AuthService implements OnApplicationBootstrap {
         },
       });
     }
-    await tx.user.update({ where: { id: userId }, data: { organizationId: org.id, role: 'BROKER_ADMIN' } });
+    await tx.user.update({
+      where: { id: userId },
+      data: { organizationId: org.id, role: 'BROKER_ADMIN', ...(invite?.email && !user.emailVerified ? { inviteEmailVerificationRequired: true } : {}) },
+    });
+    if (invite?.email && !user.emailVerified) {
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          actorRole: 'BROKER_ADMIN',
+          organizationId: org.id,
+          action: 'auth.signup_email_verification_required',
+          entity: 'User',
+          entityId: user.id,
+          meta: { invitationId: invite.id },
+        },
+      });
+    }
     return org;
   }
 
@@ -335,8 +378,6 @@ export class AuthService implements OnApplicationBootstrap {
     await this.access.assertNotBlocked({ email: input.email, phone: input.phone, ip: meta.ip });
     const app = await this.settings.getAppConfig();
     if (!app.auth.allowPasswordLogin) throw new ForbiddenException('Password signup बंद है — Email OTP से login करें।');
-    if (env().BROKER_FIRST && input.accountType === 'BROKER' && !input.inviteCode)
-      throw new ForbiddenException('Public signup is disabled. Ask Super Admin for an invitation.');
     const invite = input.accountType === 'BROKER' ? await this.brokerGate(input.inviteCode) : null;
     if (invite?.email && invite.email.toLowerCase() !== input.email.toLowerCase()) throw new ForbiddenException('Invitation belongs to another email');
     const exists = await this.prisma.user.findFirst({ where: { email: input.email, deletedAt: null } });
@@ -350,7 +391,7 @@ export class AuthService implements OnApplicationBootstrap {
     await this.linkReferral(user.id, input.ref);
     await this.audit.log({ id: user.id, role: user.role }, 'auth.register', 'User', user.id, { accountType: input.accountType }, meta.ip);
     const current = (await this.findUser({ id: user.id }))!;
-    if (app.auth.requireLoginEmailOtp) return this.loginVerification.start(current, 'SIGNUP', meta);
+    if (app.auth.requireLoginEmailOtp || this.pendingInviteEmailVerification(current)) return this.loginVerification.start(current, 'SIGNUP', meta);
     this.requestOtp(input.email, 'VERIFY_EMAIL').catch(() => undefined);
     return this.issue(current, meta);
   }
@@ -517,13 +558,17 @@ export class AuthService implements OnApplicationBootstrap {
     if (!user) {
       if (input.accountType !== 'BROKER') await this.modules.assertPath('/me/dashboard', 'USER');
       const invite = input.accountType === 'BROKER' ? await this.brokerGate(input.inviteCode) : null;
-      const created = await this.prisma.user.create({ data: { email: input.email, name: input.name || input.email.split('@')[0], emailVerified: true } });
-      if (input.accountType === 'BROKER') await this.createBrokerOrg(created.id, `${created.name} Realty`, this.prisma, invite);
+      const created = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({ data: { email: input.email, name: input.name || input.email.split('@')[0], emailVerified: true } });
+        if (input.accountType === 'BROKER') await this.createBrokerOrg(created.id, `${created.name} Realty`, tx, invite);
+        return created;
+      });
       await this.linkReferral(created.id, input.ref);
       user = await this.findUser({ id: created.id });
     } else if (!user.emailVerified) {
-      await this.prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+      await this.prisma.user.update({ where: { id: user.id }, data: { emailVerified: true, inviteEmailVerificationRequired: false } });
       user.emailVerified = true;
+      user.inviteEmailVerificationRequired = false;
     }
     await this.audit.log({ id: user!.id, role: user!.role, orgId: user!.organizationId }, 'auth.login', 'User', user!.id, { method: 'otp' }, meta.ip);
     const accounts = await this.prisma.user.findMany({ where: { email: input.email, deletedAt: null }, include: { organization: true } });
@@ -543,22 +588,37 @@ export class AuthService implements OnApplicationBootstrap {
       throw new UnauthorizedException('Google login verify नहीं हो सका');
     }
     if (!payload?.email || !payload.email_verified) throw new UnauthorizedException('Google email verified नहीं है');
+    const verifiedProfile = payload;
     const email = payload.email.toLowerCase();
     await this.access.assertNotBlocked({ email, ip: meta.ip });
     let user = (await this.findUser({ googleId: payload.sub })) ?? (await this.findUser({ email }));
     if (!user) {
       if (accountType !== 'BROKER') await this.modules.assertPath('/me/dashboard', 'USER');
       const invite = accountType === 'BROKER' ? await this.brokerGate(inviteCode) : null;
-      const created = await this.prisma.user.create({
-        data: { email, name: payload.name ?? email.split('@')[0], googleId: payload.sub, avatarUrl: payload.picture, emailVerified: true },
+      const created = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            email,
+            name: verifiedProfile.name ?? email.split('@')[0],
+            googleId: verifiedProfile.sub,
+            avatarUrl: verifiedProfile.picture,
+            emailVerified: true,
+          },
+        });
+        if (accountType === 'BROKER') await this.createBrokerOrg(created.id, `${created.name} Realty`, tx, invite);
+        return created;
       });
-      if (accountType === 'BROKER') await this.createBrokerOrg(created.id, `${created.name} Realty`, this.prisma, invite);
       await this.linkReferral(created.id, ref);
       user = await this.findUser({ id: created.id });
-    } else if (!user.googleId) {
+    } else if (!user.googleId || !user.emailVerified) {
       user = await this.prisma.user.update({
         where: { id: user.id },
-        data: { googleId: payload.sub, emailVerified: true, avatarUrl: user.avatarUrl ?? payload.picture },
+        data: {
+          googleId: user.googleId ?? payload.sub,
+          emailVerified: true,
+          inviteEmailVerificationRequired: false,
+          avatarUrl: user.avatarUrl ?? payload.picture,
+        },
         include: { organization: true },
       });
     }

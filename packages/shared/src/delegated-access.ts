@@ -32,13 +32,16 @@ const actionsByModule: Record<string, readonly DelegatedAction[]> = {
   automation: ['view', 'create', 'edit', 'delete', 'connection_status', 'sync'],
   owners: ['view', 'create', 'edit', 'delete', 'send'],
   deals: ['view', 'create', 'edit', 'delete', 'send'],
+  broker_referrals: ['view', 'create', 'edit', 'delete', 'send'],
   team: ['view', 'edit', 'export'],
   kyc: ['view', 'create', 'approve'],
   time_logging: ['view', 'create'],
 };
 
 export function delegableModules(policies: ModulePolicies | undefined) {
-  return PLATFORM_MODULES.filter((module) => actionsByModule[module.key] && moduleAllowed(policies, module.key, 'BROKER_ADMIN')).map((module) => ({
+  return PLATFORM_MODULES.filter(
+    (module) => module.key !== 'broker_referrals' && actionsByModule[module.key] && moduleAllowed(policies, module.key, 'BROKER_ADMIN'),
+  ).map((module) => ({
     ...module,
     actions: actionsByModule[module.key],
   }));

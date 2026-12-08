@@ -1,111 +1,234 @@
-import { formatUiDate } from '@brokeriq/shared';
-import { Share, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useQuery } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Copy, Gift, Share2, Trophy } from 'lucide-react-native';
-import { api } from '@/lib/api';
+import { Copy, Gift, Plus, Share2, Trophy, Users, Mail } from 'lucide-react-native';
+import { formatUiDate, hasDelegatedAccess, type BrokerFirmInvite, type BrokerFirmInviteList } from '@brokeriq/shared';
+import { api, accountScope } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { showError } from '@/lib/hooks';
+import { tr, useT } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
-import { Avatar, Badge, Button, Card, Empty, ErrorView, Header, Loader, Row, Screen, SectionTitle, Txt } from '@/ui';
+import { BrokerScreen, NativeCard } from '@/launch/screen';
+import { CompactActionRail } from '@/components/compact-action-rail';
+import { BrokerFirmInvitations, BrokerInviteEditor } from '@/components/broker-firm-invites';
+import { Avatar, Badge, Empty, ErrorView, IconBtn, Loader, Row, Txt } from '@/ui';
 
-/** A broker's personal invite link + who joined through it + top inviters. */
+type Firm = { id: string; name: string; logoUrl?: string | null; verification: string; createdAt: string };
+type Referrals = {
+  enabled: boolean;
+  code: string | null;
+  link: string | null;
+  usesLeft: number;
+  grant: { planCode: string; months: number; days?: number | null } | null;
+  joined: Firm[];
+  leaderboard: { org: { id: string; name: string; logoUrl?: string | null }; count: number }[];
+};
+
+/** Agents retain personal referrals; firm invitation management is Admin-only. */
 export default function InviteBrokers() {
   const { c } = useTheme();
-  const q = useQuery({ queryKey: ['referrals'], queryFn: () => api<any>('/broker/referrals') });
-  if (q.isLoading) return <Loader />;
-  if (q.isError)
-    return (
-      <Screen>
-        <Header title="Brokers को invite करें" />
-        <ErrorView error={q.error} onRetry={() => q.refetch()} />
-      </Screen>
-    );
+  const { user } = useAuth();
+  const t = useT();
+  const scope = accountScope(user ?? undefined);
+  const manager = user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'broker_referrals', 'view');
+  const [section, setSection] = useState<'invites' | 'joined' | 'leaders'>('invites');
+  const [editor, setEditor] = useState<{ item?: BrokerFirmInvite } | null>(null);
+  useEffect(() => {
+    setEditor(null);
+    setSection(manager ? 'invites' : 'joined');
+  }, [scope, manager]);
+  const q = useQuery({ queryKey: ['referrals', scope], queryFn: () => api<Referrals>('/broker/referrals') });
+  const invitations = useQuery({ queryKey: ['broker-firm-invites', scope], queryFn: () => api<BrokerFirmInviteList>('/broker/invites'), enabled: manager });
+  const refresh = async () => {
+    await q.refetch();
+    if (manager) await invitations.refetch();
+  };
+  const copy = async (text: string) => {
+    try {
+      await Clipboard.setStringAsync(text);
+      toast.success(tr('Invite link copied'));
+    } catch {
+      toast.error(tr('Could not copy the invite link. Try Share instead.'));
+    }
+  };
+  const share = async (link: string) => {
+    try {
+      await Share.share({ message: `${t('Join me on BrokerIQ to manage your property work.')} ${link}` });
+    } catch (error) {
+      showError(error);
+    }
+  };
   const d = q.data;
-  const message = d.link
-    ? `नमस्ते! मैं अपनी सारी leads (Housing, 99acres, Facebook) और WhatsApp follow-ups BrokerIQ पर manage करता हूँ। आप भी जुड़िए — मेरा invite link: ${d.link}`
-    : '';
+  const visibleSection = manager ? section : section === 'invites' ? 'joined' : section;
+  const canCreate = manager && hasDelegatedAccess(user, 'broker_referrals', 'view', 'create');
   return (
-    <Screen edges={['top', 'bottom']}>
-      <Header title="Brokers को invite करें" subtitle="Network जितना बड़ा, सबको उतनी ज़्यादा inventory" />
-      {!d.enabled || !d.link ? (
-        <Empty title="Broker referrals अभी बंद हैं" text="BrokerIQ team इसे जल्द चालू करेगी।" />
-      ) : (
-        <>
-          <LinearGradient colors={['#4F46E5', '#4338CA']} style={{ borderRadius: 16, padding: 16, gap: 6 }}>
-            <Gift size={28} color="#fff" />
-            <Txt v="title" color="white">
-              आपका invite code
-            </Txt>
-            <Txt v="h1" color="white" style={{ letterSpacing: 3 }}>
-              {d.code}
-            </Txt>
-            {d.grant && (
-              <Txt
-                v="small"
-                color="rgba(255,255,255,0.85)"
-              >{`जुड़ने वाले broker को ${d.grant.planCode} plan ${d.grant.months ? `${d.grant.months} महीने` : 'हमेशा'} free`}</Txt>
-            )}
-            <Txt v="caption" color="rgba(255,255,255,0.7)">{`${d.usesLeft} invites बाकी`}</Txt>
-            <Row style={{ marginTop: 10 }}>
-              <Button title="Share करें" size="sm" variant="accent" icon={<Share2 size={15} color="#0f172a" />} onPress={() => Share.share({ message })} />
-              <Button
-                title="Link copy"
-                size="sm"
-                variant="secondary"
-                icon={<Copy size={15} color={c.fg} />}
-                onPress={async () => (await Clipboard.setStringAsync(d.link), toast.success('Copied'))}
-              />
+    <BrokerScreen
+      title="Invite brokers"
+      back
+      toolbar={
+        canCreate ? (
+          <IconBtn accessibilityLabel={t('Create invitation')} onPress={() => setEditor({})}>
+            <Plus size={22} color={c.brand} />
+          </IconBtn>
+        ) : undefined
+      }
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
+        refreshControl={
+          <RefreshControl refreshing={q.isRefetching || (manager && invitations.isRefetching)} onRefresh={() => void refresh()} tintColor={c.brand} />
+        }
+      >
+        {q.isError && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
+        {q.isPending ? (
+          <Loader />
+        ) : d?.enabled && d.link ? (
+          <NativeCard style={{ padding: 10, gap: 4 }}>
+            <Row gap={8}>
+              <Gift size={22} color={c.brand} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Txt v="caption" color="muted">
+                  Your referral link
+                </Txt>
+                <Txt v="h3" translate={false} numberOfLines={1}>
+                  {d.code}
+                </Txt>
+              </View>
+              <IconBtn accessibilityLabel={t('Copy referral link')} onPress={() => void copy(d.link!)}>
+                <Copy size={18} color={c.brand} />
+              </IconBtn>
+              <IconBtn accessibilityLabel={t('Share referral link')} onPress={() => void share(d.link!)}>
+                <Share2 size={18} color={c.brand} />
+              </IconBtn>
             </Row>
-          </LinearGradient>
-          <SectionTitle title={`आपके जोड़े हुए brokers (${d.joined.length})`} />
-          {d.joined.length === 0 ? (
-            <Txt v="small" color="muted">
-              अभी कोई नहीं — link share कीजिए।
-            </Txt>
-          ) : (
-            <Card style={{ padding: 6 }}>
-              {d.joined.map((o: any) => (
-                <Row key={o.id} gap={12} style={{ padding: 10 }}>
-                  <Avatar name={o.name} uri={o.logoUrl} size={36} />
-                  <View style={{ flex: 1 }}>
-                    <Txt v="bodyStrong" numberOfLines={1}>
-                      {o.name}
+            <Row wrap gap={8}>
+              {d.grant && (
+                <Txt v="caption" color="muted" translate={false}>
+                  {d.grant.planCode} ·{' '}
+                  {d.grant.days != null ? `${d.grant.days} ${t('days')}` : d.grant.months ? `${d.grant.months} ${t('months')}` : t('No end date')}
+                </Txt>
+              )}
+              <Txt v="caption" color="muted">{`Invites remaining: ${d.usesLeft}`}</Txt>
+            </Row>
+          </NativeCard>
+        ) : d ? (
+          <Empty title="Broker referrals are disabled" text="Your existing joined firms remain below." />
+        ) : null}
+        <Txt v="caption" color="muted">
+          Invited firms get their own workspace. Network approval stays separate.
+        </Txt>
+        <CompactActionRail
+          accessibilityLabel="Broker invitation sections"
+          tabs
+          inline
+          actions={[
+            ...(manager
+              ? [
+                  {
+                    key: 'invites',
+                    label: 'Invitations',
+                    icon: <Mail size={18} color={visibleSection === 'invites' ? c.brand : c.muted} />,
+                    selected: visibleSection === 'invites',
+                    onPress: () => setSection('invites'),
+                  },
+                ]
+              : []),
+            {
+              key: 'joined',
+              label: 'Joined firms',
+              icon: <Users size={18} color={visibleSection === 'joined' ? c.brand : c.muted} />,
+              selected: visibleSection === 'joined',
+              onPress: () => setSection('joined'),
+            },
+            {
+              key: 'leaders',
+              label: 'Top inviters',
+              icon: <Trophy size={18} color={visibleSection === 'leaders' ? c.brand : c.muted} />,
+              selected: visibleSection === 'leaders',
+              onPress: () => setSection('leaders'),
+            },
+          ]}
+        />
+        {visibleSection === 'invites' && manager && (
+          <>
+            {invitations.isError && <ErrorView error={invitations.error} onRetry={() => invitations.refetch()} />}
+            {invitations.isPending ? (
+              <Loader />
+            ) : invitations.data ? (
+              <BrokerFirmInvitations
+                data={invitations.data}
+                onEdit={(item) => setEditor({ item })}
+                onChanged={refresh}
+                canEdit={hasDelegatedAccess(user, 'broker_referrals', 'view', 'edit')}
+                canSend={hasDelegatedAccess(user, 'broker_referrals', 'view', 'send')}
+                canRevoke={hasDelegatedAccess(user, 'broker_referrals', 'view', 'delete')}
+              />
+            ) : null}
+          </>
+        )}
+        {visibleSection === 'joined' &&
+          (d?.joined.length ? (
+            <NativeCard style={{ padding: 12, gap: 0 }}>
+              {d.joined.map((firm, index) => (
+                <Row
+                  key={firm.id}
+                  gap={10}
+                  style={{ paddingVertical: 10, alignItems: 'flex-start', ...(index ? { borderTopWidth: 1, borderTopColor: c.line } : {}) }}
+                >
+                  <Avatar name={firm.name} uri={firm.logoUrl} size={36} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Txt v="bodyStrong" translate={false}>
+                      {firm.name}
                     </Txt>
                     <Txt v="caption" color="muted">
-                      {formatUiDate(new Date(o.createdAt))}
+                      {formatUiDate(firm.createdAt)}
                     </Txt>
-                  </View>
-                  {o.verification === 'VERIFIED' && <Badge label="Verified" color={c.success} />}
-                </Row>
-              ))}
-            </Card>
-          )}
-          {d.leaderboard.length > 0 && (
-            <>
-              <SectionTitle title="Top inviters" />
-              <Card style={{ padding: 6 }}>
-                {d.leaderboard.map((r: any, i: number) => (
-                  <Row key={r.org.id} gap={12} style={{ padding: 10 }}>
-                    {i === 0 ? (
-                      <Trophy size={18} color={c.accent} />
-                    ) : (
-                      <Txt v="bodyStrong" color="muted">
-                        {String(i + 1)}
+                    {firm.verification === 'VERIFIED' && (
+                      <Txt v="caption" color="success">
+                        Verified
                       </Txt>
                     )}
-                    <Avatar name={r.org.name} uri={r.org.logoUrl} size={30} />
-                    <Txt v="body" numberOfLines={1} style={{ flex: 1 }}>
-                      {r.org.name}
-                    </Txt>
-                    <Badge label={String(r.count)} color={c.brand} />
-                  </Row>
-                ))}
-              </Card>
-            </>
-          )}
-        </>
+                  </View>
+                </Row>
+              ))}
+            </NativeCard>
+          ) : d ? (
+            <Empty title="No joined firms yet" text="Share an invitation to bring another firm to BrokerIQ." />
+          ) : null)}
+        {visibleSection === 'leaders' &&
+          (d?.leaderboard.length ? (
+            <NativeCard style={{ padding: 12, gap: 0 }}>
+              {d.leaderboard.map((row, index) => (
+                <Row key={row.org.id} gap={10} style={{ paddingVertical: 10, ...(index ? { borderTopWidth: 1, borderTopColor: c.line } : {}) }}>
+                  <Txt v="bodyStrong" color="muted">
+                    {index + 1}
+                  </Txt>
+                  <Avatar name={row.org.name} uri={row.org.logoUrl} size={30} />
+                  <Txt translate={false} style={{ flex: 1, minWidth: 0 }}>
+                    {row.org.name}
+                  </Txt>
+                  <Badge label={String(row.count)} color={c.brand} />
+                </Row>
+              ))}
+            </NativeCard>
+          ) : d ? (
+            <Empty title="No inviters yet" text="Recognition grows as firms join through invitations." />
+          ) : null)}
+      </ScrollView>
+      {editor && manager && (editor.item ? hasDelegatedAccess(user, 'broker_referrals', 'view', 'edit') : canCreate) && (
+        <BrokerInviteEditor
+          key={`${scope}:${editor.item?.id ?? 'new'}`}
+          item={editor.item}
+          onClose={() => setEditor(null)}
+          onSaved={async () => {
+            setEditor(null);
+            await refresh();
+          }}
+        />
       )}
-    </Screen>
+    </BrokerScreen>
   );
 }

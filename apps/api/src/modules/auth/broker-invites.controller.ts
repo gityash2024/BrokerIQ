@@ -5,21 +5,18 @@ import { z } from 'zod';
 import { BrokerInvitesService } from './broker-invites.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../../core/settings/settings.service';
-import { AuditService } from '../../core/audit/audit.service';
+import { BrokerFirmInvitesService } from './broker-firm-invites.service';
+import {
+  brokerFirmInviteInputSchema,
+  brokerFirmInviteUpdateSchema,
+  adminBrokerFirmInviteInputSchema,
+  adminBrokerFirmInviteUpdateSchema,
+  brokerFirmInviteSendSchema,
+  brokerFirmInviteDeliveryReviewSchema,
+} from '@brokeriq/shared';
 import { CurrentUser, Public, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { requireOrg } from '../../common/utils';
-
-const inviteSchema = z.object({
-  code: z.string().trim().max(40).optional(),
-  note: z.string().trim().max(200).optional().nullable(),
-  email: z.string().trim().email().optional().nullable().or(z.literal('')),
-  grantPlanCode: z.string().trim().max(40).optional().nullable(),
-  grantMonths: z.number().int().min(0).max(60).default(12),
-  maxUses: z.number().int().min(1).max(10_000).default(1),
-  expiresAt: z.coerce.date().optional().nullable(),
-  isActive: z.boolean().default(true),
-});
 
 @ApiTags('broker-invites')
 @Controller()
@@ -28,7 +25,7 @@ export class BrokerInvitesController {
     private readonly invites: BrokerInvitesService,
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
-    private readonly audit: AuditService,
+    private readonly firms: BrokerFirmInvitesService,
   ) {}
 
   /** Lets signup screens show whether signup is open and what an invite code grants. */
@@ -43,7 +40,15 @@ export class BrokerInvitesController {
         ? await this.prisma.plan.findUnique({ where: { code: invite.grantPlanCode }, select: { code: true, name: true } })
         : null;
       const by = invite.createdByOrgId ? await this.prisma.organization.findUnique({ where: { id: invite.createdByOrgId }, select: { name: true } }) : null;
-      return { valid: true, openSignup: app.auth.allowBrokerSignup, plan, months: invite.grantMonths, invitedBy: by?.name ?? null };
+      return {
+        valid: true,
+        openSignup: app.auth.allowBrokerSignup,
+        plan,
+        months: invite.grantMonths,
+        days: invite.grantDays,
+        expiresAt: invite.expiresAt,
+        invitedBy: by?.name ?? null,
+      };
     } catch (e) {
       return { valid: false, openSignup: app.auth.allowBrokerSignup, message: (e as Error).message };
     }
@@ -63,57 +68,101 @@ export class BrokerInvitesController {
     return this.invites.myReferrals(requireOrg(user), user.id);
   }
 
-  // ------------------------------------------------------------------ super admin
+  @Roles('BROKER_ADMIN')
+  @Get('broker/invites')
+  firmList(@CurrentUser() user: RequestUser) {
+    return this.firms.list(user);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invites')
+  firmCreate(@CurrentUser() user: RequestUser, @Body(new ZodPipe(brokerFirmInviteInputSchema)) body: z.infer<typeof brokerFirmInviteInputSchema>) {
+    return this.firms.create(user, body);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Patch('broker/invites/:id')
+  firmUpdate(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(brokerFirmInviteUpdateSchema)) body: z.infer<typeof brokerFirmInviteUpdateSchema>,
+  ) {
+    return this.firms.update(user, id, body);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Delete('broker/invites/:id')
+  firmRevoke(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.firms.revoke(user, id);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('broker/invites/:id/send')
+  firmSend(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(brokerFirmInviteSendSchema)) body: z.infer<typeof brokerFirmInviteSendSchema>,
+  ) {
+    return this.firms.send(user, id, body.idempotencyKey);
+  }
+
+  @Roles('BROKER_ADMIN')
+  @Post('broker/invites/:id/delivery-review')
+  firmReview(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(brokerFirmInviteDeliveryReviewSchema)) body: z.infer<typeof brokerFirmInviteDeliveryReviewSchema>,
+  ) {
+    return this.firms.reviewDelivery(user, id, body);
+  }
+
   @Roles('SUPER_ADMIN')
   @Get('admin/broker-invites')
-  async list() {
-    const items = await this.prisma.brokerInvite.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 500,
-      include: { createdByOrg: { select: { name: true } }, _count: { select: { orgs: true } } },
-    });
-    return { items: items.map((i) => ({ ...i, link: this.invites.inviteLink(i.code) })), leaderboard: await this.invites.leaderboard(20) };
+  list(@CurrentUser() user: RequestUser) {
+    return this.firms.list(user);
   }
 
   @Roles('SUPER_ADMIN')
   @Post('admin/broker-invites')
-  async create(@CurrentUser() user: RequestUser, @Body(new ZodPipe(inviteSchema)) body: z.infer<typeof inviteSchema>) {
-    const code = this.invites.normalize(body.code) || (await this.invites.uniqueCode('BIQ'));
-    const invite = await this.prisma.brokerInvite.create({
-      data: {
-        code,
-        note: body.note || null,
-        email: body.email || null,
-        grantPlanCode: body.grantPlanCode || null,
-        grantMonths: body.grantMonths,
-        maxUses: body.maxUses,
-        expiresAt: body.expiresAt ?? new Date(Date.now() + 7 * 86400_000),
-        isActive: body.isActive,
-        createdById: user.id,
-      },
-    });
-    await this.audit.log(user, 'broker_invite.create', 'BrokerInvite', invite.id, { code });
-    return { ...invite, link: this.invites.inviteLink(invite.code) };
+  create(@CurrentUser() user: RequestUser, @Body(new ZodPipe(adminBrokerFirmInviteInputSchema)) body: z.infer<typeof adminBrokerFirmInviteInputSchema>) {
+    return this.firms.create(user, body);
   }
 
   @Roles('SUPER_ADMIN')
   @Patch('admin/broker-invites/:id')
-  async update(
+  update(
     @CurrentUser() user: RequestUser,
     @Param('id') id: string,
-    @Body(new ZodPipe(inviteSchema.partial())) body: Partial<z.infer<typeof inviteSchema>>,
+    @Body(new ZodPipe(adminBrokerFirmInviteUpdateSchema)) body: z.infer<typeof adminBrokerFirmInviteUpdateSchema>,
   ) {
-    const { code: _code, ...rest } = body;
-    const invite = await this.prisma.brokerInvite.update({ where: { id }, data: { ...rest, email: rest.email === '' ? null : rest.email } });
-    await this.audit.log(user, 'broker_invite.update', 'BrokerInvite', id);
-    return invite;
+    return this.firms.update(user, id, body);
   }
 
   @Roles('SUPER_ADMIN')
   @Delete('admin/broker-invites/:id')
-  async remove(@CurrentUser() user: RequestUser, @Param('id') id: string) {
-    await this.prisma.brokerInvite.update({ where: { id }, data: { isActive: false } });
-    await this.audit.log(user, 'broker_invite.disable', 'BrokerInvite', id);
-    return { ok: true };
+  remove(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.firms.revoke(user, id);
+  }
+
+  @Roles('SUPER_ADMIN')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('admin/broker-invites/:id/send')
+  send(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(brokerFirmInviteSendSchema)) body: z.infer<typeof brokerFirmInviteSendSchema>,
+  ) {
+    return this.firms.send(user, id, body.idempotencyKey);
+  }
+
+  @Roles('SUPER_ADMIN')
+  @Post('admin/broker-invites/:id/delivery-review')
+  review(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(brokerFirmInviteDeliveryReviewSchema)) body: z.infer<typeof brokerFirmInviteDeliveryReviewSchema>,
+  ) {
+    return this.firms.reviewDelivery(user, id, body);
   }
 }

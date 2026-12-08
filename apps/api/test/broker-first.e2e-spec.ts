@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { JobsService } from '../src/core/jobs/jobs.service';
+import { SettingsService } from '../src/core/settings/settings.service';
 import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 
 /** Run separately with BROKER_FIRST=true and an isolated, migrated test database. */
@@ -79,6 +80,8 @@ import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shar
     await request(app.getHttpServer()).patch('/api/admin/modules/inventory').set(headers(admin)).send(defaultModulePolicies().inventory).expect(200);
   });
   it('keeps public signup closed and consumes expiring invitations exactly once', async () => {
+    const settings = app.get(SettingsService);
+    await settings.updateAppConfig({ auth: { ...(await settings.getAppConfig()).auth, allowBrokerSignup: false } });
     await request(app.getHttpServer())
       .post('/api/auth/register')
       .send({ name: 'Signup fixture', email: `open.${uid}@e2e.test`, password: 'Fixture@12345', accountType: 'BROKER', firmName: 'Not created' })
@@ -97,20 +100,25 @@ import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shar
       accountType: 'BROKER',
       inviteCode: invitation.body.code,
     };
-    const joined = await request(app.getHttpServer()).post('/api/auth/register').send(input).expect(201);
-    expect(joined.body.user.role).toBe('BROKER_ADMIN');
+    const joined = await request(app.getHttpServer()).post('/api/auth/register').send(input).expect(428);
+    expect(joined.body.code).toBe('LOGIN_OTP_REQUIRED');
+    const firmUser = await prisma.user.findFirstOrThrow({ where: { email: input.email } });
+    expect(firmUser.role).toBe('BROKER_ADMIN');
+    expect(firmUser.inviteEmailVerificationRequired).toBe(true);
+    expect(await prisma.refreshToken.count({ where: { userId: firmUser.id } })).toBe(0);
     await request(app.getHttpServer())
       .post('/api/auth/register')
       .send({ ...input, email: `other.${uid}@e2e.test` })
       .expect(400);
-    const expired = await request(app.getHttpServer())
+    await request(app.getHttpServer())
       .post('/api/admin/broker-invites')
       .set(headers(admin))
       .send({ expiresAt: new Date(Date.now() - 60000).toISOString() })
-      .expect(201);
+      .expect(400);
+    const expired = await prisma.brokerInvite.create({ data: { code: `EXPIRED-${uid}`.toUpperCase(), expiresAt: new Date(Date.now() - 60000) } });
     await request(app.getHttpServer())
       .post('/api/auth/register')
-      .send({ ...input, email: `expired.${uid}@e2e.test`, inviteCode: expired.body.code })
+      .send({ ...input, email: `expired.${uid}@e2e.test`, inviteCode: expired.code })
       .expect(400);
   });
   it('uses current membership rather than stale JWT claims', async () => {

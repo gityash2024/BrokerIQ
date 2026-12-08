@@ -1,6 +1,13 @@
 /** Built-in templates. Seeded into the Template table so the Super Admin can edit them. */
 export const DEFAULT_TEMPLATES: { key: string; channel: 'EMAIL' | 'WHATSAPP' | 'PUSH'; name: string; subject?: string; body: string }[] = [
   {
+    key: 'broker.firm-invite',
+    channel: 'EMAIL',
+    name: 'Independent broker firm invitation',
+    subject: '{{inviteTitle}} — BrokerIQ',
+    body: '<p>{{invitationText}}</p><p>{{planLabel}}: <b>{{plan}}</b> · {{duration}}</p><p>{{expiryLabel}}: {{expiry}}<br/>{{codeLabel}}: <b>{{code}}</b></p><p><a href="{{link}}">{{cta}}</a></p><p>{{independentText}}</p>',
+  },
+  {
     key: 'auth.otp',
     channel: 'EMAIL',
     name: 'Login OTP',

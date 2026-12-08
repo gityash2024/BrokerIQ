@@ -1,22 +1,29 @@
-# Invite Other Broker Firms — next module
+# Invite Other Broker Firms
 
-State: FOUNDATION_IMPLEMENTED_NOT_DEPLOYED. Active release remains Build134, commit `a794e31abf83f3bc8edc27d00939d38682537458`. This document is implementation tracking, not availability.
+State: IMPLEMENTED_LOCALLY_VERIFIED_AWAITING_UI_APPROVAL. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
 
-## Scope and preservation
+## Functionality and preservation
 
-Preserve current Broker Admin/Agent referral links, joined firms, recognition-only leaderboard and Super Admin invitation management. Add firm-scoped Broker Admin invitation management, expiry/use-cap preview, resend/revoke and joined status. New firms get independent workspaces; invitations never imply network membership or publication verification.
+- Broker Admin: firm-scoped invitations with optional fixed recipient, note, expiry, usage limit, create/edit/copy/share, explicit send/resend confirmation, revoke, joined firms and status/search. Explicit role action grants are enforced on the API. Agent personal referrals, joined firms and leaderboard remain; no Agent or Sub-broker Admin invitation management.
+- Super Admin: existing cross-firm invitation management, custom plan/month grants (including legacy lifetime), activation/revocation, settings, attribution and leaderboard remain. New default invitations use the approved 30-day Business trial.
+- Invitation signup creates an independent firm. It never approves a network membership or listing. New password, email-OTP and Google signup paths validate recipient binding, current expiry/revocation/cap and consume the invite atomically with user/firm/subscription creation. Bound password invitations require verified email before issuing sessions; audit cleanup cannot bypass that durable requirement.
+- First-firm trial is once-only. Repeated onboarding does not create a second firm or renew the trial. Trial limits expire at the deadline even if Billing workers are disabled; legacy ACTIVE/no-end-date and PAST_DUE behavior is retained. Existing invitation grants and joined-firm subscriptions are not rewritten.
+- Duplicate creation and email retries are keyed. Stale edits conflict rather than overwrite. Delivery is recorded as sending/accepted/failed/uncertain; uncertain attempts need an audited provider-history review before resend. Missing integration returns the existing setup error without claiming a send.
+- Compact Web list/dialogs and native list/sheets use existing branding and controls. Private encrypted drafts, account-switch fences, all actions, status filters and refresh remain. Static copy covers all13 languages; recipient names, codes, URLs and notes remain original. Existing dictionary values are preserved; new count labels use whole localized phrases.
 
-New default grants follow the approved once-only30-day Business trial. Existing explicit legacy grant durations and subscriptions must remain unchanged. Complete password/OTP/Google verified signup attribution and ensure the firm/user/subscription/invite consumption succeeds or rolls back together. Recipient-bound invitations must bind the verified email on every signup path. Role/module/entity checks remain server-authoritative. No external invitation sends were made during this audit.
+## Verification on 8 December 2026
 
-## Completed foundation
+- Full API regression:112 suites,922 tests passed;7 suites/38 conditional tests skipped. Separate broker-first invitation/signup/closed-signup coverage runs in CI too.
+- Shared:193 tests passed. Web contracts:39 passed. Native:64 suites/371 passed. API/Web/native typechecks, formatting and production builds checked; final exact-commit CI is required before release. Repository lint has zero errors; warnings remain visible in logs.
+- Additive-migration rehearsal used a scratch copy of the existing restored Build134 baseline, never an application connected to customer data. All original-column digests across131 tables matched; new delivery rows0, existing required-email flags0, existing grantDays values0. Two new migrations were applied only locally.
+- Actual browser create/edit/send-confirmation/revoke and joined/status views were exercised against an isolated API; provider sends in those UI checks were stubbed. Broker Admin, Agent and Super Admin rendered separately. Native component create and save actions were exercised against the same isolated API;320/360dp, large-font, Hindi/Urdu/dark previews are local evidence.
+- User-authorized labelled Gmail delivery preview was accepted and the user confirmed receipt. It intentionally had no active acceptance link and created no firm/membership. This does not claim a real redeemable invitation was delivered and accepted by a new external firm. No unapproved recipients were contacted.
 
-- Concurrent first Web/mobile requests for the same firm now recheck/create its personal referral code under one firm-scoped database transaction lock. Existing codes retain the read path and are not regenerated.
-- Consumption compares usage with the current database maximum in the same atomic update, rather than a stale validated cap. Revoked/expired codes remain unusable. Standalone consumption wraps both usage and firm attribution in a transaction, while existing signup transactions remain shared.
-- Eight real-PostgreSQL cases cover concurrent creation, stable subsequent reads, cap reduction/increase, last-use races, revocation/expiry and rollback of a new workspace on exhausted invite, and rollback of usage when firm linking fails.
-- Selected integration regression passed19tests across invitation concurrency, existing broker tools and authentication recovery. API typecheck passed. An initial broader run lacked the required Sector65 master record in the new scratch database; the normal idempotent test setup supplied real master data and the repeat passed. Production data/configuration was not touched.
+Local review evidence: `docs/evidence/invite-firms-20261208/`. Screens, authenticated state, test fixtures and provider details stay ignored because origin is public. Sanitized verification metadata is versioned beside this document.
 
-## Remaining module acceptance
+## Gates before deployment
 
-Firm-scoped Admin CRUD and delivery attempts; full verified-signup transaction/identity binding; approved trial defaults without rewriting old grants; Web/native compact lists/forms and status/actions;13languages; role/firm isolation and concurrent retries; actual renders and user review. Then exact-pin CI/APK/backup/live release and landing/updates history before Billing & Subscriptions.
-
-Performance optimization/two-hour soak and physical Build134 acceptance remain separately tracked in [STATUS.md](../STATUS.md). The new module foundation is not included in the already published APK.
+1. User reviews actual Web/native screenshots. This approval is still pending.
+2. Exact source commit CI and a fresh signed full-router APK, upgrade/smoke checks, applicable physical-device acceptance, backup/restore and pinned release checks. Native screenshots currently show the real feature in an isolated QA router on a development binary; they are not a signed release APK or whole-router acceptance.
+3. Apply only reviewed additive migrations, activate the module for authorized roles, verify public Web/API/APK identity, then update landing/download pointers and `/updates` with the actual Web/mobile release. Do not advertise unshipped availability.
+4. After this reviewed module release, continue Billing & Subscriptions. Whole-product completion, the two-hour performance soak and physical Build134 acceptance remain separately tracked in [STATUS.md](../STATUS.md).

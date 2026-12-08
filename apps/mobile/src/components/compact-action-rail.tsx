@@ -14,7 +14,17 @@ type RailAction = {
 };
 
 /** One unwrapped row: larger/localized copy scrolls instead of squeezing or hiding actions. */
-export function CompactActionRail({ actions, accessibilityLabel, tabs = false }: { actions: RailAction[]; accessibilityLabel: string; tabs?: boolean }) {
+export function CompactActionRail({
+  actions,
+  accessibilityLabel,
+  tabs = false,
+  inline = false,
+}: {
+  actions: RailAction[];
+  accessibilityLabel: string;
+  tabs?: boolean;
+  inline?: boolean;
+}) {
   const { c } = useTheme();
   const t = useT();
   const dir = useTextDir();
@@ -38,12 +48,13 @@ export function CompactActionRail({ actions, accessibilityLabel, tabs = false }:
           style={({ pressed }) => ({
             flexGrow: 1,
             minWidth: 56,
-            minHeight: 52,
+            minHeight: inline ? 44 : 52,
+            flexDirection: inline ? 'row' : 'column',
             paddingHorizontal: 8,
             paddingVertical: 5,
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 3,
+            gap: inline ? 6 : 3,
             borderRadius: 12,
             backgroundColor: action.selected ? c.brandSoft : pressed ? c.surface2 : 'transparent',
             opacity: action.disabled ? 0.5 : 1,

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import type { BrokerInvite, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -27,11 +27,19 @@ export class BrokerInvitesService {
   }
 
   /** Returns the usable invite for a code, or throws with a clear reason. */
-  async validate(code: string): Promise<BrokerInvite> {
-    const invite = await this.prisma.brokerInvite.findUnique({ where: { code: this.normalize(code) } });
+  async validate(code: string, tx: Tx = this.prisma): Promise<BrokerInvite> {
+    const invite = await tx.brokerInvite.findUnique({ where: { code: this.normalize(code) } });
     if (!invite || !invite.isActive) throw new BadRequestException('Invite code सही नहीं है।');
-    if (invite.expiresAt && invite.expiresAt < new Date()) throw new BadRequestException('यह invite code expire हो चुका है।');
+    if (invite.expiresAt && invite.expiresAt <= new Date()) throw new BadRequestException('यह invite code expire हो चुका है।');
     if (invite.uses >= invite.maxUses) throw new BadRequestException('यह invite code पूरा इस्तेमाल हो चुका है।');
+    return invite;
+  }
+
+  async validateForRecipient(code: string, email: string, tx: Tx = this.prisma): Promise<BrokerInvite> {
+    if (tx === this.prisma) return this.prisma.$transaction((transaction) => this.validateForRecipient(code, email, transaction));
+    await tx.$queryRaw`SELECT "id" FROM "BrokerInvite" WHERE "code" = ${this.normalize(code)} FOR UPDATE`;
+    const invite = await this.validate(code, tx);
+    if (invite.email && invite.email.trim().toLowerCase() !== email.trim().toLowerCase()) throw new ForbiddenException('Invitation belongs to another email');
     return invite;
   }
 
@@ -40,7 +48,7 @@ export class BrokerInvitesService {
     const invite = this.normalize(code) ? await this.validate(code!) : null;
     if (invite) return invite;
     const app = await this.settings.getAppConfig();
-    if (env().BROKER_FIRST || !app.auth.allowBrokerSignup) throw new ForbiddenException('Broker account अभी सिर्फ़ invite से बनता है — invite code डालें।');
+    if (!app.auth.allowBrokerSignup) throw new ForbiddenException('Broker account अभी सिर्फ़ invite से बनता है — invite code डालें।');
     return null;
   }
 
@@ -57,17 +65,31 @@ export class BrokerInvitesService {
 
   /** The plan a new firm gets from an invite (null → normal default plan). */
   async grantedPlan(invite: BrokerInvite | null, tx: Tx = this.prisma) {
-    if (!invite?.grantPlanCode) return null;
+    if (!invite) {
+      const plan = await tx.plan.findUnique({ where: { code: 'BUSINESS' } });
+      return plan?.isActive ? { plan, periodEnd: new Date(Date.now() + 30 * 86400_000), trial: true } : null;
+    }
+    if (!invite.grantPlanCode) return null;
     const plan = await tx.plan.findUnique({ where: { code: invite.grantPlanCode } });
     if (!plan?.isActive) return null;
-    return { plan, periodEnd: invite.grantMonths > 0 ? new Date(Date.now() + invite.grantMonths * 30 * 86400_000) : null };
+    return {
+      plan,
+      periodEnd:
+        invite.grantDays != null
+          ? new Date(Date.now() + invite.grantDays * 86400_000)
+          : invite.grantMonths > 0
+            ? new Date(Date.now() + invite.grantMonths * 30 * 86400_000)
+            : null,
+      trial: invite.grantDays != null,
+    };
   }
 
   async uniqueCode(prefix = '', tx: Tx = this.prisma) {
-    for (;;) {
+    for (let attempt = 0; attempt < 16; attempt++) {
       const code = `${prefix}${shortCode(6).toUpperCase()}`;
       if (!(await tx.brokerInvite.findUnique({ where: { code } }))) return code;
     }
+    throw new ConflictException('Could not create a unique invitation. Please retry.');
   }
 
   inviteLink(code: string) {
@@ -93,7 +115,8 @@ export class BrokerInvitesService {
             createdById: userId,
             createdByOrgId: orgId,
             grantPlanCode: cfg.planCode,
-            grantMonths: cfg.months,
+            grantMonths: 1,
+            grantDays: 30,
             maxUses: cfg.maxUsesPerBroker,
           },
         });
@@ -110,7 +133,7 @@ export class BrokerInvitesService {
       code: invite?.isActive ? invite.code : null,
       link: invite?.isActive ? this.inviteLink(invite.code) : null,
       usesLeft: invite ? Math.max(0, invite.maxUses - invite.uses) : 0,
-      grant: invite?.grantPlanCode ? { planCode: invite.grantPlanCode, months: invite.grantMonths } : null,
+      grant: invite?.grantPlanCode ? { planCode: invite.grantPlanCode, months: invite.grantMonths, days: invite.grantDays } : null,
       joined,
       leaderboard: await this.leaderboard(),
     };

@@ -442,6 +442,7 @@ model User {
   delegatedPermissions String[] @default([])
   status              UserStatus @default(ACTIVE)
   emailVerified       Boolean    @default(false)
+  inviteEmailVerificationRequired Boolean @default(false)
   locale              String     @default("en")
   organizationId      String?
   lastLoginAt         DateTime?
@@ -1569,6 +1570,9 @@ model BrokerInvite {
   createdByOrgId String?
   grantPlanCode  String?
   grantMonths    Int       @default(12)
+  grantDays      Int?
+  creationKey    String?
+  creationHash   String?
   maxUses        Int       @default(1)
   uses           Int       @default(0)
   expiresAt      DateTime?
@@ -1578,8 +1582,26 @@ model BrokerInvite {
 
   createdByOrg Organization?  @relation("BrokerInvitesCreated", fields: [createdByOrgId], references: [id], onDelete: SetNull)
   orgs         Organization[] @relation("BrokerInviteOrgs")
+  deliveries   BrokerInviteDelivery[]
 
   @@index([createdByOrgId])
+  @@unique([createdById, creationKey])
+}
+
+model BrokerInviteDelivery {
+  id             String   @id @default(cuid())
+  inviteId       String
+  requestedById  String
+  idempotencyKey String
+  status         String   @default("SENDING")
+  requestedAt    DateTime @default(now())
+  completedAt    DateTime?
+  errorCode      String?
+
+  invite BrokerInvite @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+
+  @@unique([inviteId, idempotencyKey])
+  @@index([inviteId, requestedAt])
 }
 
 model ConnectorState {

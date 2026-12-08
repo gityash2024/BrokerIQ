@@ -5,6 +5,7 @@ export * from './errors';
 export * from './types';
 export * from './api-types';
 export * from './app-config';
+export * from './broker-invitations';
 export * from './schemas';
 export * from './integrations/registry';
 export * from './privacy';

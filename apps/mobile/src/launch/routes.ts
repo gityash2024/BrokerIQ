@@ -31,5 +31,6 @@ export function nativeModuleKey(path: string) {
   if (/^\/(inbox|capture|import-review|wa|whatsapp-broadcast)(\/|$)/.test(path)) return 'inbox';
   if (/^\/(automations|connectors)(\/|$)/.test(path)) return 'automation';
   if (/^\/(deals|invoices)(\/|$)/.test(path)) return 'deals';
+  if (path === '/invite-brokers') return 'broker_referrals';
   return path === '/dashboard' ? 'today' : (moduleForPath(path, 'web') ?? 'legacy');
 }

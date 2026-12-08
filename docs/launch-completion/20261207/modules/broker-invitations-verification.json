@@ -1,0 +1,40 @@
+{
+  "module": "broker_referrals",
+  "deployed": false,
+  "userScreenshotApproval": "PENDING",
+  "fullApi": {
+    "suitesPassed": 112,
+    "testsPassed": 922,
+    "suitesSkipped": 7,
+    "testsSkipped": 38
+  },
+  "sharedPassed": 193,
+  "webContractsPassed": 39,
+  "nativeSuitesPassed": 64,
+  "nativeTestsPassed": 371,
+  "migration": {
+    "result": "PASS",
+    "originalTablesVerified": 131,
+    "changedOriginalTables": [],
+    "newDeliveryRows_requiredEmailFlag_grantDays": "0|0|0",
+    "applicationStarted": false,
+    "migrationNames": ["20261208150000_broker_firm_invitations", "20261208151000_invite_creation_verification"]
+  },
+  "email": {
+    "channel": "EMAIL",
+    "labelledTestOnly": true,
+    "providerAccepted": true,
+    "recipientConfirmedReceipt": true,
+    "recipient": "USER_AUTHORIZED_OWN_GMAIL",
+    "workspaceCreated": false,
+    "redeemableInviteCreated": false,
+    "liveModuleDeployed": false
+  },
+  "nativeEvidence": "REAL_COMPONENT_ISOLATED_QA_ROUTER_DEVELOPMENT_BINARY",
+  "physicalDevice": "NOT_VERIFIED",
+  "newSignedReleaseApk": "PENDING",
+  "exactCommitCI": "PENDING_PUSH",
+  "brokerFirstInvitationTestsPassed": 27,
+  "moduleLintErrors": 0,
+  "moduleLintWarnings": 0
+}

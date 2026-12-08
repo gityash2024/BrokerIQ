@@ -40,6 +40,7 @@ describe('native module routes', () => {
     expect(nativeModuleKey('/messages')).toBe('consumer');
   });
   it('keeps unknown and future screens unavailable', () => {
+    expect(nativeModuleKey('/invite-brokers')).toBe('broker_referrals');
     expect(nativeModuleKey('/unknown-workflow')).toBe('legacy');
     expect(moduleAllowed(defaultModulePolicies(), nativeModuleKey('/deals'), 'BROKER_ADMIN')).toBe(false);
   });

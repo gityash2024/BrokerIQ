@@ -9,6 +9,20 @@ export function delegatedEndpoint(
   if (/^\/(admin|webhooks|invites|broker-invites)(\/|$)/.test(path)) return null;
   if (/^\/broker\/(onboarding|webhook-key)(\/|$)/.test(path)) return null;
   if (/^\/broker\/team\/(invite|invites)(\/|$)/.test(path)) return null;
+  if (/^\/broker\/invites(?:\/|$)/.test(path)) {
+    const action =
+      method === 'GET' || method === 'HEAD'
+        ? 'view'
+        : method === 'DELETE'
+          ? 'delete'
+          : /\/(send|delivery-review)$/.test(path)
+            ? 'send'
+            : method === 'POST'
+              ? 'create'
+              : 'edit';
+    return { module: 'broker_referrals', actions: ['view', action] };
+  }
+  if (path === '/broker/referrals') return { module: 'broker_referrals', actions: ['view'] };
   if (
     /^\/broker\/team\/(members\/)?[^/]+$/.test(path) &&
     !['GET', 'HEAD'].includes(method) &&

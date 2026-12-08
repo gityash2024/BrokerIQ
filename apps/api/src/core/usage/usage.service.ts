@@ -33,8 +33,15 @@ export class UsageService {
 
   async limits(orgId: string): Promise<{ plan: string; status: string; limits: PlanLimits }> {
     const sub = await this.prisma.subscription.findUnique({ where: { organizationId: orgId }, include: { plan: true } });
+    const now = new Date();
+    // Trial access must end even while Billing jobs are disabled or delayed.
+    // Preserve legacy ACTIVE/no-end-date and PAST_DUE handling.
+    const trialValid = sub?.status !== 'TRIALING' || ((!sub.trialEndsAt || sub.trialEndsAt > now) && (!sub.currentPeriodEnd || sub.currentPeriodEnd > now));
     const active =
-      sub && ['ACTIVE', 'TRIALING', 'PAST_DUE'].includes(sub.status) && (!sub.currentPeriodEnd || sub.currentPeriodEnd > new Date() || sub.status !== 'ACTIVE');
+      sub &&
+      ['ACTIVE', 'TRIALING', 'PAST_DUE'].includes(sub.status) &&
+      trialValid &&
+      (!sub.currentPeriodEnd || sub.currentPeriodEnd > now || sub.status !== 'ACTIVE');
     if (!sub || !active) {
       const free = await this.prisma.plan.findFirst({ where: { priceMonthly: 0, isActive: true }, orderBy: { sortOrder: 'asc' } });
       return { plan: free?.code ?? 'FREE', status: sub?.status ?? 'NONE', limits: { ...FALLBACK, ...((free?.limits as object) ?? {}) } };

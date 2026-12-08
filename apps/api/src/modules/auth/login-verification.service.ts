@@ -149,8 +149,8 @@ export class LoginVerificationService {
       }
       if (row.user.status !== 'ACTIVE' || row.user.deletedAt) return null;
       await tx.loginVerification.update({ where: { id: row.id }, data: { consumedAt: new Date() } });
-      await tx.user.update({ where: { id: row.userId }, data: { emailVerified: true } });
-      return { user: { ...row.user, emailVerified: true }, method: row.method };
+      await tx.user.update({ where: { id: row.userId }, data: { emailVerified: true, inviteEmailVerificationRequired: false } });
+      return { user: { ...row.user, emailVerified: true, inviteEmailVerificationRequired: false }, method: row.method };
     });
     if (!result) throw invalid();
     await this.access.assertNotBlocked({ email: result.user.email, phone: result.user.phone, ip: meta.ip });

@@ -191,7 +191,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     ['/broker/team/time-logging'],
     ['/time-logging'],
   ),
-  future('broker_referrals', 'Invite other broker firms', ['/broker/invite-brokers'], ['/broker-invites']),
+  future('broker_referrals', 'Invite other broker firms', ['/broker/invite-brokers'], ['/broker-invites', '/broker/invites', '/broker/referrals']),
   future('billing', 'Billing & subscriptions', ['/broker/billing', '/boost'], ['/billing', '/subscriptions', '/payments', '/boosts']),
   future(
     'reports',
