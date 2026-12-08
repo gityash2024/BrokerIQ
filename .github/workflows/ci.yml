@@ -47,13 +47,13 @@ jobs:
           pnpm --filter @brokeriq/api typecheck
           pnpm --filter @brokeriq/web typecheck
           pnpm --filter @brokeriq/mobile typecheck
-      - name: API unit tests
-        run: pnpm --filter @brokeriq/api test
-      - name: Install private PDF preview runtime
+      - name: Install media and PDF verification runtimes
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends poppler-utils
-          command -v pdfinfo pdftoppm
+          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils
+          command -v ffmpeg ffprobe pdfinfo pdftoppm
+      - name: API unit tests
+        run: pnpm --filter @brokeriq/api test
       - name: API e2e tests (real Postgres)
         env:
           MEDIA_ROOT: ${{ runner.temp }}/brokeriq-api-e2e-media
