@@ -3,7 +3,7 @@ import { Cron } from '@nestjs/schedule';
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { InventoryHalfMedia } from '@prisma/client';
+import type { InventoryHalfMedia, Prisma } from '@prisma/client';
 import { clientPropertyShare, hasDelegatedAccess, storedRolePermissions, type InventoryHalfMediaReview } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PropertyPhotoService, renderPropertyPhoto } from '../../core/media/property-photo.service';
@@ -511,9 +511,9 @@ export class InventoryHalfMediaService implements OnModuleInit {
     return result;
   }
 
-  private async galleryScope(inventoryId: string, agentId: string) {
+  private async galleryScope(inventoryId: string, agentId: string, transaction: Prisma.TransactionClient | PrismaService = this.db) {
     const now = new Date();
-    const agent = await this.db.user.findFirst({
+    const agent = await transaction.user.findFirst({
       where: { id: agentId, role: 'BROKER_AGENT', status: 'ACTIVE', deletedAt: null, organization: { status: 'ACTIVE' } },
     });
     if (
@@ -521,7 +521,7 @@ export class InventoryHalfMediaService implements OnModuleInit {
       !hasDelegatedAccess({ role: agent.role, rolePermissions: storedRolePermissions(agent.role, agent.delegatedPermissions) }, 'inventory', 'view')
     )
       throw new NotFoundException('Photo gallery access has ended');
-    const item = await this.db.inventoryItem.findFirst({
+    const item = await transaction.inventoryItem.findFirst({
       where: {
         id: inventoryId,
         organizationId: agent.organizationId!,
@@ -535,9 +535,14 @@ export class InventoryHalfMediaService implements OnModuleInit {
     return item;
   }
 
-  async createGallery(inventoryId: string, user: RequestUser, options: { mediaMode?: 'PHOTOS' | 'VIDEOS' | 'BOTH'; includeVideos?: boolean }) {
+  async createGallery(
+    inventoryId: string,
+    user: RequestUser,
+    options: { mediaMode?: 'PHOTOS' | 'VIDEOS' | 'BOTH'; includeVideos?: boolean },
+    transaction: Prisma.TransactionClient | PrismaService = this.db,
+  ) {
     if (user.role !== 'BROKER_AGENT' || user.delegatedActor) throw new ForbiddenException('Half media sharing requires the receiving agent');
-    const item = await this.galleryScope(inventoryId, user.id);
+    const item = await this.galleryScope(inventoryId, user.id, transaction);
     const grant = item.detailAccess[0];
     const mode = options.mediaMode ?? (options.includeVideos ? 'BOTH' : 'PHOTOS');
     const approvalIds = item.halfMedia
@@ -559,7 +564,7 @@ export class InventoryHalfMediaService implements OnModuleInit {
     return { id: 'h.' + body + '.' + this.sign(body).toString('base64url'), expiresAt: new Date(exp) };
   }
 
-  async readGallery(token: string) {
+  async readGallery(token: string, transaction: Prisma.TransactionClient | PrismaService = this.db) {
     if (token.length > 9000) throw new NotFoundException('Photo gallery not found');
     const [prefix, body, signature, extra] = token.split('.');
     if (prefix !== 'h' || !body || !signature || extra) throw new NotFoundException('Photo gallery not found');
@@ -596,7 +601,7 @@ export class InventoryHalfMediaService implements OnModuleInit {
       claims.approvalIds.some((id) => typeof id !== 'string')
     )
       throw new NotFoundException('Photo gallery access has ended');
-    const item = await this.galleryScope(claims.inventoryId, claims.agentId);
+    const item = await this.galleryScope(claims.inventoryId, claims.agentId, transaction);
     if (item.privacyRevision !== claims.privacyRevision || item.detailAccess[0].updatedAt.getTime() !== claims.grantVersion)
       throw new NotFoundException('Photo gallery access has ended');
     const approvals = item.halfMedia.filter(

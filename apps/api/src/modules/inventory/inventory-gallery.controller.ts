@@ -33,10 +33,10 @@ export class InventoryGalleryController {
   ) {
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id=${id} FOR UPDATE`;
-      const item = await this.inventory.get(id, user);
+      const item = await this.inventory.get(id, user, tx);
       if (item.detailAccessMode === 'HALF') {
-        const gallery = await this.halfMedia.createGallery(id, user, body);
-        const preview = await this.halfMedia.readGallery(gallery.id);
+        const gallery = await this.halfMedia.createGallery(id, user, body, tx);
+        const preview = await this.halfMedia.readGallery(gallery.id, tx);
         return { url: env().PUBLIC_WEB_URL.replace(/\/$/, '') + '/photos/' + gallery.id, caption: preview.caption, expiresAt: gallery.expiresAt.toISOString() };
       }
       if (body.mediaMode) {

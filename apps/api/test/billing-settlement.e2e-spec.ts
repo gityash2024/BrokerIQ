@@ -97,7 +97,8 @@ describe('Billing captured-payment settlement preservation', () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = mod.createNestApplication();
     configureApp(app);
-    await app.init();
+    // One real HTTP listener avoids Supertest closing/rebinding the Nest server between requests.
+    await app.listen(0, '127.0.0.1');
     db = app.get(PrismaService);
     billing = app.get(BillingService);
     access = app.get(SubscriptionAccessService);

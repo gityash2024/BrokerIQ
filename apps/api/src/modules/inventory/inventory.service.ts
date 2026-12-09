@@ -933,13 +933,13 @@ export class InventoryService {
     ]);
     return { items, total, page: q.page, totalPages: Math.ceil(total / 30) };
   }
-  async get(id: string, user: RequestUser) {
-    const item = await this.prisma.inventoryItem.findFirst({
+  async get(id: string, user: RequestUser, transaction: Prisma.TransactionClient | PrismaService = this.prisma) {
+    const item = await transaction.inventoryItem.findFirst({
       where: { organizationId: this.orgId(user, undefined, false), deletedAt: null, ...this.access.readScope(user), id },
       include,
     });
     if (!item) throw new NotFoundException('Inventory item not found');
-    return this.propertyPhotos.inventory((await this.access.present([ledgerJson(item)], user))[0]);
+    return this.propertyPhotos.inventory((await this.access.present([ledgerJson(item)], user, transaction))[0]);
   }
   countPendingSurvey(user: RequestUser) {
     return this.prisma.inventoryItem.count({ where: { AND: [this.scope(user), surveyQueue] } });
