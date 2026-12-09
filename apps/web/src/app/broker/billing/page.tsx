@@ -556,73 +556,160 @@ export default function BillingPage() {
             <p className="text-xs text-muted">{t('Payment status is confirmed by the server.')}</p>
           </div>
           {paymentRows.length ? (
-            <div className="card overflow-x-auto">
-              <table className="w-full min-w-[620px] text-sm">
-                <thead className="border-b border-line bg-surface-2 text-left text-xs text-muted">
-                  <tr>
-                    {(
-                      [
-                        ['date', 'Date'],
-                        ['purpose', 'For'],
-                        ['amount', 'Amount'],
-                        ['status', 'Status'],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <SortableTh key={key} column={key} sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>
-                        {t(label)}
-                      </SortableTh>
-                    ))}
-                    <th className="px-4 py-3 text-right">{t('Invoice')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paymentRows.map((p) => (
-                    <tr key={p.id} className="border-b border-line last:border-0">
-                      <td className="px-4 py-3 text-xs" data-no-i18n>
-                        {date(p.paidAt ?? p.createdAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {t(p.purpose === 'BOOST' ? 'Listing boost' : 'Subscription')}
+            <>
+              <div className="space-y-3 sm:hidden">
+                <div className="flex gap-1 overflow-x-auto pb-1" aria-label={t('Sort')}>
+                  {(
+                    [
+                      ['date', 'Date'],
+                      ['purpose', 'For'],
+                      ['amount', 'Amount'],
+                      ['status', 'Status'],
+                    ] as const
+                  ).map(([column, label]) => (
+                    <Button
+                      key={column}
+                      size="sm"
+                      variant={sortColumn === column ? 'secondary' : 'ghost'}
+                      className="shrink-0 whitespace-nowrap"
+                      aria-pressed={sortColumn === column}
+                      onClick={() => handleSort(column)}
+                    >
+                      {t(label)}
+                      {sortColumn === column && <span aria-hidden>{sortDirection === 'asc' ? '↑' : '↓'}</span>}
+                    </Button>
+                  ))}
+                </div>
+                {paymentRows.map((p) => (
+                  <article key={p.id} className="card min-w-0 space-y-2 p-3">
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold">{t(p.purpose === 'BOOST' ? 'Listing boost' : 'Subscription')}</h3>
                         <p className="mt-0.5 text-xs text-muted">
                           {p.purpose === 'BOOST'
                             ? t('{n} weeks').replace('{n}', String(p.meta?.weeks ?? 1))
                             : t(p.billingCycle === 'YEARLY' ? 'Yearly' : 'Monthly')}
                         </p>
-                      </td>
-                      <td className="px-4 py-3 font-semibold tabular-nums" data-no-i18n>
+                      </div>
+                      <p className="text-sm font-semibold whitespace-nowrap tabular-nums" data-no-i18n>
                         {new Intl.NumberFormat('en-IN', { style: 'currency', currency: p.currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
                           p.amount / 100,
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1">
-                          <Badge tone={p.status === 'PAID' ? 'success' : p.status === 'FAILED' ? 'danger' : 'neutral'}>
-                            {t(statusLabel[p.status] ?? p.status)}
-                          </Badge>
-                          {p.provider === 'STRIPE_TEST' && <Badge tone="info">{t('Stripe test')}</Badge>}
-                          {p.meta?.entitlementReview && (
-                            <Badge tone="warning">
-                              {t('Requires review')} · {t('Remaining credit')}:{' '}
-                              {new Intl.NumberFormat('en-IN', { style: 'currency', currency: p.currency }).format((p.meta.credit?.remaining ?? p.amount) / 100)}
-                            </Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {p.status === 'PAID' && p.invoiceNumber ? (
-                          <Button size="sm" variant="ghost" disabled={!!busy} loading={busy === p.id} title={p.invoiceNumber} onClick={() => void invoice(p)}>
-                            <Download className="size-4" />
-                            PDF
-                          </Button>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted" data-no-i18n>
+                      {date(p.paidAt ?? p.createdAt)}
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge tone={p.status === 'PAID' ? 'success' : p.status === 'FAILED' ? 'danger' : 'neutral'}>
+                        {t(statusLabel[p.status] ?? p.status)}
+                      </Badge>
+                      {p.provider === 'STRIPE_TEST' && <Badge tone="info">{t('Stripe test')}</Badge>}
+                      {p.meta?.entitlementReview && <Badge tone="warning">{t('Requires review')}</Badge>}
+                    </div>
+                    {!!p.meta?.entitlementReview && (
+                      <p className="break-words text-xs text-muted">
+                        {t('Remaining credit')}:{' '}
+                        <span data-no-i18n>
+                          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: p.currency }).format((p.meta.credit?.remaining ?? p.amount) / 100)}
+                        </span>
+                      </p>
+                    )}
+                    {p.status === 'PAID' && p.invoiceNumber && (
+                      <div className="flex min-w-0 items-center justify-between gap-2 border-t border-line pt-2">
+                        <span className="min-w-0 break-all text-xs text-muted" data-no-i18n>
+                          {p.invoiceNumber}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="shrink-0"
+                          disabled={!!busy}
+                          loading={busy === p.id}
+                          title={p.invoiceNumber}
+                          onClick={() => void invoice(p)}
+                        >
+                          <Download className="size-4" />
+                          PDF
+                        </Button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+              <div className="card hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[620px] text-sm">
+                  <thead className="border-b border-line bg-surface-2 text-left text-xs text-muted">
+                    <tr>
+                      {(
+                        [
+                          ['date', 'Date'],
+                          ['purpose', 'For'],
+                          ['amount', 'Amount'],
+                          ['status', 'Status'],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <SortableTh key={key} column={key} sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>
+                          {t(label)}
+                        </SortableTh>
+                      ))}
+                      <th className="px-4 py-3 text-right">{t('Invoice')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {paymentRows.map((p) => (
+                      <tr key={p.id} className="border-b border-line last:border-0">
+                        <td className="px-4 py-3 text-xs" data-no-i18n>
+                          {date(p.paidAt ?? p.createdAt)}
+                        </td>
+                        <td className="px-4 py-3">
+                          {t(p.purpose === 'BOOST' ? 'Listing boost' : 'Subscription')}
+                          <p className="mt-0.5 text-xs text-muted">
+                            {p.purpose === 'BOOST'
+                              ? t('{n} weeks').replace('{n}', String(p.meta?.weeks ?? 1))
+                              : t(p.billingCycle === 'YEARLY' ? 'Yearly' : 'Monthly')}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 font-semibold tabular-nums" data-no-i18n>
+                          {new Intl.NumberFormat('en-IN', {
+                            style: 'currency',
+                            currency: p.currency,
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }).format(p.amount / 100)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            <Badge tone={p.status === 'PAID' ? 'success' : p.status === 'FAILED' ? 'danger' : 'neutral'}>
+                              {t(statusLabel[p.status] ?? p.status)}
+                            </Badge>
+                            {p.provider === 'STRIPE_TEST' && <Badge tone="info">{t('Stripe test')}</Badge>}
+                            {p.meta?.entitlementReview && (
+                              <Badge tone="warning">
+                                {t('Requires review')} · {t('Remaining credit')}:{' '}
+                                {new Intl.NumberFormat('en-IN', { style: 'currency', currency: p.currency }).format(
+                                  (p.meta.credit?.remaining ?? p.amount) / 100,
+                                )}
+                              </Badge>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {p.status === 'PAID' && p.invoiceNumber ? (
+                            <Button size="sm" variant="ghost" disabled={!!busy} loading={busy === p.id} title={p.invoiceNumber} onClick={() => void invoice(p)}>
+                              <Download className="size-4" />
+                              PDF
+                            </Button>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <div className="card flex items-center gap-3 p-4 text-sm text-muted">
               <FileText className="size-5 shrink-0" />

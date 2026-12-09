@@ -33,7 +33,7 @@ All fixtures and credential/operator/browser/device evidence are private and ign
 - Native **65 suites / 376 tests**, shared **212 tests**, workspace typechecks and Web production build passed. Focused lint has zero errors; existing warnings remain.
 - Trials/grants, quotas/inbound preservation, reminder policy/durable outbox, worker entitlements, Stripe signature/binding/settings, receipt delivery, account-switch checkout and PDF checks passed in isolated suites.
 - Additive migration rehearsal on a restored baseline preserved original-column digests across **133 tables**. No application/provider started during this rehearsal; no global trial grants were activated.
-- Actual Web actions: create/review/confirm manual grant, revoke it and observe valid Business fallback, cancellation review/back, monthly/yearly plans, payment history and credit keep-review/history.
+- Actual Web actions: create/review/confirm manual grant, revoke it and observe valid Business fallback, cancellation review/back, monthly/yearly plans, payment history and credit keep-review/history. The 390px payment view uses compact cards with all four sort controls, statuses/credit and PDF actions; actual amount sorting and PDF download passed, and document/viewport widths both measured390px.
 - Actual native Overview render captured for all 13 languages at 360dp. English/Hindi/Tamil and Urdu dark/large-font renders were visually inspected. Long Tamil usage labels were constrained to leave count space. This does not claim every module/action in all languages has been accepted.
 - Hindi/Urdu actual PDF pages visually inspected; 13-script PDF generation checked. Native QA uses a separate package and real component/API; it is not the signed full-router APK or physical-device acceptance.
 
@@ -42,7 +42,7 @@ Private local evidence: `docs/evidence/billing-20261209/` and `output/playwright
 ## Release gates still open
 
 - Real Stripe sandbox credential setup, controlled provider checkout, signed webhook/replay and cancelled/failed payment verification. User confirmed an account is available; setup troubleshooting is ongoing. Local unit tests are not provider acceptance.
-- Final actual Web/native screenshots and user UI approval. Native payment PDF/share and representative small-phone/large-font actions still need final acceptance evidence.
+- Final actual Web/native screenshots and user UI approval. Authenticated Web PDF download and native Android PDF share chooser were exercised; test-document disclaimer was verified. The chooser was cancelled without contacting any recipient. Physical-device acceptance remains separate.
 - Exact source-pin CI, signed Build136, certificate/alignment/full-router verification and upgrade evidence. No signed candidate is claimed from the source version alone.
 - Production backup/restore rehearsal at final pin, approved activation/migration, Web/API/APK identity checks, landing/download/release-history updates and bounded safe cleanup after deployment.
 - Physical Android acceptance and master-plan 100-session/two-hour soak remain separately open; neither is claimed complete by local tests.
