@@ -6,7 +6,7 @@ import { firmRoleLabel } from '@brokeriq/shared';
 import { useState } from 'react';
 import { ChoiceField } from '@/launch/form';
 import { ManagementExport } from '@/components/management-export';
-import { Share, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Share, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Crown, Search, Send, Trophy, UserPlus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -21,8 +21,6 @@ import { Avatar, Badge, Button, Card, Chip, ErrorView, Header, IconBtn, Input, R
 
 export default function Team() {
   const { c, isDark } = useTheme();
-  const { fontScale, width } = useWindowDimensions();
-  const stackedIdentity = fontScale > 1.1 || width < 350;
   const router = useRouter();
   const { user, isBrokerAdmin } = useAuth();
   const q = useTeam(true);
@@ -78,7 +76,7 @@ export default function Team() {
   return (
     <Screen scroll={false} padded={false} edges={['top', 'bottom']}>
       <Header
-        title="Team & Agents"
+        title="Team"
         right={
           <IconBtn
             access={isBrokerAdmin}
@@ -99,20 +97,22 @@ export default function Team() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={{ gap: 8 }}>
-              <Input
-                placeholder="खोजें — नाम, ईमेल, फ़ोन..."
-                value={search}
-                onChangeText={setSearch}
-                icon={<Search size={16} color={c.muted} />}
-                style={{ minHeight: 40 }}
-              />
+              <Input placeholder="Search" value={search} onChangeText={setSearch} icon={<Search size={16} color={c.muted} />} style={{ minHeight: 40 }} />
 
-              <Row gap={8} wrap>
-                <Button title={`Filters / Sort · ${filteredMembers.length}`} variant="secondary" size="sm" onPress={() => setFilterOpen(true)} />
+              <Row gap={8}>
                 <Button
-                  title={selected.size ? 'Selection हटाएँ' : 'दिखे records चुनें'}
+                  title={`Filters · ${filteredMembers.length}`}
+                  accessibilityLabel="Filters / Sort"
+                  variant="secondary"
+                  size="sm"
+                  style={{ flex: 1, minWidth: 0 }}
+                  onPress={() => setFilterOpen(true)}
+                />
+                <Button
+                  title={selected.size ? 'Clear selection' : 'Select all'}
                   variant="ghost"
                   size="sm"
+                  style={{ flex: 1, minWidth: 0 }}
                   onPress={() => setSelected(selected.size ? new Set() : new Set(filteredMembers.map((member) => member.id)))}
                 />
               </Row>
@@ -173,48 +173,44 @@ export default function Team() {
                     }}
                   >
                     {/* Top Row: Avatar & Name & Role */}
-                    <Row
-                      justify="space-between"
-                      align={stackedIdentity ? 'flex-start' : 'center'}
-                      gap={8}
-                      style={stackedIdentity ? { flexDirection: 'column' } : undefined}
-                    >
-                      <Row gap={12} align="center" style={{ ...(stackedIdentity ? { width: '100%' } : { flex: 1 }), minWidth: 0 }}>
-                        <View>
-                          <Avatar name={m.name} uri={m.avatarUrl} size={46} />
-                          {index === 0 && members.length > 1 && (m.stats?.won30d ?? 0) > 0 && (
-                            <View style={{ position: 'absolute', right: -4, top: -4 }}>
-                              <Trophy size={16} color="#F59E0B" fill="#F59E0B" />
-                            </View>
-                          )}
-                        </View>
-                        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                          <Row gap={6} align="center" wrap>
-                            <Txt v="bodyStrong" translate={false} style={{ flexShrink: 1 }}>
-                              {selected.has(m.id) ? '✓ ' : ''}
-                              {m.name}
-                            </Txt>
-                            {m.id === user?.id && (
-                              <Txt v="caption" color="muted">
-                                (आप)
-                              </Txt>
-                            )}
-                          </Row>
-                          <Txt v="caption" color="muted" translate={false} style={{ flexShrink: 1 }}>
-                            {m.phone || m.email}
-                          </Txt>
-                        </View>
-                      </Row>
-
-                      <View
-                        style={{ maxWidth: stackedIdentity ? '100%' : '42%', flexShrink: 1, alignItems: stackedIdentity ? 'flex-start' : 'flex-end', gap: 4 }}
-                      >
-                        {m.role === 'BROKER_ADMIN' ? (
-                          <Badge label="Admin" color={c.brand} icon={<Crown size={10} color={c.brand} />} />
-                        ) : (
-                          <Badge label={m.role === 'SUB_BROKER_ADMIN' ? 'Sub-Broker Admin' : 'Agent'} color="#3B82F6" />
+                    <Row gap={10} align="flex-start" style={{ minWidth: 0 }}>
+                      <View>
+                        <Avatar name={m.name} uri={m.avatarUrl} size={40} />
+                        {index === 0 && members.length > 1 && (m.stats?.won30d ?? 0) > 0 && (
+                          <View style={{ position: 'absolute', right: -4, top: -4 }}>
+                            <Trophy size={16} color="#F59E0B" fill="#F59E0B" />
+                          </View>
                         )}
-                        {m.status === 'SUSPENDED' && <Badge label="Suspended" color="#EF4444" />}
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                        <Txt v="bodyStrong" translate={false} numberOfLines={2} accessibilityLabel={m.name} style={{ flexShrink: 1 }}>
+                          {selected.has(m.id) ? '✓ ' : ''}
+                          {m.name}
+                        </Txt>
+                        <Txt
+                          v="caption"
+                          color="muted"
+                          translate={false}
+                          numberOfLines={1}
+                          ellipsizeMode="middle"
+                          accessibilityLabel={m.phone || m.email || undefined}
+                          style={{ flexShrink: 1 }}
+                        >
+                          {m.phone || m.email}
+                        </Txt>
+                        <Row gap={5} wrap style={{ minWidth: 0, marginTop: 3 }}>
+                          {m.role === 'BROKER_ADMIN' ? (
+                            <Badge label="Admin" color={c.brand} icon={<Crown size={10} color={c.brand} />} />
+                          ) : (
+                            <Badge label={firmRoleLabel(m.role)} color={c.info} />
+                          )}
+                          {m.status === 'SUSPENDED' && <Badge label="Suspended" color="#EF4444" />}
+                          {m.id === user?.id && (
+                            <Txt v="caption" color="muted">
+                              (आप)
+                            </Txt>
+                          )}
+                        </Row>
                       </View>
                     </Row>
 
@@ -232,12 +228,12 @@ export default function Team() {
                           gap: 6,
                         }}
                       >
-                        <Row justify="space-between" align="center">
+                        <Row justify="space-between" align="center" gap={6} wrap>
                           {/* Live Location pill */}
                           {loc ? (
-                            <Row gap={6} align="center">
+                            <Row gap={6} align="center" style={{ minWidth: 0, maxWidth: '100%' }}>
                               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981' }} />
-                              <Txt v="caption" style={{ fontWeight: '600', color: isDark ? '#34D399' : '#047857' }}>
+                              <Txt v="caption" style={{ flexShrink: 1, fontWeight: '600', color: isDark ? '#34D399' : '#047857' }}>
                                 पिछली लोकेशन: {timeAgo(loc.capturedAt)}
                               </Txt>
                             </Row>
@@ -254,6 +250,7 @@ export default function Team() {
                           <Txt
                             v="caption"
                             style={{
+                              flexShrink: 1,
                               fontWeight: '600',
                               color:
                                 m.kycStatus === 'VERIFIED'
@@ -273,11 +270,11 @@ export default function Team() {
 
                         {/* Target Progress Bar */}
                         <View style={{ gap: 3, marginTop: 2 }}>
-                          <Row justify="space-between">
+                          <Row justify="space-between" gap={6} wrap>
                             <Txt v="caption" color="muted">
                               मासिक डील्स लक्ष्य:
                             </Txt>
-                            <Txt v="caption" style={{ fontWeight: '600' }}>
+                            <Txt v="caption" style={{ flexShrink: 1, fontWeight: '600' }}>
                               {dealsWon} won · {dealsTarget == null ? 'Target not set' : `${dealsTarget} target (${dealsPct}%)`}
                             </Txt>
                           </Row>
