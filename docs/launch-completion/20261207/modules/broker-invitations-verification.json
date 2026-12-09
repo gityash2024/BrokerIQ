@@ -1,7 +1,7 @@
 {
   "module": "broker_referrals",
   "deployed": false,
-  "userScreenshotApproval": "REJECTED_PREVIOUS_UI_REVISED_REVIEW_PENDING",
+  "userScreenshotApproval": "APPROVED_20261209_RELEASE_REQUESTED",
   "fullApi": {
     "suitesPassed": 112,
     "testsPassed": 924,
@@ -45,6 +45,8 @@
     "tenantPreferenceRetained": true,
     "gradePrivacyIntegrationTestsPassed": 9,
     "teamRoleOverflow": "FIXED_RENDERED",
-    "leadCardFooter": "FIXED_RENDERED"
+    "leadCardFooter": "FIXED_RENDERED",
+    "kycRoleVisibility": "RESTORED_ROLE_AND_STATUS_WRAP",
+    "teamLargeFontLayout": "WRAPS_AT_320DP_130_PERCENT"
   }
 }

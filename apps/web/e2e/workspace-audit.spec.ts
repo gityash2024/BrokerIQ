@@ -14,6 +14,7 @@ test('all static active workspace routes render at phone width with explicit dis
   const userResponse = await request.post(API + '/auth/register', {
     data: { name: 'Workspace audit fixture', email: `audit.${Date.now()}@e2e.test`, password: 'FixtureCustomer123', accountType: 'USER' },
   });
+  expect(userResponse.status(), await userResponse.text()).toBe(201);
   const customer = await userResponse.json();
   const config = await (await request.get(API + '/public/config')).json();
   const routes: { surface: string; route: string }[] = JSON.parse(readFileSync(resolve('../../docs/evidence/product-route-inventory.json'), 'utf8'));
@@ -56,7 +57,16 @@ test('all static active workspace routes render at phone width with explicit dis
       current = route;
       await page.goto(route);
       await expect(page.locator('body')).toBeVisible();
-      await expect(page.locator('h1').first()).toBeVisible();
+      try {
+        await expect(page.locator('h1').first(), `${session.user.role}: ${route} → ${page.url()} must render a visible page heading`).toBeVisible();
+      } catch (error) {
+        writeFileSync(
+          testInfo.outputPath('workspace-route-failure.json'),
+          JSON.stringify({ route, finalUrl: page.url(), role: session.user.role, results, errors }, null, 2),
+        );
+        await page.screenshot({ path: testInfo.outputPath('workspace-route-failure.png'), fullPage: true });
+        throw error;
+      }
       await page.waitForLoadState('networkidle');
       const module = moduleForPath(route);
       const expectedDisabled = !!module && !moduleAllowed(config.modules, module, session.user.role);

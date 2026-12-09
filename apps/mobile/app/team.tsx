@@ -6,7 +6,7 @@ import { firmRoleLabel } from '@brokeriq/shared';
 import { useState } from 'react';
 import { ChoiceField } from '@/launch/form';
 import { ManagementExport } from '@/components/management-export';
-import { Share, TouchableOpacity, View } from 'react-native';
+import { Share, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Crown, Search, Send, Trophy, UserPlus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -21,6 +21,8 @@ import { Avatar, Badge, Button, Card, Chip, ErrorView, Header, IconBtn, Input, R
 
 export default function Team() {
   const { c, isDark } = useTheme();
+  const { fontScale, width } = useWindowDimensions();
+  const stackedIdentity = fontScale > 1.1 || width < 350;
   const router = useRouter();
   const { user, isBrokerAdmin } = useAuth();
   const q = useTeam(true);
@@ -105,7 +107,7 @@ export default function Team() {
                 style={{ minHeight: 40 }}
               />
 
-              <Row gap={8}>
+              <Row gap={8} wrap>
                 <Button title={`Filters / Sort · ${filteredMembers.length}`} variant="secondary" size="sm" onPress={() => setFilterOpen(true)} />
                 <Button
                   title={selected.size ? 'Selection हटाएँ' : 'दिखे records चुनें'}
@@ -171,8 +173,13 @@ export default function Team() {
                     }}
                   >
                     {/* Top Row: Avatar & Name & Role */}
-                    <Row justify="space-between" align="center" gap={8}>
-                      <Row gap={12} align="center" style={{ flex: 1, minWidth: 0 }}>
+                    <Row
+                      justify="space-between"
+                      align={stackedIdentity ? 'flex-start' : 'center'}
+                      gap={8}
+                      style={stackedIdentity ? { flexDirection: 'column' } : undefined}
+                    >
+                      <Row gap={12} align="center" style={{ ...(stackedIdentity ? { width: '100%' } : { flex: 1 }), minWidth: 0 }}>
                         <View>
                           <Avatar name={m.name} uri={m.avatarUrl} size={46} />
                           {index === 0 && members.length > 1 && (m.stats?.won30d ?? 0) > 0 && (
@@ -199,7 +206,9 @@ export default function Team() {
                         </View>
                       </Row>
 
-                      <View style={{ maxWidth: '42%', flexShrink: 1, alignItems: 'flex-end', gap: 4 }}>
+                      <View
+                        style={{ maxWidth: stackedIdentity ? '100%' : '42%', flexShrink: 1, alignItems: stackedIdentity ? 'flex-start' : 'flex-end', gap: 4 }}
+                      >
                         {m.role === 'BROKER_ADMIN' ? (
                           <Badge label="Admin" color={c.brand} icon={<Crown size={10} color={c.brand} />} />
                         ) : (
@@ -287,7 +296,7 @@ export default function Team() {
                     )}
 
                     {/* Bottom Row: Leads & Activity stats */}
-                    <Row justify="space-between" align="center">
+                    <Row justify="space-between" align="center" gap={6} wrap>
                       <Txt v="caption" color="muted">
                         {m.stats?.openLeads ?? 0} open · {m.stats?.won30d ?? 0} won · {m.stats?.activities30d ?? 0} activities
                       </Txt>

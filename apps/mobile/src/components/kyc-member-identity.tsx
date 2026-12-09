@@ -1,9 +1,14 @@
 import { View, useWindowDimensions } from 'react-native';
-import { Avatar, Txt } from '@/ui';
+import { firmRoleLabel } from '@brokeriq/shared';
+import { Avatar, Badge, Txt } from '@/ui';
 import { useTheme } from '@/lib/theme';
 
 /** Keep real identity and complete status text inside the card at every font scale. */
-export function KycMemberIdentity({ member }: { member: { name: string; avatarUrl?: string; email?: string; phone?: string; kycStatus: string } }) {
+export function KycMemberIdentity({
+  member,
+}: {
+  member: { name: string; role: string; avatarUrl?: string; email?: string; phone?: string; kycStatus: string };
+}) {
   const { c } = useTheme();
   const { fontScale } = useWindowDimensions();
   const expandedStatus = fontScale > 1.1;
@@ -20,20 +25,23 @@ export function KycMemberIdentity({ member }: { member: { name: string; avatarUr
         <Txt v="caption" color="muted" translate={false}>
           {member.email || member.phone}
         </Txt>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignSelf: expandedStatus ? 'stretch' : 'flex-start',
-            maxWidth: '100%',
-            borderRadius: 8,
-            paddingHorizontal: 7,
-            paddingVertical: 3,
-            backgroundColor: c.surface2,
-          }}
-        >
-          <Txt v="caption" style={{ color, flexShrink: 1, ...(expandedStatus && { flex: 1 }) }}>
-            {label}
-          </Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, minWidth: 0 }}>
+          <Badge label={firmRoleLabel(member.role)} color={member.role === 'BROKER_ADMIN' ? c.brand : c.info} />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignSelf: expandedStatus ? 'stretch' : 'flex-start',
+              maxWidth: '100%',
+              borderRadius: 8,
+              paddingHorizontal: 7,
+              paddingVertical: 3,
+              backgroundColor: c.surface2,
+            }}
+          >
+            <Txt v="caption" style={{ color, flexShrink: 1, ...(expandedStatus && { flex: 1 }) }}>
+              {label}
+            </Txt>
+          </View>
         </View>
       </View>
     </View>

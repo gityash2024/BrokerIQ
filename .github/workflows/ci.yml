@@ -102,3 +102,11 @@ jobs:
           docker exec "$CI_POSTGRES_CONTAINER" createdb -U brokeriq brokeriq_test_browser_ci
           bash apps/api/test/setup-db.sh
           pnpm --filter @brokeriq/web e2e
+      - name: Preserve isolated browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-evidence-${{ github.sha }}
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

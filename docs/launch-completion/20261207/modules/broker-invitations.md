@@ -1,6 +1,6 @@
 # Invite Other Broker Firms
 
-State: UI_REVISED_AFTER_USER_REJECTION_AWAITING_REVIEW. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
+State: UI_APPROVED_20261209_RELEASE_VERIFICATION_IN_PROGRESS. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
 
 ## Functionality and preservation
 
@@ -35,3 +35,7 @@ The user rejected the previous UI and supplied their own Web/mobile design refer
 The user confirmed property grades Grade1—Luxury, Grade2—Premium and Grade3—Standard, stored as optional property details through the existing field schema. Web/native editors, detail facts and advanced filters consume that same contract. Existing records have no invented grade. The user also confirmed removing Created and Possession dates from client-share messages while retaining both facts in the app and Allowed tenants in shared messages. Shared tests194 and9 real-PostgreSQL access/edit/filter tests pass. Web/mobile typechecks and actual native/browser renders are recorded locally.
 
 The earlier exact-commit CI run48113036621 passed API924, native371 and other build/check steps, then failed the broad workspace-route browser audit on a missing h1. This remains unresolved acceptance evidence. The latest UI/client-report revision needs its own CI and user screenshot approval. No new deployment has occurred.
+
+## Approved release verification on 9 December
+
+User approved the revised Invite/Leads/KYC screenshots and requested verified deployment. KYC now retains both the member role and review-status badges in a wrapping identity row; Team preserves the full role at small widths and large font scale. Build135/v2.3.94 is the next candidate, not an active download. Exact-pin CI, signed artifact, restore/migration and public identity verification remain required before marking it deployed.
