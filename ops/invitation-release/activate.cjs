@@ -2,6 +2,7 @@
 // Explicit invitation activation only. Never migrates, stops prior API, restores data, or starts an older API.
 const fs = require('node:fs');
 const cp = require('node:child_process');
+const path = require('node:path');
 const c = require('./contract.cjs');
 const stamp = (app) => ({
   name: app.name,
@@ -63,6 +64,24 @@ function assertNeighbors(before, after) {
       .map(stamp)
       .sort((a, b) => a.name.localeCompare(b.name));
   c.assert(JSON.stringify(normalized(before)) === JSON.stringify(normalized(after)), 'Neighbor service process changed');
+}
+function assertCandidateProcesses(apps, pin) {
+  const root = c.releaseRoot(pin);
+  c.assert(Array.isArray(apps), 'Candidate process configuration required');
+  for (const [name, kind, entry] of [
+    ['brokeriq-api', 'api', 'dist/src/main.js'],
+    ['brokeriq-web', 'web', 'node_modules/next/dist/bin/next'],
+  ]) {
+    const matches = apps.filter((app) => app.name === name);
+    c.assert(
+      matches.length === 1 &&
+        matches[0].cwd === root + '/apps/' + kind &&
+        typeof matches[0].script === 'string' &&
+        path.resolve(matches[0].cwd, matches[0].script) === root + '/apps/' + kind + '/' + entry &&
+        matches[0].interpreter === c.BASE + '/runtime/node/bin/node',
+      'Exact candidate ' + name + ' configuration required before any service starts',
+    );
+  }
 }
 function runTool(root, file, args) {
   return cp.execFileSync(process.execPath, [root + '/ops/' + file, ...args], { encoding: 'utf8', timeout: 180000, maxBuffer: 1048576 });
@@ -143,6 +162,7 @@ async function activate(pin, backupDir, reviewFile, ciFile) {
   fs.symlinkSync(root, link);
   fs.renameSync(link, c.BASE + '/current');
   try {
+    assertCandidateProcesses(require(c.BASE + '/ecosystem.config.js').apps, pin);
     runTool(root, 'start-pinned-processes.cjs', [c.BASE + '/ecosystem.config.js']);
     let proof;
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -178,7 +198,7 @@ async function activate(pin, backupDir, reviewFile, ciFile) {
     );
   }
 }
-module.exports = { assertReleaseEvidence, assertNeighbors, activate };
+module.exports = { assertReleaseEvidence, assertNeighbors, assertCandidateProcesses, activate };
 if (require.main === module) {
   const [mode, ...args] = process.argv.slice(2);
   c.assert(mode === '--activate-reviewed', 'Explicit reviewed activation required');

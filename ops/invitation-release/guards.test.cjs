@@ -188,3 +188,22 @@ test('Neighbor service PID, restart count and path remain unchanged across activ
   assert.throws(() => a.assertNeighbors(before, [...previousApps(), { ...neighbor, pid: 100 }]));
   assert.throws(() => a.assertNeighbors(before, previousApps()));
 });
+test('Candidate configuration rejects an old API or Web before starting either process', () => {
+  const apps = [
+    ['brokeriq-api', 'api', 'dist/src/main.js'],
+    ['brokeriq-web', 'web', 'node_modules/next/dist/bin/next'],
+  ].map(([name, kind, script]) => ({ name, cwd: c.releaseRoot(pin) + '/apps/' + kind, script, interpreter: c.BASE + '/runtime/node/bin/node' }));
+  a.assertCandidateProcesses(apps, pin);
+  a.assertCandidateProcesses([...apps, { name: 'unrelated-service' }], pin);
+  for (let i = 0; i < apps.length; i++) {
+    const stale = structuredClone(apps);
+    stale[i].cwd = c.releaseRoot(c.BASELINE) + '/apps/' + (i ? 'web' : 'api');
+    assert.throws(() => a.assertCandidateProcesses(stale, pin));
+    const staleScript = structuredClone(apps);
+    staleScript[i].script = stale[i].cwd + '/' + stale[i].script;
+    assert.throws(() => a.assertCandidateProcesses(staleScript, pin));
+  }
+  assert.throws(() => a.assertCandidateProcesses(apps.slice(1), pin));
+  assert.throws(() => a.assertCandidateProcesses([...apps, apps[0]], pin));
+  assert.throws(() => a.assertCandidateProcesses([{ ...apps[0], interpreter: '/usr/bin/node' }, apps[1]], pin));
+});

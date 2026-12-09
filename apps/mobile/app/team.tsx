@@ -8,7 +8,7 @@ import { ChoiceField } from '@/launch/form';
 import { ManagementExport } from '@/components/management-export';
 import { Share, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Crown, Search, Send, Trophy, UserPlus } from 'lucide-react-native';
+import { Activity, ArrowUpRight, Crown, Search, Send, Trophy, UserPlus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { timeAgo } from '@brokeriq/shared';
 import { post } from '@/lib/api';
@@ -17,7 +17,7 @@ import { useAuth } from '@/lib/auth';
 import { useApiMutation } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { useTeam } from '@/components/crm';
-import { Avatar, Badge, Button, Card, Chip, ErrorView, Header, IconBtn, Input, Row, Screen, Sheet, Txt } from '@/ui';
+import { Avatar, Badge, Button, Card, ErrorView, Header, IconBtn, Input, Row, Screen, Sheet, Txt } from '@/ui';
 
 export default function Team() {
   const { c, isDark } = useTheme();
@@ -214,10 +214,6 @@ export default function Team() {
                       </View>
                     </Row>
 
-                    <Chip
-                      label={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'}
-                      onPress={() => setPerformanceOpen((current) => (current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id]))}
-                    />
                     {/* Middle Row: Live Location & Target Progress */}
                     {performanceOpen.includes(m.id) && (
                       <View
@@ -293,13 +289,31 @@ export default function Team() {
                     )}
 
                     {/* Bottom Row: Leads & Activity stats */}
-                    <Row justify="space-between" align="center" gap={6} wrap>
-                      <Txt v="caption" color="muted">
-                        {m.stats?.openLeads ?? 0} open · {m.stats?.won30d ?? 0} won · {m.stats?.activities30d ?? 0} activities
-                      </Txt>
-                      <Txt v="caption" color="brand" style={{ fontWeight: '600' }}>
-                        विवरण देखें ➔
-                      </Txt>
+                    <Txt v="caption" color="muted" style={{ flexShrink: 1 }}>
+                      {m.stats?.openLeads ?? 0} open · {m.stats?.won30d ?? 0} won · {m.stats?.activities30d ?? 0} activities
+                    </Txt>
+                    <Row gap={6}>
+                      <Button
+                        title="Stats"
+                        accessibilityLabel={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'}
+                        accessibilityState={{ expanded: performanceOpen.includes(m.id) }}
+                        variant="ghost"
+                        size="sm"
+                        color={c.brand}
+                        icon={<Activity size={16} color={c.brand} />}
+                        style={{ flex: 1, minWidth: 0, paddingHorizontal: 6, backgroundColor: performanceOpen.includes(m.id) ? c.brandSoft : 'transparent' }}
+                        onPress={() => setPerformanceOpen((current) => (current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id]))}
+                      />
+                      <Button
+                        title="Details"
+                        accessibilityLabel="View Details"
+                        variant="ghost"
+                        size="sm"
+                        color={c.brand}
+                        icon={<ArrowUpRight size={16} color={c.brand} />}
+                        style={{ flex: 1, minWidth: 0, paddingHorizontal: 6 }}
+                        onPress={() => router.push(`/team-member/${encodeURIComponent(m.id)}` as any)}
+                      />
                     </Row>
                   </Card>
                 </TouchableOpacity>
