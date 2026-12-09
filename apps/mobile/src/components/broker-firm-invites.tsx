@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
-import { ClipboardCheck, Copy, Mail, Pencil, RefreshCw, Search, Share2, Trash2 } from 'lucide-react-native';
+import { ClipboardCheck, Copy, Mail, MailCheck, Pencil, RefreshCw, Search, Share2, Trash2 } from 'lucide-react-native';
 import { formatUiDateTime, type BrokerFirmInvite, type BrokerFirmInviteList } from '@brokeriq/shared';
 import { api, assertAccountContext, captureAccountContext } from '@/lib/api';
 import { tr, useT } from '@/lib/i18n';
@@ -24,9 +24,14 @@ const deliveryLabels = {
   UNCERTAIN: 'Email needs review',
 } as const;
 const invitationActionStyle = {
-  width: 48,
-  height: 48,
-  borderRadius: 12,
+  width: undefined,
+  height: undefined,
+  minWidth: 48,
+  minHeight: 48,
+  flex: 1,
+  gap: 2,
+  paddingVertical: 4,
+  borderRadius: 8,
   borderWidth: 0,
   elevation: 0,
   shadowOpacity: 0,
@@ -43,6 +48,7 @@ export function BrokerFirmInvitations({
   canEdit,
   canSend,
   canRevoke,
+  showSummary = true,
 }: {
   data: BrokerFirmInviteList;
   onEdit: (item: BrokerFirmInvite) => void;
@@ -50,6 +56,7 @@ export function BrokerFirmInvitations({
   canEdit: boolean;
   canSend: boolean;
   canRevoke: boolean;
+  showSummary?: boolean;
 }) {
   const { c } = useTheme();
   const t = useT();
@@ -149,12 +156,19 @@ export function BrokerFirmInvitations({
         icon={<Search size={18} color={c.muted} />}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="All" active={!filter} onPress={() => setFilter('')} />
+        <Chip label="All" style={{ paddingHorizontal: 8 }} textStyle={{ fontSize: 12 }} active={!filter} onPress={() => setFilter('')} />
         {(Object.keys(statusLabels) as BrokerFirmInvite['status'][]).map((status) => (
-          <Chip key={status} label={statusLabels[status]} active={filter === status} onPress={() => setFilter(status)} />
+          <Chip
+            key={status}
+            style={{ paddingHorizontal: 8 }}
+            textStyle={{ fontSize: 12 }}
+            label={statusLabels[status]}
+            active={filter === status}
+            onPress={() => setFilter(status)}
+          />
         ))}
       </ScrollView>
-      <Txt v="caption" color="muted">{`Invitations: ${visible.length} · Joined: ${data.summary.joined}`}</Txt>
+      {(showSummary || !!filter || !!search) && <Txt v="caption" color="muted">{`Invitations: ${visible.length} · Joined: ${data.summary.joined}`}</Txt>}
       {!visible.length ? (
         <Empty
           title={data.items.length ? 'No matching invitations' : 'No invitations yet'}
@@ -162,7 +176,7 @@ export function BrokerFirmInvitations({
         />
       ) : (
         visible.map((item) => (
-          <NativeCard key={item.id} style={{ padding: 10, gap: 4 }}>
+          <NativeCard key={item.id} style={{ padding: 10, gap: 1 }}>
             <Row gap={8} style={{ alignItems: 'flex-start' }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Txt v="bodyStrong" translate={false} accessibilityLabel={item.email || item.code} style={{ writingDirection: 'ltr', textAlign: 'left' }}>
@@ -191,19 +205,31 @@ export function BrokerFirmInvitations({
                 {item.expiresAt ? `${t('Expires')} ${formatUiDateTime(item.expiresAt)}` : t('No expiry')}
               </Txt>
             </Row>
-            <Txt v="caption" color={item.delivery.status === 'FAILED' || item.delivery.status === 'UNCERTAIN' ? 'danger' : 'muted'}>
-              {deliveryLabels[item.delivery.status]}
-            </Txt>
-            <Row wrap gap={6}>
+            <Row gap={6}>
+              {item.delivery.status === 'ACCEPTED' ? <MailCheck size={13} color={c.success} /> : <Mail size={13} color={c.muted} />}
+              <Txt v="caption" color={item.delivery.status === 'FAILED' || item.delivery.status === 'UNCERTAIN' ? 'danger' : 'muted'}>
+                {deliveryLabels[item.delivery.status]}
+              </Txt>
+            </Row>
+            <Row gap={0} style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: 4, marginTop: 6 }}>
               <IconBtn style={invitationActionStyle} accessibilityLabel={t('Copy invitation link')} onPress={() => void copy(item.link)}>
                 <Copy size={18} color={c.brand} />
+                <Txt v="caption" color="muted" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                  Copy
+                </Txt>
               </IconBtn>
               <IconBtn style={invitationActionStyle} accessibilityLabel={t('Share invitation link')} onPress={() => void share(item.link)}>
                 <Share2 size={18} color={c.brand} />
+                <Txt v="caption" color="muted" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                  Share
+                </Txt>
               </IconBtn>
               {canEdit && (
                 <IconBtn style={invitationActionStyle} accessibilityLabel={t('Edit invitation')} disabled={busy} onPress={() => onEdit(item)}>
                   <Pencil size={18} color={c.brand} />
+                  <Txt v="caption" color="muted" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                    Edit
+                  </Txt>
                 </IconBtn>
               )}
               {canSend && !['SENDING', 'UNCERTAIN'].includes(item.delivery.status) && (
@@ -217,6 +243,9 @@ export function BrokerFirmInvitations({
                   }}
                 >
                   <Mail size={18} color={c.brand} />
+                  <Txt v="caption" color="muted" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                    Email
+                  </Txt>
                 </IconBtn>
               )}
               {canSend && ['SENDING', 'UNCERTAIN'].includes(item.delivery.status) && (
@@ -236,19 +265,25 @@ export function BrokerFirmInvitations({
                   }}
                 >
                   <ClipboardCheck size={18} color={c.brand} />
+                  <Txt v="caption" color="muted" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                    Review
+                  </Txt>
                 </IconBtn>
               )}
-              {canRevoke && item.status !== 'REVOKED' && (
+              {canRevoke && (
                 <IconBtn
                   style={invitationActionStyle}
                   accessibilityLabel={t('Revoke invitation')}
-                  disabled={busy}
+                  disabled={busy || item.status === 'REVOKED'}
                   onPress={() => {
                     setFailure(null);
                     setReview({ kind: 'revoke', item });
                   }}
                 >
                   <Trash2 size={18} color={c.danger} />
+                  <Txt v="caption" color="danger" style={{ fontSize: 11, lineHeight: 15, textAlign: 'center' }}>
+                    Revoke
+                  </Txt>
                 </IconBtn>
               )}
             </Row>

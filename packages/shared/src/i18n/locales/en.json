@@ -3291,5 +3291,18 @@
  "uses left": "uses left",
  "Invites remaining: {n}": "Invites remaining: {n}",
  "Invitations: {n} · Joined: {n}": "Invitations: {1} · Joined: {2}",
- "Used {n}/{n}": "Used {1}/{2}"
+ "Used {n}/{n}": "Used {1}/{2}",
+ "Independent firms · Separate network approval": "Independent firms · Separate network approval",
+ "Total invitations": "Total invitations",
+ "Accepted": "Accepted",
+ "Failed": "Failed",
+ "Needs review": "Needs review",
+ "Copy": "Copy",
+ "Share": "Share",
+ "Review": "Review",
+ "Property grade": "Property grade",
+ "Quality": "Property grade",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

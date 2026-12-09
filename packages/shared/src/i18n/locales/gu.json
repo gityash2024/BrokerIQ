@@ -4109,5 +4109,14 @@
  "uses left": "ડાબી બાજુનો ઉપયોગ કરે છે",
  "Invites remaining: {n}": "બાકી આમંત્રણો: {n}",
  "Invitations: {n} · Joined: {n}": "આમંત્રણો: {1} · જોડાયેલી પેઢીઓ: {2}",
- "Used {n}/{n}": "વપરાશ: {1}/{2}"
+ "Used {n}/{n}": "વપરાશ: {1}/{2}",
+ "Independent firms · Separate network approval": "સ્વતંત્ર પેઢીઓ · નેટવર્કની અલગ મંજૂરી",
+ "Total invitations": "કુલ આમંત્રણો",
+ "Accepted": "સ્વીકાર્યું",
+ "Needs review": "સમીક્ષા જરૂરી",
+ "Property grade": "પ્રોપર્ટી ગ્રેડ",
+ "Quality": "પ્રોપર્ટી ગ્રેડ",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

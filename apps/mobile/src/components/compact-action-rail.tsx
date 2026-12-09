@@ -11,6 +11,7 @@ type RailAction = {
   onPress: () => void;
   selected?: boolean;
   disabled?: boolean;
+  count?: number;
 };
 
 /** One unwrapped row: larger/localized copy scrolls instead of squeezing or hiding actions. */
@@ -50,11 +51,11 @@ export function CompactActionRail({
             minWidth: 56,
             minHeight: inline ? 48 : 52,
             flexDirection: inline ? 'row' : 'column',
-            paddingHorizontal: 8,
+            paddingHorizontal: inline ? 6 : 8,
             paddingVertical: 5,
             alignItems: 'center',
             justifyContent: 'center',
-            gap: inline ? 6 : 3,
+            gap: inline ? 4 : 3,
             borderRadius: 12,
             backgroundColor: action.selected ? c.brandSoft : pressed ? c.surface2 : 'transparent',
             opacity: action.disabled ? 0.5 : 1,
@@ -64,6 +65,7 @@ export function CompactActionRail({
           <Text style={[{ fontFamily: fonts.semibold, fontSize: 12, lineHeight: 17, textAlign: 'center', color: action.selected ? c.brand : c.muted }, dir]}>
             {t(action.label)}
           </Text>
+          {action.count != null && <Text style={{ fontFamily: fonts.semibold, fontSize: 11, color: action.selected ? c.brand : c.muted }}>{action.count}</Text>}
         </Pressable>
       ))}
     </ScrollView>

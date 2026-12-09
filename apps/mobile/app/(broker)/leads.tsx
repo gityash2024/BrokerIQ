@@ -144,21 +144,32 @@ function LeadItem({ l }: { l: any }) {
             )}
           </Row>
         </PressableScale>
-        <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: c.line, paddingLeft: 12, paddingRight: 6, minHeight: 50 }}>
-          <SourceBadge source={l.source} />
+        <View style={{ marginHorizontal: 12, borderTopWidth: 1, borderTopColor: c.line }} />
+        <Row gap={8} style={{ justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center' }}>
+            <SourceBadge source={l.source} />
+          </View>
           <Row gap={4}>
             {dialUrl && (
               <IconBtn
                 accessibilityLabel={`Call ${l.name || l.phone}`}
                 onPress={() => void Linking.openURL(dialUrl).catch(showError)}
-                style={{ backgroundColor: c.brandSoft }}
+                style={{ borderWidth: 0, backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}
               >
-                <Phone size={18} color={c.brand} />
+                <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Phone size={16} color={c.brand} />
+                </View>
               </IconBtn>
             )}
             {chatAllowed && (
-              <IconBtn accessibilityLabel={`Message ${l.name || l.phone}`} onPress={() => openLeadInbox(l.id)} style={{ backgroundColor: c.brandSoft }}>
-                <MessageCircle size={18} color={c.brand} />
+              <IconBtn
+                accessibilityLabel={`Message ${l.name || l.phone}`}
+                onPress={() => openLeadInbox(l.id)}
+                style={{ borderWidth: 0, backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}
+              >
+                <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <MessageCircle size={16} color={c.brand} />
+                </View>
               </IconBtn>
             )}
           </Row>

@@ -49,7 +49,6 @@ export function inventoryTenantLabel(item: { details?: unknown }, translate?: (v
 
 /** Client messages use structured fields so private inventory labels never become the heading. */
 export function clientPropertyShare(item: ClientShareProperty, _contact?: string): string {
-  const details = item.details && typeof item.details === 'object' && !Array.isArray(item.details) ? (item.details as Record<string, unknown>) : {};
   const propertyType = item.propertyType && INVENTORY_PROPERTY_TYPES.includes(item.propertyType) ? readableValue(item.propertyType) : 'Property';
   const roomKind = item.roomKind && /^(BHK|RK|STUDIO)$/i.test(item.roomKind) ? item.roomKind.toUpperCase() : '';
   const rooms = roomKind === 'STUDIO' ? 'Studio' : item.bhk ? `${item.bhk} ${roomKind || 'rooms'}` : roomKind === 'RK' ? 'RK' : '';
@@ -81,8 +80,6 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
     item.furnishing && /^(UNFURNISHED|SEMI_FURNISHED|FULLY_FURNISHED)$/.test(item.furnishing) && `🛋️ Furnishing: ${readableValue(item.furnishing)}`,
     `🏢 Floor: ${floor || 'Not recorded'}`,
     inventoryTenantLabel(item) && `Allowed tenants: ${inventoryTenantLabel(item)}`,
-    item.createdAt && `Created: ${formatUiDate(item.createdAt)}`,
-    propertyDateSchema.safeParse(details.possessionDate).success && `Possession date: ${inventoryDateLabel(propertyDateSchema.parse(details.possessionDate))}`,
     price != null ? `💰 Price: ${formatINR(price)}${item.purpose === 'RENT' ? '/month' : ''}` : '💰 Price not recorded',
   ]
     .filter(Boolean)

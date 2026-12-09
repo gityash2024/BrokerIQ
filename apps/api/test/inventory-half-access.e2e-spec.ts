@@ -290,7 +290,25 @@ describe('Individual Half privacy and Sector Full precedence', () => {
     expect(filtered.items.some((row: any) => row.id === item.id)).toBe(true);
     await patch('admin', { tenantType: 'GIRLS' });
     expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantType: 'GIRLS', tenantTypes: ['GIRLS'] });
+    await patch('admin', { propertyGrade: 'Grade 1—Luxury' });
+    const graded = (
+      await api()
+        .get('/api/inventory')
+        .set(h('admin'))
+        .query({ detailFilters: JSON.stringify({ propertyGrade: ['Grade 1—Luxury'] }) })
+        .expect(200)
+    ).body;
+    expect(graded.items.some((row: { id: string }) => row.id === item.id)).toBe(true);
+    const otherGrade = (
+      await api()
+        .get('/api/inventory')
+        .set(h('admin'))
+        .query({ detailFilters: JSON.stringify({ propertyGrade: ['Grade 3—Standard'] }) })
+        .expect(200)
+    ).body;
+    expect(otherGrade.items.some((row: { id: string }) => row.id === item.id)).toBe(false);
     await patch('admin', { tenantTypes: [] });
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ propertyGrade: 'Grade 1—Luxury' });
     expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantType: null, tenantTypes: null });
   });
 });

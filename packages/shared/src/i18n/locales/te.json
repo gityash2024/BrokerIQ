@@ -4109,5 +4109,14 @@
  "uses left": "ఎడమవైపు ఉపయోగిస్తుంది",
  "Invites remaining: {n}": "మిగిలిన ఆహ్వానాలు: {n}",
  "Invitations: {n} · Joined: {n}": "ఆహ్వానాలు: {1} · చేరిన సంస్థలు: {2}",
- "Used {n}/{n}": "వినియోగం: {1}/{2}"
+ "Used {n}/{n}": "వినియోగం: {1}/{2}",
+ "Independent firms · Separate network approval": "స్వతంత్ర సంస్థలు · నెట్‌వర్క్‌కు వేరు ఆమోదం",
+ "Total invitations": "మొత్తం ఆహ్వానాలు",
+ "Accepted": "అంగీకరించబడింది",
+ "Needs review": "సమీక్ష అవసరం",
+ "Property grade": "ప్రాపర్టీ గ్రేడ్",
+ "Quality": "ప్రాపర్టీ గ్రేడ్",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

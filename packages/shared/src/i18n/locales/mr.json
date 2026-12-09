@@ -4094,5 +4094,14 @@
  "uses left": "डावीकडे वापरते",
  "Invites remaining: {n}": "उर्वरित आमंत्रणे: {n}",
  "Invitations: {n} · Joined: {n}": "आमंत्रणे: {1} · जोडलेल्या संस्था: {2}",
- "Used {n}/{n}": "वापर: {1}/{2}"
+ "Used {n}/{n}": "वापर: {1}/{2}",
+ "Independent firms · Separate network approval": "स्वतंत्र संस्था · नेटवर्कची वेगळी मंजुरी",
+ "Total invitations": "एकूण आमंत्रणे",
+ "Accepted": "स्वीकारले",
+ "Needs review": "पुनरावलोकन आवश्यक",
+ "Property grade": "मालमत्तेचा दर्जा",
+ "Quality": "मालमत्तेचा दर्जा",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

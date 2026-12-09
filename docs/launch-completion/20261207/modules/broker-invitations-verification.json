@@ -1,14 +1,14 @@
 {
   "module": "broker_referrals",
   "deployed": false,
-  "userScreenshotApproval": "PENDING",
+  "userScreenshotApproval": "REJECTED_PREVIOUS_UI_REVISED_REVIEW_PENDING",
   "fullApi": {
     "suitesPassed": 112,
     "testsPassed": 924,
     "suitesSkipped": 7,
     "testsSkipped": 38
   },
-  "sharedPassed": 193,
+  "sharedPassed": 194,
   "webContractsPassed": 39,
   "nativeSuitesPassed": 64,
   "nativeTestsPassed": 371,
@@ -33,9 +33,18 @@
   "nativeEvidence": "REAL_COMPONENT_ISOLATED_QA_ROUTER_DEVELOPMENT_BINARY",
   "physicalDevice": "NOT_VERIFIED",
   "newSignedReleaseApk": "PENDING",
-  "exactCommitCI": "PENDING_PUSH",
+  "exactCommitCI": "PREVIOUS_RUN_BROWSER_ROUTE_AUDIT_FAILED_NEW_REVISION_PENDING",
   "brokerFirstInvitationTestsPassed": 29,
   "moduleLintErrors": 0,
   "moduleLintWarnings": 0,
-  "authIdentityRecoveryTestsPassed": 44
+  "authIdentityRecoveryTestsPassed": 44,
+  "clientReports": {
+    "manualPropertyGrades": ["Grade 1\u2014Luxury", "Grade 2\u2014Premium", "Grade 3\u2014Standard"],
+    "clientShareDatesRemoved": ["Created", "Possession date"],
+    "appDatesRetained": true,
+    "tenantPreferenceRetained": true,
+    "gradePrivacyIntegrationTestsPassed": 9,
+    "teamRoleOverflow": "FIXED_RENDERED",
+    "leadCardFooter": "FIXED_RENDERED"
+  }
 }

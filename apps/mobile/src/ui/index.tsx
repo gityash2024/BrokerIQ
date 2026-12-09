@@ -853,6 +853,8 @@ export function Badge({ label, color, icon, solid }: { label: string; color?: st
         alignItems: 'center',
         gap: 4,
         alignSelf: 'flex-start',
+        maxWidth: '100%',
+        flexShrink: 1,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 999,
@@ -860,7 +862,7 @@ export function Badge({ label, color, icon, solid }: { label: string; color?: st
       }}
     >
       {icon}
-      <Text style={[{ fontFamily: fonts.bold, fontSize: 11, color: solid ? '#fff' : col }, dir]}>{t(label)}</Text>
+      <Text style={[{ fontFamily: fonts.bold, fontSize: 11, flexShrink: 1, color: solid ? '#fff' : col }, dir]}>{t(label)}</Text>
     </View>
   );
 }

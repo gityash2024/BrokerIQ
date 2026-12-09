@@ -40,8 +40,7 @@ test('shared messages expose canonical tenant facts and recorded dates without l
     createdAt: '2026-12-08T04:00:00Z',
   });
   assert.match(text, /Allowed tenants: Family · Girls/);
-  assert.match(text, /Created: 08\/12\/2026/);
-  assert.match(text, /Possession date: 10\/12\/2026/);
+  assert.doesNotMatch(text, /Created:|Possession date:/);
   const hidden = clientPropertyShare({ details: { tenantType: 'Call private-owner 9876543210 house813', possessionDate: 'not a recorded date' } });
   assert.doesNotMatch(hidden, /private-owner|9876543210|house813|Allowed tenants|Possession date|Created:/);
   const groups = inventoryFactGroups({ details: { tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'GIRLS'] } } as any);
@@ -65,3 +64,18 @@ for (const language of ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml', 'o
     assert.ok(translate(inventoryPossessionLabel(item)).includes('10/12/2026'));
   });
 }
+
+test('property grades are optional, constrained and survive sparse edits', () => {
+  for (const propertyGrade of ['Grade 1—Luxury', 'Grade 2—Premium', 'Grade 3—Standard']) {
+    assert.equal(propertyDetailsSchema.safeParse({ propertyGrade }).success, true);
+    assert.equal(mergePropertyDetails({ propertyGrade }, { petFriendly: true }).propertyGrade, propertyGrade);
+    assert.ok(
+      inventoryFactGroups({ details: { propertyGrade } } as any).some((group) =>
+        group.facts.some((f) => f.label === 'Property grade' && f.value === propertyGrade),
+      ),
+    );
+  }
+  assert.equal(propertyDetailsSchema.safeParse({ propertyGrade: 'guessed luxury' }).success, false);
+  assert.equal(propertyDetailsSchema.safeParse({}).success, true);
+  assert.equal(mergePropertyDetails({ propertyGrade: 'Grade 1—Luxury' }, { propertyGrade: null }).propertyGrade, null);
+});

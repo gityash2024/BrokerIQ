@@ -67,6 +67,7 @@ export default function InviteBrokers() {
     <BrokerScreen
       title="Invite brokers"
       back
+      compactHeader
       toolbar={
         canCreate ? (
           <IconBtn accessibilityLabel={t('Create invitation')} onPress={() => setEditor({})}>
@@ -77,7 +78,7 @@ export default function InviteBrokers() {
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, gap: 8, paddingBottom: 28 }}
         refreshControl={
           <RefreshControl refreshing={q.isRefetching || (manager && invitations.isRefetching)} onRefresh={() => void refresh()} tintColor={c.brand} />
         }
@@ -88,7 +89,9 @@ export default function InviteBrokers() {
         ) : d?.enabled && d.link ? (
           <NativeCard style={{ padding: 10, gap: 4 }}>
             <Row gap={8}>
-              <Gift size={22} color={c.brand} />
+              <View style={{ width: 36, height: 40, borderRadius: 12, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Gift size={23} color={c.brand} />
+              </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Txt v="caption" color="muted">
                   Your referral link
@@ -97,10 +100,10 @@ export default function InviteBrokers() {
                   {d.code}
                 </Txt>
               </View>
-              <IconBtn accessibilityLabel={t('Copy referral link')} onPress={() => void copy(d.link!)}>
+              <IconBtn style={{ borderRadius: 12 }} accessibilityLabel={t('Copy referral link')} onPress={() => void copy(d.link!)}>
                 <Copy size={18} color={c.brand} />
               </IconBtn>
-              <IconBtn accessibilityLabel={t('Share referral link')} onPress={() => void share(d.link!)}>
+              <IconBtn style={{ borderRadius: 12 }} accessibilityLabel={t('Share referral link')} onPress={() => void share(d.link!)}>
                 <Share2 size={18} color={c.brand} />
               </IconBtn>
             </Row>
@@ -118,7 +121,7 @@ export default function InviteBrokers() {
           <Empty title="Broker referrals are disabled" text="Your existing joined firms remain below." />
         ) : null}
         <Txt v="caption" color="muted">
-          Invited firms get their own workspace. Network approval stays separate.
+          Independent firms · Separate network approval
         </Txt>
         <CompactActionRail
           accessibilityLabel="Broker invitation sections"
@@ -129,9 +132,11 @@ export default function InviteBrokers() {
               ? [
                   {
                     key: 'invites',
-                    label: 'Invitations',
+                    label: 'Invites',
+                    accessibilityLabel: 'Invitations',
                     icon: <Mail size={18} color={visibleSection === 'invites' ? c.brand : c.muted} />,
                     selected: visibleSection === 'invites',
+                    count: invitations.data?.items.length,
                     onPress: () => setSection('invites'),
                   },
                 ]
@@ -141,6 +146,7 @@ export default function InviteBrokers() {
               label: 'Joined firms',
               icon: <Users size={18} color={visibleSection === 'joined' ? c.brand : c.muted} />,
               selected: visibleSection === 'joined',
+              count: d?.joined.length,
               onPress: () => setSection('joined'),
             },
             {
@@ -165,6 +171,7 @@ export default function InviteBrokers() {
                 canEdit={hasDelegatedAccess(user, 'broker_referrals', 'view', 'edit')}
                 canSend={hasDelegatedAccess(user, 'broker_referrals', 'view', 'send')}
                 canRevoke={hasDelegatedAccess(user, 'broker_referrals', 'view', 'delete')}
+                showSummary={false}
               />
             ) : null}
           </>

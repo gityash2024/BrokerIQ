@@ -25,6 +25,7 @@ export function BrokerScreen({
   action,
   toolbar,
   assistantInHeader = false,
+  compactHeader = false,
 }: {
   title: string;
   subtitle?: string;
@@ -33,6 +34,7 @@ export function BrokerScreen({
   action?: React.ReactNode;
   toolbar?: React.ReactNode;
   assistantInHeader?: boolean;
+  compactHeader?: boolean;
 }) {
   const { c, isDark } = useTheme();
   const setMode = useThemeMode((s) => s.setMode);
@@ -63,8 +65,8 @@ export function BrokerScreen({
           testID="workspace-header"
           style={{
             paddingHorizontal: 12,
-            paddingVertical: 10,
-            minHeight: 68,
+            paddingVertical: compactHeader ? 4 : 10,
+            minHeight: compactHeader ? 56 : 68,
             marginBottom: 0,
             flexDirection: 'row',
             flexWrap: 'nowrap',

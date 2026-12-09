@@ -13,6 +13,7 @@ export type PropertyField = {
   integer?: boolean;
 };
 export const TENANT_TYPES = ['FAMILY', 'BACHELORS', 'GIRLS', 'BOYS', 'COMPANY', 'ANY'] as const;
+export const PROPERTY_GRADES = ['Grade 1—Luxury', 'Grade 2—Premium', 'Grade 3—Standard'] as const;
 export type TenantType = (typeof TENANT_TYPES)[number];
 export function propertyTenantTypes(input: unknown): TenantType[] {
   const details = input && typeof input === 'object' && !Array.isArray(input) ? (input as Record<string, unknown>) : undefined;
@@ -37,6 +38,7 @@ export function mergePropertyDetails(previous: Record<string, unknown> = {}, pat
 }
 /** One contract feeds editing, extraction, import review and filters on web/native. Null means unknown, never no. */
 export const PROPERTY_FIELDS: PropertyField[] = [
+  { key: 'propertyGrade', label: 'Property grade', group: 'Quality', kind: 'select', options: [...PROPERTY_GRADES] },
   { key: 'projectName', label: 'Project / society', group: 'Location', kind: 'text' },
   { key: 'builderName', label: 'Builder / developer', group: 'Location', kind: 'text' },
   { key: 'tower', label: 'Tower / block', group: 'Location', kind: 'text' },

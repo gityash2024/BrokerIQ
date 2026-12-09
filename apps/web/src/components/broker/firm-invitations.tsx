@@ -21,6 +21,8 @@ import {
   Trophy,
   Users,
   XCircle,
+  Trash2,
+  CalendarDays,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -31,7 +33,6 @@ import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { PageHeader } from '@/components/panel/shell';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -57,6 +58,7 @@ const deliveryLabel = {
   FAILED: 'Email failed',
   UNCERTAIN: 'Delivery needs review',
 } as const;
+const compactDeliveryLabel = { NOT_SENT: 'Not sent', SENDING: 'Sending', ACCEPTED: 'Accepted', FAILED: 'Failed', UNCERTAIN: 'Needs review' } as const;
 const canEmail = (item: BrokerFirmInvite) => item.status === 'ACTIVE' && !!item.email && !['SENDING', 'UNCERTAIN'].includes(item.delivery.status);
 const labelFor = (item: BrokerFirmInvite) => item.note || item.email || item.code;
 
@@ -83,7 +85,7 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
     queryFn: () => api<{ code: string; name: string }[]>('/admin/plans'),
     enabled: !!manage && admin,
   });
-  const [tab, setTab] = useState<'invites' | 'joined'>('invites');
+  const [tab, setTab] = useState<'invites' | 'joined' | 'leaders'>('invites');
   const [status, setStatus] = useState('ALL');
   const [search, setSearch] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -213,33 +215,132 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
       },
     );
   };
+  const invitationActions = (item: BrokerFirmInvite) => (
+    <div className="flex flex-wrap items-center gap-1" aria-label={t('Invitation actions')}>
+      <Button
+        size="icon-sm"
+        className="[@media(pointer:coarse)]:!min-h-11"
+        variant="secondary"
+        title={t('Copy link')}
+        aria-label={t('Copy link')}
+        onClick={() => copy(item.link)}
+      >
+        <Copy className="size-4" />
+      </Button>
+      <Button
+        size="icon-sm"
+        className="[@media(pointer:coarse)]:!min-h-11"
+        variant="secondary"
+        title={t('Edit invitation')}
+        aria-label={t('Edit invitation')}
+        access={canEdit}
+        disabled={!!busy}
+        onClick={() => openEditor(item)}
+      >
+        <Edit3 className="size-4" />
+      </Button>
+      <Button
+        size="icon-sm"
+        className="[@media(pointer:coarse)]:!min-h-11"
+        variant="secondary"
+        title={item.email ? t('Send invitation email') : t('Add an email when creating an invitation to send email.')}
+        aria-label={t('Send invitation email')}
+        access={canSend}
+        disabled={!!busy || !canEmail(item)}
+        onClick={() => {
+          setSend(item);
+          setFailure(null);
+        }}
+      >
+        <Send className="size-4" />
+      </Button>
+      {reviewable(item) && (
+        <Button
+          size="icon-sm"
+          className="[@media(pointer:coarse)]:!min-h-11"
+          variant="secondary"
+          access={canSend}
+          title={t('Review delivery')}
+          aria-label={t('Review delivery')}
+          disabled={!!busy}
+          onClick={() => {
+            setReview(item);
+            setReviewOutcome('FAILED');
+            setReviewReason('');
+            setFailure(null);
+          }}
+        >
+          <ClipboardCheck className="size-4" />
+        </Button>
+      )}
+      <Button
+        size="icon-sm"
+        variant="secondary"
+        title={t('Revoke invitation')}
+        aria-label={t('Revoke invitation')}
+        access={canDelete}
+        disabled={!!busy || !item.isActive}
+        onClick={() => {
+          setRevoke(item);
+          setFailure(null);
+        }}
+        className="text-rose-600 [@media(pointer:coarse)]:!min-h-11"
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </div>
+  );
   const referral = referrals.data;
   const leaderboard = admin ? (invites.data?.leaderboard ?? []) : (referral?.leaderboard ?? []);
   const loading = manage ? invites.isLoading : referrals.isLoading;
   const timeZone = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Asia/Kolkata';
   const direction = lang === 'ur' ? 'rtl' : 'ltr';
-  const tabs = manage
-    ? ([
-        ['invites', 'Invitations', items.length],
-        ['joined', 'Joined firms', joined.length],
-      ] as const)
-    : ([['joined', 'Joined firms', joined.length]] as const);
+  const activeTab = !manage && tab === 'invites' ? 'joined' : tab;
+  const tabs = [
+    ...(manage ? [{ value: 'invites' as const, label: 'Invitations', count: items.length, icon: Mail }] : []),
+    { value: 'joined' as const, label: 'Joined firms', count: joined.length, icon: Users },
+    { value: 'leaders' as const, label: 'Top inviters', count: null, icon: Trophy },
+  ];
+  const visibleLeaders = leaderboard.filter((row) => row.org.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const metrics = [
+    { label: 'Total invitations', value: 'ALL', count: items.length, icon: Mail, color: 'text-brand-600' },
+    { label: 'Active', value: 'ACTIVE', count: invites.data?.summary.active ?? 0, icon: CheckCircle2, color: 'text-emerald-600' },
+    { label: 'Revoked', value: 'REVOKED', count: invites.data?.summary.revoked ?? 0, icon: XCircle, color: 'text-rose-600' },
+    { label: 'Expired', value: 'EXPIRED', count: invites.data?.summary.expired ?? 0, icon: CalendarDays, color: 'text-amber-600' },
+  ];
+  const renderLeaders = (rows: typeof leaderboard) => (
+    <ol className="divide-y divide-line">
+      {rows.map((row, index) => (
+        <li key={row.org.id} className="flex min-w-0 items-center gap-2 py-3">
+          <span className="w-4 text-xs tabular-nums text-muted">{index + 1}</span>
+          <Avatar name={row.org.name} src={row.org.logoUrl} size={28} />
+          <span className="min-w-0 flex-1 truncate text-sm" data-no-i18n>
+            {row.org.name}
+          </span>
+          <Badge>{row.count}</Badge>
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <div dir={direction} className="space-y-4">
-      <PageHeader
-        title={t('Invite broker firms')}
-        subtitle={t('Separate workspaces. Network membership needs its own approval.')}
-        actions={
-          manage ? (
-            <Button access={canCreate} onClick={() => openEditor()}>
-              <Plus className="size-4" />
-              {t('New invite')}
-            </Button>
-          ) : undefined
-        }
-      />
+      <header className="flex flex-wrap items-center gap-3 py-1">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-500/20">
+          <Building2 className="size-7" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-bold tracking-tight">{t('Invite broker firms')}</h1>
+          <p className="mt-0.5 text-sm text-muted">{t('Separate workspaces. Network membership needs its own approval.')}</p>
+        </div>
+        {manage && (
+          <Button access={canCreate} onClick={() => openEditor()} className="min-h-11">
+            <Plus className="size-4" />
+            {t('New invite')}
+          </Button>
+        )}
+      </header>
       {admin && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
           <span>
             {t('Public broker signup')}: <strong className="text-fg">{t(app.auth.allowBrokerSignup ? 'Open' : 'Invite only')}</strong>
           </span>
@@ -249,33 +350,59 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
           </Link>
         </div>
       )}
-      <div className="flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted">
+      <div className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5 text-sm text-fg dark:border-brand-500/30 dark:bg-brand-500/10">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />
         <p>{t('New firms receive a 30-day Business trial. Existing invitation grants stay unchanged.')}</p>
       </div>
       {!!failure && !editor && !send && !revoke && <ApiErrorState error={failure} compact />}
-      <div className={cn('grid items-start gap-4', (referral || leaderboard.length > 0) && 'xl:grid-cols-[minmax(0,1fr)_300px]')}>
+      <div className={cn('grid items-start gap-5', (referral || leaderboard.length > 0) && 'min-[1400px]:grid-cols-[minmax(0,1fr)_280px]')}>
         <section className="min-w-0 space-y-3" aria-label={t('Firm invitations')}>
+          <div role="tablist" aria-label={t('Invitation views')} className="flex gap-2 overflow-x-auto border-b border-line">
+            {tabs.map(({ value, label, count, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === value}
+                onClick={() => setTab(value)}
+                className={cn(
+                  'inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 pb-2 pt-1 text-sm font-semibold',
+                  activeTab === value ? 'border-brand-600 text-brand-700' : 'border-transparent text-muted hover:text-fg',
+                )}
+              >
+                <Icon className="size-4" />
+                {t(label)}
+                {count != null && (
+                  <span className="rounded-md bg-brand-100 px-1.5 py-0.5 text-xs tabular-nums text-brand-800 dark:bg-brand-500/20 dark:text-brand-200">
+                    {count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex max-w-full items-center gap-1 rounded-xl bg-surface-2 p-1" role="tablist" aria-label={t('Invitation views')}>
-              {tabs.map(([value, label, count]) => (
-                <button
-                  key={value}
-                  role="tab"
-                  aria-selected={(manage ? tab : 'joined') === value}
-                  type="button"
-                  onClick={() => setTab(value)}
-                  className={cn(
-                    'inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold',
-                    (manage ? tab : 'joined') === value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg',
-                  )}
-                >
-                  {value === 'invites' ? <Mail className="size-4" /> : <Building2 className="size-4" />}
-                  {t(label)}
-                  <span className="text-xs tabular-nums text-muted">{count}</span>
-                </button>
-              ))}
-            </div>
+            {manage && activeTab === 'invites' && (
+              <div className="grid grid-cols-4 gap-2 max-sm:w-full">
+                {metrics.map(({ label, value, count, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={t(label)}
+                    onClick={() => setStatus(value)}
+                    className={cn(
+                      'min-h-14 rounded-xl border bg-surface px-2 py-1.5 text-start shadow-sm',
+                      status === value ? 'border-brand-300' : 'border-line',
+                    )}
+                  >
+                    <span className="flex items-center gap-1.5 text-base font-semibold tabular-nums">
+                      <Icon className={cn('size-4', metrics.find((m) => m.value === value)?.color)} />
+                      {count}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] leading-4 text-muted">{t(label)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="min-w-40 flex-1">
               <Input
                 icon={<Search className="size-4" />}
@@ -284,7 +411,7 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            {manage && tab === 'invites' && (
+            {manage && activeTab === 'invites' && (
               <Select aria-label={t('Invitation status')} className="max-w-full" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="ALL">{t('All statuses')}</option>
                 {Object.entries(statusLabel).map(([value, label]) => (
@@ -306,130 +433,106 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
                 </div>
               ))}
             </div>
-          ) : manage && tab === 'invites' ? (
+          ) : activeTab === 'leaders' ? (
+            <div className="rounded-2xl border border-line bg-surface px-4">
+              {visibleLeaders.length ? (
+                renderLeaders(visibleLeaders)
+              ) : (
+                <Empty icon={<Trophy className="size-6" />} title={t('No inviters yet')} text={t('Recognition grows as firms join through invitations.')} />
+              )}
+            </div>
+          ) : manage && activeTab === 'invites' ? (
             filtered.length ? (
-              <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-                {filtered.map((item) => (
-                  <li key={item.id} className="px-3 py-3 sm:px-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 text-start focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                        onClick={() => {
-                          setDetail(item);
-                          setFailure(null);
-                        }}
-                      >
-                        <span className="block truncate font-semibold" data-no-i18n>
-                          {labelFor(item)}
-                        </span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                          <span data-no-i18n>{item.code}</span>
-                          {admin && 'createdByOrg' in item && (
-                            <span>{String((item as BrokerFirmInvite & { createdByOrg?: { name: string } }).createdByOrg?.name ?? 'Admin')}</span>
-                          )}
-                        </span>
-                      </button>
-                      <Badge tone={item.status === 'ACTIVE' ? 'success' : item.status === 'REVOKED' ? 'danger' : 'neutral'}>
-                        {t(statusLabel[item.status])}
-                      </Badge>
-                    </div>
-                    {item.email && item.note && (
-                      <p className="mt-1 truncate text-xs text-muted" data-no-i18n>
-                        {item.email}
-                      </p>
-                    )}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-                      <span>
-                        <span className="font-semibold tabular-nums text-fg">
-                          {item.uses}/{item.maxUses}
-                        </span>{' '}
-                        {t('used')}
-                      </span>
-                      <span>{item.expiresAt ? `${t('Expires')} ${formatUiDateTime(item.expiresAt)}` : t('No expiry')}</span>
-                      {item.joined.length > 0 && (
-                        <span>
-                          {item.joined.length} {t('firms joined')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          'inline-flex items-center gap-1.5 text-xs',
-                          item.delivery.status === 'FAILED' || item.delivery.status === 'UNCERTAIN' ? 'text-amber-700 dark:text-amber-300' : 'text-muted',
-                        )}
-                      >
-                        {item.delivery.status === 'ACCEPTED' ? <CheckCircle2 className="size-3.5" /> : <Mail className="size-3.5" />}
-                        {t(deliveryLabel[item.delivery.status])}
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1" aria-label={t('Invitation actions')}>
-                        <Button size="icon" variant="ghost" title={t('Copy link')} aria-label={t('Copy link')} onClick={() => copy(item.link)}>
-                          <Copy className="size-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          title={t('Edit invitation')}
-                          aria-label={t('Edit invitation')}
-                          access={canEdit}
-                          disabled={!!busy}
-                          onClick={() => openEditor(item)}
-                        >
-                          <Edit3 className="size-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          title={item.email ? t('Send invitation email') : t('Add an email when creating an invitation to send email.')}
-                          aria-label={t('Send invitation email')}
-                          access={canSend}
-                          disabled={!!busy || !canEmail(item)}
-                          onClick={() => {
-                            setSend(item);
-                            setFailure(null);
-                          }}
-                        >
-                          <Send className="size-4" />
-                        </Button>
-                        {reviewable(item) && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            access={canSend}
-                            title={t('Review delivery')}
-                            aria-label={t('Review delivery')}
-                            disabled={!!busy}
+              <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+                <table className="block w-full text-start lg:table lg:table-fixed">
+                  <caption className="sr-only">{t('Firm invitations')}</caption>
+                  <colgroup className="hidden lg:table-column-group">
+                    <col className="w-[24%]" />
+                    <col className="w-[8%]" />
+                    <col className="w-[17%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[27%]" />
+                  </colgroup>
+                  <thead className="hidden border-b border-line bg-surface-2/60 text-xs font-medium text-muted lg:table-header-group">
+                    <tr>
+                      {['Invitations', 'Usage limit', 'Expires at', 'Email status', 'Status', 'Invitation actions'].map((label) => (
+                        <th key={label} scope="col" className="px-3 py-3 text-start font-medium">
+                          {t(label)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="block divide-y divide-line lg:table-row-group">
+                    {filtered.map((item) => (
+                      <tr key={item.id} className="grid grid-cols-2 gap-x-2 px-3 py-3 lg:table-row lg:px-0 lg:py-0">
+                        <td className="col-span-2 min-w-0 pe-24 lg:px-3 lg:py-3">
+                          <button
+                            type="button"
+                            className="block w-full min-w-0 text-start focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                             onClick={() => {
-                              setReview(item);
-                              setReviewOutcome('FAILED');
-                              setReviewReason('');
+                              setDetail(item);
                               setFailure(null);
                             }}
                           >
-                            <ClipboardCheck className="size-4" />
-                          </Button>
-                        )}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          title={t('Revoke invitation')}
-                          aria-label={t('Revoke invitation')}
-                          access={canDelete}
-                          disabled={!!busy || !item.isActive}
-                          onClick={() => {
-                            setRevoke(item);
-                            setFailure(null);
-                          }}
-                          className="text-rose-600"
-                        >
-                          <XCircle className="size-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                            <span className="block break-words text-sm font-semibold" data-no-i18n>
+                              {labelFor(item)}
+                            </span>
+                            <span className="mt-0.5 block break-all text-xs text-muted" data-no-i18n>
+                              {item.code}
+                            </span>
+                            {item.email && item.note && (
+                              <span className="mt-0.5 block break-all text-xs text-muted" data-no-i18n>
+                                {item.email}
+                              </span>
+                            )}
+                            {admin && item.createdByOrg?.name && (
+                              <span className="mt-0.5 block break-words text-xs text-muted" data-no-i18n>
+                                {item.createdByOrg.name}
+                              </span>
+                            )}
+                          </button>
+                        </td>
+                        <td className="mt-2 text-xs font-semibold tabular-nums lg:mt-0 lg:px-3 lg:py-3">
+                          <span className="sr-only">{t('Usage limit')}: </span>
+                          {item.uses}/{item.maxUses}
+                          {item.joined.length > 0 && (
+                            <span className="mt-1 block text-[10px] font-normal text-muted">
+                              {item.joined.length} {t('firms joined')}
+                            </span>
+                          )}
+                        </td>
+                        <td className="mt-2 text-xs leading-5 text-muted lg:mt-0 lg:px-3 lg:py-3">
+                          {item.expiresAt ? formatUiDateTime(item.expiresAt) : t('No expiry')}
+                        </td>
+                        <td className="col-span-2 mt-2 text-xs lg:mt-0 lg:px-3 lg:py-3">
+                          <span
+                            className={cn(
+                              'inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5',
+                              item.delivery.status === 'ACCEPTED'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300'
+                                : item.delivery.status === 'FAILED' || item.delivery.status === 'UNCERTAIN'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300'
+                                  : 'border-line text-muted',
+                            )}
+                          >
+                            {item.delivery.status === 'ACCEPTED' ? <Check className="size-3 shrink-0" /> : <Mail className="size-3 shrink-0" />}
+                            <span className="break-normal" title={t(deliveryLabel[item.delivery.status])}>
+                              {t(compactDeliveryLabel[item.delivery.status])}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="col-start-2 row-start-1 justify-self-end text-end lg:px-3 lg:py-3 lg:text-start">
+                          <Badge tone={item.status === 'ACTIVE' ? 'success' : item.status === 'REVOKED' ? 'danger' : 'neutral'}>
+                            {t(statusLabel[item.status])}
+                          </Badge>
+                        </td>
+                        <td className="col-span-2 mt-2 lg:mt-0 lg:px-2 lg:py-3">{invitationActions(item)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <Empty
                 icon={<Mail className="size-6" />}
@@ -451,7 +554,7 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
                 <li key={firm.id} className="flex min-w-0 items-center gap-3 py-3">
                   <Avatar name={firm.name} src={firm.logoUrl} size={36} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold" data-no-i18n>
+                    <p className="break-words font-semibold" data-no-i18n>
                       {firm.name}
                     </p>
                     <p className="text-xs text-muted">
@@ -469,21 +572,28 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
         {(referral || leaderboard.length > 0) && (
           <aside className="min-w-0 space-y-4">
             {referral && (
-              <section className="rounded-2xl border border-line bg-surface p-4" aria-label={t('Personal referral link')}>
+              <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm" aria-label={t('Personal referral link')}>
                 <h2 className="flex items-center gap-2 font-semibold">
                   <Link2 className="size-4 text-brand-600" />
                   {t('Your referral link')}
                 </h2>
                 {referral.enabled && referral.link ? (
                   <>
-                    <p className="mt-3 break-all text-xl font-semibold tracking-wide" data-no-i18n>
-                      {referral.code}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      {referral.usesLeft} {t('uses left')}
+                    <div className="mt-3 flex min-w-0 items-center gap-2">
+                      <p className="min-w-0 flex-1 break-all text-xl font-semibold" data-no-i18n>
+                        {referral.code}
+                      </p>
+                      <Button size="icon-sm" variant="secondary" aria-label={t('Copy referral link')} onClick={() => copy(referral.link!)}>
+                        <Copy className="size-4" />
+                      </Button>
+                    </div>
+                    <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+                      <Users className="size-4 shrink-0" />
+                      {t(`Invites remaining: ${referral.usesLeft}`)}
                     </p>
                     {referral.grant && (
-                      <p className="mt-2 text-sm text-muted" data-no-i18n>
+                      <p className="mt-2 flex items-center gap-2 text-sm text-muted" data-no-i18n>
+                        <CalendarDays className="size-4 shrink-0" />
                         {referral.grant.planCode} ·{' '}
                         {referral.grant.days != null
                           ? `${referral.grant.days} ${t('days')}`
@@ -492,15 +602,15 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
                             : t('No time limit')}
                       </p>
                     )}
-                    <Input className="mt-2 text-xs" aria-label={t('Invite link')} readOnly value={referral.link} onFocus={(e) => e.currentTarget.select()} />
+                    <Input className="mt-3 text-xs" aria-label={t('Invite link')} readOnly value={referral.link} onFocus={(e) => e.currentTarget.select()} />
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => copy(referral.link!)}>
+                      <Button size="sm" onClick={() => copy(referral.link!)}>
                         <Copy className="size-4" />
                         {t('Copy link')}
                       </Button>
                       <Button
                         size="sm"
-                        variant="ghost"
+                        variant="secondary"
                         href={`https://wa.me/?text=${encodeURIComponent(`नमस्ते! मैं अपनी सारी leads (Housing, 99acres, Facebook) और WhatsApp follow-ups BrokerIQ पर manage करता हूँ। आप भी जुड़िए — मेरा invite link: ${referral.link}`)}`}
                         external
                       >
@@ -515,24 +625,12 @@ export function FirmInvitations({ admin = false }: { admin?: boolean }) {
               </section>
             )}
             {(leaderboard.length > 0 || referral) && (
-              <section className="rounded-2xl border border-line bg-surface p-4">
+              <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
                 <h2 className="flex items-center gap-2 font-semibold">
                   <Trophy className="size-4 text-saffron-600" />
                   {t('Top inviters')}
                 </h2>
-                {leaderboard.length === 0 && <p className="mt-2 text-sm text-muted">{t('Be the first inviter.')}</p>}
-                <ol className="mt-2 divide-y divide-line">
-                  {leaderboard.map((row, index) => (
-                    <li key={row.org.id} className="flex items-center gap-2 py-2">
-                      <span className="w-4 text-xs tabular-nums text-muted">{index + 1}</span>
-                      <Avatar name={row.org.name} src={row.org.logoUrl} size={28} />
-                      <span className="min-w-0 flex-1 truncate text-sm" data-no-i18n>
-                        {row.org.name}
-                      </span>
-                      <Badge>{row.count}</Badge>
-                    </li>
-                  ))}
-                </ol>
+                {leaderboard.length ? renderLeaders(leaderboard) : <p className="mt-2 text-sm text-muted">{t('Be the first inviter.')}</p>}
               </section>
             )}
           </aside>

@@ -1,6 +1,6 @@
 # Invite Other Broker Firms
 
-State: IMPLEMENTED_LOCALLY_VERIFIED_AWAITING_UI_APPROVAL. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
+State: UI_REVISED_AFTER_USER_REJECTION_AWAITING_REVIEW. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
 
 ## Functionality and preservation
 
@@ -27,3 +27,11 @@ Local review evidence: `docs/evidence/invite-firms-20261208/`. Screens, authenti
 2. Exact source commit CI and a fresh signed full-router APK, upgrade/smoke checks, applicable physical-device acceptance, backup/restore and pinned release checks. Native screenshots currently show the real feature in an isolated QA router on a development binary; they are not a signed release APK or whole-router acceptance.
 3. Apply only reviewed additive migrations, activate the module for authorized roles, verify public Web/API/APK identity, then update landing/download pointers and `/updates` with the actual Web/mobile release. Do not advertise unshipped availability.
 4. After this reviewed module release, continue Billing & Subscriptions. Whole-product completion, the two-hour performance soak and physical Build134 acceptance remain separately tracked in [STATUS.md](../STATUS.md).
+
+## Reference redesign and client reports, 9 December 2026
+
+The user rejected the previous UI and supplied their own Web/mobile design references. The revision adds desktop table columns, status summary filters, underline tabs and compact mobile action labels. Existing copy, sharing, permissions, forms, confirmation, delivery review and revocation actions remain available. Revocation keeps its correct name and meaning. Team member identities now shrink/wrap within their row and role badges stay inside the card. Lead footers use an inset divider and compact call/message visuals with48dp interactive areas.
+
+The user confirmed property grades Grade1—Luxury, Grade2—Premium and Grade3—Standard, stored as optional property details through the existing field schema. Web/native editors, detail facts and advanced filters consume that same contract. Existing records have no invented grade. The user also confirmed removing Created and Possession dates from client-share messages while retaining both facts in the app and Allowed tenants in shared messages. Shared tests194 and9 real-PostgreSQL access/edit/filter tests pass. Web/mobile typechecks and actual native/browser renders are recorded locally.
+
+The earlier exact-commit CI run48113036621 passed API924, native371 and other build/check steps, then failed the broad workspace-route browser audit on a missing h1. This remains unresolved acceptance evidence. The latest UI/client-report revision needs its own CI and user screenshot approval. No new deployment has occurred.

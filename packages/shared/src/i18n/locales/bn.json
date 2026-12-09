@@ -4109,5 +4109,14 @@
  "uses left": "বাম ব্যবহার করে",
  "Invites remaining: {n}": "বাকি আমন্ত্রণ: {n}",
  "Invitations: {n} · Joined: {n}": "আমন্ত্রণ: {1} · যুক্ত প্রতিষ্ঠান: {2}",
- "Used {n}/{n}": "ব্যবহার: {1}/{2}"
+ "Used {n}/{n}": "ব্যবহার: {1}/{2}",
+ "Independent firms · Separate network approval": "স্বতন্ত্র প্রতিষ্ঠান · নেটওয়ার্কে আলাদা অনুমোদন",
+ "Total invitations": "মোট আমন্ত্রণ",
+ "Accepted": "গৃহীত",
+ "Needs review": "পর্যালোচনা প্রয়োজন",
+ "Property grade": "প্রপার্টি গ্রেড",
+ "Quality": "প্রপার্টি গ্রেড",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

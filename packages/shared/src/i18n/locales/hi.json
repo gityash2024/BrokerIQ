@@ -4482,5 +4482,14 @@
  "uses left": "बाएँ का उपयोग करता है",
  "Invites remaining: {n}": "बाकी आमंत्रण: {n}",
  "Invitations: {n} · Joined: {n}": "आमंत्रण: {1} · जुड़ी फर्में: {2}",
- "Used {n}/{n}": "इस्तेमाल: {1}/{2}"
+ "Used {n}/{n}": "इस्तेमाल: {1}/{2}",
+ "Independent firms · Separate network approval": "स्वतंत्र फर्में · नेटवर्क की अलग मंज़ूरी",
+ "Total invitations": "कुल आमंत्रण",
+ "Accepted": "स्वीकार हुआ",
+ "Needs review": "समीक्षा चाहिए",
+ "Property grade": "प्रॉपर्टी ग्रेड",
+ "Quality": "प्रॉपर्टी ग्रेड",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

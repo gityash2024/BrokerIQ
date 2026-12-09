@@ -4109,5 +4109,14 @@
  "uses left": "ഇടത് ഉപയോഗിക്കുന്നു",
  "Invites remaining: {n}": "ശേഷിക്കുന്ന ക്ഷണങ്ങൾ: {n}",
  "Invitations: {n} · Joined: {n}": "ക്ഷണങ്ങൾ: {1} · ചേർന്ന സ്ഥാപനങ്ങൾ: {2}",
- "Used {n}/{n}": "ഉപയോഗം: {1}/{2}"
+ "Used {n}/{n}": "ഉപയോഗം: {1}/{2}",
+ "Independent firms · Separate network approval": "സ്വതന്ത്ര സ്ഥാപനങ്ങൾ · നെറ്റ്‌വർക്കിന് വേറെ അംഗീകാരം",
+ "Total invitations": "ആകെ ക്ഷണങ്ങൾ",
+ "Accepted": "സ്വീകരിച്ചു",
+ "Needs review": "അവലോകനം വേണം",
+ "Property grade": "പ്രോപ്പർട്ടി ഗ്രേഡ്",
+ "Quality": "പ്രോപ്പർട്ടി ഗ്രേഡ്",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

@@ -4109,5 +4109,14 @@
  "uses left": "ಎಡವನ್ನು ಬಳಸುತ್ತದೆ",
  "Invites remaining: {n}": "ಉಳಿದ ಆಹ್ವಾನಗಳು: {n}",
  "Invitations: {n} · Joined: {n}": "ಆಹ್ವಾನಗಳು: {1} · ಸೇರಿದ ಸಂಸ್ಥೆಗಳು: {2}",
- "Used {n}/{n}": "ಬಳಕೆ: {1}/{2}"
+ "Used {n}/{n}": "ಬಳಕೆ: {1}/{2}",
+ "Independent firms · Separate network approval": "ಸ್ವತಂತ್ರ ಸಂಸ್ಥೆಗಳು · ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಪ್ರತ್ಯೇಕ ಅನುಮೋದನೆ",
+ "Total invitations": "ಒಟ್ಟು ಆಹ್ವಾನಗಳು",
+ "Accepted": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+ "Needs review": "ಪರಿಶೀಲನೆ ಅಗತ್ಯ",
+ "Property grade": "ಆಸ್ತಿ ದರ್ಜೆ",
+ "Quality": "ಆಸ್ತಿ ದರ್ಜೆ",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

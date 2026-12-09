@@ -4109,5 +4109,14 @@
  "uses left": "இடது பயன்படுத்துகிறது",
  "Invites remaining: {n}": "மீதமுள்ள அழைப்புகள்: {n}",
  "Invitations: {n} · Joined: {n}": "அழைப்புகள்: {1} · இணைந்த நிறுவனங்கள்: {2}",
- "Used {n}/{n}": "பயன்பாடு: {1}/{2}"
+ "Used {n}/{n}": "பயன்பாடு: {1}/{2}",
+ "Independent firms · Separate network approval": "தனித்தனி நிறுவனங்கள் · வலையமைப்பிற்குத் தனி ஒப்புதல்",
+ "Total invitations": "மொத்த அழைப்புகள்",
+ "Accepted": "ஏற்கப்பட்டது",
+ "Needs review": "மதிப்பாய்வு தேவை",
+ "Property grade": "சொத்து தரம்",
+ "Quality": "சொத்து தரம்",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

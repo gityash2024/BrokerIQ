@@ -1,5 +1,15 @@
 /** Static invitation copy; recipient names, codes, URLs and notes stay untranslated. */
 export const BROKER_INVITE_COPY = [
+  'Independent firms · Separate network approval',
+  'Total invitations',
+  'Not sent',
+  'Accepted',
+  'Failed',
+  'Needs review',
+  'Copy',
+  'Share',
+  'Review',
+
   'Invites remaining: {n}',
   'Invitations: {n} · Joined: {n}',
   'Used {n}/{n}',

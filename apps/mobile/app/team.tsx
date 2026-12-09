@@ -171,8 +171,8 @@ export default function Team() {
                     }}
                   >
                     {/* Top Row: Avatar & Name & Role */}
-                    <Row justify="space-between" align="center">
-                      <Row gap={12} align="center">
+                    <Row justify="space-between" align="center" gap={8}>
+                      <Row gap={12} align="center" style={{ flex: 1, minWidth: 0 }}>
                         <View>
                           <Avatar name={m.name} uri={m.avatarUrl} size={46} />
                           {index === 0 && members.length > 1 && (m.stats?.won30d ?? 0) > 0 && (
@@ -181,9 +181,9 @@ export default function Team() {
                             </View>
                           )}
                         </View>
-                        <View style={{ gap: 2 }}>
-                          <Row gap={6} align="center">
-                            <Txt v="bodyStrong">
+                        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                          <Row gap={6} align="center" wrap>
+                            <Txt v="bodyStrong" translate={false} style={{ flexShrink: 1 }}>
                               {selected.has(m.id) ? '✓ ' : ''}
                               {m.name}
                             </Txt>
@@ -193,13 +193,13 @@ export default function Team() {
                               </Txt>
                             )}
                           </Row>
-                          <Txt v="caption" color="muted">
+                          <Txt v="caption" color="muted" translate={false} style={{ flexShrink: 1 }}>
                             {m.phone || m.email}
                           </Txt>
                         </View>
                       </Row>
 
-                      <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                      <View style={{ maxWidth: '42%', flexShrink: 1, alignItems: 'flex-end', gap: 4 }}>
                         {m.role === 'BROKER_ADMIN' ? (
                           <Badge label="Admin" color={c.brand} icon={<Crown size={10} color={c.brand} />} />
                         ) : (

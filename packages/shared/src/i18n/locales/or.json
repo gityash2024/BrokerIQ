@@ -4109,5 +4109,14 @@
  "uses left": "ବାମ ବ୍ୟବହାର କରେ |",
  "Invites remaining: {n}": "ବାକି ଆମନ୍ତ୍ରଣ: {n}",
  "Invitations: {n} · Joined: {n}": "ଆମନ୍ତ୍ରଣ: {1} · ଯୋଗ ଦେଇଥିବା ସଂସ୍ଥା: {2}",
- "Used {n}/{n}": "ବ୍ୟବହାର: {1}/{2}"
+ "Used {n}/{n}": "ବ୍ୟବହାର: {1}/{2}",
+ "Independent firms · Separate network approval": "ସ୍ୱତନ୍ତ୍ର ସଂସ୍ଥା · ନେଟୱର୍କ ପାଇଁ ଅଲଗା ଅନୁମୋଦନ",
+ "Total invitations": "ମୋଟ ଆମନ୍ତ୍ରଣ",
+ "Accepted": "ଗ୍ରହଣ ହୋଇଛି",
+ "Needs review": "ସମୀକ୍ଷା ଆବଶ୍ୟକ",
+ "Property grade": "ସମ୍ପତ୍ତି ଗ୍ରେଡ୍",
+ "Quality": "ସମ୍ପତ୍ତି ଗ୍ରେଡ୍",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }

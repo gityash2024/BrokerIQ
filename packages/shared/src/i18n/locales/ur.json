@@ -4109,5 +4109,14 @@
  "uses left": "بائیں استعمال کرتا ہے",
  "Invites remaining: {n}": "باقی دعوت نامے: {n}",
  "Invitations: {n} · Joined: {n}": "دعوت نامے: {1} · شامل فرمیں: {2}",
- "Used {n}/{n}": "استعمال: {1}/{2}"
+ "Used {n}/{n}": "استعمال: {1}/{2}",
+ "Independent firms · Separate network approval": "آزاد فرمیں · نیٹ ورک کی الگ منظوری",
+ "Total invitations": "کل دعوت نامے",
+ "Accepted": "قبول ہوا",
+ "Needs review": "جائزہ درکار",
+ "Property grade": "پراپرٹی گریڈ",
+ "Quality": "پراپرٹی گریڈ",
+ "Grade 1—Luxury": "Grade 1—Luxury",
+ "Grade 2—Premium": "Grade 2—Premium",
+ "Grade 3—Standard": "Grade 3—Standard"
 }
