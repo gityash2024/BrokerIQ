@@ -180,7 +180,7 @@ export class StripeTestService {
       const meta = (payment.meta ?? {}) as Record<string, unknown>;
       const form = new URLSearchParams({
         mode: 'payment',
-        'payment_method_types[0]': 'card',
+        'allowed_payment_method_types[0]': 'card',
         success_url: success.toString(),
         cancel_url: cancel.toString(),
         client_reference_id: payment.id,

@@ -183,6 +183,8 @@ describe('Stripe test checkout and webhook boundary', () => {
     expect(form.get('line_items[0][price_data][unit_amount]')).toBe('117882');
     expect(form.get('line_items[0][price_data][currency]')).toBe('inr');
     expect(form.get('mode')).toBe('payment');
+    expect(form.get('allowed_payment_method_types[0]')).toBe('card');
+    expect(form.has('payment_method_types[0]')).toBe(false);
     expect(form.get('success_url')).toContain('checkout=returned');
     expect(billing.settlePayment).not.toHaveBeenCalled();
     expect(db.payment.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: { stripeCheckoutSessionId: 'cs_test_isolated' } }));
