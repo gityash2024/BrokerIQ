@@ -328,6 +328,108 @@ describe('Billing captured-payment settlement preservation', () => {
     expect(result.body.credit.remaining).toBe(p.amount - 100);
   });
 
+  it('preserves signup Business trial and starts the paid calendar term at its exact deadline', async () => {
+    const firm = await fixture('BUSINESS');
+    const trialEnds = new Date(Date.now() + 12 * 86400000),
+      starts = new Date(Date.now() - 18 * 86400000);
+    await db.subscription.update({
+      where: { organizationId: firm.orgId },
+      data: { status: 'TRIALING', currentPeriodStart: starts, currentPeriodEnd: trialEnds, trialEndsAt: trialEnds },
+    });
+    await db.organizationTrial.create({ data: { organizationId: firm.orgId, startsAt: starts, endsAt: trialEnds, source: 'PUBLIC_SIGNUP' } });
+    const p = await payment(firm),
+      capture = proof(p);
+    await billing.settlePayment(p.id, capture);
+    const sub = await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } });
+    expect(sub).toMatchObject({
+      planId: plans.STARTER.id,
+      status: 'ACTIVE',
+      currentPeriodStart: trialEnds,
+      currentPeriodEnd: nextMonthClamped(trialEnds),
+      trialEndsAt: null,
+    });
+    expect((await access.resolve(firm.orgId)).source).toBe('SIGNUP_TRIAL');
+    expect((await access.resolve(firm.orgId, undefined, new Date(trialEnds.valueOf() - 1))).plan.code).toBe('BUSINESS');
+    expect((await access.resolve(firm.orgId, undefined, trialEnds)).plan.code).toBe('STARTER');
+    await billing.settlePayment(p.id, capture);
+    expect(await db.planGrant.count({ where: { organizationId: firm.orgId, source: 'SIGNUP_TRIAL' } })).toBe(1);
+    expect((await db.organizationTrial.findUniqueOrThrow({ where: { organizationId: firm.orgId } })).endsAt).toEqual(trialEnds);
+  });
+  it('preserves an activation trial and a later paid renewal without resetting its original paid start', async () => {
+    const firm = await fixture(),
+      trialEnds = new Date(Date.now() + 10 * 86400000);
+    await db.planGrant.create({
+      data: {
+        organizationId: firm.orgId,
+        planId: plans.BUSINESS.id,
+        source: 'ACTIVATION_TRIAL',
+        startsAt: new Date(Date.now() - 86400000),
+        endsAt: trialEnds,
+        reason: 'Isolated original activation trial',
+      },
+    });
+    const p = await payment(firm);
+    await billing.settlePayment(p.id, proof(p));
+    const first = await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } });
+    expect(first.currentPeriodStart).toEqual(trialEnds);
+    expect(first.currentPeriodEnd).toEqual(nextMonthClamped(trialEnds));
+    const renewal = await payment(firm);
+    await billing.settlePayment(renewal.id, proof(renewal));
+    const second = await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } });
+    expect(second.currentPeriodStart).toEqual(trialEnds);
+    expect(second.currentPeriodEnd).toEqual(nextMonthClamped(first.currentPeriodEnd!));
+    expect((await access.resolve(firm.orgId)).source).toBe('ACTIVATION_TRIAL');
+    expect(await db.planGrant.count({ where: { organizationId: firm.orgId } })).toBe(1);
+  });
+  it('holds a second different-plan capture as reviewable credit instead of destroying an already purchased future term', async () => {
+    const firm = await fixture('BUSINESS'),
+      endsAt = new Date(Date.now() + 10 * 86400000);
+    await db.subscription.update({ where: { organizationId: firm.orgId }, data: { status: 'TRIALING', trialEndsAt: endsAt, currentPeriodEnd: endsAt } });
+    const first = await payment(firm);
+    await billing.settlePayment(first.id, proof(first));
+    const before = await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } });
+    const next = await payment(firm, { planId: plans.PRO.id });
+    const result = await billing.settlePayment(next.id, proof(next));
+    expect(result.payment.meta).toMatchObject({ entitlementReview: 'SCHEDULED_DIFFERENT_PLAN_ORDER', credit: { remaining: next.amount } });
+    expect(await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } })).toEqual(before);
+    expect((await billing.credits(firm.orgId))[0].id).toBe(next.id);
+    expect((await access.resolve(firm.orgId, undefined, endsAt)).plan.code).toBe('STARTER');
+  });
+
+  it('does not defer purchases behind expired or revoked trials', async () => {
+    for (const revoked of [false, true]) {
+      const firm = await fixture();
+      await db.planGrant.create({
+        data: {
+          organizationId: firm.orgId,
+          planId: plans.BUSINESS.id,
+          source: 'ACTIVATION_TRIAL',
+          startsAt: new Date(Date.now() - 20 * 86400000),
+          endsAt: new Date(Date.now() + (revoked ? 1 : -1) * 86400000),
+          revokedAt: revoked ? new Date() : null,
+          reason: 'Isolated unavailable trial',
+        },
+      });
+      const before = Date.now(),
+        p = await payment(firm);
+      await billing.settlePayment(p.id, proof(p));
+      const sub = await db.subscription.findUniqueOrThrow({ where: { organizationId: firm.orgId } });
+      expect(sub.currentPeriodStart.valueOf()).toBeGreaterThanOrEqual(before);
+      expect(sub.currentPeriodStart.valueOf()).toBeLessThanOrEqual(Date.now());
+      expect((await access.resolve(firm.orgId)).plan.code).toBe('STARTER');
+    }
+  });
+  it('settles cold-configuration concurrent captures without an extra connection inside the transaction', async () => {
+    const firm = await fixture(),
+      p = await payment(firm),
+      capture = proof(p);
+    app.get(SettingsService).invalidate();
+    const results = await Promise.all(Array.from({ length: 8 }, () => billing.settlePayment(p.id, capture)));
+    expect(results.every((x) => x.payment.status === 'PAID')).toBe(true);
+    expect(await receiptCount(p.id)).toBe(1);
+    expect(await auditCount(p.id)).toBe(1);
+  });
+
   it('extends a same-plan renewal once and clamps Jan31 to February instead of skipping a month', async () => {
     const firm = await fixture('STARTER');
     const end = new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, 31, 12));

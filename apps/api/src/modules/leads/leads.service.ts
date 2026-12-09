@@ -246,6 +246,7 @@ export class LeadsService {
       return { lead, isNew: false };
     }
 
+    const quotaFreeMode = input.enforcePlanLimit ? await this.usage.freeMode() : true;
     const lead = await this.prisma.$transaction(async (tx) => {
       if (input.enforcePlanLimit) {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing:${input.orgId}`}))`;
@@ -253,7 +254,7 @@ export class LeadsService {
         const now = new Date(),
           monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
         const current = await tx.lead.count({ where: { organizationId: input.orgId, createdAt: { gte: monthStart } } });
-        await this.usage.assert(input.orgId, 'leadsPerMonth', current);
+        await this.usage.assert(input.orgId, 'leadsPerMonth', current, 1, { tx, freeMode: quotaFreeMode });
       }
       return tx.lead.create({
         data: {

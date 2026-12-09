@@ -238,6 +238,7 @@ export class StripeTestService {
       if (!payment) throw new NotFoundException('Stored test checkout not found.');
       validateStripeSessionBinding(session, payment);
       const succeeded = event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded';
+      const configuration = await this.settings.getAppConfig();
       return await this.prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`stripe-event:${event.id}`}))`;
         const current = await tx.webhookEvent.findUniqueOrThrow({ where: { id: receipt.id } });
@@ -251,6 +252,7 @@ export class StripeTestService {
             payment.id,
             { provider: PROVIDER, providerPaymentId: intent, amount: session.amount_total, currency: session.currency.toUpperCase(), eventId: event.id },
             tx,
+            configuration,
           );
         } else if (!succeeded && session.payment_status !== 'paid') {
           // Out-of-order failure/expiry cannot downgrade a previously paid attempt.

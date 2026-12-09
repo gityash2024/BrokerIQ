@@ -34,7 +34,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Billing & Subscriptions is implemented locally and in predeployment verification. Effective timed grants, one-time trials, replay-safe test settlement, separate late-payment credits with Super Admin review, reminders, role/plan checks and compact Web/native management are covered. Full API regression:126 suites /1158 tests passed,38 conditional skips; native376 and shared212 passed. Real Stripe setup, final UI approval, exact-pin CI and signed Build136 remain open. No Billing deployment, live charging or landing-page release claim has been made. See [module verification and open gates](modules/billing-subscriptions.md).
+Billing & Subscriptions is implemented locally and in predeployment verification. Effective timed grants, one-time trials, replay-safe test settlement, separate late-payment credits with Super Admin review, reminders, role/plan checks and compact Web/native management are covered. Full API regression:126 suites /1158 tests passed,38 conditional skips; native376 and shared214 passed. The latest trial rule preserves the remaining Business trial before a paid term starts. Two-connection-pool focused tests passed141checks, and corrected exact-pin CI is next after a previous concurrency failure. Real Stripe setup, final UI approval, exact-pin CI and signed Build136 remain open. No Billing deployment, live charging or landing-page release claim has been made. See [module verification and open gates](modules/billing-subscriptions.md).
 
 ## Server space maintenance
 

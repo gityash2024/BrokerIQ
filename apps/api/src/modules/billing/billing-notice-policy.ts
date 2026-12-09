@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 export type NoticeMilestone = 7 | 3 | 1 | 0;
-export type NoticeSource = 'MANUAL_GRANT' | 'ACTIVATION_TRIAL' | 'SUBSCRIPTION';
+export type NoticeSource = 'MANUAL_GRANT' | 'ACTIVATION_TRIAL' | 'SIGNUP_TRIAL' | 'SUBSCRIPTION';
 export interface NoticePlan {
   code: string;
   name: string;
@@ -44,7 +44,7 @@ export function latestNoticePeriod(periods: EndingNoticePeriod[]): EndingNoticeP
 /** An obscured underlying period must not advertise an expiry as effective access. */
 export function effectivePeriodAt(periods: NoticePeriod[], at: Date): NoticePeriod | null {
   const active = periods.filter((period) => period.startsAt <= at && (!period.endsAt || period.endsAt > at));
-  for (const source of ['MANUAL_GRANT', 'ACTIVATION_TRIAL', 'SUBSCRIPTION'] as const) {
+  for (const source of ['MANUAL_GRANT', 'ACTIVATION_TRIAL', 'SIGNUP_TRIAL', 'SUBSCRIPTION'] as const) {
     const matching = active.filter((period) => period.source === source);
     const winner = matching.sort(
       (a, b) => b.startsAt.getTime() - a.startsAt.getTime() || b.createdAt.getTime() - a.createdAt.getTime() || b.sourceId.localeCompare(a.sourceId),

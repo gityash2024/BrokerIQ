@@ -36,3 +36,9 @@ export const billingCreditReviewSchema = z
 export type BillingCreditReviewInput = z.infer<typeof billingCreditReviewSchema>;
 export type BillingCreditEntry = BillingCreditReviewInput & { actorId: string; at: string };
 export type BillingCredit = { initial: number; remaining: number; revision: number; entries: BillingCreditEntry[] };
+
+/** Countdown display uses an observed server clock; authorization always stays on the API. */
+export function billingDaysRemaining(expiry: string | null | undefined, now: number): number | null {
+  const end = expiry ? Date.parse(expiry) : NaN;
+  return Number.isFinite(end) && Number.isFinite(now) ? Math.max(0, Math.ceil((end - now) / 86400000)) : null;
+}

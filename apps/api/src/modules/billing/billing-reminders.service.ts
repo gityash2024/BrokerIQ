@@ -95,9 +95,9 @@ export class BillingRemindersService implements OnModuleInit {
       tx.planGrant.findMany({ where: { organizationId: orgId, revokedAt: null }, include: { plan: true } }),
     ]);
     const periods: NoticePeriod[] = grants
-      .filter((grant) => ['MANUAL', 'ACTIVATION_TRIAL'].includes(grant.source))
+      .filter((grant) => ['MANUAL', 'ACTIVATION_TRIAL', 'SIGNUP_TRIAL'].includes(grant.source))
       .map((grant) => ({
-        source: grant.source === 'MANUAL' ? 'MANUAL_GRANT' : 'ACTIVATION_TRIAL',
+        source: grant.source === 'MANUAL' ? 'MANUAL_GRANT' : grant.source === 'SIGNUP_TRIAL' ? 'SIGNUP_TRIAL' : 'ACTIVATION_TRIAL',
         sourceId: grant.id,
         plan: grant.plan,
         startsAt: grant.startsAt,

@@ -67,6 +67,21 @@ describe('effective plan precedence without rewriting underlying data', () => {
   it('keeps an active cancelled-at-period-end plan until the actual deadline', () => {
     expect(resolveSubscriptionPolicy(sub({ cancelAtPeriodEnd: true }), [], free, now).source).toBe('SUBSCRIPTION');
   });
+  it('uses the preserved signup trial until the exact paid start and then applies the purchased plan', () => {
+    const paid = sub({ currentPeriodStart: date(10), currentPeriodEnd: date(40) });
+    const trial = grant('original-signup', 'BUSINESS', -20, 10, { source: 'SIGNUP_TRIAL' });
+    expect(resolveSubscriptionPolicy(paid, [trial], free, now)).toMatchObject({ source: 'SIGNUP_TRIAL', status: 'TRIALING', plan: { code: 'BUSINESS' } });
+    expect(resolveSubscriptionPolicy(paid, [trial], free, date(10))).toMatchObject({ source: 'SUBSCRIPTION', plan: { code: 'PRO' } });
+    expect(resolveSubscriptionPolicy(paid, [], free, now).source).toBe('FREE');
+  });
+  it('an explicit manual grant overrides a preserved signup trial without destroying the scheduled paid plan', () => {
+    const paid = sub({ currentPeriodStart: date(10), currentPeriodEnd: date(40) });
+    const trial = grant('original-signup', 'BUSINESS', -20, 10, { source: 'SIGNUP_TRIAL' }),
+      manual = grant('admin-choice', 'FREE', -1, 1);
+    expect(resolveSubscriptionPolicy(paid, [trial, manual], free, now).source).toBe('MANUAL_GRANT');
+    expect(resolveSubscriptionPolicy(paid, [trial, manual], free, date(1)).source).toBe('SIGNUP_TRIAL');
+  });
+
   it('does not modify supplied subscription, grants or plan objects', () => {
     const s = sub(),
       grants = [grant('a', 'BUSINESS', -1, 1)],

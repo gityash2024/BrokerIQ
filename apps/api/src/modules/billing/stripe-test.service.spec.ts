@@ -219,6 +219,7 @@ describe('Stripe test checkout and webhook boundary', () => {
       'payment-isolated',
       { provider: 'STRIPE_TEST', providerPaymentId: 'pi_isolated', amount: 117882, currency: 'INR', eventId: 'evt_isolated' },
       tx,
+      { monetization: { freeMode: false } },
     );
     expect(tx.webhookEvent.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'PROCESSED' }) }));
     expect(db.webhookEvent.upsert.mock.calls[0][0].create.payload).not.toHaveProperty('customer_details');

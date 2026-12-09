@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
@@ -6,7 +6,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
 import { CalendarDays, Check, ChevronDown, CreditCard, Download, FileText, Gauge, History, RefreshCw, ShieldCheck, TicketPercent } from 'lucide-react-native';
-import { formatUiDateTime } from '@brokeriq/shared';
+import { formatUiDateTime, billingDaysRemaining } from '@brokeriq/shared';
 import { AccountScopeChangedError, accountScope, api, assertAccountContext, captureAccountContext } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
@@ -29,7 +29,15 @@ type Plan = {
   features: string[];
   isPopular?: boolean;
 };
-type Subscription = { plan: Plan; status: string; currentPeriodEnd?: string | null; trialEndsAt?: string | null; cancelAtPeriodEnd?: boolean; source?: string };
+type Subscription = {
+  plan: Plan;
+  status: string;
+  currentPeriodStart?: string | null;
+  currentPeriodEnd?: string | null;
+  trialEndsAt?: string | null;
+  cancelAtPeriodEnd?: boolean;
+  source?: string;
+};
 type Grant = { id: string; plan: Plan; startsAt: string; endsAt: string | null; reason: string; revokedAt?: string | null };
 type Payment = {
   id: string;
@@ -45,6 +53,7 @@ type Payment = {
   meta?: { weeks?: number; entitlementReview?: string; credit?: { remaining: number } } | null;
 };
 type Overview = {
+  serverTime?: string;
   subscription: Subscription | null;
   effectiveSubscription?: Subscription | null;
   manualGrants?: Grant[];
@@ -97,6 +106,13 @@ export default function BillingScreen() {
   const checkoutIntent = useRef({ signature: '', key: '' });
   const checkoutOwner = useRef<ReturnType<typeof captureAccountContext> | null>(null);
   const q = useQuery({ queryKey: ['billing', scope], queryFn: () => api<Overview>('/broker/billing'), enabled: isBrokerAdmin });
+  const [, clockTick] = useState(0);
+  const observedClock = useMemo(() => ({ server: Date.parse(q.data?.serverTime ?? '') || Date.now(), mono: performance.now() }), [q.data]);
+  useEffect(() => {
+    const timer = setInterval(() => clockTick((n) => n + 1), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  const serverNow = observedClock.server + Math.max(0, performance.now() - observedClock.mono);
   const plans = useQuery({ queryKey: ['plans', scope], queryFn: () => api<Plan[]>('/broker/billing/plans'), enabled: isBrokerAdmin });
   useEffect(() => {
     setTab('overview');
@@ -215,11 +231,11 @@ export default function BillingScreen() {
   const freeMode = d?.freeMode ?? configuredFreeMode;
   const current = sub?.plan.code ?? d?.limits.plan;
   const expiry = sub?.trialEndsAt ?? sub?.currentPeriodEnd;
-  const trialRemaining = sub?.status === 'TRIALING' && expiry ? Math.max(0, Math.ceil((new Date(expiry).getTime() - Date.now()) / 86400000)) : null;
+  const trialRemaining = sub?.status === 'TRIALING' ? billingDaysRemaining(expiry, serverNow) : null;
   const selectedProvider = d?.stripeTestReady ? provider : 'razorpay';
   const providerReady = selectedProvider === 'stripe' ? d?.stripeTestReady : d?.razorpayReady;
-  const grants = (d?.manualGrants ?? []).filter((g) => !g.revokedAt && (!g.endsAt || new Date(g.endsAt).getTime() > Date.now()));
-  const isManual = sub?.source === 'MANUAL_GRANT' || sub?.source === 'ACTIVATION_TRIAL';
+  const grants = (d?.manualGrants ?? []).filter((g) => !g.revokedAt && (!g.endsAt || new Date(g.endsAt).getTime() > serverNow));
+  const isManual = sub?.source === 'MANUAL_GRANT' || sub?.source === 'ACTIVATION_TRIAL' || sub?.source === 'SIGNUP_TRIAL';
   const closeOrder = () => {
     setOrder(null);
     checkoutOwner.current = null;
@@ -349,12 +365,12 @@ export default function BillingScreen() {
                         </Txt>
                       </Row>
                     )}
-                    {isManual && (
+                    {isManual && sub?.source !== 'SIGNUP_TRIAL' && (
                       <Txt v="caption" color="muted">
                         This grant takes priority. On expiry or revocation, the valid underlying plan applies.
                       </Txt>
                     )}
-                    {underlying && underlying.plan.priceMonthly > 0 && (
+                    {isManual && underlying && underlying.plan.priceMonthly > 0 && (
                       <View style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 8, gap: 4 }}>
                         <Txt v="caption" color="muted">
                           Underlying plan:{' '}
@@ -363,7 +379,9 @@ export default function BillingScreen() {
                           </Txt>
                         </Txt>
                         <Txt v="caption" color="muted" translate={false}>
-                          {date(underlying.currentPeriodEnd)}
+                          {t('Starts')}: {date(underlying.currentPeriodStart)}
+                          {' · '}
+                          {t('Ends')}: {date(underlying.currentPeriodEnd)}
                         </Txt>
                       </View>
                     )}
@@ -435,7 +453,7 @@ export default function BillingScreen() {
                             <Txt v="bodyStrong" translate={false} style={{ flexShrink: 1 }}>
                               {g.plan.name}
                             </Txt>
-                            <Badge label={new Date(g.startsAt).getTime() > Date.now() ? 'Scheduled' : 'Active'} color={c.brand} />
+                            <Badge label={new Date(g.startsAt).getTime() > serverNow ? 'Scheduled' : 'Active'} color={c.brand} />
                           </Row>
                           <Txt v="caption" color="muted" translate={false}>
                             {date(g.startsAt)} → {g.endsAt ? date(g.endsAt) : t('No end date')}

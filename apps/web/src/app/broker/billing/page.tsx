@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Check, CreditCard, Download, ExternalLink, FileText, Gauge, History, RefreshCw, ShieldCheck, TicketPercent } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatUiDateTime } from '@brokeriq/shared';
+import { formatUiDateTime, billingDaysRemaining } from '@brokeriq/shared';
 import { AccountScopeChangedError, ApiError, api, apiBlob, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
@@ -32,7 +32,7 @@ type Plan = {
 type Subscription = {
   plan: Plan;
   status: string;
-  currentPeriodStart?: string;
+  currentPeriodStart?: string | null;
   currentPeriodEnd?: string | null;
   trialEndsAt?: string | null;
   cancelAtPeriodEnd?: boolean;
@@ -54,6 +54,7 @@ type Payment = {
   meta?: { weeks?: number; entitlementReview?: string; credit?: { remaining: number } } | null;
 };
 type Overview = {
+  serverTime?: string;
   subscription: Subscription | null;
   effectiveSubscription?: Subscription | null;
   manualGrants?: Grant[];
@@ -105,6 +106,13 @@ export default function BillingPage() {
   const busyRef = useRef(false);
   const checkoutIntent = useRef({ signature: '', key: '' });
   const q = useQuery({ queryKey: ['billing', scope], queryFn: () => api<Overview>('/broker/billing'), enabled: manager });
+  const [, clockTick] = useState(0);
+  const observedClock = useMemo(() => ({ server: Date.parse(q.data?.serverTime ?? '') || Date.now(), mono: performance.now() }), [q.data]);
+  useEffect(() => {
+    const timer = setInterval(() => clockTick((n) => n + 1), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  const serverNow = observedClock.server + Math.max(0, performance.now() - observedClock.mono);
   const plans = useQuery({ queryKey: ['plans', scope], queryFn: () => api<Plan[]>('/broker/billing/plans'), enabled: manager });
   const { sortColumn, sortDirection, handleSort } = useSortableTable<'date' | 'purpose' | 'amount' | 'status'>();
   useEffect(() => {
@@ -248,12 +256,12 @@ export default function BillingPage() {
   const underlying = d.subscription;
   const current = sub?.plan?.code ?? d.limits.plan;
   const expiry = sub?.trialEndsAt ?? sub?.currentPeriodEnd;
-  const trialRemaining = sub?.status === 'TRIALING' && expiry ? Math.max(0, Math.ceil((new Date(expiry).getTime() - Date.now()) / 86400000)) : null;
-  const isManual = sub?.source === 'MANUAL_GRANT' || sub?.source === 'ACTIVATION_TRIAL';
+  const trialRemaining = sub?.status === 'TRIALING' ? billingDaysRemaining(expiry, serverNow) : null;
+  const isManual = sub?.source === 'MANUAL_GRANT' || sub?.source === 'ACTIVATION_TRIAL' || sub?.source === 'SIGNUP_TRIAL';
   const checkoutReady = !!d.stripeTestReady || d.razorpayReady;
   const selectedProvider = d.stripeTestReady ? provider : 'razorpay';
   const providerReady = selectedProvider === 'stripe' ? d.stripeTestReady : d.razorpayReady;
-  const grants = (d.manualGrants ?? []).filter((g) => !g.revokedAt && (!g.endsAt || new Date(g.endsAt).getTime() > Date.now()));
+  const grants = (d.manualGrants ?? []).filter((g) => !g.revokedAt && (!g.endsAt || new Date(g.endsAt).getTime() > serverNow));
   return (
     <>
       <PageHeader
@@ -347,16 +355,19 @@ export default function BillingPage() {
                 {t('{n} days remaining').replace('{n}', String(trialRemaining))}
               </p>
             )}
-            {isManual && (
+            {isManual && sub?.source !== 'SIGNUP_TRIAL' && (
               <p className="mt-3 text-xs leading-relaxed text-muted">
                 {t('This grant takes priority. On expiry or revocation, the valid underlying plan applies.')}
               </p>
             )}
             {underlying && underlying.plan.priceMonthly > 0 && (
               <div className="mt-4 border-t border-line pt-3">
-                <p className="mb-2 text-xs text-muted">
-                  {t('Underlying plan')}: <span data-no-i18n>{underlying.plan.name}</span> · {date(underlying.currentPeriodEnd)}
-                </p>
+                {isManual && (
+                  <p className="mb-2 text-xs text-muted">
+                    {t('Underlying plan')}: <span data-no-i18n>{underlying.plan.name}</span> · {t('Starts')}: {date(underlying.currentPeriodStart)} ·{' '}
+                    {t('Ends')}: {date(underlying.currentPeriodEnd)}
+                  </p>
+                )}
                 <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => setCancelReview(true)}>
                   {t(underlying.cancelAtPeriodEnd ? 'Keep plan at period end' : 'End plan at period end')}
                 </Button>
@@ -419,8 +430,8 @@ export default function BillingPage() {
                         </p>
                       )}
                     </div>
-                    <Badge tone={new Date(g.startsAt).getTime() > Date.now() ? 'neutral' : 'brand'}>
-                      {t(new Date(g.startsAt).getTime() > Date.now() ? 'Scheduled' : 'Active')}
+                    <Badge tone={new Date(g.startsAt).getTime() > serverNow ? 'neutral' : 'brand'}>
+                      {t(new Date(g.startsAt).getTime() > serverNow ? 'Scheduled' : 'Active')}
                     </Badge>
                   </div>
                 ))}

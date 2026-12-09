@@ -21,6 +21,7 @@ import {
   minimumPlanForModule,
   planIncludesModule,
   storedRolePermissions,
+  type AppConfig,
   type BillingCheckoutInput,
   type BillingCredit,
   type BillingCreditReviewInput,
@@ -65,6 +66,7 @@ export class BillingService {
     ]);
     const app = await this.settings.getAppConfig();
     return {
+      serverTime: new Date().toISOString(),
       subscription: sub,
       effectiveSubscription,
       manualGrants,
@@ -85,16 +87,24 @@ export class BillingService {
       payment.status !== 'PAID' ||
       payment.purpose !== 'SUBSCRIPTION' ||
       !payment.organizationId ||
-      meta?.entitlementReview !== 'EARLIER_DIFFERENT_PLAN_ORDER'
+      !['EARLIER_DIFFERENT_PLAN_ORDER', 'SCHEDULED_DIFFERENT_PLAN_ORDER'].includes(String(meta?.entitlementReview))
     )
       return null;
-    const credit = meta.credit as BillingCredit | undefined;
+    const credit = meta?.credit as BillingCredit | undefined;
     return credit ?? { initial: payment.amount, remaining: payment.amount, revision: 1, entries: [] };
   }
 
   async credits(orgId: string) {
     const rows = await this.prisma.payment.findMany({
-      where: { organizationId: orgId, status: 'PAID', purpose: 'SUBSCRIPTION', meta: { path: ['entitlementReview'], equals: 'EARLIER_DIFFERENT_PLAN_ORDER' } },
+      where: {
+        organizationId: orgId,
+        status: 'PAID',
+        purpose: 'SUBSCRIPTION',
+        OR: [
+          { meta: { path: ['entitlementReview'], equals: 'EARLIER_DIFFERENT_PLAN_ORDER' } },
+          { meta: { path: ['entitlementReview'], equals: 'SCHEDULED_DIFFERENT_PLAN_ORDER' } },
+        ],
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
     return rows.map((p) => ({
@@ -397,6 +407,7 @@ export class BillingService {
     const entity = body?.payload?.payment?.entity;
     const eventId = entity?.id ? `${body.event}:${entity.id}` : null;
     if (!entity?.id || !entity.order_id || !eventId) return { ok: true };
+    const configuration = await this.settings.getAppConfig();
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rzp-event:${eventId}`}))`;
       const previous = await tx.webhookEvent.findUnique({ where: { provider_externalId: { provider: 'razorpay', externalId: eventId } } });
@@ -411,6 +422,7 @@ export class BillingService {
           payment.id,
           { provider: 'RAZORPAY', providerPaymentId: entity.id, amount: entity.amount, currency: entity.currency, eventId },
           tx,
+          configuration,
         );
       } else if (payment && body.event === 'payment.failed') {
         await tx.payment.updateMany({ where: { id: payment.id, status: 'CREATED', provider: 'RAZORPAY' }, data: { status: 'FAILED' } });
@@ -425,8 +437,15 @@ export class BillingService {
     paymentId: string,
     proof: { provider: string; providerPaymentId: string; amount: number; currency: string; paidAt?: Date; eventId?: string },
     tx?: Prisma.TransactionClient,
+    configuration?: AppConfig,
   ): Promise<{ ok: true; payment: Payment }> {
-    if (!tx) return this.prisma.$transaction((t) => this.settlePayment(paymentId, proof, t), { timeout: 20000 });
+    if (!tx) {
+      const snapshot = await this.settings.getAppConfig();
+      return this.prisma.$transaction((t) => this.settlePayment(paymentId, proof, t, snapshot), { maxWait: 10000, timeout: 20000 });
+    }
+    // Every query after opening the transaction must use its connection. A cold
+    // Settings cache otherwise starves a small pool during concurrent retries.
+    if (!configuration) throw new Error('Settlement requires a preloaded billing configuration snapshot');
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing-capture:${proof.provider}:${proof.providerPaymentId}`}))`;
     let payment = await tx.payment.findUnique({ where: { id: paymentId } });
     if (!payment) throw new NotFoundException('Payment not found');
@@ -456,7 +475,7 @@ export class BillingService {
     if (duplicate) throw new ConflictException('Capture already belongs to another payment');
     if (payment.couponCode) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing-coupon:${payment.couponCode}`}))`;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('billing:invoice-sequence'))`;
-    const app = await this.settings.getAppConfig();
+    const app = configuration;
     const now = new Date();
     const prefix = `${app.monetization.invoicePrefix}-${now.getUTCFullYear()}-`;
     let sequence = (await tx.payment.count({ where: { invoiceNumber: { not: null } } })) + 1;
@@ -474,17 +493,48 @@ export class BillingService {
         current.planId !== payment.planId &&
         latest &&
         (latest.createdAt > payment.createdAt || (latest.createdAt.valueOf() === payment.createdAt.valueOf() && latest.id > payment.id));
-      if (olderDifferentPlan)
+      const pendingDifferentPlan = current?.status === 'ACTIVE' && current.currentPeriodStart > now && current.planId !== payment.planId;
+      if (olderDifferentPlan || pendingDifferentPlan)
         meta = {
           ...meta,
-          entitlementReview: 'EARLIER_DIFFERENT_PLAN_ORDER',
+          entitlementReview: pendingDifferentPlan ? 'SCHEDULED_DIFFERENT_PLAN_ORDER' : 'EARLIER_DIFFERENT_PLAN_ORDER',
           credit: { initial: payment.amount, remaining: payment.amount, revision: 1, entries: [] },
         };
       else {
-        const start =
-          current?.planId === payment.planId && current.status === 'ACTIVE' && current.currentPeriodEnd && current.currentPeriodEnd > now
-            ? current.currentPeriodEnd
-            : now;
+        const trialEnd =
+          current?.status === 'TRIALING' && current.currentPeriodStart <= now
+            ? Math.min(current.trialEndsAt?.valueOf() ?? Infinity, current.currentPeriodEnd?.valueOf() ?? Infinity)
+            : NaN;
+        if (Number.isFinite(trialEnd) && trialEnd > now.valueOf()) {
+          // Preserve the original trial once; its immutable signup claim is not renewed.
+          await tx.planGrant.upsert({
+            where: { organizationId_requestKey: { organizationId: payment.organizationId, requestKey: 'preserved-signup-trial:' + current!.id } },
+            create: {
+              organizationId: payment.organizationId,
+              planId: current!.planId,
+              source: 'SIGNUP_TRIAL',
+              startsAt: current!.currentPeriodStart,
+              endsAt: new Date(trialEnd),
+              reason: 'Preserved original signup trial before purchased term',
+              createdById: payment.userId,
+              requestKey: 'preserved-signup-trial:' + current!.id,
+            },
+            update: {},
+          });
+        }
+        const trials = await tx.planGrant.findMany({
+          where: {
+            organizationId: payment.organizationId,
+            source: { in: ['ACTIVATION_TRIAL', 'SIGNUP_TRIAL'] },
+            revokedAt: null,
+            startsAt: { lte: now },
+            endsAt: { gt: now },
+          },
+        });
+        const paidNotBefore = Math.max(now.valueOf(), ...trials.map((g) => g.endsAt.valueOf()));
+        const continuing = current?.planId === payment.planId && current.status === 'ACTIVE' && current.currentPeriodEnd && current.currentPeriodEnd > now;
+        const start = new Date(Math.max(continuing ? current.currentPeriodEnd!.valueOf() : now.valueOf(), paidNotBefore));
+        const periodStart = continuing ? current.currentPeriodStart : start;
         const end = new Date(start);
         // Calendar terms clamp to the final day instead of skipping February from Jan31.
         const day = end.getUTCDate();
@@ -500,14 +550,14 @@ export class BillingService {
             planId: payment.planId,
             status: 'ACTIVE',
             billingCycle: payment.billingCycle ?? 'MONTHLY',
-            currentPeriodStart: now,
+            currentPeriodStart: periodStart,
             currentPeriodEnd: end,
           },
           update: {
             planId: payment.planId,
             status: 'ACTIVE',
             billingCycle: payment.billingCycle ?? 'MONTHLY',
-            currentPeriodStart: now,
+            currentPeriodStart: periodStart,
             currentPeriodEnd: end,
             cancelAtPeriodEnd: false,
             trialEndsAt: null,

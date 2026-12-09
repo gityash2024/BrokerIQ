@@ -282,14 +282,23 @@
       "name": "Billing & subscriptions",
       "baselineState": "COMING_SOON",
       "routes": ["/broker/billing", "/boost"],
-      "api": ["/billing", "/subscriptions", "/payments", "/boosts"],
-      "jobs": [],
-      "implementation": "AUDITED_IMPLEMENTATION_NEXT",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
-      "releaseReady": false
+      "api": ["/billing", "/broker/billing", "/admin/billing", "/subscriptions", "/payments", "/boosts"],
+      "jobs": ["billing.*"],
+      "implementation": "IMPLEMENTED_LOCAL_VERIFICATION_PENDING_PROVIDER_CI_APK_REVIEW",
+      "webRender": "ACTUAL_OVERVIEW_PLANS_PAYMENTS_ADMIN_GRANTS_CREDITS_1440_AND_390",
+      "mobileRender": "ACTUAL_NATIVE_360DP_13_LANGUAGE_OVERVIEW_SMALL_PHONE_AND_FONT_CHECKS",
+      "actionEvidence": ["modules/billing-subscriptions.md"],
+      "regressionEvidence": ["modules/billing-subscriptions.md"],
+      "releaseReady": false,
+      "remainingAcceptance": [
+        "real Stripe sandbox setup and controlled provider journey",
+        "final UI review",
+        "corrected exact-pin CI",
+        "signed Build136 and upgrade checks",
+        "release backup and activation verification",
+        "physical device acceptance",
+        "CRM p95 and two-hour soak"
+      ]
     },
     {
       "key": "reports",

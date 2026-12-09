@@ -8,6 +8,7 @@ Updated 9 December 2026. Status: **local verification / predeployment review**. 
 - Overlapping manual grants: newest start time wins, then creation time and stable ID. Revocation/expiry restores another currently valid grant or underlying subscription; no expired grant revives.
 - A late older, different-plan purchase is a separately held credit. It never replaces the newer purchased plan. Super Admin reviews it with a reason. Recording a completed, referenced adjustment reduces the balance transactionally; this operation does not initiate a charge/refund or change a plan. The original paid payment, capture, invoice and append-only review/audit history remain.
 - Test Stripe only; no Stripe live charges, automatic bank payouts or automatic trial activation at migration/deployment.
+- Purchases before Business trial expiry preserve the remaining trial and start the paid calendar term at its exact end. Original trial claims cannot renew. A second different-plan capture while a paid term is already scheduled is held for audited credit review; the already purchased term remains intact.
 - Preserve free-mode behavior until a separately reviewed activation. Existing firm trials require the exact count/hash/cutoff review. New eligible signup trials are claimed once.
 
 ## Delivered code paths
@@ -28,9 +29,10 @@ Updated 9 December 2026. Status: **local verification / predeployment review**. 
 
 All fixtures and credential/operator/browser/device evidence are private and ignored because origin is public. No customer database was seeded, restored or altered for tests.
 
-- Real PostgreSQL/API full regression after credit work: **126 suites / 1,158 tests passed; 7 conditional suites / 38 tests skipped**. Earlier complete run also passed; a historical connector socket interruption is retained in earlier logs, not relabelled green.
-- Billing settlement/credit: **27 real PostgreSQL tests** including concurrent replay, coupon/invoice locking, same-plan renewal, different-plan credit, actor/firm isolation, stale revision and duplicate adjustment protection.
-- Native **65 suites / 376 tests**, shared **212 tests**, workspace typechecks and Web production build passed. Focused lint has zero errors; existing warnings remain.
+- Real PostgreSQL/API full regression before the final trial/concurrency refinement: **126 suites / 1,158 tests passed; 7 conditional suites / 38 tests skipped**. Earlier complete run also passed; a historical connector socket interruption is retained in earlier logs, not relabelled green.
+- Two-connection-pool focused verification: **141 tests passed**, plus14 policy tests including the final exact-boundary cases across settlement/credit/trials/grants/reminders/Stripe. Cold-cache concurrent retries no longer request another connection from inside the settlement transaction. Earlier CI at93a6287 failed that concurrency case; it is retained as failed evidence, not accepted. Final CI will run on the corrected source.
+- Billing settlement/credit: **32 real PostgreSQL tests** including concurrent replay, coupon/invoice locking, same-plan renewal, different-plan credit, actor/firm isolation, stale revision and duplicate adjustment protection.
+- Native **65 suites / 376 tests**, shared **214 tests**, workspace typechecks and Web production build passed. Focused lint has zero errors; existing warnings remain.
 - Trials/grants, quotas/inbound preservation, reminder policy/durable outbox, worker entitlements, Stripe signature/binding/settings, receipt delivery, account-switch checkout and PDF checks passed in isolated suites.
 - Additive migration rehearsal on a restored baseline preserved original-column digests across **133 tables**. No application/provider started during this rehearsal; no global trial grants were activated.
 - Actual Web actions: create/review/confirm manual grant, revoke it and observe valid Business fallback, cancellation review/back, monthly/yearly plans, payment history and credit keep-review/history. The 390px payment view uses compact cards with all four sort controls, statuses/credit and PDF actions; actual amount sorting and PDF download passed, and document/viewport widths both measured390px.
@@ -43,7 +45,7 @@ Private local evidence: `docs/evidence/billing-20261209/` and `output/playwright
 
 - Real Stripe sandbox credential setup, controlled provider checkout, signed webhook/replay and cancelled/failed payment verification. User confirmed an account is available; setup troubleshooting is ongoing. Local unit tests are not provider acceptance.
 - Final actual Web/native screenshots and user UI approval. Authenticated Web PDF download and native Android PDF share chooser were exercised; test-document disclaimer was verified. The chooser was cancelled without contacting any recipient. Physical-device acceptance remains separate.
-- Exact source-pin CI, signed Build136, certificate/alignment/full-router verification and upgrade evidence. No signed candidate is claimed from the source version alone.
+- Exact source-pin CI, signed Build136, certificate/alignment/full-router verification and upgrade evidence. Earlier bounded source compilation exceeded the1.5GB Node heap; the next isolated build will use a measured2.25GB limit without modifying running services. No signed candidate is claimed from the source version alone.
 - Production backup/restore rehearsal at final pin, approved activation/migration, Web/API/APK identity checks, landing/download/release-history updates and bounded safe cleanup after deployment.
 - Physical Android acceptance and master-plan 100-session/two-hour soak remain separately open; neither is claimed complete by local tests.
 

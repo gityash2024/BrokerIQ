@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { ErrorCode } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
@@ -33,8 +34,8 @@ export class UsageService {
     return (await this.settings.getAppConfig()).monetization.freeMode;
   }
 
-  async limits(orgId: string): Promise<{ plan: string; status: string; limits: PlanLimits }> {
-    const effective = await this.subscriptions.resolve(orgId);
+  async limits(orgId: string, tx?: Prisma.TransactionClient): Promise<{ plan: string; status: string; limits: PlanLimits }> {
+    const effective = await this.subscriptions.resolve(orgId, tx);
     return { plan: effective.plan.code, status: effective.status, limits: { ...FALLBACK, ...(effective.plan.limits as object) } };
   }
 
@@ -52,9 +53,9 @@ export class UsageService {
   }
 
   /** Throws PLAN_LIMIT_REACHED when `current + adding` exceeds the plan limit. */
-  async assert(orgId: string, key: keyof PlanLimits, current: number, adding = 1) {
-    if (await this.freeMode()) return;
-    const { limits } = await this.limits(orgId);
+  async assert(orgId: string, key: keyof PlanLimits, current: number, adding = 1, context?: { tx: Prisma.TransactionClient; freeMode: boolean }) {
+    if (context ? context.freeMode : await this.freeMode()) return;
+    const { limits } = await this.limits(orgId, context?.tx);
     if (current + adding > limits[key]) throw new PlanLimitException(key, limits[key]);
   }
 
