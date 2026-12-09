@@ -1,7 +1,7 @@
 {
   "module": "broker_referrals",
-  "deployed": false,
-  "userScreenshotApproval": "APPROVED_20261209_RELEASE_REQUESTED",
+  "deployed": true,
+  "userScreenshotApproval": "FINAL_UI_APPROVED_20261209_RELEASE_REQUESTED",
   "fullApi": {
     "suitesPassed": 112,
     "testsPassed": 924,
@@ -14,11 +14,12 @@
   "nativeTestsPassed": 371,
   "migration": {
     "result": "PASS",
-    "originalTablesVerified": 131,
+    "originalTablesVerified": 132,
     "changedOriginalTables": [],
     "newDeliveryRows_requiredEmailFlag_grantDays": "0|0|0",
     "applicationStarted": false,
-    "migrationNames": ["20261208150000_broker_firm_invitations", "20261208151000_invite_creation_verification"]
+    "migrationNames": ["20261208150000_broker_firm_invitations", "20261208151000_invite_creation_verification"],
+    "restoredMediaFilesVerified": 4528
   },
   "email": {
     "channel": "EMAIL",
@@ -28,12 +29,29 @@
     "recipient": "USER_AUTHORIZED_OWN_GMAIL",
     "workspaceCreated": false,
     "redeemableInviteCreated": false,
-    "liveModuleDeployed": false
+    "moduleWasDeployedAtDeliveryVerification": false
   },
-  "nativeEvidence": "REAL_COMPONENT_ISOLATED_QA_ROUTER_DEVELOPMENT_BINARY",
+  "nativeEvidence": "REAL_COMPONENT_RENDER_ACTIONS_AND_SIGNED_FULL_ROUTER_EMULATOR_UPGRADE",
   "physicalDevice": "NOT_VERIFIED",
-  "newSignedReleaseApk": "PENDING",
-  "exactCommitCI": "PREVIOUS_RUN_BROWSER_ROUTE_AUDIT_FAILED_NEW_REVISION_PENDING",
+  "newSignedReleaseApk": {
+    "version": "2.3.94",
+    "versionCode": 135,
+    "bytes": 191114136,
+    "sha256": "ac2fb6677a0167af875f0b4fa1df936845e4b4ef2e4e473ec3facff4f5f89307",
+    "url": "https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.94-build135.apk",
+    "nativeLibrariesChecked": 62,
+    "certificateVerified": true,
+    "alignmentPassed": true
+  },
+  "exactCommitCI": {
+    "runId": 48209311821,
+    "status": "COMPLETED",
+    "conclusion": "SUCCESS",
+    "commit": "2264ce09d514cd1ef95004507db37f15609980ab",
+    "browserPassed": 47,
+    "browserSkipped": 1,
+    "workspaceAuditPassed": true
+  },
   "brokerFirstInvitationTestsPassed": 29,
   "moduleLintErrors": 0,
   "moduleLintWarnings": 0,
@@ -48,5 +66,60 @@
     "leadCardFooter": "FIXED_RENDERED",
     "kycRoleVisibility": "RESTORED_ROLE_AND_STATUS_WRAP",
     "teamLargeFontLayout": "WRAPS_AT_320DP_130_PERCENT"
+  },
+  "candidateCommit": "2264ce09d514cd1ef95004507db37f15609980ab",
+  "releaseGuardsPassed": 10,
+  "candidateRuntimeHttpChecks": 36,
+  "candidateRuntimeProviderOverrides": false,
+  "deployedAt": "2026-12-09T05:21:01.948Z",
+  "deployedCommit": "2264ce09d514cd1ef95004507db37f15609980ab",
+  "emulatorUpgrade": {
+    "from": 134,
+    "to": 135,
+    "identityPreserved": true,
+    "coldLaunch": "SUCCESS",
+    "crashBuffer": "EMPTY",
+    "authenticatedAccountsAndDraftContentsVerified": false
+  },
+  "liveMigration": {
+    "originalTablesVerified": 132,
+    "existingRowsPreserved": true,
+    "newDeliveryRows": 0,
+    "existingGrantDaysUnchanged": true,
+    "existingRequiredVerificationUnchanged": true
+  },
+  "publicReleaseIdentityVerified": true,
+  "landingWebAndMobileUpdated": true,
+  "neighborProcessesUnchanged": true,
+  "brokeriqOnlyBootPathsPersisted": true,
+  "remainingAcceptance": [
+    "physical phone and authenticated account/draft acceptance",
+    "CRM p95 optimization and uninterrupted two-hour soak",
+    "actual external-firm acceptance of a redeemable invitation"
+  ],
+  "cleanup": {
+    "result": "DEPENDENCY_CHECKED_GENERATED_BUILD_CLEANUP_COMPLETE",
+    "at": "2026-12-09T05:27:15Z",
+    "beforeUsedBytes": 106437242880,
+    "afterUsedBytes": 101912625152,
+    "afterFreeBytes": 22748823552,
+    "netBytesFreed": 4524617728,
+    "pm2ProcessesUnchanged": 5,
+    "containersUnchanged": 16,
+    "systemServicesUnchanged": 33,
+    "currentAndRollbackApkHashesPreserved": true,
+    "databaseUploadsSourceAndBackupsDeleted": false,
+    "removedGeneratedDirectoryCount": 22
+  },
+  "postCleanupPublicReleaseVerification": {
+    "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+    "commit": "2264ce09d514cd1ef95004507db37f15609980ab",
+    "versionCode": 135,
+    "sha256": "ac2fb6677a0167af875f0b4fa1df936845e4b4ef2e4e473ec3facff4f5f89307",
+    "bytes": 191114136,
+    "publishedAt": "2026-12-09T05:20:41.208Z",
+    "pm2CandidateVerified": true,
+    "installedDeviceAcceptance": false,
+    "fullProductSignoff": false
   }
 }

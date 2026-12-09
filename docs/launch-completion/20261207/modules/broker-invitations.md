@@ -1,6 +1,6 @@
 # Invite Other Broker Firms
 
-State: UI_APPROVED_20261209_RELEASE_VERIFICATION_IN_PROGRESS. This module is not deployed. Active release remains Build134 / v2.3.93, source `a794e31abf83f3bc8edc27d00939d38682537458`.
+State: DEPLOYED_20261209_BUILD135. Approved Web/native UI is live at v2.3.94, source `2264ce09d514cd1ef95004507db37f15609980ab`. Physical-phone and whole-product acceptance remain separately open.
 
 ## Functionality and preservation
 
@@ -21,12 +21,14 @@ State: UI_APPROVED_20261209_RELEASE_VERIFICATION_IN_PROGRESS. This module is not
 
 Local review evidence: `docs/evidence/invite-firms-20261208/`. Screens, authenticated state, test fixtures and provider details stay ignored because origin is public. Sanitized verification metadata is versioned beside this document.
 
-## Gates before deployment
+## Release verification on 9 December
 
-1. User reviews actual Web/native screenshots. This approval is still pending.
-2. Exact source commit CI and a fresh signed full-router APK, upgrade/smoke checks, applicable physical-device acceptance, backup/restore and pinned release checks. Native screenshots currently show the real feature in an isolated QA router on a development binary; they are not a signed release APK or whole-router acceptance.
-3. Apply only reviewed additive migrations, activate the module for authorized roles, verify public Web/API/APK identity, then update landing/download pointers and `/updates` with the actual Web/mobile release. Do not advertise unshipped availability.
-4. After this reviewed module release, continue Billing & Subscriptions. Whole-product completion, the two-hour performance soak and physical Build134 acceptance remain separately tracked in [STATUS.md](../STATUS.md).
+1. User approved final revised Web/native screenshots and requested deployment.
+2. Exact-pin CI48209311821 passed; signed Build135 was verified and upgraded over134 in a read-only emulator session. Identity was preserved and the subsequent cold launch had an empty crash buffer. Physical-phone and authenticated account/draft contents remain unverified.
+3. Fresh encrypted off-host restore verified132tables/4528media files. Both exact reviewed migrations preserved original-column digests in rehearsal and live application. Compiled candidate API passed36 isolated real HTTP lifecycle/privacy/financial checks without provider replacements.
+4. Pinned release activated at2026-12-09T05:21:01.948Z. Public Web/API/APK identities and canonical APK checksum/bytes matched. Module activated only for authorized roles. Deals release history, auth configuration and neighboring services were preserved; only BrokerIQ boot paths were updated.
+5. Public landing and `/updates` show Webv2.3.94 and AndroidBuild135 with the signed download. Local evidence includes actual desktop/mobile public renders. See [STATUS.md](../STATUS.md) and [verification metadata](broker-invitations-verification.json).
+6. Next is Billing & Subscriptions. The two-hour CRM soak, physical-device acceptance and whole-product completion remain open; this module release does not claim those checks passed.
 
 ## Reference redesign and client reports, 9 December 2026
 
@@ -34,8 +36,8 @@ The user rejected the previous UI and supplied their own Web/mobile design refer
 
 The user confirmed property grades Grade1—Luxury, Grade2—Premium and Grade3—Standard, stored as optional property details through the existing field schema. Web/native editors, detail facts and advanced filters consume that same contract. Existing records have no invented grade. The user also confirmed removing Created and Possession dates from client-share messages while retaining both facts in the app and Allowed tenants in shared messages. Shared tests194 and9 real-PostgreSQL access/edit/filter tests pass. Web/mobile typechecks and actual native/browser renders are recorded locally.
 
-The earlier exact-commit CI run48113036621 passed API924, native371 and other build/check steps, then failed the broad workspace-route browser audit on a missing h1. This remains unresolved acceptance evidence. The latest UI/client-report revision needs its own CI and user screenshot approval. No new deployment has occurred.
+The earlier exact-commit CI48113036621 failed the broad workspace-route audit. That failed run is retained as historical evidence; final-pin CI48209311821 passes the same audit. No assertion was weakened. User approved the compact Stats/Details Team revision and KYC role/status handling before Build135 deployment.
 
-## Approved release verification on 9 December
+## Signed delivery
 
-User approved the revised Invite/Leads/KYC screenshots and requested verified deployment. KYC now retains both the member role and review-status badges in a wrapping identity row; Team preserves the full role at small widths and large font scale. Build135/v2.3.94 is the next candidate, not an active download. Exact-pin CI, signed artifact, restore/migration and public identity verification remain required before marking it deployed.
+[Build135 APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.94-build135.apk),191114136bytes, SHA256`ac2fb6677a0167af875f0b4fa1df936845e4b4ef2e4e473ec3facff4f5f89307`. Expected signing certificate verified;62 native libraries passed alignment checks. [Live release history](https://brokeriq.mymultimeds.com/updates) retains both completed module releases.

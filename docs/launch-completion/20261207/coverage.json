@@ -209,17 +209,14 @@
       ],
       "releaseReady": false,
       "exactCandidateCommit": "51a866f",
-      "regressionOpen": [
-        "Latest copy and UI permission alignment CI result",
-        "Fresh signed APK/physical acceptance and applicable provider/release gates",
-        "Final exact-revision UI approval"
-      ],
+      "regressionOpen": ["physical device and authenticated accounts/drafts", "CRM p95 optimization and uninterrupted two-hour soak"],
       "remoteCIEvidence": "evidence/deals-invoices/remote-ci-green.json",
       "wholeProductSoak": "INTERRUPTED_NOT_ACCEPTED",
       "permissionEvidence": "evidence/deals-invoices/financial-controls-permission-verification.json",
       "deployedCommit": "a794e31abf83f3bc8edc27d00939d38682537458",
       "androidBuild": 134,
-      "remainingAcceptance": ["physical device", "CRM p95 optimization and two-hour soak"]
+      "remainingAcceptance": ["physical device", "CRM p95 optimization and two-hour soak"],
+      "latestRegressionCommit": "2264ce09d514cd1ef95004507db37f15609980ab"
     },
     {
       "key": "team",
@@ -270,12 +267,15 @@
       "routes": ["/broker/invite-brokers"],
       "api": ["/broker-invites", "/broker/invites", "/broker/referrals"],
       "jobs": [],
-      "implementation": "IMPLEMENTED_LOCALLY_VERIFIED_AWAITING_UI_APPROVAL",
-      "webRender": "ACTUAL_BROWSER_BROKER_ADMIN_AGENT_SUPER_ADMIN",
-      "mobileRender": "ACTUAL_NATIVE_FEATURE_QA_ROUTER_320_360_DP",
+      "implementation": "DEPLOYED_STAGING_USER_ACCEPTANCE_PENDING",
+      "webRender": "APPROVED_ACTUAL_WEB_MODULE_AND_LIVE_PUBLIC_RELEASE",
+      "mobileRender": "APPROVED_NATIVE_COMPONENT_AND_SIGNED_FULL_ROUTER_UPGRADE",
       "actionEvidence": ["modules/broker-invitations.md"],
       "regressionEvidence": ["modules/broker-invitations-verification.json"],
-      "releaseReady": false
+      "releaseReady": false,
+      "deployedCommit": "2264ce09d514cd1ef95004507db37f15609980ab",
+      "androidBuild": 135,
+      "remainingAcceptance": ["physical device and authenticated accounts/drafts", "CRM p95 and two-hour soak"]
     },
     {
       "key": "billing",
@@ -284,7 +284,7 @@
       "routes": ["/broker/billing", "/boost"],
       "api": ["/billing", "/subscriptions", "/payments", "/boosts"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "AUDITED_IMPLEMENTATION_NEXT",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
       "actionEvidence": [],

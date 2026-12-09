@@ -1,43 +1,43 @@
 # BrokerIQ completion progress
 
-Updated 8 December 2026, 19:24 IST — Build134 / v2.3.93 deployed to the existing staging domains. This is a module release, not whole-product completion.
+Updated 9 December 2026 — Invite Other Broker Firms is deployed on the existing live Web/API target and signed Android Build135. This is a module release, not whole-product completion.
 
 ## Active release
 
-- Exact Web/API/Android source: `a794e31abf83f3bc8edc27d00939d38682537458`.
-- Web: https://brokeriq.mymultimeds.com — API: https://brokeriqapi.mymultimeds.com/api/health.
-- Android: https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.93-build134.apk.
-- SHA256: `a1404444f85416929f26b80e8d51f2c295c459096fc03e15b0143b8a8cca53d0`.
-- Deals & Invoices is ACTIVE for its authorized roles. Public `/updates` records its actual Web and Android release; landing and in-app download pointers use Build134.
-- Included: completed Deals/Invoices, property/sector access contracts and privacy, approved compact Inventory/Leads/KYC overviews, KYC native capture lifecycle repair, multiple tenant eligibility choices and legacy-compatible storage/sharing.
-- Unapproved whole Property/Sharing layout work remains in the separate launch checkout and was not accidentally published. The full-product redesign remains in scope.
+- Exact Web/API/Android source: `2264ce09d514cd1ef95004507db37f15609980ab`.
+- Version: **v2.3.94 / Build135**. [Web](https://brokeriq.mymultimeds.com), [API health](https://brokeriqapi.mymultimeds.com/api/health), [release history](https://brokeriq.mymultimeds.com/updates).
+- [Signed Android APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.94-build135.apk):191114136bytes; SHA256 `ac2fb6677a0167af875f0b4fa1df936845e4b4ef2e4e473ec3facff4f5f89307`.
+- Invite Other Broker Firms is ACTIVE for its authorized roles. Deals & Invoices remains ACTIVE; its previous release history is retained. Landing, responsive Web release information and app download/update pointers show Build135. Minimum supported Android app version remains2.3.0.
+- Included: approved compact invitation screens; Team Stats/Details actions and long-identity/role handling; KYC role plus review status; Leads footer/divider/call/message refinements; optional manual property grades; removal of Created/Possession dates from client-share text while keeping both app facts and Allowed tenants.
+- Existing Deals/Invoices, Half/Full property access, timed Full sector access, imports, drafts, permissions and native KYC lifecycle repair remain in the release. Separate unapproved whole Property/Sharing layouts were not accidentally included.
 
-## Release authorization and evidence
+## Verified release evidence
 
-The user approved the module screenshots, then explicitly requested release of all completed work now and chose to test this version while remaining performance/device checks continue. These outstanding checks were not reclassified as passed.
+- User approved final Web/native screenshots and explicitly requested verified deployment.
+- [Exact-pin CI48209311821](https://github.com/gityash2024/BrokerIQ/actions/runs/48209311821) succeeded: shared194; APIunit351; APIe2e924passed/38conditional skips; Broker-first127+25; native371; protection3; Webstorage26; browser47passed/one parked Support skip. The earlier workspace-route audit passes at this pin; previous failed runs remain historical failed evidence.
+- Fresh encrypted off-host backup/scratch restore verified132tables and4528media files. Both reviewed additive invitation migrations were rehearsed and then applied live with all original-table column digests preserved. Existing grants/verification flags were not rewritten; no production seed or restore.
+- Compiled candidate API passed36 actual isolated HTTP invitation/signup/isolation/identity, property Half/sparse-write and invoice privacy/payment/replay checks, without provider replacements or customer-database writes.
+- Signed full-router APK: expected certificate;62 64-bit native libraries checked;16KB alignment, secure Activity bytecode, required permissions and background-audio exclusion passed.
+- Emulator134→135 in-place upgrade preserved UID/dataDir/first-install identity. A system WebView package update interrupted the initial launch; subsequent cold launch succeeded and the crash buffer was empty. Authenticated account/draft content and physical-phone acceptance are not claimed.
+- User confirmed receipt of the authorized labelled test invitation email. It intentionally had no redeemable signup link and created no firm/network membership. No new external recipients were contacted.
+- Activation verified pinned Web/API/APK identities, public APK byte count/checksum, retained module history and unchanged neighboring PM2 processes. Only BrokerIQ boot paths were persisted; other saved process entries were preserved.
+- Actual public desktop/mobile landing and release-history renders show the new version/download. Mobile landing measured390px viewport/390px document width.
 
-- Exact-pin CI: [run48035258621](https://github.com/gityash2024/BrokerIQ/actions/runs/48035258621) passed: shared189; API109suites891passed/38skipped; Broker-first127; native63suites367; Web storage26; browser47passed/one parked Support skip; native protection3; builds/types/lint/format passed.
-- KYC native lifecycle tests:20, including destroyed ActivityResultLauncher reproduction and current-host recovery. Native JS error/capture guards:11.
-- Fresh encrypted off-host backup restored127tables and4429media files. All seven additive migrations rehearsed, then applied with original-column digests preserved. Financial backfill errors:0. No production seed or restore.
-- Final-pin old132Web/newAPI recovery:51 actual browser/API calls, no page errors or production/provider requests; Half masking, sector expiry, sparse writes, legacy Paid/replay and partial payments covered.
-- Server candidate smoke:12 actual isolated financial/privacy HTTP calls and rendered Web/release endpoints. Public Web/API/APK commit, version, byte count and checksum independently matched after activation.
-- Emulator129→134 upgrade preserved appId/dataDir/first-install identity; cold launch succeeded with an empty crash buffer. Read-only AVD session preserved the original emulator disk. This is not physical-phone or authenticated-draft acceptance.
-- Controlled email was received and confirmed by the user. WhatsApp transport remains unconfigured; no WhatsApp delivery is claimed.
-- Only BrokerIQ services switched; neighboring PM2 PIDs/restart counts remained unchanged. The new exact paths were saved for reboot persistence.
+Sanitized details: [invitation module](modules/broker-invitations.md), [verification metadata](modules/broker-invitations-verification.json). Private sessions, customer renders, provider details and encrypted backup material remain local because origin is public.
 
 ## Still open
 
-- 100-session CRM latency optimization and uninterrupted two-hour soak. Latest server short run had zero request failures but exceeded p95 limits; production pool/JIT settings were not changed. Earlier interrupted or failed runs remain failed evidence.
-- Physical Android upgrade/accounts/drafts, live face detection/poses and applicable device/provider acceptance. User is testing the released APK.
-- Whole-product roles/screens,13languages,Connect, remaining coming-soon modules, final production cutover and store requirements.
-- Specific unapproved Property/Sharing layouts still require actual previews and user review before a later release.
+- Physical Android upgrade/accounts/drafts, live face detection/poses and applicable device/provider acceptance.
+- 100-session CRM latency optimization and uninterrupted two-hour soak. Previous short runs exceeding p95 or interrupted runs are not accepted as passing.
+- Whole-product roles/screens,13languages, Connect, remaining coming-soon modules, final production cutover and store requirements.
+- Unapproved whole Property/Sharing layout revision needs actual previews and user approval before its later release.
 
 ## Next module
 
-Invite Other Broker Firms (`broker_referrals`) is implemented and locally verified; it is not deployed. Full API regression passes924 tests, shared193, native371 and Web39. The additive-migration rehearsal preserved original columns across131 tables. User confirmed receipt of the authorized labelled Gmail preview; this was not a redeemable external signup. Actual Web/native previews and module details are tracked in [module verification](modules/broker-invitations.md). Screenshot approval, exact-commit CI and fresh signed full-router APK/release acceptance precede deployment. Only after activation will landing/download/release history show the new module; then work moves to Billing & Subscriptions.
+Billing & Subscriptions: existing implementation and approved scope have been audited; implementation is next. Preserve historical Razorpay records while adding Stripe test-only checkout/webhooks, additive timed manual grants with precedence/fallback, once-only trials, expiry reminders and role-scoped Web/native management. No Stripe live charging or automated bank payouts. Screenshots and exact release checks precede its deployment.
 
-Private sessions, user references/audio, encrypted backup keys, rendered records and provider evidence remain local because origin is public. Sanitized release metadata is versioned. Historical checkpoints remain available in git history; they do not describe the active release.
+## Server space maintenance
 
-## Client reports and UI review on 9 December
+After each verified module release, inspect server usage and dependencies, remove only proven unused generated build/cache files, retain current/rollback runtime, signed artifacts, databases/uploads, source/configuration and unique encrypted backup chains, then recheck public health and neighboring services. Keep an exact cleanup manifest and measured before/after capacity. Do not classify an old folder as unused from its age alone.
 
-Invite screenshots were rejected and revised using the user's own Web/mobile references. Team role-badge overflow and Leads footer source/divider/call/message controls were corrected locally. User-approved manual property grades are added to existing property details, editing and advanced filters. Client share text omits Created/Possession dates, retains Allowed tenants, and app detail dates remain available. Screenshots, fresh CI and signed release acceptance are pending before deployment. See the invitation module record for validation and the earlier broad browser audit failure.
+Cleanup completed2026-12-09T05:27:15Z:22 generated Android build directories removed after dependency checks;4524617728bytes (4.21GiB) reclaimed;22748823552bytes (21.19GiB) free. All5 PM2 processes,16 containers and33 running system services retained their identities/state. Current/rollback APK checksums were preserved, and strict public Web/API/APK verification passed again after cleanup. No database/upload/source/backup was deleted.

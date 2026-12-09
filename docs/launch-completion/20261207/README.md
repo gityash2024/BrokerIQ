@@ -121,3 +121,7 @@ The user confirmed that linked-invoice Half access retains financial amounts/sta
 Origin is a public repository. Original user reference screenshots, private QA auth/session runners, image/PDF review captures and UI dumps remain local handoff evidence and are excluded from public pushes. Sanitized verification metadata, source/tests and font licenses may be versioned. A local preview or passing build never becomes a public module-availability claim.
 
 The first release candidate must exclude unrelated unapproved Property/Sharing layout work still in progress. Stage the completed module and its reviewed dependencies explicitly; preserve other local work. Verify the exact selected commit again before deployment. Final UI approval, signed Android upgrade/device acceptance and applicable backup/restore/provider/performance gates remain distinct from source completion.
+
+## हर module release के बाद server cleanup
+
+Dependency audit और exact manifest के बाद केवल unused generated build outputs/caches हटाएँ। Current और rollback runtime, signed APK/download paths, source/configuration, databases/uploads तथा unique encrypted backup chains सुरक्षित रखें। Process cwd/executable/open files, symlinks, container mounts और service configuration जाँचें। सफाई के बाद disk capacity, artifact checksum, public Web/API और neighboring services फिर verify करें; परिणाम release ledger में दर्ज करें। केवल पुराना होने से कोई folder unused नहीं माना जाएगा।
