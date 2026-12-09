@@ -69,7 +69,13 @@ const headers = (token: string) => ({ Authorization: `Bearer ${token}` });
     await request(app.getHttpServer()).get('/api/admin/dashboard/metrics').set(headers(broker)).expect(403);
     await request(app.getHttpServer()).get('/api/broker/dashboard/metrics').set(headers(customer)).expect(403);
     await request(app.getHttpServer()).get('/api/me/dashboard').expect(401);
-    await request(app.getHttpServer()).get('/api/billing/plans').set(headers(customer)).expect(403);
+    // Plan discovery is public; firm access, finance and checkout remain role-scoped.
+    const catalogue = (await request(app.getHttpServer()).get('/api/billing/plans').set(headers(customer)).expect(200)).body;
+    const config = await app.get(SettingsService).getAppConfig();
+    if (config.monetization.freeMode) expect(catalogue).toEqual([]);
+    else expect(catalogue.some((plan: { code: string }) => plan.code === 'FREE')).toBe(true);
+    for (const path of ['/api/broker/billing/plans', '/api/broker/billing/access', '/api/broker/billing'])
+      await request(app.getHttpServer()).get(path).set(headers(customer)).expect(403);
     await request(app.getHttpServer()).get('/api/requirements/mine').set(headers(customer)).expect(200);
     await request(app.getHttpServer()).post('/api/enquiries').send({}).expect(401);
   });
