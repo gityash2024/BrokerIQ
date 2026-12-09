@@ -42,6 +42,8 @@ if (!Number.isInteger(config.android?.versionCode) || embedded?.versionCode !== 
 prebuild_args=(--platform android --no-install)
 if [ "${BROKERIQ_ANDROID_REUSE_GENERATED:-0}" = 1 ]; then
   test -f android/app/build.gradle && test -x android/gradlew
+  # Expo CLI57 cleans by default; reuse requires its explicit opt-out.
+  prebuild_args+=(--no-clean)
 else
   prebuild_args+=(--clean)
 fi
