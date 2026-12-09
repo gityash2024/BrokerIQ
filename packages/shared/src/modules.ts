@@ -192,7 +192,10 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     ['/time-logging'],
   ),
   future('broker_referrals', 'Invite other broker firms', ['/broker/invite-brokers'], ['/broker-invites', '/broker/invites', '/broker/referrals']),
-  future('billing', 'Billing & subscriptions', ['/broker/billing', '/boost'], ['/billing', '/subscriptions', '/payments', '/boosts']),
+  {
+    ...future('billing', 'Billing & subscriptions', ['/broker/billing', '/boost'], ['/billing', '/broker/billing', '/subscriptions', '/payments', '/boosts']),
+    jobs: ['billing.'],
+  },
   future(
     'reports',
     'Analytics & reports',

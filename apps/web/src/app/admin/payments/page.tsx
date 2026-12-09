@@ -4,8 +4,10 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Download, IndianRupee } from 'lucide-react';
-import { formatINR } from '@brokeriq/shared';
-import { api, apiBlob, errorMessage } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
+const money = (n: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+import { api, apiBlob, errorMessage, captureAccountContext, assertAccountContext, AccountScopeChangedError } from '@/lib/api';
 import { formatDateTime, qs } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
 import { Pager } from '@/components/admin/crud';
@@ -15,6 +17,7 @@ import { Badge, Empty, Stat } from '@/components/ui/misc';
 import { ApiErrorState } from '@/components/ui/api-error';
 
 export default function Page() {
+  const { t, lang } = useI18n();
   const [status, setStatus] = useRouteState('payments.status', '');
   const [page, setPage] = useRouteState('payments.page', 1);
   const q = useQuery({
@@ -23,23 +26,26 @@ export default function Page() {
     placeholderData: (p) => p,
   });
   const invoice = async (p: any) => {
+    const owner = captureAccountContext();
     try {
-      const url = URL.createObjectURL(await apiBlob(`/billing/payments/${p.id}/invoice`));
-      const anchor = Object.assign(document.createElement('a'), { href: url, download: `${p.number || 'invoice'}.pdf` });
+      const blob = await apiBlob(`/billing/payments/${p.id}/invoice?lang=${encodeURIComponent(lang ?? 'en')}`);
+      assertAccountContext(owner);
+      const url = URL.createObjectURL(blob);
+      const anchor = Object.assign(document.createElement('a'), { href: url, download: `${p.invoiceNumber || 'invoice'}.pdf` });
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (!(e instanceof AccountScopeChangedError)) toast.error(errorMessage(e));
     }
   };
   return (
     <>
-      <PageHeader title="Payments" subtitle="Razorpay से आए सारे payments — subscriptions और listing boosts" />
+      <PageHeader title={t('Payments')} subtitle={t('Subscription payments and listing boosts; test payments are excluded from collected revenue.')} />
       {q.data && (
         <Stat
           className="mb-5 max-w-xs"
           label="Total collected (all time)"
-          value={formatINR(q.data.totalPaid)}
+          value={money(q.data.totalPaid)}
           icon={<IndianRupee className="size-5" />}
           tone="success"
         />
@@ -73,7 +79,7 @@ export default function Page() {
                   <th className="px-4 py-3">Purpose</th>
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Razorpay</th>
+                  <th className="px-4 py-3">{t('Provider')}</th>
                   <th />
                 </tr>
               </thead>
@@ -86,11 +92,18 @@ export default function Page() {
                       {p.purpose}
                       {p.couponCode ? ` · ${p.couponCode}` : ''}
                     </td>
-                    <td className="px-4 py-2.5 font-semibold">{formatINR(p.amount / 100)}</td>
+                    <td className="px-4 py-2.5 font-semibold">{money(p.amount / 100)}</td>
                     <td className="px-4 py-2.5">
                       <Badge tone={p.status === 'PAID' ? 'success' : p.status === 'FAILED' ? 'danger' : 'neutral'}>{p.status}</Badge>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-muted">{p.razorpayPaymentId ?? p.razorpayOrderId ?? '—'}</td>
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-muted">
+                      <div className="space-y-1">
+                        {p.provider === 'STRIPE_TEST' && <Badge tone="warning">{t('Stripe test')}</Badge>}
+                        <p className="max-w-48 truncate">
+                          {p.stripePaymentIntentId ?? p.stripeCheckoutSessionId ?? p.razorpayPaymentId ?? p.razorpayOrderId ?? '—'}
+                        </p>
+                      </div>
+                    </td>
                     <td className="px-4 py-2.5 text-right">
                       {p.status === 'PAID' && (
                         <Button size="xs" variant="ghost" onClick={() => invoice(p)}>

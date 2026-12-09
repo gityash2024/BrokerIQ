@@ -1,6 +1,13 @@
 /** Built-in templates. Seeded into the Template table so the Super Admin can edit them. */
 export const DEFAULT_TEMPLATES: { key: string; channel: 'EMAIL' | 'WHATSAPP' | 'PUSH'; name: string; subject?: string; body: string }[] = [
   {
+    key: 'billing.expiry',
+    channel: 'EMAIL',
+    name: 'Plan expiry and access-change notice',
+    subject: '{{noticeTitle}} — {{app.siteName}}',
+    body: '<p>{{noticeBody}}</p><p><a href="{{link}}">{{cta}}</a></p>',
+  },
+  {
     key: 'broker.firm-invite',
     channel: 'EMAIL',
     name: 'Independent broker firm invitation',
@@ -90,6 +97,20 @@ export const DEFAULT_TEMPLATES: { key: string; channel: 'EMAIL' | 'WHATSAPP' | '
     name: 'Payment receipt',
     subject: 'Payment receipt — {{invoiceNumber}}',
     body: '<p>धन्यवाद! हमें आपका ₹{{amount}} का payment मिल गया है।</p><p>Invoice: {{invoiceNumber}}<br/>Plan: {{plan}}</p>',
+  },
+  {
+    key: 'billing.localized-receipt',
+    channel: 'EMAIL',
+    name: 'Localized billing receipt',
+    subject: '{{receiptTitle}} — {{invoiceNumber}}',
+    body: '<p><strong>{{receiptTitle}}</strong></p><p>{{testDisclaimer}}</p><p>{{amountLabel}}: {{amount}}<br/>{{invoiceLabel}}: {{invoiceNumber}}<br/>{{planLabel}}: {{plan}}</p>',
+  },
+  {
+    key: 'billing.test-payment.receipt',
+    channel: 'EMAIL',
+    name: 'Stripe test payment receipt',
+    subject: 'TEST — BrokerIQ sandbox receipt {{invoiceNumber}}',
+    body: '<p><strong>TEST ONLY — कोई वास्तविक charge नहीं हुआ। यह tax invoice नहीं है।</strong></p><p>Sandbox payment verification: ₹{{amount}}<br/>Reference: {{invoiceNumber}}<br/>Plan: {{plan}}</p><p>वर्तमान plan और access status BrokerIQ → Plan &amp; billing में देखें।</p>',
   },
   {
     key: 'wa.lead_welcome',

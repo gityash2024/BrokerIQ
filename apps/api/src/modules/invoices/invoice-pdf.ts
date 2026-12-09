@@ -203,6 +203,17 @@ export function invoiceText(
   doc.y = y;
   return y;
 }
+/** Reuse the existing script shaping and scoped font compatibility in platform billing PDFs. */
+export function registerInvoiceFonts(doc: Pdf) {
+  doc.registerFont('IR', fontPath('BrokerIQInvoice-Regular.ttf'));
+  doc.registerFont('IB', fontPath('BrokerIQInvoice-Bold.ttf'));
+  doc.font('IR');
+  guardInvoiceAnchors(doc);
+  doc.font('IB');
+  guardInvoiceAnchors(doc);
+  doc.font('IR');
+}
+
 export type InvoicePdfRecord = {
   number: string;
   createdAt: Date;

@@ -32,9 +32,9 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 - Whole-product roles/screens,13languages, Connect, remaining coming-soon modules, final production cutover and store requirements.
 - Unapproved whole Property/Sharing layout revision needs actual previews and user approval before its later release.
 
-## Next module
+## Current module
 
-Billing & Subscriptions: existing implementation and approved scope have been audited; implementation is next. Preserve historical Razorpay records while adding Stripe test-only checkout/webhooks, additive timed manual grants with precedence/fallback, once-only trials, expiry reminders and role-scoped Web/native management. No Stripe live charging or automated bank payouts. Screenshots and exact release checks precede its deployment.
+Billing & Subscriptions is implemented locally and in predeployment verification. Effective timed grants, one-time trials, replay-safe test settlement, separate late-payment credits with Super Admin review, reminders, role/plan checks and compact Web/native management are covered. Full API regression:126 suites /1158 tests passed,38 conditional skips; native376 and shared212 passed. Real Stripe setup, final UI approval, exact-pin CI and signed Build136 remain open. No Billing deployment, live charging or landing-page release claim has been made. See [module verification and open gates](modules/billing-subscriptions.md).
 
 ## Server space maintenance
 

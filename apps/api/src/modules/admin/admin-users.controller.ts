@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, NotFoundException, Optional, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
 import { ApiTags } from '@nestjs/swagger';
@@ -17,6 +17,7 @@ import { resolveDateRange } from '../../common/utils/dates';
 import { createExcelReport } from '../../common/excel';
 import { renderPdf, pdfText, pdfTable } from '../../common/pdf';
 import { generateCsv } from '../../common/csv';
+import { SubscriptionAccessService } from '../../core/usage/subscription-access.service';
 
 /** Staff views of users, broker firms and KYC documents. */
 @ApiTags('admin')
@@ -29,6 +30,7 @@ export class AdminUsersController {
     private readonly notifications: NotificationsService,
     private readonly auth: AuthService,
     private readonly kycService: KycService,
+    @Optional() private readonly subscriptions?: SubscriptionAccessService,
   ) {}
 
   // ------------------------------------------------------------------ users
@@ -64,8 +66,22 @@ export class AdminUsersController {
       await tx.user.create({
         data: { name: body.name, email: body.email, phone: body.phone, role: 'BROKER_ADMIN', organizationId: firm.id, passwordHash, emailVerified: true },
       });
-      const plan = await tx.plan.findFirst({ where: { isActive: true, priceMonthly: 0 }, orderBy: { sortOrder: 'asc' } });
-      if (plan) await tx.subscription.create({ data: { organizationId: firm.id, planId: plan.id, status: 'ACTIVE' } });
+      const business = await tx.plan.findFirst({ where: { code: 'BUSINESS', isActive: true } });
+      const plan = business ?? (await tx.plan.findFirst({ where: { isActive: true, priceMonthly: 0 }, orderBy: { sortOrder: 'asc' } }));
+      if (plan) {
+        const startsAt = new Date(),
+          endsAt = new Date(startsAt.valueOf() + 30 * 86400000);
+        await tx.subscription.create({
+          data: {
+            organizationId: firm.id,
+            planId: plan.id,
+            status: business ? 'TRIALING' : 'ACTIVE',
+            currentPeriodEnd: business ? endsAt : null,
+            trialEndsAt: business ? endsAt : null,
+          },
+        });
+        if (business) await tx.organizationTrial.create({ data: { organizationId: firm.id, startsAt, endsAt, source: 'ADMIN_SIGNUP' } });
+      }
       return firm;
     });
     await this.audit.log(actor, 'broker.create', 'Organization', org.id, { name: org.name });
@@ -216,19 +232,14 @@ export class AdminUsersController {
       );
     }
     if (body.planCode) {
-      const plan = await this.prisma.plan.findUnique({ where: { code: body.planCode } });
-      if (!plan) throw new BadRequestException('Plan not found');
-      const end = new Date(Date.now() + (body.periodDays ?? 30) * 86400_000);
-      await this.prisma.subscription.upsert({
-        where: { organizationId: id },
-        create: { organizationId: id, planId: plan.id, status: 'ACTIVE', currentPeriodEnd: plan.priceMonthly === 0 ? null : end },
-        update: {
-          planId: plan.id,
-          status: 'ACTIVE',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: plan.priceMonthly === 0 ? null : end,
-          cancelAtPeriodEnd: false,
-        },
+      if (!this.subscriptions) throw new BadRequestException('Subscription access service is unavailable');
+      const now = new Date(),
+        end = new Date(now.valueOf() + (body.periodDays ?? 30) * 86400000);
+      await this.subscriptions.grant(user, id, {
+        planCode: body.planCode,
+        startsAt: now.toISOString(),
+        endsAt: end.toISOString(),
+        reason: 'Admin plan change through existing firm settings',
       });
     }
     if (body.status === 'SUSPENDED') {

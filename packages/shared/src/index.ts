@@ -91,3 +91,7 @@ export * from './require-half-sharing';
 export * from './invoice-payments';
 
 export * from './deal-documents';
+
+export * from './billing';
+
+export * from './billing-entitlements';

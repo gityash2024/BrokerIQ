@@ -332,7 +332,7 @@ export class AdminContentController {
         include: { organization: { select: { name: true, slug: true } } },
       }),
       this.prisma.payment.count({ where }),
-      this.prisma.payment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
+      this.prisma.payment.aggregate({ where: { provider: 'RAZORPAY', status: 'PAID' }, _sum: { amount: true } }),
     ]);
     return { ...paged(items, total, page, 30), totalPaid: (sum._sum.amount ?? 0) / 100 };
   }

@@ -17,6 +17,7 @@ import { LocalStorageService } from './media/local-storage.service';
 import { KycService } from './media/kyc.service';
 import { EventsService } from './events/events.service';
 import { UsageService } from './usage/usage.service';
+import { SubscriptionAccessService } from './usage/subscription-access.service';
 import { FeaturesService } from './features/features.service';
 import { ModulesService } from './features/modules.service';
 import { MonitoringService } from './monitoring/monitoring.service';
@@ -41,6 +42,7 @@ const services = [
   KycService,
   EventsService,
   UsageService,
+  SubscriptionAccessService,
   FeaturesService,
   ModulesService,
   MonitoringService,

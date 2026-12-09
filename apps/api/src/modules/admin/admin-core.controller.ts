@@ -64,7 +64,7 @@ export class AdminCoreController {
       this.prisma.enquiry.count({ where: { createdAt: { gte: since30 } } }),
       this.prisma.kycDocument.count({ where: { status: 'PENDING', supersededAt: null } }),
       this.prisma.listingReport.count({ where: { status: 'OPEN' } }),
-      this.prisma.payment.aggregate({ where: { status: 'PAID', paidAt: { gte: since30 } }, _sum: { amount: true } }),
+      this.prisma.payment.aggregate({ where: { provider: 'RAZORPAY', status: 'PAID', paidAt: { gte: since30 } }, _sum: { amount: true } }),
       this.prisma.contactMessage.count({ where: { status: 'OPEN' } }),
       this.prisma.subscription.findMany({ where: { status: { in: ['ACTIVE', 'TRIALING'] } }, include: { plan: true } }),
       this.prisma.contentReport.count({ where: { type: 'CHAT', status: 'OPEN' } }),

@@ -50,6 +50,8 @@ export interface IngestInput {
   requirement?: Partial<LeadRequirementInput>;
   assignedToId?: string | null;
   actorId?: string | null;
+  /** Manual new activity is limited; inbound evidence is still captured losslessly. */
+  enforcePlanLimit?: boolean;
 }
 
 export interface LeadListQuery {
@@ -244,31 +246,41 @@ export class LeadsService {
       return { lead, isNew: false };
     }
 
-    const lead = await this.prisma.lead.create({
-      data: {
-        organizationId: input.orgId,
-        name,
-        phone,
-        email: input.email || null,
-        source: input.source,
-        sourceRef: input.sourceRef ?? null,
-        sourceDetail: input.sourceDetail ?? null,
-        listingId: input.listingId ?? null,
-        assignedToId: input.assignedToId ?? null,
-        notes: input.message ?? null,
-        rawPayload: (input.rawPayload ?? undefined) as Prisma.InputJsonValue | undefined,
-        lastActivityAt: new Date(),
-        requirement: hasRequirement ? { create: this.requirementData(requirement) } : undefined,
-        activities: {
-          create: {
-            organizationId: input.orgId,
-            userId: input.actorId ?? null,
-            type: 'ENQUIRY',
-            content: `New lead from ${LEAD_SOURCE_LABELS[input.source]}${input.sourceDetail ? ` — ${input.sourceDetail}` : ''}${input.message ? `\n${input.message}` : ''}`,
-            meta: { source: input.source, sourceRef: input.sourceRef } as Prisma.InputJsonValue,
+    const lead = await this.prisma.$transaction(async (tx) => {
+      if (input.enforcePlanLimit) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing:${input.orgId}`}))`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`leads-quota:${input.orgId}`}))`;
+        const now = new Date(),
+          monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+        const current = await tx.lead.count({ where: { organizationId: input.orgId, createdAt: { gte: monthStart } } });
+        await this.usage.assert(input.orgId, 'leadsPerMonth', current);
+      }
+      return tx.lead.create({
+        data: {
+          organizationId: input.orgId,
+          name,
+          phone,
+          email: input.email || null,
+          source: input.source,
+          sourceRef: input.sourceRef ?? null,
+          sourceDetail: input.sourceDetail ?? null,
+          listingId: input.listingId ?? null,
+          assignedToId: input.assignedToId ?? null,
+          notes: input.message ?? null,
+          rawPayload: (input.rawPayload ?? undefined) as Prisma.InputJsonValue | undefined,
+          lastActivityAt: new Date(),
+          requirement: hasRequirement ? { create: this.requirementData(requirement) } : undefined,
+          activities: {
+            create: {
+              organizationId: input.orgId,
+              userId: input.actorId ?? null,
+              type: 'ENQUIRY',
+              content: `New lead from ${LEAD_SOURCE_LABELS[input.source]}${input.sourceDetail ? ` — ${input.sourceDetail}` : ''}${input.message ? `\n${input.message}` : ''}`,
+              meta: { source: input.source, sourceRef: input.sourceRef } as Prisma.InputJsonValue,
+            },
           },
         },
-      },
+      });
     });
     await this.usage.increment(input.orgId, 'leads');
     await this.notifyNew(lead.id, input.orgId, false);
@@ -511,6 +523,7 @@ export class LeadsService {
       requirement: input.requirement,
       assignedToId: user.role === 'BROKER_AGENT' ? effectiveAssignee : null,
       actorId: user.id,
+      enforcePlanLimit: true,
     });
     const data: Prisma.LeadUpdateInput = {};
     if (input.stage && input.stage !== 'NEW') data.stage = input.stage;

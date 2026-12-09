@@ -41,7 +41,12 @@ export class NotificationsService {
           u.role='SUPER_ADMIN' OR (u."organizationId"=l."organizationId" AND
           ((u.role='BROKER_ADMIN' OR (u.role='BROKER_AGENT' AND l."assignedToId"=u.id)) AND
             (NOT (${ROLE_PERMISSIONS_MARKER}=ANY(u."delegatedPermissions")) OR 'leads:view'=ANY(u."delegatedPermissions"))
-          OR (u.role='SUB_BROKER_ADMIN' AND 'leads:view'=ANY(u."delegatedPermissions")))))), FALSE)))`);
+          OR (u.role='SUB_BROKER_ADMIN' AND 'leads:view'=ANY(u."delegatedPermissions")))))), FALSE)))
+      UNION
+      SELECT n.id FROM "Notification" n JOIN "User" u ON u.id=n."userId"
+      WHERE n."userId"=${userId} AND n.data->>'billingNotice'='true'
+        AND (u.role<>'BROKER_ADMIN' OR u."organizationId" IS DISTINCT FROM n.data->>'orgId'
+          OR (${ROLE_PERMISSIONS_MARKER}=ANY(u."delegatedPermissions") AND NOT ('billing:view'=ANY(u."delegatedPermissions"))))`);
     return rows.map((row) => row.id);
   }
 

@@ -1,5 +1,5 @@
 'use client';
-import { api } from './api';
+import { api, assertAccountContext, captureAccountContext } from './api';
 
 declare global {
   interface Window {
@@ -18,7 +18,7 @@ function load(): Promise<void> {
   });
 }
 
-/** Opens Razorpay Checkout for an order created by the API and verifies the signature server-side. */
+/** Opens a server-created order; SDK callbacks cannot cross an account/workspace boundary. */
 export async function payWithRazorpay(order: {
   keyId: string;
   orderId: string;
@@ -28,9 +28,40 @@ export async function payWithRazorpay(order: {
   description: string;
   prefill?: any;
 }): Promise<boolean> {
+  const owner = captureAccountContext();
   await load();
+  assertAccountContext(owner);
   return new Promise((resolve, reject) => {
-    const rzp = new window.Razorpay({
+    let settled = false;
+    let verifying = false;
+    let rzp: any;
+    const cleanup = () => {
+      window.removeEventListener('biq-auth', changed);
+      window.removeEventListener('storage', changed);
+    };
+    const fail = (error: unknown) => {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        reject(error);
+      }
+    };
+    const finish = (value: boolean) => {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        resolve(value);
+      }
+    };
+    const changed = () => {
+      try {
+        assertAccountContext(owner);
+      } catch (error) {
+        fail(error);
+        rzp?.close?.();
+      }
+    };
+    rzp = new window.Razorpay({
       key: order.keyId,
       order_id: order.orderId,
       amount: order.amount,
@@ -40,15 +71,33 @@ export async function payWithRazorpay(order: {
       prefill: order.prefill,
       theme: { color: '#4f46e5' },
       handler: async (r: any) => {
+        if (settled || verifying) return;
+        verifying = true;
         try {
-          await api('/billing/verify', { method: 'POST', body: r });
-          resolve(true);
-        } catch (e) {
-          reject(e);
+          assertAccountContext(owner);
+          if (r?.razorpay_order_id !== order.orderId || typeof r?.razorpay_payment_id !== 'string' || typeof r?.razorpay_signature !== 'string')
+            throw new Error('Payment verification failed. Refresh billing and try again.');
+          await api('/billing/verify', { method: 'POST', body: r, ownerContext: owner });
+          assertAccountContext(owner);
+          finish(true);
+        } catch (error) {
+          fail(error);
         }
       },
-      modal: { ondismiss: () => resolve(false) },
+      modal: {
+        ondismiss: () => {
+          if (!verifying) finish(false);
+        },
+      },
     });
-    rzp.open();
+    rzp.on?.('payment.failed', (event: any) => fail(new Error(event?.error?.description || 'Payment verification failed. Refresh billing and try again.')));
+    window.addEventListener('biq-auth', changed);
+    window.addEventListener('storage', changed);
+    try {
+      assertAccountContext(owner);
+      rzp.open();
+    } catch (error) {
+      fail(error);
+    }
   });
 }

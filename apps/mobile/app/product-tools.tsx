@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api, captureAccountContext, assertAccountContext, AccountScopeChangedError } from '@/lib/api';
+import { showError } from '@/lib/hooks';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router } from 'expo-router';
@@ -32,7 +35,7 @@ import {
   Receipt,
   Wrench,
 } from 'lucide-react-native';
-import { canUseBrokerChat, delegatedModulePolicies, brokerWorkspaceGroups, brokerUpcomingModules, catalogModules, workspaceLinkAccess } from '@brokeriq/shared';
+import { moduleForPath, canUseBrokerChat, brokerWorkspaceGroups, brokerUpcomingModules, catalogModules, workspaceLinkAccess } from '@brokeriq/shared';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
@@ -50,6 +53,30 @@ export default function ProductTools() {
   const role = user?.role ?? 'PUBLIC';
   const items = catalogModules(modules, role).filter((m) => `${m.name} ${m.description}`.toLowerCase().includes(search.toLowerCase()));
   const broker = ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(role);
+  const access = useQuery({
+    queryKey: ['plan-access', user?.id, user?.organizationId, role],
+    queryFn: () => api<{ lockedModules: { key: string; minimumPlan: string }[] }>('/broker/billing/access'),
+    enabled: broker && modules?.billing?.state === 'ACTIVE',
+  });
+  const [requesting, setRequesting] = useState<string | null>(null);
+  const request = async (key: string) => {
+    const owner = captureAccountContext();
+    setRequesting(key);
+    try {
+      await api('/broker/billing/access-requests', { method: 'POST', body: { moduleKey: key }, ownerContext: owner });
+      assertAccountContext(owner);
+      toast.success('Request sent to your firm admin.');
+    } catch (e) {
+      if (!(e instanceof AccountScopeChangedError)) showError(e);
+    } finally {
+      try {
+        assertAccountContext(owner);
+        setRequesting(null);
+      } catch {
+        /* The current account owns its request state. */
+      }
+    }
+  };
   const groups = brokerWorkspaceGroups(modules, role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : role, true, true)
     .filter((group) => canUseBrokerChat(user) || group.key !== 'inbox')
     .map((group) => ({
@@ -80,34 +107,61 @@ export default function ProductTools() {
                 <View style={{ backgroundColor: c.surface, borderRadius: 10, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
                   {group.links.map((link, index) => {
                     const Icon = menuIcon(link.nativeHref || '');
+                    const key = moduleForPath(link.href, 'web');
+                    const locked = !workspaceLinkAccess(user, modules, link) && access.data?.lockedModules.find((x) => x.key === key);
                     return (
-                      <Pressable
-                        key={link.href}
-                        accessibilityRole="button"
-                        accessibilityLabel={link.label}
-                        onPress={() => {
-                          const reason = workspaceLinkAccess(user, modules, link);
-                          if (reason) toast.info(reason);
-                          else router.push(link.nativeHref as any);
-                        }}
-                        style={({ pressed }) => ({
-                          minHeight: 48,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 10,
-                          paddingHorizontal: 12,
-                          paddingVertical: 10,
-                          borderTopWidth: index ? 1 : 0,
-                          borderTopColor: c.line,
-                          backgroundColor: pressed ? c.surface2 : c.surface,
-                        })}
-                      >
-                        <Icon size={19} color={c.brand} strokeWidth={1.8} />
-                        <Txt v="small" style={{ flex: 1 }}>
-                          {link.label}
-                        </Txt>
-                        <ChevronRight size={16} color={c.muted} />
-                      </Pressable>
+                      <View key={link.href}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={link.label}
+                          onPress={() => {
+                            const reason = workspaceLinkAccess(user, modules, link);
+                            if (reason) toast.info(reason);
+                            else router.push(link.nativeHref as any);
+                          }}
+                          style={({ pressed }) => ({
+                            minHeight: 48,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 10,
+                            paddingHorizontal: 12,
+                            paddingVertical: 10,
+                            borderTopWidth: index ? 1 : 0,
+                            borderTopColor: c.line,
+                            backgroundColor: pressed ? c.surface2 : c.surface,
+                          })}
+                        >
+                          <Icon size={19} color={c.brand} strokeWidth={1.8} />
+                          <Txt v="small" style={{ flex: 1 }}>
+                            {link.label}
+                          </Txt>
+                          <ChevronRight size={16} color={c.muted} />
+                        </Pressable>
+                        {locked && (
+                          <View style={{ paddingHorizontal: 12, paddingBottom: 8, gap: 4 }}>
+                            <Row wrap gap={5}>
+                              <Txt v="caption" color="muted">
+                                Required plan
+                              </Txt>
+                              <Txt v="caption" translate={false}>
+                                {locked.minimumPlan}
+                              </Txt>
+                            </Row>
+                            <Txt v="caption" color="muted">
+                              Existing records remain available.
+                            </Txt>
+                            <Button
+                              title={role === 'BROKER_ADMIN' ? 'View plans' : 'Request access'}
+                              variant="ghost"
+                              size="sm"
+                              loading={requesting === key}
+                              disabled={!!requesting}
+                              style={{ alignSelf: 'flex-start' }}
+                              onPress={() => (role === 'BROKER_ADMIN' ? router.push('/billing') : void request(key!))}
+                            />
+                          </View>
+                        )}
+                      </View>
                     );
                   })}
                 </View>

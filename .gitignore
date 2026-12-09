@@ -84,3 +84,7 @@ apps/api/dist/release.json
 /docs/launch-completion/20261207/evidence/**/*.png
 /docs/launch-completion/20261207/evidence/**/*.pdf
 /docs/launch-completion/20261207/evidence/**/*.xml
+
+# Private Billing review sessions, isolated fixtures, provider and rendered evidence.
+/docs/evidence/billing-20261209/
+/output/

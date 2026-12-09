@@ -17,6 +17,32 @@ export class ModuleGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
+    const billingPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
+    // Provider signatures remain authoritative even when Billing navigation is paused.
+    // Do not expand this exception to other public/private financial endpoints.
+    if (
+      billingPublic &&
+      ((req.method === 'GET' && requestPath === '/billing/plans') ||
+        (req.method === 'POST' && ['/billing/razorpay/webhook', '/billing/stripe/test/webhook'].includes(requestPath)))
+    )
+      return true;
+    // Already-created purchases keep their signed verification and owned receipt paths.
+    // The Billing service rechecks payer/firm/role permission and provider proof.
+    if (
+      user &&
+      ((req.method === 'POST' && requestPath === '/billing/verify') ||
+        (['GET', 'HEAD'].includes(req.method) && /^\/billing\/payments\/[^/]+\/invoice$/.test(requestPath)))
+    )
+      return true;
+    // Work/Tools needs only the current firm's plan locks, never its financial history.
+    if (
+      ((req.method === 'GET' && requestPath === '/broker/billing/access') || (req.method === 'POST' && requestPath === '/broker/billing/access-requests')) &&
+      user?.orgId &&
+      ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user.role)
+    ) {
+      await this.modules.assertPath('/broker/billing', 'BROKER_ADMIN');
+      return true;
+    }
     if (user?.role === 'BROKER_AGENT') {
       const route = String(req.route?.path ?? requestPath)
         .replace(/^\/api(?=\/|$)/i, '')
@@ -25,6 +51,11 @@ export class ModuleGuard implements CanActivate {
       const permission = delegatedEndpoint(route, req.method, req.body);
       if (permission?.actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(permission.module, 'export')))
         throw new ForbiddenException('Export requires an explicit grant from your Broker Admin');
+    }
+    if (requestPath.startsWith('/broker/billing') && requestPath !== '/broker/billing/access' && user?.rolePermissions) {
+      const action = req.method === 'POST' ? (requestPath.endsWith('/cancel') ? 'edit' : 'create') : 'view';
+      if (!user.rolePermissions.includes('billing:view') || (action !== 'view' && !user.rolePermissions.includes(`billing:${action}`)))
+        throw new ForbiddenException('Billing permission is required');
     }
     // Authorized firm catalogue exposes only sector aggregates, independently of detail grants.
     if (

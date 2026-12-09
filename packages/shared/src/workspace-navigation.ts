@@ -29,6 +29,7 @@ export function nativeDashboardPath(web: string) {
     '/broker/visits': '/visits',
     '/broker/deals': '/deals',
     '/broker/invoices': '/invoices',
+    '/broker/billing': '/billing',
     '/broker/team/time-logging': '/time-logging',
     '/user/account/saved': '/(user)/saved',
     '/user/account/searches': '/(user)/saved',
@@ -119,6 +120,13 @@ export function brokerWorkspaceGroups(policies: ModulePolicies | undefined, role
       ],
     },
   ];
+  // Billing remains an Admin workflow and retains its native destination in free mode.
+  if (role === 'BROKER_ADMIN')
+    groups.push({
+      key: 'billing',
+      label: 'Plan & billing',
+      links: [{ label: 'Plan & billing', href: '/broker/billing', nativeHref: '/billing', module: 'billing', adminOnly: true }],
+    });
   const visible = groups
     .map((group) => ({
       ...group,

@@ -94,6 +94,20 @@ export class IntegrationTesterService {
         if (!res.ok) throw new Error(`Razorpay ${res.status}: ${((await res.json().catch(() => ({}))) as any)?.error?.description ?? 'invalid keys'}`);
         return `Razorpay keys valid (${String(v.keyId).startsWith('rzp_live') ? 'LIVE' : 'TEST'} mode)`;
       }
+      case 'stripe_test': {
+        if (!/^sk_test_[A-Za-z0-9_]{8,}$/.test(String(v.secretKey ?? '')) || !/^whsec_[A-Za-z0-9_]{8,}$/.test(String(v.webhookSecret ?? '')))
+          throw new BadRequestException('Valid Stripe test secret and webhook signing secret are required. Live charging is disabled.');
+        const response = await fetch('https://api.stripe.com/v1/balance', {
+          redirect: 'error',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000),
+          headers: { Authorization: `Bearer ${v.secretKey}`, 'Stripe-Version': '2026-11-18.endive' },
+        });
+        if (!response.ok) throw new Error(`Stripe test connection returned HTTP ${response.status}. Check test credentials.`);
+        const balance = await response.json();
+        if (balance?.object !== 'balance' || balance?.livemode !== false) throw new Error('Expected Stripe test balance. Live charging is disabled.');
+        return 'Stripe test balance reachable. No payment created or charged; webhook delivery still requires a signed test event.';
+      }
       case 'whatsapp':
       case 'whatsapp_platform': {
         const res = await fetch(`${GRAPH}/${v.phoneNumberId}?fields=display_phone_number,verified_name,quality_rating`, {

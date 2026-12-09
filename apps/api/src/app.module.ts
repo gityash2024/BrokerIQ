@@ -1,6 +1,7 @@
 import { MessagingModule } from './modules/messaging/messaging.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { FeatureGuard } from './common/guards/feature.guard';
+import { PlanGuard } from './common/guards/plan.guard';
 import { ModuleGuard } from './common/guards/module.guard';
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
@@ -107,6 +108,7 @@ import { isInternalCall } from './common/internal';
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: ModuleGuard },
     { provide: APP_GUARD, useClass: FeatureGuard },
+    { provide: APP_GUARD, useClass: PlanGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],
 })

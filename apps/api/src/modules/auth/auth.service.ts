@@ -332,6 +332,10 @@ export class AuthService implements OnApplicationBootstrap {
         },
       });
     }
+    if (granted?.trial && granted.periodEnd)
+      await tx.organizationTrial.create({
+        data: { organizationId: org.id, startsAt: new Date(), endsAt: granted.periodEnd, source: invite ? 'INVITED_SIGNUP' : 'PUBLIC_SIGNUP' },
+      });
     if (invite) await this.invites.consume(invite, org.id, tx);
     const plan = granted
       ? null
@@ -345,6 +349,12 @@ export class AuthService implements OnApplicationBootstrap {
           status: plan.trialDays > 0 ? 'TRIALING' : 'ACTIVE',
           trialEndsAt: plan.trialDays > 0 ? new Date(Date.now() + plan.trialDays * 86400_000) : null,
         },
+      });
+    }
+    if (plan && plan.trialDays > 0) {
+      const startsAt = new Date();
+      await tx.organizationTrial.create({
+        data: { organizationId: org.id, startsAt, endsAt: new Date(startsAt.valueOf() + plan.trialDays * 86400000), source: 'LEGACY_PLAN_SIGNUP' },
       });
     }
     await tx.user.update({

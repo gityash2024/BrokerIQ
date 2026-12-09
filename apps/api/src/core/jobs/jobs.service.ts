@@ -1,11 +1,22 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, Optional } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { Prisma, type Job } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { env } from '../../config/env';
 import { ModulesService } from '../features/modules.service';
+import { SettingsService } from '../settings/settings.service';
+import { SubscriptionAccessService } from '../usage/subscription-access.service';
+import { planIncludesModule } from '@brokeriq/shared';
 
 export type JobHandler = (payload: any, job: Job) => Promise<void>;
+
+/** Financial receipts, imports, capture, lead ingestion and existing visit work are excluded. */
+export function planLimitedJobModule(type: string): string | null {
+  if (type === 'campaign.batch') return 'campaigns';
+  if (type === 'social.post') return 'social_autopost';
+  if (/^cobroking\.(?:dispatch|broadcast|offer)(?:\.|$)/.test(type)) return 'cobroking';
+  return null;
+}
 
 const heavyJobTypes = [
   'import.extract',
@@ -44,7 +55,49 @@ export class JobsService implements OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly modules: ModulesService,
+    @Optional() private readonly settings?: SettingsService,
+    @Optional() private readonly access?: SubscriptionAccessService,
   ) {}
+
+  /** Resolve billing scope from the queued entity, never from a caller-supplied organization. */
+  private async assertJobPlan(job: Job) {
+    const module = planLimitedJobModule(job.type);
+    if (!module) return;
+    if (!this.settings || !this.access) throw new Error('Plan authorization is unavailable for this outbound job');
+    if (!(await this.modules.enabled('billing')) || (await this.settings.getAppConfig()).monetization.freeMode) return;
+    const payload = job.payload as Record<string, unknown>;
+    let orgId: string | null | undefined;
+    if (module === 'campaigns') {
+      if (typeof payload.campaignId !== 'string') throw new Error('Campaign dispatch requires an existing campaign');
+      const campaign = await this.prisma.campaign.findUnique({ where: { id: payload.campaignId }, select: { organizationId: true, status: true } });
+      // The original handler handles missing/cancelled work without sending.
+      if (!campaign || campaign.status !== 'RUNNING') return;
+      orgId = campaign.organizationId;
+    } else if (module === 'social_autopost') {
+      if (typeof payload.listingId !== 'string') throw new Error('Social publishing requires an existing listing');
+      const listing = await this.prisma.listing.findFirst({
+        where: { id: payload.listingId, deletedAt: null, status: 'ACTIVE' },
+        select: { organizationId: true },
+      });
+      if (!listing) return;
+      orgId = listing.organizationId;
+    } else {
+      if (typeof payload.requestId !== 'string') throw new Error('Co-broking dispatch requires an existing scoped request');
+      const request = await this.prisma.coBrokeRequest.findUnique({ where: { id: payload.requestId }, select: { ownerOrgId: true } });
+      if (!request) throw new Error('Co-broking dispatch request is no longer available');
+      orgId = request.ownerOrgId;
+    }
+    if (!orgId) throw new Error('Outbound dispatch requires a firm');
+    if (payload.orgId && payload.orgId !== orgId) throw new Error('Outbound dispatch firm does not match its source record');
+    if (!(await this.prisma.organization.findFirst({ where: { id: orgId, status: 'ACTIVE' }, select: { id: true } }))) {
+      // Campaigns already have their own cancellation transition for a suspended firm.
+      if (module === 'campaigns') return;
+      throw new Error('Firm is inactive or missing');
+    }
+    const effective = await this.access.resolve(orgId);
+    if (!planIncludesModule(effective.plan.code, module))
+      throw new Error(`PLAN_LIMIT_REACHED: upgrade the plan before retrying ${module} dispatch; existing records are retained`);
+  }
 
   register(type: string, handler: JobHandler) {
     this.handlers.set(type, handler);
@@ -122,6 +175,7 @@ export class JobsService implements OnModuleDestroy {
       await this.modules.assertPath(job.type, 'BROKER_ADMIN', 'job');
       const orgId = (job.payload as any)?.orgId;
       if (orgId && !(await this.prisma.organization.findFirst({ where: { id: orgId, status: 'ACTIVE' } }))) throw new Error('Firm is inactive or missing');
+      await this.assertJobPlan(job);
     } catch (error) {
       await this.prisma.job.updateMany({ where: owned, data: { status: 'FAILED', lastError: (error as Error).message, lockedAt: null } });
       return;

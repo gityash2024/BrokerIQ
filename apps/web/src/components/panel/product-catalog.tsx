@@ -3,6 +3,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, Blocks, Clock3, Search } from 'lucide-react';
 import { catalogModules } from '@brokeriq/shared';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { api, captureAccountContext, assertAccountContext, AccountScopeChangedError, errorMessage } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import { useConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth';
 import { Dialog } from '@/components/ui/dialog';
@@ -12,6 +16,32 @@ export function ProductCatalog() {
     [search, setSearch] = useState('');
   const { modules } = useConfig(),
     role = useAuth().user?.role ?? 'PUBLIC';
+  const { user: actor } = useAuth();
+  const { t } = useI18n();
+  const access = useQuery({
+    queryKey: ['plan-access', actor?.id, actor?.organizationId, role],
+    queryFn: () => api<{ lockedModules: { key: string; minimumPlan: string }[] }>('/broker/billing/access'),
+    enabled: open && ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(role) && modules?.billing?.state === 'ACTIVE',
+  });
+  const [requesting, setRequesting] = useState<string | null>(null);
+  const request = async (key: string) => {
+    const owner = captureAccountContext();
+    setRequesting(key);
+    try {
+      await api('/broker/billing/access-requests', { method: 'POST', body: { moduleKey: key }, ownerContext: owner });
+      assertAccountContext(owner);
+      toast.success(t('Request sent to your firm admin.'));
+    } catch (e) {
+      if (!(e instanceof AccountScopeChangedError)) toast.error(errorMessage(e));
+    } finally {
+      try {
+        assertAccountContext(owner);
+        setRequesting(null);
+      } catch {
+        /* The current account owns its request state. */
+      }
+    }
+  };
   const items = catalogModules(modules, role).filter((m) => `${m.name} ${m.description}`.toLowerCase().includes(search.toLowerCase()));
   const admin: Record<string, string> = {
     consumer: '/admin/listings',
@@ -96,6 +126,7 @@ export function ProductCatalog() {
                 .filter((item) => item.state === state)
                 .map((item) => {
                   const href = role === 'SUPER_ADMIN' ? admin[item.key] : role === 'USER' ? user[item.key] : item.href;
+                  const locked = access.data?.lockedModules.find((x) => x.key === item.key);
                   const content = (
                     <>
                       <div className="flex items-start justify-between gap-3">
@@ -113,14 +144,37 @@ export function ProductCatalog() {
                     </>
                   );
                   return state === 'ACTIVE' && href ? (
-                    <Link
-                      key={item.key}
-                      href={href}
-                      onClick={() => setOpen(false)}
-                      className="rounded-2xl border border-line p-4 transition hover:border-brand-400"
-                    >
-                      {content}
-                    </Link>
+                    <article key={item.key} className="rounded-2xl border border-line p-4 transition hover:border-brand-400">
+                      <Link href={href} onClick={() => setOpen(false)} className="block">
+                        {content}
+                      </Link>
+                      {locked && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-xs">
+                          <span className="text-muted">
+                            {t('Required plan')}: <b>{locked.minimumPlan}</b>
+                            <br />
+                            {t('Existing records remain available.')}
+                          </span>
+                          {role === 'BROKER_ADMIN' ? (
+                            <Link
+                              href="/broker/billing"
+                              onClick={() => setOpen(false)}
+                              className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-brand-700"
+                            >
+                              {t('View plans')}
+                            </Link>
+                          ) : (
+                            <button
+                              disabled={!!requesting}
+                              onClick={() => void request(item.key)}
+                              className="min-h-11 rounded-lg px-2 font-semibold text-brand-700 disabled:opacity-50"
+                            >
+                              {t('Request access')}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </article>
                   ) : (
                     <article key={item.key} aria-disabled="true" className="rounded-2xl border border-dashed border-line bg-surface/60 p-4">
                       {content}

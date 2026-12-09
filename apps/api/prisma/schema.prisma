@@ -424,84 +424,82 @@ enum TicketStatus {
 // ============================================================ Identity
 
 model User {
-  blockedReason       String?
+  blockedReason                   String?
   /**
    * Per-user limits set by BrokerIQ: post, chat, enquire, review, ai.
    */
-  restrictions        String[]
-  id                  String     @id @default(cuid())
-  name                String
-  email               String
-  phone               String?
-  passwordHash        String?
-  sessionVersion      Int        @default(0)
-  agentChatEnabled    Boolean    @default(true)
-  googleId            String?    @unique
-  avatarUrl           String?
-  role                Role       @default(USER)
-  delegatedPermissions String[] @default([])
-  status              UserStatus @default(ACTIVE)
-  emailVerified       Boolean    @default(false)
-  inviteEmailVerificationRequired Boolean @default(false)
-  locale              String     @default("en")
-  organizationId      String?
-  lastLoginAt         DateTime?
-  occupation          String?
-  employer            String?
-  workEmail           String?
-  workEmailVerifiedAt DateTime?
-  tenantVerifiedAt    DateTime?
+  restrictions                    String[]
+  id                              String     @id @default(cuid())
+  name                            String
+  email                           String
+  phone                           String?
+  passwordHash                    String?
+  sessionVersion                  Int        @default(0)
+  agentChatEnabled                Boolean    @default(true)
+  googleId                        String?    @unique
+  avatarUrl                       String?
+  role                            Role       @default(USER)
+  delegatedPermissions            String[]   @default([])
+  status                          UserStatus @default(ACTIVE)
+  emailVerified                   Boolean    @default(false)
+  inviteEmailVerificationRequired Boolean    @default(false)
+  locale                          String     @default("en")
+  organizationId                  String?
+  lastLoginAt                     DateTime?
+  occupation                      String?
+  employer                        String?
+  workEmail                       String?
+  workEmailVerifiedAt             DateTime?
+  tenantVerifiedAt                DateTime?
   /// Personal invite code (BrokerIQ "दोस्तों को बुलाएँ"); created on first use
-  referralCode        String?    @unique
-  referredById        String?
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @updatedAt
-  deletedAt           DateTime?
+  referralCode                    String?    @unique
+  referredById                    String?
+  createdAt                       DateTime   @default(now())
+  updatedAt                       DateTime   @updatedAt
+  deletedAt                       DateTime?
+
+  organization               Organization?               @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  refreshTokens              RefreshToken[]
+  loginVerifications         LoginVerification[]
+  pushTokens                 PushToken[]
+  listings                   Listing[]                   @relation("ListingPostedBy")
+  savedListings              SavedListing[]
+  recentViews                RecentView[]
+  savedSearches              SavedSearch[]
+  enquiries                  Enquiry[]                   @relation("EnquiryUser")
+  ownerEnquiries             Enquiry[]                   @relation("EnquiryOwner")
+  reviews                    Review[]
+  reports                    ListingReport[]
+  kycDocuments               KycDocument[]               @relation("KycUser")
+  inboxFolders               InboxFolder[]               @relation("PersonalInboxFolders")
+  inboxFolderEntries         InboxFolderEntry[]          @relation("PersonalInboxFolderEntries")
+  notifications              Notification[]
+  assignedLeads              Lead[]                      @relation("LeadAssignee")
+  followUps                  FollowUp[]                  @relation("FollowUpAssignee")
+  visits                     SiteVisit[]                 @relation("VisitAssignee")
+  activities                 Activity[]
+  deals                      Deal[]
+  sentMessages               Message[]
+  auditLogs                  AuditLog[]
+  blogPosts                  BlogPost[]
+  chats                      Conversation[]              @relation("ConversationUser")
+  shareLinks                 ShareLink[]
+  consents                   UserConsent[]
+  locations                  UserLocation[]
+  contacts                   UserContact[]
+  shifts                     AgentShift[]                @relation("UserShifts")
+  shiftLocations             ShiftLocation[]
+  inventoryCreated           InventoryItem[]             @relation("InventoryCreatedBy")
+  inventoryAssigned          InventoryItem[]             @relation("InventoryAssignedTo")
+  inventoryOwned             InventoryItem[]             @relation("InventoryOwner")
+  inventoryOwnerReports      InventoryOwnerReport[]
+  inventoryDetailAccess      InventoryDetailAccess[]     @relation("InventoryAccessAgent")
+  inventorySectorDelegations InventorySectorDelegation[]
 
   @@unique([email, role])
-
-  organization   Organization?   @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  refreshTokens  RefreshToken[]
-  loginVerifications LoginVerification[]
-  pushTokens     PushToken[]
-  listings       Listing[]       @relation("ListingPostedBy")
-  savedListings  SavedListing[]
-  recentViews    RecentView[]
-  savedSearches  SavedSearch[]
-  enquiries      Enquiry[]       @relation("EnquiryUser")
-  ownerEnquiries Enquiry[]       @relation("EnquiryOwner")
-  reviews        Review[]
-  reports        ListingReport[]
-  kycDocuments   KycDocument[]   @relation("KycUser")
-  inboxFolders InboxFolder[] @relation("PersonalInboxFolders")
-  inboxFolderEntries InboxFolderEntry[] @relation("PersonalInboxFolderEntries")
-  notifications  Notification[]
-  assignedLeads  Lead[]          @relation("LeadAssignee")
-  followUps      FollowUp[]      @relation("FollowUpAssignee")
-  visits         SiteVisit[]     @relation("VisitAssignee")
-  activities     Activity[]
-  deals          Deal[]
-  sentMessages   Message[]
-  auditLogs      AuditLog[]
-  blogPosts      BlogPost[]
-  chats          Conversation[]  @relation("ConversationUser")
-  shareLinks     ShareLink[]
-  consents       UserConsent[]
-  locations      UserLocation[]
-  contacts       UserContact[]
-  shifts         AgentShift[]    @relation("UserShifts")
-  shiftLocations ShiftLocation[]
-  inventoryCreated InventoryItem[] @relation("InventoryCreatedBy")
-  inventoryAssigned InventoryItem[] @relation("InventoryAssignedTo")
-  inventoryOwned InventoryItem[] @relation("InventoryOwner")
-  inventoryOwnerReports InventoryOwnerReport[]
-
   @@index([organizationId])
   @@index([role])
   @@index([referredById])
-  inventoryDetailAccess InventoryDetailAccess[] @relation("InventoryAccessAgent")
-  inventorySectorDelegations InventorySectorDelegation[]
-
 }
 
 // ============================================================ Consent-based data (visible to Super Admin only)
@@ -558,20 +556,20 @@ model UserContact {
 }
 
 model RefreshToken {
-  id        String    @id @default(cuid())
-  userId    String
-  sessionVersion Int  @default(0)
-  tokenHash String    @unique
-  previousTokenHash String? @unique
-  rotationExpiresAt DateTime?
-  rotationResponse String?
-  loginChallengeHash String? @unique
-  lastUsedAt DateTime @default(now())
-  expiresAt DateTime
-  revokedAt DateTime?
-  userAgent String?
-  ip        String?
-  createdAt DateTime  @default(now())
+  id                 String    @id @default(cuid())
+  userId             String
+  sessionVersion     Int       @default(0)
+  tokenHash          String    @unique
+  previousTokenHash  String?   @unique
+  rotationExpiresAt  DateTime?
+  rotationResponse   String?
+  loginChallengeHash String?   @unique
+  lastUsedAt         DateTime  @default(now())
+  expiresAt          DateTime
+  revokedAt          DateTime?
+  userAgent          String?
+  ip                 String?
+  createdAt          DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -607,7 +605,7 @@ model LoginVerification {
   resendAt       DateTime
   consumedAt     DateTime?
   createdAt      DateTime  @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([expiresAt])
@@ -641,52 +639,52 @@ model PushToken {
 
 model Organization {
   inventorySectorDelegations InventorySectorDelegation[]
-  blockedReason    String?
+  blockedReason              String?
   /**
    * Per-firm limits set by BrokerIQ: post, cobroking, campaigns, connectors, ai.
    */
-  restrictions     String[]
-  id               String             @id @default(cuid())
-  name             String
-  slug             String             @unique
-  status           OrgStatus          @default(ACTIVE)
-  logoUrl          String?
-  coverUrl         String?
-  about            String?
-  phone            String?
-  whatsapp         String?
-  email            String?
-  address          String?
-  website          String?
-  reraNumber       String?
-  gstNumber        String?
-  experienceYears  Int?
-  verification     VerificationStatus @default(UNVERIFIED)
-  onboarded        Boolean            @default(false)
-  webhookKey       String             @unique @default(cuid())
-  rating           Float              @default(0)
-  reviewCount      Int                @default(0)
-  businessHours    Json?
-  roundRobinCursor Int                @default(0)
-  referredByOrgId  String?
-  brokerInviteId   String?
-  upiId            String?
-  upiName          String?
-  invoicePrefix    String?
-  invoiceSeq       Int                @default(0)
-  weeklyReport     Boolean            @default(true)
-  responseMinutes  Int?
-  responseRate     Float?
-  rankScore        Float              @default(0)
-  rankUpdatedAt    DateTime?
+  restrictions               String[]
+  id                         String                      @id @default(cuid())
+  name                       String
+  slug                       String                      @unique
+  status                     OrgStatus                   @default(ACTIVE)
+  logoUrl                    String?
+  coverUrl                   String?
+  about                      String?
+  phone                      String?
+  whatsapp                   String?
+  email                      String?
+  address                    String?
+  website                    String?
+  reraNumber                 String?
+  gstNumber                  String?
+  experienceYears            Int?
+  verification               VerificationStatus          @default(UNVERIFIED)
+  onboarded                  Boolean                     @default(false)
+  webhookKey                 String                      @unique @default(cuid())
+  rating                     Float                       @default(0)
+  reviewCount                Int                         @default(0)
+  businessHours              Json?
+  roundRobinCursor           Int                         @default(0)
+  referredByOrgId            String?
+  brokerInviteId             String?
+  upiId                      String?
+  upiName                    String?
+  invoicePrefix              String?
+  invoiceSeq                 Int                         @default(0)
+  weeklyReport               Boolean                     @default(true)
+  responseMinutes            Int?
+  responseRate               Float?
+  rankScore                  Float                       @default(0)
+  rankUpdatedAt              DateTime?
   /// Visit booking slots: { days: number[] (0=Sun), start: "10:00", end: "19:00", slotMinutes: 60, maxPerSlot: 2 }
-  visitSlots       Json?
+  visitSlots                 Json?
   /// Listing photo branding: { watermark: bool, text?: string, position: 'br'|'bl'|'tr'|'tl'|'center', opacity: 0.1–0.9, enhance: bool }
-  photoBranding    Json?
+  photoBranding              Json?
   /// Post new listings to the firm's own Facebook Page / Instagram (needs the meta_pages integration)
-  socialAutoPost   Boolean            @default(false)
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  socialAutoPost             Boolean                     @default(false)
+  createdAt                  DateTime                    @default(now())
+  updatedAt                  DateTime                    @updatedAt
 
   referredBy           Organization?      @relation("OrgReferrals", fields: [referredByOrgId], references: [id], onDelete: SetNull)
   referrals            Organization[]     @relation("OrgReferrals")
@@ -716,6 +714,8 @@ model Organization {
   conversations        Conversation[]
   templates            WhatsAppTemplate[]
   subscription         Subscription?
+  planGrants           PlanGrant[]
+  trialClaim           OrganizationTrial?
   payments             Payment[]
   usage                UsageCounter[]
   kycDocuments         KycDocument[]
@@ -730,17 +730,17 @@ model Organization {
 }
 
 model Invite {
-  id             String    @id @default(cuid())
-  organizationId String
-  email          String
-  name           String
-  role           Role      @default(BROKER_AGENT)
-  delegatedPermissions String[] @default([])
-  tokenHash      String    @unique
-  expiresAt      DateTime
-  acceptedAt     DateTime?
-  invitedById    String?
-  createdAt      DateTime  @default(now())
+  id                   String    @id @default(cuid())
+  organizationId       String
+  email                String
+  name                 String
+  role                 Role      @default(BROKER_AGENT)
+  delegatedPermissions String[]  @default([])
+  tokenHash            String    @unique
+  expiresAt            DateTime
+  acceptedAt           DateTime?
+  invitedById          String?
+  createdAt            DateTime  @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -779,15 +779,15 @@ enum ShiftStatus {
 }
 
 model AgentShift {
-  id               String          @id @default(cuid())
+  id               String      @id @default(cuid())
   userId           String
   organizationId   String
-  punchInAt        DateTime        @default(now())
+  punchInAt        DateTime    @default(now())
   punchOutAt       DateTime?
-  status           ShiftStatus     @default(ACTIVE)
+  status           ShiftStatus @default(ACTIVE)
   pauseReason      String?
   pausedAt         DateTime?
-  totalMinutes     Int             @default(0)
+  totalMinutes     Int         @default(0)
   punchInLat       Float?
   punchInLng       Float?
   punchInAccuracy  Float?
@@ -796,13 +796,13 @@ model AgentShift {
   punchOutLng      Float?
   punchOutAccuracy Float?
   punchOutAddress  String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
-  user             User            @relation("UserShifts", fields: [userId], references: [id], onDelete: Cascade)
-  organization     Organization    @relation("OrgShifts", fields: [organizationId], references: [id], onDelete: Cascade)
-  locations        ShiftLocation[]
-  intervals        ShiftInterval[]
+  user         User            @relation("UserShifts", fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization    @relation("OrgShifts", fields: [organizationId], references: [id], onDelete: Cascade)
+  locations    ShiftLocation[]
+  intervals    ShiftInterval[]
 
   @@index([userId, punchInAt])
   @@index([organizationId, punchInAt])
@@ -811,20 +811,20 @@ model AgentShift {
 }
 
 model ShiftLocation {
-  id         String     @id @default(cuid())
+  id         String   @id @default(cuid())
   shiftId    String
   userId     String
   latitude   Float
   longitude  Float
   accuracy   Float?
   address    String?
-  source     String     @default("MOBILE")
-  capturedAt DateTime   @default(now())
-  receivedAt DateTime   @default(now())
+  source     String   @default("MOBILE")
+  capturedAt DateTime @default(now())
+  receivedAt DateTime @default(now())
   eventId    String?
 
-  shift      AgentShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shift AgentShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventId])
   @@index([shiftId, capturedAt])
@@ -832,14 +832,14 @@ model ShiftLocation {
 }
 
 model ShiftInterval {
-  id        String     @id @default(cuid())
+  id        String    @id @default(cuid())
   shiftId   String
-  startTime DateTime   @default(now())
+  startTime DateTime  @default(now())
   endTime   DateTime?
-  status    String     @default("ACTIVE") // ACTIVE | PAUSED
+  status    String    @default("ACTIVE") // ACTIVE | PAUSED
   reason    String?
 
-  shift     AgentShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  shift AgentShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
 
   @@index([shiftId, startTime])
 }
@@ -934,88 +934,88 @@ model Amenity {
 // ============================================================ Marketplace
 
 model Listing {
-  propertyCode String @unique @default(dbgenerated("brokeriq_next_property_code()"))
-  reviewRequiredRole String? @default("SUPER_ADMIN")
-  inventoryOrigin InventoryItem? @relation("InventoryPublicListing")
-  blockedReason     String?
-  blockedAt         DateTime?
-  blockedById       String?
-  statusBeforeBlock ListingStatus?
-  id                String            @id @default(cuid())
-  refNo             Int               @unique @default(autoincrement())
-  slug              String            @unique
-  purpose           ListingPurpose
-  category          PropertyCategory
-  propertyType      PropertyType
-  status            ListingStatus     @default(DRAFT)
-  title             String
-  description       String?
-  localityId        String
-  projectId         String?
-  societyName       String?
-  address           String?
-  latitude          Float?
-  longitude         Float?
-  price             Float
-  pricePerSqft      Float?
-  maintenance       Float?
-  securityDeposit   Float?
-  brokerageType     BrokerageType?
-  brokerageAmount   Float?
-  priceNegotiable   Boolean           @default(false)
-  bedrooms          Int?
-  bathrooms         Int?
-  balconies         Int?
-  carpetArea        Float?
-  builtUpArea       Float?
-  superArea         Float?
-  plotArea          Float?
-  floor             Int?
-  totalFloors       Int?
-  furnishing        Furnishing?
-  possession        PossessionStatus?
-  possessionDate    DateTime?
-  ageYears          Int?
-  facing            Facing?
-  parking           Int?
-  availableFrom     DateTime?
-  preferredTenants  String[]
-  amenities         String[]
-  reraNumber        String?
-  videoUrl          String?
-  floorPlanUrl      String?
-  coverUrl          String?
-  contactName       String?
-  contactPhone      String?
-  postedByType      PostedByType
-  postedById        String
-  organizationId    String?
-  isVerified        Boolean           @default(false)
-  isFeatured        Boolean           @default(false)
-  featuredUntil     DateTime?
-  coBroking         Boolean           @default(false)
-  coBrokingSharePct Float?
+  propertyCode       String            @unique @default(dbgenerated("brokeriq_next_property_code()"))
+  reviewRequiredRole String?           @default("SUPER_ADMIN")
+  inventoryOrigin    InventoryItem?    @relation("InventoryPublicListing")
+  blockedReason      String?
+  blockedAt          DateTime?
+  blockedById        String?
+  statusBeforeBlock  ListingStatus?
+  id                 String            @id @default(cuid())
+  refNo              Int               @unique @default(autoincrement())
+  slug               String            @unique
+  purpose            ListingPurpose
+  category           PropertyCategory
+  propertyType       PropertyType
+  status             ListingStatus     @default(DRAFT)
+  title              String
+  description        String?
+  localityId         String
+  projectId          String?
+  societyName        String?
+  address            String?
+  latitude           Float?
+  longitude          Float?
+  price              Float
+  pricePerSqft       Float?
+  maintenance        Float?
+  securityDeposit    Float?
+  brokerageType      BrokerageType?
+  brokerageAmount    Float?
+  priceNegotiable    Boolean           @default(false)
+  bedrooms           Int?
+  bathrooms          Int?
+  balconies          Int?
+  carpetArea         Float?
+  builtUpArea        Float?
+  superArea          Float?
+  plotArea           Float?
+  floor              Int?
+  totalFloors        Int?
+  furnishing         Furnishing?
+  possession         PossessionStatus?
+  possessionDate     DateTime?
+  ageYears           Int?
+  facing             Facing?
+  parking            Int?
+  availableFrom      DateTime?
+  preferredTenants   String[]
+  amenities          String[]
+  reraNumber         String?
+  videoUrl           String?
+  floorPlanUrl       String?
+  coverUrl           String?
+  contactName        String?
+  contactPhone       String?
+  postedByType       PostedByType
+  postedById         String
+  organizationId     String?
+  isVerified         Boolean           @default(false)
+  isFeatured         Boolean           @default(false)
+  featuredUntil      DateTime?
+  coBroking          Boolean           @default(false)
+  coBrokingSharePct  Float?
   /// Denormalised broker rank (Organization.rankScore) used by search relevance; 0 for owner listings.
-  rankBoost         Float             @default(0)
-  visitVerifiedAt   DateTime?
-  visitVerifiedById String?
-  tokenReceivedAt   DateTime?
+  rankBoost          Float             @default(0)
+  visitVerifiedAt    DateTime?
+  visitVerifiedById  String?
+  tokenReceivedAt    DateTime?
   /// PG / co-living details
-  pgSharing         String[]
-  pgGender          String?
-  pgFood            String?
-  pgRules           String[]
-  ownerId           String?
-  views             Int               @default(0)
-  enquiryCount      Int               @default(0)
-  shortlistCount    Int               @default(0)
-  rejectionReason   String?
-  moderationFlags   String[]
-  publishedAt       DateTime?
-  expiresAt         DateTime?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  deletedAt         DateTime?
+  pgSharing          String[]
+  pgGender           String?
+  pgFood             String?
+  pgRules            String[]
+  ownerId            String?
+  views              Int               @default(0)
+  enquiryCount       Int               @default(0)
+  shortlistCount     Int               @default(0)
+  rejectionReason    String?
+  moderationFlags    String[]
+  publishedAt        DateTime?
+  expiresAt          DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  deletedAt          DateTime?
 
   locality           Locality                   @relation(fields: [localityId], references: [id])
   project            Project?                   @relation(fields: [projectId], references: [id], onDelete: SetNull)
@@ -1167,43 +1167,43 @@ model ListingReport {
 // ============================================================ CRM
 
 model Lead {
-  id                String           @id @default(cuid())
-  reference         String           @unique @default(dbgenerated("('LEAD-'::text || (nextval('lead_reference_seq'::regclass))::text)"))
-  organizationId    String
-  name              String
-  phone             String
-  alternatePhone    String?
-  email             String?
-  source            LeadSource       @default(MANUAL)
-  sourceRef         String?
-  sourceDetail      String?
-  stage             LeadStage        @default(NEW)
-  temperature       LeadTemperature?
-  score             Int              @default(0)
+  id                   String           @id @default(cuid())
+  reference            String           @unique @default(dbgenerated("('LEAD-'::text || (nextval('lead_reference_seq'::regclass))::text)"))
+  organizationId       String
+  name                 String
+  phone                String
+  alternatePhone       String?
+  email                String?
+  source               LeadSource       @default(MANUAL)
+  sourceRef            String?
+  sourceDetail         String?
+  stage                LeadStage        @default(NEW)
+  temperature          LeadTemperature?
+  score                Int              @default(0)
   /// Why the score is what it is (shown on the lead), e.g. "Budget match", "Replied on WhatsApp"
-  scoreReasons      String[]
-  scoredAt          DateTime?
+  scoreReasons         String[]
+  scoredAt             DateTime?
   /// true once a person set HOT/WARM/COLD by hand — automatic scoring then leaves temperature alone
-  temperatureManual Boolean          @default(false)
+  temperatureManual    Boolean          @default(false)
   /// Lead said STOP (WhatsApp) or unsubscribed (email): no more campaign messages
-  optedOutAt        DateTime?
-  assignedToId      String?
-  assignmentId      String?
+  optedOutAt           DateTime?
+  assignedToId         String?
+  assignmentId         String?
   assignmentAcceptedAt DateTime?
-  listingId         String?
-  tags              String[]
-  notes             String?
-  lostReason        String?
-  aiSummary         String?
-  lastActivityAt    DateTime?
-  nextFollowUpAt    DateTime?
-  stageChangedAt    DateTime         @default(now())
-  firstResponseAt   DateTime?
-  repeatCount       Int              @default(0)
-  rawPayload        Json?
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
-  deletedAt         DateTime?
+  listingId            String?
+  tags                 String[]
+  notes                String?
+  lostReason           String?
+  aiSummary            String?
+  lastActivityAt       DateTime?
+  nextFollowUpAt       DateTime?
+  stageChangedAt       DateTime         @default(now())
+  firstResponseAt      DateTime?
+  repeatCount          Int              @default(0)
+  rawPayload           Json?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  deletedAt            DateTime?
 
   organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   assignedTo         User?               @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
@@ -1267,20 +1267,20 @@ model Activity {
 
 model FollowUp {
   clientMutationId String?
-  requestHash String?
-  id             String         @id @default(cuid())
-  organizationId String
-  leadId         String
-  assignedToId   String?
-  createdById    String?
-  type           FollowUpType   @default(CALL)
-  dueAt          DateTime
-  note           String?
-  status         FollowUpStatus @default(PENDING)
-  completedAt    DateTime?
-  reminderSentAt DateTime?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  requestHash      String?
+  id               String         @id @default(cuid())
+  organizationId   String
+  leadId           String
+  assignedToId     String?
+  createdById      String?
+  type             FollowUpType   @default(CALL)
+  dueAt            DateTime
+  note             String?
+  status           FollowUpStatus @default(PENDING)
+  completedAt      DateTime?
+  reminderSentAt   DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
@@ -1321,11 +1321,11 @@ model SiteVisit {
   createdAt            DateTime    @default(now())
   updatedAt            DateTime    @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
   inventory    InventoryItem? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
-  listing      Listing?     @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  assignedTo   User?        @relation("VisitAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  listing      Listing?       @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  assignedTo   User?          @relation("VisitAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, clientMutationId])
   @@index([inventoryId])
@@ -1334,27 +1334,27 @@ model SiteVisit {
 }
 
 model Deal {
-  privacyInventoryIds String[] @default([])
-  inventoryId        String?
-  inventory          InventoryItem? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
-  documents          DealDocument[]
-  id                 String     @id @default(cuid())
-  organizationId     String
-  leadId             String
-  listingId          String?
-  agentId            String?
-  title              String
-  dealValue          Float
-  commissionPct      Float?
-  commissionAmount   Float?
-  agentSharePct      Float?
-  commissionReceived Float      @default(0)
-  status             DealStatus @default(OPEN)
-  closedAt           DateTime?
-  notes              String?
-  coBrokeRequestId   String?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  privacyInventoryIds String[]       @default([])
+  inventoryId         String?
+  inventory           InventoryItem? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
+  documents           DealDocument[]
+  id                  String         @id @default(cuid())
+  organizationId      String
+  leadId              String
+  listingId           String?
+  agentId             String?
+  title               String
+  dealValue           Float
+  commissionPct       Float?
+  commissionAmount    Float?
+  agentSharePct       Float?
+  commissionReceived  Float          @default(0)
+  status              DealStatus     @default(OPEN)
+  closedAt            DateTime?
+  notes               String?
+  coBrokeRequestId    String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   lead           Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
@@ -1370,21 +1370,22 @@ model Deal {
 
 /// Immutable private versions. The original property scope survives relinking the Deal.
 model DealDocument {
-  id String @id @default(cuid())
-  dealId String
-  documentId String
-  version Int
-  title String
-  documentKey String @unique
-  contentType String
-  bytes Int
-  sha256 String
+  id                String   @id @default(cuid())
+  dealId            String
+  documentId        String
+  version           Int
+  title             String
+  documentKey       String   @unique
+  contentType       String
+  bytes             Int
+  sha256            String
   inventoryScopeIds String[] @default([])
-  createdById String
-  supersedesId String?
-  idempotencyKey String
-  createdAt DateTime @default(now())
-  deal Deal @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  createdById       String
+  supersedesId      String?
+  idempotencyKey    String
+  createdAt         DateTime @default(now())
+  deal              Deal     @relation(fields: [dealId], references: [id], onDelete: Restrict)
+
   @@unique([dealId, documentId, version])
   @@unique([dealId, idempotencyKey])
   @@index([dealId, createdAt, id])
@@ -1410,36 +1411,37 @@ model ShareLink {
 // ============================================================ Messaging
 
 model Conversation {
-  id             String    @id @default(cuid())
-  organizationId String?
-  channel        Channel
-  contactKey     String
-  contactName    String?
-  contactPhone   String?
-  leadId         String?
-  userId         String?
-  lastMessageAt  DateTime?
-  lastInboundAt  DateTime?
+  id              String    @id @default(cuid())
+  organizationId  String?
+  channel         Channel
+  contactKey      String
+  contactName     String?
+  contactPhone    String?
+  leadId          String?
+  userId          String?
+  lastMessageAt   DateTime?
+  lastInboundAt   DateTime?
   lastEmailSyncAt DateTime?
   emailSyncCursor String?
-  emailSyncError String?
-  lastPreview    String?
-  unreadCount    Int       @default(0)
+  emailSyncError  String?
+  lastPreview     String?
+  unreadCount     Int       @default(0)
   /// Set by an admin after a report: nobody can post in this chat any more
-  blockedAt      DateTime?
-  blockedReason  String?
-  createdAt      DateTime  @default(now())
+  blockedAt       DateTime?
+  blockedReason   String?
+  createdAt       DateTime  @default(now())
 
-  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  lead         Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  user         User?         @relation("ConversationUser", fields: [userId], references: [id], onDelete: SetNull)
-  messages     Message[]
+  organization  Organization?      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead          Lead?              @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  user          User?              @relation("ConversationUser", fields: [userId], references: [id], onDelete: SetNull)
+  messages      Message[]
   folderEntries InboxFolderEntry[]
 
   @@unique([organizationId, channel, contactKey])
   @@index([organizationId, lastMessageAt])
   @@index([channel, lastEmailSyncAt])
 }
+
 model InboxFolder {
   id             String             @id @default(cuid())
   userId         String
@@ -1474,22 +1476,22 @@ model InboxFolderEntry {
 }
 
 model Message {
-  id             String           @id @default(cuid())
-  conversationId String
-  direction      MessageDirection
-  type           MessageType      @default(TEXT)
-  body           String?
-  mediaUrl       String?
-  templateName   String?
-  meta           Json?
-  status         MessageStatus    @default(QUEUED)
-  externalId     String?          @unique
-  requestKey     String?          @unique
+  id              String           @id @default(cuid())
+  conversationId  String
+  direction       MessageDirection
+  type            MessageType      @default(TEXT)
+  body            String?
+  mediaUrl        String?
+  templateName    String?
+  meta            Json?
+  status          MessageStatus    @default(QUEUED)
+  externalId      String?          @unique
+  requestKey      String?          @unique
   providerBatchId String?
   providerEventAt DateTime?
-  error          String?
-  senderUserId   String?
-  createdAt      DateTime         @default(now())
+  error           String?
+  senderUserId    String?
+  createdAt       DateTime         @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User?        @relation(fields: [senderUserId], references: [id], onDelete: SetNull)
@@ -1580,21 +1582,21 @@ model BrokerInvite {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  createdByOrg Organization?  @relation("BrokerInvitesCreated", fields: [createdByOrgId], references: [id], onDelete: SetNull)
-  orgs         Organization[] @relation("BrokerInviteOrgs")
+  createdByOrg Organization?          @relation("BrokerInvitesCreated", fields: [createdByOrgId], references: [id], onDelete: SetNull)
+  orgs         Organization[]         @relation("BrokerInviteOrgs")
   deliveries   BrokerInviteDelivery[]
 
-  @@index([createdByOrgId])
   @@unique([createdById, creationKey])
+  @@index([createdByOrgId])
 }
 
 model BrokerInviteDelivery {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   inviteId       String
   requestedById  String
   idempotencyKey String
-  status         String   @default("SENDING")
-  requestedAt    DateTime @default(now())
+  status         String    @default("SENDING")
+  requestedAt    DateTime  @default(now())
   completedAt    DateTime?
   errorCode      String?
 
@@ -1737,6 +1739,51 @@ model Plan {
   updatedAt    DateTime @updatedAt
 
   subscriptions Subscription[]
+  grants        PlanGrant[]
+}
+
+/// Separate overlays: paid/provider events never mutate an Admin grant.
+model PlanGrant {
+  id             String    @id @default(cuid())
+  organizationId String
+  planId         String
+  startsAt       DateTime
+  endsAt         DateTime
+  source         String    @default("MANUAL")
+  reason         String
+  createdById    String?
+  requestKey     String?
+  revision       Int       @default(1)
+  revokedAt      DateTime?
+  revokedById    String?
+  revokeReason   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan         @relation(fields: [planId], references: [id])
+
+  @@unique([organizationId, requestKey])
+  @@index([organizationId, startsAt, endsAt])
+}
+
+/// One claim per firm, retained after a paid plan replaces the trial.
+model OrganizationTrial {
+  organizationId String   @id
+  startsAt       DateTime
+  endsAt         DateTime
+  source         String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model BillingActivation {
+  id          String    @id
+  activatedAt DateTime  @default(now())
+  cutoffAt    DateTime
+  actorId     String
+  completedAt DateTime?
 }
 
 model Subscription {
@@ -1757,26 +1804,31 @@ model Subscription {
 }
 
 model Payment {
-  id                String         @id @default(cuid())
-  organizationId    String?
-  userId            String?
-  purpose           PaymentPurpose
-  planId            String?
-  billingCycle      BillingCycle?
-  listingId         String?
-  amount            Int
-  currency          String         @default("INR")
-  status            PaymentStatus  @default(CREATED)
-  razorpayOrderId   String?        @unique
-  razorpayPaymentId String?
-  invoiceNumber     String?        @unique
-  couponCode        String?
-  meta              Json?
-  paidAt            DateTime?
-  createdAt         DateTime       @default(now())
+  id                      String         @id @default(cuid())
+  organizationId          String?
+  userId                  String?
+  purpose                 PaymentPurpose
+  planId                  String?
+  billingCycle            BillingCycle?
+  listingId               String?
+  amount                  Int
+  currency                String         @default("INR")
+  status                  PaymentStatus  @default(CREATED)
+  provider                String         @default("RAZORPAY")
+  checkoutKey             String?
+  stripeCheckoutSessionId String?        @unique
+  stripePaymentIntentId   String?
+  razorpayOrderId         String?        @unique
+  razorpayPaymentId       String?
+  invoiceNumber           String?        @unique
+  couponCode              String?
+  meta                    Json?
+  paidAt                  DateTime?
+  createdAt               DateTime       @default(now())
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
+  @@unique([organizationId, checkoutKey])
   @@index([organizationId, createdAt])
   @@index([status])
 }
@@ -2180,8 +2232,8 @@ model ClientInvoice {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  deal         Deal?        @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal         Deal?                  @relation(fields: [dealId], references: [id], onDelete: SetNull)
   payments     ClientInvoicePayment[]
 
   @@unique([organizationId, number])
@@ -2416,22 +2468,22 @@ enum ErrorSource {
  * Grouped runtime errors (API 5xx, web/app crashes). Same fingerprint = same row with a counter.
  */
 model ErrorLog {
-  classification String @default("FIRST_PARTY")
-  id          String      @id @default(cuid())
-  fingerprint String      @unique
-  source      ErrorSource
-  message     String
-  stack       String?
-  route       String?
-  method      String?
-  userId      String?
-  appVersion  String?
-  userAgent   String?
-  count       Int         @default(1)
-  firstSeenAt DateTime    @default(now())
-  lastSeenAt  DateTime    @default(now())
-  alertedAt   DateTime?
-  resolvedAt  DateTime?
+  classification String      @default("FIRST_PARTY")
+  id             String      @id @default(cuid())
+  fingerprint    String      @unique
+  source         ErrorSource
+  message        String
+  stack          String?
+  route          String?
+  method         String?
+  userId         String?
+  appVersion     String?
+  userAgent      String?
+  count          Int         @default(1)
+  firstSeenAt    DateTime    @default(now())
+  lastSeenAt     DateTime    @default(now())
+  alertedAt      DateTime?
+  resolvedAt     DateTime?
 
   @@index([resolvedAt, lastSeenAt])
 }
@@ -2660,84 +2712,90 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
-  deals Deal[]
-  privacyRevision Int @default(1)
-  halfMedia InventoryHalfMedia[]
-  propertyCode String @unique @default(dbgenerated("brokeriq_next_property_code()"))
-  publicationHash    String?
-  convertedRequirement BrokerRequirement? @relation("RequirementConversion")
-  visits             SiteVisit[]
-  id                 String    @id @default(cuid())
-  organizationId     String
-  createdById        String?
-  assignedToId       String?
-  ownerUserId        String?
-  date               DateTime  @default(now())
-  sector             String?
-  localityId         String?
-  houseNo            String?
-  ownerName          String?
-  ownerPhone         String?
-  propertyType       String?
-  purpose            String?   // RENT | SALE; null when absent in the source
-  bhk                Int?
-  floor              String?
-  furnishing         String?   // UNFURNISHED | SEMI_FURNISHED | FULLY_FURNISHED
-  rent               Float?
-  securityDeposit    Float?
-  brokerage          String?
-  tenantPreference   String?
-  amenities          String[]  @default([])
-  notes              String?
-  status             String    @default("DRAFT") // DRAFT | ACTIVE | RENTED
-  pageNo             Int?
-  category           String?
-  address            String?
-  unitLabel          String?
-  roomKind           String?   // BHK | RK | STUDIO, never inferred from a phone number
-  area               Decimal?  @db.Decimal(18, 4)
-  areaUnit           String?   // SQ_FT | SQ_YD | SQ_M | ACRE | HECTARE
-  monthlyRent        Decimal?  @db.Decimal(18, 2)
-  totalSalePrice     Decimal?  @db.Decimal(18, 2)
-  ratePerArea        Decimal?  @db.Decimal(18, 2)
-  rateAreaUnit       String?
-  availability       String    @default("UNKNOWN")
-  availabilityAt     DateTime?
-  availableSince     String?   // Local calendar date (YYYY-MM-DD) for the current availability period
-  verificationStatus String    @default("NEEDS_REVIEW")
-  surveyNoAnswerAt   DateTime?
-  surveyReopenedAt   DateTime?
-  sourceType         String    @default("MANUAL")
-  sourceEntryId      String?
-  sourceUnitKey      String?
-  directionsUrl      String?
-  directoryMonth     String?
-  customFolderId     String?
-  details            Json      @default("{}")
-  connectSurveyFields Json     @default("{}")
-  photoUrls          String[]  @default([])
-  agentCoverPhotoUrl String?
-  videoUrls          String[]  @default([])
-  price              Decimal?  @db.Decimal(18, 2)
-  ratePerSqft        Decimal?  @db.Decimal(18, 4)
-  revision           Int       @default(1)
-  clientMutationId   String?
-  deletedAt          DateTime?
-  isPublished        Boolean   @default(false)
-  publishedListingId String? @unique
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  deals                Deal[]
+  privacyRevision      Int                  @default(1)
+  halfMedia            InventoryHalfMedia[]
+  propertyCode         String               @unique @default(dbgenerated("brokeriq_next_property_code()"))
+  publicationHash      String?
+  convertedRequirement BrokerRequirement?   @relation("RequirementConversion")
+  visits               SiteVisit[]
+  id                   String               @id @default(cuid())
+  organizationId       String
+  createdById          String?
+  assignedToId         String?
+  ownerUserId          String?
+  date                 DateTime             @default(now())
+  sector               String?
+  localityId           String?
+  houseNo              String?
+  ownerName            String?
+  ownerPhone           String?
+  propertyType         String?
+  purpose              String? // RENT | SALE; null when absent in the source
+  bhk                  Int?
+  floor                String?
+  furnishing           String? // UNFURNISHED | SEMI_FURNISHED | FULLY_FURNISHED
+  rent                 Float?
+  securityDeposit      Float?
+  brokerage            String?
+  tenantPreference     String?
+  amenities            String[]             @default([])
+  notes                String?
+  status               String               @default("DRAFT") // DRAFT | ACTIVE | RENTED
+  pageNo               Int?
+  category             String?
+  address              String?
+  unitLabel            String?
+  roomKind             String? // BHK | RK | STUDIO, never inferred from a phone number
+  area                 Decimal?             @db.Decimal(18, 4)
+  areaUnit             String? // SQ_FT | SQ_YD | SQ_M | ACRE | HECTARE
+  monthlyRent          Decimal?             @db.Decimal(18, 2)
+  totalSalePrice       Decimal?             @db.Decimal(18, 2)
+  ratePerArea          Decimal?             @db.Decimal(18, 2)
+  rateAreaUnit         String?
+  availability         String               @default("UNKNOWN")
+  availabilityAt       DateTime?
+  availableSince       String? // Local calendar date (YYYY-MM-DD) for the current availability period
+  verificationStatus   String               @default("NEEDS_REVIEW")
+  surveyNoAnswerAt     DateTime?
+  surveyReopenedAt     DateTime?
+  sourceType           String               @default("MANUAL")
+  sourceEntryId        String?
+  sourceUnitKey        String?
+  directionsUrl        String?
+  directoryMonth       String?
+  customFolderId       String?
+  details              Json                 @default("{}")
+  connectSurveyFields  Json                 @default("{}")
+  photoUrls            String[]             @default([])
+  agentCoverPhotoUrl   String?
+  videoUrls            String[]             @default([])
+  price                Decimal?             @db.Decimal(18, 2)
+  ratePerSqft          Decimal?             @db.Decimal(18, 4)
+  revision             Int                  @default(1)
+  clientMutationId     String?
+  deletedAt            DateTime?
+  isPublished          Boolean              @default(false)
+  publishedListingId   String?              @unique
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    User?        @relation("InventoryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   assignedTo   User?        @relation("InventoryAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
 
-  ownerUser    User?        @relation("InventoryOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  ownerUser    User?                  @relation("InventoryOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   ownerReports InventoryOwnerReport[]
 
-  publishedListing Listing? @relation("InventoryPublicListing", fields:[publishedListingId], references:[id], onDelete:SetNull)
-  contacts InventoryContact[]
-  sourceEntry SourceEntry? @relation(fields: [sourceEntryId], references: [id], onDelete: Restrict)
+  publishedListing Listing?                    @relation("InventoryPublicListing", fields: [publishedListingId], references: [id], onDelete: SetNull)
+  contacts         InventoryContact[]
+  sourceEntry      SourceEntry?                @relation(fields: [sourceEntryId], references: [id], onDelete: Restrict)
+  detailAccess     InventoryDetailAccess[]
+  sectorAccess     InventorySectorAccessItem[]
+  photoGallery     InventoryPhotoGallery?
+  mediaGalleries   InventoryMediaGallery[]
+  customFolder     InventoryFolderDefinition?  @relation(fields: [customFolderId], references: [id], onDelete: SetNull)
+
   @@unique([sourceEntryId, sourceUnitKey])
   @@unique([organizationId, clientMutationId])
   @@index([organizationId, assignedToId])
@@ -2750,83 +2808,79 @@ model InventoryItem {
   @@index([organizationId, date])
   @@index([organizationId, createdAt], map: "InventoryItem_org_created_enterprise_idx")
   @@index([organizationId, directoryMonth])
-  detailAccess InventoryDetailAccess[]
-  sectorAccess InventorySectorAccessItem[]
-  photoGallery InventoryPhotoGallery?
-  mediaGalleries InventoryMediaGallery[]
-  customFolder InventoryFolderDefinition? @relation(fields: [customFolderId], references: [id], onDelete: SetNull)
   @@index([organizationId, customFolderId])
-
 }
 
 model InventoryFolderDefinition {
-  id             String @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
   kind           String
   key            String
   label          String
-  createdAt      DateTime @default(now())
+  createdAt      DateTime        @default(now())
   items          InventoryItem[]
+
   @@unique([organizationId, kind, key])
 }
 
 model OrganicSource {
-  id                      String   @id @default(cuid())
-  name                    String
-  url                     String   @unique
-  permissionUrl           String
-  format                  String
-  supports                String[]
-  enabled                 Boolean  @default(false)
-  contactRedistribution   Boolean  @default(false)
-  itemsPath               String   @default("")
-  searchPathPrefix        String?
-  minIntervalMinutes      Int      @default(60)
-  priority                Int      @default(50)
-  lastAttemptAt           DateTime?
-  lastSuccessAt           DateTime?
-  lastFailureAt           DateTime?
-  lastError               String?
-  lastReport              Json?
-  etag                    String?
-  supplyEtag              String?
-  supplyAttemptAt         DateTime?
-  demandEtag              String?
-  demandAttemptAt         DateTime?
-  updatedAt               DateTime @updatedAt
-  refs                    OrganicSourceReference[]
+  id                    String                   @id @default(cuid())
+  name                  String
+  url                   String                   @unique
+  permissionUrl         String
+  format                String
+  supports              String[]
+  enabled               Boolean                  @default(false)
+  contactRedistribution Boolean                  @default(false)
+  itemsPath             String                   @default("")
+  searchPathPrefix      String?
+  minIntervalMinutes    Int                      @default(60)
+  priority              Int                      @default(50)
+  lastAttemptAt         DateTime?
+  lastSuccessAt         DateTime?
+  lastFailureAt         DateTime?
+  lastError             String?
+  lastReport            Json?
+  etag                  String?
+  supplyEtag            String?
+  supplyAttemptAt       DateTime?
+  demandEtag            String?
+  demandAttemptAt       DateTime?
+  updatedAt             DateTime                 @updatedAt
+  refs                  OrganicSourceReference[]
 }
 
 model OrganicRecord {
-  id            String   @id @default(cuid())
-  kind          String
-  key           String
-  title         String
-  status        String   @default("NEEDS_REVIEW")
-  purpose       String?
-  propertyType  String?
-  category      String?
-  sectors       String[]
-  locality      String?
-  society       String?
-  bhk           Int?
-  price         Float?
-  areaSqft      Float?
-  furnishing    String?
-  ownership     String?
-  intent        String?
-  urgency       String?
-  availability  String
-  priority      String
-  confidence    Int
-  values        Json
-  publishedAt   DateTime?
-  discoveredAt  DateTime @default(now())
+  id              String                   @id @default(cuid())
+  kind            String
+  key             String
+  title           String
+  status          String                   @default("NEEDS_REVIEW")
+  purpose         String?
+  propertyType    String?
+  category        String?
+  sectors         String[]
+  locality        String?
+  society         String?
+  bhk             Int?
+  price           Float?
+  areaSqft        Float?
+  furnishing      String?
+  ownership       String?
+  intent          String?
+  urgency         String?
+  availability    String
+  priority        String
+  confidence      Int
+  values          Json
+  publishedAt     DateTime?
+  discoveredAt    DateTime                 @default(now())
   sourceUpdatedAt DateTime?
-  eligibleAt    DateTime?
-  updatedAt     DateTime @updatedAt
-  sourceRefs    OrganicSourceReference[]
-  transfers     OrganicTransfer[]
+  eligibleAt      DateTime?
+  updatedAt       DateTime                 @updatedAt
+  sourceRefs      OrganicSourceReference[]
+  transfers       OrganicTransfer[]
+
   @@unique([kind, key])
   @@index([kind, publishedAt])
   @@index([kind, status, eligibleAt])
@@ -2834,21 +2888,22 @@ model OrganicRecord {
 }
 
 model OrganicSourceReference {
-  id            String @id @default(cuid())
-  sourceId      String
-  kind          String
-  externalId    String
-  url           String
-  recordId      String
-  lastSeenAt    DateTime @default(now())
-  source        OrganicSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
-  record        OrganicRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  id         String        @id @default(cuid())
+  sourceId   String
+  kind       String
+  externalId String
+  url        String
+  recordId   String
+  lastSeenAt DateTime      @default(now())
+  source     OrganicSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  record     OrganicRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
   @@unique([sourceId, kind, externalId])
   @@index([recordId])
 }
 
 model OrganicTransfer {
-  id             String @id @default(cuid())
+  id             String        @id @default(cuid())
   recordId       String
   organizationId String
   brokerAdminId  String
@@ -2856,16 +2911,17 @@ model OrganicTransfer {
   targetId       String?
   targetType     String?
   runId          String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime      @default(now())
   record         OrganicRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+
   @@unique([recordId, organizationId])
   @@index([organizationId, createdAt])
   @@index([runId])
 }
 
 model OrganicDeliverySchedule {
-  id             String   @id @default(cuid())
-  organizationId String   @unique
+  id             String    @id @default(cuid())
+  organizationId String    @unique
   brokerAdminId  String
   time           String
   sectors        String[]
@@ -2873,23 +2929,25 @@ model OrganicDeliverySchedule {
   enabled        Boolean
   cursorFrom     DateTime
   nextRunAt      DateTime?
-  updatedAt      DateTime @updatedAt
+  updatedAt      DateTime  @updatedAt
+
   @@index([enabled, nextRunAt])
 }
 
 model OrganicRun {
-  id            String @id @default(cuid())
+  id            String                  @id @default(cuid())
   kind          String
-  key           String @unique
+  key           String                  @unique
   scheduleId    String?
   windowFrom    DateTime?
   windowTo      DateTime?
-  status        String @default("PENDING")
+  status        String                  @default("PENDING")
   report        Json?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime                @default(now())
   finishedAt    DateTime?
   sourceBatches OrganicSourceBatch[]
   searchQueries OrganicWebSearchQuery[]
+
   @@index([kind, createdAt])
   @@index([scheduleId, createdAt])
 }
@@ -2900,62 +2958,63 @@ model OrganicSourceBatch {
   sourceState String
   status      String
   rows        Json?
-  processed   Int @default(0)
-  inserted    Int @default(0)
-  duplicates  Int @default(0)
-  reviewed    Int @default(0)
+  processed   Int    @default(0)
+  inserted    Int    @default(0)
+  duplicates  Int    @default(0)
+  reviewed    Int    @default(0)
 
-  run         OrganicRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  run OrganicRun @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@id([runId, sourceId])
 }
 
 model ConnectDevice {
-  id             String @id @default(cuid())
+  id             String         @id @default(cuid())
   userId         String
   organizationId String
-  sessionId      String @unique
+  sessionId      String         @unique
   installId      String
   label          String
   version        Int
-  settings       Json @default("{}")
+  settings       Json           @default("{}")
   consentAt      DateTime?
-  lastSeenAt     DateTime @default(now())
+  lastSeenAt     DateTime       @default(now())
   revokedAt      DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime       @default(now())
   events         ConnectEvent[]
+
   @@index([userId, revokedAt])
   @@index([organizationId, revokedAt])
 }
 
 model ConnectEvent {
-  id             String @id @default(cuid())
-  deviceId       String
-  organizationId String
-  userId         String
-  fingerprint    String
-  kind           String
-  capturedAt     DateTime
-  leadId         String?
-  callId         String?
-  encryptedInput String?
-  recordingKey   String?
-  recordingType  String?
+  id              String        @id @default(cuid())
+  deviceId        String
+  organizationId  String
+  userId          String
+  fingerprint     String
+  kind            String
+  capturedAt      DateTime
+  leadId          String?
+  callId          String?
+  encryptedInput  String?
+  recordingKey    String?
+  recordingType   String?
   encryptedResult String?
-  status         String @default("PENDING")
-  lastError      String?
-  updatedAt      DateTime @updatedAt
-  createdAt      DateTime @default(now())
-  device         ConnectDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  status          String        @default("PENDING")
+  lastError       String?
+  updatedAt       DateTime      @updatedAt
+  createdAt       DateTime      @default(now())
+  device          ConnectDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
   @@unique([organizationId, fingerprint])
   @@index([organizationId, leadId, capturedAt])
   @@index([userId, capturedAt])
 }
 
-
 /// Owner-reported rental information remains distinct from the firm's inventory status.
 model InventoryOwnerReport {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   inventoryId      String
   ownerId          String
   clientMutationId String
@@ -2965,7 +3024,7 @@ model InventoryOwnerReport {
   baseRevision     Int?
   availableFrom    String?
   note             String?
-  createdAt        DateTime @default(now())
+  createdAt        DateTime      @default(now())
   inventory        InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
   owner            User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
 
@@ -2975,7 +3034,7 @@ model InventoryOwnerReport {
 
 /// Captured source is immutable; review edits live on entries and canonical records.
 model ImportBatch {
-  id             String @id @default(cuid())
+  id             String            @id @default(cuid())
   organizationId String
   createdById    String?
   sourceType     String
@@ -2986,19 +3045,20 @@ model ImportBatch {
   senderName     String?
   senderPhone    String?
   groupName      String?
-  status         String @default("PENDING")
+  status         String            @default("PENDING")
   lastError      String?
   metadata       Json?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
   entries        SourceEntry[]
   pdfRows        PdfInventoryRow[]
+
   @@unique([organizationId, sourceType, sourceHash])
   @@index([organizationId, status])
 }
 
 model PdfInventoryRow {
-  id             String @id @default(cuid())
+  id             String      @id @default(cuid())
   organizationId String
   batchId        String
   pageNo         Int
@@ -3013,15 +3073,16 @@ model PdfInventoryRow {
   configuration  String?
   furnishing     String?
   monthlyRent    Float?
-  availability   String @default("UNKNOWN")
+  availability   String      @default("UNKNOWN")
   ownerName      String?
-  contacts       String[] @default([])
+  contacts       String[]    @default([])
   notes          String?
-  review         String @default("NEEDS_REVIEW")
+  review         String      @default("NEEDS_REVIEW")
   fingerprint    String?
   deletedAt      DateTime?
-  updatedAt      DateTime @updatedAt
+  updatedAt      DateTime    @updatedAt
   batch          ImportBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
   @@unique([batchId, pageNo, rowNo])
   @@index([organizationId, sector])
   @@index([organizationId, fingerprint])
@@ -3029,109 +3090,113 @@ model PdfInventoryRow {
 }
 
 model SourceEntry {
-  organizationId String?
+  organizationId  String?
   messageIdentity String?
-  duplicateOfId String?
-  id             String @id @default(cuid())
-  batchId        String
-  entryKey       String
-  pageNo         Int?
-  rowNo          Int?
-  bbox           Json?
-  rawText        String
-  ocr            Json?
-  extracted      Json
-  reviewState    String @default("NEEDS_REVIEW")
-  reviewedById   String?
-  reviewedAt     DateTime?
-  reviewNote     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  batch          ImportBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
-  inventories    InventoryItem[]
-  requirements   BrokerRequirement[]
+  duplicateOfId   String?
+  id              String              @id @default(cuid())
+  batchId         String
+  entryKey        String
+  pageNo          Int?
+  rowNo           Int?
+  bbox            Json?
+  rawText         String
+  ocr             Json?
+  extracted       Json
+  reviewState     String              @default("NEEDS_REVIEW")
+  reviewedById    String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  batch           ImportBatch         @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  inventories     InventoryItem[]
+  requirements    BrokerRequirement[]
+
   @@unique([batchId, entryKey])
-  @@unique([organizationId,messageIdentity])
+  @@unique([organizationId, messageIdentity])
   @@index([batchId, reviewState])
 }
 
 /// Durable, account-scoped capture upload. Chunks are individually encrypted before storage.
 model ImportUpload {
-  id             String @id @default(cuid())
-  organizationId String
-  createdById    String
-  clientKey      String
-  fileName       String
-  contentType    String
-  sourceType     String
-  groupName      String?
-  target         String
-  directoryMonth String?
+  id                String   @id @default(cuid())
+  organizationId    String
+  createdById       String
+  clientKey         String
+  fileName          String
+  contentType       String
+  sourceType        String
+  groupName         String?
+  target            String
+  directoryMonth    String?
   registerSessionId String?
-  registerPageNo Int?
-  registerFolderId String?
-  registerSector String?
-  totalBytes     Int
-  receivedBytes  Int @default(0)
-  chunks         Json @default("[]")
-  batchId        String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  registerPageNo    Int?
+  registerFolderId  String?
+  registerSector    String?
+  totalBytes        Int
+  receivedBytes     Int      @default(0)
+  chunks            Json     @default("[]")
+  batchId           String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
   @@unique([organizationId, createdById, clientKey])
-  @@index([organizationId, createdById, updatedAt])
   @@unique([organizationId, createdById, registerSessionId, registerPageNo], map: "ImportUpload_register_page_key")
+  @@index([organizationId, createdById, updatedAt])
 }
 
 model InventoryContact {
-  id          String @id @default(cuid())
+  id          String        @id @default(cuid())
   inventoryId String
   name        String?
   phone       String?
-  role        String @default("UNKNOWN")
+  role        String        @default("UNKNOWN")
   note        String?
   inventory   InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
   @@index([inventoryId])
 }
 
 /// Multiple independent requirements per contact; legacy LeadRequirement remains intact.
 model BrokerRequirement {
-  id              String @id @default(cuid())
-  organizationId  String
-  createdById     String?
-  assignedToId    String?
-  leadId          String?
-  sourceEntryId   String?
-  sourceUnitKey   String?
-  clientMutationId String?
-  intent          String @default("DEMAND")
-  title           String?
-  offerDetails    Json?
-  revision        Int @default(1)
-  provenance      Json?
-  convertedInventoryId String? @unique
-  convertedAt     DateTime?
-  convertedById   String?
-  convertedInventory InventoryItem? @relation("RequirementConversion", fields: [convertedInventoryId], references: [id], onDelete: Restrict)
-  contactName     String?
-  contactPhone    String?
-  purpose         String?
-  category        String?
-  propertyTypes   String[]
-  localityNames   String[]
-  minBudget       Decimal? @db.Decimal(18, 2)
-  maxBudget       Decimal? @db.Decimal(18, 2)
-  bedrooms        Int[]
-  roomKind        String?
-  furnishing      String?
-  minArea         Decimal? @db.Decimal(18, 4)
-  maxArea         Decimal? @db.Decimal(18, 4)
-  areaUnit        String?
-  notes           String?
-  status          String @default("OPEN")
-  deletedAt       DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  sourceEntry     SourceEntry? @relation(fields: [sourceEntryId], references: [id], onDelete: Restrict)
+  id                   String         @id @default(cuid())
+  organizationId       String
+  createdById          String?
+  assignedToId         String?
+  leadId               String?
+  sourceEntryId        String?
+  sourceUnitKey        String?
+  clientMutationId     String?
+  intent               String         @default("DEMAND")
+  title                String?
+  offerDetails         Json?
+  revision             Int            @default(1)
+  provenance           Json?
+  convertedInventoryId String?        @unique
+  convertedAt          DateTime?
+  convertedById        String?
+  convertedInventory   InventoryItem? @relation("RequirementConversion", fields: [convertedInventoryId], references: [id], onDelete: Restrict)
+  contactName          String?
+  contactPhone         String?
+  purpose              String?
+  category             String?
+  propertyTypes        String[]
+  localityNames        String[]
+  minBudget            Decimal?       @db.Decimal(18, 2)
+  maxBudget            Decimal?       @db.Decimal(18, 2)
+  bedrooms             Int[]
+  roomKind             String?
+  furnishing           String?
+  minArea              Decimal?       @db.Decimal(18, 4)
+  maxArea              Decimal?       @db.Decimal(18, 4)
+  areaUnit             String?
+  notes                String?
+  status               String         @default("OPEN")
+  deletedAt            DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  sourceEntry          SourceEntry?   @relation(fields: [sourceEntryId], references: [id], onDelete: Restrict)
+
   @@unique([sourceEntryId, sourceUnitKey])
   @@unique([organizationId, clientMutationId])
   @@index([organizationId, status])
@@ -3143,15 +3208,15 @@ model BrokerRequirement {
 
 /// Public project/colony facts. Records remain distinct by source identity; no guessed merging.
 model AreaDirectoryEntry {
-  id                 String @id @default(cuid())
+  id                 String   @id @default(cuid())
   provider           String
   externalId         String
   name               String
   builderName        String?
   address            String?
   sector             String?
-  city               String @default("Gurugram")
-  category           String @default("UNCLASSIFIED")
+  city               String   @default("Gurugram")
+  category           String   @default("UNCLASSIFIED")
   categoryEvidence   String?
   registrationNumber String?
   registrationStatus String?
@@ -3166,24 +3231,26 @@ model AreaDirectoryEntry {
   metadata           Json?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
-  @@unique([provider,externalId])
-  @@index([city,category])
+
+  @@unique([provider, externalId])
+  @@index([city, category])
   @@index([sector])
   @@index([builderName])
 }
 
 // Short-lived, single-use server-side PKCE state. The raw authorization state is never stored.
 model MailboxAuthorization {
-  sessionId String?
-  id String @id
-  actorId String
-  organizationId String
-  sessionVersion Int
-  verifierEnc String
+  sessionId         String?
+  id                String    @id
+  actorId           String
+  organizationId    String
+  sessionVersion    Int
+  verifierEnc       String
   clientFingerprint String
-  expiresAt DateTime
-  consumedAt DateTime?
-  createdAt DateTime @default(now())
+  expiresAt         DateTime
+  consumedAt        DateTime?
+  createdAt         DateTime  @default(now())
+
   @@index([expiresAt])
 }
 
@@ -3192,79 +3259,81 @@ model OpenRouterDailyQuota {
   attempts Int
 }
 
-
 model InventoryDetailAccess {
-  accessMode String @default("FULL")
-  id String @id @default(cuid())
-  inventoryId String
-  agentId String
-  status String @default("PENDING")
+  accessMode   String        @default("FULL")
+  id           String        @id @default(cuid())
+  inventoryId  String
+  agentId      String
+  status       String        @default("PENDING")
   reviewedById String?
-  requestedAt DateTime @default(now())
-  reviewedAt DateTime?
-  expiresAt DateTime?
-  editAllowed Boolean @default(false)
-  updatedAt DateTime @updatedAt
-  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
-  agent User @relation("InventoryAccessAgent", fields: [agentId], references: [id], onDelete: Cascade)
+  requestedAt  DateTime      @default(now())
+  reviewedAt   DateTime?
+  expiresAt    DateTime?
+  editAllowed  Boolean       @default(false)
+  updatedAt    DateTime      @updatedAt
+  inventory    InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  agent        User          @relation("InventoryAccessAgent", fields: [agentId], references: [id], onDelete: Cascade)
+
   @@unique([inventoryId, agentId])
   @@index([agentId, status])
 }
 
 // Sector snapshots never replace an independent property grant.
 model InventorySectorDelegation {
-  id String @id @default(cuid())
-  batchId String
-  organizationId String
-  agentId String
-  sector String
-  scope String @default("SECTOR")
+  id               String                      @id @default(cuid())
+  batchId          String
+  organizationId   String
+  agentId          String
+  sector           String
+  scope            String                      @default("SECTOR")
   selectionVersion String
-  reviewedById String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  expiresAt DateTime
-  revokedAt DateTime?
-  editAllowed Boolean @default(false)
-  revision Int @default(1)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  agent User @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  items InventorySectorAccessItem[]
+  reviewedById     String
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  editAllowed      Boolean                     @default(false)
+  revision         Int                         @default(1)
+  organization     Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent            User                        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  items            InventorySectorAccessItem[]
+
   @@unique([batchId, agentId])
   @@index([organizationId, sector])
   @@index([agentId, expiresAt])
 }
 
 model InventorySectorAccessItem {
-  delegationId String
-  inventoryId String
+  delegationId      String
+  inventoryId       String
   inventoryRevision Int
-  delegation InventorySectorDelegation @relation(fields: [delegationId], references: [id], onDelete: Cascade)
-  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  delegation        InventorySectorDelegation @relation(fields: [delegationId], references: [id], onDelete: Cascade)
+  inventory         InventoryItem             @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
   @@id([delegationId, inventoryId])
   @@index([inventoryId])
 }
 
 model InventoryPhotoGallery {
-  id String @id
-  includeVideos Boolean @default(false)
-  inventoryId String @unique
-  createdById String
-  createdAt DateTime @default(now())
-  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  id            String        @id
+  includeVideos Boolean       @default(false)
+  inventoryId   String        @unique
+  createdById   String
+  createdAt     DateTime      @default(now())
+  inventory     InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
 }
 
 model PropertyVideoExtraction {
-  id          String   @id @default(cuid())
-  userId      String
+  id             String   @id @default(cuid())
+  userId         String
   organizationId String?
-  sourceKey   String   @unique
-  state       String   @default("AWAITING_UPLOAD")
-  frameKeys   String[] @default([])
-  urls        String[] @default([])
-  aiVerified  Boolean  @default(false)
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
+  sourceKey      String   @unique
+  state          String   @default("AWAITING_UPLOAD")
+  frameKeys      String[] @default([])
+  urls           String[] @default([])
+  aiVerified     Boolean  @default(false)
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
 
   @@index([expiresAt])
   @@index([userId, expiresAt])
@@ -3287,8 +3356,8 @@ model AssistantConfirmation {
 model OrganicWebSearchQuery {
   runId      String
   label      String
-  provider   String @default("TAVILY")
-  sectors    String[] @default([])
+  provider   String     @default("TAVILY")
+  sectors    String[]   @default([])
   query      String
   status     String
   startedAt  DateTime?
@@ -3303,100 +3372,106 @@ model OrganicWebSearchQuery {
 }
 
 model WhatsAppBroadcastContact {
-  id             String    @id @default(cuid())
-  organizationId String
-  phone          String
-  name           String
+  id              String    @id @default(cuid())
+  organizationId  String
+  phone           String
+  name            String
   consentEvidence String?
-  consentAt      DateTime?
-  optedOutAt     DateTime?
-  archivedAt     DateTime?
+  consentAt       DateTime?
+  optedOutAt      DateTime?
+  archivedAt      DateTime?
+
   @@unique([organizationId, phone])
   @@index([organizationId, archivedAt])
 }
 
 model WhatsAppBroadcastGroup {
-  id             String  @id @default(cuid())
+  id             String   @id @default(cuid())
   organizationId String
   name           String
   contactIds     String[]
+
   @@unique([organizationId, name])
 }
 
 model WhatsAppBroadcast {
-  id             String    @id @default(cuid())
-  organizationId String
-  createdById    String
-  accountId      String
-  phoneNumberId  String
-  name           String
-  message        Json
+  id               String                       @id @default(cuid())
+  organizationId   String
+  createdById      String
+  accountId        String
+  phoneNumberId    String
+  name             String
+  message          Json
   allowMetaCharges Boolean
-  quote          Json
-  expiresAt      DateTime
-  queuedAt       DateTime?
-  createdAt      DateTime @default(now())
-  recipients     WhatsAppBroadcastRecipient[]
+  quote            Json
+  expiresAt        DateTime
+  queuedAt         DateTime?
+  createdAt        DateTime                     @default(now())
+  recipients       WhatsAppBroadcastRecipient[]
+
   @@index([organizationId, createdAt])
 }
 
 model WhatsAppBroadcastRecipient {
-  id             String   @id @default(cuid())
-  broadcastId    String
-  contactId      String
-  status         String   @default("PENDING")
-  messageId      String?
-  error          String?
-  broadcast      WhatsAppBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  id          String            @id @default(cuid())
+  broadcastId String
+  contactId   String
+  status      String            @default("PENDING")
+  messageId   String?
+  error       String?
+  broadcast   WhatsAppBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+
   @@unique([broadcastId, contactId])
   @@index([broadcastId, status])
 }
 
 model InventoryMediaGallery {
-  id String @id
+  id          String        @id
   inventoryId String
-  mediaMode String
+  mediaMode   String
   createdById String
-  createdAt DateTime @default(now())
-  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  inventory   InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
   @@unique([inventoryId, mediaMode])
 }
 
 /// Explicit Admin privacy review; originals remain untouched.
 model InventoryHalfMedia {
-  id String @id @default(cuid())
-  inventoryId String
-  sourceUrl String
-  kind String
+  id              String        @id @default(cuid())
+  inventoryId     String
+  sourceUrl       String
+  kind            String
   privacyRevision Int
-  approvedById String
-  approvedAt DateTime @default(now())
-  revokedAt DateTime?
-  inventory InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  approvedById    String
+  approvedAt      DateTime      @default(now())
+  revokedAt       DateTime?
+  inventory       InventoryItem @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
   @@index([inventoryId, privacyRevision])
 }
 
-
 /// Append-only receipt history: verification and reasoned voids preserve original evidence.
 model ClientInvoicePayment {
-  id               String   @id @default(cuid())
-  invoiceId        String
-  amount           Float
-  mode             String
-  reference        String?
-  proofMediaId     String?
-  proofSha256      String?
-  status           String   @default("PENDING")
-  idempotencyKey   String
-  createdById      String
-  verifiedById     String?
-  reviewReason     String?
-  commissionDelta  Float    @default(0)
-  createdAt        DateTime @default(now())
-  verifiedAt       DateTime?
-  reviewedAt       DateTime?
+  id              String    @id @default(cuid())
+  invoiceId       String
+  amount          Float
+  mode            String
+  reference       String?
+  proofMediaId    String?
+  proofSha256     String?
+  status          String    @default("PENDING")
+  idempotencyKey  String
+  createdById     String
+  verifiedById    String?
+  reviewReason    String?
+  commissionDelta Float     @default(0)
+  createdAt       DateTime  @default(now())
+  verifiedAt      DateTime?
+  reviewedAt      DateTime?
 
   invoice ClientInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
   @@unique([invoiceId, idempotencyKey])
   @@unique([proofMediaId])
   @@index([invoiceId, createdAt])

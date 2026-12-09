@@ -100,3 +100,34 @@ test('workspace discovery shows existing role-restricted tools while access rema
     undefined,
   );
 });
+
+test('active billing stays native-discoverable for firm admins without exposing billing management to Agents', () => {
+  const policies = defaultModulePolicies();
+  assert.ok(
+    !brokerWorkspaceGroups(policies, 'BROKER_ADMIN')
+      .flatMap((g) => g.links)
+      .some((l) => l.module === 'billing'),
+  );
+  policies.billing.state = 'ACTIVE';
+  const before = JSON.stringify(policies);
+  const links = brokerWorkspaceGroups(policies, 'BROKER_ADMIN', true)
+    .flatMap((g) => g.links)
+    .filter((l) => l.module === 'billing');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, '/broker/billing');
+  assert.equal(links[0].nativeHref, '/billing');
+  assert.equal(nativeDashboardPath('/broker/billing'), '/billing');
+  assert.ok(
+    !brokerWorkspaceGroups(policies, 'BROKER_AGENT', true)
+      .flatMap((g) => g.links)
+      .some((l) => l.module === 'billing'),
+  );
+  policies.billing.state = 'HIDDEN';
+  assert.ok(
+    !brokerWorkspaceGroups(policies, 'BROKER_ADMIN', true)
+      .flatMap((g) => g.links)
+      .some((l) => l.module === 'billing'),
+  );
+  policies.billing.state = 'ACTIVE';
+  assert.equal(JSON.stringify(policies), before);
+});

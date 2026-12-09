@@ -260,6 +260,16 @@ export class SettingsService {
       throw new BadRequestException('Configure this business mailbox/SMS gateway for one firm, not as a shared platform sender.');
     const { stored } = await this.loadStored(key, opts.orgId);
     const existing = stored?.fields ?? {};
+    if (key === 'stripe_test') {
+      for (const [field, pattern] of [
+        ['secretKey', /^sk_test_[A-Za-z0-9_]{8,}$/],
+        ['webhookSecret', /^whsec_[A-Za-z0-9_]{8,}$/],
+      ] as const) {
+        const value = String(input.fields?.[field] ?? '').trim();
+        if (value && !value.startsWith(MASK) && !pattern.test(value))
+          throw new BadRequestException('Stripe requires valid test credentials. Live charging is disabled.');
+      }
+    }
     const next: Record<string, StoredValue> = {};
 
     for (const f of def.fields) {

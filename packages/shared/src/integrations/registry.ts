@@ -403,6 +403,37 @@ export const INTEGRATIONS: IntegrationDef[] = [
   },
   // ---------------------------------------------------------------- Payments
   {
+    key: 'stripe_test',
+    name: 'Stripe (test mode)',
+    category: 'payments',
+    scope: 'platform',
+    description: 'Broker subscriptions के लिए sandbox checkout और signed test webhooks. Live charging बंद है। Historical Razorpay payments सुरक्षित हैं।',
+    freeTier: 'Stripe sandbox/test mode — कोई वास्तविक charge नहीं',
+    docsUrl: 'https://docs.stripe.com/checkout/fulfillment',
+    steps: [
+      'Stripe Dashboard में sandbox/test mode चुनें; Developers → API keys से sk_test_ secret key लें। Live key स्वीकार नहीं होगी।',
+      'Test-mode event destination बनाएँ → URL: ' + API + '/api/billing/stripe/test/webhook',
+      'Events चुनें: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired।',
+      'उसी test endpoint का whsec_ signing secret नीचे जोड़ें; Stripe CLI और Dashboard endpoint के secrets अलग होते हैं।',
+      'Save → Test connection केवल test balance पढ़ता है। Checkout पर केवल Stripe की sandbox test payment details प्रयोग करें।',
+      'Browser के वापस आने से subscription paid नहीं बनता; signed webhook और server amount/currency verification के बाद ही plan लागू होगा।',
+    ],
+    fields: [
+      {
+        key: 'secretKey',
+        label: 'Test secret key',
+        type: 'password',
+        required: true,
+        secret: true,
+        placeholder: 'sk_test_...',
+        help: 'केवल sandbox/test secret key; live keys बंद हैं।',
+      },
+      { key: 'webhookSecret', label: 'Test webhook signing secret', type: 'password', required: true, secret: true, placeholder: 'whsec_...' },
+    ],
+    usedFor: ['Test-only broker subscription checkout', 'Signed, replay-safe test payment confirmation'],
+    testable: true,
+  },
+  {
     key: 'razorpay',
     name: 'Razorpay',
     category: 'payments',
