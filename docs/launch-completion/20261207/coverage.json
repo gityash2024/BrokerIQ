@@ -284,21 +284,15 @@
       "routes": ["/broker/billing", "/boost"],
       "api": ["/billing", "/broker/billing", "/admin/billing", "/subscriptions", "/payments", "/boosts"],
       "jobs": ["billing.*"],
-      "implementation": "IMPLEMENTED_LOCAL_VERIFICATION_PENDING_PROVIDER_CI_APK_REVIEW",
-      "webRender": "ACTUAL_OVERVIEW_PLANS_PAYMENTS_ADMIN_GRANTS_CREDITS_1440_AND_390",
-      "mobileRender": "ACTUAL_NATIVE_360DP_13_LANGUAGE_OVERVIEW_SMALL_PHONE_AND_FONT_CHECKS",
+      "implementation": "DEPLOYED_BUILD136",
+      "webRender": "APPROVED_ACTUAL_WEB_AND_PUBLIC_LANDING_VERIFIED",
+      "mobileRender": "APPROVED_NATIVE_AND_SIGNED_FULL_ROUTER_UPGRADE",
       "actionEvidence": ["modules/billing-subscriptions.md"],
       "regressionEvidence": ["modules/billing-subscriptions.md"],
       "releaseReady": false,
-      "remainingAcceptance": [
-        "real Stripe sandbox setup and controlled provider journey",
-        "final UI review",
-        "corrected exact-pin CI",
-        "signed Build136 and upgrade checks",
-        "release backup and activation verification",
-        "physical device acceptance",
-        "CRM p95 and two-hour soak"
-      ]
+      "remainingAcceptance": ["physical device and authenticated accounts/drafts", "CRM p95 and two-hour soak"],
+      "deployedCommit": "265e4878322411ce6eb4f6fed1a224f52c8ec18e",
+      "androidBuild": 136
     },
     {
       "key": "reports",

@@ -1,6 +1,10 @@
 # Billing & Subscriptions — implementation and review
 
-Updated 9 December 2026. Status: **local verification / predeployment review**. Billing is not deployed or advertised as released. Live remains the approved Build135 release. The candidate Android source is v2.3.95 / Build136; a source version is not a signed-artifact verification.
+Updated10December2026. Status **deployed as v2.3.95 / Build136** at source `265e4878322411ce6eb4f6fed1a224f52c8ec18e`. User-approved Web/native UI, successful exact-pin CI, actual sandbox acceptance, signed artifact checks, fresh backup/restore, live migration preservation and public Web/API/APK identity verification are recorded.
+
+Signed APK191339364bytes, SHA256 `b5c231acd8e3ba84c17b712fa1462279e40700c628a510c41b399a19f284b570`. Native62library/16KB checks and emulator135→136 identity preservation/cold launch passed. Fresh backup authenticated133tables and4702media files. Billing is ACTIVE and appears in public release history alongside earlier Deals and Invite releases. Actual desktop updates and390px mobile landing renders show Build136.
+
+Release recovery observations were retained. Expo57 default clean caused extra compilation and the reuse helper now explicitly opts out. The local review worktree disappeared between sessions and was recovered from committed source plus server artifacts. Activation initially selected the Web shell PID and then rejected the approval timestamp offset format. The actual Node PID and UTC timestamp were corrected, followed by successful public identity/checksum and module-record verification.
 
 ## Approved decisions
 
@@ -45,10 +49,10 @@ All fixtures and credential/operator/browser/device evidence are private and ign
 
 Private local evidence: `docs/evidence/billing-20261209/` and `output/playwright/`. No tokens, keys, provider payloads or private images are included in this public document.
 
-## Release gates still open
+## Remaining product acceptance
 
-- Signed Build136, certificate/alignment/full-router verification and upgrade evidence. The bounded2.25GB API build passed. Native compilation and the final source-pin rebuild are running without activating the candidate. No signed candidate is claimed from the source version alone.
-- Fresh production backup and authenticated off-host scratch restore verified133tables and4554media files. Final-pin additive migration rehearsal also preserved every original table/column digest, original trial deadlines and payment defaults; manual grants/global activation remained empty. Live migration/activation, compiled candidate smoke, Web/API/APK identity checks, landing/download/release-history updates and bounded safe cleanup remain pending.
-- Physical Android acceptance and master-plan 100-session/two-hour soak remain separately open; neither is claimed complete by local tests.
+- Physical Android accounts/drafts, camera/pose and other hardware acceptance remain open.
+- Master-plan100-session CRM performance and uninterrupted two-hour soak remain open.
+- Analytics & Reports is the next module. Its previews require user review before its release.
 
-Deploy only after required verification and user approval. Retain current and rollback releases, data/media/configuration and dependency-linked folders. Never package a local workspace containing private preview credentials; prepare candidate builds from the exact committed source checkout.
+Private encrypted backup, local sessions and runtime artifacts remain ignored. Production free mode and global trial activation retain their existing configuration.

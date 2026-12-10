@@ -2,7 +2,16 @@
 
 Updated 9 December 2026 — Invite Other Broker Firms is deployed on the existing live Web/API target and signed Android Build135. This is a module release, not whole-product completion.
 
-## Active release
+## Active release — Billing Build136
+
+Released10December2026. Web/API/Android source `265e4878322411ce6eb4f6fed1a224f52c8ec18e`, version **v2.3.95 / Build136**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.95-build136.apk).
+
+- Public APK191339364bytes, SHA256 `b5c231acd8e3ba84c17b712fa1462279e40700c628a510c41b399a19f284b570`. Expected certificate,62native libraries/16KB alignment, secure Activities and required permissions passed. Emulator135→136 preserved UID/dataDir/install identity and cold launch passed with an empty crash buffer. Authenticated accounts/drafts and physical-device acceptance remain open.
+- User-approved Billing UI and successful exact-pin CI are recorded. API1165passed/38conditional skips, Broker-first152, native376 and Web browser47passed/one conditional skip. Actual Stripe sandbox success/decline/expiry/replay, trial preservation and receipt privacy were verified before release.
+- Fresh encrypted off-host backup/restore verified133tables and4702media files. Both additive Billing migrations preserved original table/column digests in rehearsal and live. Billing module ACTIVE, prior Deals/Invite history retained, public Web/mobile landing/download and updates renders verified. BrokerIQ boot paths persisted and neighboring processes retained.
+- Physical-device acceptance and the100-session/two-hour product soak remain outstanding. Existing production free-mode configuration continues until reviewed activation.
+
+## Previous release — Build135
 
 - Exact Web/API/Android source: `2264ce09d514cd1ef95004507db37f15609980ab`.
 - Version: **v2.3.94 / Build135**. [Web](https://brokeriq.mymultimeds.com), [API health](https://brokeriqapi.mymultimeds.com/api/health), [release history](https://brokeriq.mymultimeds.com/updates).
@@ -34,7 +43,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Billing & Subscriptions is implemented locally and in predeployment verification. The user approved its actual Web/native layout. Corrected full API regression passed126 suites /1165 tests with38 conditional skips; Broker-first preservation passed15 suites /152 tests; native376 and shared214 passed. Real Stripe sandbox hosted success/decline/expiry, signed callback/replay, trial preservation, same-session checkout retries, PDF/private-scope and native share-chooser checks passed. The real test found and fixed the current Stripe Endive checkout parameter change; all42 Stripe unit/security tests pass. Final source pin is265e4878322411ce6eb4f6fed1a224f52c8ec18e. Its [exact-pin CI](https://github.com/gityash2024/BrokerIQ/actions/runs/48261902880) passed, including47 Web browser checks; signed Build136 verification remains in progress. Fresh encrypted backup/restore verified133tables and4554media files; final-pin migration rehearsal preserved all original table/column digests. No Billing deployment, live charging or landing-page release claim has been made. See [module verification and open gates](modules/billing-subscriptions.md).
+Billing & Subscriptions is deployed as Build136. The next module is Analytics & Reports. Its existing Web/native screens and report calculations are under initial source review. See [Billing evidence](modules/billing-subscriptions.md).
 
 ## Server space maintenance
 
