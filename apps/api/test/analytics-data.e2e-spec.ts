@@ -144,6 +144,9 @@ describe('Analytics scoped data (PostgreSQL)', () => {
     });
   });
   afterAll(async () => {
+    // These deliberately overdue analytics fixtures must not become eligible
+    // inputs for another suite's global invoice-reminder worker.
+    await db.clientInvoice.updateMany({ where: { organizationId: orgId }, data: { dueDate: null } });
     await db.$disconnect();
   });
 
