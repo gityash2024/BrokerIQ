@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatINR,
+  formatMoneyINR,
   formatPriceShort,
   normalizeIndianPhone,
   phoneForWhatsApp,
@@ -17,6 +18,31 @@ import { DEFAULT_APP_CONFIG } from '../app-config';
 test('formatINR uses Indian grouping', () => {
   assert.equal(formatINR(1234567), '₹12,34,567');
   assert.equal(formatINR(999), '₹999');
+});
+test('monetary balances retain verified paise without changing whole-rupee presentation', () => {
+  const received = 940.5;
+  const outstanding = 1819.5;
+  assert.equal(formatMoneyINR(received), '₹940.50');
+  assert.equal(formatMoneyINR(outstanding), '₹1,819.50');
+  assert.equal(formatMoneyINR(received + outstanding), '₹2,760');
+  assert.equal(formatMoneyINR(1234567.01), '₹12,34,567.01');
+  assert.equal(formatMoneyINR(0.01), '₹0.01');
+  assert.equal(formatMoneyINR(0.1 + 0.2), '₹0.30');
+  assert.equal(formatMoneyINR(1234567), formatINR(1234567));
+  assert.equal(formatMoneyINR(940.5, false), '940.50');
+});
+test('monetary formatting handles signed balances, zero and missing values', () => {
+  assert.equal(formatMoneyINR(-940.5), '-₹940.50');
+  assert.equal(formatMoneyINR(-0.01), '-₹0.01');
+  assert.equal(formatMoneyINR(0), '₹0');
+  assert.equal(formatMoneyINR(-0), '₹0');
+  for (const value of [null, undefined, NaN, Infinity, -Infinity]) assert.equal(formatMoneyINR(value), '—');
+});
+test('existing whole-rupee formatter and property shorthand retain their rounding semantics', () => {
+  assert.equal(formatINR(940.5), '₹941');
+  assert.equal(formatINR(1819.5), '₹1,820');
+  assert.equal(formatINR(-940.5), '-₹940');
+  assert.equal(formatPriceShort(940.5), '₹941');
 });
 test('formatPriceShort', () => {
   assert.equal(formatPriceShort(12500000), '₹1.25 Cr');

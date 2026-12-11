@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, Download, FileSpreadsheet, IndianRupee, Receipt, RefreshCw, Users } from 'lucide-react';
-import { formatINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
+import { formatMoneyINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
 import { api, apiBlob, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
@@ -194,16 +194,16 @@ export default function ReportsPage() {
             />
             <Stat
               label={t('Commission')}
-              value={formatINR(summary.commission)}
+              value={formatMoneyINR(summary.commission)}
               icon={<IndianRupee className="size-4" />}
-              hint={`${t('Commission received')}: ${formatINR(summary.received)}`}
+              hint={`${t('Commission received')}: ${formatMoneyINR(summary.received)}`}
             />
-            <Stat label={t('Deal commission pending')} value={formatINR(summary.pending)} icon={<IndianRupee className="size-4" />} tone="warning" />
+            <Stat label={t('Deal commission pending')} value={formatMoneyINR(summary.pending)} icon={<IndianRupee className="size-4" />} tone="warning" />
             <Stat
               label={t('Invoiced')}
-              value={formatINR(summary.invoiced)}
+              value={formatMoneyINR(summary.invoiced)}
               icon={<Receipt className="size-4" />}
-              hint={`${t('GST')}: ${formatINR(summary.gst)}`}
+              hint={`${t('GST')}: ${formatMoneyINR(summary.gst)}`}
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -213,7 +213,7 @@ export default function ReportsPage() {
               </span>
               <div className="min-w-0">
                 <p className="text-xs text-muted">{t('Verified receipts')}</p>
-                <b className="mt-1 block break-words text-xl tabular-nums">{formatINR(summary.invoiceReceived)}</b>
+                <b className="mt-1 block break-words text-xl tabular-nums">{formatMoneyINR(summary.invoiceReceived)}</b>
               </div>
             </div>
             <div className="card flex items-center gap-3 p-4">
@@ -222,7 +222,7 @@ export default function ReportsPage() {
               </span>
               <div className="min-w-0">
                 <p className="text-xs text-muted">{t('Invoice outstanding')}</p>
-                <b className="mt-1 block break-words text-xl tabular-nums">{formatINR(summary.invoiceOutstanding)}</b>
+                <b className="mt-1 block break-words text-xl tabular-nums">{formatMoneyINR(summary.invoiceOutstanding)}</b>
               </div>
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function ReportsPage() {
                       </td>
                       {columns.slice(1).map(({ key }) => (
                         <td key={key} className="px-4 py-3 tabular-nums whitespace-nowrap">
-                          {key === 'deals' ? m.deals : formatINR(Number(m[key]))}
+                          {key === 'deals' ? m.deals : formatMoneyINR(Number(m[key]))}
                         </td>
                       ))}
                     </tr>
@@ -277,7 +277,7 @@ export default function ReportsPage() {
                     </span>
                     <span className="shrink-0 text-end text-xs text-muted">
                       {a.deals} {t('deals')}
-                      <b className="mt-1 block text-sm text-fg">{formatINR(a.commission)}</b>
+                      <b className="mt-1 block text-sm text-fg">{formatMoneyINR(a.commission)}</b>
                     </span>
                   </li>
                 ))}

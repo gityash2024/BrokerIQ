@@ -3,7 +3,7 @@ import { Linking, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, CalendarDays, FileDown, FileSpreadsheet, IndianRupee, Receipt, SlidersHorizontal, Users } from 'lucide-react-native';
-import { displayCalendarDate, formatINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
+import { displayCalendarDate, formatMoneyINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
 import { API_URL, AccountScopeChangedError, accountScope, api, assertAccountContext, captureAccountContext, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
@@ -186,22 +186,22 @@ export default function Reports() {
               />
               <ReportMetric
                 label="Commission"
-                value={formatINR(totals.commission)}
+                value={formatMoneyINR(totals.commission)}
                 icon={<IndianRupee size={15} color={c.success} />}
-                hint={`${t('Received')}: ${formatINR(totals.received)}`}
+                hint={`${t('Received')}: ${formatMoneyINR(totals.received)}`}
               />
-              <ReportMetric label="Commission pending" value={formatINR(totals.pending)} tone={c.warning} />
+              <ReportMetric label="Commission pending" value={formatMoneyINR(totals.pending)} tone={c.warning} />
               <ReportMetric
                 label="Invoiced"
-                value={formatINR(totals.invoiced)}
+                value={formatMoneyINR(totals.invoiced)}
                 icon={<Receipt size={15} color={c.info} />}
-                hint={`${t('GST')}: ${formatINR(totals.gst)}`}
+                hint={`${t('GST')}: ${formatMoneyINR(totals.gst)}`}
               />
             </View>
             <ReportSection title="Invoice balances" hint="Invoices created in the selected period; current verified balances">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <ReportMetric label="Received" value={formatINR(totals.invoiceReceived)} tone={c.success} />
-                <ReportMetric label="Outstanding" value={formatINR(totals.invoiceOutstanding)} tone={c.warning} />
+                <ReportMetric label="Received" value={formatMoneyINR(totals.invoiceReceived)} tone={c.success} />
+                <ReportMetric label="Outstanding" value={formatMoneyINR(totals.invoiceOutstanding)} tone={c.warning} />
               </View>
               <Txt v="caption" color="muted">
                 Pending payment proofs are excluded.
@@ -216,7 +216,7 @@ export default function Reports() {
                         {formatUiDate(`${month.month}-01T12:00:00.000Z`, { month: 'short', year: 'numeric' })}
                       </Txt>
                       <Txt translate={false} v="bodyStrong">
-                        {formatINR(month.commission)}
+                        {formatMoneyINR(month.commission)}
                       </Txt>
                     </Row>
                     <Row wrap gap={6}>
@@ -224,23 +224,23 @@ export default function Reports() {
                         {month.deals} {t('Deals')}
                       </Txt>
                       <Txt v="caption" color="muted">
-                        · {t('Deal value')}: {formatINR(month.dealValue)}
+                        · {t('Deal value')}: {formatMoneyINR(month.dealValue)}
                       </Txt>
                     </Row>
                     <Row wrap justify="space-between">
                       <Txt v="caption" color="muted">
-                        {t('Commission received')}: {formatINR(month.received)}
+                        {t('Commission received')}: {formatMoneyINR(month.received)}
                       </Txt>
                       <Txt v="caption" color="muted">
-                        {t('Invoiced')}: {formatINR(month.invoiced)}
+                        {t('Invoiced')}: {formatMoneyINR(month.invoiced)}
                       </Txt>
                     </Row>
                     <Row wrap justify="space-between">
                       <Txt v="caption" color="muted">
-                        {t('Invoice received')}: {formatINR(month.invoiceReceived)}
+                        {t('Invoice received')}: {formatMoneyINR(month.invoiceReceived)}
                       </Txt>
                       <Txt v="caption" color="muted">
-                        {t('GST')}: {formatINR(month.gst)}
+                        {t('GST')}: {formatMoneyINR(month.gst)}
                       </Txt>
                     </Row>
                   </View>
@@ -263,7 +263,7 @@ export default function Reports() {
                         {agent.deals} {t('Deals')}
                       </Txt>
                       <Txt translate={false} v="caption">
-                        {formatINR(agent.commission)}
+                        {formatMoneyINR(agent.commission)}
                       </Txt>
                     </Row>
                   </View>

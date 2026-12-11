@@ -30,7 +30,7 @@ import {
   LEAD_STAGE_LABELS,
   LEAD_STAGES,
   VISIT_STATUS_LABELS,
-  formatINR,
+  formatMoneyINR,
   hasDelegatedAccess,
   formatUiDate,
   type AnalyticsQuery,
@@ -318,8 +318,8 @@ export default function AnalyticsPage() {
             {d.permissions.deals && (
               <Metric
                 label={t('Commission (closed)')}
-                value={formatINR(d.deals.commission)}
-                hint={`${d.deals.count} ${t('deals')} · ${formatINR(d.deals.value)}`}
+                value={formatMoneyINR(d.deals.commission)}
+                hint={`${d.deals.count} ${t('deals')} · ${formatMoneyINR(d.deals.value)}`}
                 icon={<Wallet className="size-4" />}
                 onClick={() => open('deals')}
               />
@@ -486,23 +486,23 @@ export default function AnalyticsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <button type="button" onClick={() => open('invoices')} className="min-h-11 text-start">
                     <span className="block text-xs text-muted">{t('Invoiced')}</span>
-                    <b className="mt-1 block text-lg">{formatINR(d.invoices.total)}</b>
+                    <b className="mt-1 block text-lg">{formatMoneyINR(d.invoices.total)}</b>
                   </button>
                   <button type="button" onClick={() => open('invoices')} className="min-h-11 text-start">
                     <span className="block text-xs text-muted">{t('Verified receipts')}</span>
-                    <b className="mt-1 block text-lg text-emerald-600">{formatINR(d.invoices.received)}</b>
+                    <b className="mt-1 block text-lg text-emerald-600">{formatMoneyINR(d.invoices.received)}</b>
                   </button>
                   <button type="button" onClick={() => open('invoices')} className="min-h-11 text-start">
                     <span className="block text-xs text-muted">{t('Outstanding')}</span>
-                    <b className="mt-1 block text-lg text-amber-600">{formatINR(d.invoices.outstanding)}</b>
+                    <b className="mt-1 block text-lg text-amber-600">{formatMoneyINR(d.invoices.outstanding)}</b>
                   </button>
                   <div>
                     <span className="block text-xs text-muted">{t('Overdue balance')}</span>
-                    <b className="mt-1 block text-lg">{formatINR(d.invoices.overdue)}</b>
+                    <b className="mt-1 block text-lg">{formatMoneyINR(d.invoices.overdue)}</b>
                   </div>
                 </div>
                 <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-                  {t('Deal commission pending')}: <b>{formatINR(d.deals.pending)}</b>
+                  {t('Deal commission pending')}: <b>{formatMoneyINR(d.deals.pending)}</b>
                 </p>
               </section>
             )}
@@ -536,7 +536,7 @@ export default function AnalyticsPage() {
                   {t('Agent performance')}
                 </h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[32rem] text-sm [&_th]:whitespace-nowrap">
                     <thead className="bg-surface-2 text-start text-xs text-muted">
                       <tr>
                         <th className="p-3 text-start">{t('Agent')}</th>
@@ -559,10 +559,10 @@ export default function AnalyticsPage() {
                               {a.name}
                             </button>
                           </td>
-                          <td className="p-3 text-center">{a.leads}</td>
-                          <td className="p-3 text-center">{a.won}</td>
-                          <td className="p-3 text-center">{a.leads ? Math.round((a.won / a.leads) * 1000) / 10 : 0}%</td>
-                          <td className="p-3 text-center">{a.activities}</td>
+                          <td className="p-3 text-center whitespace-nowrap">{a.leads}</td>
+                          <td className="p-3 text-center whitespace-nowrap">{a.won}</td>
+                          <td className="p-3 text-center whitespace-nowrap">{a.leads ? Math.round((a.won / a.leads) * 1000) / 10 : 0}%</td>
+                          <td className="p-3 text-center whitespace-nowrap">{a.activities}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -627,7 +627,7 @@ export default function AnalyticsPage() {
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       {t(statusLabel(r.status))} · {formatUiDate(r.date)}
-                      {r.amount != null ? ` · ${formatINR(r.amount)}` : ''}
+                      {r.amount != null ? ` · ${formatMoneyINR(r.amount)}` : ''}
                     </p>
                   </div>
                   <ArrowRight className="size-4 shrink-0 text-brand-600" />

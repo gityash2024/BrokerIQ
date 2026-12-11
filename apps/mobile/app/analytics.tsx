@@ -12,7 +12,7 @@ import {
   LEAD_STAGE_LABELS,
   VISIT_STATUS_LABELS,
   displayCalendarDate,
-  formatINR,
+  formatMoneyINR,
   hasDelegatedAccess,
   formatUiDate,
   type AnalyticsQuery,
@@ -201,7 +201,7 @@ export default function Analytics() {
               {d.permissions.deals && (
                 <ReportMetric
                   label="Commission"
-                  value={formatINR(d.deals.commission)}
+                  value={formatMoneyINR(d.deals.commission)}
                   hint={`${d.deals.count} ${t('Deals')}`}
                   icon={<BadgeIndianRupee size={15} color={c.info} />}
                   onPress={() => openRecords('deals', 'Closed deals')}
@@ -356,28 +356,33 @@ export default function Analytics() {
             {d.permissions.deals && (
               <ReportSection title="Collections & outstanding" hint="Invoices created in the period; verified receipts as of now">
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  <ReportMetric label="Received" value={formatINR(d.invoices.received)} tone={c.success} onPress={() => openRecords('invoices', 'Invoices')} />
+                  <ReportMetric
+                    label="Received"
+                    value={formatMoneyINR(d.invoices.received)}
+                    tone={c.success}
+                    onPress={() => openRecords('invoices', 'Invoices')}
+                  />
                   <ReportMetric
                     label="Outstanding"
-                    value={formatINR(d.invoices.outstanding)}
+                    value={formatMoneyINR(d.invoices.outstanding)}
                     tone={c.warning}
                     onPress={() => openRecords('invoices', 'Invoices')}
                   />
                 </View>
                 <Row wrap justify="space-between">
                   <Txt v="caption" color="muted">
-                    {t('Invoiced')}: {formatINR(d.invoices.total)}
+                    {t('Invoiced')}: {formatMoneyINR(d.invoices.total)}
                   </Txt>
                   <Txt v="caption" color="muted">
-                    {t('Overdue')}: {formatINR(d.invoices.overdue)}
+                    {t('Overdue')}: {formatMoneyINR(d.invoices.overdue)}
                   </Txt>
                 </Row>
                 <Row wrap justify="space-between">
                   <Txt v="caption" color="muted">
-                    {t('Commission received')}: {formatINR(d.deals.received)}
+                    {t('Commission received')}: {formatMoneyINR(d.deals.received)}
                   </Txt>
                   <Txt v="caption" color="muted">
-                    {t('Commission pending')}: {formatINR(d.deals.pending)}
+                    {t('Commission pending')}: {formatMoneyINR(d.deals.pending)}
                   </Txt>
                 </Row>
               </ReportSection>
@@ -609,7 +614,7 @@ export default function Analytics() {
                     </Txt>
                     <Txt translate={false} v="caption" color="muted">
                       {formatUiDate(item.date)}
-                      {item.amount == null ? '' : ` · ${formatINR(item.amount)}`}
+                      {item.amount == null ? '' : ` · ${formatMoneyINR(item.amount)}`}
                     </Txt>
                   </Row>
                 </Pressable>

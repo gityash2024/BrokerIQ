@@ -22,6 +22,15 @@ export function formatINR(value: number | null | undefined, withSymbol = true): 
   return `${neg ? '-' : ''}${withSymbol ? '₹' : ''}${grouped}`;
 }
 
+/** Monetary balances retain paise; whole rupees keep the existing compact display. */
+export function formatMoneyINR(value: number | null | undefined, withSymbol = true): string {
+  if (value == null || !isFinite(value)) return '—';
+  const amount = Math.round(Math.abs(value) * 100);
+  const rupees = Math.floor(amount / 100);
+  const paise = amount % 100;
+  return `${value < 0 && amount > 0 ? '-' : ''}${formatINR(rupees, withSymbol)}${paise ? `.${String(paise).padStart(2, '0')}` : ''}`;
+}
+
 export function formatArea(sqft: number | null | undefined, unit = 'sq.ft'): string {
   if (sqft == null) return '—';
   return `${formatINR(sqft, false)} ${unit}`;
