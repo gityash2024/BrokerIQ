@@ -13,6 +13,7 @@ import {
   VISIT_STATUS_LABELS,
   displayCalendarDate,
   formatINR,
+  hasDelegatedAccess,
   formatUiDate,
   type AnalyticsQuery,
   type AnalyticsRecordKind,
@@ -128,9 +129,11 @@ export default function Analytics() {
       back
       compactHeader
       toolbar={
-        <IconBtn accessibilityLabel="Reports & GST" onPress={() => router.push('/reports')}>
-          <FileBarChart2 size={20} color={c.brand} />
-        </IconBtn>
+        !!user && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'SUPER_ADMIN'].includes(user.role) && hasDelegatedAccess(user, 'reports', 'view') ? (
+          <IconBtn accessibilityLabel="Reports & GST" onPress={() => router.push('/reports')}>
+            <FileBarChart2 size={20} color={c.brand} />
+          </IconBtn>
+        ) : undefined
       }
     >
       <ScrollView

@@ -22,7 +22,14 @@ jest.mock('@/lib/api', () => ({
       .join('&'),
 }));
 jest.mock('@/components/keyboard-scroll-view', () => ({ ScrollView: require('react-native').View }));
-jest.mock('@/launch/screen', () => ({ BrokerScreen: ({ children }: any) => children }));
+jest.mock('@/launch/screen', () => ({
+  BrokerScreen: ({ children, toolbar }: any) => (
+    <>
+      {toolbar}
+      {children}
+    </>
+  ),
+}));
 jest.mock('@/components/analytics-ui', () => ({ ReportMetric: 'Metric', ReportSection: 'Section', ReportBar: 'Bar' }));
 jest.mock('@/ui', () => ({
   ...Object.fromEntries(['Button', 'Chip', 'ErrorView', 'IconBtn', 'Input', 'Loader', 'Row', 'Segmented', 'Txt'].map((name) => [name, name])),
@@ -94,4 +101,29 @@ it('closes the old record selection and uses a new cache key on firm/account swi
   act(() => tree.update(<Analytics />));
   expect((useQuery as jest.Mock).mock.calls.at(-1)![0].queryKey[1]).toBe(JSON.stringify(['agent-2', 'BROKER_AGENT', 'firm-b']));
   expect((useInfiniteQuery as jest.Mock).mock.calls.at(-1)![0].enabled).toBe(false);
+});
+
+it('shows financial reports navigation only to authorized firm report managers', () => {
+  expect(tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Reports & GST')).toHaveLength(0);
+  mockUser = { id: 'sub', role: 'SUB_BROKER_ADMIN', organization: { id: 'firm-a' }, delegatedPermissions: ['reports:view'] };
+  act(() => tree.update(<Analytics />));
+  expect(tree.root.findAllByType('IconBtn').filter((node: any) => node.props.accessibilityLabel === 'Reports & GST')).toHaveLength(1);
+  mockUser = { ...mockUser, delegatedPermissions: ['leads:view'] };
+  act(() => tree.update(<Analytics />));
+  expect(tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Reports & GST')).toHaveLength(0);
+});
+it('does not navigate a restricted listing while retaining its counters', () => {
+  (useQuery as jest.Mock).mockReturnValue({
+    data: {
+      ...data,
+      permissions: { ...data.permissions, inventory: true },
+      topListings: [{ id: 'listing', title: '#17', slug: '', detailsRestricted: true, views: 5, enquiryCount: 2, shortlistCount: 1 }],
+    },
+    refetch: jest.fn(),
+  });
+  act(() => tree.update(<Analytics />));
+  const listing = tree.root.findAll((node: any) => node.props.accessibilityRole === 'text' && typeof node.props.onPress === 'function')[0];
+  expect(listing.props.disabled).toBe(true);
+  listing.props.onPress();
+  expect(require('expo-router').router.push).not.toHaveBeenCalled();
 });

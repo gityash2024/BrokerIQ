@@ -31,6 +31,7 @@ import {
   LEAD_STAGES,
   VISIT_STATUS_LABELS,
   formatINR,
+  hasDelegatedAccess,
   formatUiDate,
   type AnalyticsQuery,
   type AnalyticsSummary,
@@ -156,6 +157,7 @@ export default function AnalyticsPage() {
     enabled: ready && !!user && valid,
   });
   const d = q.data;
+  const canFinancialReports = !!user && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'SUPER_ADMIN'].includes(user.role) && hasDelegatedAccess(user, 'reports', 'view');
   const [record, setRecord] = useState<{ kind: AnalyticsRecordKind; status?: string; source?: string; agentId?: string; page: number; scope: string } | null>(
     null,
   );
@@ -178,10 +180,12 @@ export default function AnalyticsPage() {
         subtitle={t('Performance, collections and the records behind every total.')}
         actions={
           <div className="flex items-center gap-2">
-            <Link href="/broker/reports" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold">
-              <FileSpreadsheet className="size-4" />
-              {t('Reports')}
-            </Link>
+            {canFinancialReports && (
+              <Link href="/broker/reports" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold">
+                <FileSpreadsheet className="size-4" />
+                {t('Reports')}
+              </Link>
+            )}
             <Button variant="ghost" size="sm" aria-label={t('Refresh')} onClick={() => q.refetch()} disabled={q.isFetching}>
               <RefreshCw className={cn('size-4', q.isFetching && 'animate-spin')} />
             </Button>
