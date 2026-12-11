@@ -14,7 +14,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import type { RequestUser } from '../../common/decorators';
 import { requireOrg } from '../../common/utils';
-import { activeInventoryGrant, sectorInventoryScope } from '../inventory/inventory-access.service';
+import { activeInventoryGrant, inventoryDetailScope, sectorInventoryScope } from '../inventory/inventory-access.service';
 
 const DAY = 86_400_000;
 const IST = 330 * 60_000;
@@ -240,10 +240,26 @@ export class AnalyticsService {
             : [],
           permissions.inventory
             ? db.listing.findMany({
-                where: { organizationId: orgId, deletedAt: null, ...(actorId ? { postedById: actorId } : {}) },
+                where: {
+                  organizationId: orgId,
+                  deletedAt: null,
+                  ...(actorId
+                    ? { OR: [{ postedById: actorId }, { inventoryOrigin: { is: { OR: [{ createdById: actorId }, { assignedToId: actorId }] } } }] }
+                    : {}),
+                },
                 orderBy: [{ enquiryCount: 'desc' }, { views: 'desc' }, { id: 'asc' }],
                 take: 10,
-                select: { id: true, title: true, slug: true, views: true, enquiryCount: true, shortlistCount: true, status: true, refNo: true },
+                select: {
+                  id: true,
+                  title: true,
+                  slug: true,
+                  views: true,
+                  enquiryCount: true,
+                  shortlistCount: true,
+                  status: true,
+                  refNo: true,
+                  inventoryOrigin: { select: { id: true } },
+                },
               })
             : [],
         ]);
@@ -279,6 +295,19 @@ export class AnalyticsService {
         }
         const commission = invoiceMoney((deals?._sum.commissionAmount ?? 0) + legacyCommission);
         const received = invoiceMoney(deals?._sum.commissionReceived ?? 0);
+        const fullOrigins =
+          user.role === 'BROKER_AGENT' && topListings.some((row) => row.inventoryOrigin)
+            ? await db.inventoryItem.findMany({
+                where: {
+                  organizationId: orgId,
+                  deletedAt: null,
+                  id: { in: topListings.flatMap((row) => (row.inventoryOrigin ? [row.inventoryOrigin.id] : [])) },
+                  AND: [inventoryDetailScope(user.id)],
+                },
+                select: { id: true },
+              })
+            : [];
+        const fullOriginIds = new Set(fullOrigins.map((row) => row.id));
         return {
           range: { from: range.start.toISOString(), to: range.end.toISOString() },
           filters: q,
@@ -319,7 +348,17 @@ export class AnalyticsService {
           },
           agents: [...metrics.values()].sort((a, b) => b.won - a.won || b.leads - a.leads || a.id.localeCompare(b.id)),
           agentOptions: members,
-          topListings: topListings.map(({ refNo, ...l }) => ({ ...l, title: user.role === 'BROKER_AGENT' ? `#${refNo}` : l.title })),
+          topListings: topListings.map(({ refNo, inventoryOrigin, ...l }) => {
+            const restricted = user.role === 'BROKER_AGENT' && !!inventoryOrigin && !fullOriginIds.has(inventoryOrigin.id);
+            return {
+              ...l,
+              title: user.role === 'BROKER_AGENT' ? `#${refNo}` : l.title,
+              // Slugs can contain a private unit number. Listing detail also accepts
+              // opaque IDs; a restricted origin never supplies a navigation target.
+              slug: restricted ? '' : user.role === 'BROKER_AGENT' ? l.id : l.slug,
+              detailsRestricted: restricted,
+            };
+          }),
         };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },

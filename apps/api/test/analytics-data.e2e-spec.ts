@@ -150,6 +150,75 @@ describe('Analytics scoped data (PostgreSQL)', () => {
     await db.$disconnect();
   });
 
+  it('keeps assigned listing counters visible but hides private slugs and navigation while a Half grant is effective', async () => {
+    const locality = await db.locality.findFirstOrThrow();
+    const listing = await db.listing.create({
+      data: {
+        organizationId: orgId,
+        postedById: second.id,
+        postedByType: 'BROKER',
+        title: 'Private unit 813 owner contact',
+        slug: `private-unit-813-${uid}`,
+        purpose: 'RENT',
+        category: 'RESIDENTIAL',
+        propertyType: 'APARTMENT',
+        localityId: locality.id,
+        price: 30000,
+        status: 'ACTIVE',
+      },
+    });
+    const origin = await db.inventoryItem.create({
+      data: {
+        organizationId: orgId,
+        createdById: second.id,
+        assignedToId: agent.id,
+        publishedListingId: listing.id,
+        houseNo: '813',
+        availability: 'AVAILABLE',
+      },
+    });
+    let delegationId: string | undefined;
+    try {
+      await db.inventoryDetailAccess.create({
+        data: { inventoryId: origin.id, agentId: agent.id, status: 'APPROVED', accessMode: 'HALF', expiresAt: new Date(Date.now() + 3600000) },
+      });
+      const half = (await service.summary(agent, range)).topListings.find((row) => row.id === listing.id);
+      expect(half).toMatchObject({ slug: '', detailsRestricted: true, title: `#${listing.refNo}` });
+      expect(JSON.stringify(half)).not.toContain('private-unit-813');
+      expect(JSON.stringify(half)).not.toContain('owner contact');
+      await db.inventoryDetailAccess.update({ where: { inventoryId_agentId: { inventoryId: origin.id, agentId: agent.id } }, data: { accessMode: 'FULL' } });
+      expect((await service.summary(agent, range)).topListings.find((row) => row.id === listing.id)).toMatchObject({
+        slug: listing.id,
+        detailsRestricted: false,
+      });
+      await db.inventoryDetailAccess.update({ where: { inventoryId_agentId: { inventoryId: origin.id, agentId: agent.id } }, data: { accessMode: 'HALF' } });
+      const delegation = await db.inventorySectorDelegation.create({
+        data: {
+          batchId: randomUUID(),
+          organizationId: orgId,
+          agentId: agent.id,
+          reviewedById: admin.id,
+          sector: 'Sector 46',
+          selectionVersion: 'reviewed-test-snapshot',
+          expiresAt: new Date(Date.now() + 3600000),
+          items: { create: { inventoryId: origin.id, inventoryRevision: 1 } },
+        },
+      });
+      delegationId = delegation.id;
+      expect((await service.summary(agent, range)).topListings.find((row) => row.id === listing.id)).toMatchObject({
+        slug: listing.id,
+        detailsRestricted: false,
+      });
+      await db.inventorySectorDelegation.update({ where: { id: delegation.id }, data: { revokedAt: new Date() } });
+      expect((await service.summary(agent, range)).topListings.find((row) => row.id === listing.id)).toMatchObject({ slug: '', detailsRestricted: true });
+      expect((await service.summary(foreign, range)).topListings.some((row) => row.id === listing.id)).toBe(false);
+    } finally {
+      if (delegationId) await db.inventorySectorDelegation.delete({ where: { id: delegationId } });
+      await db.inventoryItem.delete({ where: { id: origin.id } });
+      await db.listing.delete({ where: { id: listing.id } });
+    }
+  });
+
   it('uses one live-lead cohort for totals/source/stage/daily/agent conversion, including IST boundaries and zero response', async () => {
     const r = await service.summary(admin, range);
     expect(r.totals).toMatchObject({ leads: 4, won: 1, assigned: 2, unassigned: 2, responses: 1, medianFirstResponseMin: 0, avgFirstResponseMin: 0 });

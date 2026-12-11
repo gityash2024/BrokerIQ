@@ -82,6 +82,20 @@ const STATUS: Record<string, string> = {
 const statusLabel = (v: string) =>
   (LEAD_STAGE_LABELS as Record<string, string>)[v] ?? (VISIT_STATUS_LABELS as Record<string, string>)[v] ?? STATUS[v] ?? v.replaceAll('_', ' ');
 
+function ListingLink({ slug, children, className }: { slug: string; children: React.ReactNode; className: string }) {
+  const { t } = useI18n();
+  return slug ? (
+    <Link href={`/property/${encodeURIComponent(slug)}`} target="_blank" className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className} aria-label={t('Access restricted')}>
+      {children}
+      <span className="text-xs text-muted">{t('Access restricted')}</span>
+    </div>
+  );
+}
+
 function Metric({
   label,
   value,
@@ -558,12 +572,7 @@ export default function AnalyticsPage() {
                 <h2 className="mb-1 font-semibold">{t('Top listings')}</h2>
                 <p className="mb-3 text-xs text-muted">{t('Lifetime views and enquiries')}</p>
                 {d.topListings.map((l, i) => (
-                  <Link
-                    key={l.id}
-                    href={`/property/${l.slug}`}
-                    target="_blank"
-                    className="flex min-h-12 items-center gap-3 border-b border-line/60 py-2 text-sm last:border-0"
-                  >
+                  <ListingLink key={l.id} slug={l.slug} className="flex min-h-12 items-center gap-3 border-b border-line/60 py-2 text-sm last:border-0">
                     <span className="w-4 shrink-0 text-xs text-muted">{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate font-medium" data-no-i18n>
                       {l.title}
@@ -576,7 +585,7 @@ export default function AnalyticsPage() {
                       <MessageSquare className="size-3.5" />
                       {l.enquiryCount}
                     </span>
-                  </Link>
+                  </ListingLink>
                 ))}
                 {!d.topListings.length && <p className="py-6 text-sm text-muted">{t('No listings yet')}</p>}
               </section>

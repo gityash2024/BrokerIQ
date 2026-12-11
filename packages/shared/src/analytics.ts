@@ -63,5 +63,14 @@ export interface AnalyticsSummary {
   agents: { id: string; name: string; leads: number; won: number; activities: number }[];
   agentOptions: { id: string; name: string }[];
   /** Lifetime counters, never presented as events confined to the selected range. */
-  topListings: { id: string; title: string; slug: string; views: number; enquiryCount: number; shortlistCount: number; status: string }[];
+  topListings: {
+    id: string;
+    title: string;
+    slug: string;
+    views: number;
+    enquiryCount: number;
+    shortlistCount: number;
+    status: string;
+    detailsRestricted?: boolean;
+  }[];
 }

@@ -421,15 +421,22 @@ export default function Analytics() {
                   d.topListings.map((listing, index) => (
                     <Pressable
                       key={listing.id}
-                      accessibilityRole="button"
-                      onPress={() => router.push(`/property/${encodeURIComponent(listing.slug)}` as never)}
+                      accessibilityRole={listing.slug ? 'button' : 'text'}
+                      disabled={!listing.slug}
+                      onPress={() => listing.slug && router.push(`/property/${encodeURIComponent(listing.slug)}` as never)}
                       style={{ minHeight: 48, gap: 3, paddingVertical: 7, borderTopWidth: index ? 1 : 0, borderColor: c.line }}
                     >
                       <Row>
                         <Txt translate={false} v="bodyStrong" style={{ flex: 1, minWidth: 0 }}>
                           {listing.title}
                         </Txt>
-                        <ChevronRight size={16} color={c.muted} />
+                        {listing.slug ? (
+                          <ChevronRight size={16} color={c.muted} />
+                        ) : (
+                          <Txt v="caption" color="muted">
+                            Access restricted
+                          </Txt>
+                        )}
                       </Row>
                       <Txt translate={false} v="caption" color="muted">
                         {listing.views} {t('Views')} · {listing.enquiryCount} {t('Enquiries')} · {listing.shortlistCount} {t('Saved')}
