@@ -147,8 +147,9 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
               <Txt
                 v="caption"
                 style={{
-                  fontSize: visibleRoutes.length > 5 && !rail ? 10 : 11,
-                  lineHeight: 15,
+                  fontSize: !rail && (visibleRoutes.length > 5 || (width < 350 && largeText)) ? 10 : 11,
+                  lineHeight: 17,
+                  includeFontPadding: true,
                   textAlign: 'center',
                   alignSelf: 'stretch',
                   paddingHorizontal: 1,

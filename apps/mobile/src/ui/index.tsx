@@ -17,6 +17,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type PressableProps,
   type StyleProp,
@@ -76,8 +77,9 @@ export function Txt({
   const t = useT();
   const dir = useTextDir();
   const col = color === 'white' ? '#fff' : color && color in c ? (c as any)[color] : (color ?? c.fg);
+  const { width, fontScale } = useWindowDimensions();
   return (
-    <Text {...p} style={[V[v], { color: col }, dir, style]}>
+    <Text key={`${width}:${fontScale}`} {...p} style={[V[v], { color: col }, dir, style]}>
       {translate ? translateChildren(t, children) : children}
     </Text>
   );
