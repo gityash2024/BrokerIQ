@@ -87,7 +87,15 @@ if(config.version!==m[3]||config.extra?.release?.versionCode!==Number(m[2])||con
   throw Error('Signed APK Expo metadata mismatch');
 const { PROPERTY_ACCESS_SOUND, PROPERTY_ACCESS_SOUND_SHA256 } = require(path.join(root,'packages/shared/dist'));
 if(config.extra?.propertyAccessSoundBundled!==true) throw Error('Signed APK must include the selected property-access sound');
-const sound=cp.execFileSync('unzip',['-p',apk,'res/raw/'+PROPERTY_ACCESS_SOUND]);
+// Release resource optimization can rename res/raw/*.wav (for example to res/Pn.wav).
+// Resolve the stable raw resource name through the compiled table before hashing bytes.
+const resourceName=PROPERTY_ACCESS_SOUND.replace(/\.[^.]+$/, '');
+if(!/^[a-z0-9_]+$/.test(resourceName)) throw Error('Invalid notification sound resource name');
+const resources=cp.execFileSync(aapt,['dump','--values','resources',apk],{encoding:'utf8',maxBuffer:64*1024*1024});
+const soundPath=new RegExp('resource 0x[0-9a-f]+ [^\\n]*:raw/'+resourceName+':[^\\n]*\\n\\s*\\(string8\\) "([^"]+)"').exec(resources)?.[1];
+if(!soundPath||!/^res\/[A-Za-z0-9_./-]+\.wav$/.test(soundPath)||soundPath.includes('..'))
+  throw Error('Signed APK selected notification sound resource missing');
+const sound=cp.execFileSync('unzip',['-p',apk,soundPath]);
 if(crypto.createHash('sha256').update(sound).digest('hex')!==PROPERTY_ACCESS_SOUND_SHA256)
   throw Error('Signed APK selected notification sound checksum differs');
 // The signed APK is verified and retained; these generated intermediates are not a rollback artifact.
@@ -95,7 +103,7 @@ fs.rmSync(path.join(root,'apps/mobile/android/app/build/intermediates'),{recursi
 fs.mkdirSync(path.join(root,'releases'),{recursive:true,mode:0o700});
 const folder=path.join(root,'releases',`build${m[2]}-${process.env.BROKERIQ_RELEASE_COMMIT.slice(0,12)}`);fs.mkdirSync(folder,{recursive:false,mode:0o700});
 const filename=`BrokerIQ-v${m[3]}-build${m[2]}.apk`;fs.copyFileSync(apk,path.join(folder,filename));
-const result={version:m[3],versionCode:Number(m[2]),commit:process.env.BROKERIQ_RELEASE_COMMIT,builtAt:new Date().toISOString(),url:`/downloads/${filename}`,sha256:hash,bytes:bytes.length,certificateSha256:sha};
+const result={version:m[3],versionCode:Number(m[2]),commit:process.env.BROKERIQ_RELEASE_COMMIT,builtAt:new Date().toISOString(),url:`/downloads/${filename}`,sha256:hash,bytes:bytes.length,certificateSha256:sha,notificationSound:{resource:resourceName,path:soundPath,sha256:PROPERTY_ACCESS_SOUND_SHA256}};
 fs.writeFileSync(path.join(folder,'android-release.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify({folder,...result}));
 NODE

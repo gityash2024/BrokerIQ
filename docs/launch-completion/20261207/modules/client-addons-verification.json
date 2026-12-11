@@ -33,20 +33,53 @@
     "providerTestSent": false
   },
   "nativeArtifact": {
-    "signed138Verified": false,
+    "signed138Verified": true,
     "actualNextCandidateRenderVerified": false,
     "soundRawAssetPubliclyCommitted": false,
     "soundSha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5",
     "apkBuilderChecksEmbeddedSoundHash": true,
     "richPushScope": "Android supported incoming local message images / currently authorized property images; unsupported and iOS text fallback",
-    "physicalAcceptance": false
+    "physicalAcceptance": false,
+    "apkSha256": "34b89a7ec93645f2ab89f84b704e9489117f07bb71fb7ae9ff4f6b383430f957",
+    "bytes": 191849504,
+    "nativeLibrariesChecked": 62,
+    "alignmentPassed": true,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
+    "soundResourceName": "brokeriq_property_access",
+    "optimizedSoundPath": "res/Pn.wav",
+    "soundVerification": "EXACT_SELECTED_BYTES_FROM_COMPILED_RESOURCE_TABLE",
+    "verifierSha256": "4f272d2dce50b59153f63425b13cb29dd8c64282b4c0df6cf81f8ec817082e6c"
   },
   "pending": [
-    "Exact-revision CI",
-    "Signed Build138 and embedded resource verification",
     "Actual native screenshots, font scaling, dark mode and RTL review",
     "User UI approval",
     "Applicable OS/device push image and sound acceptance",
+    "Final release preparation, fresh backup/restore and disabled-worker candidate smoke",
     "Pinned deployment and truthful Web/mobile landing updates"
-  ]
+  ],
+  "applicationCommit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
+  "ci": {
+    "runId": 48766598249,
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/48766598249",
+    "state": "success",
+    "apiRegressionPassed": 1278,
+    "apiConditionalSkipped": 43,
+    "brokerFirstPassed": 148,
+    "invitationAcceptancePassed": 25,
+    "nativePassed": 423,
+    "browserPassed": 55,
+    "browserSkipped": 1
+  },
+  "manualBrowser": {
+    "agentHalfBeforeReviewMediaHidden": true,
+    "agentApprovedPhotoRendered": true,
+    "agentApprovedVideoPlayed": true,
+    "ownerContactAndHouseHidden": true,
+    "testedWidths": [320, 390, 1440],
+    "darkMode": true,
+    "rootTextScale": 1.25,
+    "urduRenderBounds": true,
+    "longPriceUnclipped": true,
+    "nativeAcceptance": false
+  }
 }
