@@ -4423,5 +4423,20 @@
  "Record unavailable": "ریکارڈ دستیاب نہیں",
  "Invoice details": "انوائس کی تفصیلات",
  "Loading invoice…": "انوائس لوڈ ہو رہی ہے…",
- "Agent:": "ایجنٹ:"
+ "Agent:": "ایجنٹ:",
+ "Photos + video": "تصاویر + ویڈیو",
+ "No lift": "لفٹ نہیں",
+ "Image previews on this device": "اس ڈیوائس پر تصویر کا پیش منظر",
+ "Property access custom sound": "پراپرٹی رسائی کی خاص آواز",
+ "Save with missing details?": "نامکمل معلومات کے ساتھ محفوظ کریں؟",
+ "These details are not filled. You can save now and update them later.": "یہ معلومات نہیں بھری گئیں۔ ابھی محفوظ کرکے بعد میں اپ ڈیٹ کر سکتے ہیں۔",
+ "Continue saving": "محفوظ کریں",
+ "Edit details": "معلومات بھریں",
+ "This saves the partial property only. Availability is not confirmed.": "صرف نامکمل پراپرٹی محفوظ ہوگی۔ دستیابی کی تصدیق نہیں ہوئی۔",
+ "Saved to Survey. You can add missing details later.": "Survey میں محفوظ ہوگیا۔ باقی معلومات بعد میں شامل کریں۔",
+ "Survey details saved on this device. They will sync automatically.": "Survey کی معلومات اس ڈیوائس پر محفوظ ہیں۔ خودکار طور پر سنک ہوں گی۔",
+ "Property details or access changed. Review the refreshed preview before sharing.": "پراپرٹی کی معلومات یا رسائی بدل گئی۔ شیئر کرنے سے پہلے نیا پیش منظر دیکھیں۔",
+ "Property access changed. Reopen this screen before sharing.": "پراپرٹی کی رسائی بدل گئی۔ شیئر کرنے سے پہلے یہ اسکرین دوبارہ کھولیں۔",
+ "Review each selected property before sharing.": "شیئر کرنے سے پہلے ہر منتخب پراپرٹی دیکھیں۔",
+ "Property access expired. Select the property again.": "پراپرٹی کی رسائی ختم ہوگئی۔ دوبارہ پراپرٹی منتخب کریں۔"
 }

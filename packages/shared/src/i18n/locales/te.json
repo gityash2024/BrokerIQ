@@ -4423,5 +4423,20 @@
  "Record unavailable": "రికార్డు అందుబాటులో లేదు",
  "Invoice details": "ఇన్వాయిస్ వివరాలు",
  "Loading invoice…": "ఇన్వాయిస్ లోడ్ అవుతోంది…",
- "Agent:": "ఏజెంట్:"
+ "Agent:": "ఏజెంట్:",
+ "Photos + video": "ఫోటోలు + వీడియో",
+ "No lift": "లిఫ్ట్ లేదు",
+ "Image previews on this device": "ఈ పరికరంలో చిత్ర ముందస్తు వీక్షణ",
+ "Property access custom sound": "ఆస్తి యాక్సెస్ కోసం ప్రత్యేక ధ్వని",
+ "Save with missing details?": "అసంపూర్ణ వివరాలతో సేవ్ చేయాలా?",
+ "These details are not filled. You can save now and update them later.": "ఈ వివరాలు నింపలేదు. ఇప్పుడు సేవ్ చేసి తర్వాత నవీకరించవచ్చు.",
+ "Continue saving": "సేవ్ చేయండి",
+ "Edit details": "వివరాలు నింపండి",
+ "This saves the partial property only. Availability is not confirmed.": "అసంపూర్ణ ఆస్తి మాత్రమే సేవ్ అవుతుంది. లభ్యత నిర్ధారించబడలేదు.",
+ "Saved to Survey. You can add missing details later.": "Survey లో సేవ్ అయింది. మిగతా వివరాలు తర్వాత జోడించండి.",
+ "Survey details saved on this device. They will sync automatically.": "Survey వివరాలు ఈ పరికరంలో సేవ్ అయ్యాయి. స్వయంచాలకంగా సింక్ అవుతాయి.",
+ "Property details or access changed. Review the refreshed preview before sharing.": "ఆస్తి వివరాలు లేదా యాక్సెస్ మారాయి. పంచుకునే ముందు కొత్త ముందస్తు వీక్షణ చూడండి.",
+ "Property access changed. Reopen this screen before sharing.": "ఆస్తి యాక్సెస్ మారింది. పంచుకునే ముందు ఈ స్క్రీన్ మళ్లీ తెరవండి.",
+ "Review each selected property before sharing.": "పంచుకునే ముందు ఎంచుకున్న ప్రతి ఆస్తిని చూడండి.",
+ "Property access expired. Select the property again.": "ఆస్తి యాక్సెస్ ముగిసింది. ఆస్తిని మళ్లీ ఎంచుకోండి."
 }

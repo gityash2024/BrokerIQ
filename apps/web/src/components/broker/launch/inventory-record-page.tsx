@@ -27,6 +27,7 @@ import { InventoryWhatsAppDialog } from '@/components/broker/inventory-whatsapp-
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { InventoryDetailAccess } from '@/components/broker/inventory-detail-access';
+import { SectorDelegation } from '@/components/broker/sector-delegation';
 import { InventoryHalfMedia } from '@/components/broker/inventory-half-media';
 import { PropertyOwnerPanel } from './property-owner-panel';
 import { InventoryDetails } from './inventory-details';
@@ -261,9 +262,12 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
             ))}
           {item && mode === 'detail' && (
             <div className="min-w-0 space-y-3">
-              <InventoryDetailAccess item={item} />
-              <InventoryHalfMedia item={item} />
-              {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} />}
+              <div className="grid grid-cols-2 items-start gap-2 lg:grid-cols-3" aria-label="Property actions">
+                <InventoryDetailAccess key={`access:${item.id}`} item={item} compact />
+                {!!item.sector && <SectorDelegation sector={item.sector} />}
+                <InventoryHalfMedia item={item} compact />
+                {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} compact />}
+              </div>
               <InventoryDetails
                 item={item}
                 sourceHref={superAdmin ? null : undefined}

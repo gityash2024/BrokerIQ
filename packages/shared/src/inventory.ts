@@ -28,6 +28,8 @@ export const inventoryContactSchema = z.object({
 const inventoryFieldsSchema = z.object({
   clientMutationId: z.string().max(100).optional(),
   survey: z.literal(true).optional(),
+  // Explicit confirmation for partial staff saves; never persisted as a property field.
+  incompleteConfirmed: z.literal(true).optional(),
   details: propertyDetailsSchema.optional(),
   photoUrls: z
     .array(
@@ -136,7 +138,8 @@ const surveyPhoneUnitSchema = z.strictObject({
   unitLabel: z.string().trim().max(200).optional(),
   photoUrls: inventoryInputSchema.shape.photoUrls,
 });
-export const surveyUnitsInputSchema = surveyPhoneInputSchema.options[1].extend({
+const completeSurveyUnitsInputSchema = surveyPhoneInputSchema.options[1].extend({
+  incompleteConfirmed: z.literal(true).optional(),
   houseNo: z.string().trim().min(1, 'Enter the house number').max(200),
   units: z
     .array(surveyPhoneUnitSchema)
@@ -158,6 +161,19 @@ export const surveyUnitsInputSchema = surveyPhoneInputSchema.options[1].extend({
       }
     }),
 });
+// The original phone-capture contract stays valid; partial capture is explicit and
+// still validates every supplied phone and the original multi-unit identities.
+export const surveyUnitsInputSchema = z.union([
+  completeSurveyUnitsInputSchema,
+  completeSurveyUnitsInputSchema.extend({
+    incompleteConfirmed: z.literal(true),
+    houseNo: z.string().trim().max(200).optional(),
+    contacts: z
+      .array(inventoryContactSchema.extend({ role: z.literal('OWNER').default('OWNER') }))
+      .max(30)
+      .default([]),
+  }),
+]);
 export type SurveyUnitsInput = z.infer<typeof surveyUnitsInputSchema>;
 export const surveyPropertyLookupSchema = z.object({
   sector: z.string().trim().min(1).max(200),
@@ -260,6 +276,7 @@ export function inventoryUnitBatchRows(property: InventoryInput, units: Addition
     propertyType,
     category,
     survey,
+    incompleteConfirmed,
     assignedToId,
     directoryMonth,
     customFolderId,
@@ -280,6 +297,7 @@ export function inventoryUnitBatchRows(property: InventoryInput, units: Addition
       propertyType,
       category,
       survey,
+      incompleteConfirmed,
       assignedToId,
       directoryMonth,
       customFolderId,

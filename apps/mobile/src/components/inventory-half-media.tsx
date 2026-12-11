@@ -3,7 +3,7 @@ import { AppState, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useFocusEffect } from 'expo-router';
-import { Check, Square } from 'lucide-react-native';
+import { Check, Square, Images } from 'lucide-react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasDelegatedAccess, privateMediaPath, type LedgerItem } from '@brokeriq/shared';
 import { api, ApiError, API_URL, authStore, assertAccountContext, captureAccountContext } from '@/lib/api';
@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
 import { Button, ErrorView, Sheet, Txt } from '@/ui';
+import { PropertyQuickAction } from './property-quick-action';
 
 type Media = { url: string; kind: 'PHOTO' | 'VIDEO'; approved: boolean; previewUrl: string | null; reviewToken: string | null; previewError?: string };
 type Options = { revision: number; privacyRevision: number; media: Media[] };
@@ -23,20 +24,22 @@ function previewPath(media: Media, inventoryId: string) {
 const reviewLabel =
   'I reviewed every selected photo and the entire video, including all frames and audio, for owner phone/WhatsApp, house/unit number, exact address, names and other identifying information. None reveals these details.';
 
-export function InventoryHalfMedia({ item }: { item: LedgerItem }) {
+export function InventoryHalfMedia({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
   const { user } = useAuth();
   if (!user || !['BROKER_ADMIN', 'SUPER_ADMIN'].includes(user.role) || !hasDelegatedAccess(user, 'inventory', 'view', 'approve_details')) return null;
   return (
     <HalfMediaReview
       key={`${user.id}:${user.role}:${user.organization?.id ?? ''}:${JSON.stringify(user.rolePermissions ?? [])}:${item.id}`}
       item={item}
+      compact={compact}
       userId={user.id}
       workspaceId={user.organization?.id}
     />
   );
 }
 
-function HalfMediaReview({ item, userId, workspaceId }: { item: LedgerItem; userId: string; workspaceId?: string }) {
+function HalfMediaReview({ item, userId, workspaceId, compact = false }: { item: LedgerItem; userId: string; workspaceId?: string; compact?: boolean }) {
+  const { c } = useTheme();
   const client = useQueryClient();
   const t = useT();
   const owner = useMemo(() => captureAccountContext(), []);
@@ -118,19 +121,31 @@ function HalfMediaReview({ item, userId, workspaceId }: { item: LedgerItem; user
     void query.refetch();
   }
   return (
-    <View style={{ gap: 8 }}>
-      <Button title="Review Half-access media" variant="secondary" size="lg" onPress={begin} />
-      <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
-        {saved
-          ? `Half-access media updated. ${savedCount} photos/videos currently approved for Half access.`
-          : query.isLoading
-            ? 'Loading approved media…'
-            : query.error
-              ? 'Approved media count unavailable.'
-              : query.data
-                ? `${approved} photos/videos currently approved for Half access.`
-                : 'Open review to check approved media.'}
-      </Txt>
+    <View style={compact ? { flexBasis: '30%', flexGrow: 1, minWidth: 92, maxWidth: 180 } : { gap: 8 }}>
+      {compact ? (
+        <PropertyQuickAction
+          label="Review media"
+          accessibilityLabel="Review Half-access media"
+          icon={<Images size={18} color={c.brand} />}
+          onPress={begin}
+          style={{ flexBasis: 'auto', width: '100%' }}
+        />
+      ) : (
+        <Button title="Review Half-access media" variant="secondary" size="lg" onPress={begin} />
+      )}
+      {(!compact || saved || !!query.error) && (
+        <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
+          {saved
+            ? `Half-access media updated. ${savedCount} photos/videos currently approved for Half access.`
+            : query.isLoading
+              ? 'Loading approved media…'
+              : query.error
+                ? 'Approved media count unavailable.'
+                : query.data
+                  ? `${approved} photos/videos currently approved for Half access.`
+                  : 'Open review to check approved media.'}
+        </Txt>
+      )}
       <Sheet
         open={open}
         onClose={() => {
@@ -163,6 +178,11 @@ function HalfMediaReview({ item, userId, workspaceId }: { item: LedgerItem; user
           </View>
         }
       >
+        {compact && query.data && (
+          <Txt v="caption" color="muted" accessibilityLiveRegion="polite">
+            {approved} photos/videos currently approved for Half access.
+          </Txt>
+        )}
         <Txt v="caption" color="muted">
           Half-access agents see only the photos and videos you explicitly approve.
         </Txt>

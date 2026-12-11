@@ -11,6 +11,7 @@ jest.mock('@tanstack/react-query', () => ({ useQuery: jest.fn(), useQueryClient:
 jest.mock('@/lib/api', () => ({ api: jest.fn(), captureAccountContext: () => undefined }));
 jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
 jest.mock('@/lib/hooks', () => ({ useApiMutation: (fn: () => Promise<unknown>) => ({ mutate: fn, reset: jest.fn(), isPending: false }) }));
+jest.mock('lucide-react-native', () => ({ KeyRound: () => null }));
 jest.mock('@/components/sector-delegation', () => ({ SectorDelegation: () => null }));
 jest.mock('@/launch/screen', () => ({ NativeCard: ({ children }: any) => children }));
 jest.mock('@/ui', () => ({
@@ -57,6 +58,15 @@ describe('temporary native property access controls', () => {
     act(() => tree.root.findByProps({ title: 'Property access · 0 pending' }).props.onPress());
     act(() => tree.root.findByProps({ title: 'Give agents temporary access' }).props.onPress());
   }
+  it('keeps the compact action connected to the same permission review and pending count', () => {
+    act(() => {
+      tree = create(<InventoryDetailAccess item={item} compact />);
+    });
+    const trigger = tree.root.findByProps({ label: 'Property access', accessibilityLabel: 'Property access · 0 pending' });
+    act(() => trigger.props.onPress());
+    expect(tree.root.findByProps({ title: 'Give agents temporary access' })).toBeDefined();
+    expect(api).not.toHaveBeenCalled();
+  });
   it('reviews Half property access before explicit confirmation and keeps assignment separate', async () => {
     open();
     act(() => tree.root.findByProps({ label: 'Half access' }).props.onPress());

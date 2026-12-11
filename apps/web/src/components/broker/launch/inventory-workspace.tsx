@@ -1,4 +1,5 @@
 'use client';
+import { InventoryHighlights } from '@/components/broker/inventory-highlights';
 import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
 import { ListJump } from '@/components/ui/list-jump';
@@ -461,11 +462,10 @@ function LedgerInner() {
                     <p className="mt-2 text-xs text-muted">Available from: {inventoryDateLabel(inventoryAvailabilityDate(item)!)}</p>
                   )}
                   <p className="mt-1 text-xs text-muted">
-                    {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
                     {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
                   </p>
                   <div className="mt-2.5 flex items-baseline gap-1.5">
-                    <span className="font-display text-lg font-semibold tracking-tight text-fg">{inventoryPrice(item)}</span>
+                    <span className="font-display text-xl font-semibold leading-8 tracking-tight text-fg">{inventoryPrice(item)}</span>
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -483,6 +483,7 @@ function LedgerInner() {
                       ))}
                   </div>
 
+                  <InventoryHighlights item={item} />
                   <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand-100 text-[9px] font-semibold text-brand-700">
                       {(item.assignedTo?.name || item.createdBy?.name || 'U').charAt(0).toUpperCase()}

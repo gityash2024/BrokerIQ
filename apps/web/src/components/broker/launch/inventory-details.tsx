@@ -1,4 +1,5 @@
 'use client';
+import { InventoryHighlights } from '@/components/broker/inventory-highlights';
 import { formatUiDateTime } from '@brokeriq/shared';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -59,12 +60,13 @@ export function InventoryDetails({
         <section className="card relative overflow-hidden p-4">
           <Building2 className="absolute -right-5 -top-4 size-36 text-brand-500/5" aria-hidden />
           {(survey || item.availability === 'AVAILABLE') && <p className="text-sm font-semibold text-brand-600">{inventoryPossessionLabel(item)}</p>}
-          {!survey && <h2 className="mt-1 font-display text-2xl font-semibold text-fg">{inventoryPrice(item)}</h2>}
+          {!survey && <h2 className="mt-1 break-words font-display text-2xl font-semibold leading-9 text-fg">{inventoryPrice(item)}</h2>}
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             <MapPin className="size-4 shrink-0" />
             {item.sector || 'Locality not recorded'}
           </p>
           <p className="mt-2 text-sm text-muted">{inventoryTitle(item)}</p>
+          <InventoryHighlights item={item} />
           <a href="#property-navigation" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-600">
             <Navigation className="size-4" /> Navigation
           </a>

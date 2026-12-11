@@ -8,8 +8,12 @@ import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Button, ErrorView, Input, Row, Sheet, Txt } from '@/ui';
 import { NativeCard } from './screen';
+import { House } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
+import { PropertyQuickAction } from '@/components/property-quick-action';
 
-export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
+export function PropertyOwnerPanel({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
+  const { c } = useTheme();
   const { user } = useAuth();
   const client = useQueryClient();
   const canLink = user?.role === 'BROKER_ADMIN' || (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'assign'));
@@ -186,12 +190,22 @@ export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
   );
   return (
     <>
-      <Button
-        title={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'}
-        variant="secondary"
-        size="sm"
-        onPress={() => setPanelOpen(true)}
-      />
+      {compact ? (
+        <PropertyQuickAction
+          label="Owner"
+          accessibilityLabel={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'}
+          icon={<House size={18} color={c.brand} />}
+          badge={info.data?.submissionPending || proposal ? 1 : undefined}
+          onPress={() => setPanelOpen(true)}
+        />
+      ) : (
+        <Button
+          title={info.data?.submissionPending || proposal ? 'Owner management · Review pending' : 'Owner management'}
+          variant="secondary"
+          size="sm"
+          onPress={() => setPanelOpen(true)}
+        />
+      )}
       <Sheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Owner management">
         {content}
       </Sheet>

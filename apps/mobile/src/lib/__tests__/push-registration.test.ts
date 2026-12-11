@@ -1,9 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { api, authStore } from '../api';
-import { registerPush, unregisterPush, scheduleReminder, usePushRegistration } from '../push';
+import { registerPush, unregisterPush, scheduleReminder, usePushRegistration, saveDeviceAlertPreferences, readDeviceAlertPreferences } from '../push';
 
+jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 jest.mock('expo-device', () => ({ isDevice: true }));
 jest.mock('../api', () => ({ api: jest.fn(), authStore: { get: jest.fn() }, registerSessionReset: jest.fn() }));
 jest.mock('../i18n', () => ({ tr: (s: string) => s }));
@@ -11,6 +13,8 @@ jest.mock('../report-error', () => ({ reportAppError: jest.fn() }));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
+  getNotificationChannelAsync: jest.fn(),
+  AndroidNotificationVisibility: { PRIVATE: 0 },
   AndroidImportance: { HIGH: 4 },
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
@@ -125,4 +129,66 @@ it('local reminders carry account and lead identity; logged-out scheduling creat
   (authStore.get as jest.Mock).mockReturnValue(null);
   await scheduleReminder({ id: 'task-1', kind: 'FOLLOW_UP', leadId: 'lead-1', at: due.toISOString() }, 15);
   expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+
+it('does not reset existing Android channels or their custom mute settings', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  const previous = Constants.expoConfig;
+  Object.defineProperty(Constants, 'expoConfig', { configurable: true, value: { extra: { propertyAccessSoundBundled: true } } });
+  (Notifications.getNotificationChannelAsync as jest.Mock).mockImplementation(async (id) => ({ id, importance: 4, sound: null }));
+  try {
+    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({ status: 'denied', canAskAgain: false });
+    await registerPush(false);
+    expect(Notifications.setNotificationChannelAsync).not.toHaveBeenCalled();
+  } finally {
+    platform.restore();
+    Object.defineProperty(Constants, 'expoConfig', { configurable: true, value: previous });
+    (Notifications.getNotificationChannelAsync as jest.Mock).mockReset();
+  }
+});
+it('creates the stable property category once and inherits an existing default-channel mute', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  const previous = Constants.expoConfig;
+  Object.defineProperty(Constants, 'expoConfig', { configurable: true, value: { extra: { propertyAccessSoundBundled: true } } });
+  (Notifications.getNotificationChannelAsync as jest.Mock).mockImplementation(async (id) =>
+    id === 'default' ? { id, importance: 4, sound: null, enableVibrate: false } : null,
+  );
+  try {
+    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({ status: 'denied', canAskAgain: false });
+    await registerPush(false);
+    expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
+      'brokeriq_property_access',
+      expect.objectContaining({ sound: null, enableVibrate: false, bypassDnd: false, lockscreenVisibility: 0 }),
+    );
+    expect(Notifications.setNotificationChannelAsync).not.toHaveBeenCalledWith('default', expect.anything());
+  } finally {
+    platform.restore();
+    Object.defineProperty(Constants, 'expoConfig', { configurable: true, value: previous });
+    (Notifications.getNotificationChannelAsync as jest.Mock).mockReset();
+  }
+});
+it('keeps preview preferences account scoped and does not apply a late save to a switched account', async () => {
+  jest.spyOn(SecureStore, 'getItemAsync').mockResolvedValueOnce(JSON.stringify({ imagePreviews: false, propertyAccessSound: false }));
+  expect(await readDeviceAlertPreferences('owner-a')).toEqual({ imagePreviews: false, propertyAccessSound: false });
+  const count = (api as jest.Mock).mock.calls.length;
+  await saveDeviceAlertPreferences('different-owner', { imagePreviews: true, propertyAccessSound: true });
+  expect((api as jest.Mock).mock.calls).toHaveLength(count);
+});
+it('updates a persisted token capability after restart without re-registering or replaying a notification', async () => {
+  jest.spyOn(SecureStore, 'getItemAsync').mockResolvedValueOnce(JSON.stringify({ userId: session.user.id, token: 'ExponentPushToken[preferences]' }));
+  await saveDeviceAlertPreferences(session.user.id, { imagePreviews: false, propertyAccessSound: false });
+  expect(api).toHaveBeenCalledWith(
+    '/me/push-tokens',
+    expect.objectContaining({
+      body: expect.objectContaining({ token: 'ExponentPushToken[preferences]', capabilities: { richImages: false, propertyAccessSound: false } }),
+    }),
+  );
+  expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+it('does not report an offline capability change as a saved device preference', async () => {
+  jest.spyOn(SecureStore, 'getItemAsync').mockResolvedValueOnce(JSON.stringify({ userId: session.user.id, token: 'ExponentPushToken[offline-preferences]' }));
+  (api as jest.Mock).mockRejectedValueOnce(new Error('Offline'));
+  await expect(saveDeviceAlertPreferences(session.user.id, { imagePreviews: false, propertyAccessSound: false })).rejects.toThrow('Offline');
+  expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
 });

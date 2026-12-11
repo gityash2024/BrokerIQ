@@ -451,10 +451,12 @@ export function InventoryLedger() {
         />
         {scroll.visible && query.data && (
           <ListJumpControls
+            onInteractionStart={scroll.hold}
+            onInteractionEnd={scroll.release}
             onJump={(to) => {
               const total = query.data!.pages[0]?.totalPages ?? 1;
               const page = resultPage(to, Math.max(total, 1));
-              if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
+              if (page === startPage && to === 'bottom') list.current?.scrollToEnd({ animated: !scroll.reducedMotion });
               else {
                 setAnchor({ scope: jumpScope, page });
                 scroll.reset();

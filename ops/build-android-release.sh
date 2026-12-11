@@ -85,6 +85,11 @@ const bytes=fs.readFileSync(apk), hash=crypto.createHash('sha256').update(bytes)
 const config=JSON.parse(cp.execFileSync('unzip',['-p',apk,'assets/app.config'],{encoding:'utf8'}));
 if(config.version!==m[3]||config.extra?.release?.versionCode!==Number(m[2])||config.extra?.release?.commit!==process.env.BROKERIQ_RELEASE_COMMIT)
   throw Error('Signed APK Expo metadata mismatch');
+const { PROPERTY_ACCESS_SOUND, PROPERTY_ACCESS_SOUND_SHA256 } = require(path.join(root,'packages/shared/dist'));
+if(config.extra?.propertyAccessSoundBundled!==true) throw Error('Signed APK must include the selected property-access sound');
+const sound=cp.execFileSync('unzip',['-p',apk,'res/raw/'+PROPERTY_ACCESS_SOUND]);
+if(crypto.createHash('sha256').update(sound).digest('hex')!==PROPERTY_ACCESS_SOUND_SHA256)
+  throw Error('Signed APK selected notification sound checksum differs');
 // The signed APK is verified and retained; these generated intermediates are not a rollback artifact.
 fs.rmSync(path.join(root,'apps/mobile/android/app/build/intermediates'),{recursive:true,force:true});
 fs.mkdirSync(path.join(root,'releases'),{recursive:true,mode:0o700});

@@ -4423,5 +4423,20 @@
  "Record unavailable": "ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ",
  "Invoice details": "ಇನ್‌ವಾಯ್ಸ್ ವಿವರಗಳು",
  "Loading invoice…": "ಇನ್‌ವಾಯ್ಸ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
- "Agent:": "ಏಜೆಂಟ್:"
+ "Agent:": "ಏಜೆಂಟ್:",
+ "Photos + video": "ಫೋಟೋಗಳು + ವೀಡಿಯೊ",
+ "No lift": "ಲಿಫ್ಟ್ ಇಲ್ಲ",
+ "Image previews on this device": "ಈ ಸಾಧನದಲ್ಲಿ ಚಿತ್ರದ ಮುನ್ನೋಟ",
+ "Property access custom sound": "ಆಸ್ತಿ ಪ್ರವೇಶದ ವಿಶೇಷ ಧ್ವನಿ",
+ "Save with missing details?": "ಅಪೂರ್ಣ ವಿವರಗಳೊಂದಿಗೆ ಉಳಿಸಬೇಕೇ?",
+ "These details are not filled. You can save now and update them later.": "ಈ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿಲ್ಲ. ಈಗ ಉಳಿಸಿ ನಂತರ ನವೀಕರಿಸಬಹುದು.",
+ "Continue saving": "ಉಳಿಸಿ",
+ "Edit details": "ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ",
+ "This saves the partial property only. Availability is not confirmed.": "ಅಪೂರ್ಣ ಆಸ್ತಿಯನ್ನು ಮಾತ್ರ ಉಳಿಸುತ್ತದೆ. ಲಭ್ಯತೆಯನ್ನು ದೃಢಪಡಿಸಿಲ್ಲ.",
+ "Saved to Survey. You can add missing details later.": "Survey ಯಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಉಳಿದ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಿ.",
+ "Survey details saved on this device. They will sync automatically.": "Survey ವಿವರಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿದಿವೆ. ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಿಂಕ್ ಆಗುತ್ತವೆ.",
+ "Property details or access changed. Review the refreshed preview before sharing.": "ಆಸ್ತಿಯ ವಿವರಗಳು ಅಥವಾ ಪ್ರವೇಶ ಬದಲಾಗಿದೆ. ಹಂಚುವ ಮೊದಲು ಹೊಸ ಮುನ್ನೋಟ ನೋಡಿ.",
+ "Property access changed. Reopen this screen before sharing.": "ಆಸ್ತಿಯ ಪ್ರವೇಶ ಬದಲಾಗಿದೆ. ಹಂಚುವ ಮೊದಲು ಈ ಪರದೆ ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+ "Review each selected property before sharing.": "ಹಂಚುವ ಮೊದಲು ಆಯ್ದ ಪ್ರತಿಯೊಂದು ಆಸ್ತಿಯನ್ನು ನೋಡಿ.",
+ "Property access expired. Select the property again.": "ಆಸ್ತಿಯ ಪ್ರವೇಶ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಆಸ್ತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."
 }

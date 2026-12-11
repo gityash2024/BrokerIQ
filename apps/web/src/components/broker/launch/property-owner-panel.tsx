@@ -6,12 +6,32 @@ import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasDelegatedAccess, ownerChangeSummary, readableValue, type InventoryOwnerInfo, type LedgerItem } from '@brokeriq/shared';
 import { ApiErrorState } from '@/components/ui/api-error';
+import { House } from 'lucide-react';
+import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PropertyMedia } from './property-media';
 
-export function PropertyOwnerPanel({ item }: { item: LedgerItem }) {
+export function PropertyOwnerPanel({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const allowed = user?.role === 'BROKER_ADMIN' || user?.role === 'SUB_BROKER_ADMIN' || (user?.role === 'BROKER_AGENT' && item.canEdit !== false);
+  if (!compact) return <PropertyOwnerContent item={item} />;
+  if (!allowed || item.deletedAt || item.detailAccessMode === 'HALF') return null;
+  return (
+    <>
+      <Button variant="secondary" className="min-h-11 justify-start" aria-label="Owner management" onClick={() => setOpen(true)}>
+        <House className="size-4 shrink-0" aria-hidden />
+        Owner
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen} title="Owner management" size="xl">
+        {open && <PropertyOwnerContent item={item} />}
+      </Dialog>
+    </>
+  );
+}
+function PropertyOwnerContent({ item }: { item: LedgerItem }) {
   const { user } = useAuth();
   const client = useQueryClient();
   const canLink = user?.role === 'BROKER_ADMIN' || (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'assign'));

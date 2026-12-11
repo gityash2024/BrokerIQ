@@ -1,4 +1,5 @@
 'use client';
+import { InventoryHighlights } from '@/components/broker/inventory-highlights';
 import { SectorDelegation } from '@/components/broker/sector-delegation';
 import { DateInput } from '@/components/ui/date-input';
 
@@ -554,15 +555,16 @@ export function InventoryFoldersPage({
                               : inventoryPossessionLabel(item)}
                           </p>
                         )}
-                        {!survey && <p className="text-lg font-semibold">{inventoryPrice(item)}</p>}
+                        {!survey && <p className="break-words text-xl font-semibold leading-8">{inventoryPrice(item)}</p>}
                         <h3 className="break-words font-semibold">{inventoryCardTitle(item)}</h3>
                         {item.propertyCode && <p className="text-xs text-muted">{item.propertyCode}</p>}
                         <p className="text-sm text-muted">
                           {[inventoryConfigurationLabel(item), item.furnishing ? readableValue(item.furnishing) : null].filter(Boolean).join(' · ')}
                         </p>
+                        <InventoryHighlights item={item} />
                         <p className="text-xs text-muted">
-                          {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
-                          {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
+                          {t(inventoryCreatedLabel(item))}
+                          {mode === 'RENTED' ? ` · ${t(inventoryPossessionLabel(item))}` : ''}
                         </p>
                       </div>
                     </Link>

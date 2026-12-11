@@ -38,7 +38,15 @@ jest.mock('@/launch/drafts', () => ({
 }));
 jest.mock('@/ui', () => {
   const { View, Text } = require('react-native');
-  return { Txt: Text, Input: () => null, Button: View, Row: View, Screen: View, Header: View };
+  return {
+    Txt: Text,
+    Input: () => null,
+    Button: View,
+    Row: View,
+    Screen: View,
+    Header: View,
+    Sheet: ({ open, children }: any) => (open ? <View>{children}</View> : null),
+  };
 });
 let tree: any;
 afterEach(() => {

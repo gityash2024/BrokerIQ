@@ -11,6 +11,9 @@ import { useApiMutation } from '@/lib/hooks';
 import { Button, Chip, ErrorView, Input, Row, Sheet, Txt } from '@/ui';
 import { SectorDelegation } from './sector-delegation';
 import { NativeCard } from '@/launch/screen';
+import { KeyRound } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
+import { PropertyQuickAction } from './property-quick-action';
 
 type AccessRequest = {
   agentId: string;
@@ -22,7 +25,8 @@ type AccessRequest = {
   agent: { name: string };
 };
 
-export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
+export function InventoryDetailAccess({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
+  const { c } = useTheme();
   const { user } = useAuth();
   const t = useT();
   const client = useQueryClient();
@@ -359,16 +363,32 @@ export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
     </NativeCard>
   );
   return locked ? (
-    content
+    compact ? (
+      <View style={{ width: '100%' }}>{content}</View>
+    ) : (
+      content
+    )
   ) : (
     <>
-      <Button
-        title={requests.data ? `Property access · ${requests.data.filter((row) => row.status === 'PENDING').length} pending` : 'Property detail access'}
-        variant="secondary"
-        size="sm"
-        onPress={() => setOpen(true)}
-      />
-      {canReview && !!item.sector && <SectorDelegation sector={item.sector} />}
+      {compact ? (
+        <PropertyQuickAction
+          label="Property access"
+          accessibilityLabel={
+            requests.data ? `Property access · ${requests.data.filter((row) => row.status === 'PENDING').length} pending` : 'Property detail access'
+          }
+          icon={<KeyRound size={18} color={c.brand} />}
+          badge={requests.data?.filter((row) => row.status === 'PENDING').length}
+          onPress={() => setOpen(true)}
+        />
+      ) : (
+        <Button
+          title={requests.data ? `Property access · ${requests.data.filter((row) => row.status === 'PENDING').length} pending` : 'Property detail access'}
+          variant="secondary"
+          size="sm"
+          onPress={() => setOpen(true)}
+        />
+      )}
+      {canReview && !!item.sector && <SectorDelegation sector={item.sector} compact={compact} />}
       <Sheet open={open} onClose={() => setOpen(false)} title="Property detail access">
         {content}
       </Sheet>

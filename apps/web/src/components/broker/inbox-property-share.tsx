@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import {
   hasDelegatedAccess,
+  inventoryAccessNeedsRefresh,
+  inventoryShareFingerprint,
   clientPropertyShare,
   propertyGalleryDraft,
   propertyShareMessages,
@@ -18,17 +20,20 @@ import { api, assertAccountContext, captureAccountContext, errorMessage } from '
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-export function InboxPropertyShare({
-  onDraft,
-  onSend,
-  draftPrefix = '',
-  messageLimit = 4096,
-}: {
+type ShareProps = {
   draftPrefix?: string;
   messageLimit?: number;
   onDraft: (draft: string) => void;
   onSend?: (text: string) => Promise<boolean>;
-}) {
+};
+
+export function InboxPropertyShare(props: ShareProps) {
+  const { user } = useAuth();
+  const scope = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions ?? [], user?.delegatedPermissions ?? []]);
+  return <ScopedInboxPropertyShare key={scope} {...props} />;
+}
+
+function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096 }: ShareProps) {
   const { user } = useAuth();
   const owner = useRef(captureAccountContext()).current;
   const canBrowse = hasDelegatedAccess(user, 'inventory', 'view');
@@ -46,16 +51,72 @@ export function InboxPropertyShare({
   const [messages, setMessages] = useState<string[]>([]);
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
+  const [stale, setStale] = useState(false);
+  const prepared = useRef<{ items: LedgerItem[]; fingerprints: string[] } | null>(null);
+  const accepted = useRef(0);
   const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= messageLimit;
-  const addDraft = (message: string) => {
-    assertAccountContext(owner);
-    if (!draftFits(message)) return toast.error('Your existing draft is preserved. Send these property messages separately.');
-    onDraft(draftPrefix ? draftPrefix + '\n\n' + message : message);
-  };
+  async function currentItems(selected: readonly LedgerItem[]) {
+    const fresh: LedgerItem[] = [];
+    for (const selectedItem of selected) {
+      assertAccountContext(owner);
+      if (!['OWN', 'APPROVED'].includes(selectedItem.detailAccess ?? 'OWN')) throw new Error('Request property detail access before sharing.');
+      const item = await api<LedgerItem>(`/inventory/${encodeURIComponent(selectedItem.id)}`, { ownerContext: owner });
+      assertAccountContext(owner);
+      if (!mounted.current) throw new Error('Property access changed. Reopen this screen before sharing.');
+      if (item.id !== selectedItem.id || inventoryAccessNeedsRefresh(item, Date.now()) || !['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN')) {
+        throw new Error('Request property detail access before sharing.');
+      }
+      fresh.push(item);
+    }
+    return fresh;
+  }
+  async function verifyPrepared(index?: number) {
+    const snapshot = prepared.current;
+    if (!snapshot) throw new Error('Property details or access changed. Review the refreshed preview before sharing.');
+    let fresh: LedgerItem[];
+    try {
+      fresh = await currentItems(index === undefined ? snapshot.items : [snapshot.items[index]]);
+      if (fresh.some((item, offset) => inventoryShareFingerprint(item) !== snapshot.fingerprints[index === undefined ? offset : index])) {
+        if (!accepted.current) setItems(index === undefined ? fresh : items.map((item) => (item.id === fresh[0].id ? fresh[0] : item)));
+        throw new Error('Property details or access changed. Review the refreshed preview before sharing.');
+      }
+    } catch (error) {
+      prepared.current = null;
+      if (!accepted.current) {
+        setMessages([]);
+        setStopped(false);
+      } else {
+        setStale(true);
+        setStopped(true);
+      }
+      throw error;
+    }
+  }
+  async function addDraft(message: string, index: number) {
+    if (lock.current || stopped) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      assertAccountContext(owner);
+      if (!draftFits(message)) throw new Error('Your existing draft is preserved. Send these property messages separately.');
+      await verifyPrepared(index);
+      assertAccountContext(owner);
+      if (!mounted.current) return;
+      onDraft(draftPrefix ? draftPrefix + '\n\n' + message : message);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const reset = () => {
     setMessages([]);
     setSent(0);
     setStopped(false);
+    setStale(false);
+    accepted.current = 0;
+    prepared.current = null;
   };
   const change = (next: LedgerItem[]) => {
     if (lock.current) return;
@@ -67,11 +128,13 @@ export function InboxPropertyShare({
     lock.current = true;
     setBusy(true);
     try {
+      const selected = await currentItems(items);
       const descriptions: string[] = [];
-      for (const item of items) {
+      for (const item of selected) {
         assertAccountContext(owner);
         if (!['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN')) throw new Error('Request property detail access before sharing.');
-        let text = clientPropertyShare(item);
+        const descriptionItem = mediaMode === 'PHOTOS' ? { ...item, videoUrls: [] } : mediaMode === 'VIDEOS' ? { ...item, photoUrls: [] } : item;
+        let text = clientPropertyShare(descriptionItem);
         if (mediaMode !== 'DETAILS' && (shareablePropertyPhotoUrls(item.photoUrls).length || shareablePropertyVideoUrls(item.videoUrls).length)) {
           const hasPhotos = mediaMode !== 'VIDEOS' && !!shareablePropertyPhotoUrls(item.photoUrls).length;
           const hasVideos = mediaMode !== 'PHOTOS' && !!shareablePropertyVideoUrls(item.videoUrls).length;
@@ -91,9 +154,32 @@ export function InboxPropertyShare({
         descriptions.push(text);
       }
       assertAccountContext(owner);
-      setMessages(propertyShareMessages(descriptions, messageLimit));
+      const nextMessages = propertyShareMessages(descriptions, messageLimit);
+      if (nextMessages.length !== selected.length) throw new Error('Review each selected property before sharing.');
+      prepared.current = { items: selected, fingerprints: selected.map(inventoryShareFingerprint) };
+      setItems(selected);
+      setMessages(nextMessages);
+      accepted.current = 0;
       setSent(0);
       setStopped(false);
+      setStale(false);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function addAllDraft() {
+    if (lock.current || stopped) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const message = messages.join('\n\n');
+      if (!draftFits(message)) throw new Error('Your existing draft is preserved. Send these property messages separately.');
+      await verifyPrepared();
+      assertAccountContext(owner);
+      if (mounted.current) onDraft(draftPrefix ? draftPrefix + '\n\n' + message : message);
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -106,14 +192,21 @@ export function InboxPropertyShare({
     lock.current = true;
     setBusy(true);
     try {
+      await verifyPrepared();
       const result = await sendPropertyBatch(
         messages,
         async (text) => {
           assertAccountContext(owner);
           if (!mounted.current) return false;
+          await verifyPrepared(accepted.current);
+          assertAccountContext(owner);
+          if (!mounted.current) return false;
           return onSend(text);
         },
-        setSent,
+        (count) => {
+          accepted.current = count;
+          setSent(count);
+        },
       );
       setStopped(!result.complete);
       if (result.complete) toast.success('All property messages accepted for sending. Delivery status is shown in Inbox.');
@@ -190,7 +283,7 @@ export function InboxPropertyShare({
                   variant="secondary"
                   onClick={() => {
                     assertAccountContext(owner);
-                    addDraft(message);
+                    void addDraft(message, index);
                   }}
                 >
                   Add message {index + 1} to draft
@@ -209,7 +302,7 @@ export function InboxPropertyShare({
               disabled={busy}
               onClick={() => {
                 assertAccountContext(owner);
-                addDraft(messages[0]);
+                void addAllDraft();
               }}
             >
               Add properties to editable draft

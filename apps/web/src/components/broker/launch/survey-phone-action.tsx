@@ -1,5 +1,6 @@
 'use client';
 
+import { useInventoryCompletenessDialog } from './inventory-completeness-dialog';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Phone, Plus } from 'lucide-react';
@@ -12,9 +13,10 @@ import {
   surveyFurnishingChoices,
   readableValue,
   inventoryUnitLimit,
+  missingSurveyCaptureFields,
   type SurveyUnitsInput,
 } from '@brokeriq/shared';
-import { api, captureAccountContext, errorMessage } from '@/lib/api';
+import { api, captureAccountContext, assertAccountContext, errorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { SurveyLocationField } from './survey-location-field';
@@ -42,17 +44,19 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
   const [readingLocation, setReadingLocation] = useState(false);
   const mutationId = useRef<string | null>(null);
   const saving = useRef(false);
+  const completeness = useInventoryCompletenessDialog();
 
   async function save() {
     if (!allowed || saving.current || readingLocation || uploading !== null) return;
     const filled = contacts.filter(({ name, phone }) => name.trim() || phone.trim());
-    if (!filled.length || filled.some(({ phone }) => !normalizeIndianPhone(phone))) {
+    if (filled.some(({ phone }) => phone.trim() && !normalizeIndianPhone(phone))) {
       setError('Enter a valid Indian phone number for each contact');
       return;
     }
     mutationId.current ??= crypto.randomUUID();
     const parsed = surveyUnitsInputSchema.safeParse({
       houseNo,
+      incompleteConfirmed: true,
       units,
       contacts: filled,
       sector: selectedSector,
@@ -67,8 +71,12 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
     saving.current = true;
     setBusy(true);
     setError('');
+    const ownerContext = captureAccountContext();
     try {
-      await api('/inventory/survey-units', { method: 'POST', body: parsed.data, ownerContext: captureAccountContext() });
+      const missing = missingSurveyCaptureFields({ sector: selectedSector, houseNo, contacts: filled });
+      if (missing.length && !(await completeness.confirm(missing))) return;
+      assertAccountContext(ownerContext);
+      await api('/inventory/survey-units', { method: 'POST', body: parsed.data, ownerContext });
       setContacts([blankContact()]);
       setUnits([{}]);
       setHouseNo('');
@@ -76,7 +84,7 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
       setDirections('');
       mutationId.current = null;
       setOpen(false);
-      toast.success('Contacts saved to Survey for calling');
+      toast.success(missing.length ? 'Saved to Survey. You can add missing details later.' : 'Contacts saved to Survey for calling');
       await Promise.all(['inventory-folders', 'inventory-folder-items', 'broker-today'].map((key) => client.invalidateQueries({ queryKey: [key] })));
     } catch (cause) {
       setError(errorMessage(cause));
@@ -126,7 +134,6 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
           <label className="block text-sm font-semibold">
             House / plot no.
             <input
-              required
               maxLength={200}
               value={houseNo}
               disabled={busy}
@@ -302,6 +309,7 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
           </Button>
         </form>
       </Dialog>
+      {completeness.dialog}
     </>
   );
 }

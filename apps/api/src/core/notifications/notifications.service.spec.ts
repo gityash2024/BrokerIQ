@@ -64,4 +64,45 @@ describe('Mobile notification delivery boundaries', () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(db.pushToken.deleteMany).not.toHaveBeenCalled();
   });
+  it('uses the reviewed stable sound category and optional image only for a capable Android device', async () => {
+    const images = { issue: jest.fn().mockResolvedValue('https://api.example/api/me/notification-images/opaque.jpg') };
+    service = new NotificationsService(db, {} as any, { resolve: async () => null } as any, {} as any, images as any);
+    db.pushToken.findMany.mockResolvedValue([
+      { ...token('ExpoPushToken[rich]'), id: 'row', updatedAt: new Date(), platform: 'android:preview1:access1:session' },
+    ]);
+    send.mockResolvedValue(response([{ status: 'ok' }]));
+    await service.push(
+      ['recipient'],
+      'Access request',
+      '',
+      { kind: 'INVENTORY_ACCESS_REQUESTED', link: '/broker/inventory/item' },
+      { recipient: { notificationId: 'note', recipientUserId: 'recipient' } },
+    );
+    const message = JSON.parse(send.mock.calls[0][1].body)[0];
+    expect(message).toMatchObject({
+      channelId: 'brokeriq_property_access',
+      sound: 'brokeriq_property_access.wav',
+      richContent: { image: expect.stringContaining('/notification-images/') },
+      data: { link: '/broker/inventory/item', notificationId: 'note', recipientUserId: 'recipient' },
+    });
+  });
+  it('image errors keep a single text notification and never retry delivery or change legacy channels', async () => {
+    const images = { issue: jest.fn().mockRejectedValue(new Error('Image offline')) };
+    service = new NotificationsService(db, {} as any, { resolve: async () => null } as any, {} as any, images as any);
+    db.pushToken.findMany.mockResolvedValue([
+      { ...token('ExpoPushToken[rich]'), id: 'row', updatedAt: new Date(), platform: 'android:preview1:access0:session' },
+    ]);
+    send.mockResolvedValue(response([{ status: 'ok' }]));
+    await service.push(
+      ['recipient'],
+      'Message',
+      'Open Inbox',
+      { kind: 'NEW_MESSAGE' },
+      { recipient: { notificationId: 'note', recipientUserId: 'recipient' } },
+    );
+    const message = JSON.parse(send.mock.calls[0][1].body)[0];
+    expect(message).toMatchObject({ body: 'Open Inbox', sound: 'default', channelId: 'default' });
+    expect(message).not.toHaveProperty('richContent');
+    expect(send).toHaveBeenCalledTimes(1);
+  });
 });

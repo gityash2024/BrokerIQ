@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/lang';
 const { act, create } = require('react-test-renderer');
 jest.mock('@tanstack/react-query', () => ({ useQuery: jest.fn(), useQueryClient: () => ({ invalidateQueries: jest.fn().mockResolvedValue(undefined) }) }));
+jest.mock('lucide-react-native', () => ({ UsersRound: () => null }));
 jest.mock('@/lib/api', () => ({ api: jest.fn() }));
 jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
 jest.mock('@/lib/hooks', () => ({ useApiMutation: (fn: (input: unknown) => Promise<unknown>) => ({ mutate: fn, reset: jest.fn(), isPending: false }) }));

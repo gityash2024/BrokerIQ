@@ -3667,5 +3667,20 @@
  "Record unavailable": "Record unavailable",
  "Invoice details": "Invoice details",
  "Loading invoice…": "Loading invoice…",
- "Agent:": "Agent:"
+ "Agent:": "Agent:",
+ "Photos + video": "Photos + video",
+ "No lift": "No lift",
+ "Image previews on this device": "Image previews on this device",
+ "Property access custom sound": "Property access custom sound",
+ "Save with missing details?": "Save with missing details?",
+ "These details are not filled. You can save now and update them later.": "These details are not filled. You can save now and update them later.",
+ "Continue saving": "Continue saving",
+ "Edit details": "Edit details",
+ "This saves the partial property only. Availability is not confirmed.": "This saves the partial property only. Availability is not confirmed.",
+ "Saved to Survey. You can add missing details later.": "Saved to Survey. You can add missing details later.",
+ "Survey details saved on this device. They will sync automatically.": "Survey details saved on this device. They will sync automatically.",
+ "Property details or access changed. Review the refreshed preview before sharing.": "Property details or access changed. Review the refreshed preview before sharing.",
+ "Property access changed. Reopen this screen before sharing.": "Property access changed. Reopen this screen before sharing.",
+ "Review each selected property before sharing.": "Review each selected property before sharing.",
+ "Property access expired. Select the property again.": "Property access expired. Select the property again."
 }

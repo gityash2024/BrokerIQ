@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-const androidVersionCode = 137;
+const androidVersionCode = 138;
 
 /**
  * Only build-time identifiers live here. Everything the user sees (site name,
@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   name: process.env.APP_NAME ?? 'BrokerIQ',
   slug: 'brokeriq',
   scheme: 'brokeriq',
-  version: '2.3.96',
+  version: '2.3.97',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -96,7 +96,7 @@ const config: ExpoConfig = {
       'expo-contacts',
       { contactsPermission: 'आपकी अनुमति से BrokerIQ admin आपके contacts तक rental services पहुँचा सके — कोई broker या user इन्हें नहीं देख सकता।' },
     ],
-    ['expo-notifications', { color: '#4F46E5', icon: './assets/notification-icon.png' }],
+    ['./plugins/with-private-notification-sound', { color: '#4F46E5', icon: './assets/notification-icon.png' }],
     [
       'expo-splash-screen',
       { image: './assets/splash-logo.png', imageWidth: 112, resizeMode: 'contain', backgroundColor: '#10043D', dark: { backgroundColor: '#10043D' } },

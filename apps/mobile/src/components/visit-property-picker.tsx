@@ -1,16 +1,26 @@
+import { InventoryHighlights } from './inventory-highlights';
 import { ShareInventoryFilterFields } from './share-inventory-filters';
 import { InlineLoader } from '@/components/request-loader';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { shareInventoryFilterQuery, type ShareInventoryFilters, visitInventoryDetails, visitInventoryTitle, type LedgerItem } from '@brokeriq/shared';
+import {
+  inventoryAccessNeedsRefresh,
+  inventoryAccessRefreshInterval,
+  shareInventoryFilterQuery,
+  type ShareInventoryFilters,
+  visitInventoryDetails,
+  visitInventoryTitle,
+  type LedgerItem,
+} from '@brokeriq/shared';
 import { api, qs, captureAccountContext, assertAccountContext, errorMessage } from '@/lib/api';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
 import { useDebounced } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { Button, ErrorView, Input, PressableScale, Txt } from '@/ui';
 
 type Result = { items: LedgerItem[]; total: number; totalPages: number };
@@ -31,7 +41,8 @@ export function VisitPropertyPicker({
 }) {
   const { c } = useTheme();
   const { user } = useAuth();
-  const owner = useRef(captureAccountContext()).current;
+  const accountKey = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions ?? [], user?.delegatedPermissions ?? []]);
+  const owner = useMemo(() => captureAccountContext(), [accountKey]);
   const selectionRun = useRef(0);
   const [selectingAll, setSelectingAll] = useState(false);
   const selectionFilters = useRef('');
@@ -47,20 +58,25 @@ export function VisitPropertyPicker({
   const filterQuery = shareInventoryFilterQuery(filters);
   const filterKey = JSON.stringify(filterQuery);
   const term = useDebounced(search);
-  selectionFilters.current = JSON.stringify([term, filterKey]);
+  selectionFilters.current = JSON.stringify([owner.scope, owner.epoch, term, filterKey]);
   const list = useInfiniteQuery({
-    queryKey: ['visit-inventory-picker', user?.id, purpose, term, filterKey],
+    queryKey: ['visit-inventory-picker', user?.id, owner.scope, owner.epoch, purpose, term, filterKey],
     initialPageParam: 1,
     enabled: open,
     queryFn: ({ pageParam }) =>
       api<Result>(
         `/inventory${qs({ page: pageParam, pageSize: 25, search: term, ...filterQuery, ...(purpose === 'photos' ? { folderMode: 'AVAILABLE', currentInventory: true } : {}) })}`,
+        { ownerContext: owner },
       ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
+    refetchInterval: (query) => inventoryAccessRefreshInterval(query.state.data?.pages.flatMap((page) => page.items) ?? []),
   });
+  const cached = list.data?.pages.flatMap((page) => page.items) ?? [];
+  const accessNow = useInventoryAccessClock(value ? [...cached, value] : cached);
   const chosen = new Set(multiple?.values.map((item) => item.id));
-  const eligible = (item: LedgerItem) => ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
+  const eligible = (item: LedgerItem) => !inventoryAccessNeedsRefresh(item, accessNow) && ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
   const toggle = (item: LedgerItem) => {
+    if (inventoryAccessNeedsRefresh(item, accessNow)) return;
     selectionRun.current++;
     if (!multiple) return onChange(item);
     if (!eligible(item)) return;
@@ -92,6 +108,13 @@ export function VisitPropertyPicker({
     }
   }
 
+  if (value && !multiple && inventoryAccessNeedsRefresh(value, accessNow))
+    return (
+      <>
+        <Txt color="muted">Property access expired. Select the property again.</Txt>
+        <Button title={purpose === 'photos' ? 'Change property' : 'Change / custom address'} variant="secondary" onPress={() => onChange(null)} />
+      </>
+    );
   if (value && !multiple)
     return (
       <>
@@ -99,6 +122,7 @@ export function VisitPropertyPicker({
         <Txt v="caption" color="muted">
           {visitInventoryDetails(value, purpose)}
         </Txt>
+        {!inventoryAccessNeedsRefresh(value, accessNow) && <InventoryHighlights item={value} />}
         <Button title={purpose === 'photos' ? 'Change property' : 'Change / custom address'} variant="secondary" onPress={() => onChange(null)} />
       </>
     );
@@ -145,7 +169,7 @@ export function VisitPropertyPicker({
         <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }}>
           {list.data?.pages
             .flatMap((page) => page.items)
-            .filter((item) => !excluded.includes(item.id))
+            .filter((item) => !excluded.includes(item.id) && !inventoryAccessNeedsRefresh(item, accessNow))
             .map((item) => (
               <PressableScale
                 key={item.id}
@@ -166,6 +190,9 @@ export function VisitPropertyPicker({
                 <Txt v="caption" color="muted">
                   {visitInventoryDetails(item, purpose)}
                 </Txt>
+                <View style={{ marginTop: 6 }}>
+                  <InventoryHighlights item={item} />
+                </View>
               </PressableScale>
             ))}
           {list.isPending && <InlineLoader />}

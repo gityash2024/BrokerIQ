@@ -1,6 +1,6 @@
 import { presentNotification } from '../../core/notifications/notification-presentation';
-import { canUseBrokerChat, hasDelegatedAccess } from '@brokeriq/shared';
-import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query } from '@nestjs/common';
+import { canUseBrokerChat, hasDelegatedAccess, pushDevicePlatform } from '@brokeriq/shared';
+import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { normalizeIndianPhone, pushTokenSchema, savedSearchSchema, updateProfileSchema } from '@brokeriq/shared';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -31,7 +31,11 @@ export class MeController {
   }
 
   @Post('push-tokens')
-  async addPush(@CurrentUser() user: RequestUser, @Body(new ZodPipe(pushTokenSchema)) body: z.infer<typeof pushTokenSchema>) {
+  async addPush(
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodPipe(pushTokenSchema)) body: z.infer<typeof pushTokenSchema>,
+    @Req() req: { sessionId?: string } = {},
+  ) {
     if (body.platform === 'web') {
       // A browser PushSubscription (JSON); only accept real https push endpoints.
       let sub: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null = null;
@@ -48,10 +52,11 @@ export class MeController {
       )
         throw new BadRequestException('Invalid push subscription');
     }
+    const platform = pushDevicePlatform(body.platform, body.capabilities, req.sessionId);
     await this.prisma.pushToken.upsert({
       where: { token: body.token },
-      create: { ...body, userId: user.id },
-      update: { userId: user.id, platform: body.platform },
+      create: { token: body.token, platform, userId: user.id },
+      update: { userId: user.id, platform },
     });
     if (body.platform !== 'web' && /^(Exponent|Expo)PushToken\[[^\]]+\]$/.test(body.token)) await this.notices.resumeAssignmentPush(user.id);
     return { ok: true };

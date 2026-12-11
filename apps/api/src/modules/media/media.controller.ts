@@ -1,3 +1,4 @@
+import { chatMediaRange } from '../../common/media-byte-range';
 import { canUseBrokerChat, hasDelegatedAccess } from '@brokeriq/shared';
 import { env } from '../../config/env';
 import {
@@ -163,7 +164,7 @@ export class MediaController {
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Length', body.length);
     // Native players request byte ranges when loading/seeking. Never bypass the authorization above.
-    if (chatMedia && /^(audio|video)\//.test(contentType)) {
+    if ((chatMedia || p.kind === 'listing') && /^(audio|video)\//.test(contentType)) {
       res.setHeader('Accept-Ranges', 'bytes');
       const rangeHeader = req.headers.range;
       if (rangeHeader && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
@@ -187,17 +188,7 @@ export class MediaController {
   }
 }
 
-/** One bounded range is sufficient for native audio/video; multipart requests are rejected. */
-export function chatMediaRange(value: string, size: number): { start: number; end: number } | null {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(value.trim());
-  if (!match || (!match[1] && !match[2]) || size <= 0) return null;
-  const first = match[1] ? Number(match[1]) : null;
-  const last = match[2] ? Number(match[2]) : null;
-  if ((first !== null && !Number.isSafeInteger(first)) || (last !== null && !Number.isSafeInteger(last))) return null;
-  const start = first === null ? Math.max(0, size - last!) : first;
-  const end = first === null || last === null ? size - 1 : Math.min(last, size - 1);
-  return start >= 0 && start < size && end >= start ? { start, end } : null;
-}
+export { chatMediaRange } from '../../common/media-byte-range';
 
 function readBody(req: Request, max: number): Promise<Buffer> {
   if (Buffer.isBuffer((req as any).body) && (req as any).body.length) return Promise.resolve((req as any).body);

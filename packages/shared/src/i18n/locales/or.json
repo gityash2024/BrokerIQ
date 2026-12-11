@@ -4423,5 +4423,20 @@
  "Record unavailable": "ରେକର୍ଡ ଉପଲବ୍ଧ ନାହିଁ",
  "Invoice details": "ଇନଭଏସ୍ ବିବରଣୀ",
  "Loading invoice…": "ଇନଭଏସ୍ ଲୋଡ୍ ହେଉଛି…",
- "Agent:": "ଏଜେଣ୍ଟ:"
+ "Agent:": "ଏଜେଣ୍ଟ:",
+ "Photos + video": "ଫଟୋ + ଭିଡିଓ",
+ "No lift": "ଲିଫ୍ଟ ନାହିଁ",
+ "Image previews on this device": "ଏହି ଡିଭାଇସରେ ଛବି ପୂର୍ବଦର୍ଶନ",
+ "Property access custom sound": "ପ୍ରପର୍ଟି ଆକ୍ସେସର ସ୍ୱତନ୍ତ୍ର ଶବ୍ଦ",
+ "Save with missing details?": "ଅସମ୍ପୂର୍ଣ୍ଣ ତଥ୍ୟ ସହ ସେଭ୍ କରିବେ?",
+ "These details are not filled. You can save now and update them later.": "ଏହି ତଥ୍ୟ ଭରାଯାଇନାହିଁ। ଏବେ ସେଭ୍ କରି ପରେ ଅପଡେଟ୍ କରିପାରିବେ।",
+ "Continue saving": "ସେଭ୍ କରନ୍ତୁ",
+ "Edit details": "ତଥ୍ୟ ଭରନ୍ତୁ",
+ "This saves the partial property only. Availability is not confirmed.": "କେବଳ ଅସମ୍ପୂର୍ଣ୍ଣ ପ୍ରପର୍ଟି ସେଭ୍ ହେବ। ଉପଲବ୍ଧତା ନିଶ୍ଚିତ ହୋଇନାହିଁ।",
+ "Saved to Survey. You can add missing details later.": "Survey ରେ ସେଭ୍ ହେଲା। ଅନ୍ୟ ତଥ୍ୟ ପରେ ଯୋଡ଼ନ୍ତୁ।",
+ "Survey details saved on this device. They will sync automatically.": "Survey ତଥ୍ୟ ଏହି ଡିଭାଇସରେ ସେଭ୍ ହୋଇଛି। ଆପେ ଆପେ ସିଙ୍କ୍ ହେବ।",
+ "Property details or access changed. Review the refreshed preview before sharing.": "ପ୍ରପର୍ଟି ତଥ୍ୟ କିମ୍ବା ଆକ୍ସେସ ବଦଳିଛି। ସେୟାର ପୂର୍ବରୁ ନୂଆ ପୂର୍ବଦର୍ଶନ ଦେଖନ୍ତୁ।",
+ "Property access changed. Reopen this screen before sharing.": "ପ୍ରପର୍ଟି ଆକ୍ସେସ ବଦଳିଛି। ସେୟାର ପୂର୍ବରୁ ଏହି ସ୍କ୍ରିନ ପୁଣି ଖୋଲନ୍ତୁ।",
+ "Review each selected property before sharing.": "ସେୟାର ପୂର୍ବରୁ ପ୍ରତ୍ୟେକ ବଛା ପ୍ରପର୍ଟି ଦେଖନ୍ତୁ।",
+ "Property access expired. Select the property again.": "ପ୍ରପର୍ଟି ଆକ୍ସେସ ଶେଷ ହୋଇଛି। ପୁଣି ପ୍ରପର୍ଟି ବାଛନ୍ତୁ।"
 }

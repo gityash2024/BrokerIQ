@@ -1,3 +1,4 @@
+import { useInventoryCompletenessDialog } from '@/launch/inventory-completeness-dialog';
 import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
 import { HALF_PROPERTY_NUMBERS, halfPropertyNumberPatch, type LedgerItem } from '@brokeriq/shared';
@@ -21,6 +22,7 @@ import {
   inventoryMonthSchema,
   inventoryFolderDefaults,
   missingInventoryFolderFields,
+  missingInventorySaveFields,
   isPendingSurvey,
   surveySectors,
   ownerCreatePropertySchema,
@@ -34,7 +36,7 @@ import {
   surveyConfigurationChoices,
   type UnitConfiguration,
 } from '@brokeriq/shared';
-import { captureAccountContext, api, errorMessage } from '@/lib/api';
+import { captureAccountContext, assertAccountContext, api, errorMessage } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
@@ -118,6 +120,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const [uploading, setUploading] = useState(false);
   const [unitUploading, setUnitUploading] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const completeness = useInventoryCompletenessDialog();
   const [readingLocation, setReadingLocation] = useState(false);
   const [draftStatus, setDraftStatus] = useState('');
   const draftId = useRef(Crypto.randomUUID());
@@ -277,7 +280,9 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         delete effective.availableSince;
       if (!id || (compactSurvey && Array.isArray(form.contacts)))
         effective.contacts = (form.contacts ?? []).filter((contact: any) => contact.name?.trim() || contact.phone?.trim() || contact.note?.trim());
-      if (!halfAccess && !markRented && form._activateInDirectory) {
+      const activationMissing = !halfAccess && !markRented && form._activateInDirectory ? missingInventoryFolderFields(effective) : [];
+      const partialAvailability = activationMissing.length > 0;
+      if (!halfAccess && !markRented && form._activateInDirectory && !partialAvailability) {
         if (!inventoryMonthSchema.safeParse(form.directoryMonth).success) throw new Error('Choose the year and month for this property.');
         const missing = missingInventoryFolderFields(effective);
         if (missing.length) {
@@ -292,7 +297,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         : id && baseline.current
           ? inventoryEditorPatch(effective, baseline.current)
           : prepareInventoryEditorInput(effective);
-      if (!halfAccess && !markRented && form._activateInDirectory) input.directoryMonth = form.directoryMonth;
+      if (!halfAccess && !markRented && form._activateInDirectory && !partialAvailability) input.directoryMonth = form.directoryMonth;
       if (!halfAccess && markRented) {
         const missing = missingInventoryFolderFields(effective);
         if (missing.length && !isPendingSurvey({ status: form.status, sourceType: form.sourceType }))
@@ -326,7 +331,6 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         const issue = checked.error.issues[0];
         throw new Error(`${issue.path.join('.') || 'Property'}: ${issue.message}`);
       }
-      if (!id && !checked.data.sector && !checked.data.address) throw new Error('Sector/locality or address required');
       const batch = units.length
         ? (id ? inventoryUnitAppendSchema : inventoryUnitBatchSchema).safeParse({
             property: checked.data,
@@ -335,6 +339,12 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           })
         : null;
       if (batch && !batch.success) throw new Error(batch.error.issues[0].message);
+      const missing = missingInventorySaveFields(effective, { halfAccess, survey: compactSurvey });
+      if (missing.length) {
+        if (!(await completeness.confirm(missing, partialAvailability))) return;
+        assertAccountContext(owner.current);
+        checked.data.incompleteConfirmed = true;
+      }
       await writes.current.catch(() => undefined);
       await saveDraft(
         kind,
@@ -940,6 +950,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
           />
         </View>
       </KeyboardAvoidingView>
+      {completeness.dialog}
     </Shell>
   );
 }

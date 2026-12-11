@@ -1,10 +1,18 @@
 import { presentNotification } from './notification-presentation';
-import { ROLE_PERMISSIONS_MARKER, storedRolePermissions } from '@brokeriq/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  ROLE_PERMISSIONS_MARKER,
+  storedRolePermissions,
+  pushDeviceCapabilities,
+  propertyAccessNotification,
+  PROPERTY_ACCESS_CHANNEL,
+  PROPERTY_ACCESS_SOUND,
+} from '@brokeriq/shared';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Prisma, type Notification } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { SettingsService } from '../settings/settings.service';
+import { NotificationImageService } from './notification-image.service';
 import { WebPushService } from './web-push.service';
 
 export interface NotifyInput {
@@ -24,6 +32,7 @@ export class NotificationsService {
     private readonly realtime: RealtimeGateway,
     private readonly settings: SettingsService,
     private readonly webPush: WebPushService,
+    @Optional() private readonly images?: NotificationImageService,
   ) {}
 
   /** Legacy reminders may only carry a lead URL; current database ownership wins. */
@@ -178,21 +187,34 @@ export class NotificationsService {
     for (let i = 0; i < uniqueTokens.length; i += 100) {
       const chunk = uniqueTokens.slice(i, i + 100);
       try {
+        const buildMessage = async (t: (typeof chunk)[number]) => {
+          const capability = pushDeviceCapabilities(t.platform);
+          const recipient = recipients[t.userId];
+          const image =
+            this.images && capability.richImages && capability.sessionId && recipient?.notificationId
+              ? await this.images.issue(recipient.notificationId, t).catch(() => null)
+              : null;
+          const accessSound = capability.propertyAccessSound && propertyAccessNotification(data.kind);
+          return {
+            to: t.token,
+            title,
+            body,
+            data: { ...data, ...recipient },
+            sound: accessSound ? PROPERTY_ACCESS_SOUND : 'default',
+            priority: 'high',
+            channelId: accessSound && capability.platform === 'android' ? PROPERTY_ACCESS_CHANNEL : 'default',
+            ...(image && capability.platform === 'android' ? { richContent: { image } } : {}),
+          };
+        };
+        const messages: Awaited<ReturnType<typeof buildMessage>>[] = [];
+        // Bound optional image decoding: a 100-token batch must not hold 100
+        // full-resolution source images at once. Text delivery remains unchanged.
+        for (let at = 0; at < chunk.length; at += 4) messages.push(...(await Promise.all(chunk.slice(at, at + 4).map(buildMessage))));
         const res = await fetch('https://exp.host/--/api/v2/push/send', {
           method: 'POST',
           headers,
           signal: AbortSignal.timeout(15000),
-          body: JSON.stringify(
-            chunk.map((t) => ({
-              to: t.token,
-              title,
-              body,
-              data: { ...data, ...recipients[t.userId] },
-              sound: 'default',
-              priority: 'high',
-              channelId: 'default',
-            })),
-          ),
+          body: JSON.stringify(messages),
         });
         if (!res.ok) throw new Error(`Expo push HTTP ${res.status}`);
         const json: any = await res.json().catch(() => ({}));

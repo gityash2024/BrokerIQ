@@ -1,0 +1,52 @@
+{
+  "module": "client_inventory_media_partial_save_notifications",
+  "deployed": false,
+  "productionBuild": 137,
+  "candidateVersion": "2.3.97",
+  "candidateAndroidBuild": 138,
+  "wholeProductAccepted": false,
+  "uiApproval": "PENDING_ACTUAL_WEB_NATIVE_REVIEW",
+  "automated": {
+    "sharedPassed": 243,
+    "apiUnitSuitesPassed": 60,
+    "apiUnitTestsPassed": 627,
+    "nativeSuitesPassed": 74,
+    "nativeTestsPassed": 423,
+    "newPostgresJourneysPassed": 10,
+    "actualBrowserChecksPassed": 6,
+    "browserWidths": [390, 1440],
+    "allWorkspaceTypechecksPassed": true,
+    "changedSourceLintErrors": 0,
+    "changedSourceLintWarnings": 214
+  },
+  "preservation": {
+    "fieldsRemoved": false,
+    "flowOrPermissionRemoved": false,
+    "datesRemainInApp": true,
+    "datesExcludedFromClientShare": true,
+    "halfMediaAdminApprovalRequired": true,
+    "mediaByteRangesAuthorizeBeforeRead": true,
+    "inboxDraftRevalidatesCurrentGrantAndRevision": true,
+    "authoritativeActionsRemainStrict": true,
+    "defaultNotificationChannelReset": false,
+    "selectedSoundChanged": false,
+    "providerTestSent": false
+  },
+  "nativeArtifact": {
+    "signed138Verified": false,
+    "actualNextCandidateRenderVerified": false,
+    "soundRawAssetPubliclyCommitted": false,
+    "soundSha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5",
+    "apkBuilderChecksEmbeddedSoundHash": true,
+    "richPushScope": "Android supported incoming local message images / currently authorized property images; unsupported and iOS text fallback",
+    "physicalAcceptance": false
+  },
+  "pending": [
+    "Exact-revision CI",
+    "Signed Build138 and embedded resource verification",
+    "Actual native screenshots, font scaling, dark mode and RTL review",
+    "User UI approval",
+    "Applicable OS/device push image and sound acceptance",
+    "Pinned deployment and truthful Web/mobile landing updates"
+  ]
+}

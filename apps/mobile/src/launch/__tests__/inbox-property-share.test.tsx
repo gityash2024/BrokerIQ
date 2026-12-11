@@ -5,7 +5,8 @@ import { api } from '@/lib/api';
 const { act, create } = require('react-test-renderer');
 const mockApi = api as jest.Mock;
 const mockToast = { error: jest.fn(), success: jest.fn() };
-jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'broker', role: 'BROKER_ADMIN' } }) }));
+let mockUser: any = { id: 'broker', role: 'BROKER_ADMIN' };
+jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/api', () => ({
   api: jest.fn(),
   captureAccountContext: () => ({ userId: 'broker', scope: 'firm' }),
@@ -37,6 +38,17 @@ const items = [1, 2].map((n) => ({
   photoUrls: [`https://example.test/${n}.jpg`],
 }));
 let tree: any;
+let serverItems: any[];
+function server(path: string) {
+  if (path.endsWith('/photo-gallery')) return Promise.resolve({ url: `https://brokeriq.example/photos/${(path.includes('item-1') ? 'a' : 'b').repeat(48)}` });
+  const id = path.split('/').at(-1);
+  return Promise.resolve(serverItems.find((item) => item.id === id) ?? { ...serverItems[0], id });
+}
+beforeEach(() => {
+  serverItems = items.map((item) => ({ ...item, revision: 1 }));
+  mockUser = { id: 'broker', role: 'BROKER_ADMIN' };
+  mockApi.mockImplementation(server);
+});
 afterEach(() => {
   act(() => tree?.unmount());
   jest.clearAllMocks();
@@ -45,7 +57,7 @@ const button = (prefix: string) => tree.root.findAll((node: any) => typeof node.
 it('previews multiple properties before sending, retains property galleries and sends only after confirmation', async () => {
   const onSend = jest.fn().mockResolvedValue(true),
     onDraft = jest.fn();
-  mockApi.mockImplementation((path: string) => Promise.resolve({ url: `https://brokeriq.example/photos/${(path.includes('item-1') ? 'a' : 'b').repeat(48)}` }));
+  mockApi.mockImplementation(server);
   act(() => {
     tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} />);
   });
@@ -79,7 +91,7 @@ it('does not create a draft or send when any selected property loses permission'
 
 it('stops after the first failed property and never replays a partial batch', async () => {
   const onSend = jest.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-  mockApi.mockResolvedValue({ url: 'https://brokeriq.example/photos/' + 'a'.repeat(48) });
+  mockApi.mockImplementation(server);
   act(() => {
     tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={onSend} />);
   });
@@ -92,7 +104,7 @@ it('stops after the first failed property and never replays a partial batch', as
 });
 
 it('uses the explicit photo-only option before preview without silently sharing videos', async () => {
-  mockApi.mockResolvedValue({ url: 'https://brokeriq.example/photos/' + 'c'.repeat(48) });
+  mockApi.mockImplementation(server);
   act(() => {
     tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={jest.fn()} />);
   });
@@ -100,5 +112,87 @@ it('uses the explicit photo-only option before preview without silently sharing 
   const option = tree.root.findAll((node: any) => node.props.label === 'All photos only' && node.props.onPress)[0];
   act(() => option.props.onPress());
   await act(async () => button('Preview').props.onPress());
-  expect(mockApi.mock.calls.every((call: any) => call[1].body.mediaMode === 'PHOTOS')).toBe(true);
+  expect(mockApi.mock.calls.filter((call: any) => call[1]?.method === 'POST').every((call: any) => call[1].body.mediaMode === 'PHOTOS')).toBe(true);
+});
+
+it('fetches the current projection even for details-only preview and blocks a changed permission before sending', async () => {
+  const onSend = jest.fn().mockResolvedValue(true),
+    onDraft = jest.fn();
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="Existing client draft" />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([items[0]]));
+  const details = tree.root.findAll((node: any) => node.props.label === 'Details only' && node.props.onPress)[0];
+  act(() => details.props.onPress());
+  await act(async () => button('Preview').props.onPress());
+  expect(mockApi).toHaveBeenCalledWith('/inventory/item-1', expect.objectContaining({ ownerContext: expect.any(Object) }));
+  expect(mockApi.mock.calls.some((call: any) => call[1]?.method === 'POST')).toBe(false);
+  serverItems[0] = { ...serverItems[0], detailAccess: 'APPROVED', detailAccessMode: 'HALF', photoUrls: [], revision: 2 };
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onDraft).not.toHaveBeenCalled();
+  expect(mockToast.error).toHaveBeenCalledWith('Property details or access changed. Review the refreshed preview before sharing.');
+  expect(button('Preview')).toBeDefined();
+});
+it('does not append stale property text to an existing editable client draft after grant expiry', async () => {
+  const onDraft = jest.fn();
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={onDraft} draftPrefix="Do not lose this client draft" />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([items[0]]));
+  await act(async () => button('Preview').props.onPress());
+  serverItems[0] = { ...serverItems[0], detailAccess: 'APPROVED', detailAccessMode: 'FULL', detailAccessExpiresAt: new Date(Date.now() - 1000).toISOString() };
+  await act(async () => button('Add properties to editable draft').props.onPress());
+  expect(onDraft).not.toHaveBeenCalled();
+  expect(mockToast.error).toHaveBeenCalled();
+});
+it('preserves accepted messages and stops without replay when another grant is revoked during a batch', async () => {
+  const onSend = jest.fn().mockImplementation(async () => {
+    serverItems[1] = { ...serverItems[1], detailAccess: 'RESTRICTED', photoUrls: [] };
+    return true;
+  });
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={onSend} />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange(items));
+  await act(async () => button('Preview').props.onPress());
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).toHaveBeenCalledTimes(1);
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).toHaveBeenCalledTimes(1);
+  expect(button('Send all').props.disabled).toBe(true);
+});
+it('drops internal prepared media on a workspace switch without overwriting the external client draft', async () => {
+  const onDraft = jest.fn(),
+    onSend = jest.fn();
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="External draft" />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([items[0]]));
+  await act(async () => button('Preview').props.onPress());
+  mockUser = { ...mockUser, organization: { id: 'another-firm' } };
+  act(() => tree.update(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="External draft" />));
+  expect(button('Send all')).toBeUndefined();
+  expect(tree.root.findByType(VisitPropertyPicker).props.multiple.values).toEqual([]);
+  expect(onDraft).not.toHaveBeenCalled();
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+it('describes only the selected photo/video mode in the preview while retaining other property facts', async () => {
+  const video = 'https://brokeriq.example/api/media/f/listing/org/video.mp4';
+  serverItems[0] = { ...serverItems[0], videoUrls: [video], amenities: ['LIFT'], details: { tenantTypes: ['FAMILY'] } };
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={jest.fn()} />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([serverItems[0]]));
+  act(() => tree.root.findAll((node: any) => node.props.label === 'All photos only' && node.props.onPress)[0].props.onPress());
+  await act(async () => button('Preview').props.onPress());
+  const text = tree.root
+    .findAll((node: any) => typeof node.props.children === 'string')
+    .map((node: any) => node.props.children)
+    .join(' ');
+  expect(text).toContain('Media: Photos');
+  expect(text).not.toContain('Photos + video');
+  expect(text).toContain('Lift: Yes');
+  expect(text).toContain('Allowed tenants: Family');
 });

@@ -5,7 +5,6 @@ import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, FlatList, Linking, Pressable, ScrollView, Switch, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Image } from 'expo-image';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckSquare, ChevronRight, Folder, Search, SlidersHorizontal, Square, Building2, KeyRound, ClipboardList } from 'lucide-react-native';
 import {
@@ -46,6 +45,7 @@ import { NativeInventoryFolderControls } from './inventory-folder-controls';
 import { SurveyPhotoAction } from './survey-photo-action';
 import { SurveyPhoneAction } from './survey-phone-action';
 import { inventoryDateFilter } from '@brokeriq/shared';
+import { InventoryHighlights, InventoryMediaThumbnail } from '@/components/inventory-highlights';
 import { NativeInventoryFilterFields } from './inventory-filter-fields';
 
 const initialFilters = { sector: '', minBudget: '', maxBudget: '', dateFrom: '', dateTo: '' };
@@ -422,7 +422,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
           ListFooterComponent={leaf && records.isFetchingNextPage ? <InlineLoader style={{ padding: 12 }} /> : null}
           renderItem={({ item }) =>
             'id' in item ? (
-              <NativeCard style={{ gap: 8, padding: 12, backgroundColor: c.surface, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0 }}>
+              <NativeCard style={{ gap: 8, padding: 12, marginVertical: 5, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 14 }}>
                 {selecting && canEdit && item.canEdit !== false && (
                   <Button
                     size="sm"
@@ -432,23 +432,20 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   />
                 )}
                 <Row gap={10} style={{ alignItems: 'flex-start' }}>
-                  {!!(item.agentCoverPhotoUrl || item.photoUrls?.[0]) && (
-                    <Image source={item.agentCoverPhotoUrl || item.photoUrls?.[0]} contentFit="cover" style={{ height: 72, width: 72, borderRadius: 8 }} />
-                  )}
+                  <InventoryMediaThumbnail item={item} />
                   <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                    {mode !== 'RENTED' && (
-                      <Txt v="small" color="brand">
-                        {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today
-                          ? inventoryAvailabilityLabel(item)
-                          : inventoryPossessionLabel(item)}
+                    {mode === 'AVAILABLE' && (inventoryAvailabilityDate(item) ?? '') > today && (
+                      <Txt v="caption" color="brand">
+                        {inventoryAvailabilityLabel(item)}
                       </Txt>
                     )}
-                    {!survey && <Txt v="bodyStrong">{inventoryPrice(item)}</Txt>}
+                    {!survey && (
+                      <Txt v="title" style={{ lineHeight: 24, paddingVertical: 1, includeFontPadding: true, flexShrink: 1 }}>
+                        {inventoryPrice(item)}
+                      </Txt>
+                    )}
                     <Txt color="brand" v="bodyStrong" numberOfLines={2} onPress={() => router.push(`/inventory/${item.id}`)}>
                       {inventoryCardTitle(item)}
-                    </Txt>
-                    <Txt v="caption" color="muted">
-                      {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
                     </Txt>
                     <Row gap={8} wrap>
                       <Txt v="caption" color="muted" style={{ flex: 1 }}>
@@ -468,6 +465,10 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   </View>
                   {!survey && <NativeInventoryRecordActions item={item} />}
                 </Row>
+                <InventoryHighlights item={item} />
+                <Txt v="caption" color="muted">
+                  {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
+                </Txt>
                 {survey && lastSurveyNoAnswer(item.notes) && (
                   <Txt v="caption" color="muted">
                     {lastSurveyNoAnswer(item.notes)}
@@ -542,10 +543,12 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
         />
         {scroll.visible && leaf && records.data && (
           <ListJumpControls
+            onInteractionStart={scroll.hold}
+            onInteractionEnd={scroll.release}
             onJump={(to) => {
               const total = records.data!.pages[0]?.totalPages ?? 1;
               const page = resultPage(to, Math.max(total, 1));
-              if (page === startPage && to === 'bottom') list.current?.scrollToEnd();
+              if (page === startPage && to === 'bottom') list.current?.scrollToEnd({ animated: !scroll.reducedMotion });
               else {
                 setAnchor({ scope: jumpScope, page });
                 scroll.reset();

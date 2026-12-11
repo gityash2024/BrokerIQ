@@ -45,6 +45,8 @@ import { useT } from '@/lib/i18n';
 import { InventoryDetailAccess } from '@/components/inventory-detail-access';
 import { InventoryHalfMedia } from '@/components/inventory-half-media';
 import { InventoryLeadShare } from '@/components/inventory-lead-share';
+import { PropertyQuickAction } from '@/components/property-quick-action';
+import { InventoryHighlights } from '@/components/inventory-highlights';
 import {
   Phone,
   MessageCircle,
@@ -105,6 +107,10 @@ export default function PropertyDetail() {
 
   const accessClock = useInventoryAccessClock(q.data ? [q.data] : []);
   const item = q.error || (q.data && inventoryAccessNeedsRefresh(q.data, accessClock)) ? undefined : q.data;
+  const priceLabel = item ? inventoryPrice(item) : '';
+  const priceSeparator = priceLabel.indexOf('/');
+  const priceAmount = priceSeparator < 0 ? priceLabel : priceLabel.slice(0, priceSeparator);
+  const priceUnit = priceSeparator < 0 ? '' : priceLabel.slice(priceSeparator);
   const mediaScope = JSON.stringify([user?.id, user?.role, user?.organization?.id, id, item?.detailAccessMode, item?.photoUrls, item?.videoUrls]);
   useEffect(() => {
     setMediaPreview(null);
@@ -281,7 +287,27 @@ export default function PropertyDetail() {
                   </View>
 
                   <View style={{ gap: 4 }}>
-                    <Txt style={{ fontSize: 28, fontWeight: '600', color: c.fg, letterSpacing: -0.5 }}>{inventoryPrice(item)}</Txt>
+                    <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 4 }}>
+                      <Txt
+                        style={{
+                          fontSize: 28,
+                          lineHeight: 36,
+                          fontWeight: '600',
+                          color: c.fg,
+                          letterSpacing: -0.5,
+                          paddingVertical: 2,
+                          includeFontPadding: true,
+                          flexShrink: 1,
+                        }}
+                      >
+                        {priceAmount}
+                      </Txt>
+                      {!!priceUnit && (
+                        <Txt v="body" color="muted" style={{ lineHeight: 24, includeFontPadding: true }}>
+                          {priceUnit}
+                        </Txt>
+                      )}
+                    </View>
                     <Txt v="body" color="muted">
                       {item.houseNo ? `#${item.houseNo}, ` : ''}
                       {item.sector ?? item.address ?? 'Sector unknown'}
@@ -375,6 +401,8 @@ export default function PropertyDetail() {
                   </View>
                 </View>
 
+                <InventoryHighlights item={item} />
+
                 {/* Quick Action Badges: 1-Tap Assignee Reassign & Auto Match Leads */}
                 <View style={{ flexDirection: stackPropertyActions ? 'column' : 'row', gap: 10 }}>
                   {/* Assignee Card with 1-Tap Quick Change */}
@@ -463,9 +491,12 @@ export default function PropertyDetail() {
                   </TouchableOpacity>
                 </View>
 
-                <InventoryDetailAccess item={item} />
-                <InventoryHalfMedia item={item} />
-                {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} />}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' }}>
+                  <InventoryDetailAccess item={item} compact />
+                  <InventoryHalfMedia item={item} compact />
+                  {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} compact />}
+                  <PropertyQuickAction label="Navigation" icon={<Compass size={18} color={c.brand} />} onPress={() => setNavigationOpen(true)} />
+                </View>
 
                 {/* Need Availability Confirmation Banner */}
                 {item.availability === 'UNKNOWN' && (
@@ -495,7 +526,6 @@ export default function PropertyDetail() {
                 )}
 
                 {/* Primary Contacts Card */}
-                <Button title="Navigation" variant="secondary" icon={<Compass size={17} color={c.brand} />} onPress={() => setNavigationOpen(true)} />
                 <Sheet open={navigationOpen} onClose={() => setNavigationOpen(false)} title="Navigation">
                   <PropertyNavigationActions item={item} />
                 </Sheet>

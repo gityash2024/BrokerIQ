@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasDelegatedAccess, languageOf, privateMediaPath, type LedgerItem } from '@brokeriq/shared';
+import { Images } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { ApiErrorState } from '@/components/ui/api-error';
@@ -23,20 +24,21 @@ const reviewLabel =
   'I reviewed every selected photo and the entire video, including all frames and audio, for owner phone/WhatsApp, house/unit number, exact address, names and other identifying information. None reveals these details.';
 
 /** The keyed review session cannot retain another account or property's selections. */
-export function InventoryHalfMedia({ item }: { item: LedgerItem }) {
+export function InventoryHalfMedia({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
   const { user } = useAuth();
   if (!user || !['BROKER_ADMIN', 'SUPER_ADMIN'].includes(user.role) || !hasDelegatedAccess(user, 'inventory', 'view', 'approve_details')) return null;
   return (
     <HalfMediaReview
       key={`${user.id}:${user.role}:${user.organization?.id ?? ''}:${JSON.stringify(user.rolePermissions ?? [])}:${item.id}`}
       item={item}
+      compact={compact}
       userId={user.id}
       workspaceId={user.organization?.id}
     />
   );
 }
 
-function HalfMediaReview({ item, userId, workspaceId }: { item: LedgerItem; userId: string; workspaceId?: string }) {
+function HalfMediaReview({ item, userId, workspaceId, compact }: { item: LedgerItem; userId: string; workspaceId?: string; compact?: boolean }) {
   const client = useQueryClient();
   const { t, lang } = useI18n();
   const owner = useMemo(() => captureAccountContext(), []);
@@ -120,8 +122,16 @@ function HalfMediaReview({ item, userId, workspaceId }: { item: LedgerItem; user
   }
   return (
     <section dir={lang ? languageOf(lang).dir : undefined} className="space-y-2" aria-label="Half-access media">
-      <Button type="button" variant="secondary" className="min-h-11" onClick={begin}>
-        Review Half-access media
+      <Button
+        type="button"
+        variant="secondary"
+        className="min-h-11 justify-start"
+        style={{ minHeight: 44 }}
+        aria-label="Review Half-access media"
+        onClick={begin}
+      >
+        <Images className="size-4 shrink-0" aria-hidden />
+        {compact ? t('Review media') : 'Review Half-access media'}
       </Button>
       <p className="text-sm text-muted" role="status">
         {saved

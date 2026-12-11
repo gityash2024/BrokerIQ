@@ -26,6 +26,10 @@ export class ModuleGuard implements CanActivate {
         (req.method === 'POST' && ['/billing/razorpay/webhook', '/billing/stripe/test/webhook'].includes(requestPath)))
     )
       return true;
+    // The OS image loader has no Bearer header. This opaque, five-minute URL
+    // rechecks the live recipient, device session, firm and media grants on fetch.
+    // Keep the exception limited to this read-only projection endpoint.
+    if (billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/me\/notification-images\/[A-Za-z0-9_-]+\.jpg$/.test(requestPath)) return true;
     // Already-created purchases keep their signed verification and owned receipt paths.
     // The Billing service rechecks payer/firm/role permission and provider proof.
     if (

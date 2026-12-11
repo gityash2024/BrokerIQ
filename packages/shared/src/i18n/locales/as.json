@@ -4423,5 +4423,20 @@
  "Record unavailable": "ৰেকৰ্ড উপলব্ধ নহয়",
  "Invoice details": "ইনভইচৰ বিৱৰণ",
  "Loading invoice…": "ইনভইচ লোড হৈ আছে…",
- "Agent:": "এজেণ্ট:"
+ "Agent:": "এজেণ্ট:",
+ "Photos + video": "ফটো + ভিডিঅ’",
+ "No lift": "লিফ্ট নাই",
+ "Image previews on this device": "এই ডিভাইচত ছবিৰ পূৰ্বদৰ্শন",
+ "Property access custom sound": "প্ৰপাৰ্টি প্ৰৱেশৰ বিশেষ শব্দ",
+ "Save with missing details?": "অসম্পূৰ্ণ তথ্যসহ সংৰক্ষণ কৰিবনে?",
+ "These details are not filled. You can save now and update them later.": "এই তথ্য পূৰণ কৰা হোৱা নাই। এতিয়া সংৰক্ষণ কৰি পিছত আপডেট কৰিব পাৰে।",
+ "Continue saving": "সংৰক্ষণ কৰক",
+ "Edit details": "তথ্য পূৰণ কৰক",
+ "This saves the partial property only. Availability is not confirmed.": "কেৱল অসম্পূৰ্ণ প্ৰপাৰ্টি সংৰক্ষণ হ’ব। উপলব্ধতা নিশ্চিত হোৱা নাই।",
+ "Saved to Survey. You can add missing details later.": "Survey-ত সংৰক্ষিত। বাকী তথ্য পিছত যোগ কৰিব পাৰে।",
+ "Survey details saved on this device. They will sync automatically.": "Survey-ৰ তথ্য এই ডিভাইচত সংৰক্ষিত। স্বয়ংক্ৰিয়ভাৱে ছিংক হ’ব।",
+ "Property details or access changed. Review the refreshed preview before sharing.": "প্ৰপাৰ্টিৰ তথ্য বা প্ৰৱেশ সলনি হৈছে। শ্বেয়াৰ কৰাৰ আগতে নতুন পূৰ্বদৰ্শন চাওক।",
+ "Property access changed. Reopen this screen before sharing.": "প্ৰপাৰ্টিৰ প্ৰৱেশ সলনি হৈছে। শ্বেয়াৰ কৰাৰ আগতে এই স্ক্ৰীন পুনৰ খোলক।",
+ "Review each selected property before sharing.": "শ্বেয়াৰ কৰাৰ আগতে প্ৰতিটো নিৰ্বাচিত প্ৰপাৰ্টি চাওক।",
+ "Property access expired. Select the property again.": "প্ৰপাৰ্টিৰ প্ৰৱেশ শেষ হৈছে। পুনৰ প্ৰপাৰ্টি বাছক।"
 }

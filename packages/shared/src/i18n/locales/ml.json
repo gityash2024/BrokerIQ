@@ -4423,5 +4423,20 @@
  "Record unavailable": "രേഖ ലഭ്യമല്ല",
  "Invoice details": "ഇൻവോയ്സ് വിവരങ്ങൾ",
  "Loading invoice…": "ഇൻവോയ്സ് ലോഡ് ചെയ്യുന്നു…",
- "Agent:": "ഏജന്റ്:"
+ "Agent:": "ഏജന്റ്:",
+ "Photos + video": "ഫോട്ടോകൾ + വീഡിയോ",
+ "No lift": "ലിഫ്റ്റ് ഇല്ല",
+ "Image previews on this device": "ഈ ഉപകരണത്തിൽ ചിത്ര പ്രിവ്യൂ",
+ "Property access custom sound": "പ്രോപ്പർട്ടി ആക്‌സസിന്റെ പ്രത്യേക ശബ്ദം",
+ "Save with missing details?": "അപൂർണ്ണ വിവരങ്ങളോടെ സേവ് ചെയ്യണോ?",
+ "These details are not filled. You can save now and update them later.": "ഈ വിവരങ്ങൾ പൂരിപ്പിച്ചിട്ടില്ല. ഇപ്പോൾ സേവ് ചെയ്ത് പിന്നീട് പുതുക്കാം.",
+ "Continue saving": "സേവ് ചെയ്യുക",
+ "Edit details": "വിവരങ്ങൾ പൂരിപ്പിക്കുക",
+ "This saves the partial property only. Availability is not confirmed.": "അപൂർണ്ണ പ്രോപ്പർട്ടി മാത്രം സേവ് ചെയ്യും. ലഭ്യത സ്ഥിരീകരിച്ചിട്ടില്ല.",
+ "Saved to Survey. You can add missing details later.": "Survey യിൽ സേവ് ചെയ്തു. ബാക്കി വിവരങ്ങൾ പിന്നീട് ചേർക്കാം.",
+ "Survey details saved on this device. They will sync automatically.": "Survey വിവരങ്ങൾ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു. സ്വയമേവ സിങ്ക് ചെയ്യും.",
+ "Property details or access changed. Review the refreshed preview before sharing.": "പ്രോപ്പർട്ടി വിവരങ്ങളോ ആക്‌സസോ മാറി. പങ്കിടുന്നതിന് മുമ്പ് പുതിയ പ്രിവ്യൂ കാണുക.",
+ "Property access changed. Reopen this screen before sharing.": "പ്രോപ്പർട്ടി ആക്‌സസ് മാറി. പങ്കിടുന്നതിന് മുമ്പ് ഈ സ്ക്രീൻ വീണ്ടും തുറക്കുക.",
+ "Review each selected property before sharing.": "പങ്കിടുന്നതിന് മുമ്പ് തിരഞ്ഞെടുത്ത ഓരോ പ്രോപ്പർട്ടിയും കാണുക.",
+ "Property access expired. Select the property again.": "പ്രോപ്പർട്ടി ആക്‌സസ് അവസാനിച്ചു. വീണ്ടും പ്രോപ്പർട്ടി തിരഞ്ഞെടുക്കുക."
 }

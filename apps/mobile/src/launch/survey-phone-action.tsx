@@ -1,6 +1,8 @@
+import { useInventoryCompletenessDialog } from './inventory-completeness-dialog';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
+import * as Crypto from 'expo-crypto';
 import { Phone } from 'lucide-react-native';
 import {
   normalizeIndianPhone,
@@ -8,10 +10,12 @@ import {
   surveyConfigurationChoices,
   surveyFurnishingChoices,
   inventoryUnitLimit,
+  missingSurveyCaptureFields,
+  surveyUnitsInputSchema,
   type InventoryInput,
   type SurveyUnitsInput,
 } from '@brokeriq/shared';
-import { captureAccountContext, errorMessage } from '@/lib/api';
+import { captureAccountContext, assertAccountContext, errorMessage } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 import { Button, Input, Row, Sheet, Txt } from '@/ui';
@@ -41,36 +45,46 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<number | null>(null);
   const saving = useRef(false);
+  const completeness = useInventoryCompletenessDialog();
 
   async function save() {
     if (!allowed || saving.current || readingLocation || uploading !== null) return;
     const filled = contacts.filter((contact) => contact.name?.trim() || contact.phone?.trim());
-    if (!filled.length || filled.some((contact) => !normalizeIndianPhone(contact.phone))) {
+    if (filled.some((contact) => contact.phone?.trim() && !normalizeIndianPhone(contact.phone))) {
       setError('Enter a valid Indian phone number for each contact');
       return;
     }
+    const ownerContext = captureAccountContext();
     saving.current = true;
     setBusy(true);
     setError('');
     try {
-      await queueSurveyPhone(
-        {
-          houseNo,
-          units,
-          contacts: filled.map(({ name, phone }) => ({ name, phone: normalizeIndianPhone(phone)!, role: 'OWNER' })),
-          sector: selectedSector,
-          customFolderId,
-          directionsUrl: normalizeInventoryDirections(directions) ?? undefined,
-        },
-        captureAccountContext(),
-      );
+      const candidate = {
+        houseNo,
+        units,
+        contacts: filled.map(({ name, phone }) => ({ name, phone: phone?.trim() ? normalizeIndianPhone(phone)! : null, role: 'OWNER' as const })),
+        sector: selectedSector,
+        customFolderId,
+        directionsUrl: normalizeInventoryDirections(directions) ?? undefined,
+        incompleteConfirmed: true as const,
+      };
+      // Validate malformed values/duplicate units before the completeness question.
+      surveyUnitsInputSchema.parse({ ...candidate, clientMutationId: Crypto.randomUUID() });
+      const missing = missingSurveyCaptureFields(candidate);
+      if (missing.length && !(await completeness.confirm(missing))) return;
+      assertAccountContext(ownerContext);
+      await queueSurveyPhone(candidate, ownerContext);
       setHouseNo('');
       setManualSector('');
       setUnits([{}]);
       setDirections('');
       setContacts([]);
       setOpen(false);
-      toast.success('Survey phone saved on this device. It will sync automatically.');
+      toast.success(
+        missing.length
+          ? 'Survey details saved on this device. They will sync automatically.'
+          : 'Survey phone saved on this device. It will sync automatically.',
+      );
       void client.invalidateQueries({ queryKey: ['local-drafts'] });
     } catch (cause) {
       setError(errorMessage(cause));
@@ -181,6 +195,7 @@ export function SurveyPhoneAction({ allowed, sector, customFolderId }: { allowed
         {!!error && <Txt color="danger">{error}</Txt>}
         <Button title="Save to Survey" disabled={readingLocation || uploading !== null} loading={busy} onPress={() => void save()} />
       </Sheet>
+      {completeness.dialog}
     </>
   );
 }

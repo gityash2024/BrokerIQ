@@ -9,6 +9,8 @@ import { ZohoMailService } from './mail/zoho-mail.service';
 import { MailService } from './mail/mail.service';
 import { RealtimeGateway } from './realtime/realtime.gateway';
 import { NotificationsService } from './notifications/notifications.service';
+import { NotificationImageService } from './notifications/notification-image.service';
+import { NotificationImageController } from './notifications/notification-image.controller';
 import { WebPushService } from './notifications/web-push.service';
 import { AiService } from './ai/ai.service';
 import { MediaService } from './media/media.service';
@@ -34,6 +36,7 @@ const services = [
   ZohoMailService,
   RealtimeGateway,
   NotificationsService,
+  NotificationImageService,
   WebPushService,
   AiService,
   LocalStorageService,
@@ -52,6 +55,7 @@ const services = [
 @Global()
 @Module({
   imports: [JwtModule.register({ global: true, secret: env().JWT_ACCESS_SECRET, signOptions: { expiresIn: env().JWT_ACCESS_TTL as any } })],
+  controllers: [NotificationImageController],
   providers: services,
   exports: services,
 })

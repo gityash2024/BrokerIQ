@@ -3,7 +3,15 @@ import { ShareInventoryFilterFields } from './share-inventory-filters';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { shareInventoryFilterQuery, type ShareInventoryFilters, visitInventoryDetails, visitInventoryTitle, type LedgerItem } from '@brokeriq/shared';
+import {
+  inventoryAccessNeedsRefresh,
+  inventoryAccessRefreshInterval,
+  shareInventoryFilterQuery,
+  type ShareInventoryFilters,
+  visitInventoryDetails,
+  visitInventoryTitle,
+  type LedgerItem,
+} from '@brokeriq/shared';
 import { api, captureAccountContext, assertAccountContext, errorMessage } from '@/lib/api';
 import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth';
@@ -11,10 +19,24 @@ import { useDebounced } from '@/lib/hooks';
 import { qs } from '@/lib/utils';
 import { Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
+import { InventoryHighlights } from './inventory-highlights';
+import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { ApiErrorState } from '@/components/ui/api-error';
 
 type Result = { items: LedgerItem[]; total: number; totalPages: number };
-export function VisitPropertyPicker({
+type PickerProps = {
+  value: LedgerItem | null;
+  onChange: (item: LedgerItem | null) => void;
+  purpose?: 'visit' | 'photos';
+  excluded?: readonly string[];
+  multiple?: { values: LedgerItem[]; onChange: (items: LedgerItem[]) => void };
+};
+export function VisitPropertyPicker(props: PickerProps) {
+  const { user } = useAuth();
+  const scope = JSON.stringify([user?.id, user?.organization?.id, user?.role, user?.rolePermissions ?? [], user?.delegatedPermissions ?? []]);
+  return <ScopedVisitPropertyPicker key={scope} {...props} />;
+}
+function ScopedVisitPropertyPicker({
   value,
   onChange,
   purpose = 'visit',
@@ -46,16 +68,30 @@ export function VisitPropertyPicker({
   const term = useDebounced(search);
   selectionFilters.current = JSON.stringify([term, filterKey]);
   const list = useInfiniteQuery({
-    queryKey: ['visit-inventory-picker', user?.id, purpose, term, filterKey],
+    queryKey: [
+      'visit-inventory-picker',
+      user?.id,
+      user?.organization?.id,
+      user?.role,
+      user?.rolePermissions,
+      user?.delegatedPermissions,
+      purpose,
+      term,
+      filterKey,
+    ],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api<Result>(
         `/inventory${qs({ page: pageParam, pageSize: 25, search: term, ...filterQuery, ...(purpose === 'photos' ? { folderMode: 'AVAILABLE', currentInventory: true } : {}) })}`,
       ),
+    refetchInterval: (state) => inventoryAccessRefreshInterval(state.state.data?.pages.flatMap((p) => p.items) ?? []),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
   });
+  const clock = useInventoryAccessClock([...(list.data?.pages.flatMap((p) => p.items) ?? []), ...(value ? [value] : []), ...(multiple?.values ?? [])]);
+  const expired = (item: LedgerItem) => inventoryAccessNeedsRefresh(item, clock);
+  const safeValue = value && !expired(value) ? value : null;
   const chosen = new Set(multiple?.values.map((item) => item.id));
-  const eligible = (item: LedgerItem) => ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
+  const eligible = (item: LedgerItem) => !expired(item) && ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN');
   const toggle = (item: LedgerItem) => {
     selectionRun.current++;
     if (!multiple) return onChange(item);
@@ -91,8 +127,17 @@ export function VisitPropertyPicker({
   if (value && !multiple)
     return (
       <div className="rounded-xl border border-brand-300 p-3">
-        <p className="font-semibold">{visitInventoryTitle(value)}</p>
-        <p className="text-xs text-muted">{visitInventoryDetails(value, purpose)}</p>
+        {safeValue ? (
+          <>
+            <p className="font-semibold">{visitInventoryTitle(safeValue)}</p>
+            <p className="text-xs text-muted">{visitInventoryDetails(safeValue, purpose)}</p>
+            <InventoryHighlights item={safeValue} />
+          </>
+        ) : (
+          <p role="status" className="text-sm text-muted">
+            Property access expired. Select the property again.
+          </p>
+        )}
         <Button type="button" size="xs" variant="ghost" onClick={() => onChange(null)}>
           {purpose === 'photos' ? 'Change property' : 'Change / custom address'}
         </Button>
@@ -146,6 +191,7 @@ export function VisitPropertyPicker({
                 </p>
                 {multiple && !eligible(item) && <p className="text-xs text-muted">Request property detail access before sharing.</p>}
                 <p className="text-xs text-muted">{visitInventoryDetails(item, purpose)}</p>
+                <InventoryHighlights item={item} />
               </button>
             ))}
           {list.isPending && <LoadingArtwork className="h-16" label="Loading…" />}

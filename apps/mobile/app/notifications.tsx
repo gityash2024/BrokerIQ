@@ -1,8 +1,8 @@
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
-import { registerPush, usePushRegistration } from '@/lib/push';
+import { Linking, Platform, View, Switch } from 'react-native';
+import { registerPush, usePushRegistration, readDeviceAlertPreferences, saveDeviceAlertPreferences, type DeviceAlertPreferences } from '@/lib/push';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellRing, CheckCheck } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useRealtime } from '@/lib/realtime';
 import { useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { openLink } from '@/lib/links';
 import { toast } from '@/lib/toast';
 import { Button, Empty, ErrorView, Header, IconBtn, PressableScale, Screen, Txt } from '@/ui';
@@ -29,6 +30,7 @@ const alertMessages = {
 
 export default function Notifications() {
   const { c } = useTheme();
+  const t = useT();
   const { user } = useAuth();
   const userId = user?.id;
   const pushStatus = usePushRegistration((s) => (s.userId === userId ? s.status : null));
@@ -40,6 +42,31 @@ export default function Notifications() {
   currentNotification.current = notification;
   const [busy, setBusy] = useState(false);
   const [checkingAlerts, setCheckingAlerts] = useState(false);
+  const [preferences, setPreferences] = useState<DeviceAlertPreferences | null>(null);
+  useEffect(() => {
+    let active = true;
+    setPreferences(null);
+    if (userId)
+      void readDeviceAlertPreferences(userId).then((value) => {
+        if (active && authStore.get()?.user.id === userId) setPreferences(value);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+  const changePreference = async (key: keyof DeviceAlertPreferences, enabled: boolean) => {
+    if (!userId || !preferences || checkingAlerts) return;
+    const value = { ...preferences, [key]: enabled };
+    setCheckingAlerts(true);
+    try {
+      await saveDeviceAlertPreferences(userId, value);
+      if (authStore.get()?.user.id === userId) setPreferences(value);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setCheckingAlerts(false);
+    }
+  };
   const q = useInfiniteQuery({
     queryKey: ['notifications', user?.id, 'list'],
     initialPageParam: '',
@@ -129,19 +156,47 @@ export default function Notifications() {
           onRefresh={() => q.refetch()}
           contentContainerStyle={{ paddingBottom: 40 }}
           ListHeaderComponent={
-            pushStatus && pushStatus !== 'ready' ? (
-              <View style={{ padding: 16, gap: 8, borderBottomWidth: 1, borderBottomColor: c.line }}>
-                <Txt v="small" color="muted">
-                  {alertMessages[pushStatus]}
-                </Txt>
-                <Button
-                  title={pushStatus === 'permission' || pushStatus === 'channel' ? 'Device alerts चालू करें' : 'Device alerts फिर से जोड़ें'}
-                  variant="secondary"
-                  loading={checkingAlerts}
-                  onPress={enableDeviceAlerts}
-                />
-              </View>
-            ) : null
+            <>
+              {!!preferences && (
+                <View style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.line }}>
+                  <View style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <Txt v="small" style={{ flex: 1 }}>
+                      Image previews on this device
+                    </Txt>
+                    <Switch
+                      accessibilityLabel={t('Image previews on this device')}
+                      value={preferences.imagePreviews}
+                      disabled={checkingAlerts}
+                      onValueChange={(value) => void changePreference('imagePreviews', value)}
+                    />
+                  </View>
+                  <View style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <Txt v="small" style={{ flex: 1 }}>
+                      Property access custom sound
+                    </Txt>
+                    <Switch
+                      accessibilityLabel={t('Property access custom sound')}
+                      value={preferences.propertyAccessSound}
+                      disabled={checkingAlerts}
+                      onValueChange={(value) => void changePreference('propertyAccessSound', value)}
+                    />
+                  </View>
+                </View>
+              )}
+              {pushStatus && pushStatus !== 'ready' ? (
+                <View style={{ padding: 16, gap: 8, borderBottomWidth: 1, borderBottomColor: c.line }}>
+                  <Txt v="small" color="muted">
+                    {alertMessages[pushStatus]}
+                  </Txt>
+                  <Button
+                    title={pushStatus === 'permission' || pushStatus === 'channel' ? 'Device alerts चालू करें' : 'Device alerts फिर से जोड़ें'}
+                    variant="secondary"
+                    loading={checkingAlerts}
+                    onPress={enableDeviceAlerts}
+                  />
+                </View>
+              ) : null}
+            </>
           }
           ListEmptyComponent={
             q.isLoading ? (

@@ -1,4 +1,5 @@
 'use client';
+import { useInventoryCompletenessDialog } from './inventory-completeness-dialog';
 import { HalfPropertyForm } from './half-property-form';
 import { Input } from '@/components/ui/field';
 import { DateInput } from '@/components/ui/date-input';
@@ -9,6 +10,8 @@ import {
   INVENTORY_PROPERTY_TYPES as PROPERTY_TYPES,
   prepareInventoryEditorInput,
   inventoryEditorPatch,
+  inventoryInputSchema,
+  missingInventorySaveFields,
   inventoryNavigation,
   inventoryMonth,
   inventoryMonthSchema,
@@ -27,7 +30,7 @@ import {
   type LedgerItem,
   PROPERTY_FIELDS,
 } from '@brokeriq/shared';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, captureAccountContext, assertAccountContext } from '@/lib/api';
 import { hasDelegatedAccess, firmRoleLabel } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
 
@@ -138,12 +141,14 @@ export function PropertyForm({
   const [directions, setDirections] = useState(initial.directionsUrl ?? '');
   const [readingLocation, setReadingLocation] = useState(false);
   const [error, setError] = useState('');
+  const completeness = useInventoryCompletenessDialog();
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || uploading || readingLocation) return;
     setBusy(true);
     setError('');
     const form = event.currentTarget;
+    const ownerContext = captureAccountContext();
     let values: Record<string, any> = Object.fromEntries(new FormData(form));
     if (values.purpose !== initial.purpose) {
       if (values.purpose === 'SALE') Object.assign(values, { rent: null, monthlyRent: null, securityDeposit: null });
@@ -178,7 +183,9 @@ export function PropertyForm({
     if ('revision' in initial) values.expectedRevision = initial.revision;
     else values.clientMutationId = mutationId.current;
     try {
-      if (activate) {
+      const activationMissing = activate ? missingInventoryFolderFields({ ...initial, ...values }) : [];
+      const partialAvailability = activate && activationMissing.length > 0;
+      if (activate && !partialAvailability) {
         if (!inventoryMonthSchema.safeParse(values.directoryMonth).success) throw new Error('Choose the year and month for this property.');
         const missing = missingInventoryFolderFields({ ...initial, ...values });
         if (missing.length) {
@@ -201,18 +208,35 @@ export function PropertyForm({
       const payload = 'revision' in initial ? inventoryEditorPatch(values, initial) : values;
       const property = {
         ...payload,
-        ...(activate ? { directoryMonth: values.directoryMonth } : {}),
+        ...(activate && !partialAvailability ? { directoryMonth: values.directoryMonth } : {}),
         ...(markRented ? { status: 'RENTED', availability: 'RENTED' } : {}),
       } as InventoryInput;
+      if (partialAvailability) delete property.directoryMonth;
+      const checked = inventoryInputSchema.safeParse(property);
+      if (!checked.success) throw new Error(checked.error.issues[0].message);
+      const missing = !ownerMode ? missingInventorySaveFields({ ...initial, ...property }, { survey }) : [];
+      // All schema and multi-unit validation happens before asking to continue.
+      const batch = units.length
+        ? inventoryUnitBatchSchema.safeParse({
+            property: prepareInventoryEditorInput({ ...initial, ...property }),
+            units,
+            clientMutationId: mutationId.current,
+          })
+        : null;
+      if (batch && !batch.success) throw new Error(batch.error.issues[0].message);
+      if (missing.length) {
+        if (!(await completeness.confirm(missing, partialAvailability))) return;
+        assertAccountContext(ownerContext);
+        property.incompleteConfirmed = true;
+      }
       if (units.length) {
         // Validate against the complete edited record, while keeping the actual save a sparse patch.
-        const batch = inventoryUnitBatchSchema.safeParse({
-          property: prepareInventoryEditorInput({ ...initial, ...property }),
-          units,
-          clientMutationId: mutationId.current,
-        });
-        if (!batch.success) throw new Error(batch.error.issues[0].message);
-        await onSave('revision' in initial ? property : batch.data.property, batch.data.units, batch.data.clientMutationId);
+        if (!batch?.success) return;
+        await onSave(
+          'revision' in initial ? property : { ...batch.data.property, ...(property.incompleteConfirmed ? { incompleteConfirmed: true } : {}) },
+          batch.data.units,
+          batch.data.clientMutationId,
+        );
       } else {
         await onSave(property);
       }
@@ -389,7 +413,6 @@ export function PropertyForm({
             Sector / locality
             <select
               name="sector"
-              required
               value={location.sector ?? ''}
               onChange={(event) => setLocation({ ...location, sector: event.target.value })}
               className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5 text-sm text-fg"
@@ -505,7 +528,7 @@ export function PropertyForm({
             setPhotos((current) => current.filter((_, i) => i !== index));
             onDirty?.();
           }}
-          disabled={busy || unitUploading !== null || (survey && !location.sector?.trim())}
+          disabled={busy || unitUploading !== null}
         />
         {!survey && (
           <PropertyMedia
@@ -669,6 +692,7 @@ export function PropertyForm({
           {error}
         </p>
       )}
+      {completeness.dialog}
       <div className="workspace-savebar workspace-form-actions sticky bottom-0 border-t border-line bg-surface">
         <button
           disabled={busy || uploading || readingLocation}

@@ -3,7 +3,8 @@
 import { INVENTORY_ACCESS_RECIPIENT_LIMIT, formatUiDateTime, languageOf } from '@brokeriq/shared';
 import { useEffect, useState } from 'react';
 import { SectorDelegation } from './sector-delegation';
-import { Users } from 'lucide-react';
+import { Users, KeyRound } from 'lucide-react';
+import { Dialog } from '@/components/ui/dialog';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasDelegatedAccess, type LedgerItem, type InventoryAccessMode } from '@brokeriq/shared';
@@ -26,7 +27,41 @@ type AccessRequest = {
   agent: { name: string };
 };
 
-export function InventoryDetailAccess({ item }: { item: LedgerItem }) {
+export function InventoryDetailAccess({ item, compact = false }: { item: LedgerItem; compact?: boolean }) {
+  const { user } = useAuth();
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const review =
+    user?.role === 'BROKER_ADMIN' ||
+    user?.role === 'SUPER_ADMIN' ||
+    (user?.role === 'SUB_BROKER_ADMIN' && hasDelegatedAccess(user, 'inventory', 'view', 'approve_details'));
+  const requests = useQuery({
+    queryKey: ['inventory-access', item.id, user?.id],
+    queryFn: () => api<AccessRequest[]>(`/inventory/${item.id}/access`),
+    enabled: compact && review,
+  });
+  if (!compact) return <InventoryDetailAccessContent item={item} />;
+  const pending = requests.data?.filter((row) => row.status === 'PENDING').length ?? 0;
+  return (
+    <>
+      <Button
+        variant="secondary"
+        className="min-h-11 justify-start"
+        style={{ minHeight: 44 }}
+        aria-label={t('Property detail access')}
+        onClick={() => setOpen(true)}
+      >
+        <KeyRound className="size-4 shrink-0" aria-hidden />
+        <span>{t('Property access')}</span>
+        {pending > 0 && <span className="rounded-full bg-brand-500/10 px-1.5 text-xs">{pending}</span>}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen} title="Property detail access" size="xl">
+        {open && <InventoryDetailAccessContent item={item} />}
+      </Dialog>
+    </>
+  );
+}
+function InventoryDetailAccessContent({ item }: { item: LedgerItem }) {
   const { user } = useAuth();
   const { t, lang } = useI18n();
   const client = useQueryClient();

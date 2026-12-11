@@ -4423,5 +4423,20 @@
  "Record unavailable": "பதிவு கிடைக்கவில்லை",
  "Invoice details": "விலைப்பட்டியல் விவரங்கள்",
  "Loading invoice…": "விலைப்பட்டியல் ஏற்றப்படுகிறது…",
- "Agent:": "ஏஜென்ட்:"
+ "Agent:": "ஏஜென்ட்:",
+ "Photos + video": "புகைப்படங்கள் + வீடியோ",
+ "No lift": "லிஃப்ட் இல்லை",
+ "Image previews on this device": "இந்தச் சாதனத்தில் பட முன்னோட்டம்",
+ "Property access custom sound": "சொத்து அணுகலுக்கான தனி ஒலி",
+ "Save with missing details?": "முழுமையற்ற விவரங்களுடன் சேமிக்கவா?",
+ "These details are not filled. You can save now and update them later.": "இந்த விவரங்கள் நிரப்பப்படவில்லை. இப்போது சேமித்துப் பின்னர் புதுப்பிக்கலாம்.",
+ "Continue saving": "சேமிக்கவும்",
+ "Edit details": "விவரங்களை நிரப்பவும்",
+ "This saves the partial property only. Availability is not confirmed.": "முழுமையற்ற சொத்து மட்டும் சேமிக்கப்படும். கிடைப்பது உறுதிசெய்யப்படவில்லை.",
+ "Saved to Survey. You can add missing details later.": "Survey இல் சேமிக்கப்பட்டது. மற்ற விவரங்களைப் பின்னர் சேர்க்கலாம்.",
+ "Survey details saved on this device. They will sync automatically.": "Survey விவரங்கள் இந்தச் சாதனத்தில் சேமிக்கப்பட்டன. தானாக ஒத்திசைக்கப்படும்.",
+ "Property details or access changed. Review the refreshed preview before sharing.": "சொத்து விவரங்கள் அல்லது அணுகல் மாறிவிட்டது. பகிர்வதற்கு முன் புதிய முன்னோட்டத்தைப் பார்க்கவும்.",
+ "Property access changed. Reopen this screen before sharing.": "சொத்து அணுகல் மாறிவிட்டது. பகிர்வதற்கு முன் இந்தத் திரையை மீண்டும் திறக்கவும்.",
+ "Review each selected property before sharing.": "பகிர்வதற்கு முன் தேர்ந்தெடுத்த ஒவ்வொரு சொத்தையும் பார்க்கவும்.",
+ "Property access expired. Select the property again.": "சொத்து அணுகல் முடிந்தது. சொத்தை மீண்டும் தேர்ந்தெடுக்கவும்."
 }

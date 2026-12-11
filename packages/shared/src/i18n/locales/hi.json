@@ -4790,5 +4790,20 @@
  "Record unavailable": "रिकॉर्ड उपलब्ध नहीं",
  "Invoice details": "इनवॉइस का विवरण",
  "Loading invoice…": "इनवॉइस लोड हो रहा है…",
- "Agent:": "एजेंट:"
+ "Agent:": "एजेंट:",
+ "Photos + video": "फ़ोटो + वीडियो",
+ "No lift": "लिफ्ट नहीं",
+ "Image previews on this device": "इस डिवाइस पर इमेज प्रीव्यू",
+ "Property access custom sound": "Property access का खास sound",
+ "Save with missing details?": "अधूरी जानकारी के साथ सेव करें?",
+ "These details are not filled. You can save now and update them later.": "ये जानकारी नहीं भरी है। अभी सेव करके बाद में अपडेट कर सकते हैं।",
+ "Continue saving": "सेव करें",
+ "Edit details": "जानकारी भरें",
+ "This saves the partial property only. Availability is not confirmed.": "केवल अधूरी प्रॉपर्टी सेव होगी। उपलब्धता की पुष्टि नहीं हुई है।",
+ "Saved to Survey. You can add missing details later.": "Survey में सेव हुआ। बाकी जानकारी बाद में जोड़ सकते हैं।",
+ "Survey details saved on this device. They will sync automatically.": "Survey की जानकारी इस डिवाइस पर सेव है। अपने-आप sync होगी।",
+ "Property details or access changed. Review the refreshed preview before sharing.": "प्रॉपर्टी की जानकारी या access बदला है। शेयर करने से पहले नया प्रीव्यू देखें।",
+ "Property access changed. Reopen this screen before sharing.": "प्रॉपर्टी का access बदल गया है। शेयर करने से पहले यह स्क्रीन दोबारा खोलें।",
+ "Review each selected property before sharing.": "शेयर करने से पहले हर चुनी हुई प्रॉपर्टी देखें।",
+ "Property access expired. Select the property again.": "प्रॉपर्टी का access समाप्त हुआ। प्रॉपर्टी दोबारा चुनें।"
 }

@@ -5,6 +5,7 @@ import { floorLabel } from './design';
 import { formatINR } from './utils';
 import { formatConnectSurveyValue } from './connect-survey';
 import { formatUiDate } from './input-controls';
+import { shareablePropertyPhotoUrls, shareablePropertyVideoUrls } from './inventory';
 /** Accept the displayed code and the same code typed without its separator. */
 export function normalizePropertyCode(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -36,7 +37,16 @@ export const inventoryPrice = (item: LedgerItem) =>
         : 'Price not recorded';
 type ClientShareProperty = Partial<
   Pick<LedgerItem, 'propertyCode' | 'propertyType' | 'houseNo' | 'sector' | 'bhk' | 'floor' | 'monthlyRent' | 'rent' | 'totalSalePrice' | 'assignedTo'>
-> & { purpose?: string | null; furnishing?: string | null; roomKind?: string | null; details?: unknown; createdAt?: string | Date | null };
+> & {
+  purpose?: string | null;
+  furnishing?: string | null;
+  roomKind?: string | null;
+  details?: unknown;
+  amenities?: readonly string[];
+  photoUrls?: readonly string[];
+  videoUrls?: readonly string[];
+  createdAt?: string | Date | null;
+};
 
 export function inventoryTenantLabel(item: { details?: unknown }, translate?: (value: string) => string) {
   return propertyTenantTypes(item.details)
@@ -45,6 +55,72 @@ export function inventoryTenantLabel(item: { details?: unknown }, translate?: (v
       return translated && translated !== value ? translated : readableValue(value);
     })
     .join(' · ');
+}
+
+export type InventoryHighlight = { key: 'media' | 'lift' | 'tenant'; label: string };
+/** Consume only audience-projected media. A cover alone does not grant gallery access. */
+export function inventoryHighlights(
+  item: Pick<ClientShareProperty, 'details' | 'amenities' | 'photoUrls' | 'videoUrls'>,
+  translate: (value: string) => string = (value) => value,
+): InventoryHighlight[] {
+  const photos = shareablePropertyPhotoUrls(item.photoUrls).length > 0;
+  const videos = shareablePropertyVideoUrls(item.videoUrls).length > 0;
+  const details = item.details && typeof item.details === 'object' && !Array.isArray(item.details) ? (item.details as Record<string, unknown>) : {};
+  const lift = item.amenities?.some((value) => value === 'LIFT' || value === 'SERVICE_LIFT')
+    ? true
+    : typeof details.lift === 'boolean'
+      ? details.lift
+      : undefined;
+  const tenant = inventoryTenantLabel(item, translate);
+  return [
+    ...(photos || videos ? [{ key: 'media' as const, label: translate(photos && videos ? 'Photos + video' : photos ? 'Photos' : 'Video') }] : []),
+    ...(lift !== undefined ? [{ key: 'lift' as const, label: translate(lift ? 'Lift' : 'No lift') }] : []),
+    ...(tenant ? [{ key: 'tenant' as const, label: tenant }] : []),
+  ];
+}
+
+/** Comparison only, never authorization: rotating Half URLs keep the same approval identity. */
+function shareMediaIdentity(value: string): string {
+  try {
+    const url = new URL(value);
+    const match = /^\/api\/media\/property-half\/([A-Za-z0-9_-]{1,1200})\.([A-Za-z0-9_-]{43})\.(mp4|webp)$/.exec(url.pathname);
+    if (!match || url.search || url.hash) return value;
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    let bits = 0,
+      length = 0,
+      decoded = '';
+    for (const letter of match[1]) {
+      const digit = alphabet.indexOf(letter);
+      if (digit < 0) return value;
+      bits = (bits << 6) | digit;
+      length += 6;
+      if (length >= 8) {
+        length -= 8;
+        decoded += String.fromCharCode((bits >>> length) & 255);
+      }
+    }
+    const claims = JSON.parse(decoded) as Record<string, unknown>;
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(claims.approvalId)) || !/^[A-Za-z0-9_-]{1,100}$/.test(String(claims.agentId)) || typeof claims.exp !== 'number')
+      return value;
+    return `${url.origin}/api/media/property-half/${claims.approvalId}:${claims.agentId}.${match[3]}`;
+  } catch {
+    return value;
+  }
+}
+
+/** Fresh GET remains mandatory. Compare every value used by the reviewed share, not private hidden fields. */
+export function inventoryShareFingerprint(item: Partial<LedgerItem>): string {
+  return JSON.stringify({
+    id: item.id,
+    revision: item.revision,
+    access: item.detailAccess,
+    mode: item.detailAccessMode,
+    origin: item.detailAccessOrigin,
+    expiry: item.detailAccessExpiresAt,
+    caption: clientPropertyShare(item),
+    photos: shareablePropertyPhotoUrls(item.photoUrls).map(shareMediaIdentity),
+    videos: shareablePropertyVideoUrls(item.videoUrls).map(shareMediaIdentity),
+  });
 }
 
 /** Client messages use structured fields so private inventory labels never become the heading. */
@@ -80,6 +156,12 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
     item.furnishing && /^(UNFURNISHED|SEMI_FURNISHED|FULLY_FURNISHED)$/.test(item.furnishing) && `🛋️ Furnishing: ${readableValue(item.furnishing)}`,
     `🏢 Floor: ${floor || 'Not recorded'}`,
     inventoryTenantLabel(item) && `Allowed tenants: ${inventoryTenantLabel(item)}`,
+    ...inventoryHighlights(item)
+      .filter((highlight) => highlight.key !== 'tenant')
+      .map(
+        (highlight) =>
+          `${highlight.key === 'media' ? '🎞️ Media' : '🛗 Lift'}: ${highlight.key === 'lift' ? (highlight.label === 'Lift' ? 'Yes' : 'No') : highlight.label}`,
+      ),
     price != null ? `💰 Price: ${formatINR(price)}${item.purpose === 'RENT' ? '/month' : ''}` : '💰 Price not recorded',
   ]
     .filter(Boolean)

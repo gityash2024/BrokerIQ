@@ -665,11 +665,16 @@ export class WhatsAppService {
         select: { id: true },
       });
       if (lead.assignedToId && lead.assignedToId !== senderUser?.id) {
-        await this.notifications.notify(lead.assignedToId, { kind: 'NEW_MESSAGE', title, link: `/broker/inbox?c=${conv.id}` });
+        await this.notifications.notify(lead.assignedToId, {
+          kind: 'NEW_MESSAGE',
+          title,
+          link: `/broker/inbox?c=${conv.id}`,
+          data: { messageId: saved.id, conversationId: conv.id },
+        });
       } else {
         await this.notifications.notifyOrg(
           orgId,
-          { kind: 'NEW_MESSAGE', title, link: `/broker/inbox?c=${conv.id}` },
+          { kind: 'NEW_MESSAGE', title, link: `/broker/inbox?c=${conv.id}`, data: { messageId: saved.id, conversationId: conv.id } },
           { adminsOnly: true, excludeUserId: senderUser?.id },
         );
       }

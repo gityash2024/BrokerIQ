@@ -62,3 +62,8 @@ Analytics & Reports Build137 module release and final public landing/history che
 After each verified module release, inspect server usage and dependencies, remove only proven unused generated build/cache files, retain current/rollback runtime, signed artifacts, databases/uploads, source/configuration and unique encrypted backup chains, then recheck public health and neighboring services. Keep an exact cleanup manifest and measured before/after capacity. Do not classify an old folder as unused from its age alone.
 
 Cleanup completed2026-12-09T05:27:15Z:22 generated Android build directories removed after dependency checks;4524617728bytes (4.21GiB) reclaimed;22748823552bytes (21.19GiB) free. All5 PM2 processes,16 containers and33 running system services retained their identities/state. Current/rollback APK checksums were preserved, and strict public Web/API/APK verification passed again after cleanup. No database/upload/source/backup was deleted.
+
+
+### Client add-ons candidate — not deployed
+
+Inventory/media highlights, valid partial-save confirmation, Agent-approved media playback/ranges, compact property actions, idle scroll controls and recipient-scoped Android image/custom-sound notifications are implemented in the working candidate. [Verification progress](modules/client-addons-verification.json) records243 shared tests,627 API unit tests,423 native tests,10 new PostgreSQL checks and6 actual browser checks. Native candidate renders, exact CI, signed138 and user UI approval remain open; no Build138 landing/deployment claim has been made.

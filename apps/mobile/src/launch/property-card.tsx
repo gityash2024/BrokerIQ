@@ -1,7 +1,6 @@
 import {
   inventoryAvailabilityDate,
   inventoryCreatedLabel,
-  inventoryTenantLabel,
   inventoryPossessionLabel,
   inventoryDateLabel,
   clientPropertyShare,
@@ -39,6 +38,7 @@ import { errorMessage } from '@/lib/api';
 import { NativeCard } from './screen';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
+import { InventoryHighlights, InventoryMediaThumbnail } from '@/components/inventory-highlights';
 
 export function PropertyCard({
   item,
@@ -75,7 +75,6 @@ export function PropertyCard({
   const shareProperty = () => router.push(`/inventory/${item.id}?share=1` as any);
 
   if (compact) {
-    const photo = item.agentCoverPhotoUrl || item.photoUrls?.[0];
     const price =
       item.purpose === 'RENT' && item.monthlyRent != null
         ? formatINR(item.monthlyRent)
@@ -126,9 +125,7 @@ export function PropertyCard({
           onPress={openProperty}
           style={{ flexDirection: 'row', gap: 10, minHeight: 88 }}
         >
-          {photo ? (
-            <Image source={{ uri: photo }} contentFit="cover" accessibilityLabel="Property photograph" style={{ width: 72, height: 88, borderRadius: 8 }} />
-          ) : null}
+          <InventoryMediaThumbnail item={item} width={72} height={88} />
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Txt v="caption" color="muted" numberOfLines={1}>
               {[item.purpose || 'PROPERTY', item.sector || 'Locality not recorded', item.propertyCode].filter(Boolean).join(' · ')}
@@ -137,7 +134,9 @@ export function PropertyCard({
               {inventoryTitle(item)}
             </Txt>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
-              <Txt v="h3">{price}</Txt>
+              <Txt v="h3" style={{ lineHeight: 25, includeFontPadding: true, paddingVertical: 1, flexShrink: 1 }}>
+                {price}
+              </Txt>
               {item.purpose === 'RENT' && item.monthlyRent != null ? (
                 <Txt v="caption" color="muted">
                   / month
@@ -155,9 +154,9 @@ export function PropertyCard({
           </View>
           <ChevronRight size={17} color={c.muted} style={{ alignSelf: 'center' }} />
         </Pressable>
+        <InventoryHighlights item={item} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Txt v="caption" color="muted">
-            {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
             {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
           </Txt>
           {item.matchingLeadsCount != null && item.matchingLeadsCount > 0 && (
@@ -224,7 +223,6 @@ export function PropertyCard({
       }}
     >
       <Txt v="caption" color="muted">
-        {inventoryTenantLabel(item, t) && `${inventoryTenantLabel(item, t)} · `}
         {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
       </Txt>
       {!!inventoryAvailabilityDate(item) && (
@@ -319,12 +317,15 @@ export function PropertyCard({
 
         {/* Pricing Typography & Title */}
         <View style={{ gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
             <Txt
               v="h2"
               style={{
                 fontSize: 24,
-                lineHeight: 30,
+                lineHeight: 32,
+                includeFontPadding: true,
+                paddingVertical: 1,
+                flexShrink: 1,
                 fontWeight: '600',
                 letterSpacing: -0.5,
                 color: c.fg,
@@ -419,7 +420,9 @@ export function PropertyCard({
           />
         )}
 
-        {/* Micro Spec Chips (CRED layout) */}
+        <InventoryHighlights item={item} />
+
+        {/* Micro Spec Chips */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {[
             {

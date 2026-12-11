@@ -1,6 +1,6 @@
 # 11 December 2026 — client-reported Inventory, media and partial-save add-ons
 
-**Status: queued; documentation only.** Analytics & Reports Build137 and its final public Web/mobile landing/history checks are complete. Complete these client-reported additions next, before moving to Owners & Leases/the next master-plan module. They are additions to the approved master plan, with the same actual Web/native review and explicit UI approval before deployment. No implementation or release acceptance is claimed here.
+**Status: implementation and verification in progress; not deployed.** Analytics & Reports Build137 and its final public Web/mobile landing/history checks are complete. Complete these client-reported additions next, before moving to Owners & Leases/the next master-plan module. They are additions to the approved master plan, with the same actual Web/native review and explicit UI approval before deployment. No implementation or release acceptance is claimed here.
 
 ## Observed local video evidence
 
@@ -76,3 +76,13 @@ The user's three additional property-screen references are private UI evidence; 
 4. Verify valid partial-save Continue/Edit, fully complete saves, schema-invalid saves, sparse/hidden-field preservation, stale revisions, cancelled confirmations and draft recovery. Publication, payments, imports and established status/assignment flows retain their original validation and behavior.
 5. Verify rich/text push in foreground/background/closed-app states, unsupported-image fallback, signed-image expiry/revoke, approved Half media, Sector Full fallback, current-account deep links and the unchanged access-request path. Verify selected sound once per event while preserving mute/DND/channel preferences; do not send an unapproved live test notification.
 6. Present actual Web/native screenshots and verification results for the user's review; deploy only the approved pinned revision after its applicable CI, signed APK, regression and safe-release checks. Then update genuine Web/mobile landing/download availability and proceed to the next module.
+
+
+## Verification progress — 11 December 2026
+
+- Shared tests:243 passed, including all13 language copies and actual projected media facts. All workspace typechecks passed.
+- Native regression:74 suites /423 tests passed. This is automated regression evidence, not physical-device acceptance.
+- Real PostgreSQL:10 tests passed for partial saves, authenticated Full/Half/Sector media and byte ranges, approved notification projections, session/firm/assignment changes and anonymous opaque-image HTTP handling.627 API unit tests passed across60 suites.
+- Actual Chrome renders/actions:6 tests passed at390px and1440px, including compact actions, intact existing access dialog, missing-detail Continue/Edit, invalidating the reviewed Inbox draft when the server property changes, and idle/focus-safe scroll controls. Test fixtures are confined to isolated local databases; no provider message was sent.
+- Pending: actual next-candidate native render/screenshots, dark/font/RTL review, exact CI and signed138 APK, native sound/image/OS acceptance, user UI approval and deployment. The private UI capture uses an explicitly separate review runtime and cannot establish signed138/native-resource acceptance.
+- Production landing/history remains Build137 until a reviewed candidate actually deploys.

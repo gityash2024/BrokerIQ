@@ -992,7 +992,15 @@ export class InventoryService {
     return [...sectors].map(([sector, count]) => ({ sector, count })).sort((a, b) => a.sector.localeCompare(b.sector, 'en-IN', { numeric: true }));
   }
   private fields(input: InventoryInput, previous?: any, quickSurvey = false) {
-    const { contacts: _contacts, organizationId: _org, expectedRevision: _revision, details: _details, survey: _survey, ...data } = input;
+    const {
+      contacts: _contacts,
+      organizationId: _org,
+      expectedRevision: _revision,
+      details: _details,
+      survey: _survey,
+      incompleteConfirmed: _incompleteConfirmed,
+      ...data
+    } = input;
     const monthly = input.monthlyRent !== undefined ? input.monthlyRent : input.rent;
     const primaryPhone = input.ownerPhone === undefined ? undefined : input.ownerPhone ? normalizeIndianPhone(input.ownerPhone) : null;
     if (input.ownerPhone && !primaryPhone) throw new BadRequestException('Invalid Indian phone number');
@@ -1001,7 +1009,7 @@ export class InventoryService {
     const details = input.details ? mergePropertyDetails(previous?.details ?? {}, input.details) : undefined;
     const isSurvey = input.survey || (previous?.sourceType === 'SURVEY' && previous.status === 'DRAFT');
     if (isSurvey) {
-      if (!quickSurvey) {
+      if (!quickSurvey && !input.incompleteConfirmed) {
         if (!effective.houseNo?.trim() || !effective.sector?.trim()) throw new BadRequestException('Survey needs a sector and house number');
       }
       if (!input.directoryMonth && !(input.availability === 'RENTED' && input.status === 'RENTED')) {
@@ -1010,6 +1018,15 @@ export class InventoryService {
         data.verificationStatus = 'NEEDS_REVIEW';
       }
     }
+    // Confirmation relaxes draft completeness only, never a new availability claim.
+    if (
+      !previous &&
+      input.incompleteConfirmed &&
+      !isSurvey &&
+      !input.directoryMonth &&
+      ((input.status !== undefined && input.status !== 'DRAFT') || (input.availability !== undefined && input.availability !== 'UNKNOWN'))
+    )
+      throw new BadRequestException('Partial properties stay pending until availability is confirmed');
     const markRented = input.availability === 'RENTED' && input.status === 'RENTED';
     if (markRented && !isSurvey) {
       const missing = missingInventoryFolderFields(effective);
@@ -1112,13 +1129,17 @@ export class InventoryService {
       { quickSurvey: true },
     );
   }
-  async createSurveyUnits({ clientMutationId, sector, customFolderId, directionsUrl, houseNo, contacts, units }: SurveyUnitsInput, user: RequestUser) {
+  async createSurveyUnits(
+    { clientMutationId, sector, customFolderId, directionsUrl, houseNo, contacts, units, incompleteConfirmed }: SurveyUnitsInput,
+    user: RequestUser,
+  ) {
     const rows = units.map((unit): InventoryInput => ({
       sector,
       customFolderId,
       directionsUrl,
-      houseNo,
+      houseNo: houseNo?.trim() || undefined,
       contacts,
+      incompleteConfirmed,
       survey: true,
       purpose: 'RENT',
       furnishing: unit.furnishing,
@@ -1212,6 +1233,7 @@ export class InventoryService {
     if (created)
       await this.audit.log(user, quickSurvey ? 'inventory.survey.units' : 'inventory.create.units', 'InventoryItem', items[0].id, {
         ids: items.map(({ id }) => id),
+        ...(rows.some((row) => row.incompleteConfirmed) ? { incompleteConfirmed: true } : {}),
       });
     return { items };
   }
@@ -1380,7 +1402,7 @@ export class InventoryService {
           return { item: existing, created: false };
         }
       }
-      if (!input.sector && !input.address && !quickSurvey) throw new BadRequestException('Sector/locality or address required');
+      if (!input.sector && !input.address && !quickSurvey && !input.incompleteConfirmed) throw new BadRequestException('Sector/locality or address required');
       const rawAssigned = input.assignedToId === '' ? null : input.assignedToId;
       const assignedToId = ownerUserId
         ? null
@@ -1405,7 +1427,11 @@ export class InventoryService {
           ownerUserId,
           createdById: user.id,
           assignedToId,
-          verificationStatus: input.directoryMonth ? 'VERIFIED' : input.survey ? 'NEEDS_REVIEW' : (input.verificationStatus ?? 'VERIFIED'),
+          verificationStatus: input.directoryMonth
+            ? 'VERIFIED'
+            : input.survey || input.incompleteConfirmed
+              ? 'NEEDS_REVIEW'
+              : (input.verificationStatus ?? 'VERIFIED'),
           contacts: { create: this.contacts(input) },
         },
         include,
@@ -1417,7 +1443,8 @@ export class InventoryService {
       : input.clientMutationId
         ? await this.prisma.$transaction(persist, { timeout: 30_000 })
         : await persist(this.prisma);
-    if (!transaction && result.created) await this.audit.log(user, 'inventory.create', 'InventoryItem', result.item.id);
+    if (!transaction && result.created)
+      await this.audit.log(user, 'inventory.create', 'InventoryItem', result.item.id, input.incompleteConfirmed ? { incompleteConfirmed: true } : undefined);
     return this.propertyPhotos.inventory((await this.access.present([ledgerJson(result.item)], user, transaction ?? this.prisma))[0]);
   }
   async applyLinkedOwnerChanges(tx: Prisma.TransactionClient, current: Prisma.InventoryItemGetPayload<{}>, changes: InventoryInput) {
@@ -1458,7 +1485,7 @@ export class InventoryService {
       if (input.survey) throw new BadRequestException('Use Survey when adding a new property');
       if (input.organizationId && input.organizationId !== current.organizationId) throw new BadRequestException('Property firm cannot be changed');
       const affectsPublicListing = Object.keys(input).some(
-        (key) => !['expectedRevision', 'clientMutationId', 'directionsUrl', 'directoryMonth', 'availableSince'].includes(key),
+        (key) => !['expectedRevision', 'clientMutationId', 'directionsUrl', 'directoryMonth', 'availableSince', 'incompleteConfirmed'].includes(key),
       );
       const temporaryEditor = user.role === 'BROKER_AGENT' && current.createdById !== user.id && current.assignedToId !== user.id;
       if (

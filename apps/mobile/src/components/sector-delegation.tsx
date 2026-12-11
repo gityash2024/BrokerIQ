@@ -3,23 +3,36 @@ import { formatUiDateTime, type InventorySectorAccessScope } from '@brokeriq/sha
 import { Button, Chip, ErrorView, Input, Row, Sheet, Txt } from '@/ui';
 import { useSectorDelegation } from '@/lib/use-sector-delegation';
 import { useT } from '@/lib/i18n';
+import { UsersRound } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
+import { PropertyQuickAction } from './property-quick-action';
 
-export function SectorDelegation({ sector, scope = 'SECTOR' }: { sector: string; scope?: InventorySectorAccessScope }) {
+export function SectorDelegation({ sector, scope = 'SECTOR', compact = false }: { sector: string; scope?: InventorySectorAccessScope; compact?: boolean }) {
+  const { c } = useTheme();
   const s = useSectorDelegation(sector, scope);
   const t = useT();
   if (!s.allowed) return null;
   const active = s.delegations.data?.filter((row) => !row.revokedAt && Date.parse(row.expiresAt) > Date.now()) ?? [];
   return (
     <>
-      <Button
-        style={{ minHeight: 48 }}
-        translate={false}
-        title={t('Delegate sector')}
-        accessibilityLabel={t('Delegate {n}').replace('{n}', () => sector)}
-        size="sm"
-        variant="secondary"
-        onPress={() => s.setOpen(true)}
-      />
+      {compact ? (
+        <PropertyQuickAction
+          label="Delegate sector"
+          accessibilityLabel={t('Delegate {n}').replace('{n}', () => sector)}
+          icon={<UsersRound size={18} color={c.brand} />}
+          onPress={() => s.setOpen(true)}
+        />
+      ) : (
+        <Button
+          style={{ minHeight: 48 }}
+          translate={false}
+          title={t('Delegate sector')}
+          accessibilityLabel={t('Delegate {n}').replace('{n}', () => sector)}
+          size="sm"
+          variant="secondary"
+          onPress={() => s.setOpen(true)}
+        />
+      )}
       <Sheet
         open={s.open}
         onClose={s.close}

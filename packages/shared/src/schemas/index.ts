@@ -76,7 +76,11 @@ export const updateProfileSchema = z.object({
   avatarUrl: z.string().url().optional().nullable(),
   locale: z.enum(['en', 'hi']).optional(),
 });
-export const pushTokenSchema = z.object({ token: z.string().min(5), platform: z.enum(['ios', 'android', 'web']) });
+export const pushTokenSchema = z.object({
+  token: z.string().min(5),
+  platform: z.enum(['ios', 'android', 'web']),
+  capabilities: z.object({ richImages: z.boolean(), propertyAccessSound: z.boolean() }).optional(),
+});
 
 // ------------------------------------------------------------------ Organization / broker
 export const brokerOnboardingSchema = z.object({
