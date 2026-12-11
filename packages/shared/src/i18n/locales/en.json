@@ -3682,5 +3682,7 @@
  "Property details or access changed. Review the refreshed preview before sharing.": "Property details or access changed. Review the refreshed preview before sharing.",
  "Property access changed. Reopen this screen before sharing.": "Property access changed. Reopen this screen before sharing.",
  "Review each selected property before sharing.": "Review each selected property before sharing.",
- "Property access expired. Select the property again.": "Property access expired. Select the property again."
+ "Property access expired. Select the property again.": "Property access expired. Select the property again.",
+ "Lift": "Lift",
+ "Navigation": "Navigation"
 }

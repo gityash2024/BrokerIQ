@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const keys = [
   'Photos + video',
+  'Lift',
+  'Navigation',
   'No lift',
   'Image previews on this device',
   'Property access custom sound',

@@ -4438,5 +4438,7 @@
  "Property details or access changed. Review the refreshed preview before sharing.": "പ്രോപ്പർട്ടി വിവരങ്ങളോ ആക്‌സസോ മാറി. പങ്കിടുന്നതിന് മുമ്പ് പുതിയ പ്രിവ്യൂ കാണുക.",
  "Property access changed. Reopen this screen before sharing.": "പ്രോപ്പർട്ടി ആക്‌സസ് മാറി. പങ്കിടുന്നതിന് മുമ്പ് ഈ സ്ക്രീൻ വീണ്ടും തുറക്കുക.",
  "Review each selected property before sharing.": "പങ്കിടുന്നതിന് മുമ്പ് തിരഞ്ഞെടുത്ത ഓരോ പ്രോപ്പർട്ടിയും കാണുക.",
- "Property access expired. Select the property again.": "പ്രോപ്പർട്ടി ആക്‌സസ് അവസാനിച്ചു. വീണ്ടും പ്രോപ്പർട്ടി തിരഞ്ഞെടുക്കുക."
+ "Property access expired. Select the property again.": "പ്രോപ്പർട്ടി ആക്‌സസ് അവസാനിച്ചു. വീണ്ടും പ്രോപ്പർട്ടി തിരഞ്ഞെടുക്കുക.",
+ "Lift": "ലിഫ്റ്റ്",
+ "Navigation": "വഴികാട്ടൽ"
 }
