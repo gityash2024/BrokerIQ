@@ -1,8 +1,20 @@
 # BrokerIQ completion progress
 
-Updated 11 December 2026 — Billing & Subscriptions remains deployed as Build136. Analytics & Reports is implemented and undergoing final verification/UI review. This is module-by-module progress, not whole-product completion.
+Updated 11 December 2026 — Analytics & Reports is deployed as Build137 on the existing connected domains. Exact public Web/API/APK identities and final public desktop/mobile landing/history visual checks passed. This is module-by-module progress, not whole-product or physical-device completion.
 
-## Active release — Billing Build136
+## Active release — Analytics & Reports Build137
+
+Released11December2026 at14:18IST (`2026-12-11T08:48:24.645Z`). Web/API/Android source `4e05413bafc89ab6303c3ace739949dad7419e7d`, version **v2.3.96 / Build137**. [Web](https://brokeriq.mymultimeds.com), [API health](https://brokeriqapi.mymultimeds.com/api/health), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.96-build137.apk).
+
+- Public APK191430652bytes, SHA256 `b6a7fd62d4787582e1783cbf43c327739e67b3385a7e7fd8d48800553afa826e`; expected signing certificate and embedded source identity verified.62native libraries/16KB alignment, secure Activities and required permissions passed. Emulator136→137 preserved UID/dataDir/first-install identity; cold launch had no crash. Physical phones and authenticated account/draft contents remain unverified.
+- User-approved Web/native layout retained; final verification fixed paise precision across four Analytics/Reports screens and kept Agent-table headings/metrics readable with internal scrolling. All actions, scopes and existing flows remain.
+- [Exact-pin CI48742029374](https://github.com/gityash2024/BrokerIQ/actions/runs/48742029374) passed: shared233, APIunit620, APIe2e1261/43conditional skips, Broker-first138+25, native394, Webstorage26, nativeprotection3 and browser49/one conditional skip. Final compiled candidate passed80actual isolated HTTP checks with workers disabled and no provider overrides/sends, including earlier invitation, sharing/privacy, invoice/payment and Billing regressions.
+- Fresh encrypted off-host backup/scratch restore verified136tables,4719media files/3300896636bytes and50private KYC documents before activation. All93existing migration-history entries remain unchanged; no new migration, production seed or restore. Auth, monetization/freeMode, existing grants and minVersion2.3.0 preserved; latestVersion and download now2.3.96/137. Neighbor process identities and unrelated saved boot entries preserved.
+- Existing Deals/Invite/Billing history retained; Reports appended as the fourth released module. Financial CSV/PDF scope is verified under `broker_reports`; broader all-module Reports Export remains open. Actual public Home/updates checks passed at1440px and390px with matching document/viewport widths, Build137/download links, four retained module entries and no page errors. Final mobile Home/updates were visually reviewed; earlier blank capture remains rejected interim evidence. Retained135/136/137 downloads are reachable.
+
+Details: [Analytics & Reports](modules/analytics-reports.md), [sanitized verification metadata](modules/analytics-reports-verification.json).
+
+## Previous release — Billing Build136
 
 Released10December2026. Web/API/Android source `265e4878322411ce6eb4f6fed1a224f52c8ec18e`, version **v2.3.95 / Build136**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.95-build136.apk).
 
@@ -20,7 +32,7 @@ Released10December2026. Web/API/Android source `265e4878322411ce6eb4f6fed1a224f5
 - Included: approved compact invitation screens; Team Stats/Details actions and long-identity/role handling; KYC role plus review status; Leads footer/divider/call/message refinements; optional manual property grades; removal of Created/Possession dates from client-share text while keeping both app facts and Allowed tenants.
 - Existing Deals/Invoices, Half/Full property access, timed Full sector access, imports, drafts, permissions and native KYC lifecycle repair remain in the release. Separate unapproved whole Property/Sharing layouts were not accidentally included.
 
-## Verified release evidence
+## Build135 verification evidence
 
 - User approved final Web/native screenshots and explicitly requested verified deployment.
 - [Exact-pin CI48209311821](https://github.com/gityash2024/BrokerIQ/actions/runs/48209311821) succeeded: shared194; APIunit351; APIe2e924passed/38conditional skips; Broker-first127+25; native371; protection3; Webstorage26; browser47passed/one parked Support skip. The earlier workspace-route audit passes at this pin; previous failed runs remain historical failed evidence.
@@ -43,7 +55,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Analytics & Reports is implemented with scoped calculations, verified partial balances, filters/drill-down and compact Web/native screens. Actual previews and local checks are recorded in [Analytics evidence](modules/analytics-reports.md). User UI approval, exact-pin CI and full signed APK/device acceptance precede activation. Production remains [Billing Build136](modules/billing-subscriptions.md); Owners & Leases follows the verified Analytics deployment.
+Analytics & Reports Build137 module release and final public landing/history checks are complete. Next, complete the queued [client Inventory/media/completeness/rich-push add-ons](CLIENT-ADDONS-20261211.md), including the already selected private sound, before Owners & Leases. Those additions are not included in Build137. Apply the same module review/verification/release cycle while physical-device, product performance and remaining master-plan acceptance stay explicit.
 
 ## Server space maintenance
 

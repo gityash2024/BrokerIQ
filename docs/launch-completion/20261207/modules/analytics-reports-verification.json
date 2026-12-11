@@ -1,0 +1,203 @@
+{
+  "module": "reports",
+  "deployed": true,
+  "deployedCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+  "deployedAt": "2026-12-11T08:48:24.645Z",
+  "environment": "EXISTING_CONNECTED_STAGING_DOMAINS",
+  "wholeProductAccepted": false,
+  "approval": {
+    "state": "USER_APPROVED_ACTUAL_WEB_NATIVE_LAYOUT",
+    "approvedAt": "2026-12-11T05:17:13.466Z",
+    "uiReviewedCommit": "fab4743583358d834d04ad97523657b0b4403384",
+    "finalVerificationCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+    "finalCorrections": [
+      "Paise preserved in Analytics/Reports Web/native financial displays; existing formatINR semantics retained elsewhere.",
+      "Agent performance table keeps headings/metrics on one line and scrolls inside its card.",
+      "Real-browser module-readiness waits preserve all exact record-focus/reload/financial-state assertions."
+    ],
+    "actionsOrFlowsRemoved": false
+  },
+  "release": {
+    "version": "2.3.96",
+    "androidBuild": 137,
+    "apkUrl": "https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.96-build137.apk",
+    "bytes": 191430652,
+    "sha256": "b6a7fd62d4787582e1783cbf43c327739e67b3385a7e7fd8d48800553afa826e",
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce"
+  },
+  "exactCommitCI": {
+    "runId": 48742029374,
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/48742029374",
+    "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+    "status": "COMPLETED",
+    "conclusion": "SUCCESS",
+    "sharedPassed": 233,
+    "apiUnitPassed": 620,
+    "apiE2ePassed": 1261,
+    "apiE2eConditionalSkipped": 43,
+    "brokerFirstPassed": [138, 25],
+    "nativePassed": 394,
+    "webBrowserPassed": 49,
+    "webBrowserConditionalSkipped": 1,
+    "webPrivateStoragePassed": 26,
+    "nativeProtectionPassed": 3
+  },
+  "candidateRuntime": {
+    "result": "ANALYTICS_CANDIDATE_SMOKE_PASSED",
+    "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+    "actualHttpRequests": 80,
+    "jobsDisabled": true,
+    "isolatedDatabaseOnly": true,
+    "noProviderOverrides": true,
+    "noProviderSends": true,
+    "verifiedAt": "2026-12-11T08:19:56.559Z",
+    "coverage": [
+      "Analytics scopes, filters and record drill-down",
+      "Verified reports balances, localized CSV/PDF and signed downloads",
+      "Agent/firm privacy and existing Half property/invoice restrictions",
+      "Invitation identity/isolation/lifecycle",
+      "Invoice pending/verified/replayed payments",
+      "Billing subscription, grants and trial preservation"
+    ],
+    "oldClientEvidence": "LEGACY_HTTP_CONTRACTS_NOT_OLD_BINARY"
+  },
+  "nativeArtifact": {
+    "libraries64BitChecked": 62,
+    "alignmentPassed": true,
+    "secureMainAndFaceCaptureActivitiesVerified": true,
+    "requiredPermissionsVerified": [
+      "CAMERA",
+      "RECORD_AUDIO",
+      "POST_NOTIFICATIONS",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_BACKGROUND_LOCATION",
+      "FOREGROUND_SERVICE_LOCATION"
+    ],
+    "backgroundAudioServicesAbsent": true,
+    "embeddedIdentityMatched": true
+  },
+  "emulatorUpgrade": {
+    "from": 136,
+    "to": 137,
+    "uidPreserved": true,
+    "firstInstallPreserved": true,
+    "dataDirPreserved": true,
+    "coldLaunchNoCrash": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsAndDraftContentsVerified": false
+  },
+  "backupRestore": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "encryptedOffHost": true,
+    "scratchRestoreVerified": true,
+    "snapshotStartedAt": "2026-12-11T08:40:15.669Z",
+    "verifiedAt": "2026-12-11T08:42:34.039081+00:00",
+    "tablesVerified": 136,
+    "mediaFilesVerified": 4719,
+    "mediaBytesVerified": 3300896636,
+    "privateKycDocumentsVerified": 50,
+    "applicationStartedDuringRestore": false,
+    "uniqueEncryptedBaseAndDeltaChainRetained": true
+  },
+  "migration": {
+    "newMigrations": 0,
+    "existingHistoryEntriesVerified": 93,
+    "historyUnchanged": true,
+    "productionSeedOrRestore": false
+  },
+  "runtimePreservation": {
+    "authUnchanged": true,
+    "monetizationUnchanged": true,
+    "freeModeUnchanged": true,
+    "minimumVersion": "2.3.0",
+    "minimumVersionUnchanged": true,
+    "latestVersion": "2.3.96",
+    "downloadUpdatedToBuild": 137,
+    "neighborProcessIdentitiesPreserved": true,
+    "savedUnrelatedBootEntriesPreserved": true
+  },
+  "publicIdentity": {
+    "webApiAndSignedApkVerified": true,
+    "moduleHistory": ["deals", "broker_referrals", "billing", "reports"],
+    "oldModuleHistoryRetained": true,
+    "finalLandingAndHistoryRender": "PUBLIC_WEB_MOBILE_LANDING_AND_HISTORY_VERIFIED",
+    "landingFunctionalChecksPassed": true,
+    "finalVisualReviewComplete": true,
+    "selectedDownloadBuild": 137
+  },
+  "financialExportScope": {
+    "moduleKey": "broker_reports",
+    "state": "FINANCIAL_EXPORT_SCOPE_VERIFIED",
+    "included": ["Deals", "Commission", "Invoices and verified partial balances", "GST", "Agent/monthly summaries", "Authorized CSV and PDF"],
+    "broaderAllModuleReportsExportComplete": false
+  },
+  "nextWork": "Queued client Inventory/media/completeness/rich-push add-ons, then Owners & Leases.",
+  "remainingAcceptance": [
+    "Physical Android and authenticated account/draft contents",
+    "100-session CRM performance optimization and uninterrupted two-hour soak",
+    "Remaining master-plan modules/screens/roles/languages, Connect and final product/store acceptance"
+  ],
+  "publicLandingAndHistory": {
+    "result": "PUBLIC_WEB_MOBILE_LANDING_AND_HISTORY_VERIFIED",
+    "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+    "checks": [
+      {
+        "route": "/",
+        "width": 1440,
+        "documentWidth": 1440,
+        "version": "2.3.96",
+        "build": 137,
+        "downloadLinks": 3
+      },
+      {
+        "route": "/updates",
+        "width": 1440,
+        "documentWidth": 1440,
+        "version": "2.3.96",
+        "build": 137,
+        "downloadLinks": 1
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "documentWidth": 390,
+        "version": "2.3.96",
+        "build": 137,
+        "downloadLinks": 3
+      },
+      {
+        "route": "/updates",
+        "width": 390,
+        "documentWidth": 390,
+        "version": "2.3.96",
+        "build": 137,
+        "downloadLinks": 1
+      }
+    ],
+    "retainedDownloads": [
+      {
+        "name": "BrokerIQ-v2.3.94-build135.apk",
+        "status": 200,
+        "bytes": 191114136
+      },
+      {
+        "name": "BrokerIQ-v2.3.95-build136.apk",
+        "status": 200,
+        "bytes": 191339364
+      },
+      {
+        "name": "BrokerIQ-v2.3.96-build137.apk",
+        "status": 200,
+        "bytes": 191430652
+      }
+    ],
+    "pageErrors": [],
+    "moduleHistory": ["deals", "broker_referrals", "billing", "reports"],
+    "operatorVisuallyReviewedMobileHome": true,
+    "operatorVisuallyReviewedMobileUpdates": true,
+    "captureReadiness": "VISIBLE_HEADING_AND_LOGO_BEFORE_CAPTURE",
+    "interimEarlyBlankCaptureAccepted": false,
+    "productChangeForCapture": false
+  },
+  "moduleReleaseCycleComplete": true
+}

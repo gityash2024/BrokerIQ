@@ -301,12 +301,19 @@
       "routes": ["/broker/analytics", "/broker/reports"],
       "api": ["/broker/analytics", "/broker/reports", "/broker/weekly-report", "/broker/rank"],
       "jobs": [],
-      "implementation": "IMPLEMENTED_LOCAL_VERIFICATION_UI_REVIEW_PENDING",
-      "webRender": "ACTUAL_13_LANGUAGES_390PX_UI_APPROVAL_PENDING",
-      "mobileRender": "ACTUAL_NATIVE_CAPTURE_REVIEW_PENDING",
-      "actionEvidence": ["modules/analytics-reports.md"],
-      "regressionEvidence": ["modules/analytics-reports.md"],
-      "releaseReady": false
+      "implementation": "DEPLOYED_BUILD137",
+      "webRender": "APPROVED_ACTUAL_WEB_AND_PUBLIC_LANDING_VERIFIED",
+      "mobileRender": "APPROVED_NATIVE_LAYOUT_AND_SIGNED_FULL_ROUTER_UPGRADE",
+      "actionEvidence": ["modules/analytics-reports.md", "modules/analytics-reports-verification.json"],
+      "regressionEvidence": ["modules/analytics-reports.md", "modules/analytics-reports-verification.json"],
+      "releaseReady": false,
+      "moduleReleased": true,
+      "deployedCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+      "androidBuild": 137,
+      "deployedAt": "2026-12-11T08:48:24.645Z",
+      "remoteCIEvidence": "https://github.com/gityash2024/BrokerIQ/actions/runs/48742029374",
+      "remainingAcceptance": ["Physical device and authenticated accounts/drafts", "CRM p95 and two-hour global soak"],
+      "moduleReleaseCycleComplete": true
     },
     {
       "key": "owners",
@@ -609,12 +616,19 @@
       "routes": ["/broker/reports", "/reports"],
       "api": ["/broker/reports", "/public/reports"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
-      "releaseReady": false
+      "implementation": "FINANCIAL_EXPORT_SCOPE_VERIFIED",
+      "webRender": "ANALYTICS_FINANCIAL_REPORT_SCOPE_VERIFIED",
+      "mobileRender": "ANALYTICS_FINANCIAL_REPORT_SCOPE_VERIFIED",
+      "actionEvidence": ["modules/analytics-reports-verification.json"],
+      "regressionEvidence": ["modules/analytics-reports-verification.json"],
+      "releaseReady": false,
+      "broaderAllModuleExportsComplete": false,
+      "financialScopeDeployedCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+      "financialScopeAndroidBuild": 137,
+      "remainingAcceptance": [
+        "Broader approved Reports Export scope beyond the released financial reports",
+        "Physical device and applicable master-plan acceptance"
+      ]
     },
     {
       "key": "owner_reports",
@@ -1443,6 +1457,20 @@
       "webMobileAvailability": "LOCAL_SOURCE_ONLY",
       "next": "Complete applicable module gates; pin and release before next product module",
       "androidBuild": "133_OLD_UI_SUPERSEDED_NOT_PUBLISHED"
+    },
+    {
+      "module": "Analytics & Reports",
+      "moduleKey": "reports",
+      "status": "DEPLOYED_BUILD137",
+      "testedCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+      "deployedCommit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+      "publishedAt": "2026-12-11T08:48:24.645Z",
+      "androidBuild": 137,
+      "version": "2.3.96",
+      "webMobileAvailability": "VERIFIED_RELEASED_WEB_API_SIGNED_ANDROID_AND_PUBLIC_LANDING",
+      "verification": "modules/analytics-reports-verification.json",
+      "fullProductAccepted": false,
+      "moduleReleaseCycleComplete": true
     }
   ],
   "sharingLocalization": {
@@ -1555,11 +1583,21 @@
     }
   },
   "activeRelease": {
-    "commit": "a794e31abf83f3bc8edc27d00939d38682537458",
-    "androidBuild": 134,
-    "version": "2.3.93",
-    "publishedAt": "2026-12-08T13:54:11.631Z",
+    "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+    "androidBuild": 137,
+    "version": "2.3.96",
+    "publishedAt": "2026-12-11T08:48:24.645Z",
     "environment": "EXISTING_STAGING_DOMAINS",
-    "fullProductAccepted": false
+    "fullProductAccepted": false,
+    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports"],
+    "finalLandingAndHistoryRender": "PUBLIC_WEB_MOBILE_LANDING_AND_HISTORY_VERIFIED",
+    "moduleReleaseCycleComplete": true
+  },
+  "nextWork": {
+    "key": "client-addons-20261211",
+    "state": "QUEUED_NEXT_RELEASE_BEFORE_OWNERS",
+    "reference": "CLIENT-ADDONS-20261211.md",
+    "thenModule": "owners",
+    "selectedSound": "USER_PROVIDED_SOUND_SELECTED"
   }
 }
