@@ -128,7 +128,7 @@ function HalfMediaReview({ item, userId, workspaceId, compact = false }: { item:
           accessibilityLabel="Review Half-access media"
           icon={<Images size={18} color={c.brand} />}
           onPress={begin}
-          style={{ flexBasis: 'auto', width: '100%' }}
+          style={{ flexBasis: 'auto', flexGrow: 0, alignSelf: 'flex-start', width: '100%' }}
         />
       ) : (
         <Button title="Review Half-access media" variant="secondary" size="lg" onPress={begin} />
