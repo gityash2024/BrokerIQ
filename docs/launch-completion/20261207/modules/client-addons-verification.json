@@ -5,7 +5,7 @@
   "candidateVersion": "2.3.97",
   "candidateAndroidBuild": 138,
   "wholeProductAccepted": false,
-  "uiApproval": "PENDING_ACTUAL_WEB_NATIVE_REVIEW",
+  "uiApproval": "USER_APPROVED_SHOWN_WEB_LAYOUTS_NATIVE_EVIDENCE_PENDING",
   "automated": {
     "sharedPassed": 243,
     "apiUnitSuitesPassed": 60,
@@ -52,10 +52,9 @@
   },
   "pending": [
     "Actual native screenshots, font scaling, dark mode and RTL review",
-    "User UI approval",
+    "Signed137\u2192138 installed upgrade, accounts/drafts and cold launch checks",
     "Applicable OS/device push image and sound acceptance",
-    "Final release preparation, fresh backup/restore and disabled-worker candidate smoke",
-    "Pinned deployment and truthful Web/mobile landing updates"
+    "Final pinned activation and truthful Web/mobile landing updates"
   ],
   "applicationCommit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
   "ci": {
@@ -81,5 +80,59 @@
     "urduRenderBounds": true,
     "longPriceUnclipped": true,
     "nativeAcceptance": false
+  },
+  "approval": {
+    "userMessage": "done verified",
+    "recordedAt": "2026-12-11T12:20:12.800Z",
+    "nativeRenderVerified": false,
+    "physicalDeviceVerified": false
+  },
+  "compiledCandidate": {
+    "result": "CLIENT_ADDONS_CANDIDATE_SMOKE_PASSED",
+    "commit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
+    "actualHttpRequests": 100,
+    "jobsDisabled": true,
+    "existingFlowsPreserved": ["invitations", "billing", "deals", "invoices", "analytics", "reports"],
+    "newChecks": [
+      "partial save and invalid values",
+      "approved Full/Half media and byte ranges",
+      "session-bound notification thumbnails",
+      "revoked grant denies old thumbnail and media"
+    ],
+    "actualBrowserWidths": [390, 1440],
+    "compiledPropertyAndFinancialFocusPassed": true,
+    "liveCustomerRecordsMutated": false,
+    "providerSent": false
+  },
+  "backup": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "snapshotStartedAt": "2026-12-11T12:17:28.017Z",
+    "tables": 136,
+    "mediaFiles": 4776,
+    "mediaBytes": 3306025455,
+    "privateKycDocuments": 50,
+    "encryptedOffHost": true,
+    "freshDumpSha256": "f90cda264ea213aa4a48722050151e944ccd8e90552f3c85c4232f0f57a42bbc"
+  },
+  "serverMaintenance": {
+    "generatedAndroidCacheTargets": 24,
+    "androidReclaimedBytes": 3512279040,
+    "coldWebBuildTargets": 6,
+    "webReclaimedBytes": 777998336,
+    "currentRollbackSourcesDependenciesDatabasesUploadsBackupsPreserved": true,
+    "runningProcessesAndContainersUnchanged": true
+  },
+  "videoRuntimeFix": {
+    "cause": "The existing LGPL FFmpeg runtime lacks libx264, which the established Half-video sanitizer requires.",
+    "status": "VERIFIED_AND_ATOMICALLY_ACTIVATED",
+    "sourceUrl": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-gpl-9.1.tar.xz",
+    "sourceSha256": "5f0ee55e020e5dcefe44215957bd1d05502f98e82a01bd82d0d7de04420ff238",
+    "oldRuntimeRetained": true,
+    "originalMediaChanged": false,
+    "h264AndAacPreserved": true,
+    "decodedBothTracks": true,
+    "durationPreserved": true,
+    "privateMetadataRemoved": true,
+    "actualCompiledHalfApprovalRangesAndRevocationPassed": true
   }
 }

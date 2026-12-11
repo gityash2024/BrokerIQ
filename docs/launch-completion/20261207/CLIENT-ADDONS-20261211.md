@@ -90,3 +90,12 @@ The user's three additional property-screen references are private UI evidence; 
 - Web320px, dark/125% root text and Urdu renders had no horizontal overflow. Long price bounds at320px/125% were246px wide and75px high with equal scroll/client bounds. These Web checks are not native font/RTL acceptance.
 - Pending: actual next-candidate native render/screenshots and native dark/font/RTL review, native sound/image/OS acceptance, user UI approval, final deployment preparation and activation. The private UI capture uses an explicitly separate review runtime and cannot establish signed138/native-resource acceptance.
 - Production landing/history remains Build137 until a reviewed candidate actually deploys.
+
+
+## Follow-up verified evidence and remaining gate
+
+The user's "done verified" records approval of the shown Web layout. The exact compiled candidate passed100 actual isolated HTTP checks and compiled Web property/financial-screen checks. A fresh encrypted off-host backup authenticated and restored136 tables,4776 media files and50 private KYC documents. No provider notification was sent.
+
+Server verification uncovered a real missing-encoder defect: the installed LGPL FFmpeg binary excludes `libx264`, required by the existing Half-video sanitizer. The pinned [FFmpeg GPL runtime](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-gpl-9.1.tar.xz), SHA256 `5f0ee55e020e5dcefe44215957bd1d05502f98e82a01bd82d0d7de04420ff238`, passed the actual compiled sanitizer before atomic runtime activation. Synthetic H.264/AAC video+audio decoded, duration and original bytes were preserved, private metadata was removed, and reviewed media/range/revoke HTTP checks passed. The old runtime is retained. The standalone `ops/verify-property-video-runtime.cjs` check can detect this configuration problem before a later release without customer data or provider calls.
+
+Server cleanup reclaimed4290277376bytes from24 generated Android caches and6 inactive Web build trees, preserving all running processes/containers and current/rollback/candidate APK checksums. This does not resolve the separate Mac emulator disk check. Native screenshots/installed upgrade and applicable image/sound OS acceptance remain pending, so no138 deployment or landing-history publication is claimed.

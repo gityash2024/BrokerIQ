@@ -67,3 +67,14 @@ Cleanup completed2026-12-09T05:27:15Z:22 generated Android build directories rem
 ### Client add-ons candidate — not deployed
 
 Inventory/media highlights, valid partial-save confirmation, Agent-approved media playback/ranges, compact property actions, idle scroll controls and recipient-scoped Android image/custom-sound notifications are implemented in the working candidate. [Verification progress](modules/client-addons-verification.json) records243 shared tests,627 API unit tests,423 native tests,10 new PostgreSQL checks and6 actual browser checks. Pinned application revision `b44b81de11ed22d5416a3a83a866bfbbaf323f95` has passed full CI and private signed138 verification, including the exact selected sound bytes. Actual Agent Web photo/video rendering and playback also passed. Native candidate renders/device acceptance and user UI approval remain open; no Build138 landing/deployment claim has been made.
+
+
+### Build138 follow-up verification and server maintenance
+
+The user approved the shown layouts ("done verified"). That approval does not manufacture missing native/device evidence. The exact compiled candidate passed100 isolated HTTP checks spanning the previous modules plus new partial saves, approved Half video ranges and session-bound/revocable notification images. Actual compiled Web property actions passed390/1440px; Reports/Analytics and existing financial record-focus also passed. Fresh encrypted off-host backup restored136 tables,4776 media files (3306025455bytes) and50 private KYC documents into scratch PostgreSQL with no application started.
+
+A real server configuration defect was found and fixed: the old FFmpeg LGPL build has no `libx264`, so the established Half-video sanitizer could not re-encode reviewed videos. A pinned GPL runtime was checksum-verified, exercised through the actual compiled sanitizer with synthetic video+audio, then atomically activated. H.264/AAC decoding, duration, metadata removal, unchanged original bytes and grant revocation passed. The previous runtime remains available for rollback. No app process or customer record was changed for this runtime verification.
+
+Only generated outputs were removed:24 Android build/C++ caches reclaimed3512279040bytes and6 inactive Web `.next` trees reclaimed777998336bytes (total4290277376bytes). Current137, rollback136, candidate138, published APK hashes, source/runtime dependencies, databases/uploads/backups and running PM2/container identities were preserved.
+
+**Build138 is not deployed.** Native candidate renders/installed upgrade and applicable notification OS/device acceptance remain open. The Mac still has less than5GB free and the emulator refuses to launch; server cleanup is independent of local device storage. Do not update public release identity/history to138 before the applicable gate is completed.
