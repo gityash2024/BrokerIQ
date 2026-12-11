@@ -81,8 +81,8 @@ export const DEFAULT_TEMPLATES: { key: string; channel: 'EMAIL' | 'WHATSAPP' | '
     key: 'report.weekly',
     channel: 'EMAIL',
     name: 'Weekly broker report',
-    subject: '{{orgName}} — हफ़्ते की report: {{leads}} leads, {{deals}} deals',
-    body: '<p>नमस्ते,</p><p>पिछले 7 दिन का हाल:</p>{{summaryHtml}}<p><a href="{{link}}">पूरी analytics देखें →</a></p>',
+    subject: '{{reportTitle}}',
+    body: '<p>{{reportPeriod}}</p>{{summaryHtml}}<p><a href="{{link}}">{{reportLinkLabel}} →</a></p>',
   },
   {
     key: 'invoice.send',

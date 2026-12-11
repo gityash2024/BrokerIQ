@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Header, NotFoundException, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { comparisonSchema, photoBrandingSchema } from '@brokeriq/shared';
+import { comparisonSchema, hasDelegatedAccess, LANGUAGE_CODES, photoBrandingSchema, storedRolePermissions } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
@@ -15,6 +15,7 @@ import { SocialService } from './social.service';
 import { ComparisonService } from './comparison.service';
 import { ReportsService, type ReportKind } from './reports.service';
 import { OwnerReportService } from './owner-report.service';
+import { invoicePdfLanguage } from '../invoices/invoice-pdf';
 
 const brandingSchema = z.object({ photoBranding: photoBrandingSchema.optional(), socialAutoPost: z.boolean().optional() });
 const weeklySchema = z.object({ on: z.boolean() });
@@ -23,6 +24,7 @@ const REPORT_KINDS = ['deals', 'invoices', 'gst', 'agents'] as const satisfies r
 const reportLinkSchema = z.object({
   format: z.enum(['csv', 'pdf']),
   type: z.enum(REPORT_KINDS).optional(),
+  lang: z.enum(LANGUAGE_CODES).optional(),
   from: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -32,14 +34,17 @@ const reportLinkSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
 });
-interface ReportDownload {
-  o: string;
-  f: 'csv' | 'pdf';
-  k?: string;
-  from?: string;
-  to?: string;
-  e?: number;
-}
+const reportDownloadSchema = z.object({
+  o: z.string().min(1),
+  a: z.string().min(1),
+  f: z.enum(['csv', 'pdf']),
+  k: z.enum(REPORT_KINDS).optional(),
+  lang: z.enum(LANGUAGE_CODES).optional(),
+  from: z.string().optional(),
+  to: z.string().optional(),
+  e: z.number().int().positive(),
+});
+type ReportDownload = z.infer<typeof reportDownloadSchema>;
 
 /** Broker growth tools: photo branding, social auto-post, comparison PDF, reports, owner report links. */
 @ApiTags('broker-tools')
@@ -126,7 +131,9 @@ export class GrowthController {
   @Feature('broker_reports')
   @Roles('BROKER_ADMIN')
   @Get('broker/reports')
+  @Header('Cache-Control', 'private, no-store')
   summary(@CurrentUser() user: RequestUser, @Query('from') from?: string, @Query('to') to?: string) {
+    this.requireReportAccess(user);
     return this.reports.summary(requireOrg(user), from, to);
   }
 
@@ -139,46 +146,120 @@ export class GrowthController {
     @Query('from') from: string | undefined,
     @Query('to') to: string | undefined,
     @Res() res: Response,
+    @Query('lang') lang?: string,
   ) {
-    return this.sendReport(res, { o: requireOrg(user), f: 'csv', k: type, from, to });
+    const kind = REPORT_KINDS.find((k) => k === type) ?? 'deals';
+    this.requireReportAccess(user, 'csv', kind);
+    return this.sendReport(res, user, { o: requireOrg(user), f: 'csv', k: kind, from, to, lang: invoicePdfLanguage(lang) });
   }
 
   @Feature('broker_reports')
   @Roles('BROKER_ADMIN')
   @Get('broker/reports/export.pdf')
-  exportPdf(@CurrentUser() user: RequestUser, @Query('from') from: string | undefined, @Query('to') to: string | undefined, @Res() res: Response) {
-    return this.sendReport(res, { o: requireOrg(user), f: 'pdf', from, to });
+  exportPdf(
+    @CurrentUser() user: RequestUser,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Res() res: Response,
+    @Query('lang') lang?: string,
+  ) {
+    this.requireReportAccess(user, 'pdf');
+    return this.sendReport(res, user, { o: requireOrg(user), f: 'pdf', from, to, lang: invoicePdfLanguage(lang) });
   }
 
   /** Short-lived signed link (10 min) so the mobile app can open a download in the browser without its auth header. */
   @Feature('broker_reports')
   @Roles('BROKER_ADMIN')
   @Post('broker/reports/download-link')
-  downloadLink(@CurrentUser() user: RequestUser, @Body(new ZodPipe(reportLinkSchema)) b: z.infer<typeof reportLinkSchema>) {
-    const payload: ReportDownload = { o: requireOrg(user), f: b.format, k: b.type, from: b.from, to: b.to, e: Date.now() + 10 * 60_000 };
+  @Header('Cache-Control', 'private, no-store')
+  async downloadLink(@CurrentUser() user: RequestUser, @Body(new ZodPipe(reportLinkSchema)) b: z.infer<typeof reportLinkSchema>) {
+    this.requireReportAccess(user, b.format, b.type);
+    const range = this.reports.range(b.from, b.to);
+    const payload: ReportDownload = {
+      o: requireOrg(user),
+      a: user.id,
+      f: b.format,
+      k: b.type,
+      lang: invoicePdfLanguage(b.lang),
+      from: range.from,
+      to: range.to,
+      e: Date.now() + 10 * 60_000,
+    };
     const token = signId('report-download', Buffer.from(JSON.stringify(payload)).toString('base64url'));
+    await this.audit.log(user, 'report.download-link.create', 'Organization', payload.o, {
+      format: payload.f,
+      kind: payload.k ?? 'deals',
+      from: payload.from,
+      to: payload.to,
+      lang: payload.lang,
+    });
     return { url: `${env().PUBLIC_API_URL.replace(/\/$/, '')}/api/public/reports/download/${token}` };
   }
 
   @Public()
   @Feature('broker_reports')
   @Get('public/reports/download/:token')
-  download(@Param('token') token: string, @Res() res: Response) {
+  async download(@Param('token') token: string, @Res() res: Response) {
     const raw = verifySignedId('report-download', token);
-    const p = raw ? (JSON.parse(Buffer.from(raw, 'base64url').toString()) as ReportDownload) : null;
-    if (!p || !p.e || p.e < Date.now()) throw new NotFoundException('Link expire हो गया — app से दोबारा download करें');
-    return this.sendReport(res, p);
+    let parsed: unknown;
+    try {
+      parsed = raw ? JSON.parse(Buffer.from(raw, 'base64url').toString()) : null;
+    } catch {
+      throw new NotFoundException('Link expire हो गया — app से दोबारा download करें');
+    }
+    const result = reportDownloadSchema.safeParse(parsed);
+    if (!result.success || result.data.e <= Date.now()) throw new NotFoundException('Link expire हो गया — app से दोबारा download करें');
+    const p = result.data;
+    const member = await this.prisma.user.findFirst({
+      where: {
+        id: p.a,
+        organizationId: p.o,
+        status: 'ACTIVE',
+        deletedAt: null,
+        organization: { status: 'ACTIVE' },
+        role: { in: ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'SUPER_ADMIN'] },
+      },
+      select: { id: true, organizationId: true, role: true, email: true, delegatedPermissions: true },
+    });
+    if (!member) throw new NotFoundException('Link expire हो गया — app से दोबारा download करें');
+    const user: RequestUser = {
+      id: member.id,
+      orgId: member.organizationId,
+      role: member.role,
+      email: member.email,
+      delegatedPermissions: member.delegatedPermissions,
+      rolePermissions: storedRolePermissions(member.role, member.delegatedPermissions),
+    };
+    this.requireReportAccess(user, p.f, p.k);
+    return this.sendReport(res, user, p);
   }
 
-  private async sendReport(res: Response, p: ReportDownload) {
+  private requireReportAccess(user: RequestUser, format?: 'csv' | 'pdf', kind?: ReportKind) {
+    const actor = { ...user, role: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role };
+    if (
+      !['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'SUPER_ADMIN'].includes(actor.role) ||
+      !hasDelegatedAccess(actor, 'reports', 'view', ...(format ? ['export' as const] : []))
+    )
+      throw new ForbiddenException('Reports permission is required');
+    if (format && (format === 'pdf' || !kind || kind === 'deals' || kind === 'invoices')) {
+      if (!['deals', 'leads', 'inventory'].every((module) => hasDelegatedAccess(actor, module, 'view')))
+        throw new ForbiddenException('Detailed reports require deals, leads and inventory view permissions');
+    }
+  }
+
+  private async sendReport(res: Response, user: RequestUser, p: Pick<ReportDownload, 'o' | 'f' | 'k' | 'from' | 'to' | 'lang'>) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     if (p.f === 'pdf') {
-      const pdf = await this.reports.pdf(p.o, p.from, p.to);
+      const pdf = await this.reports.pdf(p.o, p.from, p.to, p.lang);
+      await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'pdf', from: p.from, to: p.to, lang: p.lang ?? 'en' });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'attachment; filename="business-report.pdf"');
       return res.send(pdf);
     }
     const kind = REPORT_KINDS.find((k) => k === p.k) ?? 'deals';
-    const out = await this.reports.csv(p.o, kind, p.from, p.to);
+    const out = await this.reports.csv(p.o, kind, p.from, p.to, p.lang);
+    await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'csv', kind, from: p.from, to: p.to, lang: p.lang ?? 'en' });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${out.name}"`);
     return res.send(out.body);

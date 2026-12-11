@@ -301,11 +301,11 @@
       "routes": ["/broker/analytics", "/broker/reports"],
       "api": ["/broker/analytics", "/broker/reports", "/broker/weekly-report", "/broker/rank"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
+      "implementation": "IMPLEMENTED_LOCAL_VERIFICATION_UI_REVIEW_PENDING",
+      "webRender": "ACTUAL_13_LANGUAGES_390PX_UI_APPROVAL_PENDING",
+      "mobileRender": "ACTUAL_NATIVE_CAPTURE_REVIEW_PENDING",
+      "actionEvidence": ["modules/analytics-reports.md"],
+      "regressionEvidence": ["modules/analytics-reports.md"],
       "releaseReady": false
     },
     {

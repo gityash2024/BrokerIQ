@@ -32,6 +32,7 @@ const actionsByModule: Record<string, readonly DelegatedAction[]> = {
   automation: ['view', 'create', 'edit', 'delete', 'connection_status', 'sync'],
   owners: ['view', 'create', 'edit', 'delete', 'send'],
   deals: ['view', 'create', 'edit', 'delete', 'send'],
+  reports: ['view', 'export'],
   broker_referrals: ['view', 'create', 'edit', 'delete', 'send'],
   team: ['view', 'edit', 'export'],
   kyc: ['view', 'create', 'approve'],

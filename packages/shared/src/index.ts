@@ -95,3 +95,4 @@ export * from './deal-documents';
 export * from './billing';
 
 export * from './billing-entitlements';
+export * from './analytics';

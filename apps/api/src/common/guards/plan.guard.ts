@@ -6,13 +6,18 @@ import { SubscriptionAccessService } from '../../core/usage/subscription-access.
 import { AppException } from '../exceptions';
 import { PrismaService } from '../../prisma/prisma.service';
 
-/** Only new premium activity is gated. Existing records, lifecycle and authoritative financial actions remain accessible. */
+/** New premium activity and generated analytics/exports are gated. Record lifecycle and authoritative financial actions remain accessible. */
 export function planActivityModule(method: string, path: string, body?: { kind?: string; on?: boolean }): string | null {
   const clean = path
     .split('?')[0]
     .replace(/^\/api(?=\/|$)/i, '')
     .replace(/\/+$/, '');
   if (/^\/(?:admin|public|auth|billing|broker\/billing)(?:\/|$)/.test(clean)) return null;
+  if (['GET', 'HEAD'].includes(method)) {
+    if (/^\/broker\/analytics(?:\/records)?$/.test(clean) || clean === '/broker/reports') return 'reports';
+    if (/^\/broker\/reports\/export\.(csv|pdf)$/.test(clean)) return 'broker_reports';
+    return null;
+  }
   if (method === 'PUT') {
     if (/^\/broker\/tenancies\/[^/]+\/inspections$/.test(clean) && body?.kind === 'MOVE_IN') return 'inspections';
     if (/^\/broker\/owners\/[^/]+\/weekly-report$/.test(clean) && body?.on === true) return 'owner_reports';

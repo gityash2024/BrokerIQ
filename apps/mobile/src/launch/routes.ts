@@ -32,5 +32,7 @@ export function nativeModuleKey(path: string) {
   if (/^\/(automations|connectors)(\/|$)/.test(path)) return 'automation';
   if (/^\/(deals|invoices)(\/|$)/.test(path)) return 'deals';
   if (path === '/invite-brokers') return 'broker_referrals';
+  if (path === '/analytics' || path === '/reports') return 'reports';
+  if (path === '/billing') return 'billing';
   return path === '/dashboard' ? 'today' : (moduleForPath(path, 'web') ?? 'legacy');
 }

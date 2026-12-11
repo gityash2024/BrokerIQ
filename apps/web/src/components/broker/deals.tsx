@@ -3,8 +3,8 @@ import { BackButton } from '@/components/ui/back-button';
 import { useGoBack, useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { FileText, BadgeIndianRupee, Handshake, IndianRupee, Pencil, Plus, TrendingUp, Wallet } from 'lucide-react';
@@ -14,6 +14,7 @@ import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { del, patch, post, useApiMutation } from '@/lib/hooks';
 import { cn, formatDate, qs } from '@/lib/utils';
+import { Dialog } from '@/components/ui/dialog';
 import { DealDocuments } from '@/components/broker/deal-documents';
 import { DealInventoryPicker } from '@/components/broker/deal-inventory-picker';
 import { FormDraftNotice } from '@/components/broker/form-draft-notice';
@@ -34,6 +35,7 @@ const commissionOf = (d: any) => d.commissionAmount ?? (d.commissionPct ? (d.dea
 export function DealsPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
+  const scope = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions, user?.delegatedPermissions]);
   const admin = user?.role === 'BROKER_ADMIN';
   const canEdit = hasDelegatedAccess(user, 'deals', 'view', 'edit');
   const canDelete = hasDelegatedAccess(user, 'deals', 'view', 'delete');
@@ -41,8 +43,8 @@ export function DealsPage() {
   const [documents, setDocuments] = useState<string | null>(null);
   const [status, setStatus] = useRouteState<'' | 'OPEN' | 'CLOSED' | 'CANCELLED'>('deals.status', '');
   const { sortColumn, sortDirection, handleSort } = useSortableTable<'title' | 'value' | 'commission' | 'collected' | 'agent' | 'status'>();
-  const q = useQuery({ queryKey: ['deals', status], queryFn: () => api<any[]>(`/deals${qs({ status })}`) });
-  const all = useQuery({ queryKey: ['deals', 'all'], queryFn: () => api<any[]>('/deals') });
+  const q = useQuery({ queryKey: ['deals', status, scope], queryFn: () => api<any[]>(`/deals${qs({ status })}`) });
+  const all = useQuery({ queryKey: ['deals', 'all', scope], queryFn: () => api<any[]>('/deals') });
   const d = all.data ?? [];
   const open = d.filter((x) => x.status === 'OPEN');
   const closed = d.filter((x) => x.status === 'CLOSED');
@@ -262,7 +264,109 @@ export function DealsPage() {
         </div>
       )}
       {documents && <DealDocuments dealId={documents} canEdit={canEdit} close={() => setDocuments(null)} />}
+      <Suspense>
+        <AnalyticsDealFocus key={scope} scope={scope} />
+      </Suspense>
     </div>
+  );
+}
+
+type ProjectedDealPreview = {
+  id: string;
+  title: string;
+  status: 'OPEN' | 'CLOSED' | 'CANCELLED';
+  dealValue: number;
+  commissionAmount: number | null;
+  commissionPct: number | null;
+  commissionReceived: number;
+  closedAt: string | null;
+  privacyRestricted?: boolean;
+  agent?: { name: string } | null;
+};
+
+/** Analytics opens the existing projected record in a read-only view, independent of list filters. */
+function AnalyticsDealFocus({ scope }: { scope: string }) {
+  const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const params = useSearchParams();
+  const router = useRouter();
+  const record = params.get('record');
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!record) setDismissed(null);
+  }, [record]);
+  const open = !!record && dismissed !== record;
+  const permitted = !!user && hasDelegatedAccess(user, 'deals', 'view');
+  const query = useQuery({
+    queryKey: ['deals', 'record-focus', scope, record],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+    queryFn: () => api<ProjectedDealPreview[]>('/deals'),
+    enabled: open && permitted,
+  });
+  const deal = query.data?.find((row) => row.id === record);
+  const close = () => {
+    setDismissed(record);
+    const next = new URLSearchParams(params.toString());
+    next.delete('record');
+    router.replace(`/broker/deals${next.size ? `?${next}` : ''}`, { scroll: false });
+  };
+  if (!open) return null;
+  return (
+    <Dialog
+      open
+      title="Deal details"
+      dir={lang === 'ur' ? 'rtl' : 'ltr'}
+      onOpenChange={(value) => {
+        if (!value) close();
+      }}
+      footer={
+        <Button variant="secondary" onClick={close}>
+          Back to deals
+        </Button>
+      }
+    >
+      {!permitted ? (
+        <p role="alert">Access restricted</p>
+      ) : query.isError ? (
+        <ApiErrorState error={query.error} onRetry={() => query.refetch()} />
+      ) : query.isPending ? (
+        <p role="status">Loading deal…</p>
+      ) : !deal ? (
+        <p role="status">Deal not found</p>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <p className="min-w-0 break-words font-semibold" data-no-i18n>
+              {deal.privacyRestricted ? t('Property deal') : deal.title}
+            </p>
+            <Badge tone={deal.status === 'CLOSED' ? 'success' : deal.status === 'OPEN' ? 'brand' : 'neutral'}>{deal.status}</Badge>
+          </div>
+          {deal.privacyRestricted && <p className="text-xs text-muted">Property details are restricted by the current access grant.</p>}
+          <dl className="grid grid-cols-2 gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+            {[
+              ['Value', formatINR(deal.dealValue)],
+              ['Commission', formatINR(commissionOf(deal))],
+              ['Collected', formatINR(deal.commissionReceived ?? 0)],
+              ['Pending collection', formatINR(Math.max(0, commissionOf(deal) - (deal.commissionReceived ?? 0)))],
+            ].map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-xs text-muted">{label}</dt>
+                <dd className="mt-1 break-words font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {deal.agent?.name && (
+            <p className="text-sm">
+              <span className="text-muted">Agent: </span>
+              <span data-no-i18n>{deal.agent.name}</span>
+            </p>
+          )}
+          {deal.closedAt && <p className="text-xs text-muted">Closed {formatDate(deal.closedAt)}</p>}
+        </div>
+      )}
+    </Dialog>
   );
 }
 

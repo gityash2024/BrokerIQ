@@ -1,6 +1,6 @@
 # BrokerIQ completion progress
 
-Updated 9 December 2026 — Invite Other Broker Firms is deployed on the existing live Web/API target and signed Android Build135. This is a module release, not whole-product completion.
+Updated 11 December 2026 — Billing & Subscriptions remains deployed as Build136. Analytics & Reports is implemented and undergoing final verification/UI review. This is module-by-module progress, not whole-product completion.
 
 ## Active release — Billing Build136
 
@@ -43,7 +43,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Billing & Subscriptions is deployed as Build136. The next module is Analytics & Reports. Its existing Web/native screens and report calculations are under initial source review. See [Billing evidence](modules/billing-subscriptions.md).
+Analytics & Reports is implemented with scoped calculations, verified partial balances, filters/drill-down and compact Web/native screens. Actual previews and local checks are recorded in [Analytics evidence](modules/analytics-reports.md). User UI approval, exact-pin CI and full signed APK/device acceptance precede activation. Production remains [Billing Build136](modules/billing-subscriptions.md); Owners & Leases follows the verified Analytics deployment.
 
 ## Server space maintenance
 

@@ -31,6 +31,7 @@ function InvoicesInner() {
   const { t, lang } = useI18n();
   const sp = useSearchParams();
   const { user } = useAuth();
+  const scope = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions, user?.delegatedPermissions]);
   const admin = user?.role === 'BROKER_ADMIN';
   const mayManage = admin || user?.role === 'SUB_BROKER_ADMIN';
   const canEdit = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'edit');
@@ -49,7 +50,7 @@ function InvoicesInner() {
   const [payments, setPayments] = useState<any>(null);
   const [editingId, setEditingId] = useRouteState<string | null>('invoices.editing', null);
   const list = useQuery({
-    queryKey: ['invoices', status, page],
+    queryKey: ['invoices', status, page, scope],
     queryFn: () =>
       api<{ items: any[]; total: number; pendingTotal: number; totalPages: number }>(
         `/broker/invoices?paginated=true&page=${page}&pageSize=50${status ? `&status=${status}` : ''}`,
@@ -259,6 +260,7 @@ function InvoicesInner() {
           close={() => setPayments(null)}
         />
       )}
+      <AnalyticsInvoiceFocus key={scope} scope={scope} canReport={canUpdateFinance} canReview={canEdit} />
       {editing && (
         <EditInvoice
           key={editing.id}
@@ -270,6 +272,59 @@ function InvoicesInner() {
         />
       )}
     </div>
+  );
+}
+
+/** A direct authenticated lookup finds invoices outside the current page/status without changing the list. */
+function AnalyticsInvoiceFocus({ scope, canReport, canReview }: { scope: string; canReport: boolean; canReview: boolean }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const { user } = useAuth();
+  const record = params.get('record');
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!record) setDismissed(null);
+  }, [record]);
+  const open = !!record && dismissed !== record;
+  const permitted = !!user && hasDelegatedAccess(user, 'deals', 'view');
+  const query = useQuery({
+    queryKey: ['invoice-record-focus', scope, record],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+    queryFn: () => api<{ id: string; number: string; status: string; privacyRestricted?: boolean }>(`/broker/invoices/${encodeURIComponent(record!)}`),
+    enabled: open && permitted,
+  });
+  const close = () => {
+    setDismissed(record);
+    const next = new URLSearchParams(params.toString());
+    next.delete('record');
+    router.replace(`/broker/invoices${next.size ? `?${next}` : ''}`, { scroll: false });
+  };
+  if (!open) return null;
+  if (query.data && permitted)
+    return <InvoicePayments key={`${scope}:${record}`} invoice={query.data} canReport={canReport} canReview={canReview} close={close} />;
+  return (
+    <Dialog
+      open
+      title="Invoice details"
+      onOpenChange={(value) => {
+        if (!value) close();
+      }}
+      footer={
+        <Button variant="secondary" onClick={close}>
+          Back to invoices
+        </Button>
+      }
+    >
+      {!permitted ? (
+        <p role="alert">Access restricted</p>
+      ) : query.isError ? (
+        <ApiErrorState error={query.error} onRetry={() => query.refetch()} />
+      ) : (
+        <p role="status">Loading invoice…</p>
+      )}
+    </Dialog>
   );
 }
 

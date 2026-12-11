@@ -2,11 +2,13 @@ jest.mock('@/components/deal-documents', () => ({ DealDocuments: 'DocumentsPanel
 import React from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import Deals from '../../../app/deals';
 import { del, patch } from '@/lib/api';
 const { act, create } = require('react-test-renderer');
 let mockUser: any, mockDeals: any[], tree: any;
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+let mockParams: { record?: string } = {};
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), setParams: jest.fn() }, useLocalSearchParams: () => mockParams }));
 jest.mock('lucide-react-native', () => {
   const entry = (require as unknown as { resolve: (id: string) => string })
     .resolve('lucide-react-native')
@@ -14,9 +16,15 @@ jest.mock('lucide-react-native', () => {
   return jest.requireActual(entry);
 });
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
-jest.mock('@/lib/api', () => ({ api: jest.fn(), del: jest.fn(), patch: jest.fn() }));
+jest.mock('@/lib/api', () => ({
+  api: jest.fn(),
+  del: jest.fn(),
+  patch: jest.fn(),
+  accountScope: (user: any) => JSON.stringify([user.id, user.role, user.organization?.id]),
+  captureAccountContext: () => ({ scope: 'test', epoch: 1 }),
+}));
 jest.mock('@/lib/hooks', () => ({ useApiMutation: (fn: any) => ({ mutate: fn, isPending: false }) }));
-jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: mockDeals, refetch: jest.fn(), isRefetching: false }) }));
+jest.mock('@tanstack/react-query', () => ({ useQuery: jest.fn(() => ({ data: mockDeals, refetch: jest.fn(), isRefetching: false })) }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#55f', success: '#080', muted: '#666' } }) }));
 jest.mock('@/components/compact-action-rail', () => ({ CompactActionRail: (props: any) => require('react').createElement('Rail', props) }));
 jest.mock('@/components/request-loader', () => ({ LoadingArtwork: () => null }));
@@ -37,7 +45,7 @@ jest.mock('@/components/list-jump', () => ({
 }));
 jest.mock('@/ui', () =>
   Object.fromEntries(
-    ['Badge', 'Button', 'Empty', 'ErrorView', 'IconBtn', 'Row', 'Txt'].map((name) => [
+    ['Badge', 'Button', 'Empty', 'ErrorView', 'IconBtn', 'Loader', 'Row', 'Sheet', 'Txt'].map((name) => [
       name,
       (props: any) => require('react').createElement(name, props, props.children),
     ]),
@@ -56,6 +64,7 @@ const icon = (label: string) => tree.root.findAllByType('IconBtn').find((node: a
 beforeEach(() => {
   jest.clearAllMocks();
   mockUser = { role: 'BROKER_ADMIN' };
+  mockParams = {};
   mockDeals = [
     {
       id: 'deal-a',
@@ -141,4 +150,26 @@ it('keeps all permitted card actions on one reachable action rail', () => {
   const rails = tree.root.findAllByType('Rail').filter((node: any) => node.props.accessibilityLabel === 'Deal actions');
   expect(rails).toHaveLength(1);
   expect(rails[0].props.actions.map((action: any) => action.key)).toEqual(['documents', 'lead', 'edit', 'invoice', 'receive']);
+});
+
+it('opens an analytics-linked deal as read-only details without entering its editor or writing finance', () => {
+  mockParams = { record: 'deal-a' };
+  act(() => {
+    tree = create(<Deals />);
+  });
+  const sheet = tree.root.findAllByType('Sheet').find((node: any) => node.props.title === 'Deal details');
+  expect(sheet.props.open).toBe(true);
+  expect(sheet.findAllByType('Txt').map((node: any) => node.props.children)).toContain('Agreed brokerage');
+  expect(router.push).not.toHaveBeenCalled();
+  expect(patch).not.toHaveBeenCalled();
+  act(() => sheet.props.onClose());
+  expect(router.setParams).toHaveBeenCalledWith({ record: undefined });
+});
+it('uses the current account scope for analytics-linked deal reads', async () => {
+  mockUser = { id: 'agent-a', role: 'BROKER_AGENT', organization: { id: 'firm-a' } };
+  act(() => {
+    tree = create(<Deals />);
+  });
+  const options = (useQuery as jest.Mock).mock.calls.at(-1)![0];
+  expect(options.queryKey).toEqual(['deals', JSON.stringify(['agent-a', 'BROKER_AGENT', 'firm-a']), 'all']);
 });

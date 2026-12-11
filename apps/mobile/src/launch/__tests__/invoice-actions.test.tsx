@@ -12,15 +12,24 @@ jest.mock('@/lib/use-form-draft', () => ({
 import React from 'react';
 import { Alert } from 'react-native';
 import Invoices from '../../../app/invoices';
-import { patch } from '@/lib/api';
+import { api, patch } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 const { act, create } = require('react-test-renderer');
 let mockUser: any, tree: any;
+let mockParams: { record?: string } = {};
 let mockRestricted = false,
   mockNotes: string | null = null;
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), setParams: jest.fn() }, useLocalSearchParams: () => mockParams }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: (_target, name) => name }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser, isBrokerAdmin: mockUser.role === 'BROKER_ADMIN' }) }));
-jest.mock('@/lib/api', () => ({ api: jest.fn(), post: jest.fn(), patch: jest.fn().mockResolvedValue({}), API_URL: 'http://isolated.test/api' }));
+jest.mock('@/lib/api', () => ({
+  api: jest.fn(),
+  post: jest.fn(),
+  patch: jest.fn().mockResolvedValue({}),
+  API_URL: 'http://isolated.test/api',
+  accountScope: (user: any) => JSON.stringify([user.id, user.role, user.organization?.id]),
+  captureAccountContext: () => ({ scope: 'test', epoch: 1 }),
+}));
 jest.mock('@/lib/hooks', () => ({ showError: jest.fn(), useApiMutation: (fn: any) => ({ mutate: fn, isPending: false }) }));
 jest.mock('@/lib/toast', () => ({ toast: { info: jest.fn(), success: jest.fn() } }));
 jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { brand: '#60f', success: '#080', danger: '#f00' } }) }));
@@ -37,7 +46,11 @@ jest.mock('@/ui', () =>
   ),
 );
 jest.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: { upiId: 'firm@bank' } }),
+  useQuery: jest.fn((options: any) =>
+    options.queryKey[0] === 'invoice-focus'
+      ? { data: options.enabled ? { id: mockParams.record, number: 'INV-LINKED', status: 'SENT', privacyRestricted: mockRestricted } : undefined }
+      : { data: { upiId: 'firm@bank' } },
+  ),
   useInfiniteQuery: () => ({
     data: {
       pages: [
@@ -63,6 +76,7 @@ afterEach(() => {
   jest.clearAllMocks();
   mockRestricted = false;
   mockNotes = null;
+  mockParams = {};
 });
 function mount(user = { role: 'BROKER_ADMIN' }) {
   mockUser = user;
@@ -186,5 +200,17 @@ it.each([
   mount({ role: 'BROKER_AGENT', rolePermissions: grants } as any);
   expect(!!actions().find((action: any) => action.key === 'paid')).toBe(canPay);
   expect(!actions().find((action: any) => action.key === 'send').disabled).toBe(canSend);
+  expect(patch).not.toHaveBeenCalled();
+});
+
+it('opens an exact analytics-linked invoice beyond the loaded list with the current server privacy projection', async () => {
+  mockParams = { record: 'invoice-beyond-page-1' };
+  mockRestricted = true;
+  mount({ role: 'BROKER_AGENT' });
+  const focus = (useQuery as jest.Mock).mock.calls.find(([options]: any) => options.queryKey[0] === 'invoice-focus')![0];
+  expect(focus.enabled).toBe(true);
+  await focus.queryFn();
+  expect(api).toHaveBeenCalledWith('/broker/invoices/invoice-beyond-page-1', { ownerContext: { scope: 'test', epoch: 1 } });
+  expect(tree.root.findByType('PaymentsPanel').props.invoice).toMatchObject({ id: 'invoice-beyond-page-1', privacyRestricted: true });
   expect(patch).not.toHaveBeenCalled();
 });

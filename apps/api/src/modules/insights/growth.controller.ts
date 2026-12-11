@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Header, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { RankingService } from './ranking.service';
@@ -17,9 +17,9 @@ export class GrowthController {
   /** Preview of this week's report (same text brokers get every Monday). */
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('broker/weekly-report')
+  @Header('Cache-Control', 'private, no-store')
   async preview(@CurrentUser() user: RequestUser) {
-    const orgId = requireOrg(user);
-    const s = await this.weekly.summary(orgId);
+    const s = await this.weekly.summary(requireOrg(user), new Date(), user);
     return { summary: s };
   }
 
@@ -27,7 +27,7 @@ export class GrowthController {
   @Throttle({ default: { limit: 3, ttl: 60 * 60_000 } })
   @Post('broker/weekly-report/send')
   send(@CurrentUser() user: RequestUser) {
-    return this.weekly.send(requireOrg(user));
+    return this.weekly.send(requireOrg(user), user);
   }
 
   /** This firm's current response time and rank. */

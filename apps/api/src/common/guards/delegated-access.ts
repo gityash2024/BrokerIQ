@@ -55,6 +55,9 @@ export function delegatedEndpoint(
   if (method === 'GET' && ['/broker/today', '/broker/dashboard/metrics', '/broker/dashboard/records'].includes(path))
     return { module: 'today', actions: ['view'] };
   if (path === '/broker/performance' && method === 'GET') return { module: 'team', actions: ['view'] };
+  if (['/broker/analytics', '/broker/analytics/records', '/broker/reports', '/broker/weekly-report'].includes(path) && ['GET', 'HEAD'].includes(method))
+    return { module: 'reports', actions: ['view'] };
+  if (/^\/broker\/reports\/(export\.(csv|pdf)|download-link)$/.test(path)) return { module: 'reports', actions: ['view', 'export'] };
   if (path === '/inventory/:id/half-media' || path === '/inventory/:id/half-media/preview/:token')
     return { module: 'inventory', actions: ['view', 'approve_details'] };
   if (path === '/inventory/:id/access' && method === 'GET') return { module: 'inventory', actions: ['view'] };

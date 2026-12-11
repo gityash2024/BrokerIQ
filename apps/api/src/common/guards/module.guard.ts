@@ -217,7 +217,19 @@ export class ModuleGuard implements CanActivate {
       ['GET', 'HEAD'].includes(req.method) &&
       /^\/public\/invoices\/[^/]+(?:\/(?:pdf|qr))?$/.test(path) &&
       this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
-    await this.modules.assertPath(path, agentConnect || publicInvoice ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'));
+    // A ten-minute signed report URL opens in the native system browser. Its
+    // controller verifies the live issuer, firm, grants and signed payload again.
+    const publicReportDownload =
+      !user &&
+      key === 'broker_reports' &&
+      ['GET', 'HEAD'].includes(req.method) &&
+      /^\/public\/reports\/download\/[^/]+$/.test(path) &&
+      this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
+    if (publicReportDownload) await this.modules.assertPath('/broker/reports', 'BROKER_ADMIN');
+    await this.modules.assertPath(
+      path,
+      agentConnect || publicInvoice || publicReportDownload ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'),
+    );
     return true;
   }
   private async requireFirmPermissions(

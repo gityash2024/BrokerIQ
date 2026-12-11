@@ -38,9 +38,11 @@ export function normalizeNativeIntent(value: string): string {
     if (path === '/user' || path === '/user/') return '/(user)/home';
     if (/^\/user\/search(?:\?|$)/.test(path)) return path.replace('/user/search', '/(user)/search');
     if (path === '/broker' || path === '/broker/') return '/(broker)/dashboard';
+    // Canonicalize known workspace URLs; NativeModuleGate checks the current runtime policy and role.
+    if (/^\/broker\/(?:analytics|reports|billing|invite-brokers)(?:\?|$)/.test(path)) return path.replace('/broker/', '/');
     if (
       /^\/broker(?:\?|$)/.test(path) ||
-      /^\/broker\/(?:leads|inventory|inbox|kyc|settings|publications|team|listings|imports|follow-ups|visits|pipeline|deals|invoices|activity|performance)(?:\/|\?|$)/.test(
+      /^\/broker\/(?:leads|inventory|inbox|kyc|settings|publications|team|listings|imports|follow-ups|visits|pipeline|deals|invoices|analytics|reports|billing|activity|performance)(?:\/|\?|$)/.test(
         path,
       )
     )
@@ -93,6 +95,8 @@ export function normalizeNativeIntent(value: string): string {
       'network',
       'owners',
       'analytics',
+      'invite-brokers',
+      'reports',
       'billing',
       'flatmates',
       'my-rent',
@@ -131,7 +135,7 @@ export function notificationDestination(
   const suffix = query ? '?' + query : '';
   const match = (pattern: string) => base.match(new RegExp(pattern))?.[1];
   const known =
-    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|billing|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
+    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
       base,
     );
   if (!known) return null;
@@ -178,6 +182,8 @@ export function notificationDestination(
     '/broker/network': '/network',
     '/broker/owners': '/owners',
     '/broker/analytics': '/analytics',
+    '/broker/reports': '/reports',
+    '/broker/invite-brokers': '/invite-brokers',
     '/broker/billing': '/billing',
     '/feedback': '/feedback',
   };

@@ -1,30 +1,47 @@
 import { DealDocuments } from '@/components/deal-documents';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { alert } from '@/lib/i18n';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FileText, Handshake, List, Pencil, Plus, Receipt, Trash2, UserRound, XCircle } from 'lucide-react-native';
-import { formatINR, formatPriceShort } from '@brokeriq/shared';
+import { formatINR, formatPriceShort, hasDelegatedAccess } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { CompactActionRail } from '@/components/compact-action-rail';
 import { LoadingArtwork } from '@/components/request-loader';
-import { api, del, patch } from '@/lib/api';
+import { accountScope, api, captureAccountContext, del, patch } from '@/lib/api';
 import { useApiMutation } from '@/lib/hooks';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { dealCommission, dealEditorRoute, dealInvoiceRoute, dealPermissions, type DealRecord, type DealStatus } from '@/lib/deal-form';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
-import { Badge, Button, Empty, ErrorView, IconBtn, Row, Txt } from '@/ui';
+import { Badge, Button, Empty, ErrorView, IconBtn, Loader, Row, Sheet, Txt } from '@/ui';
 
 export default function Deals() {
   const [documents, setDocuments] = useState<string | null>(null);
   const { c } = useTheme();
   const { user } = useAuth();
+  const scope = accountScope(user ?? undefined);
+  const owner = captureAccountContext();
+  const { record } = useLocalSearchParams<{ record?: string }>();
+  const focusId = typeof record === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(record) ? record : null;
+  const focusKey = focusId ? `${scope}:${focusId}` : null;
+  const [dismissedFocus, setDismissedFocus] = useState<string | null>(null);
+  const focusOpen = !!focusKey && dismissedFocus !== focusKey;
+  const closeFocus = () => {
+    setDismissedFocus(focusKey);
+    router.setParams({ record: undefined });
+  };
+  useEffect(() => {
+    setDocuments(null);
+    setDismissedFocus(null);
+  }, [scope]);
+
   const allowed = dealPermissions(user);
   const [status, setStatus] = useState<'' | DealStatus>('');
   const cancel = useApiMutation((id: string) => del('/deals/' + id), { invalidate: [['deals'], ['broker-dashboard']] });
-  const q = useQuery({ queryKey: ['deals', 'all'], queryFn: () => api<DealRecord[]>('/deals') });
+  const q = useQuery({ queryKey: ['deals', scope, 'all'], queryFn: () => api<DealRecord[]>('/deals', { ownerContext: owner }) });
+  const focused = focusId ? q.data?.find((deal) => deal.id === focusId) : undefined;
   const receive = useApiMutation(({ id, amount }: { id: string; amount: number }) => patch(`/deals/${id}`, { commissionReceived: amount }), {
     success: 'Updated',
     invalidate: [['deals']],
@@ -229,6 +246,48 @@ export default function Deals() {
           );
         }}
       />
+      <Sheet open={focusOpen} onClose={closeFocus} title="Deal details">
+        {q.isError ? (
+          <ErrorView error={q.error} onRetry={() => q.refetch()} />
+        ) : q.isLoading ? (
+          <Loader />
+        ) : !focused ? (
+          <Txt color="muted">Record unavailable</Txt>
+        ) : (
+          <>
+            <Txt translate={!!focused.privacyRestricted} v="h3">
+              {focused.title}
+            </Txt>
+            <Badge label={focused.status === 'CLOSED' ? 'Closed' : focused.status === 'OPEN' ? 'Open' : 'Cancelled'} />
+            <Row gap={12}>
+              <Summary label="Deal value" value={formatINR(focused.dealValue)} />
+              <Summary label="Commission" value={formatINR(dealCommission(focused))} />
+            </Row>
+            <Row gap={12}>
+              <Summary label="Received" value={formatINR(focused.commissionReceived ?? 0)} />
+              <Summary label="Pending" value={formatINR(Math.max(0, dealCommission(focused) - (focused.commissionReceived ?? 0)))} />
+            </Row>
+            {!!focused.agent?.name && <Summary label="Agent" value={focused.agent.name} />}
+            {!!focused.listing?.title && <Summary label="Property" value={focused.listing.title} />}
+            {focused.privacyRestricted && (
+              <Txt v="caption" color="muted">
+                Property details are restricted by the current access grant.
+              </Txt>
+            )}
+            {hasDelegatedAccess(user, 'leads', 'view') && (
+              <Button
+                title="Open source lead"
+                variant="secondary"
+                size="sm"
+                onPress={() => {
+                  closeFocus();
+                  router.push(`/lead/${focused.lead.id}`);
+                }}
+              />
+            )}
+          </>
+        )}
+      </Sheet>
       {documents && <DealDocuments dealId={documents} canEdit={allowed.edit} close={() => setDocuments(null)} />}
     </BrokerScreen>
   );

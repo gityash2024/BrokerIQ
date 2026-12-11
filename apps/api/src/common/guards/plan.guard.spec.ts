@@ -43,7 +43,6 @@ describe('server plan boundaries preserve existing lifecycle actions', () => {
     ['/broker/invoices/invoice', 'PATCH'],
     ['/cobroking/requests/request', 'PATCH'],
     ['/broker/comparisons', 'GET'],
-    ['/broker/reports/export.csv', 'GET'],
     ['/billing/verify', 'POST'],
     ['/broker/billing/stripe/checkout', 'POST'],
     ['/public/sign/token/confirm', 'POST'],
@@ -57,6 +56,17 @@ describe('server plan boundaries preserve existing lifecycle actions', () => {
     expect(planActivityModule('PUT', '/broker/owners/id/weekly-report', { on: true })).toBe('owner_reports');
     expect(planActivityModule('PUT', '/broker/owners/id/weekly-report', { on: false })).toBeNull();
     expect(planActivityModule('PUT', '/broker/tenancies/id/inspections', { kind: 'MOVE_OUT' })).toBeNull();
+  });
+
+  it.each([
+    ['/broker/analytics', 'reports'],
+    ['/broker/analytics/records', 'reports'],
+    ['/broker/reports', 'reports'],
+    ['/broker/reports/export.csv', 'broker_reports'],
+    ['/broker/reports/export.pdf', 'broker_reports'],
+  ])('gates generated premium reads and exports %s consistently with mobile', (path, module) => {
+    expect(planActivityModule('GET', '/api' + path + '?from=2026-12-01')).toBe(module);
+    expect(planActivityModule('HEAD', path)).toBe(module);
   });
 
   it('requires a plan only for a new premium activity and bypasses customer/Super Admin workspaces', async () => {

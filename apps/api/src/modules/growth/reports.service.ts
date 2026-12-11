@@ -1,6 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { invoiceMoney, invoiceOutstanding } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { pdfMoney, pdfTable, pdfText, renderPdf } from '../../common/pdf';
+import { invoicePdfCopy, invoicePdfLanguage } from '../invoices/invoice-pdf';
+import { renderBusinessReportPdf } from './reports-pdf';
 
 export type ReportKind = 'deals' | 'invoices' | 'gst' | 'agents';
 
@@ -13,8 +16,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 export function toCsv(headers: string[], rows: (string | number | null | undefined)[][]) {
   const cell = (v: string | number | null | undefined) => {
     let s = v == null ? '' : String(v);
-    if (/^[=+\-@]/.test(s) && typeof v === 'string') s = `'${s}`;
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    if (/^[\s\u0000-\u001f\u007f-\u009f\uFEFF]*[=+\-@]/u.test(s) && typeof v === 'string') s = `'${s}`;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return '﻿' + [headers, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
@@ -28,8 +31,16 @@ export class ReportsService {
   range(from?: string, to?: string) {
     const now = new Date(Date.now() + IST);
     const fyStartYear = now.getUTCMonth() >= 3 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
-    const f = from && /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : `${fyStartYear}-04-01`;
-    const t = to && /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : now.toISOString().slice(0, 10);
+    const calendarDate = (value: string | undefined, fallback: string) => {
+      if (value === undefined) return fallback;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new BadRequestException('Date range गलत है');
+      const parsed = new Date(`${value}T00:00:00Z`);
+      if (!Number.isFinite(parsed.getTime()) || parsed.getUTCFullYear() < 1 || parsed.toISOString().slice(0, 10) !== value)
+        throw new BadRequestException('Date range गलत है');
+      return value;
+    };
+    const f = calendarDate(from, `${fyStartYear}-04-01`);
+    const t = calendarDate(to, now.toISOString().slice(0, 10));
     const start = new Date(new Date(`${f}T00:00:00Z`).getTime() - IST);
     const end = new Date(new Date(`${t}T23:59:59.999Z`).getTime() - IST);
     if (!(start <= end)) throw new BadRequestException('Date range गलत है');
@@ -38,29 +49,61 @@ export class ReportsService {
   }
 
   private async load(orgId: string, start: Date, end: Date) {
-    const [deals, invoices, leads, visits, org] = await Promise.all([
-      this.prisma.deal.findMany({
-        where: { organizationId: orgId, status: 'CLOSED', closedAt: { gte: start, lte: end } },
-        include: { agent: { select: { id: true, name: true } }, lead: { select: { name: true } }, listing: { select: { title: true, refNo: true } } },
-        orderBy: { closedAt: 'asc' },
-      }),
-      this.prisma.clientInvoice.findMany({
-        where: { organizationId: orgId, status: { in: ['SENT', 'PAID'] }, createdAt: { gte: start, lte: end } },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.lead.count({ where: { organizationId: orgId, deletedAt: null, createdAt: { gte: start, lte: end } } }),
-      this.prisma.siteVisit.count({ where: { organizationId: orgId, status: 'COMPLETED', scheduledAt: { gte: start, lte: end } } }),
-      this.prisma.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true, gstNumber: true, reraNumber: true } }),
-    ]);
-    return { deals, invoices, leads, visits, org };
+    return this.prisma.$transaction(
+      async (db) => {
+        const [deals, invoices, leads, visits, org] = await Promise.all([
+          db.deal.findMany({
+            where: { organizationId: orgId, status: 'CLOSED', closedAt: { gte: start, lte: end } },
+            include: { agent: { select: { id: true, name: true } }, lead: { select: { name: true } }, listing: { select: { title: true, refNo: true } } },
+            orderBy: { closedAt: 'asc' },
+          }),
+          db.clientInvoice.findMany({
+            where: { organizationId: orgId, status: { in: ['SENT', 'PAID'] }, createdAt: { gte: start, lte: end } },
+            orderBy: { createdAt: 'asc' },
+          }),
+          db.lead.count({ where: { organizationId: orgId, deletedAt: null, createdAt: { gte: start, lte: end } } }),
+          db.siteVisit.count({ where: { organizationId: orgId, status: 'COMPLETED', scheduledAt: { gte: start, lte: end } } }),
+          db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true, gstNumber: true, reraNumber: true } }),
+        ]);
+        // Normalize only the read projection. Explicit zero remains zero and no financial history is rewritten.
+        return {
+          deals: deals.map((deal) => ({
+            ...deal,
+            commissionAmount: deal.commissionAmount ?? (deal.commissionPct != null ? invoiceMoney((deal.dealValue * deal.commissionPct) / 100) : null),
+          })),
+          invoices,
+          leads,
+          visits,
+          org,
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   async summary(orgId: string, from?: string, to?: string) {
     const r = this.range(from, to);
-    const { deals, invoices, leads, visits } = await this.load(orgId, r.start, r.end);
-    const months = new Map<string, { month: string; deals: number; dealValue: number; commission: number; received: number; invoiced: number; gst: number }>();
+    return this.summarize(await this.load(orgId, r.start, r.end), r);
+  }
+
+  private summarize({ deals, invoices, leads, visits }: Awaited<ReturnType<ReportsService['load']>>, r: ReturnType<ReportsService['range']>) {
+    const months = new Map<
+      string,
+      {
+        month: string;
+        deals: number;
+        dealValue: number;
+        commission: number;
+        received: number;
+        invoiced: number;
+        gst: number;
+        invoiceReceived: number;
+        invoiceOutstanding: number;
+      }
+    >();
     const bucket = (m: string) => {
-      if (!months.has(m)) months.set(m, { month: m, deals: 0, dealValue: 0, commission: 0, received: 0, invoiced: 0, gst: 0 });
+      if (!months.has(m))
+        months.set(m, { month: m, deals: 0, dealValue: 0, commission: 0, received: 0, invoiced: 0, gst: 0, invoiceReceived: 0, invoiceOutstanding: 0 });
       return months.get(m)!;
     };
     for (const d of deals) {
@@ -74,11 +117,13 @@ export class ReportsService {
       const b = bucket(monthOf(i.createdAt));
       b.invoiced += i.total;
       b.gst += i.total - i.subtotal;
+      b.invoiceReceived += i.paidAmount;
+      b.invoiceOutstanding += invoiceOutstanding(i.total, i.paidAmount);
     }
-    const agents = new Map<string, { agent: string; deals: number; commission: number }>();
+    const agents = new Map<string, { id: string | null; agent: string; deals: number; commission: number }>();
     for (const d of deals) {
       const key = d.agent?.id ?? '-';
-      const a = agents.get(key) ?? { agent: d.agent?.name ?? 'Unassigned', deals: 0, commission: 0 };
+      const a = agents.get(key) ?? { id: d.agent?.id ?? null, agent: d.agent?.name ?? 'Unassigned', deals: 0, commission: 0 };
       a.deals++;
       a.commission += d.commissionAmount ?? 0;
       agents.set(key, a);
@@ -87,6 +132,7 @@ export class ReportsService {
     return {
       from: r.from,
       to: r.to,
+      basis: { timezone: 'Asia/Kolkata', deals: 'closedAt', invoices: 'createdAt', balances: 'currentVerified' } as const,
       totals: {
         leads,
         visits,
@@ -97,6 +143,8 @@ export class ReportsService {
         pending: round(sum((m) => m.commission) - sum((m) => m.received)),
         invoiced: sum((m) => m.invoiced),
         invoicesPaid: round(invoices.filter((i) => i.status === 'PAID').reduce((s, i) => s + i.total, 0)),
+        invoiceReceived: sum((m) => m.invoiceReceived),
+        invoiceOutstanding: sum((m) => m.invoiceOutstanding),
         gst: sum((m) => m.gst),
       },
       months: [...months.values()]
@@ -108,12 +156,16 @@ export class ReportsService {
           received: round(m.received),
           invoiced: round(m.invoiced),
           gst: round(m.gst),
+          invoiceReceived: invoiceMoney(m.invoiceReceived),
+          invoiceOutstanding: invoiceMoney(m.invoiceOutstanding),
         })),
       agents: [...agents.values()].sort((a, b) => b.commission - a.commission).map((a) => ({ ...a, commission: round(a.commission) })),
     };
   }
 
-  async csv(orgId: string, kind: ReportKind, from?: string, to?: string): Promise<{ name: string; body: string }> {
+  async csv(orgId: string, kind: ReportKind, from?: string, to?: string, lang?: string): Promise<{ name: string; body: string }> {
+    const t = invoicePdfCopy(invoicePdfLanguage(lang));
+    const csv = (headers: string[], rows: (string | number | null | undefined)[][]) => toCsv(headers.map(t), rows);
     const r = this.range(from, to);
     const suffix = `${r.from}_to_${r.to}`;
     if (kind === 'agents' || kind === 'gst') {
@@ -121,16 +173,26 @@ export class ReportsService {
       if (kind === 'agents')
         return {
           name: `agents_${suffix}.csv`,
-          body: toCsv(
+          body: csv(
             ['Agent', 'Deals', 'Commission'],
             s.agents.map((a) => [a.agent, a.deals, a.commission]),
           ),
         };
       return {
         name: `gst-summary_${suffix}.csv`,
-        body: toCsv(
-          ['Month', 'Invoiced (incl. GST)', 'Taxable value', 'GST', 'Deals', 'Commission', 'Received'],
-          s.months.map((m) => [m.month, m.invoiced, round(m.invoiced - m.gst), m.gst, m.deals, m.commission, m.received]),
+        body: csv(
+          ['Month', 'Invoiced (incl. GST)', 'Taxable value', 'GST', 'Deals', 'Commission', 'Received', 'Verified invoice receipts', 'Invoice outstanding'],
+          s.months.map((m) => [
+            m.month,
+            m.invoiced,
+            round(m.invoiced - m.gst),
+            m.gst,
+            m.deals,
+            m.commission,
+            m.received,
+            m.invoiceReceived,
+            m.invoiceOutstanding,
+          ]),
         ),
       };
     }
@@ -138,7 +200,7 @@ export class ReportsService {
     if (kind === 'deals')
       return {
         name: `deals_${suffix}.csv`,
-        body: toCsv(
+        body: csv(
           ['Closed on', 'Deal', 'Client', 'Property', 'Agent', 'Deal value', 'Commission %', 'Commission', 'Received', 'Pending'],
           deals.map((d) => [
             dateOf(d.closedAt),
@@ -157,8 +219,23 @@ export class ReportsService {
     if (kind === 'invoices')
       return {
         name: `invoices_${suffix}.csv`,
-        body: toCsv(
-          ['Date', 'Invoice no', 'Client', 'Phone', 'Taxable value', 'GST %', 'GST', 'Total', 'Status', 'Paid on', 'Mode', 'Reference'],
+        body: csv(
+          [
+            'Date',
+            'Invoice no',
+            'Client',
+            'Phone',
+            'Taxable value',
+            'GST %',
+            'GST',
+            'Total',
+            'Status',
+            'Paid on',
+            'Mode',
+            'Reference',
+            'Verified received',
+            'Outstanding',
+          ],
           invoices.map((i) => [
             dateOf(i.createdAt),
             i.number,
@@ -172,96 +249,18 @@ export class ReportsService {
             dateOf(i.paidAt),
             i.paidMode,
             i.paidRef,
+            i.paidAmount,
+            invoiceOutstanding(i.total, i.paidAmount),
           ]),
         ),
       };
     throw new BadRequestException('Report type गलत है');
   }
 
-  async pdf(orgId: string, from?: string, to?: string) {
-    const s = await this.summary(orgId, from, to);
+  async pdf(orgId: string, from?: string, to?: string, lang?: string) {
+    const language = invoicePdfLanguage(lang);
     const r = this.range(from, to);
-    const { deals, org } = await this.load(orgId, r.start, r.end);
-    const t = s.totals;
-    return renderPdf((doc) => {
-      doc
-        .font('B')
-        .fontSize(18)
-        .fillColor('#4F46E5')
-        .text(pdfText(org.name) || 'Business report');
-      doc
-        .font('R')
-        .fontSize(9)
-        .fillColor('#475569')
-        .text([org.gstNumber ? `GSTIN ${org.gstNumber}` : null, org.reraNumber ? `RERA ${org.reraNumber}` : null].filter(Boolean).join('  |  ') || ' ');
-      doc.moveDown(0.5).font('B').fontSize(13).fillColor('#0f172a').text(`Business report: ${s.from} to ${s.to}`);
-      doc.moveDown(0.6);
-      pdfTable(
-        doc,
-        ['New leads', 'Visits done', 'Deals closed', 'Deal value', 'Commission', 'Received', 'Pending', 'Invoiced', 'GST'],
-        [
-          [
-            t.leads,
-            t.visits,
-            t.deals,
-            pdfMoney(t.dealValue),
-            pdfMoney(t.commission),
-            pdfMoney(t.received),
-            pdfMoney(t.pending),
-            pdfMoney(t.invoiced),
-            pdfMoney(t.gst),
-          ].map(String),
-        ],
-      );
-      doc.moveDown(0.4).font('B').fontSize(11).text('Month by month');
-      doc.moveDown(0.3);
-      pdfTable(
-        doc,
-        ['Month', 'Deals', 'Deal value', 'Commission', 'Received', 'Invoiced', 'GST'],
-        s.months.map((m) => [
-          m.month,
-          String(m.deals),
-          pdfMoney(m.dealValue),
-          pdfMoney(m.commission),
-          pdfMoney(m.received),
-          pdfMoney(m.invoiced),
-          pdfMoney(m.gst),
-        ]),
-      );
-      if (s.agents.length) {
-        doc.moveDown(0.4).font('B').fontSize(11).text('By agent');
-        doc.moveDown(0.3);
-        pdfTable(
-          doc,
-          ['Agent', 'Deals', 'Commission'],
-          s.agents.map((a) => [pdfText(a.agent), String(a.deals), pdfMoney(a.commission)]),
-          [3, 1, 2],
-        );
-      }
-      if (deals.length) {
-        doc.moveDown(0.4).font('B').fontSize(11).text('Closed deals');
-        doc.moveDown(0.3);
-        pdfTable(
-          doc,
-          ['Date', 'Deal', 'Client', 'Agent', 'Value', 'Commission', 'Received'],
-          deals.map((d) => [
-            dateOf(d.closedAt),
-            pdfText(d.title),
-            pdfText(d.lead?.name),
-            pdfText(d.agent?.name),
-            pdfMoney(d.dealValue),
-            pdfMoney(d.commissionAmount),
-            pdfMoney(d.commissionReceived),
-          ]),
-          [1.2, 2.5, 1.6, 1.4, 1.2, 1.2, 1.2],
-        );
-      }
-      doc
-        .moveDown(1)
-        .font('R')
-        .fontSize(7.5)
-        .fillColor('#94a3b8')
-        .text('Figures are from BrokerIQ records entered by the firm. For accounting use, verify with your CA.');
-    });
+    const data = await this.load(orgId, r.start, r.end);
+    return renderBusinessReportPdf(this.summarize(data, r), data.org, data.deals, language);
   }
 }

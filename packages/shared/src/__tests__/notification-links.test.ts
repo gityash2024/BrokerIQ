@@ -69,3 +69,18 @@ test('unsafe links do not become app destinations; external meeting links requir
   assert.equal(notificationDestination('https://brokeriq.mymultimeds.com/broker/leads/a', 'BROKER_AGENT', true), '/lead/a');
   assert.equal(notificationDestination('/inventory/a', 'BROKER_ADMIN', false), '/broker/inventory?item=a');
 });
+
+test('analytics and financial report intents stay on their actual protected native screens', () => {
+  assert.equal(normalizeNativeIntent('brokeriq://reports'), '/reports');
+  assert.equal(normalizeNativeIntent('brokeriq://invite-brokers'), '/invite-brokers');
+  assert.equal(normalizeNativeIntent('brokeriq:///broker/invite-brokers'), '/invite-brokers');
+  assert.equal(normalizeNativeIntent('brokeriq://analytics'), '/analytics');
+  assert.equal(normalizeNativeIntent('brokeriq:///broker/reports'), '/reports');
+  assert.equal(normalizeNativeIntent('brokeriq:///broker/analytics'), '/analytics');
+  assert.equal(normalizeNativeIntent('brokeriq:///broker/billing'), '/billing');
+  const policy = defaultModulePolicies();
+  policy.reports = { state: 'ACTIVE', roles: ['BROKER_ADMIN'] };
+  policy.broker_reports = { state: 'ACTIVE', roles: ['BROKER_ADMIN'] };
+  assert.equal(notificationDestination('/broker/reports', 'BROKER_ADMIN', true, policy), '/reports');
+  assert.equal(notificationDestination('/broker/reports', 'USER', true, policy), null);
+});

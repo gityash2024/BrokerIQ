@@ -6,6 +6,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { requireOrg } from '../../common/utils';
+import { AnalyticsService } from './analytics.service';
 
 function startOfDay(d = new Date()) {
   const x = new Date(d.getTime() + 330 * 60_000);
@@ -20,7 +21,10 @@ function endOfDay(d = new Date()) {
 @Roles('BROKER_ADMIN', 'BROKER_AGENT')
 @Controller('broker')
 export class InsightsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly analyticsService: AnalyticsService,
+  ) {}
 
   /** Home screen for broker web + app. */
   @Get('dashboard')
@@ -174,78 +178,14 @@ export class InsightsController {
   }
 
   @Get('analytics')
-  async analytics(@CurrentUser() user: RequestUser, @Query() q: { from?: string; to?: string }) {
-    const orgId = requireOrg(user);
-    const to = q.to ? new Date(q.to) : new Date();
-    const from = q.from ? new Date(q.from) : new Date(to.getTime() - 30 * 86400_000);
-    const mineOnly = user.role === 'BROKER_AGENT' ? Prisma.sql`AND "assignedToId" = ${user.id}` : Prisma.empty;
-    const range: Prisma.LeadWhereInput = {
-      organizationId: orgId,
-      createdAt: { gte: from, lte: to },
-      ...(user.role === 'BROKER_AGENT' ? { assignedToId: user.id } : {}),
-    };
+  @Header('Cache-Control', 'private, no-store')
+  analytics(@CurrentUser() user: RequestUser, @Query() q: unknown) {
+    return this.analyticsService.summary(user, q);
+  }
 
-    const [bySource, byStage, daily, responseTime, visits, deals, agents, topListings] = await Promise.all([
-      this.prisma.$queryRaw<{ source: string; total: bigint; won: bigint }[]>`
-        SELECT source, COUNT(*) AS total, COUNT(*) FILTER (WHERE stage = 'WON') AS won FROM "Lead"
-        WHERE "organizationId" = ${orgId} AND "createdAt" BETWEEN ${from} AND ${to} ${mineOnly} GROUP BY source ORDER BY total DESC`,
-      this.prisma.lead.groupBy({ by: ['stage'], where: range, _count: { _all: true } }),
-      this.prisma.$queryRaw<{ day: Date; count: bigint }[]>`
-        SELECT date_trunc('day', "createdAt") AS day, COUNT(*) AS count FROM "Lead"
-        WHERE "organizationId" = ${orgId} AND "createdAt" BETWEEN ${from} AND ${to} ${mineOnly} GROUP BY 1 ORDER BY 1`,
-      this.prisma.$queryRaw<{ avg_min: number | null; median_min: number | null }[]>`
-        SELECT AVG(EXTRACT(EPOCH FROM ("firstResponseAt" - "createdAt")) / 60)::float AS avg_min,
-               percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM ("firstResponseAt" - "createdAt")) / 60)::float AS median_min
-        FROM "Lead" WHERE "organizationId" = ${orgId} AND "firstResponseAt" IS NOT NULL AND "createdAt" BETWEEN ${from} AND ${to} ${mineOnly}`,
-      this.prisma.siteVisit.groupBy({ by: ['status'], where: { organizationId: orgId, scheduledAt: { gte: from, lte: to } }, _count: { _all: true } }),
-      this.prisma.deal.aggregate({
-        where: { organizationId: orgId, status: 'CLOSED', closedAt: { gte: from, lte: to } },
-        _sum: { dealValue: true, commissionAmount: true, commissionReceived: true },
-        _count: true,
-      }),
-      user.role === 'BROKER_AGENT'
-        ? Promise.resolve([])
-        : this.prisma.$queryRaw<{ id: string; name: string; leads: bigint; won: bigint; activities: bigint }[]>`
-            SELECT u.id, u.name,
-              (SELECT COUNT(*) FROM "Lead" l WHERE l."assignedToId" = u.id AND l."createdAt" BETWEEN ${from} AND ${to}) AS leads,
-              (SELECT COUNT(*) FROM "Lead" l WHERE l."assignedToId" = u.id AND l.stage = 'WON' AND l."stageChangedAt" BETWEEN ${from} AND ${to}) AS won,
-              (SELECT COUNT(*) FROM "Activity" a WHERE a."userId" = u.id AND a."createdAt" BETWEEN ${from} AND ${to}) AS activities
-            FROM "User" u WHERE u."organizationId" = ${orgId} AND u.status = 'ACTIVE' ORDER BY won DESC, leads DESC`,
-      this.prisma.listing.findMany({
-        where: { organizationId: orgId, deletedAt: null },
-        orderBy: [{ enquiryCount: 'desc' }, { views: 'desc' }],
-        take: 10,
-        select: { id: true, title: true, slug: true, views: true, enquiryCount: true, shortlistCount: true, status: true },
-      }),
-    ]);
-    const total = byStage.reduce((s, x) => s + x._count._all, 0);
-    const won = byStage.find((s) => s.stage === 'WON')?._count._all ?? 0;
-    return {
-      range: { from, to },
-      totals: {
-        leads: total,
-        won,
-        conversionRate: total ? Math.round((won / total) * 1000) / 10 : 0,
-        avgFirstResponseMin: responseTime[0]?.avg_min ? Math.round(responseTime[0].avg_min) : null,
-        medianFirstResponseMin: responseTime[0]?.median_min ? Math.round(responseTime[0].median_min) : null,
-      },
-      bySource: bySource.map((s) => ({
-        source: s.source,
-        total: Number(s.total),
-        won: Number(s.won),
-        conversion: Number(s.total) ? Math.round((Number(s.won) / Number(s.total)) * 1000) / 10 : 0,
-      })),
-      byStage: byStage.map((s) => ({ stage: s.stage, count: s._count._all })),
-      daily: daily.map((d) => ({ day: d.day, count: Number(d.count) })),
-      visits: visits.map((v) => ({ status: v.status, count: v._count._all })),
-      deals: {
-        count: deals._count,
-        value: deals._sum.dealValue ?? 0,
-        commission: deals._sum.commissionAmount ?? 0,
-        received: deals._sum.commissionReceived ?? 0,
-      },
-      agents: (agents as any[]).map((a) => ({ id: a.id, name: a.name, leads: Number(a.leads), won: Number(a.won), activities: Number(a.activities) })),
-      topListings,
-    };
+  @Get('analytics/records')
+  @Header('Cache-Control', 'private, no-store')
+  analyticsRecords(@CurrentUser() user: RequestUser, @Query() q: unknown) {
+    return this.analyticsService.records(user, q);
   }
 }

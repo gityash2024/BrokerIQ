@@ -90,8 +90,16 @@ export class MailService {
   async sendTemplate(key: string, to: string | string[], vars: Record<string, unknown>) {
     const tpl = await this.prisma.template.findUnique({ where: { key } });
     const def = DEFAULT_TEMPLATES.find((t) => t.key === key);
-    const subject = tpl?.isActive ? tpl.subject : def?.subject;
-    const body = tpl?.isActive ? tpl.body : def?.body;
+    // Recognize only the unchanged old built-in weekly wrapper. Customized
+    // templates remain authoritative; no saved template is rewritten.
+    const originalWeekly =
+      key === 'report.weekly' &&
+      typeof vars.reportTitle === 'string' &&
+      tpl?.subject === '{{orgName}} — हफ़्ते की report: {{leads}} leads, {{deals}} deals' &&
+      tpl.body === '<p>नमस्ते,</p><p>पिछले 7 दिन का हाल:</p>{{summaryHtml}}<p><a href="{{link}}">पूरी analytics देखें →</a></p>';
+    const useSaved = tpl?.isActive && !originalWeekly;
+    const subject = useSaved ? tpl.subject : def?.subject;
+    const body = useSaved ? tpl.body : def?.body;
     if (!body) throw new Error(`Template ${key} not found`);
     const app = await this.settings.getAppConfig();
     const all = { app, ...vars };

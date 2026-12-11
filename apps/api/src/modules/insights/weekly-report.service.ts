@@ -1,13 +1,27 @@
 import { ModulesService } from '../../core/features/modules.service';
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { LEAD_SOURCE_LABELS, formatINR, type LeadSource } from '@brokeriq/shared';
+import {
+  LEAD_SOURCE_LABELS,
+  formatINR,
+  storedRolePermissions,
+  planIncludesModule,
+  ErrorCode,
+  LANGUAGE_CODES,
+  type LanguageCode,
+  type LeadSource,
+} from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { MailService } from '../../core/mail/mail.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { env } from '../../config/env';
+import type { RequestUser } from '../../common/decorators';
+import { AnalyticsService } from './analytics.service';
+import { SubscriptionAccessService } from '../../core/usage/subscription-access.service';
+import { AppException } from '../../common/exceptions';
+import { invoicePdfCopy } from '../invoices/invoice-pdf';
 
 export interface WeeklySummary {
   leads: number;
@@ -31,6 +45,8 @@ export class WeeklyReportService {
     private readonly mail: MailService,
     private readonly settings: SettingsService,
     private readonly wa: WhatsAppService,
+    private readonly analytics: AnalyticsService,
+    private readonly subscriptionAccess: SubscriptionAccessService,
   ) {}
 
   @Cron('0 0 4 * * 1') // Monday 09:30 IST
@@ -44,52 +60,36 @@ export class WeeklyReportService {
     for (const o of orgs) await this.send(o.id).catch((e) => this.logger.warn(`weekly ${o.id}: ${(e as Error).message}`));
   }
 
-  async summary(orgId: string, now = new Date()): Promise<WeeklySummary> {
-    const since = new Date(now.getTime() - 7 * 86400_000);
-    const [leads, visits, deals, top] = await Promise.all([
-      this.prisma.lead.findMany({
-        where: { organizationId: orgId, createdAt: { gte: since }, deletedAt: null },
-        select: { source: true, stage: true, createdAt: true, firstResponseAt: true },
-      }),
-      this.prisma.siteVisit.count({ where: { organizationId: orgId, scheduledAt: { gte: since, lte: now } } }),
-      this.prisma.deal.findMany({ where: { organizationId: orgId, status: 'CLOSED', closedAt: { gte: since } }, select: { commissionAmount: true } }),
-      this.prisma.listing.findFirst({
-        where: { organizationId: orgId, status: 'ACTIVE', deletedAt: null },
-        orderBy: [{ enquiryCount: 'desc' }, { views: 'desc' }],
-        select: { title: true, views: true, enquiryCount: true },
-      }),
-    ]);
-    const map = new Map<string, { source: string; count: number; won: number }>();
-    for (const l of leads) {
-      const r = map.get(l.source) ?? { source: l.source, count: 0, won: 0 };
-      r.count++;
-      if (l.stage === 'WON') r.won++;
-      map.set(l.source, r);
-    }
-    const bySource = [...map.values()].sort((a, b) => b.count - a.count);
-    const mins = leads
-      .filter((l) => l.firstResponseAt)
-      .map((l) => (l.firstResponseAt!.getTime() - l.createdAt.getTime()) / 60_000)
-      .filter((m) => m >= 0)
-      .sort((a, b) => a - b);
-    const best = [...bySource].sort((a, b) => b.won - a.won || b.count - a.count)[0];
+  async summary(orgId: string, now = new Date(), actor?: RequestUser): Promise<WeeklySummary> {
+    const user = actor ?? { id: 'weekly-report', role: 'BROKER_ADMIN' as const, orgId, email: '' };
+    const d = await this.analytics.summary(user, { from: new Date(now.getTime() - 7 * 86_400_000).toISOString(), to: now.toISOString() });
+    const top = d.permissions.inventory
+      ? await this.prisma.listing.findFirst({
+          where: { organizationId: orgId, status: 'ACTIVE', deletedAt: null, ...(user.role === 'BROKER_AGENT' ? { postedById: user.id } : {}) },
+          orderBy: [{ enquiryCount: 'desc' }, { views: 'desc' }, { id: 'asc' }],
+          select: { title: true, refNo: true, views: true, enquiryCount: true },
+        })
+      : null;
+    const best = [...d.bySource].sort((a, b) => b.won - a.won || b.total - a.total)[0];
     return {
-      leads: leads.length,
-      bySource,
-      bestSource: best ? best.source : null,
-      medianResponseMin: mins.length ? Math.round(mins[Math.floor(mins.length / 2)]) : null,
-      visits,
-      deals: deals.length,
-      commission: deals.reduce((s, d) => s + (d.commissionAmount ?? 0), 0),
-      topListing: top ? { title: top.title, views: top.views, enquiries: top.enquiryCount } : null,
+      leads: d.totals.leads,
+      bySource: d.bySource.map((s) => ({ source: s.source, count: s.total, won: s.won })),
+      bestSource: best?.source ?? null,
+      medianResponseMin: d.totals.medianFirstResponseMin,
+      visits: d.visits.reduce((n, v) => n + v.count, 0),
+      deals: d.deals.count,
+      commission: d.deals.commission,
+      topListing: top ? { title: user.role === 'BROKER_AGENT' ? `#${top.refNo}` : top.title, views: top.views, enquiries: top.enquiryCount } : null,
     };
   }
 
-  text(orgName: string, s: WeeklySummary) {
-    const label = (src: string) => LEAD_SOURCE_LABELS[src as LeadSource] ?? src;
+  text(orgName: string, s: WeeklySummary, locale = 'en') {
+    const language = LANGUAGE_CODES.includes(locale as LanguageCode) ? (locale as LanguageCode) : 'en';
+    const t = invoicePdfCopy(language);
+    const label = (src: string) => t(LEAD_SOURCE_LABELS[src as LeadSource] ?? src);
     return [
-      `📊 ${orgName} — पिछले 7 दिन`,
-      `• Leads: ${s.leads}${
+      `📊 ${orgName} — ${t('Last 7 days')}`,
+      `• ${t('Leads')}: ${s.leads}${
         s.bySource.length
           ? ` (${s.bySource
               .slice(0, 4)
@@ -97,51 +97,75 @@ export class WeeklyReportService {
               .join(', ')})`
           : ''
       }`,
-      s.bestSource ? `• सबसे अच्छा source: ${label(s.bestSource)}` : null,
-      `• औसत पहला जवाब: ${s.medianResponseMin == null ? '—' : s.medianResponseMin < 60 ? `${s.medianResponseMin} मिनट` : `${Math.round(s.medianResponseMin / 60)} घंटे`}`,
-      `• Site visits: ${s.visits} · Deals: ${s.deals}${s.commission ? ` · Commission ${formatINR(s.commission)}` : ''}`,
-      s.topListing ? `• Top listing: ${s.topListing.title} (${s.topListing.enquiries} enquiries)` : null,
+      s.bestSource ? `• ${t('Best source')}: ${label(s.bestSource)}` : null,
+      `• ${t('First response (median)')}: ${s.medianResponseMin == null ? '—' : `${s.medianResponseMin} ${t('min')}`}`,
+      `• ${t('Site visits')}: ${s.visits} · ${t('Deals')}: ${s.deals}${s.commission ? ` · ${t('Commission')} ${formatINR(s.commission)}` : ''}`,
+      s.topListing ? `• ${t('Top listings')}: ${s.topListing.title} (${s.topListing.enquiries} ${t('enquiries')})` : null,
     ]
       .filter(Boolean)
       .join('\n');
   }
 
-  async send(orgId: string) {
+  async send(orgId: string, actor?: RequestUser) {
+    const config = await this.settings.getAppConfig();
+    if ((await this.modulePolicy.enabled('billing')) && !config.monetization.freeMode) {
+      const effective = await this.subscriptionAccess.resolve(orgId);
+      if (!planIncludesModule(effective.plan.code, 'reports'))
+        throw new AppException(HttpStatus.PAYMENT_REQUIRED, ErrorCode.PLAN_LIMIT_REACHED, 'This report requires a Pro plan', {
+          module: 'reports',
+          minimumPlan: 'PRO',
+          plan: effective.plan.code,
+          settingsPath: '/broker/billing',
+        });
+    }
     const org = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } });
-    const s = await this.summary(orgId);
-    const text = this.text(org.name, s);
+    const admins = await this.prisma.user.findMany({
+      where: { organizationId: orgId, role: 'BROKER_ADMIN', status: 'ACTIVE', deletedAt: null },
+      select: { id: true, email: true, phone: true, name: true, locale: true, delegatedPermissions: true },
+    });
+    const app = config;
+    const tpl = app.whatsappTemplates?.weeklyReport;
     const link = `${env().PUBLIC_WEB_URL.replace(/\/$/, '')}/broker/analytics`;
-    await this.notifications.notifyOrg(
-      orgId,
-      {
+    // A firm summary is rendered separately for each recipient's current grants.
+    for (const admin of admins) {
+      const rolePermissions = storedRolePermissions('BROKER_ADMIN', admin.delegatedPermissions);
+      if (rolePermissions && !rolePermissions.includes('reports:view')) continue;
+      const user: RequestUser = { id: admin.id, role: 'BROKER_ADMIN', orgId, email: admin.email, rolePermissions };
+      const s = await this.summary(orgId, new Date(), user);
+      const language = LANGUAGE_CODES.includes(admin.locale as LanguageCode) ? (admin.locale as LanguageCode) : 'en';
+      const copy = invoicePdfCopy(language);
+      const text = this.text(org.name, s, language);
+      const reportTitle = `${org.name} — ${copy('Weekly report')}: ${s.leads} ${copy('Leads')}, ${s.deals} ${copy('Deals')}`;
+      await this.notifications.notify(admin.id, {
         kind: 'WEEKLY_REPORT',
-        title: `📊 हफ़्ते की report: ${s.leads} leads, ${s.deals} deals`,
+        title: reportTitle,
         body: text.split('\n').slice(1, 3).join(' '),
         link: '/broker/analytics',
-      },
-      { adminsOnly: true },
-    );
-    const admins = await this.prisma.user.findMany({
-      where: { organizationId: orgId, role: 'BROKER_ADMIN', status: 'ACTIVE' },
-      select: { email: true, phone: true, name: true },
-    });
-    const html = `<pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${text.replace(/</g, '&lt;')}</pre>`;
-    for (const a of admins)
-      await this.mail.trySendTemplate('report.weekly', a.email, { orgName: org.name, leads: s.leads, deals: s.deals, summaryHtml: html, link });
-    const app = await this.settings.getAppConfig();
-    const tpl = app.whatsappTemplates?.weeklyReport;
-    if (tpl) {
-      for (const a of admins.filter((x) => x.phone)) {
+      });
+      const html = `<pre dir="${language === 'ur' ? 'rtl' : 'ltr'}" style="font-family:inherit;white-space:pre-wrap;font-size:14px">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`;
+      await this.mail.trySendTemplate('report.weekly', admin.email, {
+        orgName: org.name,
+        leads: s.leads,
+        deals: s.deals,
+        summaryHtml: html,
+        link,
+        reportTitle,
+        reportPeriod: copy('Last 7 days'),
+        reportLinkLabel: copy('Analytics'),
+      });
+      if (tpl && admin.phone) {
         await this.wa
           .send(
             null,
-            a.phone!,
+            admin.phone,
             { type: 'template', name: tpl, language: app.whatsappTemplates.language || 'hi', params: [org.name, String(s.leads), String(s.deals), link] },
-            { contactName: a.name },
+            { contactName: admin.name },
           )
           .catch((e) => this.logger.warn(`weekly WA ${orgId}: ${(e as Error).message}`));
       }
     }
-    return { text, summary: s };
+    const summary = await this.summary(orgId, new Date(), actor);
+    const actorLocale = admins.find((admin) => admin.id === actor?.id);
+    return { text: this.text(org.name, summary, actorLocale?.locale ?? 'en'), summary };
   }
 }

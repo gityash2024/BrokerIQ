@@ -3,8 +3,8 @@ import { FormDraftNotice } from '@/components/form-draft-notice';
 import { useLang } from '@/lib/lang';
 import { alert, useT } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
-import { router } from 'expo-router';
-import { Alert, Linking, Share, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Linking, Share, View } from 'react-native';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { FileText, Plus, Send, CheckCircle2, Link2, Pencil, Trash2 } from 'lucide-react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
@@ -12,12 +12,12 @@ import { BrokerScreen } from '@/launch/screen';
 import { InvoicePayments } from '@/components/invoice-payments';
 import { CompactActionRail } from '@/components/compact-action-rail';
 import { formatINR, hasDelegatedAccess } from '@brokeriq/shared';
-import { api, API_URL, patch, post } from '@/lib/api';
+import { accountScope, api, API_URL, captureAccountContext, patch, post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError, useApiMutation } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
-import { Badge, Button, Card, Chip, Empty, IconBtn, Input, Loader, Row, Segmented, Sheet, Txt } from '@/ui';
+import { Badge, Button, Card, Chip, Empty, ErrorView, IconBtn, Input, Loader, Row, Segmented, Sheet, Txt } from '@/ui';
 
 const TONE: Record<string, string> = { SENT: '#F59E0B', PAID: '#10B981', CANCELLED: '#94A3B8', DRAFT: '#64748B' };
 
@@ -27,6 +27,27 @@ export default function Invoices() {
   const t = useT();
   const language = useLang((state) => state.lang) ?? 'en';
   const { user, isBrokerAdmin } = useAuth();
+  const scope = accountScope(user ?? undefined);
+  const owner = captureAccountContext();
+  const { record } = useLocalSearchParams<{ record?: string }>();
+  const focusId = typeof record === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(record) ? record : null;
+  const focusKey = focusId ? `${scope}:${focusId}` : null;
+  const [dismissedFocus, setDismissedFocus] = useState<string | null>(null);
+  const focusOpen = !!focusKey && dismissedFocus !== focusKey;
+  const closeFocus = () => {
+    setDismissedFocus(focusKey);
+    router.setParams({ record: undefined });
+  };
+  const focused = useQuery({
+    queryKey: ['invoice-focus', scope, focusId],
+    queryFn: () =>
+      api<{ id: string; number: string; status: string; privacyRestricted?: boolean }>(`/broker/invoices/${encodeURIComponent(focusId!)}`, {
+        ownerContext: owner,
+      }),
+    enabled: focusOpen,
+    staleTime: 0,
+  });
+
   const mayManage = isBrokerAdmin || user?.role === 'SUB_BROKER_ADMIN';
   const canEdit = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'edit');
   const canCancel = mayManage && hasDelegatedAccess(user, 'deals', 'view', 'delete');
@@ -40,17 +61,25 @@ export default function Invoices() {
   const [paidRef, setPaidRef] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const list = useInfiniteQuery({
-    queryKey: ['invoices', status],
+    queryKey: ['invoices', scope, status],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api<{ items: any[]; total: number; pendingTotal: number; totalPages: number }>(
         `/broker/invoices?paginated=true&page=${pageParam}&pageSize=50${status ? `&status=${status}` : ''}`,
+        { ownerContext: owner },
       ),
     getNextPageParam: (last, _pages, current) => (current < last.totalPages ? current + 1 : undefined),
   });
   const invoices = list.data?.pages.flatMap((p) => p.items) ?? [];
   const editing = canEdit && invoices.find(({ id, status }) => id === editingId && (status === 'DRAFT' || status === 'SENT'));
-  const settings = useQuery({ queryKey: ['payment-settings'], queryFn: () => api<any>('/broker/payment-settings') });
+  const settings = useQuery({ queryKey: ['payment-settings', scope], queryFn: () => api<any>('/broker/payment-settings', { ownerContext: owner }) });
+  useEffect(() => {
+    setDismissedFocus(null);
+    setPayments(null);
+    setPaying(null);
+    setEditingId(null);
+    setUpi(false);
+  }, [scope]);
   const paid = useApiMutation((id: string) => patch(`/broker/invoices/${id}`, { status: 'PAID', paidMode, paidRef: paidRef || null }), {
     success: 'Paid mark हुआ',
     invalidate: [['invoices'], ['deals'], ['invoice-payments']],
@@ -234,6 +263,20 @@ export default function Invoices() {
         {list.hasNextPage && <Button title="Load more" loading={list.isFetchingNextPage} onPress={() => list.fetchNextPage()} />}
       </ScrollView>
       <UpiSheet open={upi} data={settings.data} onClose={() => setUpi(false)} />
+      {focusOpen && (focused.isError || !focused.data) && (
+        <Sheet open onClose={closeFocus} title="Invoice">
+          <View style={{ gap: 10 }}>{focused.isError ? <ErrorView error={focused.error} onRetry={() => focused.refetch()} /> : <Loader />}</View>
+        </Sheet>
+      )}
+      {focusOpen && !focused.isError && focused.data && (
+        <InvoicePayments
+          key={`focus:${scope}:${focused.data.id}`}
+          invoice={focused.data}
+          canReport={hasDelegatedAccess(user, 'deals', 'view', 'edit')}
+          canReview={canEdit}
+          close={closeFocus}
+        />
+      )}
       {payments && (
         <InvoicePayments
           key={`${user?.id}:${user?.organization?.id}:${payments.id}`}
