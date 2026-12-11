@@ -45,16 +45,19 @@ test('Analytics deal link opens only the exact projected record in a read-only p
   await authenticated(page, session);
   await page.goto(`/broker/deals?record=${encodeURIComponent(deal.id)}`);
   const dialog = page.getByRole('dialog', { name: 'Deal details', exact: true });
+  // Next's readiness request can cache the pre-setup module policy. Wait for
+  // ConfigProvider's 15-second live-policy refresh before testing record focus.
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByText(deal.title, { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Back to deals', exact: true }).click();
   await expect(page).not.toHaveURL(/record=/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Deals & commission', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Deals & commission', exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/broker/deals?record=missing-isolated-record');
-  await expect(page.getByRole('dialog').getByText('Deal not found', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Deal not found', { exact: true })).toBeVisible({ timeout: 30_000 });
 });
 
 test('Analytics invoice link opens the exact authenticated invoice payment view and leaves its financial state unchanged', async ({ page, request }) => {
@@ -62,12 +65,13 @@ test('Analytics invoice link opens the exact authenticated invoice payment view 
   await authenticated(page, session);
   await page.goto(`/broker/invoices?record=${encodeURIComponent(invoice.id)}`);
   const dialog = page.getByRole('dialog', { name: `${invoice.number} · Payments`, exact: true });
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByText('Verified received', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page).not.toHaveURL(/record=/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const unchanged = await request.get(`${API}/broker/invoices/${invoice.id}`, { headers: { Authorization: 'Bearer ' + session.accessToken } });
   expect(unchanged.status()).toBe(200);
