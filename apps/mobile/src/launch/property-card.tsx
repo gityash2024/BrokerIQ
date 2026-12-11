@@ -133,8 +133,8 @@ export function PropertyCard({
             <Txt v="title" numberOfLines={1}>
               {inventoryTitle(item)}
             </Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
-              <Txt v="h3" style={{ lineHeight: 25, includeFontPadding: true, paddingVertical: 1, flexShrink: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+              <Txt v="h3" style={{ lineHeight: 25, includeFontPadding: true, paddingVertical: 1, maxWidth: '100%' }}>
                 {price}
               </Txt>
               {item.purpose === 'RENT' && item.monthlyRent != null ? (

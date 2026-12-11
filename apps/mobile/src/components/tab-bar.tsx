@@ -156,7 +156,9 @@ export function TabBar({ state, descriptors, navigation, badges = {} }: any) {
                   fontWeight: '500',
                   letterSpacing: 0,
                 }}
-                numberOfLines={2}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {options.title}
               </Txt>

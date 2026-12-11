@@ -113,9 +113,9 @@ export default function Today() {
                   >
                     {kycStatus === 'PENDING' ? <Clock size={20} color="#fff" /> : <ShieldAlert size={20} color="#fff" />}
                   </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Txt v="title" style={{ fontWeight: '600' }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                      <Txt v="title" style={{ fontWeight: '600', maxWidth: '100%' }}>
                         Agent KYC Verification
                       </Txt>
                       <View
@@ -123,6 +123,8 @@ export default function Today() {
                           paddingHorizontal: 8,
                           paddingVertical: 2,
                           borderRadius: 10,
+                          maxWidth: '100%',
+                          alignSelf: 'flex-start',
                           backgroundColor:
                             kycStatus === 'PENDING' ? 'rgba(59,130,246,0.15)' : kycStatus === 'REJECTED' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
                         }}
