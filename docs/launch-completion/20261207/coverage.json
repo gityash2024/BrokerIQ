@@ -1471,6 +1471,20 @@
       "verification": "modules/analytics-reports-verification.json",
       "fullProductAccepted": false,
       "moduleReleaseCycleComplete": true
+    },
+    {
+      "module": "Inventory sharing, partial saves & mobile alerts",
+      "moduleKey": "inventory_client_addons",
+      "status": "DEPLOYED_BUILD138",
+      "testedCommit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+      "deployedCommit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+      "publishedAt": "2026-12-11T16:36:07.691Z",
+      "androidBuild": 138,
+      "version": "2.3.97",
+      "webMobileAvailability": "VERIFIED_RELEASED_WEB_API_SIGNED_ANDROID_AND_PUBLIC_LANDING",
+      "verification": "modules/client-addons-verification.json",
+      "fullProductAccepted": false,
+      "moduleReleaseCycleComplete": true
     }
   ],
   "sharingLocalization": {
@@ -1583,21 +1597,22 @@
     }
   },
   "activeRelease": {
-    "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
-    "androidBuild": 137,
-    "version": "2.3.96",
-    "publishedAt": "2026-12-11T08:48:24.645Z",
+    "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+    "androidBuild": 138,
+    "version": "2.3.97",
+    "publishedAt": "2026-12-11T16:36:07.691Z",
     "environment": "EXISTING_STAGING_DOMAINS",
     "fullProductAccepted": false,
-    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports"],
-    "finalLandingAndHistoryRender": "PUBLIC_WEB_MOBILE_LANDING_AND_HISTORY_VERIFIED",
+    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons"],
+    "finalLandingAndHistoryRender": "PUBLIC_WEB_API_ANDROID_LANDING_AND_HISTORY_VERIFIED",
     "moduleReleaseCycleComplete": true
   },
   "nextWork": {
-    "key": "client-addons-20261211",
-    "state": "QUEUED_NEXT_RELEASE_BEFORE_OWNERS",
-    "reference": "CLIENT-ADDONS-20261211.md",
-    "thenModule": "owners",
-    "selectedSound": "USER_PROVIDED_SOUND_SELECTED"
+    "key": "owners",
+    "state": "NEXT_MODULE_AUDIT",
+    "reference": "modules/owners-leases.md",
+    "previousModule": "client-addons-20261211",
+    "previousModuleDeployedBuild": 138,
+    "selectedSound": "USER_PROVIDED_SOUND_DEPLOYED138"
   }
 }

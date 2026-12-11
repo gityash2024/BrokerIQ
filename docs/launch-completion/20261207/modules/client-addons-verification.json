@@ -1,11 +1,11 @@
 {
   "module": "client_inventory_media_partial_save_notifications",
-  "deployed": false,
-  "productionBuild": 137,
+  "deployed": true,
+  "productionBuild": 138,
   "candidateVersion": "2.3.97",
   "candidateAndroidBuild": 138,
   "wholeProductAccepted": false,
-  "uiApproval": "USER_APPROVED_SHOWN_WEB_LAYOUTS_NATIVE_EVIDENCE_PENDING",
+  "uiApproval": "USER_APPROVED_SHOWN_LAYOUTS_AND_AUTHORIZED_VERIFIED_BUILD138_DEPLOYMENT",
   "automated": {
     "sharedPassed": 243,
     "apiUnitSuitesPassed": 60,
@@ -30,9 +30,98 @@
     "authoritativeActionsRemainStrict": true,
     "defaultNotificationChannelReset": false,
     "selectedSoundChanged": false,
-    "providerTestSent": false
+    "providerTestSent": true,
+    "providerTestScope": "One controlled Expo/FCM notification to the owned temporary Android emulator; receipt ok; no customer messaging"
   },
-  "nativeArtifact": {
+  "pending": [
+    "Physical Android/customer account and draft acceptance; not claimed by emulator upgrade",
+    "Remaining master-plan role/screen/hardware/provider acceptance and100-session two-hour soak"
+  ],
+  "applicationCommit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+  "ci": {
+    "runId": 48818971505,
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/48818971505",
+    "state": "success",
+    "apiRegressionPassed": 1278,
+    "apiConditionalSkipped": 43,
+    "brokerFirstPassed": 148,
+    "invitationAcceptancePassed": 25,
+    "nativePassed": 423,
+    "browserPassed": 55,
+    "browserSkipped": 1,
+    "previousSuccessfulRunId": 48766598249
+  },
+  "manualBrowser": {
+    "agentHalfBeforeReviewMediaHidden": true,
+    "agentApprovedPhotoRendered": true,
+    "agentApprovedVideoPlayed": true,
+    "ownerContactAndHouseHidden": true,
+    "testedWidths": [320, 390, 1440],
+    "darkMode": true,
+    "rootTextScale": 1.25,
+    "urduRenderBounds": true,
+    "longPriceUnclipped": true,
+    "nativeAcceptance": "PRIVATE_QA_UI_AND_OS_CHECKS_PLUS_OFFICIAL_SIGNED_EMULATOR_UPGRADE_NOT_PHYSICAL"
+  },
+  "approval": {
+    "userMessage": "done verified",
+    "recordedAt": "2026-12-11T12:20:12.800Z",
+    "nativeRenderVerified": true,
+    "physicalDeviceVerified": false
+  },
+  "compiledCandidate": {
+    "result": "CLIENT_ADDONS_CANDIDATE_SMOKE_PASSED",
+    "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+    "actualHttpRequests": 100,
+    "jobsDisabled": true,
+    "existingFlowsPreserved": ["invitations", "billing", "deals", "invoices", "analytics", "reports"],
+    "newChecks": [
+      "partial save and invalid values",
+      "approved Full/Half media and byte ranges",
+      "session-bound notification thumbnails",
+      "revoked grant denies old thumbnail and media"
+    ],
+    "actualBrowserWidths": [390, 1440],
+    "compiledPropertyAndFinancialFocusPassed": true,
+    "liveCustomerRecordsMutated": false,
+    "providerSent": false
+  },
+  "backup": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "snapshotStartedAt": "2026-12-11T16:20:26.967Z",
+    "tables": 136,
+    "mediaFiles": 4794,
+    "mediaBytes": 3308828659,
+    "privateKycDocuments": 50,
+    "encryptedOffHost": true,
+    "freshDumpSha256": "b8eb85c7a3fb21a21c10289f036dd7a961362acae0bc69986a62850ca9029bc2"
+  },
+  "serverMaintenance": {
+    "generatedAndroidCacheTargets": 24,
+    "androidReclaimedBytes": 3512279040,
+    "coldWebBuildTargets": 6,
+    "webReclaimedBytes": 777998336,
+    "currentRollbackSourcesDependenciesDatabasesUploadsBackupsPreserved": true,
+    "runningProcessesAndContainersUnchanged": true,
+    "scope": "Scoped cleanup measurements; later authorized release replaced only BrokerIQ API/Web processes.",
+    "postReleaseUnusedDuplicateBuilderApkBytes": 191850188,
+    "currentPublicCanonicalAndRollbackArtifactsPreserved": true,
+    "nativeBuildCachesAndDependenciesKeptForNextModule": true
+  },
+  "videoRuntimeFix": {
+    "cause": "The existing LGPL FFmpeg runtime lacks libx264, which the established Half-video sanitizer requires.",
+    "status": "VERIFIED_AND_ATOMICALLY_ACTIVATED",
+    "sourceUrl": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-gpl-9.1.tar.xz",
+    "sourceSha256": "5f0ee55e020e5dcefe44215957bd1d05502f98e82a01bd82d0d7de04420ff238",
+    "oldRuntimeRetained": true,
+    "originalMediaChanged": false,
+    "h264AndAacPreserved": true,
+    "decodedBothTracks": true,
+    "durationPreserved": true,
+    "privateMetadataRemoved": true,
+    "actualCompiledHalfApprovalRangesAndRevocationPassed": true
+  },
+  "previousSignedArtifact": {
     "signed138Verified": true,
     "actualNextCandidateRenderVerified": false,
     "soundRawAssetPubliclyCommitted": false,
@@ -50,89 +139,91 @@
     "soundVerification": "EXACT_SELECTED_BYTES_FROM_COMPILED_RESOURCE_TABLE",
     "verifierSha256": "4f272d2dce50b59153f63425b13cb29dd8c64282b4c0df6cf81f8ec817082e6c"
   },
-  "pending": [
-    "Actual native screenshots, font scaling, dark mode and RTL review",
-    "Signed137\u2192138 installed upgrade, accounts/drafts and cold launch checks",
-    "Applicable OS/device push image and sound acceptance",
-    "Final pinned activation and truthful Web/mobile landing updates"
-  ],
-  "applicationCommit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
-  "ci": {
-    "runId": 48766598249,
-    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/48766598249",
-    "state": "success",
-    "apiRegressionPassed": 1278,
-    "apiConditionalSkipped": 43,
-    "brokerFirstPassed": 148,
-    "invitationAcceptancePassed": 25,
-    "nativePassed": 423,
-    "browserPassed": 55,
-    "browserSkipped": 1
-  },
-  "manualBrowser": {
-    "agentHalfBeforeReviewMediaHidden": true,
-    "agentApprovedPhotoRendered": true,
-    "agentApprovedVideoPlayed": true,
-    "ownerContactAndHouseHidden": true,
-    "testedWidths": [320, 390, 1440],
+  "nativeArtifact": {
+    "signed138Verified": true,
+    "finalPin": "5ecf648df4cb56122c2c232639f9e884861777fe",
+    "actualUiSourceRendered": true,
+    "captureRuntimeIsPrivateQa": true,
+    "captureNativeRuntimeBaseCommit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
+    "viewportsDp": [320, 360, 600],
+    "fontScale": 1.3,
+    "hotFontChangeRemeasured": true,
     "darkMode": true,
-    "rootTextScale": 1.25,
-    "urduRenderBounds": true,
-    "longPriceUnclipped": true,
-    "nativeAcceptance": false
+    "urduRenderAndRtl": true,
+    "physicalAcceptance": false,
+    "soundRawAssetPubliclyCommitted": false,
+    "apkSha256": "dd81ac8b1a58fda8e1cf883fbe7c077bf506254c9a82142989033895e975ec38",
+    "bytes": 191850188,
+    "nativeLibrariesChecked": 62,
+    "alignmentPassed": true,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
+    "notificationSound": {
+      "resource": "brokeriq_property_access",
+      "path": "res/Pn.wav",
+      "sha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5"
+    },
+    "officialSignedEmulatorUpgrade": "SIGNED_EMULATOR_IN_PLACE_UPGRADE_VERIFIED",
+    "uidDataDirAndFirstInstallPreserved": true,
+    "officialColdRenderVerified": true,
+    "guestStartupLanguagePreserved": true,
+    "authenticatedSignedAccountDraftAcceptance": false
   },
-  "approval": {
-    "userMessage": "done verified",
-    "recordedAt": "2026-12-11T12:20:12.800Z",
-    "nativeRenderVerified": false,
-    "physicalDeviceVerified": false
+  "nativeOsVerification": {
+    "realExpoFcmReceipt": "ok",
+    "authorizedImageShown": true,
+    "customPropertyAccessChannelUsed": true,
+    "selectedSoundDecodedDurationMs": 2156,
+    "selectedSoundPlaybackStarted": true,
+    "channelBypassDnd": false,
+    "missingImageTextFallback": true,
+    "notificationTapResolvedAuthorizedRecord": true,
+    "preferencesPersistAfterColdRestart": true,
+    "privateQaCaptureRuntime": true,
+    "physicalDevice": false
   },
-  "compiledCandidate": {
-    "result": "CLIENT_ADDONS_CANDIDATE_SMOKE_PASSED",
-    "commit": "b44b81de11ed22d5416a3a83a866bfbbaf323f95",
-    "actualHttpRequests": 100,
-    "jobsDisabled": true,
-    "existingFlowsPreserved": ["invitations", "billing", "deals", "invoices", "analytics", "reports"],
-    "newChecks": [
-      "partial save and invalid values",
-      "approved Full/Half media and byte ranges",
-      "session-bound notification thumbnails",
-      "revoked grant denies old thumbnail and media"
-    ],
-    "actualBrowserWidths": [390, 1440],
-    "compiledPropertyAndFinancialFocusPassed": true,
-    "liveCustomerRecordsMutated": false,
-    "providerSent": false
+  "nativeFlowVerification": {
+    "partialSaveEditAndContinuePersisted": true,
+    "agentHalfPrivateFieldsHidden": true,
+    "adminApprovedPhotoFullscreen": true,
+    "adminApprovedVideoDecodedAndPlayed": true,
+    "compactActionDestinationsVerified": true,
+    "scrollJumpVisibleDuringScroll": true,
+    "scrollJumpAutoHidesAfterIdle": true,
+    "authenticatedDraftRecoveredAfterPrivateUiUpdate": true,
+    "authenticatedSigned137To138DraftAcceptance": false
   },
-  "backup": {
-    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
-    "snapshotStartedAt": "2026-12-11T12:17:28.017Z",
-    "tables": 136,
-    "mediaFiles": 4776,
-    "mediaBytes": 3306025455,
-    "privateKycDocuments": 50,
-    "encryptedOffHost": true,
-    "freshDumpSha256": "f90cda264ea213aa4a48722050151e944ccd8e90552f3c85c4232f0f57a42bbc"
+  "macMaintenance": {
+    "onlyGeneratedBuildCachesAndVerifiedArchivedOldArtifactsRemoved": true,
+    "installedDependenciesAndSourcePreserved": true,
+    "originalAvdUserdataPreserved": true,
+    "originalAvdBytes": 6662848512,
+    "nativeVerificationUsedTemporaryRamAvd": true,
+    "globalSystemCachesAndOtherProductsUntouched": true,
+    "temporaryRamAvdClosedAndDetached": true,
+    "ownedQaApiStopped": true,
+    "qaPushRegistrationRemoved": true,
+    "otherConnectedDevicesUntouched": true,
+    "protectedOriginalSourceFilesRechecked": 33
   },
-  "serverMaintenance": {
-    "generatedAndroidCacheTargets": 24,
-    "androidReclaimedBytes": 3512279040,
-    "coldWebBuildTargets": 6,
-    "webReclaimedBytes": 777998336,
-    "currentRollbackSourcesDependenciesDatabasesUploadsBackupsPreserved": true,
-    "runningProcessesAndContainersUnchanged": true
-  },
-  "videoRuntimeFix": {
-    "cause": "The existing LGPL FFmpeg runtime lacks libx264, which the established Half-video sanitizer requires.",
-    "status": "VERIFIED_AND_ATOMICALLY_ACTIVATED",
-    "sourceUrl": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-gpl-9.1.tar.xz",
-    "sourceSha256": "5f0ee55e020e5dcefe44215957bd1d05502f98e82a01bd82d0d7de04420ff238",
-    "oldRuntimeRetained": true,
-    "originalMediaChanged": false,
-    "h264AndAacPreserved": true,
-    "decodedBothTracks": true,
-    "durationPreserved": true,
-    "privateMetadataRemoved": true,
-    "actualCompiledHalfApprovalRangesAndRevocationPassed": true
+  "publishedAt": "2026-12-11T16:36:07.691Z",
+  "deployedCommit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+  "publicRelease": {
+    "result": "PUBLIC_WEB_API_ANDROID_LANDING_AND_HISTORY_VERIFIED",
+    "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+    "version": "2.3.97",
+    "androidBuild": 138,
+    "publishedAt": "2026-12-11T16:36:07.691Z",
+    "latestAndMinimumVersion": {
+      "latest": "2.3.97",
+      "minimum": "2.3.0"
+    },
+    "emailOtpStillRequired": true,
+    "publicApkFullChecksumVerified": true,
+    "historicalDownloadBuilds": [134, 135, 136, 137, 138],
+    "moduleHistoryKeys": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons"],
+    "landingAndUpdatesWidths": [390, 1440],
+    "pageErrors": [],
+    "neighborPidsAndSavedBootEntriesPreserved": true,
+    "strictRuntimeSourceMatches": true
   }
 }

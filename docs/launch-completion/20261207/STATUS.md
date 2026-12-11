@@ -1,8 +1,22 @@
 # BrokerIQ completion progress
 
-Updated 11 December 2026 — Analytics & Reports is deployed as Build137 on the existing connected domains. Exact public Web/API/APK identities and final public desktop/mobile landing/history visual checks passed. This is module-by-module progress, not whole-product or physical-device completion.
+Updated 11 December 2026 — Inventory sharing, partial saves and mobile alerts are deployed as Build138 on the existing connected domains. Exact public Web/API/APK identities and final public desktop/mobile landing/history visual checks passed. This is module-by-module progress, not whole-product or physical-device completion.
 
-## Active release — Analytics & Reports Build137
+## Active release — client add-ons Build138
+
+Released11December2026 at22:06IST (`2026-12-11T16:36:07.691Z`). Web/API/Android source `5ecf648df4cb56122c2c232639f9e884861777fe`, version **v2.3.97 / Build138**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.97-build138.apk).
+
+- Compact property actions/prices, media/lift/tenant highlights, permission-aware Inbox sharing, valid partial-save confirmation and idle scroll controls are released. Android includes the selected access-alert sound and authorized image previews; existing device mute/DND preferences are respected.
+- Exact-pin [CI48818971505](https://github.com/gityash2024/BrokerIQ/actions/runs/48818971505) passed: shared243, APIunit627, PostgreSQL1278/43conditional skips, Broker-first148+25, native423, browser55/one conditional skip, workspace typechecks/builds and protection/storage checks. Final compiled candidate passed100 actual isolated HTTP requests and actual390/1440px property, Analytics/Reports and financial-record actions.
+- Actual private-QA native source renders passed320/360/600dp,130% text/hot font changes, dark mode, Urdu/RTL, approved Agent Half photo/video playback, partial saves, draft recovery and idle scroll controls. A real Expo/FCM notification reached only the owned temporary emulator (receipt `ok`), showed its authorized image, used the selected sound channel and opened the correct record. This does not claim physical-phone acceptance.
+- Official signed137→138 emulator upgrade preserved UID, first-install identity, dataDir and guest startup language; cold launch/render passed without app crash. Expected certificate,62native libraries/16KB alignment, secure Activities, required permissions and exact sound bytes passed. APK191850188bytes, SHA256 `dd81ac8b1a58fda8e1cf883fbe7c077bf506254c9a82142989033895e975ec38`.
+- Fresh encrypted off-host snapshot/scratch restore verified136tables,4794media files/3308828659bytes and50private KYC documents. No migration/production seed/restore occurred. Auth, minVersion2.3.0, grants, existing data and neighboring services/saved boot entries were preserved. Only BrokerIQ API/Web were switched to the tested source.
+- Public Web/API/APK source and full download checksum match. Home/updates actual renders passed390/1440px, with no page errors/overflow. Four previous module entries remain unchanged; new add-ons are the fifth. All134–138APK links return200, including the restored historical134 artifact.
+- Mac cleanup removed only reviewed generated outputs/download caches and verified archived older builds. Original source/dependency metadata and original AVD userdata remain intact. The disposable RAM AVD and owned QA API are closed; other connected devices were untouched.
+
+Verification: [sanitized release evidence](modules/client-addons-verification.json). Physical customer accounts/drafts, remaining hardware/provider/product coverage and the100-session two-hour soak remain open. Next module: **Owners & leases**, through the same review/test/signed-release cycle.
+
+## Previous release — Analytics & Reports Build137
 
 Released11December2026 at14:18IST (`2026-12-11T08:48:24.645Z`). Web/API/Android source `4e05413bafc89ab6303c3ace739949dad7419e7d`, version **v2.3.96 / Build137**. [Web](https://brokeriq.mymultimeds.com), [API health](https://brokeriqapi.mymultimeds.com/api/health), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.96-build137.apk).
 
@@ -64,17 +78,10 @@ After each verified module release, inspect server usage and dependencies, remov
 Cleanup completed2026-12-09T05:27:15Z:22 generated Android build directories removed after dependency checks;4524617728bytes (4.21GiB) reclaimed;22748823552bytes (21.19GiB) free. All5 PM2 processes,16 containers and33 running system services retained their identities/state. Current/rollback APK checksums were preserved, and strict public Web/API/APK verification passed again after cleanup. No database/upload/source/backup was deleted.
 
 
-### Client add-ons candidate — not deployed
+### Preserved findings from pre-activation verification
 
-Inventory/media highlights, valid partial-save confirmation, Agent-approved media playback/ranges, compact property actions, idle scroll controls and recipient-scoped Android image/custom-sound notifications are implemented in the working candidate. [Verification progress](modules/client-addons-verification.json) records243 shared tests,627 API unit tests,423 native tests,10 new PostgreSQL checks and6 actual browser checks. Pinned application revision `b44b81de11ed22d5416a3a83a866bfbbaf323f95` has passed full CI and private signed138 verification, including the exact selected sound bytes. Actual Agent Web photo/video rendering and playback also passed. Native candidate renders/device acceptance and user UI approval remain open; no Build138 landing/deployment claim has been made.
+Earlier138 candidates were held until actual native checks exposed and corrected the narrow action-tile stretch, font-change text measurement and KYC status wrapping. Final source5ecf648df4cb passed the release checks above; earlier candidate APKs are historical evidence, not published releases.
 
+The existing LGPL FFmpeg runtime lackedlibx264, so reviewed Half-video sanitization could fail. A checksum-pinned GPL runtime was exercised through the actual compiled sanitizer and atomically activated; H.264/AAC decoding, duration, private-metadata removal, unchanged originals and revoked-media denial passed. The prior runtime remains available for rollback. [Runtime identity and maintenance details](modules/client-addons-verification.json).
 
-### Build138 follow-up verification and server maintenance
-
-The user approved the shown layouts ("done verified"). That approval does not manufacture missing native/device evidence. The exact compiled candidate passed100 isolated HTTP checks spanning the previous modules plus new partial saves, approved Half video ranges and session-bound/revocable notification images. Actual compiled Web property actions passed390/1440px; Reports/Analytics and existing financial record-focus also passed. Fresh encrypted off-host backup restored136 tables,4776 media files (3306025455bytes) and50 private KYC documents into scratch PostgreSQL with no application started.
-
-A real server configuration defect was found and fixed: the old FFmpeg LGPL build has no `libx264`, so the established Half-video sanitizer could not re-encode reviewed videos. A pinned GPL runtime was checksum-verified, exercised through the actual compiled sanitizer with synthetic video+audio, then atomically activated. H.264/AAC decoding, duration, metadata removal, unchanged original bytes and grant revocation passed. The previous runtime remains available for rollback. No app process or customer record was changed for this runtime verification.
-
-Only generated outputs were removed:24 Android build/C++ caches reclaimed3512279040bytes and6 inactive Web `.next` trees reclaimed777998336bytes (total4290277376bytes). Current137, rollback136, candidate138, published APK hashes, source/runtime dependencies, databases/uploads/backups and running PM2/container identities were preserved.
-
-**Build138 is not deployed.** Native candidate renders/installed upgrade and applicable notification OS/device acceptance remain open. The Mac still has less than5GB free and the emulator refuses to launch; server cleanup is independent of local device storage. Do not update public release identity/history to138 before the applicable gate is completed.
+Scoped server cleanup removed24 generated Android cache trees and6 inactive Web build trees (4290277376bytes), preserving source, installed dependencies, data, current/rollback artifacts and neighboring services. Mac cleanup archived old builds/download caches only after checksum verification; the original AVD was preserved and a disposable RAM AVD enabled native verification. Fresh backups are encrypted off-host and actually restored into scratch PostgreSQL before activation.

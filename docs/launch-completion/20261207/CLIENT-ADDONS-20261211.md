@@ -1,6 +1,6 @@
 # 11 December 2026 — client-reported Inventory, media and partial-save add-ons
 
-**Status: implementation and verification in progress; not deployed.** Analytics & Reports Build137 and its final public Web/mobile landing/history checks are complete. Complete these client-reported additions next, before moving to Owners & Leases/the next master-plan module. They are additions to the approved master plan, with the same actual Web/native review and explicit UI approval before deployment. No whole-product or deployment acceptance is claimed here.
+**Status: released as v2.3.97 / Build138 on11December2026 at22:06IST.** Final source `5ecf648df4cb56122c2c232639f9e884861777fe` passed the required release checks; Web/API/signed Android and public desktop/mobile landing/history are verified. The requirements and historical progress below remain an audit trail. Physical-phone and whole-product acceptance are separate; next module is Owners & leases.
 
 ## Observed local video evidence
 
@@ -36,7 +36,7 @@ Original video, extracted frames, any local audio transcript and customer-specif
 
 ## D. Rich mobile push previews and property-access notification sound — next release add-on
 
-**User addition, 11 December: queued for the next release after the completed Analytics Build137 milestone. Sound selection is `USER_PROVIDED_SOUND_SELECTED`: the user supplied their own WAV instead of selecting any generated preview.** Preview generation is review material only; it does not change a live channel, notification or installed-app setting.
+**User addition,11December: released in Build138 after the completed Analytics Build137 milestone. Sound selection is `USER_PROVIDED_SOUND_DEPLOYED138`: the user supplied their own WAV instead of selecting any generated preview.** Preview generation is review material only; it does not change a live channel, notification or installed-app setting.
 
 - Add a WhatsApp-style rich **image preview where the platform supports it** to applicable mobile notifications, using an actual permitted image/thumbnail. Keep existing title/body privacy, grouped history, priority, deduplication, preferences and the same notification destination/action. Unsupported devices, absent media, permission failure and unavailable previews fall back to the existing readable text notification; do not suppress the event or invent an image.
 - Resolve images for the specific recipient/account/firm and current effective property grant. Half recipients receive only Admin privacy-approved media. An active timed Sector Full can change effective access until expiry/revoke; after it ends, only the still-valid underlying grant applies. Never use unrestricted raw property media merely because it exists or because an Agent is assigned.
@@ -47,7 +47,7 @@ Original video, extracted frames, any local audio transcript and customer-specif
 
 ### Selected user-provided sound
 
-**Status: `USER_PROVIDED_SOUND_SELECTED`.** The selected source is `mixkit-software-interface-remove-2576.wav`, supplied by the user. An unchanged, hash-verified copy is preserved as a private ignored local build/review input. It is **not** included in the public source repository, current Build137 or any live notification channel.
+**Status: `USER_PROVIDED_SOUND_DEPLOYED138`.** The selected source is `mixkit-software-interface-remove-2576.wav`, supplied by the user. An unchanged, hash-verified copy is preserved as a private ignored local build/review input. The raw WAV is **not** in the public source repository. Its exact bytes are bundled in signed Build138 and used by the property-access channel on capable updated Android clients. Build137 retains its older behavior.
 
 - Identity: SHA256 `708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5`; 380300 bytes.
 - Observed format: PCM16 little-endian WAV, 44100 Hz, stereo, 2.155646 seconds. The user's supplied file supersedes the earlier generated-preview duration choices; it has not been trimmed, normalized, re-encoded or replaced.
@@ -78,7 +78,7 @@ The user's three additional property-screen references are private UI evidence; 
 6. Present actual Web/native screenshots and verification results for the user's review; deploy only the approved pinned revision after its applicable CI, signed APK, regression and safe-release checks. Then update genuine Web/mobile landing/download availability and proceed to the next module.
 
 
-## Verification progress — 11 December 2026
+## Historical pre-activation verification progress — 11 December 2026
 
 - Shared tests:243 passed, including all13 language copies and actual projected media facts. All workspace typechecks passed.
 - Native regression:74 suites /423 tests passed. This is automated regression evidence, not physical-device acceptance.
@@ -98,4 +98,11 @@ The user's "done verified" records approval of the shown Web layout. The exact c
 
 Server verification uncovered a real missing-encoder defect: the installed LGPL FFmpeg binary excludes `libx264`, required by the existing Half-video sanitizer. The pinned [FFmpeg GPL runtime](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-gpl-9.1.tar.xz), SHA256 `5f0ee55e020e5dcefe44215957bd1d05502f98e82a01bd82d0d7de04420ff238`, passed the actual compiled sanitizer before atomic runtime activation. Synthetic H.264/AAC video+audio decoded, duration and original bytes were preserved, private metadata was removed, and reviewed media/range/revoke HTTP checks passed. The old runtime is retained. The standalone `ops/verify-property-video-runtime.cjs` check can detect this configuration problem before a later release without customer data or provider calls.
 
-Server cleanup reclaimed4290277376bytes from24 generated Android caches and6 inactive Web build trees, preserving all running processes/containers and current/rollback/candidate APK checksums. This does not resolve the separate Mac emulator disk check. Native screenshots/installed upgrade and applicable image/sound OS acceptance remain pending, so no138 deployment or landing-history publication is claimed.
+Server cleanup reclaimed4290277376bytes from24 generated Android caches and6 inactive Web build trees, preserving all running processes/containers and current/rollback/candidate APK checksums. This does not resolve the separate Mac emulator disk check. At that historical checkpoint native/screenshots and OS checks were pending and publication was held. They subsequently passed within the emulator/private-QA scope recorded in the released section below; physical-phone acceptance remains separate.
+
+
+## Released Build138 —11December2026
+
+Final tested/deployed application source `5ecf648df4cb56122c2c232639f9e884861777fe`, v2.3.97 / Build138, published22:06IST. Exact-pin CI,100 compiled isolated HTTP requests, actual Web/property/financial routes, private-QA native source renders/OS image-sound delivery and the official signed137→138 emulator upgrade passed. Public Web/API/APK identities and byte checksum match; desktop/mobile Home and release history show138 while all previous module entries and134–137downloads remain available. See [final sanitized evidence](modules/client-addons-verification.json) for scope and open physical/product-wide gates.
+
+The user-authorized Mac/server maintenance preserved source, dependencies, current/rollback artifacts and data. The original AVD was not booted or altered for this verification; a new disposable RAM AVD was used and detached after completion. No customer messaging or production fixture seeding was performed. Next module is Owners & leases.
