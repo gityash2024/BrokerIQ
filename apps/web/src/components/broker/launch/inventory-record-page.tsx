@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Navigation } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   hasDelegatedAccess,
@@ -262,11 +262,17 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
             ))}
           {item && mode === 'detail' && (
             <div className="min-w-0 space-y-3">
-              <div className="grid grid-cols-2 items-start gap-2 lg:grid-cols-3" aria-label="Property actions">
+              <div className="grid grid-cols-2 items-start gap-2 lg:grid-cols-5" aria-label="Property actions">
                 <InventoryDetailAccess key={`access:${item.id}`} item={item} compact />
                 {!!item.sector && <SectorDelegation sector={item.sector} />}
                 <InventoryHalfMedia item={item} compact />
                 {item.detailAccessMode !== 'HALF' && <PropertyOwnerPanel key={item.id} item={item} compact />}
+                <a
+                  href="#property-navigation"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold shadow-sm"
+                >
+                  <Navigation className="size-4 shrink-0" aria-hidden /> Navigation
+                </a>
               </div>
               <InventoryDetails
                 item={item}

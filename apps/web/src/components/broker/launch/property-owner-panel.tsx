@@ -21,7 +21,7 @@ export function PropertyOwnerPanel({ item, compact = false }: { item: LedgerItem
   if (!allowed || item.deletedAt || item.detailAccessMode === 'HALF') return null;
   return (
     <>
-      <Button variant="secondary" className="min-h-11 justify-start" aria-label="Owner management" onClick={() => setOpen(true)}>
+      <Button variant="secondary" className="min-h-11 justify-start" style={{ minHeight: 44 }} aria-label="Owner management" onClick={() => setOpen(true)}>
         <House className="size-4 shrink-0" aria-hidden />
         Owner
       </Button>

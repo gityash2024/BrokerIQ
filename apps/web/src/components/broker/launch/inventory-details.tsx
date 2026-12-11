@@ -67,9 +67,6 @@ export function InventoryDetails({
           </p>
           <p className="mt-2 text-sm text-muted">{inventoryTitle(item)}</p>
           <InventoryHighlights item={item} />
-          <a href="#property-navigation" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-600">
-            <Navigation className="size-4" /> Navigation
-          </a>
         </section>
         <section id="property-navigation" aria-labelledby="navigation-heading" className="scroll-mt-24 rounded-2xl border border-line bg-surface p-4">
           <h3 id="navigation-heading" className="mb-2 font-semibold">

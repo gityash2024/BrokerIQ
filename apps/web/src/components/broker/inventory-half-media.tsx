@@ -125,7 +125,7 @@ function HalfMediaReview({ item, userId, workspaceId, compact }: { item: LedgerI
       <Button
         type="button"
         variant="secondary"
-        className="min-h-11 justify-start"
+        className={`min-h-11 justify-start ${compact ? 'w-full' : ''}`}
         style={{ minHeight: 44 }}
         aria-label="Review Half-access media"
         onClick={begin}
