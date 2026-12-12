@@ -13,7 +13,7 @@ function fixture() {
     csv: jest.fn().mockResolvedValue({ name: 'deals.csv', body: 'exported' }),
     pdf: jest.fn().mockResolvedValue(Buffer.from('%PDF')),
   };
-  const controller = new GrowthController(prisma as any, audit as any, null as any, null as any, null as any, reports as any, null as any);
+  const controller = new GrowthController(prisma as any, audit as any, null as any, null as any, null as any, reports as any, null as any, null as any);
   const res = { setHeader: jest.fn(), send: jest.fn().mockImplementation((value) => value) };
   const token = async () => (await controller.downloadLink(user, { format: 'csv', type: 'deals' })).url.split('/').at(-1)!;
   return { controller, prisma, audit, reports, res, token };

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, ForbiddenException, NotFoundException, Param, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -8,6 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { requireOrg } from '../../common/utils';
+import { OwnersService } from '../owners/owners.service';
 import { RentService } from './rent.service';
 import { InspectionService } from './inspection.service';
 import { EsignService } from './esign.service';
@@ -37,6 +38,7 @@ export class RentalsController {
     private readonly esign: EsignService,
     private readonly fair: FairRentService,
     private readonly shortlist: ShortlistService,
+    private readonly owners: OwnersService,
   ) {}
 
   // ------------------------------------------------------------------ owner payment details
@@ -47,6 +49,9 @@ export class RentalsController {
     @Param('id') id: string,
     @Body(new ZodPipe(ownerPaymentSchema)) body: z.infer<typeof ownerPaymentSchema>,
   ) {
+    await this.owners.authorizeOwner(requireOrg(user), id, user);
+    if (user.role !== 'BROKER_ADMIN' || user.delegatedActor || user.rolePermissions)
+      throw new ForbiddenException('Owner payment details require full Broker Admin access');
     const o = await this.prisma.owner.findFirst({ where: { id, organizationId: requireOrg(user) } });
     if (!o) throw new NotFoundException('Owner नहीं मिला');
     return this.prisma.owner.update({
@@ -63,28 +68,34 @@ export class RentalsController {
   @Feature('rent_tracker')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('broker/tenancies/:id/rent')
-  ledger(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+  async ledger(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.rent.ledger(requireOrg(user), id);
   }
 
   @Feature('rent_tracker')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Patch('broker/tenancies/:id/rent')
-  rentSettings(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(tenancyRentSchema)) body: z.infer<typeof tenancyRentSchema>) {
+  async rentSettings(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(tenancyRentSchema)) body: z.infer<typeof tenancyRentSchema>) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.rent.settings(requireOrg(user), id, body);
   }
 
   @Feature('rent_tracker')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('broker/tenancies/:id/rent-payments')
-  markPaid(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(rentPaymentSchema)) body: z.infer<typeof rentPaymentSchema>) {
+  async markPaid(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(rentPaymentSchema)) body: z.infer<typeof rentPaymentSchema>) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.rent.markPaid(requireOrg(user), user.id, id, body);
   }
 
   @Feature('rent_tracker')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Delete('broker/rent-payments/:id')
-  removePayment(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+  async removePayment(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    const payment = await this.prisma.rentPayment.findFirst({ where: { id, organizationId: requireOrg(user) }, select: { tenancyId: true } });
+    if (!payment) throw new NotFoundException('Payment not found');
+    await this.owners.authorizeTenancy(requireOrg(user), payment.tenancyId, user);
     return this.rent.removePayment(requireOrg(user), id);
   }
 
@@ -105,14 +116,16 @@ export class RentalsController {
   @Feature('inspections')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('broker/tenancies/:id/inspections')
-  inspectionsList(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+  async inspectionsList(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.inspections.list(requireOrg(user), id);
   }
 
   @Feature('inspections')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Put('broker/tenancies/:id/inspections')
-  inspectionSave(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(inspectionSchema)) body: InspectionInput) {
+  async inspectionSave(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(inspectionSchema)) body: InspectionInput) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.inspections.save(requireOrg(user), user.id, id, body);
   }
 

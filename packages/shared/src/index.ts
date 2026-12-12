@@ -100,3 +100,5 @@ export * from './analytics';
 export * from './inventory-completeness';
 
 export * from './notification-push';
+
+export * from './owners-leases';

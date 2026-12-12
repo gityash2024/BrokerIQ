@@ -14,6 +14,7 @@ import { PhotoBrandingService } from '../media/photo-branding.service';
 import { SocialService } from './social.service';
 import { ComparisonService } from './comparison.service';
 import { ReportsService, type ReportKind } from './reports.service';
+import { OwnersService } from '../owners/owners.service';
 import { OwnerReportService } from './owner-report.service';
 import { invoicePdfLanguage } from '../invoices/invoice-pdf';
 
@@ -58,6 +59,7 @@ export class GrowthController {
     private readonly comparisons: ComparisonService,
     private readonly reports: ReportsService,
     private readonly owners: OwnerReportService,
+    private readonly ownerScope: OwnersService,
   ) {}
 
   // ------------------------------------------------------------------ branding & social
@@ -269,21 +271,27 @@ export class GrowthController {
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('broker/owners/:id/report-link')
-  ownerLink(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+  async ownerLink(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    const owner = await this.ownerScope.get(requireOrg(user), id, user);
+    if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
     return this.owners.createLink(requireOrg(user), id);
   }
 
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Delete('broker/owners/:id/report-link')
-  ownerRevoke(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+  async ownerRevoke(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    const owner = await this.ownerScope.get(requireOrg(user), id, user);
+    if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
     return this.owners.revoke(requireOrg(user), id);
   }
 
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Put('broker/owners/:id/weekly-report')
-  ownerWeekly(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(weeklySchema)) body: z.infer<typeof weeklySchema>) {
+  async ownerWeekly(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(weeklySchema)) body: z.infer<typeof weeklySchema>) {
+    const owner = await this.ownerScope.get(requireOrg(user), id, user);
+    if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
     return this.owners.setWeekly(requireOrg(user), id, body.on);
   }
 

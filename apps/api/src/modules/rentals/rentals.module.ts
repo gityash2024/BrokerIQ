@@ -1,3 +1,4 @@
+import { OwnersModule } from '../owners/owners.module';
 import { Module } from '@nestjs/common';
 import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { CommunityModule } from '../community/community.module';
@@ -10,7 +11,7 @@ import { ShortlistService } from './shortlist.service';
 
 /** Tenant & owner tools (v4). */
 @Module({
-  imports: [WhatsAppModule, CommunityModule],
+  imports: [WhatsAppModule, CommunityModule, OwnersModule],
   controllers: [RentalsController],
   providers: [RentService, InspectionService, EsignService, FairRentService, ShortlistService],
 })

@@ -171,7 +171,7 @@ function ScopedVisitPropertyPicker({
       {list.isError ? (
         <ApiErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : (
-        <div className="max-h-52 overflow-y-auto rounded-xl border border-line">
+        <div className="max-h-56 overflow-y-auto rounded-xl border border-line">
           {list.data?.pages
             .flatMap((page) => page.items)
             .filter((item) => !excluded.includes(item.id))
@@ -183,7 +183,7 @@ function ScopedVisitPropertyPicker({
                 aria-checked={multiple ? chosen.has(item.id) : undefined}
                 aria-disabled={multiple && !eligible(item)}
                 onClick={() => toggle(item)}
-                className="block w-full border-b border-line p-3 text-left hover:bg-surface-2"
+                className="block w-full border-b border-line px-3 py-2.5 text-left hover:bg-surface-2"
               >
                 <p className="text-sm font-semibold">
                   {multiple ? (chosen.has(item.id) ? '☑ ' : '☐ ') : ''}

@@ -185,6 +185,7 @@ export class ModuleGuard implements CanActivate {
         this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]) ||
         /^\/auth(?:\/|$)/.test(path) ||
         /^\/owner\/properties(?:\/|$)/.test(path) ||
+        (/^\/owner\/leases(?:\/|$)/.test(path) && (await this.modules.enabled('owners'))) ||
         /^\/media\/property-video(?:\/|$)/.test(path) ||
         (path === '/me/uploads/sign' && req.method === 'POST' && req.body?.kind === 'listing')
       )

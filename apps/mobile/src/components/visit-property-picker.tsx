@@ -146,7 +146,7 @@ export function VisitPropertyPicker({
               loading={selectingAll}
               disabled={selectingAll}
               onPress={() => void selectAll()}
-              style={{ flexGrow: 1, flexBasis: '60%' }}
+              style={{ maxWidth: '78%' }}
             />
             <Button
               size="sm"
@@ -166,7 +166,7 @@ export function VisitPropertyPicker({
       {list.isError ? (
         <ErrorView error={list.error} />
       ) : (
-        <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }}>
+        <ScrollView nestedScrollEnabled style={{ maxHeight: 170 }}>
           {list.data?.pages
             .flatMap((page) => page.items)
             .filter((item) => !excluded.includes(item.id) && !inventoryAccessNeedsRefresh(item, accessNow))
@@ -176,7 +176,7 @@ export function VisitPropertyPicker({
                 accessibilityRole={multiple ? 'checkbox' : 'button'}
                 accessibilityState={multiple ? { checked: chosen.has(item.id), disabled: !eligible(item) } : undefined}
                 onPress={() => toggle(item)}
-                style={{ padding: 12, borderBottomWidth: 1, borderColor: c.line }}
+                style={{ paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderColor: c.line }}
               >
                 <Txt v="bodyStrong">
                   {multiple ? (chosen.has(item.id) ? '☑ ' : '☐ ') : ''}

@@ -1,6 +1,19 @@
 # Owners & leases — next module
 
-Status: **initial source inventory started after verified Build138 deployment**. No new Owners release, render/action acceptance or physical-device acceptance is claimed.
+Status: **Owners & Leases implementation and review evidence prepared after verified Build138 deployment**. Deployment remains gated on the final pinned release checks.
+
+## Client follow-up UI requirements for the next release
+
+The 12 December client recording shows the mobile Inbox property-sharing sheet on a 384×850 Android screen. The following release requirements are recorded against this module.
+
+- Keep the share sheet at the available mobile height so the preview and send actions remain reachable.
+- Keep the property picker list compact with a bounded scroll region. Selection controls must not expand into oversized rows.
+- Keep Select all, Filters and Clear selection compact and on the same control line when space permits.
+- Preserve selected properties while the user searches, filters or loads another page.
+- Keep property highlights such as media, lift and tenant type readable inside each row.
+- Keep the existing access checks, preview generation, draft flow and send flow unchanged.
+
+The follow-up voice note was transcribed locally with low confidence. It was treated as reinforcement of this property-sharing issue and was not used to infer a separate business rule.
 
 Existing surfaces to reuse and preserve:
 

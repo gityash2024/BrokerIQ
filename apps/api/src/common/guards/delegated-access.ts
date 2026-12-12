@@ -107,6 +107,10 @@ export function delegatedEndpoint(
   if (module === 'leads' && method === 'POST' && /\/(activities|ai)$/.test(path)) return { module, actions: ['edit'] };
   if (path === '/broker-requirements/:id/convert' && method === 'POST') return { module, actions: ['edit'] };
   if (/^\/(leads|broker-requirements)\/:id\/matches$/.test(path) && method === 'GET') return { module: 'leads', actions: ['view'] };
+  if (method === 'POST' && ['/broker/owners/:id/listings/:listingid', '/broker/owners/:id/inventory/:inventoryid'].includes(path))
+    return { module: 'owners', actions: ['view', 'edit'] };
+  if (path === '/broker/tenancies/:id/operations' && method === 'POST') return { module: 'owners', actions: ['view', 'edit'] };
+  if (path === '/broker/tenancies/:id/operations/:operationid' && method === 'PATCH') return { module: 'owners', actions: ['view', 'edit'] };
   if (path === '/broker/tenancies/:id' && method === 'PATCH' && body?.status === 'ENDED')
     return { module: 'owners', actions: Object.keys(body).some((key) => key !== 'status') ? ['view', 'edit', 'delete'] : ['view', 'delete'] };
   if (path === '/broker/invoices/:id' && method === 'PATCH' && body?.status === 'CANCELLED')

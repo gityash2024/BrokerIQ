@@ -43,12 +43,11 @@ export class RentService {
     return t;
   }
 
-  /** Finds the tenant's BrokerIQ account by phone or email so the lease shows up in "मेरा किराया". */
+  /** Auto-link only verified email ownership; profile phone alone cannot claim a lease. */
   private async matchTenant(phone?: string | null, email?: string | null) {
     const ors: Prisma.UserWhereInput[] = [];
-    if (email) ors.push({ email: email.toLowerCase() });
-    const p = phone ? normalizeIndianPhone(phone) : null;
-    if (p) ors.push({ phone: p }, { phone: p.slice(-10) });
+    if (email) ors.push({ email: email.toLowerCase(), emailVerified: true });
+    // A profile phone is not proof of ownership. Keep explicit links; only verified email may auto-match.
     if (!ors.length) return null;
     const u = await this.prisma.user.findFirst({ where: { OR: ors, status: 'ACTIVE', deletedAt: null }, select: { id: true } });
     return u?.id ?? null;
@@ -65,7 +64,10 @@ export class RentService {
         rentDueDay: input.rentDueDay === undefined ? t.rentDueDay : input.rentDueDay,
         tenantEmail,
         tenantPhone,
-        tenantUserId: (await this.matchTenant(tenantPhone, tenantEmail)) ?? t.tenantUserId,
+        tenantUserId:
+          tenantPhone === t.tenantPhone && tenantEmail === t.tenantEmail
+            ? (t.tenantUserId ?? (await this.matchTenant(tenantPhone, tenantEmail)))
+            : await this.matchTenant(tenantPhone, tenantEmail),
       },
     });
   }
@@ -178,17 +180,18 @@ export class RentService {
 
   // ------------------------------------------------------------------ tenant: "मेरा किराया"
   async mine(userId: string) {
-    const me = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true, email: true } });
+    const me = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true, email: true, emailVerified: true } });
     const phone = me.phone ? normalizeIndianPhone(me.phone) : null;
     const tenancies = await this.prisma.tenancy.findMany({
       where: {
         status: 'ACTIVE',
-        OR: [{ tenantUserId: userId }, ...(phone ? [{ tenantPhone: phone }] : []), { tenantEmail: me.email.toLowerCase() }],
+        OR: [{ tenantUserId: userId }, ...(me.emailVerified ? [{ tenantUserId: null, tenantEmail: me.email.toLowerCase() }] : [])],
       },
       include: {
         rentPayments: { orderBy: { month: 'desc' }, take: 24 },
         owner: { select: { name: true, upiId: true } },
         listing: { select: { title: true, slug: true, coverUrl: true } },
+        inventory: { select: { propertyCode: true, sector: true, unitLabel: true } },
         organization: { select: { name: true, phone: true, whatsapp: true, upiId: true, upiName: true } },
       },
     });
@@ -206,6 +209,7 @@ export class RentService {
         startDate: t.startDate,
         endDate: t.endDate,
         listing: t.listing,
+        inventory: t.inventory,
         broker: { name: t.organization.name, phone: t.organization.whatsapp ?? t.organization.phone },
         owner: t.owner ? { name: t.owner.name } : null,
         currentMonth: month,

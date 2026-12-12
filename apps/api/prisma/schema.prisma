@@ -2137,38 +2137,46 @@ model Owner {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  listings     Listing[]
-  tenancies    Tenancy[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  listings       Listing[]
+  tenancies      Tenancy[]
+  inventoryItems InventoryItem[]
 
   @@unique([organizationId, phone])
 }
 
 /// A lease the firm closed — drives renewal / re-rent reminders before it ends.
 model Tenancy {
-  id             String        @id @default(cuid())
-  organizationId String
-  listingId      String?
-  ownerId        String?
-  dealId         String?
-  tenantName     String
-  tenantPhone    String?
-  rent           Float
-  startDate      DateTime
-  endDate        DateTime
-  status         TenancyStatus @default(ACTIVE)
-  remindersSent  Int[]
-  notes          String?
+  /// Immutable property privacy scope survives lease relinking.
+  privacyInventoryIds String[]      @default([])
+  /// Direct private inventory link; legacy published listing links remain valid.
+  inventoryId         String?
+  terms               Json?
+  operations          Json?
+  id                  String        @id @default(cuid())
+  organizationId      String
+  listingId           String?
+  ownerId             String?
+  dealId              String?
+  tenantName          String
+  tenantPhone         String?
+  rent                Float
+  startDate           DateTime
+  endDate             DateTime
+  status              TenancyStatus @default(ACTIVE)
+  remindersSent       Int[]
+  notes               String?
   /// Day of month rent is due (1–28); null = no rent reminders
-  rentDueDay     Int?
-  tenantEmail    String?
+  rentDueDay          Int?
+  tenantEmail         String?
   /// Tenant's BrokerIQ account (matched by phone/email) — shows up in "मेरा किराया"
-  tenantUserId   String?
+  tenantUserId        String?
   /// Rent reminders already sent, e.g. "2026-10:pre", "2026-10:due"
-  rentReminders  String[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  rentReminders       String[]
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
 
+  inventory    InventoryItem?      @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   listing      Listing?            @relation(fields: [listingId], references: [id], onDelete: SetNull)
   owner        Owner?              @relation(fields: [ownerId], references: [id], onDelete: SetNull)
@@ -2177,6 +2185,7 @@ model Tenancy {
   inspections  TenancyInspection[]
 
   @@index([organizationId, status, endDate])
+  @@index([organizationId, inventoryId, status])
   @@index([tenantUserId])
 }
 
@@ -2712,6 +2721,10 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
+  /// Firm Owner CRM association, separate from the authenticated owner account.
+  ownerRecordId        String?
+  ownerRecord          Owner?               @relation(fields: [ownerRecordId], references: [id], onDelete: SetNull)
+  tenancies            Tenancy[]
   deals                Deal[]
   privacyRevision      Int                  @default(1)
   halfMedia            InventoryHalfMedia[]
@@ -2800,6 +2813,7 @@ model InventoryItem {
   @@unique([organizationId, clientMutationId])
   @@index([organizationId, assignedToId])
   @@index([organizationId, ownerUserId])
+  @@index([organizationId, ownerRecordId])
   @@index([organizationId, availability])
   @@index([organizationId, sourceType])
   @@index([organizationId, status])

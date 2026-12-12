@@ -202,7 +202,14 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     ['/broker/analytics', '/broker/reports'],
     ['/broker/analytics', '/broker/reports', '/broker/weekly-report', '/broker/rank'],
   ),
-  future('owners', 'Owners & leases', ['/broker/owners', '/owners'], ['/owners', '/leases', '/broker/owners', '/broker/tenancies', '/broker/rent-payments']),
+  core(
+    'owners',
+    'Owners & leases',
+    'Owner contacts, private properties, leases and rental operations',
+    '/broker/owners',
+    ['/broker/owners', '/owners'],
+    ['/owners', '/leases', '/owner/leases', '/broker/owners', '/broker/tenancies', '/broker/rent-payments'],
+  ),
   {
     ...future('assistant', 'AI assistant', ['/assistant'], ['/assistant']),
     description: 'Role-scoped workspace search and confirmed actions',

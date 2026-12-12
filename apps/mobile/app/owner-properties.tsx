@@ -1,3 +1,4 @@
+import { OwnerLeases } from '@/components/owners/owner-leases';
 import { JumpFlatList } from '@/components/list-jump';
 import { NativeConnectProfile } from '@/launch/connect-profile';
 import { useRef, useState } from 'react';
@@ -10,12 +11,13 @@ import { ownerReportInputSchema, readableValue, type OwnerProperty } from '@brok
 import { api, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
-import { Badge, Button, Card, ErrorView, Header, IconBtn, Input, Loader, Row, Screen, Sheet, Txt } from '@/ui';
+import { Badge, Button, Card, ErrorView, Header, IconBtn, Input, Loader, Row, Screen, Segmented, Sheet, Txt } from '@/ui';
 import { ChoiceField } from '@/launch/form';
 import { PropertyDateField } from '@/launch/property-date-field';
 
 export default function OwnerProperties() {
   const { user, ready, logout } = useAuth();
+  const [workspace, setWorkspace] = useState<'properties' | 'leases'>('properties');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
@@ -43,21 +45,35 @@ export default function OwnerProperties() {
           </IconBtn>
         }
       />
-      <Row gap={8} style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
-        <Input
-          accessibilityLabel="Property ID"
-          placeholder="Search Property ID"
-          value={search}
-          maxLength={32}
-          containerStyle={{ flex: 1 }}
-          onChangeText={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+      <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
+        <Segmented
+          value={workspace}
+          onChange={setWorkspace}
+          options={[
+            { value: 'properties', label: 'Properties' },
+            { value: 'leases', label: 'Leases & requests' },
+          ]}
         />
-        <Button title="Add property" size="sm" onPress={() => router.push('/owner-property-edit' as never)} />
-      </Row>
-      {list.error ? (
+      </View>
+      {workspace === 'properties' && (
+        <Row gap={8} style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
+          <Input
+            accessibilityLabel="Property ID"
+            placeholder="Search Property ID"
+            value={search}
+            maxLength={32}
+            containerStyle={{ flex: 1 }}
+            onChangeText={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+          />
+          <Button title="Add property" size="sm" onPress={() => router.push('/owner-property-edit' as never)} />
+        </Row>
+      )}
+      {workspace === 'leases' ? (
+        <OwnerLeases key={user.id + ':' + user.organization?.id} />
+      ) : list.error ? (
         <ErrorView error={list.error} onRetry={() => list.refetch()} />
       ) : list.isPending ? (
         <Loader />

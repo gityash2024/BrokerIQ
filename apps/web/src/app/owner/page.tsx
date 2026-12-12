@@ -1,5 +1,7 @@
 'use client';
 import { WorkspaceProductTour } from '@/components/panel/product-tour';
+import { OwnerLeases } from '@/components/broker/owner-leases';
+import { Segmented } from '@/components/ui/tabs';
 import { DateInput } from '@/components/ui/date-input';
 
 import { hasPreviousPage, pushRouteView, useRouteState } from '@/lib/navigation';
@@ -38,6 +40,7 @@ export default function OwnerPage() {
 const choices = ['AVAILABLE', 'UPCOMING', 'RENTED', 'UNAVAILABLE'] as const;
 function OwnerProperties() {
   const { user, logout } = useAuth();
+  const [workspace, setWorkspace] = useState<'properties' | 'leases'>('properties');
   const [page, setPage] = useRouteState('owner.page', 1);
   const [search, setSearch] = useRouteState('owner.search', '');
   const [editor, setEditor] = useRouteState<string | null>('owner.editor', null);
@@ -81,6 +84,17 @@ function OwnerProperties() {
           </div>
         </div>
         {editor === null && (
+          <Segmented
+            size="sm"
+            value={workspace}
+            onChange={setWorkspace}
+            options={[
+              { value: 'properties', label: 'Properties' },
+              { value: 'leases', label: 'Leases & requests' },
+            ]}
+          />
+        )}
+        {editor === null && workspace === 'properties' && (
           <div className="owner-search-toolbar">
             <Search className="size-4 text-muted" />
             <input
@@ -108,6 +122,8 @@ function OwnerProperties() {
               void list.refetch();
             }}
           />
+        ) : workspace === 'leases' ? (
+          <OwnerLeases key={user?.id + ':' + user?.organization?.id} />
         ) : list.error ? (
           <ApiErrorState error={list.error} onRetry={() => list.refetch()} />
         ) : list.isPending ? (

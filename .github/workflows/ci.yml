@@ -79,7 +79,7 @@ jobs:
             test/deal-documents.e2e-spec.ts test/deals-integrity.e2e-spec.ts \
             test/reports-launch.e2e-spec.ts test/analytics-data.e2e-spec.ts \
             test/inventory-media-access-client.e2e-spec.ts test/inventory-partial-save.e2e-spec.ts \
-            test/notification-images.e2e-spec.ts
+            test/notification-images.e2e-spec.ts test/owners-leases.e2e-spec.ts
           pnpm --filter @brokeriq/api test:e2e --runTestsByPath \
             test/broker-firm-invites.e2e-spec.ts test/broker-invite-signup.e2e-spec.ts
       - name: Web private storage and ownership contracts (Node; not browser acceptance)
