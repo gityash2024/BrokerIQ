@@ -39,4 +39,3 @@ ALTER TABLE "InventoryClientLinkItem" ADD CONSTRAINT "InventoryClientLinkItem_li
 
 -- AddForeignKey
 ALTER TABLE "InventoryClientLinkItem" ADD CONSTRAINT "InventoryClientLinkItem_inventoryId_fkey" FOREIGN KEY ("inventoryId") REFERENCES "InventoryItem"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-

@@ -337,7 +337,15 @@ export class InventoryClientLinksService {
     const stillApproved = await this.db.inventoryHalfMedia.findFirst({
       where: { id: approval.id, revokedAt: null, privacyRevision: approval.privacyRevision },
     });
-    if (!stillApproved) throw new NotFoundException('Media unavailable');
+    const sourceStillCurrent = await this.db.inventoryItem.count({
+      where: {
+        id: approval.inventoryId,
+        deletedAt: null,
+        privacyRevision: approval.privacyRevision,
+        ...(approval.kind === 'PHOTO' ? { photoUrls: { has: approval.sourceUrl } } : { videoUrls: { has: approval.sourceUrl } }),
+      },
+    });
+    if (!stillApproved || !sourceStillCurrent) throw new NotFoundException('Media unavailable');
     return data;
   }
 }

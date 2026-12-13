@@ -1,6 +1,6 @@
 # Marketplace Extensions — next module audit
 
-Status: **implementation in progress on a separate branch; not deployed or approved for release**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
+Status: **implementation and scoped local verification complete; actual Web/native screenshots ready for approval; final CI/release checks pending; not deployed**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
 
 ## Master-plan contract
 
@@ -30,7 +30,7 @@ This is a new, independent link, not a replacement for existing single-property 
 - Only privacy-reviewed photo/video renditions may cross this public boundary. Require Admin review for other media; never infer that a Full Agent grant permits public disclosure of originals.
 - Explicit copy/share popup, no automatic message or client enquiry. Recheck creator, firm, current permission, grant expiry and approved rendition revision on reads and media requests. Token/metadata payloads must not leak hidden fields.
 
-These choices were explicitly confirmed in this chat. Implementation, actual Web/native review and its release cycle remain pending.
+These choices were explicitly confirmed in this chat. The implementation and actual Web/native captures below follow them; explicit UI approval and the final release cycle remain pending.
 
 ## Existing-flow baseline and first integrity fixes
 
@@ -38,8 +38,22 @@ A new local isolated PostgreSQL database applied the existing migration set and 
 
 Three additional scenarios failed against the existing source: six retries of Save produced count6 for one saved relation; stale ACTIVE public rows could bypass a withdrawn private origin in saved/compare/shortlist/matches; unpublished/deleted homes could be saved. These failures are retained as evidence.
 
-The next-module source now uses the same live-public eligibility predicate across those projections and recent views, keeps underlying saved history, rejects new saves for ineligible records, locks one listing while updating the saved relation/count atomically, and rejects public shortlist reads when its owner is deleted/disabled. Concurrent shortlist creation uses the existing unique-user upsert, preserving the existing token. Existing access/review/publication/module policies remain intact; no schema change or production backfill was made for these fixes.
+The next-module source now uses the same live-public eligibility predicate across those projections and recent views, keeps underlying saved history, rejects new saves for ineligible records, locks one listing while updating the saved relation/count atomically, and rejects public shortlist reads when its owner is deleted/disabled. Concurrent shortlist creation serializes the existing unique-user upsert with a per-user transaction advisory lock, preserving the existing token. The earlier upsert-only attempt raced on Linux CI and is retained as failed evidence. Existing access/review/publication/module policies remain intact; no schema change or production backfill was made for these fixes.
 
 Regression exercises concurrent save/remove, token reuse, withdrawn exclusion, restoration of retained saved history, foreign-user requirement denials and deleted owner/token boundaries. API typecheck and formatting pass; ESLint has0errors with existing warnings retained. These changes remain next-module work and are not included in the live142pin.
 
 Continue existing Web/native discovery/maps, post-property/review, enquiries/saved searches/requirements/visits journeys, implement the new confirmed client link, then capture actual screenshots and obtain approval. Full45-module/32-contract/89-reference acceptance remains open.
+
+## Selected-Inventory client link implemented and locally verified
+
+Private Web `/broker/inventory/client-links` and native `/inventory-client-links` retain the existing compact Inventory picker and selected properties. Inventory tools and the Inbox picker provide entry points. Explicit preview refreshes each property revision; Create is retry-idempotent. No message is sent automatically. Four media modes, default7days (editable1–30), up to20properties, copy/share/open and audited early revoke are available. Native uses the OS share action only after an explicit tap. Existing Inbox drafts, formats and single-property links stay intact.
+
+Public `/client-properties/[token]` renders an allowlisted safe caption/facts and only current frozen privacy-reviewed media. Owner/contact/exact address/unit/free text, grades, tenant suitability and dates remain internal. Current creator/firm/module/assignment/delegated/grant scope is rechecked on reads and media, including changes during media reads. Prices/details remain current; unavailable properties disappear. Public responses/media prohibit storage/referrers/indexing, and an open page refreshes on focus/visibility and every30seconds. Production Next response headers remain a final release verification item.
+
+The schema adds only two tables and their indexes/foreign keys. No existing production table, policy or record is changed in this review stage. Existing `marketplace`/`compare_shortlist` coming-soon policies remain unchanged; new private Inventory links use the owning Inventory view policy.
+
+Local checks passed: shared256; native456/80suites; six owning API suites65; separate Broker-first permission suites40; focused Gmail/media/eligibility/link suites24; final media-race recheck6; new client-link browser tests3 at320/390/1440; retained sharing/grade/assigned-Agent browser checks5; all three typechecks; formatting and0ESLint errors (existing warnings retained). Full local suite intermittently failed Gmail authorization4checks despite1321passes/43conditional skips; the focused recheck passed. Do not describe that local full run as passed. Final exact-source CI is required.
+
+Actual isolated Web review covers select/review/create/copy/public approved-image loading/manage at1440/390, plus12existing customer route renders at those widths. Actual native review covers selection, two-property preview/create, explicit copy action, options, manage and confirmed revoke at360dp, with320dp/font1.3 bounded checks. It uses the existing QA debug APK with current Metro source, not a newly signed release or a physical phone. Device font/resolution were restored. Test-only labelled media is confined to isolated storage.
+
+[Verification and screenshots](../evidence/marketplace-extensions/verification.json). UI approval, complete final-pin CI, signed release/upgrade, migration recovery, backup/server checks and the landing/download update are pending; live Build142 is unchanged. This scoped module does not close the full45-module/32-contract/89-reference acceptance ledger.

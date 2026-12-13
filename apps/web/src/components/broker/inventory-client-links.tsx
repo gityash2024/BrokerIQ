@@ -207,7 +207,8 @@ function ScopedClientLinks() {
                       </details>
                     )}
                     <p className="mt-2 text-xs text-muted">
-                      {property.photoCount} reviewed photos · {property.videoCount} reviewed videos
+                      {property.photoCount} reviewed {property.photoCount === 1 ? 'photo' : 'photos'} · {property.videoCount} reviewed{' '}
+                      {property.videoCount === 1 ? 'video' : 'videos'}
                     </p>
                   </article>
                 ))}

@@ -332,7 +332,8 @@ function ClientPreviewProperty({ property }: { property: ClientLinkProperty }) {
         {property.caption}
       </Txt>
       <Txt v="caption" color="muted">
-        {property.photoCount} reviewed photos · {property.videoCount} reviewed videos
+        {property.photoCount} reviewed {property.photoCount === 1 ? 'photo' : 'photos'} · {property.videoCount} reviewed{' '}
+        {property.videoCount === 1 ? 'video' : 'videos'}
       </Txt>
       {!!property.facts.length && (
         <>

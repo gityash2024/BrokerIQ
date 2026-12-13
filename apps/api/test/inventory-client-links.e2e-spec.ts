@@ -8,6 +8,7 @@ import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { LocalStorageService } from '../src/core/media/local-storage.service';
+import { InventoryHalfMediaService } from '../src/modules/inventory/inventory-half-media.service';
 
 /** Isolated fixtures only; never run against connected business records. */
 describe('Selected Inventory client links (real PostgreSQL)', () => {
@@ -49,7 +50,7 @@ describe('Selected Inventory client links (real PostgreSQL)', () => {
         bhk: 2,
         photoUrls: [],
         videoUrls: [],
-        details: { propertyGrade: 'A+', allowedTenants: 'Family', lift: true },
+        details: { propertyGrade: 'A+—Ultra Luxury', tenantType: 'FAMILY', tenantTypes: ['FAMILY'], lift: true },
       },
     });
   const input = (rows: { id: string; revision: number }[], extra: object = {}) => ({
@@ -296,6 +297,20 @@ describe('Selected Inventory client links (real PostgreSQL)', () => {
       .expect(200)
       .expect('Content-Type', /image\/webp/)
       .expect('Cache-Control', 'private, no-store');
+    // Re-review may invalidate an approval while its frozen bytes are being read.
+    const media = app.get(InventoryHalfMediaService),
+      read = media.readReviewedRendition.bind(media);
+    const pendingRead = jest.spyOn(media, 'readReviewedRendition').mockImplementationOnce(async (...args) => {
+      const bytes = await read(...args);
+      await db.inventoryItem.update({ where: { id: item.id }, data: { privacyRevision: { increment: 1 } } });
+      return bytes;
+    });
+    try {
+      await req().get(path).expect(404);
+    } finally {
+      pendingRead.mockRestore();
+      await db.inventoryItem.update({ where: { id: item.id }, data: { privacyRevision: item.privacyRevision } });
+    }
     await req().get(path.replace('.webp', '.mp4')).expect(404);
     const unrelated = await create([await property()]);
     await req().get(path.replace(link.id, unrelated.id)).expect(404);
