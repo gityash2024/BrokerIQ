@@ -1,4 +1,4 @@
-import { PUBLIC_LISTING_ORIGIN } from './public-listing-scope';
+import { PUBLIC_LISTING_ORIGIN, SHAREABLE_LISTING } from './public-listing-scope';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type Listing } from '@prisma/client';
 import {
@@ -754,21 +754,24 @@ export class ListingsService {
 
   // ------------------------------------------------------------------ saved / recent
   async toggleSave(listingId: string, userId: string, save: boolean) {
-    const exists = await this.prisma.listing.findUnique({ where: { id: listingId }, select: { id: true } });
-    if (!exists) throw new NotFoundException();
-    if (save) {
-      const created = await this.prisma.savedListing.upsert({ where: { userId_listingId: { userId, listingId } }, create: { userId, listingId }, update: {} });
-      await this.prisma.listing.update({ where: { id: listingId }, data: { shortlistCount: { increment: 1 } } }).catch(() => undefined);
-      return { saved: true, at: created.createdAt };
-    }
-    const del = await this.prisma.savedListing.deleteMany({ where: { userId, listingId } });
-    if (del.count) await this.prisma.listing.update({ where: { id: listingId }, data: { shortlistCount: { decrement: 1 } } }).catch(() => undefined);
-    return { saved: false };
+    return this.prisma.$transaction(async (tx) => {
+      // Serialize retries for this home; keep the relation and displayed count atomic.
+      await tx.$queryRaw`SELECT id FROM "Listing" WHERE id=${listingId} FOR UPDATE`;
+      const exists = await tx.listing.findFirst({ where: { id: listingId, ...(save ? SHAREABLE_LISTING : {}) }, select: { id: true } });
+      if (!exists) throw new NotFoundException();
+      const saved = save
+        ? await tx.savedListing.upsert({ where: { userId_listingId: { userId, listingId } }, create: { userId, listingId }, update: {} })
+        : null;
+      if (!save) await tx.savedListing.deleteMany({ where: { userId, listingId } });
+      const shortlistCount = await tx.savedListing.count({ where: { listingId } });
+      await tx.listing.update({ where: { id: listingId }, data: { shortlistCount } });
+      return saved ? { saved: true, at: saved.createdAt } : { saved: false };
+    });
   }
 
   async saved(userId: string) {
     const rows = await this.prisma.savedListing.findMany({
-      where: { userId, listing: { deletedAt: null } },
+      where: { userId, listing: SHAREABLE_LISTING },
       orderBy: { createdAt: 'desc' },
       include: { listing: { select: LISTING_CARD_SELECT } },
     });
@@ -781,7 +784,7 @@ export class ListingsService {
 
   async recent(userId: string) {
     const rows = await this.prisma.recentView.findMany({
-      where: { userId, listing: { status: 'ACTIVE', deletedAt: null } },
+      where: { userId, listing: SHAREABLE_LISTING },
       orderBy: { viewedAt: 'desc' },
       take: 20,
       include: { listing: { select: LISTING_CARD_SELECT } },

@@ -10,6 +10,7 @@ import { AuditService } from '../../core/audit/audit.service';
 import { LeadsService } from '../leads/leads.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { LISTING_CARD_SELECT } from '../listings/listings.service';
+import { SHAREABLE_LISTING } from '../listings/public-listing-scope';
 import type { RequestUser } from '../../common/decorators';
 import { env } from '../../config/env';
 import { FeaturesService } from '../../core/features/features.service';
@@ -88,8 +89,7 @@ export class RequirementsService implements OnModuleInit {
   private async findMatches(r: TenantRequirement, take: number) {
     const rows = await this.prisma.listing.findMany({
       where: {
-        status: 'ACTIVE',
-        deletedAt: null,
+        ...SHAREABLE_LISTING,
         purpose: 'RENT',
         ...(r.localityIds.length ? { localityId: { in: r.localityIds } } : {}),
         ...(r.bedrooms.length ? { bedrooms: { in: r.bedrooms } } : {}),
@@ -161,7 +161,7 @@ export class RequirementsService implements OnModuleInit {
 
   // ------------------------------------------------------------------ auto-match on new listings
   async onListingPublished(listingId: string) {
-    const l = await this.prisma.listing.findUnique({ where: { id: listingId }, include: { locality: { select: { name: true } } } });
+    const l = await this.prisma.listing.findFirst({ where: { id: listingId, ...SHAREABLE_LISTING }, include: { locality: { select: { name: true } } } });
     if (!l || l.status !== 'ACTIVE' || l.purpose !== 'RENT') return { tenants: 0, leads: 0 };
     const tenants = await this.alertTenants(l);
     const leads = await this.alertBrokers(l);

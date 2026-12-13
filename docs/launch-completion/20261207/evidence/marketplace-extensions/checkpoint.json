@@ -1,0 +1,128 @@
+{
+  "module": "Marketplace extensions",
+  "status": "IMPLEMENTATION_CHECKPOINT_NOT_DEPLOYED",
+  "at": "2026-12-13T20:28:08.596Z",
+  "currentReleaseMustCompleteFirst": true,
+  "findings": [
+    {
+      "flow": "Public saved-home shortlist",
+      "source": "apps/api/src/modules/rentals/shortlist.service.ts",
+      "facts": [
+        "Only public ACTIVE non-deleted Listings are returned",
+        "Live saved-home view is not a snapshot of private Inventory",
+        "Owner first name and opens counter are exposed; revocation deletes its token"
+      ],
+      "acceptance": "Existing behavior requires own-user, deleted/archived, token/revoke and Web/native journey verification"
+    },
+    {
+      "flow": "Customer requirements",
+      "source": "apps/api/src/modules/requirements/requirements.controller.ts",
+      "facts": ["Feature-gated tenant_requirements", "Own-user service endpoints exist for create/update/remove/matches"],
+      "acceptance": "Preserve existing module/feature gates; do not activate overlapping modules from shared-route availability"
+    },
+    {
+      "flow": "Customer requirements Web query ownership",
+      "source": "apps/web/src/app/user/account/requirements/page.tsx",
+      "facts": ["Queries currently use requirements and requirement-matches/id without actor component in the key"],
+      "acceptance": "Web Providers registers synchronous auth cache resets and cross-tab storage clearing; native authStore clears QueryClient on account change. Unscoped query keys alone are not classified as a confirmed leak. Still exercise actual account-switch and late-result ownership."
+    },
+    {
+      "flow": "Public listing eligibility consistency",
+      "sources": [
+        "apps/api/src/modules/listings/listings.service.ts",
+        "apps/api/src/modules/rentals/shortlist.service.ts",
+        "apps/api/src/modules/requirements/requirements.service.ts"
+      ],
+      "facts": [
+        "Search/detail/contact use PUBLIC_LISTING_ORIGIN; saved and comparison/shortlist/requirement match selectors do not consistently apply that origin predicate",
+        "toggleSave checks existence only and increments shortlistCount again on repeated save calls"
+      ],
+      "acceptance": "Reproduce in isolated database; preserve saved rows while enforcing reviewed-public projections and retry-safe counters; do not alter live records during audit"
+    }
+  ],
+  "unresolved": [],
+  "scopePreserved": [
+    "Existing single-property galleries",
+    "Internal-only tenant suitability and property grades",
+    "Broker/Admin/Sub-Broker Admin/Agent/Owner hierarchy",
+    "No automatic enquiry, provider send or public publication"
+  ],
+  "policyBaseline": {
+    "consumer": "ACTIVE",
+    "marketplace": "COMING_SOON",
+    "tenant_requirements": "ACTIVE",
+    "slot_booking": "ACTIVE",
+    "compare_shortlist": "COMING_SOON",
+    "source": "public-before142.json plus packages/shared/src/modules.ts",
+    "preserveExactPolicies": true
+  },
+  "existingBaselineTests": [
+    {
+      "path": "apps/api/test/tenant-tools.e2e-spec.ts",
+      "coverage": "compare2\u20134/saved shortlist token reuse/revoke/current listing and no tenant email",
+      "gaps": "user deletion, archived/deleted listing, token scope, Web/native actual journeys"
+    },
+    {
+      "path": "apps/api/test/growth.e2e-spec.ts",
+      "coverage": "requirement matching and explicit consent broker sharing",
+      "gaps": "own-user update/delete/matches isolation, paused/closed lifecycle and Web/native states"
+    },
+    {
+      "path": "apps/api/test/visits-production.e2e-spec.ts",
+      "coverage": "typed association, scoped assignment, retries and reschedule",
+      "gaps": "consumer slot booking owning-module journey remains separate"
+    }
+  ],
+  "confirmedDecisions": [
+    {
+      "ledger": "S37",
+      "confirmedInChat": "14 December 2026",
+      "decision": "Hide owner contacts and exact house/unit; expose only approved details and authorized media; grades and tenant suitability remain internal",
+      "appliesTo": "New reusable selected-Inventory multi-property client link only; retain existing single-property gallery and consumer public shortlist flows"
+    },
+    {
+      "decision": "Always latest permitted details, with deleted/withdrawn/revoked records excluded",
+      "confirmedInChat": "14 December 2026"
+    },
+    {
+      "decision": "Default7days with sender-selectable validity and early revoke",
+      "confirmedInChat": "14 December 2026"
+    },
+    {
+      "decision": "Only privacy-reviewed photos/videos; request review for all other media",
+      "confirmedInChat": "14 December 2026"
+    }
+  ],
+  "pendingDesignChecks": [],
+  "baseline": {
+    "status": "PASSED",
+    "database": "brokeriq_test_marketplace_20261214 (local isolated)",
+    "tests": 55,
+    "suites": 4,
+    "productionDataUsed": false,
+    "log": "next-marketplace-existing-baseline.log"
+  },
+  "integrityRegression": {
+    "tests": 59,
+    "suites": 5,
+    "newTests": 4,
+    "originalThreeReproductionsFailed": true,
+    "savedHistoryRestored": true,
+    "foreignRequirementDenials": true,
+    "counterAndShareRetries": true,
+    "apiTypecheck": true,
+    "eslintErrors": 0,
+    "migration": false,
+    "productionFixtureWrites": false
+  },
+  "failuresRetained": [
+    "Initial three defect reproductions",
+    "First patch assumed a Prisma user relation on ShortlistShare; local runtime caught it; corrected separate active-user query then all59tests passed"
+  ],
+  "openAcceptance": [
+    "Remaining Marketplace owning-module journeys",
+    "New selected-Inventory client link",
+    "Actual Web/native screens and approval",
+    "Exact-source CI/signed release/deployment"
+  ]
+}

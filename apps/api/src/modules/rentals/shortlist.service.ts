@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LISTING_CARD_SELECT } from '../listings/listings.service';
+import { SHAREABLE_LISTING } from '../listings/public-listing-scope';
 import { randomToken } from '../../common/utils';
 import { env } from '../../config/env';
 
@@ -29,13 +30,12 @@ export class ShortlistService {
   async compare(ids: string[]) {
     const unique = [...new Set(ids)].slice(0, 4);
     if (unique.length < 2) throw new BadRequestException('कम से कम 2 properties चुनें');
-    const rows = await this.prisma.listing.findMany({ where: { id: { in: unique }, status: 'ACTIVE', deletedAt: null }, select: COMPARE_FIELDS });
+    const rows = await this.prisma.listing.findMany({ where: { id: { in: unique }, ...SHAREABLE_LISTING }, select: COMPARE_FIELDS });
     return unique.map((id) => rows.find((r) => r.id === id)).filter(Boolean);
   }
 
   async share(userId: string) {
-    const existing = await this.prisma.shortlistShare.findUnique({ where: { userId } });
-    const s = existing ?? (await this.prisma.shortlistShare.create({ data: { userId, token: randomToken(12) } }));
+    const s = await this.prisma.shortlistShare.upsert({ where: { userId }, create: { userId, token: randomToken(12) }, update: {} });
     return { url: `${web()}/shortlist/${s.token}`, token: s.token };
   }
 
@@ -48,16 +48,15 @@ export class ShortlistService {
   async view(token: string) {
     const s = await this.prisma.shortlistShare.findUnique({ where: { token } });
     if (!s) throw new NotFoundException('यह link बंद हो चुका है');
+    const owner = await this.prisma.user.findFirst({ where: { id: s.userId, deletedAt: null, status: 'ACTIVE' }, select: { name: true } });
+    if (!owner) throw new NotFoundException('यह link बंद हो चुका है');
     await this.prisma.shortlistShare.update({ where: { id: s.id }, data: { opens: { increment: 1 } } });
-    const [user, saved] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: s.userId }, select: { name: true } }),
-      this.prisma.savedListing.findMany({
-        where: { userId: s.userId, listing: { status: 'ACTIVE', deletedAt: null } },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-        select: { listing: { select: LISTING_CARD_SELECT } },
-      }),
-    ]);
-    return { by: user?.name.split(' ')[0] ?? 'Someone', listings: saved.map((x) => x.listing) };
+    const saved = await this.prisma.savedListing.findMany({
+      where: { userId: s.userId, listing: SHAREABLE_LISTING },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: { listing: { select: LISTING_CARD_SELECT } },
+    });
+    return { by: owner.name.split(' ')[0], listings: saved.map((x) => x.listing) };
   }
 }
