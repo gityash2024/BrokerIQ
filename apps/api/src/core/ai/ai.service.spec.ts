@@ -22,6 +22,7 @@ describe('AiService', () => {
     calls = [];
     prisma.$queryRaw.mockReset().mockResolvedValue([{ attempts: 1 }]);
     global.fetch = jest.fn(async (url: any, init: any) => {
+      if (String(url).endsWith('/models')) return { ok: true, status: 200, json: async () => ({ data: [] }) } as any;
       const body = JSON.parse(init.body);
       calls.push({ url: String(url), model: body.model, msgs: body.messages.length });
       const r = respond(String(url), body);
@@ -522,5 +523,88 @@ describe('AiService', () => {
     await expect(ai.chat(messages, { feature: 'capture', orgId: 'b' })).rejects.toMatchObject({ status: 502 });
     expect(localCalls).toBe(1);
     expect(calls.map((c) => c.model)).toEqual(['a:free', 'qwen', 'a:free']);
+  });
+  it('keeps legacy text generation free while retaining the configured local fallback', async () => {
+    respond = (url) => (url.includes('openrouter') ? { status: 401, json: { error: { message: 'Invalid key' } } } : ok('Local reviewed draft'));
+    const ai = new AiService(
+      settings({
+        openrouter: { apiKey: 'k', textModel: 'a:free' },
+        qwen_local: { textModel: 'local-model' },
+        groq: { apiKey: 'paid-fallback' },
+        gemini: { apiKey: 'paid-fallback' },
+      }),
+      prisma,
+    );
+    await expect(ai.chat([{ role: 'user', content: 'Facts only' }], { feature: 'listing_description', freeOnly: true })).resolves.toBe('Local reviewed draft');
+    expect(calls.some((c) => c.url.includes('groq') || c.url.includes('googleapis'))).toBe(false);
+    expect(calls.at(-1)?.model).toBe('local-model');
+  });
+  it('returns a configured-integration error rather than calling a paid fallback for legacy helpers', async () => {
+    const ai = new AiService(settings({ groq: { apiKey: 'paid-fallback' }, gemini: { apiKey: 'paid-fallback' } }), prisma);
+    await expect(ai.chat([{ role: 'user', content: 'Facts' }], { feature: 'listing_description', freeOnly: true })).rejects.toMatchObject({ status: 424 });
+    expect(calls).toHaveLength(0);
+  });
+  it('uses a free vision-capable route and rejects invalid scanner output without falling through to paid models', async () => {
+    const ai = new AiService(
+      settings({ openrouter: { apiKey: 'k', textModel: 'text:free' }, groq: { apiKey: 'paid-fallback' }, gemini: { apiKey: 'paid-fallback' } }),
+      prisma,
+    );
+    const schema = z.object({ rows: z.array(z.object({ price: z.number().nonnegative() })) });
+    respond = (_url, body) => {
+      expect(body.response_format).toEqual({ type: 'json_object' });
+      expect(body.messages[0].content).toContain('Schema:');
+      return ok(JSON.stringify({ rows: [{ price: -1 }] }));
+    };
+    await expect(
+      ai.vision('data:image/png;base64,aGVsbG8=', 'Read page', { feature: 'scanner', freeOnly: true, responseSchema: schema, json: true }),
+    ).rejects.toMatchObject({ status: 502 });
+    expect(calls.every((c) => c.url.includes('openrouter'))).toBe(true);
+    expect(calls.some((c) => c.model === 'openrouter/free')).toBe(true);
+  });
+  it('lets the legacy free router choose mandatory capabilities while retaining explicit-model settings', async () => {
+    const modes: any[] = [];
+    respond = (_url, body) => {
+      modes.push({ model: body.model, reasoning: body.reasoning });
+      return ok('Reviewed result');
+    };
+    const ai = new AiService(settings({ openrouter: { apiKey: 'k', textModel: 'openrouter/free', disableReasoning: true } }), prisma);
+    await expect(ai.chat([{ role: 'user', content: 'Facts' }], { feature: 'listing_description', freeOnly: true })).resolves.toBe('Reviewed result');
+    expect(modes[0]).toEqual({ model: 'openrouter/free', reasoning: undefined });
+    await ai.chat([{ role: 'user', content: 'Existing tool flow' }], { feature: 'assistant', openRouterOnly: true });
+    expect(modes[1].reasoning).toEqual({ enabled: false });
+  });
+  it('discovers only zero-priced free models with the required input capability after retired models fail', async () => {
+    const ordinary = global.fetch;
+    global.fetch = jest.fn(async (url: any, init: any) =>
+      String(url).endsWith('/models')
+        ? {
+            ok: true,
+            json: async () => ({
+              data: [
+                { id: 'unknown-price:free', pricing: { prompt: null, completion: null }, architecture: { input_modalities: ['text', 'image'] } },
+                { id: 'paid-model', pricing: { prompt: '0.01', completion: '0.01' }, architecture: { input_modalities: ['text', 'image'] } },
+                { id: 'text-only:free', pricing: { prompt: '0', completion: '0' }, architecture: { input_modalities: ['text'] } },
+                {
+                  id: 'vision:free',
+                  pricing: { prompt: '0', completion: '0', image: '0', request: '0' },
+                  architecture: { input_modalities: ['text', 'image'] },
+                },
+                { id: 'hidden-price:free', pricing: { prompt: '0', completion: '0', image: '0.1' }, architecture: { input_modalities: ['text', 'image'] } },
+              ],
+            }),
+          }
+        : ordinary(url, init),
+    ) as any;
+    respond = (_url, body) => (body.model === 'vision:free' ? ok('{"rows":[]}') : { status: 404, json: { error: { message: 'Retired model' } } });
+    const ai = new AiService(settings({ openrouter: { apiKey: 'k', visionModel: 'retired:free' } }), prisma);
+    await expect(
+      ai.vision('data:image/png;base64,aGVsbG8=', 'Read', {
+        feature: 'scanner',
+        freeOnly: true,
+        json: true,
+        responseSchema: z.object({ rows: z.array(z.unknown()) }),
+      }),
+    ).resolves.toBe('{"rows":[]}');
+    expect(calls.map((c) => c.model)).toEqual(['retired:free', 'openrouter/free', 'vision:free']);
   });
 });

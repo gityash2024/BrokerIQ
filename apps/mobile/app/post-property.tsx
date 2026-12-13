@@ -1,3 +1,4 @@
+import { AiDescriptionPreview } from '@/components/ai-description-preview';
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -24,6 +25,7 @@ const STEPS = ['Basics', 'Location', 'Details', 'Photos'];
 const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(/[^\d.]/g, '')));
 
 export default function PostProperty() {
+  const aiOn = useFlag('ai_assist');
   const coBrokingOn = useFlag('cobroking');
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { c } = useTheme();
@@ -31,7 +33,6 @@ export default function PostProperty() {
   const qc = useQueryClient();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [aiBusy, setAiBusy] = useState(false);
   const [locQ, setLocQ] = useState('');
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [f, setF] = useState<any>({
@@ -141,18 +142,6 @@ export default function PostProperty() {
         showError(e);
         break;
       }
-    }
-  };
-
-  const ai = async () => {
-    setAiBusy(true);
-    try {
-      const r = await post<{ description: string }>('/listings/ai/description', { ...payload(false), tone: 'professional', language: 'en' });
-      set({ description: r.description });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setAiBusy(false);
     }
   };
 
@@ -491,6 +480,7 @@ export default function PostProperty() {
               </View>
               <Input label="Title (optional — खाली छोड़ें तो अपने-आप बनेगा)" value={f.title ?? ''} onChangeText={(v) => set({ title: v })} />
               <Input label="Description" value={f.description ?? ''} onChangeText={(v) => set({ description: v })} multiline />
+              {aiOn && <AiDescriptionPreview facts={payload(false)} description={f.description ?? ''} onApply={(description) => set({ description })} />}
 
               <Row>
                 <Input label="Contact name" value={f.contactName ?? ''} onChangeText={(v) => set({ contactName: v })} containerStyle={{ flex: 1 }} />

@@ -39,6 +39,8 @@ interface CallOpts {
   responseSchema?: ZodType;
   strictSchema?: boolean;
   openRouterOnly?: boolean;
+  /** Allow only local inference and free OpenRouter models for legacy helpers. */
+  freeOnly?: boolean;
   deferWhenRateLimited?: boolean;
   deadlineAt?: number;
   onFallback?: () => void;
@@ -100,6 +102,7 @@ export class AiService {
   private readonly openRouterRetryAt = new Map<string, number>();
   private openRouterDailyResetAt = 0;
   private readonly openRouterMandatoryReasoning = new Set<string>();
+  private freeCatalog: { at: number; models: { id: string; vision: boolean }[] } | null = null;
   private localBusy = false;
   private localRetryAt = 0;
   constructor(
@@ -168,6 +171,42 @@ export class AiService {
           (kind !== 'json' || p.name !== 'qwen_local' || p.structuredApproved === true) &&
           p.textModels.length > 0,
     );
+  }
+
+  /** Legacy helpers may outlive configured preview models. Only zero-priced :free
+   * models are considered; the completion request still enforces the zero-price/privacy route. */
+  private async freeCapabilityModels(vision: boolean): Promise<string[]> {
+    if (!this.freeCatalog || Date.now() - this.freeCatalog.at > 10 * 60_000) {
+      try {
+        const response = await fetch('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error('Free capability catalogue unavailable');
+        const body = (await response.json()) as { data?: unknown[] };
+        const models = (Array.isArray(body.data) ? body.data : []).flatMap((entry: any) => {
+          if (
+            typeof entry?.id !== 'string' ||
+            !entry.id.endsWith(':free') ||
+            !entry.pricing ||
+            entry.pricing.prompt == null ||
+            entry.pricing.completion == null ||
+            entry.pricing.prompt == null ||
+            entry.pricing.completion == null ||
+            Number(entry.pricing.prompt) !== 0 ||
+            Number(entry.pricing.completion) !== 0
+          )
+            return [];
+          if (['image', 'request'].some((key) => entry.pricing[key] != null && Number(entry.pricing[key]) !== 0)) return [];
+          if (!Array.isArray(entry.architecture?.input_modalities) || !entry.architecture.input_modalities.includes('text')) return [];
+          return [{ id: entry.id, vision: entry.architecture.input_modalities.includes('image') }];
+        });
+        this.freeCatalog = { at: Date.now(), models };
+      } catch {
+        this.freeCatalog = { at: Date.now(), models: [] };
+      }
+    }
+    return this.freeCatalog.models
+      .filter((model) => !vision || model.vision)
+      .map((model) => model.id)
+      .slice(0, 2);
   }
 
   // ------------------------------------------------------------------ public API
@@ -364,8 +403,21 @@ export class AiService {
     kind: 'text' | 'vision' | 'tools' | 'json',
     attempt: (p: Provider, model: string) => Promise<{ text: string; tokens: number }>,
   ): Promise<string> {
-    const providers = (await this.providers(kind === 'vision' && (opts.feature === 'capture' || opts.feature === 'property_video'), opts.openRouterOnly))
+    const configured = await this.providers(
+      kind === 'vision' && (opts.feature === 'capture' || opts.feature === 'property_video' || opts.feature === 'scanner'),
+      opts.openRouterOnly || opts.freeOnly,
+    );
+    if (opts.freeOnly && configured.some((provider) => provider.name === 'openrouter')) {
+      const fallback = await this.freeCapabilityModels(kind === 'vision');
+      for (const provider of configured)
+        if (provider.name === 'openrouter') {
+          if (kind === 'vision') provider.visionModels = [...new Set([...provider.visionModels, ...fallback])];
+          else provider.textModels = [...new Set([...provider.textModels, ...fallback])];
+        }
+    }
+    const providers = configured
       .filter((p) => !opts.openRouterOnly || p.name === 'openrouter')
+      .filter((p) => !opts.freeOnly || p.name === 'openrouter' || p.name === 'qwen_local')
       .filter((p) =>
         kind === 'vision'
           ? p.visionModels.length > 0
@@ -388,16 +440,19 @@ export class AiService {
         }
         try {
           if (errors.length) opts.onFallback?.();
+          // A free router chooses a capability-compatible model per request. Disabling
+          // reasoning would exclude models whose reasoning is mandatory, including vision fallbacks.
+          const provider = opts.freeOnly && p.name === 'openrouter' && model === 'openrouter/free' ? { ...p, disableReasoning: false } : p;
           let out;
           try {
-            out = await attempt(p, model);
+            out = await attempt(provider, model);
           } catch (error) {
             // One bounded retry for network/5xx glitches; rate limits immediately
             // follow the configured fallback chain and retain Retry-After.
             if (opts.deadlineAt != null || p.name !== 'openrouter' || !(error instanceof RetryableError) || !error.transient) throw error;
             await this.track(p.name, model, opts, false, 0);
             await new Promise((resolve) => setTimeout(resolve, 1000));
-            out = await attempt(p, model);
+            out = await attempt(provider, model);
           }
           await this.track(p.name, model, opts, true, out.tokens);
           return out.text;
@@ -412,11 +467,11 @@ export class AiService {
         }
       }
     }
-    if (opts.openRouterOnly && opts.deferWhenRateLimited && rateLimited.length) {
+    if ((opts.openRouterOnly || opts.freeOnly) && opts.deferWhenRateLimited && rateLimited.length) {
       throw new OpenRouterQuotaDeferred(new Date(Math.min(...rateLimited.map((date) => date.valueOf()))));
     }
     this.logger.warn(`AI ${opts.feature} failed on all models: ${errors.join(' | ')}`);
-    if (opts.feature === 'assistant' && rateLimited.length) {
+    if ((opts.feature === 'assistant' || opts.freeOnly) && rateLimited.length) {
       const retryAt = new Date(Math.min(...rateLimited.map((date) => date.valueOf())));
       throw new AppException(429, ErrorCode.RATE_LIMITED, 'AI provider की free capacity अभी busy है। थोड़ी देर बाद फिर कोशिश करें।', {
         retryAt: retryAt.toISOString(),
@@ -427,6 +482,10 @@ export class AiService {
   }
 
   private async complete(p: Provider, model: string, messages: any[], opts: CallOpts, timeoutMs: number) {
+    if (opts.deadlineAt != null) {
+      if (Date.now() >= opts.deadlineAt) throw new RetryableError('AI request deadline exceeded');
+      timeoutMs = Math.min(timeoutMs, opts.deadlineAt - Date.now());
+    }
     let responseFormat: Record<string, unknown> | undefined = opts.json ? { type: 'json_object' } : undefined;
     if ((p.name === 'qwen_local' || p.name === 'openrouter') && opts.responseSchema) {
       let schema;
@@ -439,7 +498,7 @@ export class AiService {
       // Gemma 4 free endpoints advertise JSON mode, not server-side strict grammar.
       // Send the same bounded contract as instructions and retain independent Zod
       // validation/one repair below. No provider/pricing/privacy filter is relaxed.
-      if (p.name === 'openrouter' && /^google\/gemma-4-(?:31b|26b-a4b)-it:free$/.test(model)) {
+      if (p.name === 'openrouter' && (opts.feature === 'scanner' || /^google\/gemma-4-(?:31b|26b-a4b)-it:free$/.test(model))) {
         responseFormat = { type: 'json_object' };
         messages = [
           { role: 'system', content: 'Return ONLY a JSON object matching this schema. Unknown facts must remain null. Schema: ' + JSON.stringify(schema) },

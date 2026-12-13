@@ -149,7 +149,16 @@ export class ListingsController {
         },
         { role: 'user', content: JSON.stringify(facts) },
       ],
-      { feature: 'listing_description', orgId: user.orgId, userId: user.id, maxTokens: 600, temperature: 0.6, cacheMs: 10 * 60_000 },
+      {
+        feature: 'listing_description',
+        freeOnly: true,
+        deadlineAt: Date.now() + 60_000,
+        orgId: user.orgId,
+        userId: user.id,
+        maxTokens: 1800,
+        temperature: 0.6,
+        cacheMs: 10 * 60_000,
+      },
     );
     return { description: text.trim() };
   }

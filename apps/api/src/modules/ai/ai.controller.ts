@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Post } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
 import { BROKERAGE_TYPES, PROPERTY_TYPES, PROPERTY_TYPE_CATEGORY, RENTABLE_TYPES, pricePerSqft, slugify, normalizeIndianPhone } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiService, parseJsonLoose } from '../../core/ai/ai.service';
@@ -20,7 +21,9 @@ const scanSchema = z.object({
   /** 1-based page number when a multi-page scan is processed page by page. */
   page: z.number().int().min(1).max(50).optional(),
 });
+const scannerResponseSchema = scanResultSchema.extend({ rows: scanResultSchema.shape.rows.removeDefault().max(100) });
 const rowSchema = z.object({
+  clientRowId: z.string().uuid().optional(),
   purpose: z.enum(['SALE', 'RENT']).default('RENT'),
   propertyType: z
     .enum(PROPERTY_TYPES)
@@ -30,9 +33,9 @@ const rowSchema = z.object({
   societyName: z.string().max(120).nullable().optional(),
   unit: z.string().max(60).nullable().optional(),
   floor: z.number().int().nullable().optional(),
-  bedrooms: z.number().int().nullable().optional(),
-  area: z.number().nullable().optional(),
-  price: z.number().nullable().optional(),
+  bedrooms: z.number().int().nonnegative().nullable().optional(),
+  area: z.number().nonnegative().nullable().optional(),
+  price: z.number().nonnegative().nullable().optional(),
   securityDeposit: z.number().min(0).nullable().optional(),
   brokerageType: z.enum(BROKERAGE_TYPES).nullable().optional(),
   brokerageAmount: z.number().min(0).nullable().optional(),
@@ -88,14 +91,24 @@ export class AiController {
     const text = await this.ai.vision(body.image, `${SCAN_PROMPT}${body.hint ? `\nHint from broker: ${body.hint}` : ''}`, {
       system: SCAN_SYSTEM,
       feature: 'scanner',
+      freeOnly: true,
+      deadlineAt: Date.now() + 90_000,
+      responseSchema: scannerResponseSchema,
       orgId,
       userId: user.id,
       json: true,
       maxTokens: 4000,
       temperature: 0.1,
     });
-    const check = scanResultSchema.safeParse(parseJsonLoose(text));
-    const parsed: { rows?: any[]; rawText?: string } = check.success ? check.data : { rows: [] };
+    let decoded: unknown;
+    try {
+      decoded = parseJsonLoose(text);
+    } catch {
+      throw new BadRequestException('Scan could not be read. Retry the page; no listing was saved.');
+    }
+    const check = scannerResponseSchema.safeParse(decoded);
+    if (!check.success) throw new BadRequestException('Scan could not be read. Retry the page; no listing was saved.');
+    const parsed = check.data;
     const locs = await this.localityIndex();
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
     const rows = (parsed.rows ?? []).map((r) => {
@@ -103,7 +116,7 @@ export class AiController {
       const rent = num(r.rentInr ?? r.priceInr);
       return {
         purpose: 'RENT',
-        propertyType: RENTABLE_TYPES.includes(r.propertyType) ? r.propertyType : 'APARTMENT',
+        propertyType: RENTABLE_TYPES.find((type) => type === r.propertyType) ?? 'APARTMENT',
         localityId: loc?.id ?? null,
         localityName: loc?.name ?? r.sector ?? null,
         societyName: r.society ?? null,
@@ -113,12 +126,12 @@ export class AiController {
         area: num(r.areaSqft),
         price: rent,
         securityDeposit: num(r.depositInr),
-        brokerageType: BROKERAGE_TYPES.includes(r.brokerage) ? r.brokerage : null,
+        brokerageType: BROKERAGE_TYPES.find((type) => type === r.brokerage) ?? null,
         brokerageAmount: r.brokerage === 'FIXED' ? num(r.brokerageInr) : null,
         availableFrom: typeof r.availableFrom === 'string' ? r.availableFrom : null,
-        furnishing: ['UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED'].includes(r.furnishing) ? r.furnishing : null,
+        furnishing: ['UNFURNISHED', 'SEMI_FURNISHED', 'FULLY_FURNISHED'].some((type) => type === r.furnishing) ? r.furnishing : null,
         contactName: r.contactName ?? null,
-        contactPhone: r.contactPhone ? (normalizeIndianPhone(r.contactPhone) ?? r.contactPhone) : null,
+        contactPhone: r.contactPhone ? (normalizeIndianPhone(String(r.contactPhone)) ?? String(r.contactPhone)) : null,
         notes: r.notes ?? null,
         confidence: typeof r.confidence === 'number' ? r.confidence : 0.6,
         page: body.page ?? 1,
@@ -132,65 +145,97 @@ export class AiController {
   @Post('scan/import')
   async importRows(
     @CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(z.object({ rows: z.array(rowSchema).min(1).max(100), submit: z.boolean().default(false) }))) body: any,
+    @Body(new ZodPipe(z.object({ rows: z.array(rowSchema).min(1).max(100), submit: z.boolean().default(false), requestId: z.string().uuid().optional() })))
+    body: any,
   ) {
+    await this.access.assertAllowed(user, 'post');
     const orgId = requireOrg(user);
     const status = body.submit ? 'PENDING_REVIEW' : 'DRAFT';
-    if (body.submit) {
-      const active = await this.prisma.listing.count({ where: { organizationId: orgId, status: { in: ['ACTIVE', 'PENDING_REVIEW'] }, deletedAt: null } });
-      await this.usage.assert(orgId, 'activeListings', active, body.rows.length);
-    }
     const locs = await this.localityIndex();
-    const created: string[] = [];
-    const errors: { index: number; error: string }[] = [];
-    for (const [i, r] of body.rows.entries()) {
-      if (!r.localityId || !locs.some((l) => l.id === r.localityId)) {
-        errors.push({ index: i, error: 'Locality select करें' });
-        continue;
-      }
-      if (!r.price) {
-        errors.push({ index: i, error: 'Price ज़रूरी है' });
-        continue;
-      }
-      const loc = locs.find((l) => l.id === r.localityId)!;
-      const title = `${r.bedrooms ? `${r.bedrooms} BHK ` : ''}${r.propertyType
-        .replace(/_/g, ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (c: string) => c.toUpperCase())} for Rent in ${loc.name}${r.societyName ? `, ${r.societyName}` : ''}`;
-      const l = await this.prisma.listing.create({
-        data: {
-          slug: `${slugify(title)}-${shortCode(6).toLowerCase()}`,
-          purpose: 'RENT',
-          propertyType: r.propertyType,
-          category: PROPERTY_TYPE_CATEGORY[r.propertyType as keyof typeof PROPERTY_TYPE_CATEGORY],
-          status,
-          title,
-          description: [r.unit ? `Unit: ${r.unit}` : null, r.notes].filter(Boolean).join('\n') || null,
-          localityId: r.localityId,
-          societyName: r.societyName,
-          floor: r.floor,
-          bedrooms: r.bedrooms,
-          superArea: r.area,
-          price: r.price,
-          pricePerSqft: pricePerSqft(r.price, r.area),
-          securityDeposit: r.securityDeposit ?? null,
-          brokerageType: r.brokerageType ?? null,
-          brokerageAmount: r.brokerageType === 'FIXED' ? (r.brokerageAmount ?? null) : null,
-          availableFrom: r.availableFrom && !Number.isNaN(Date.parse(r.availableFrom)) ? new Date(r.availableFrom) : null,
-          furnishing: r.furnishing,
-          contactName: r.contactName,
-          contactPhone: r.contactPhone,
-          postedByType: 'BROKER',
-          postedById: user.id,
-          organizationId: orgId,
-          moderationFlags: ['FROM_SCANNER'],
-        },
-      });
-      created.push(l.id);
-    }
-    if (!created.length && errors.length) throw new BadRequestException(errors[0].error);
-    if (status === 'PENDING_REVIEW' && created.length)
-      await this.listings.notifyReviewers({ id: created[0], title: `${created.length} scanned listing(s) — approval pending` });
-    return { created: created.length, ids: created, errors, status };
+    const result = await this.prisma.$transaction(
+      async (tx) => {
+        // Scope the lock to this firm; retries and concurrent submit buttons share one quota boundary.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`legacy-scan:${orgId}`}))`;
+        const created: string[] = [];
+        const newIds: string[] = [];
+        const errors: { index: number; error: string }[] = [];
+        for (const [i, r] of body.rows.entries()) {
+          if (!r.localityId || !locs.some((l) => l.id === r.localityId)) {
+            errors.push({ index: i, error: 'Locality select करें' });
+            continue;
+          }
+          if (!r.price) {
+            errors.push({ index: i, error: 'Price ज़रूरी है' });
+            continue;
+          }
+          const loc = locs.find((l) => l.id === r.localityId)!;
+          const title = `${r.bedrooms ? `${r.bedrooms} BHK ` : ''}${r.propertyType
+            .replace(/_/g, ' ')
+            .toLowerCase()
+            .replace(/\b\w/g, (c: string) => c.toUpperCase())} for Rent in ${loc.name}${r.societyName ? `, ${r.societyName}` : ''}`;
+          const fingerprint = createHash('sha256')
+            .update(JSON.stringify({ row: r, submit: body.submit }))
+            .digest('hex');
+          const slug =
+            r.clientRowId || body.requestId
+              ? `scan-${createHash('sha256')
+                  .update(JSON.stringify([orgId, user.id, r.clientRowId || [body.requestId, i]]))
+                  .digest('hex')
+                  .slice(0, 40)}`
+              : `${slugify(title)}-${shortCode(6).toLowerCase()}`;
+          if (r.clientRowId || body.requestId) {
+            const old = await tx.listing.findUnique({ where: { slug } });
+            if (old) {
+              if (old.organizationId !== orgId || old.postedById !== user.id || !old.moderationFlags.includes(`SCAN_HASH:${fingerprint}`))
+                throw new ConflictException('This import request changed. Review the rows before starting a new import.');
+              created.push(old.id);
+              continue;
+            }
+          }
+          if (body.submit) {
+            const active = await tx.listing.count({ where: { organizationId: orgId, status: { in: ['ACTIVE', 'PENDING_REVIEW'] }, deletedAt: null } });
+            await this.usage.assert(orgId, 'activeListings', active);
+          }
+          const l = await tx.listing.create({
+            data: {
+              slug,
+              purpose: 'RENT',
+              propertyType: r.propertyType,
+              category: PROPERTY_TYPE_CATEGORY[r.propertyType as keyof typeof PROPERTY_TYPE_CATEGORY],
+              status,
+              title,
+              description: [r.unit ? `Unit: ${r.unit}` : null, r.notes].filter(Boolean).join('\n') || null,
+              localityId: r.localityId,
+              societyName: r.societyName,
+              floor: r.floor,
+              bedrooms: r.bedrooms,
+              superArea: r.area,
+              price: r.price,
+              pricePerSqft: pricePerSqft(r.price, r.area),
+              securityDeposit: r.securityDeposit ?? null,
+              brokerageType: r.brokerageType ?? null,
+              brokerageAmount: r.brokerageType === 'FIXED' ? (r.brokerageAmount ?? null) : null,
+              availableFrom: r.availableFrom && !Number.isNaN(Date.parse(r.availableFrom)) ? new Date(r.availableFrom) : null,
+              furnishing: r.furnishing,
+              contactName: r.contactName,
+              contactPhone: r.contactPhone,
+              postedByType: 'BROKER',
+              postedById: user.id,
+              organizationId: orgId,
+              moderationFlags: ['FROM_SCANNER', ...(r.clientRowId || body.requestId ? [`SCAN_HASH:${fingerprint}`] : [])],
+            },
+          });
+          created.push(l.id);
+          newIds.push(l.id);
+        }
+        if (!created.length && errors.length) throw new BadRequestException(errors[0].error);
+        return { created: created.length, ids: created, errors, status, newIds };
+      },
+      { timeout: 30_000 },
+    );
+    if (status === 'PENDING_REVIEW' && result.newIds.length)
+      await this.listings.notifyReviewers({ id: result.newIds[0], title: `${result.newIds.length} scanned listing(s) — approval pending` });
+    const { newIds, ...response } = result;
+    return response;
   }
 }

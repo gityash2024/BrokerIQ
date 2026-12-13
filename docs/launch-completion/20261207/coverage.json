@@ -361,11 +361,11 @@
       "routes": [],
       "api": ["/ai", "/listings/ai"],
       "jobs": [],
-      "implementation": "SOURCE_AND_EXISTING_CALLER_AUDIT_STARTED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
+      "implementation": "IMPLEMENTED_ISOLATED_REGRESSION_PASSED_UI_REVIEW_PENDING",
+      "webRender": "ACTUAL_1440_390_CAPTURED_REVIEW_PENDING",
+      "mobileRender": "ACTUAL_NATIVE_360_CAPTURED_SMALL_TEXT_SCALE_CHECK_PENDING",
       "actionEvidence": ["modules/legacy-ai-tools.md"],
-      "regressionEvidence": [],
+      "regressionEvidence": ["modules/legacy-ai-tools.md"],
       "releaseReady": false
     },
     {
@@ -1648,7 +1648,7 @@
   },
   "nextWork": {
     "key": "legacy_ai",
-    "state": "SOURCE_AND_EXISTING_FLOW_AUDIT_STARTED",
+    "state": "IMPLEMENTED_UI_REVIEW_AND_EXACT_PIN_RELEASE_CHECKS_PENDING",
     "reference": "modules/legacy-ai-tools.md",
     "previousModule": "team",
     "previousModuleDeployedBuild": 140

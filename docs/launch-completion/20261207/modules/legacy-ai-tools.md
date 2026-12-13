@@ -1,25 +1,32 @@
-# Legacy AI Tools — source and flow audit
+# Legacy AI Tools — release candidate
 
-Status: **next module started after verified Team140 release**. No new Legacy AI Tools UI, availability change or deployment is claimed. The approved contract is to use the existing shared free-provider, capability-aware AI service while preserving editable previews, approval, drafts and compatible callers.
+Status: **implementation and isolated regressions complete; actual UI review, exact-pin CI and signed release verification pending**. Production remains Team & Agents Build140. No Legacy deployment is claimed. Candidate version: v2.3.100 / Build141.
 
-## Existing surfaces to retain
+## Preserved scope and behavior
 
-| Surface | Current source and contract | Verification still required |
-| --- | --- | --- |
-| Web rental draft scanner | `/broker/scanner/listing-drafts`, `components/broker/legacy-listing-scanner.tsx`; multi-page scan, editable rows, duplicate suppression, save draft or submit for review | Actual responsive renders, retry/partial failure, permission and draft-preservation actions |
-| Native rental draft scanner | `/listing-scanner`, `src/legacy/listing-scanner.tsx`; same scan/import contracts | Actual small-phone/tablet, text scaling, account switch, failed scan/import and draft recovery |
-| Property description helper | Web `components/site/listing-form.tsx`, native `app/post-property.tsx`; `/listings/ai/description` returns a suggestion for editing | Preview-before-apply, existing text preserved on failure, factual output, role/plan scope |
-| Shared AI service | `apps/api/src/core/ai/ai.service.ts`, free OpenRouter routing policy and configured local/fallback capabilities | Missing/unsupported capability states, no accidental paid provider use, quota/cache/fallback isolation and safe failure |
-| Existing APIs | `/ai/scan`, `/ai/scan/import`, `/listings/ai/description` | Firm/role/module/plan enforcement, immutable reviewed input, replay/partial-import behavior and compatibility |
+- Web public-listing rental scanner remains `/broker/scanner/listing-drafts`; native remains `/listing-scanner`. The separate Inventory Capture workspace at `/broker/scanner` is unchanged.
+- Existing camera/gallery, multi-page scan, retry/rotation, manual correction, all listing fields, Draft save and Submit for Review remain. Imports only create Draft/Pending Review records; nothing publishes automatically.
+- Existing Broker Admin/Sub-Broker Admin/Agent hierarchy, route guards, plan quotas and module availability are retained. No new Agent role permission or implicit module activation is introduced.
+- Description helpers return editable suggestions. Existing text changes only after explicit Use description; no automatic database save or publication occurs.
 
-The current `/broker/scanner` is the separate Inventory Capture workspace; do not replace it with the legacy public-listing draft scanner. Existing module routing intentionally maps `/ai/scan` to Inventory; review the remaining legacy gating before changing registry availability.
+## Completed changes
 
-## Audit findings and next checks
+- Both scanners retain encrypted, account-scoped local draft recovery. Account/permission changes fence late responses and imports. Concurrent picker/scan/import actions are guarded.
+- Stable client row IDs and firm-scoped transactional import replay prevent duplicate records after a committed request loses its response. Changed payload reuse returns conflict. Existing callers without retry IDs remain supported; partial row errors remain visible.
+- Extraction requires a valid bounded rows array. Malformed JSON cannot silently turn into an empty successful scan.
+- Legacy generation uses the shared free-provider service with capability-aware free vision/text fallback, zero-price/privacy routing, bounded deadlines and honest missing-integration/rate-limit errors. No paid fallback is enabled.
+- Web mobile rows use compact cards with full-field editing; desktop retains the editable table and area slider/exact-entry controls. Native scanner has compact source previews, a horizontal property-type chooser and adjacent Draft/Submit actions. Native description assistance is now reachable behind the existing feature flag.
 
-- Scan and description helpers already call the shared AI service. Scanner import saves Draft or Pending Review; it must never publish automatically.
-- Scanner has a vision/model requirement while description generation needs text. A configured provider name alone is not proof that either capability is available.
-- Scan/import and description clients must retain their existing editable content and explicit approval/save boundaries when calls fail or permissions change.
-- The current import schema has locality/price checks and partial per-row errors. Preserve supported callers and inspect partial-success/retry semantics before changing it.
-- Shared AI baseline is included in the632 passing API unit tests at released140. An additional local baseline also passed61suites/632tests. These tests do not establish actual provider or scanner UI acceptance.
+## Verification so far — 13 December 2026
 
-Next: complete the action/permission/draft inventory, identify capability or stale-response gaps, implement narrowly, run meaningful API/client regressions, capture actual Web/mobile screens and obtain user approval before a separately pinned release. No new provider recipients or paid operations are authorized by this audit.
+- Full native regression: **77 suites / 442 tests passed**. Web/mobile type checks passed. Changed-source ESLint: zero errors (existing warnings remain).
+- Shared AI unit plus real PostgreSQL Legacy HTTP regression: **47 tests passed**. Cases include invalid model JSON, private Draft import, concurrent/lost-response replay, partial errors, old callers, firm/creator separation, access restrictions and read-only description generation.
+- Actual browser journeys: **2 passed** against the real isolated API/PostgreSQL. Private recovery and lost-response retry preserve records; newer authored text survives a late AI response; editable preview application does not update the stored Draft.
+- Real configured free-provider text and image calls both passed separately. The controlled register scan extracted ₹42,000 and 2 BHK correctly. Retired-model/429/empty responses were also observed; free-provider capacity remains external and is not guaranteed. Errors preserve drafts and existing text.
+- Web 1440/390px and native source renders are captured locally. Description preview visuals replay the **previously recorded real provider response**, separately from live provider verification; they do not claim a fresh provider success. QA APK is debug-signed and is not the official signed release.
+
+Evidence directory: `../evidence/legacy-ai-tools/`. Raw logs, private QA credentials and provider keys are excluded from source control. Only isolated QA records were written; no customer message, paid inference or production database change occurred.
+
+## Remaining release gates
+
+Obtain user approval of actual Web/native layouts, pass exact-pin CI, build and inspect the signed APK, verify in-place upgrade/data retention, then run private candidate/final regression and publish matching API/Web/mobile landing/download history. Production activation must be separately reviewed for module gating; do not broaden existing role permissions. Physical-device camera/account/draft acceptance and wider master-plan performance/soak gates remain open.

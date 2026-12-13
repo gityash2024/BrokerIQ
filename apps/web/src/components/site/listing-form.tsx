@@ -1,9 +1,10 @@
 'use client';
+import { AiDescriptionPreview } from './ai-description-preview';
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, Building2, Check, Home, MapPin, Sparkles, Store, Wand2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, Home, MapPin, Sparkles, Store } from 'lucide-react';
 import {
   BROKERAGE_LABELS,
   FACING_LABELS,
@@ -16,13 +17,12 @@ import {
   formatINR,
   type LocalityListItem,
 } from '@brokeriq/shared';
-import { api, ApiError, errorMessage, uploadFile } from '@/lib/api';
+import { api, errorMessage, uploadFile } from '@/lib/api';
 import { useFlag } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { Chip, Field, Input, Select, Textarea } from '../ui/field';
 import { Switch } from '../ui/misc';
-import { IntegrationBanner } from '../ui/api-error';
 import { PhotoUploader, type Photo } from './photo-uploader';
 import { Map } from './map';
 
@@ -99,8 +99,6 @@ export function ListingForm({
   const [dir, setDir] = useState(1);
   const [v, setV] = useState<ListingFormValue>({ ...EMPTY, ...initial } as ListingFormValue);
   const [saving, setSaving] = useState(false);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<ApiError | null>(null);
   const aiOn = useFlag('ai_assist');
   const coBrokingOn = useFlag('cobroking');
   const set = (patch: Partial<ListingFormValue>) => setV((p) => ({ ...p, ...patch }));
@@ -184,24 +182,6 @@ export function ListingForm({
       toast.error(errorMessage(e));
     } finally {
       setSaving(false);
-    }
-  };
-
-  const aiWrite = async () => {
-    setAiLoading(true);
-    setAiError(null);
-    try {
-      const r = await api<{ description: string }>('/listings/ai/description', {
-        method: 'POST',
-        body: { ...payload(false), tone: 'professional', language: 'en' },
-      });
-      set({ description: r.description });
-      toast.success('AI ने description लिख दी ✨ — ज़रूरत हो तो edit करें');
-    } catch (e) {
-      if (e instanceof ApiError && e.isNotConfigured) setAiError(e);
-      else toast.error(errorMessage(e));
-    } finally {
-      setAiLoading(false);
     }
   };
 
@@ -545,17 +525,8 @@ export function ListingForm({
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-[13px] font-semibold">Description</span>
-                  {aiOn && (
-                    <Button type="button" size="xs" variant="secondary" onClick={aiWrite} loading={aiLoading}>
-                      <Wand2 className="size-3.5" /> AI से लिखवाएँ
-                    </Button>
-                  )}
                 </div>
-                {aiError?.body.integration && (
-                  <div className="mb-2">
-                    <IntegrationBanner compact name={aiError.body.integration.name} message={aiError.body.message} />
-                  </div>
-                )}
+                {aiOn && <AiDescriptionPreview facts={payload(false)} description={v.description ?? ''} onApply={(description) => set({ description })} />}
                 <Textarea
                   rows={7}
                   value={v.description ?? ''}
