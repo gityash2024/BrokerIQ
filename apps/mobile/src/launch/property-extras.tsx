@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { propertyGradeLabel } from '@brokeriq/shared';
 import { PROPERTY_AMENITIES, visiblePropertyFields, propertyTenantTypes, togglePropertyTenantType, TENANT_TYPES } from '@brokeriq/shared';
 import { Button, Txt, Input, Chip } from '@/ui';
 import { ChoiceField } from './form';
@@ -15,6 +16,8 @@ export function NativePropertyExtras({
   separatePossession = false,
   categoryFieldsOnly = false,
   excludeCategoryFields = false,
+  gradeEditable = false,
+  hideGrade = false,
 }: {
   value: Record<string, any>;
   onChange: (value: Record<string, any>) => void;
@@ -25,6 +28,8 @@ export function NativePropertyExtras({
   separatePossession?: boolean;
   categoryFieldsOnly?: boolean;
   excludeCategoryFields?: boolean;
+  gradeEditable?: boolean;
+  hideGrade?: boolean;
 }) {
   const latest = useRef(value);
   latest.current = value;
@@ -38,6 +43,7 @@ export function NativePropertyExtras({
   const setOpen = quickEntry?.onToggle ?? setExpanded;
   const fields = visiblePropertyFields(value.category).filter(
     (field) =>
+      (!hideGrade || field.key !== 'propertyGrade') &&
       (!categoryFieldsOnly || (field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
       (!excludeCategoryFields || !(field.categories?.length === 1 && field.categories.includes('COMMERCIAL'))) &&
       (!quickEntry || !['tenantTypes', 'foodPreference'].includes(field.key)) &&
@@ -73,14 +79,18 @@ export function NativePropertyExtras({
           {children}
           {fields.map((f) => (
             <View key={f.key}>
-              {f.kind === 'multi' ? (
+              {f.key === 'propertyGrade' && !gradeEditable ? (
+                <Txt v="caption" color="muted">
+                  Property grade: {propertyGradeLabel(details) ?? 'Not recorded'} · Set by your firm administrator
+                </Txt>
+              ) : f.kind === 'multi' ? (
                 <NativeTenantTypes details={details} disabled={disabled} onChange={(values) => change(f.key, values)} />
               ) : ['possessionDate', 'availableFrom'].includes(f.key) ? (
                 <PropertyDateField label={f.label} value={details[f.key]} onChange={(date) => change(f.key, date)} />
               ) : f.options || f.kind === 'boolean' ? (
                 <ChoiceField
                   label={f.label}
-                  value={details[f.key] == null ? null : String(details[f.key])}
+                  value={f.key === 'propertyGrade' ? propertyGradeLabel(details) : details[f.key] == null ? null : String(details[f.key])}
                   choices={f.kind === 'boolean' ? ['true', 'false'] : f.options!}
                   onChange={(v) => change(f.key, v == null ? null : f.kind === 'boolean' ? v === 'true' : v)}
                 />

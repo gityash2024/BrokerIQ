@@ -1,4 +1,4 @@
-import { InventoryHighlights } from './inventory-highlights';
+import { InventoryHighlights, InventoryMediaThumbnail } from './inventory-highlights';
 import { ShareInventoryFilterFields } from './share-inventory-filters';
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,8 +9,11 @@ import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   inventoryAccessNeedsRefresh,
+  readPropertySharingContext,
+  type PropertySharingContext,
   inventoryAccessRefreshInterval,
   shareInventoryFilterQuery,
+  matchesSharingMedia,
   type ShareInventoryFilters,
   visitInventoryDetails,
   visitInventoryTitle,
@@ -33,8 +36,10 @@ export function VisitPropertyPicker({
   excluded = [],
   multiple,
   fill = false,
+  conversationId,
 }: {
   open: boolean;
+  conversationId?: string;
   /** Inbox owns a full-height sheet; other pickers retain their existing layout. */
   fill?: boolean;
   value: LedgerItem | null;
@@ -59,10 +64,12 @@ export function VisitPropertyPicker({
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<ShareInventoryFilters>({});
   const [filterOpen, setFilterOpen] = useState(false);
+  const [selectedOnly, setSelectedOnly] = useState(false);
   const filterQuery = shareInventoryFilterQuery(filters);
   const filterKey = JSON.stringify(filterQuery);
+  const activeFilterCount = Object.keys(filterQuery).length + (filters.media ? 1 : 0);
   const term = useDebounced(search);
-  selectionFilters.current = JSON.stringify([owner.scope, owner.epoch, term, filterKey]);
+  selectionFilters.current = JSON.stringify([owner.scope, owner.epoch, term, filterKey, filters.media]);
   const list = useInfiniteQuery({
     queryKey: ['visit-inventory-picker', user?.id, owner.scope, owner.epoch, purpose, term, filterKey],
     initialPageParam: 1,
@@ -83,6 +90,7 @@ export function VisitPropertyPicker({
     if (inventoryAccessNeedsRefresh(item, accessNow)) return;
     selectionRun.current++;
     if (!multiple) return onChange(item);
+    if (chosen.has(item.id)) return multiple.onChange(multiple.values.filter((entry) => entry.id !== item.id));
     if (!eligible(item)) return;
     multiple.onChange(chosen.has(item.id) ? multiple.values.filter((entry) => entry.id !== item.id) : [...multiple.values, item]);
   };
@@ -100,7 +108,8 @@ export function VisitPropertyPicker({
           { ownerContext: owner },
         );
         if (selectionFilters.current !== fingerprint || selectionRun.current !== run) return;
-        for (const item of result.items) if (!excluded.includes(item.id) && eligible(item)) collected.set(item.id, item);
+        for (const item of result.items)
+          if (!excluded.includes(item.id) && eligible(item) && matchesSharingMedia(item, filters.media)) collected.set(item.id, item);
         if (page >= result.totalPages) break;
       }
       assertAccountContext(owner);
@@ -112,6 +121,39 @@ export function VisitPropertyPicker({
     }
   }
 
+  const [clientContext, setClientContext] = useState<PropertySharingContext | null>(null);
+  const [clientContextUnavailable, setClientContextUnavailable] = useState(false);
+  const [bestFirst, setBestFirst] = useState(false);
+  const contextIds = [...new Set([...(list.data?.pages.flatMap((page) => page.items) ?? []), ...(multiple?.values ?? [])].map((item) => item.id))]
+    .sort()
+    .join(',');
+  useEffect(() => {
+    let active = true;
+    setClientContext(null);
+    setClientContextUnavailable(false);
+    if (conversationId && contextIds)
+      void readPropertySharingContext((path) => api<PropertySharingContext>(path, { ownerContext: owner }), conversationId, contextIds.split(','))
+        .then((value) => {
+          assertAccountContext(owner);
+          if (active) setClientContext(value);
+        })
+        .catch(() => {
+          if (active) setClientContextUnavailable(true);
+        });
+    return () => {
+      active = false;
+    };
+  }, [conversationId, contextIds, owner]);
+  const clientFacts = new Map(clientContext?.items.map((item) => [item.id, item]));
+  const visibleItems = (selectedOnly && multiple ? multiple.values : (list.data?.pages.flatMap((page) => page.items) ?? []))
+    .filter(
+      (item) =>
+        !excluded.includes(item.id) &&
+        (selectedOnly || matchesSharingMedia(item, filters.media)) &&
+        !inventoryAccessNeedsRefresh(item, accessNow) &&
+        (!selectedOnly || `${visitInventoryTitle(item)} ${visitInventoryDetails(item, purpose)}`.toLocaleLowerCase().includes(term.toLocaleLowerCase())),
+    )
+    .sort((a, b) => (bestFirst ? (clientFacts.get(b.id)?.match.score ?? -1) - (clientFacts.get(a.id)?.match.score ?? -1) : 0));
   if (value && !multiple && inventoryAccessNeedsRefresh(value, accessNow))
     return (
       <>
@@ -145,11 +187,6 @@ export function VisitPropertyPicker({
             </Txt>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: fill ? 4 : 8, alignItems: 'center' }}>
-            {fill && (
-              <Txt v="caption" color="muted" style={{ flex: 1, minWidth: 60 }}>
-                {multiple.values.length} selected
-              </Txt>
-            )}
             <Button
               size="sm"
               title={fill ? 'All' : 'Select all matching properties'}
@@ -163,11 +200,19 @@ export function VisitPropertyPicker({
             />
             <Button
               size="sm"
-              title={`Filters${Object.keys(filterQuery).length ? ` (${Object.keys(filterQuery).length})` : ''}`}
+              title={`Filters${activeFilterCount ? ` (${activeFilterCount})` : ''}`}
               variant="secondary"
               style={fill ? { minHeight: 44, paddingHorizontal: 8 } : undefined}
               accessibilityState={{ expanded: filterOpen }}
               onPress={() => setFilterOpen(!filterOpen)}
+            />
+            <Button
+              size="sm"
+              title={fill ? `Selected (${multiple.values.length})` : 'Selected only'}
+              accessibilityLabel="Selected only"
+              accessibilityState={{ selected: selectedOnly }}
+              variant={selectedOnly ? 'secondary' : 'ghost'}
+              onPress={() => setSelectedOnly(!selectedOnly)}
             />
             {!!multiple.values.length && (
               <Button
@@ -187,6 +232,14 @@ export function VisitPropertyPicker({
         filterOpen &&
         (fill ? (
           <ScrollView style={{ maxHeight: 210 }}>
+            {clientContext?.hasRequirement && (
+              <Button
+                title="Best matches first · loaded results"
+                variant={bestFirst ? 'secondary' : 'ghost'}
+                accessibilityState={{ selected: bestFirst }}
+                onPress={() => setBestFirst(!bestFirst)}
+              />
+            )}
             <ShareInventoryFilterFields value={filters} onChange={setFilters} />
           </ScrollView>
         ) : (
@@ -197,42 +250,85 @@ export function VisitPropertyPicker({
         <ErrorView error={list.error} />
       ) : (
         <ScrollView nestedScrollEnabled style={fill ? { flex: 1, minHeight: 0 } : { maxHeight: 170 }}>
-          {list.data?.pages
-            .flatMap((page) => page.items)
-            .filter((item) => !excluded.includes(item.id) && !inventoryAccessNeedsRefresh(item, accessNow))
-            .map((item) => (
-              <PressableScale
-                key={item.id}
-                accessibilityRole={multiple ? 'checkbox' : 'button'}
-                accessibilityState={multiple ? { checked: chosen.has(item.id), disabled: !eligible(item) } : undefined}
-                onPress={() => toggle(item)}
-                style={{ paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderColor: c.line }}
-              >
-                <Txt v="bodyStrong">
-                  {multiple ? (chosen.has(item.id) ? '☑ ' : '☐ ') : ''}
-                  {visitInventoryTitle(item)}
-                </Txt>
-                {multiple && !eligible(item) && (
-                  <Txt v="caption" color="muted">
-                    Request property detail access before sharing.
+          {visibleItems.map((item) => (
+            <PressableScale
+              key={item.id}
+              accessibilityRole={multiple ? 'checkbox' : 'button'}
+              accessibilityState={multiple ? { checked: chosen.has(item.id), disabled: !eligible(item) } : undefined}
+              onPress={() => toggle(item)}
+              style={{ paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderColor: c.line }}
+            >
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <InventoryMediaThumbnail item={item} width={48} height={50} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Txt v="bodyStrong">
+                    {multiple ? (chosen.has(item.id) ? '☑ ' : '☐ ') : ''}
+                    {visitInventoryTitle(item)}
                   </Txt>
-                )}
-                <Txt v="caption" color="muted">
-                  {visitInventoryDetails(item, purpose, { mediaBadge: true })}
-                </Txt>
-                <View style={{ marginTop: 6 }}>
-                  <InventoryHighlights item={item} />
+                  {multiple && !eligible(item) && (
+                    <Txt v="caption" color="muted">
+                      Request property detail access before sharing.
+                    </Txt>
+                  )}
+                  <Txt v="caption" color="muted">
+                    {visitInventoryDetails(item, purpose, { mediaBadge: true })}
+                  </Txt>
                 </View>
-              </PressableScale>
-            ))}
-          {list.isPending && <InlineLoader />}
-          {list.data?.pages[0].total === 0 && (
+              </View>
+              <View style={{ marginTop: 6 }}>
+                <InventoryHighlights item={item} style={{ gap: 4 }}>
+                  <ClientShareFacts entry={clientFacts.get(item.id)} />
+                </InventoryHighlights>
+              </View>
+            </PressableScale>
+          ))}
+          {!list.isPending && !visibleItems.length && (selectedOnly || !!list.data?.pages[0].total) && (
+            <Txt color="muted">No properties match this view. Adjust the search or filters; your selection is kept.</Txt>
+          )}
+          {!selectedOnly && list.isPending && <InlineLoader />}
+          {!selectedOnly && list.data?.pages[0].total === 0 && (
             <Txt color="muted">{purpose === 'photos' ? 'No matching available property.' : 'No matching property. Enter a custom meeting address below.'}</Txt>
           )}
-          {list.hasNextPage && <Button title="Load more" variant="secondary" loading={list.isFetchingNextPage} onPress={() => list.fetchNextPage()} />}
+          {!selectedOnly && list.hasNextPage && (
+            <Button title="Load more" variant="secondary" loading={list.isFetchingNextPage} onPress={() => list.fetchNextPage()} />
+          )}
         </ScrollView>
       )}
     </>
   );
   return fill ? <View style={{ flex: 1, minHeight: 0, gap: 6 }}>{content}</View> : content;
+}
+
+function ClientShareFacts({ entry }: { entry?: PropertySharingContext['items'][number] }) {
+  const { c } = useTheme();
+  if (!entry) return null;
+  const description = [
+    `Matches: ${entry.match.reasons.join(', ') || 'None recorded'}`,
+    `Different: ${entry.match.differences.join(', ') || 'None'}`,
+    `Unknown: ${entry.match.unknown.join(', ') || 'None'}`,
+  ].join('. ');
+  return (
+    <>
+      {entry.match.total > 0 && (
+        <View
+          accessible
+          accessibilityLabel={description}
+          style={{ maxWidth: '100%', borderRadius: 8, backgroundColor: c.surface2, paddingHorizontal: 7, paddingVertical: 4 }}
+        >
+          <Txt v="caption" color="muted" style={{ flexShrink: 1 }}>
+            Match {entry.match.matched}/{entry.match.total}
+            {entry.match.differences[0] ? ` · ${entry.match.differences[0]} differs` : entry.match.unknown[0] ? ` · ${entry.match.unknown[0]} unknown` : ''}
+          </Txt>
+        </View>
+      )}
+      {entry.lastSharedAt && (
+        <View style={{ maxWidth: '100%', borderRadius: 8, backgroundColor: c.surface2, paddingHorizontal: 7, paddingVertical: 4 }}>
+          <Txt v="caption" color="muted">
+            Shared {new Date(entry.lastSharedAt).toLocaleDateString('en-GB')} ·{' '}
+            {entry.status === 'SENT' ? 'Sent' : entry.status === 'READ' ? 'Read' : 'Delivered'}
+          </Txt>
+        </View>
+      )}
+    </>
+  );
 }

@@ -30,6 +30,7 @@ const inventoryFieldsSchema = z.object({
   survey: z.literal(true).optional(),
   // Explicit confirmation for partial staff saves; never persisted as a property field.
   incompleteConfirmed: z.literal(true).optional(),
+  gradeClearConfirmed: z.literal(true).optional(),
   details: propertyDetailsSchema.optional(),
   photoUrls: z
     .array(
@@ -318,33 +319,36 @@ export function lastSurveyNoAnswer(notes?: string | null): string | undefined {
     .reverse()
     .find((line) => /^Survey call: No answer - \d{4}-\d{2}-\d{2}/.test(line));
 }
+export const ownerPropertyDetailsSchema = propertyDetailsSchema.transform(({ propertyGrade: _grade, ...details }) => details);
 export const ownerEditablePropertySchema = z.strictObject(
-  inventoryFieldsSchema.pick({
-    sector: true,
-    houseNo: true,
-    unitLabel: true,
-    address: true,
-    directionsUrl: true,
-    propertyType: true,
-    category: true,
-    purpose: true,
-    bhk: true,
-    roomKind: true,
-    floor: true,
-    furnishing: true,
-    area: true,
-    areaUnit: true,
-    monthlyRent: true,
-    totalSalePrice: true,
-    ratePerArea: true,
-    rateAreaUnit: true,
-    securityDeposit: true,
-    tenantPreference: true,
-    amenities: true,
-    details: true,
-    photoUrls: true,
-    videoUrls: true,
-  }).shape,
+  inventoryFieldsSchema
+    .pick({
+      sector: true,
+      houseNo: true,
+      unitLabel: true,
+      address: true,
+      directionsUrl: true,
+      propertyType: true,
+      category: true,
+      purpose: true,
+      bhk: true,
+      roomKind: true,
+      floor: true,
+      furnishing: true,
+      area: true,
+      areaUnit: true,
+      monthlyRent: true,
+      totalSalePrice: true,
+      ratePerArea: true,
+      rateAreaUnit: true,
+      securityDeposit: true,
+      tenantPreference: true,
+      amenities: true,
+      details: true,
+      photoUrls: true,
+      videoUrls: true,
+    })
+    .extend({ details: ownerPropertyDetailsSchema.optional() }).shape,
 );
 export type OwnerEditableProperty = z.infer<typeof ownerEditablePropertySchema>;
 export const ownerCreatePropertySchema = ownerEditablePropertySchema
@@ -365,11 +369,16 @@ export type OwnerEditPropertyInput = z.infer<typeof ownerEditPropertySchema>;
 
 // Strip staff-only fields from the shared inventory editor before an owner submits it.
 export function ownerPropertyValues(input: InventoryInput): OwnerEditableProperty {
-  return Object.fromEntries(
+  const result = Object.fromEntries(
     Object.keys(ownerEditablePropertySchema.shape)
       .filter((key) => input[key as keyof InventoryInput] !== undefined)
       .map((key) => [key, input[key as keyof InventoryInput]]),
   );
+  if (result.details && typeof result.details === 'object') {
+    const { propertyGrade: _grade, ...details } = result.details as Record<string, unknown>;
+    result.details = details;
+  }
+  return result;
 }
 export const ownerReportInputSchema = z
   .strictObject({

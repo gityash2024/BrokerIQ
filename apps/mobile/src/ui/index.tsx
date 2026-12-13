@@ -999,9 +999,10 @@ export function Sheet({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const compact = compactProp ?? true;
+  const window = useWindowDimensions();
   // Use the available height so the footer stays above Android navigation.
   const content = (
-    <KeyboardAvoidingView behavior={'padding'} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior={'padding'} style={fillContent ? { width: window.width, height: window.height } : { flex: 1 }}>
       <Pressable style={{ flex: 1, backgroundColor: c.overlay }} onPress={onClose} />
       {open && (
         <View

@@ -75,6 +75,10 @@ export class InventoryOwnerService {
 
   private shape(property: { verificationStatus: string; id: string } & Record<string, unknown>) {
     const { verificationStatus, organization: _organization, ...record } = this.propertyPhotos.inventory(ledgerJson(property));
+    if (record.details && typeof record.details === 'object' && !Array.isArray(record.details)) {
+      const { propertyGrade: _grade, ...details } = record.details as Record<string, unknown>;
+      record.details = details;
+    }
     return { ...record, needsReview: verificationStatus === 'NEEDS_REVIEW' };
   }
 

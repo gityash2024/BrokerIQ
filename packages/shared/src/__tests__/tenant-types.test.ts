@@ -75,7 +75,7 @@ for (const language of ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml', 'o
 }
 
 test('property grades are optional, constrained and survive sparse edits', () => {
-  for (const propertyGrade of ['Grade 1—Luxury', 'Grade 2—Premium', 'Grade 3—Standard']) {
+  for (const propertyGrade of ['A+—Ultra Luxury', 'A—Luxury', 'B—Premium', 'C—Standard', 'D—Economy']) {
     assert.equal(propertyDetailsSchema.safeParse({ propertyGrade }).success, true);
     assert.equal(mergePropertyDetails({ propertyGrade }, { petFriendly: true }).propertyGrade, propertyGrade);
     assert.ok(

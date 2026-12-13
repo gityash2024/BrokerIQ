@@ -264,3 +264,55 @@ it('keeps all four formats available through the compact chooser without sending
   expect(onSend).not.toHaveBeenCalled();
   expect(onDraft).not.toHaveBeenCalled();
 });
+
+it('requires explicit duplicate review before sending and preserves the reviewed preview while waiting', async () => {
+  const onSend = jest.fn().mockResolvedValue(true),
+    onDraft = jest.fn();
+  mockApi.mockImplementation((path: string) => {
+    if (!path.startsWith('/inventory/sharing-context')) return server(path);
+    const ids = new URL('https://isolated.test' + path).searchParams.get('ids')!.split(',');
+    return Promise.resolve({
+      items: ids.map((id) => ({
+        id,
+        lastSharedAt: id === 'item-1' ? '2026-12-13T10:00:00Z' : null,
+        lastSharedMessageId: id === 'item-1' ? 'old-message' : null,
+        status: 'SENT',
+        channel: 'WHATSAPP',
+        match: { score: null, matched: 0, total: 0, reasons: [], differences: [], unknown: [] },
+      })),
+      hasRequirement: false,
+      historyLimit: 1000,
+      historyLimited: false,
+    });
+  });
+  act(() => {
+    tree = create(<InboxPropertyShare conversationId="client" onDraft={onDraft} onSend={onSend} />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange(items));
+  await act(async () => button('Preview').props.onPress());
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onDraft).not.toHaveBeenCalled();
+  expect(button('Send all').props.disabled).toBe(false);
+  const acknowledgement = tree.root.findAll(
+    (node: any) => node.props.label === 'I reviewed the history; share again if needed' && typeof node.props.onPress === 'function',
+  )[0];
+  expect(acknowledgement).toBeDefined();
+  act(() => acknowledgement.props.onPress());
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).toHaveBeenCalledTimes(2);
+});
+
+it('clears another client’s selection and duplicate acknowledgement when switching the conversation', async () => {
+  const onSend = jest.fn(),
+    onDraft = jest.fn();
+  act(() => {
+    tree = create(<InboxPropertyShare conversationId="first-client" onDraft={onDraft} onSend={onSend} />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange(items));
+  act(() => tree.update(<InboxPropertyShare conversationId="second-client" onDraft={onDraft} onSend={onSend} />));
+  expect(tree.root.findByType(VisitPropertyPicker).props.multiple.values).toHaveLength(0);
+  expect(button('Send all')).toBeUndefined();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onDraft).not.toHaveBeenCalled();
+});

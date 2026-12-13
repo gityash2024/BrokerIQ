@@ -1,27 +1,28 @@
-import { View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { ArrowUpDown, Images, UsersRound, Video } from 'lucide-react-native';
+import { ArrowUpDown, BadgeCheck, Images, UsersRound, Video } from 'lucide-react-native';
 import { inventoryHighlights, shareablePropertyPhotoUrls, shareablePropertyVideoUrls, type LedgerItem } from '@brokeriq/shared';
 import { useTheme } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
 import { Txt } from '@/ui';
 
 /** Only facts from the current server projection; a list cover never implies access to a gallery. */
-export function InventoryHighlights({ item }: { item: LedgerItem }) {
+export function InventoryHighlights({ item, style, children }: { item: LedgerItem; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   const { c } = useTheme();
   const t = useT();
   const facts = inventoryHighlights(item, t);
-  if (!facts.length) return null;
+  if (!facts.length && !children) return null;
   const videoOnly = !shareablePropertyPhotoUrls(item.photoUrls).length && !!shareablePropertyVideoUrls(item.videoUrls).length;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {facts.map(({ key, label }) => {
-        const Icon = key === 'media' ? (videoOnly ? Video : Images) : key === 'lift' ? ArrowUpDown : UsersRound;
+    <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, style]}>
+      {facts.map(({ key, label, description }) => {
+        const Icon = key === 'grade' ? BadgeCheck : key === 'media' ? (videoOnly ? Video : Images) : key === 'lift' ? ArrowUpDown : UsersRound;
         return (
           <View
             key={key}
             accessible
-            accessibilityLabel={label}
+            accessibilityLabel={description ?? label}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -40,6 +41,7 @@ export function InventoryHighlights({ item }: { item: LedgerItem }) {
           </View>
         );
       })}
+      {children}
     </View>
   );
 }

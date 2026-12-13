@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import {
   hasDelegatedAccess,
+  PropertySharingReview,
+  PropertySharingReviewRequired,
+  type PropertySharingContext,
   inventoryAccessNeedsRefresh,
   inventoryShareFingerprint,
   clientPropertyShare,
@@ -21,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 type ShareProps = {
+  conversationId?: string;
   draftPrefix?: string;
   messageLimit?: number;
   onDraft: (draft: string) => void;
@@ -29,11 +33,18 @@ type ShareProps = {
 
 export function InboxPropertyShare(props: ShareProps) {
   const { user } = useAuth();
-  const scope = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions ?? [], user?.delegatedPermissions ?? []]);
+  const scope = JSON.stringify([
+    user?.id,
+    user?.role,
+    user?.organization?.id,
+    user?.rolePermissions ?? [],
+    user?.delegatedPermissions ?? [],
+    props.conversationId,
+  ]);
   return <ScopedInboxPropertyShare key={scope} {...props} />;
 }
 
-function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096 }: ShareProps) {
+function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096, conversationId }: ShareProps) {
   const { user } = useAuth();
   const owner = useRef(captureAccountContext()).current;
   const canBrowse = hasDelegatedAccess(user, 'inventory', 'view');
@@ -52,6 +63,22 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [stale, setStale] = useState(false);
+  const [historyReview] = useState(() => new PropertySharingReview());
+  const [historyState, setHistoryState] = useState(() => historyReview.snapshot());
+  async function reviewHistory(selected: LedgerItem[], required: boolean) {
+    if (!conversationId) return;
+    try {
+      await historyReview.refresh(
+        (path) => api<PropertySharingContext>(path, { ownerContext: owner }),
+        conversationId,
+        selected.map((item) => item.id),
+        required,
+      );
+      assertAccountContext(owner);
+    } finally {
+      if (mounted.current) setHistoryState(historyReview.snapshot());
+    }
+  }
   const prepared = useRef<{ items: LedgerItem[]; fingerprints: string[] } | null>(null);
   const accepted = useRef(0);
   const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= messageLimit;
@@ -91,6 +118,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       }
       throw error;
     }
+    await reviewHistory(fresh, true);
   }
   async function addDraft(message: string, index: number) {
     if (lock.current || stopped) return;
@@ -111,6 +139,8 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
     }
   }
   const reset = () => {
+    historyReview.reset();
+    setHistoryState(historyReview.snapshot());
     setMessages([]);
     setSent(0);
     setStopped(false);
@@ -156,6 +186,8 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       assertAccountContext(owner);
       const nextMessages = propertyShareMessages(descriptions, messageLimit);
       if (nextMessages.length !== selected.length) throw new Error('Review each selected property before sharing.');
+      await reviewHistory(selected, false);
+      assertAccountContext(owner);
       prepared.current = { items: selected, fingerprints: selected.map(inventoryShareFingerprint) };
       setItems(selected);
       setMessages(nextMessages);
@@ -211,7 +243,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       setStopped(!result.complete);
       if (result.complete) toast.success('All property messages accepted for sending. Delivery status is shown in Inbox.');
     } catch (error) {
-      setStopped(true);
+      setStopped(!(error instanceof PropertySharingReviewRequired) || accepted.current > 0);
       toast.error(errorMessage(error));
     } finally {
       lock.current = false;
@@ -221,36 +253,71 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
   if (!canBrowse) return <p className="text-sm text-muted">Ask your Broker Admin for Inventory view access to choose properties.</p>;
   return (
     <div className="space-y-3">
-      {!messages.length && <VisitPropertyPicker value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />}
+      {!messages.length && (
+        <VisitPropertyPicker
+          conversationId={conversationId}
+          value={null}
+          onChange={() => undefined}
+          purpose="photos"
+          multiple={{ values: items, onChange: change }}
+        />
+      )}
       {!messages.length && !!items.length && (
         <>
-          <div className="max-h-52 space-y-3 overflow-y-auto">
-            {items.map((item) => (
-              <p key={item.id} className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm">
-                {clientPropertyShare(item)}
-              </p>
-            ))}
+          <details className="rounded-xl border border-line px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold">Selected property details</summary>{' '}
+            <div className="max-h-52 space-y-3 overflow-y-auto">
+              {items.map((item) => (
+                <p key={item.id} className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm">
+                  {clientPropertyShare(item)}
+                </p>
+              ))}
+            </div>
+          </details>
+          <div className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-line bg-surface pt-2">
+            <label className="min-w-0 flex-1">
+              <span className="sr-only">Choose sharing format</span>
+              <select
+                aria-label="Choose sharing format"
+                value={mediaMode}
+                disabled={busy}
+                onChange={(event) => setMediaMode(event.target.value as typeof mediaMode)}
+                className="min-h-11 w-full rounded-xl border border-line bg-surface px-2 text-sm font-semibold"
+              >
+                <option value="BOTH">Photos + videos</option>
+                <option value="PHOTOS">Photos only</option>
+                <option value="VIDEOS">Videos only</option>
+                <option value="DETAILS">Details only</option>
+              </select>
+            </label>
+            <Button className="min-h-11 flex-1" loading={busy} disabled={busy || !items.length} onClick={() => void prepare()}>
+              Preview {items.length} {items.length === 1 ? 'property' : 'properties'}
+            </Button>
           </div>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold">What would you like to share?</legend>
-            {(
-              [
-                ['BOTH', 'All photos + videos'],
-                ['PHOTOS', 'All photos only'],
-                ['VIDEOS', 'All videos only'],
-                ['DETAILS', 'Details only'],
-              ] as const
-            ).map(([mode, label]) => (
-              <label key={mode} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="property-share-media" checked={mediaMode === mode} disabled={busy} onChange={() => setMediaMode(mode)} />
-                {label}
-              </label>
-            ))}
-          </fieldset>
-          <Button loading={busy} disabled={busy || !items.length} onClick={() => void prepare()}>
-            Preview {items.length} {items.length === 1 ? 'property' : 'properties'}
-          </Button>
         </>
+      )}
+      {!!messages.length && conversationId && (historyState.repeated > 0 || historyState.unavailable) && (
+        <div role="status" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3 text-sm dark:bg-amber-950/20">
+          <p>
+            {historyState.unavailable
+              ? 'Sharing history is unavailable. Check this client’s conversation before continuing.'
+              : `${historyState.repeated} selected properties already have a successful sharing record for this client.`}
+          </p>
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              checked={historyState.acknowledged}
+              onChange={(event) => {
+                historyReview.acknowledge(event.target.checked);
+                setHistoryState(historyReview.snapshot());
+              }}
+            />
+            I reviewed the history; share again if needed.
+          </label>
+        </div>
+      )}
+      {!!messages.length && historyState.historyLimited && (
+        <p className="text-xs text-muted">History covers the latest 1,000 successful sharing records for this client. Check older messages if needed.</p>
       )}
       {!!messages.length && (
         <>

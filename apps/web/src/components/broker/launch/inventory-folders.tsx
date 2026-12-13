@@ -1,4 +1,6 @@
 'use client';
+import { canEditAssignedInventory } from '@brokeriq/shared';
+import { PropertyGradeEditor } from '@/components/broker/property-grade-editor';
 import { InventoryHighlights } from '@/components/broker/inventory-highlights';
 import { SectorDelegation } from '@/components/broker/sector-delegation';
 import { DateInput } from '@/components/ui/date-input';
@@ -575,6 +577,7 @@ export function InventoryFoldersPage({
                       >
                         View details <ArrowUpRight className="size-4" />
                       </Link>
+                      <PropertyGradeEditor item={item} />
                       <InventoryRecordActions item={item} />
                       {survey ? (
                         <>
@@ -593,7 +596,7 @@ export function InventoryFoldersPage({
                           <Button
                             size="sm"
                             variant="secondary"
-                            disabled={!canEdit || item.canEdit === false}
+                            disabled={(!canEdit && !canEditAssignedInventory(user, item)) || item.canEdit === false}
                             href={`/broker/inventory/${encodeURIComponent(item.id)}/edit?makeAvailable=1`}
                           >
                             <CheckCircle2 className="size-4" aria-hidden="true" /> Confirm availability

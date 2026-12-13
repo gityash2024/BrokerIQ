@@ -1,4 +1,6 @@
 'use client';
+import { useAuth } from '@/lib/auth';
+import { canEditPropertyGrade, propertyGradeLabel } from '@brokeriq/shared';
 import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/field';
 import {
@@ -13,8 +15,17 @@ import {
 const quickKeys = ['tenantTypes', 'foodPreference'];
 
 function PropertyExtraField({ field: f, initial }: { field: PropertyField; initial: Record<string, any> }) {
+  const { user } = useAuth();
   const [selected, setSelected] = useState(() => propertyTenantTypes(initial.details));
   const [touched, setTouched] = useState(false);
+  if (f.key === 'propertyGrade' && user?.role === 'PROPERTY_OWNER') return null;
+  if (f.key === 'propertyGrade' && !canEditPropertyGrade(user))
+    return (
+      <div className="text-xs text-muted">
+        <span className="font-semibold">Property grade</span>
+        <p className="mt-1">{propertyGradeLabel(initial.details) ?? 'Not recorded'} · Set by your firm administrator</p>
+      </div>
+    );
   if (f.kind === 'multi')
     return (
       <fieldset className="min-w-0 text-xs font-semibold text-muted">
@@ -46,7 +57,9 @@ function PropertyExtraField({ field: f, initial }: { field: PropertyField; initi
       {f.options || f.kind === 'boolean' ? (
         <select
           name={`details.${f.key}`}
-          defaultValue={initial.details?.[f.key] == null ? '' : String(initial.details[f.key])}
+          defaultValue={
+            f.key === 'propertyGrade' ? (propertyGradeLabel(initial.details) ?? '') : initial.details?.[f.key] == null ? '' : String(initial.details[f.key])
+          }
           className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5"
         >
           <option value="">Not recorded</option>

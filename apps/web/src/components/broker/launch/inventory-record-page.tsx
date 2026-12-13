@@ -14,6 +14,7 @@ import { ArrowLeft, Navigation } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   hasDelegatedAccess,
+  hasAssignedInventoryEditGrant,
   inventoryFolderDefaults,
   inventoryMonth,
   inventoryMonthSchema,
@@ -61,6 +62,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
   const folderDefaults = { sector: search.get('sector') || undefined, customFolderId: search.get('customFolderId') || undefined };
   const superAdmin = user?.role === 'SUPER_ADMIN';
   const delegated = user?.role === 'SUB_BROKER_ADMIN';
+  const assignedEditorOnly = hasAssignedInventoryEditGrant(user) && !hasDelegatedAccess(user, 'inventory', 'edit');
   const allowed =
     !delegated ||
     (mode === 'detail'
@@ -286,6 +288,7 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                     : undefined
                 }
                 onPublish={
+                  !assignedEditorOnly &&
                   item.detailAccessMode !== 'HALF' &&
                   item.canEdit !== false &&
                   (!delegated || hasDelegatedAccess(user, 'inventory', 'publish') || hasDelegatedAccess(user, 'inventory', 'approve'))
@@ -294,7 +297,11 @@ function RecordContent({ base, mode }: { base: string; mode: Mode }) {
                 }
                 onMessage={() => setMessage(true)}
                 onArchive={
-                  item.detailAccessMode !== 'HALF' && item.canEdit !== false && !changing && (!delegated || hasDelegatedAccess(user, 'inventory', 'delete'))
+                  !assignedEditorOnly &&
+                  item.detailAccessMode !== 'HALF' &&
+                  item.canEdit !== false &&
+                  !changing &&
+                  (!delegated || hasDelegatedAccess(user, 'inventory', 'delete'))
                     ? () => void archive()
                     : undefined
                 }

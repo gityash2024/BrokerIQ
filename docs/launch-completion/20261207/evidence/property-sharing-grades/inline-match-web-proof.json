@@ -1,0 +1,20 @@
+[
+  {
+    "width": 390,
+    "sharedWrappingBadgeContainer": true,
+    "matchOnMediaLine": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 1440,
+    "sharedWrappingBadgeContainer": true,
+    "matchOnMediaLine": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 320,
+    "sharedWrappingBadgeContainer": true,
+    "matchOnMediaLine": true,
+    "noHorizontalOverflow": true
+  }
+]

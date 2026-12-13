@@ -4,6 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   PROPERTY_AMENITIES,
   PROPERTY_FIELDS,
+  normalizePropertyGrade,
+  hasAssignedInventoryEditGrant,
   clientPropertyShare,
   inventoryDateSchema,
   propertyDetailsSchema,
@@ -185,6 +187,11 @@ export class InventoryAccessService {
     user: RequestUser,
     db: Prisma.TransactionClient | PrismaService = this.db,
   ): Promise<Record<string, any>[]> {
+    items = items.map((item) =>
+      item.details && Object.hasOwn(item.details, 'propertyGrade')
+        ? { ...item, details: { ...item.details, propertyGrade: normalizePropertyGrade(item.details.propertyGrade) } }
+        : item,
+    );
     if (user.role !== 'BROKER_AGENT')
       return items.map((item) => ({ ...item, canEdit: true, detailAccess: 'OWN', detailAccessOrigin: 'OWN', detailAccessMode: 'FULL' }));
     const ids = items.map((item) => item.id);
@@ -219,7 +226,7 @@ export class InventoryAccessService {
       const half = !sectorGrant && individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.accessMode === 'HALF';
       const status = half ? 'APPROVED' : editable.has(item.id) ? 'OWN' : grant ? (expiredGrant(grant) ? 'EXPIRED' : grant.status) : 'LOCKED';
       const canEdit =
-        hasDelegatedAccess(user, 'inventory', 'view', 'edit') &&
+        (hasDelegatedAccess(user, 'inventory', 'view', 'edit') || (!half && hasAssignedInventoryEditGrant(user) && item.assignedToId === user.id)) &&
         (editable.has(item.id) ||
           sectorGrants.some((row) => row.editAllowed) ||
           (individual?.status === 'APPROVED' && !expiredGrant(individual) && individual.editAllowed));

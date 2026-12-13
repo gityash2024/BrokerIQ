@@ -1,3 +1,4 @@
+import { env } from '../../config/env';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { generateCsv } from '../../common/csv';
@@ -35,6 +36,13 @@ import {
   mergePropertyDetails,
   TENANT_TYPES,
   PROPERTY_FIELDS,
+  canEditPropertyGrade,
+  normalizePropertyGrade,
+  propertyGradeAliases,
+  hasAssignedInventoryEditGrant,
+  propertyRequirementMatch,
+  type PropertySharingContext,
+  hasDelegatedAccess,
   INVENTORY_SORTS,
   type InventoryPublishInput,
   PROPERTY_TYPE_CATEGORY,
@@ -305,6 +313,10 @@ export class InventoryService {
               { details: { path: ['tenantType'], equals: entry as Prisma.InputJsonValue } },
             ]),
           });
+        } else if (key === 'propertyGrade') {
+          const values = Array.isArray(value) ? value : [value];
+          if (values.length > 5 || values.some((entry) => !normalizePropertyGrade(entry))) throw new BadRequestException('Invalid property grade filter');
+          and.push({ OR: values.flatMap(propertyGradeAliases).map((grade) => ({ details: { path: ['propertyGrade'], equals: grade } })) });
         } else if (field.kind === 'number') {
           const range = value as { min?: number; max?: number };
           if (!range || typeof range !== 'object' || Object.keys(range).some((k) => !['min', 'max'].includes(k)))
@@ -941,6 +953,88 @@ export class InventoryService {
     if (!item) throw new NotFoundException('Inventory item not found');
     return this.propertyPhotos.inventory((await this.access.present([ledgerJson(item)], user, transaction))[0]);
   }
+  async sharingContext(conversationId: string, ids: string[], user: RequestUser): Promise<PropertySharingContext> {
+    const actor = user.delegatedActor ? { ...user, role: 'SUB_BROKER_ADMIN' } : user;
+    if (
+      !hasDelegatedAccess(actor, 'inventory', 'view') ||
+      !hasDelegatedAccess(actor, 'inbox', 'view') ||
+      (user.role === 'BROKER_AGENT' && user.agentChatEnabled === false)
+    )
+      throw new ForbiddenException('Inventory and Inbox view permissions are required');
+    const orgId = this.orgId(user, undefined, false);
+    if (!orgId) throw new ForbiddenException('Firm membership required');
+    const conversation = await this.prisma.conversation.findFirst({
+      where: { id: conversationId, organizationId: orgId },
+      include: { lead: { include: { requirement: true } } },
+    });
+    if (!conversation) throw new NotFoundException('Conversation not found');
+    if (user.role === 'BROKER_AGENT' && (!conversation.lead || conversation.lead.deletedAt || conversation.lead.assignedToId !== user.id))
+      throw new ForbiddenException('Conversation is not assigned to you');
+    const raw = await this.prisma.inventoryItem.findMany({
+      where: { id: { in: ids }, organizationId: orgId, deletedAt: null, ...this.access.readScope(user) },
+      include,
+    });
+    const items = (await this.access.present(raw.map(ledgerJson), user)).map((item) => this.propertyPhotos.inventory(item));
+    const visibleIds = items.map((item) => item.id);
+    const historyLimit = 1000;
+    const [photos, media, localities] = await Promise.all([
+      this.prisma.inventoryPhotoGallery.findMany({ where: { inventoryId: { in: visibleIds } }, select: { id: true, inventoryId: true } }),
+      this.prisma.inventoryMediaGallery.findMany({ where: { inventoryId: { in: visibleIds } }, select: { id: true, inventoryId: true } }),
+      this.prisma.locality.findMany({ where: { id: { in: conversation.lead?.requirement?.localityIds ?? [] } }, select: { name: true } }),
+    ]);
+    const galleryIds = new Map([...photos, ...media].map((entry) => [entry.id, entry.inventoryId]));
+    const codeIds = new Map(items.filter((item) => item.propertyCode).map((item) => [item.propertyCode!.toUpperCase(), item.id]));
+    const references: Prisma.MessageWhereInput[] = [...codeIds.keys()].map((code) => ({ body: { contains: 'Property ID: ' + code, mode: 'insensitive' } }));
+    references.push(...[...galleryIds.keys()].map((token) => ({ body: { contains: token } })));
+    const messages = references.length
+      ? await this.prisma.message.findMany({
+          where: {
+            direction: 'OUTBOUND',
+            status: { in: ['SENT', 'DELIVERED', 'READ'] },
+            OR: references,
+            conversation: { is: { organizationId: orgId, ...(conversation.leadId ? { leadId: conversation.leadId } : { id: conversation.id }) } },
+          },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: historyLimit + 1,
+          select: { id: true, body: true, status: true, createdAt: true, conversation: { select: { channel: true } } },
+        })
+      : [];
+    const last = new Map<string, { lastSharedAt: string; lastSharedMessageId: string; status: 'SENT' | 'DELIVERED' | 'READ'; channel: string }>();
+    for (const message of messages.slice(0, historyLimit)) {
+      const mentioned = new Set<string>();
+      for (const match of (message.body ?? '').matchAll(/Property ID:\s*(BIQ-\d{6,19})\b/gi)) {
+        const id = codeIds.get(match[1].toUpperCase());
+        if (id) mentioned.add(id);
+      }
+      for (const value of ((message.body ?? '').match(/https?:\/\/[^\s<>]+/g) ?? []).slice(0, 100)) {
+        try {
+          const url = new URL(value);
+          if (url.origin !== new URL(env().PUBLIC_WEB_URL).origin) continue;
+          const token = /^\/photos\/([a-f0-9]{48})$/.exec(url.pathname)?.[1];
+          const id = token && galleryIds.get(token);
+          if (id) mentioned.add(id);
+        } catch {
+          /* Message text is untrusted; no URLs are fetched. */
+        }
+      }
+      for (const id of mentioned)
+        if (!last.has(id))
+          last.set(id, {
+            lastSharedAt: message.createdAt.toISOString(),
+            lastSharedMessageId: message.id,
+            status: message.status as 'SENT' | 'DELIVERED' | 'READ',
+            channel: message.conversation.channel,
+          });
+    }
+    const r = conversation.lead && !conversation.lead.deletedAt ? conversation.lead.requirement : null;
+    const requirement = r ? { ...r, localityNames: localities.map((row) => row.name) } : null;
+    const context = items.map((item) => ({
+      id: item.id,
+      ...(last.get(item.id) ?? { lastSharedAt: null, lastSharedMessageId: null, status: null, channel: null }),
+      match: propertyRequirementMatch(requirement, item),
+    }));
+    return { items: context, hasRequirement: context.some((item) => item.match.total > 0), historyLimit, historyLimited: messages.length > historyLimit };
+  }
   countPendingSurvey(user: RequestUser) {
     return this.prisma.inventoryItem.count({ where: { AND: [this.scope(user), surveyQueue] } });
   }
@@ -991,6 +1085,22 @@ export class InventoryService {
     }
     return [...sectors].map(([sector, count]) => ({ sector, count })).sort((a, b) => a.sector.localeCompare(b.sector, 'en-IN', { numeric: true }));
   }
+  private assertGradeEdit(input: InventoryInput, user: RequestUser, previous?: any) {
+    // Older clients cannot select the new taxonomy; their browser may echo an empty
+    // dropdown while saving unrelated fields. Only a current explicit clear can erase a grade.
+    if (input.details?.propertyGrade === null && previous?.details?.propertyGrade != null && !input.gradeClearConfirmed) {
+      const { propertyGrade: _grade, ...details } = input.details;
+      input.details = details;
+      return;
+    }
+    if (
+      input.details &&
+      Object.hasOwn(input.details, 'propertyGrade') &&
+      normalizePropertyGrade(input.details.propertyGrade) !== normalizePropertyGrade(previous?.details?.propertyGrade) &&
+      !canEditPropertyGrade(user)
+    )
+      throw new ForbiddenException('Only authorized firm administrators can change the property grade');
+  }
   private fields(input: InventoryInput, previous?: any, quickSurvey = false) {
     const {
       contacts: _contacts,
@@ -999,6 +1109,7 @@ export class InventoryService {
       details: _details,
       survey: _survey,
       incompleteConfirmed: _incompleteConfirmed,
+      gradeClearConfirmed: _gradeClearConfirmed,
       ...data
     } = input;
     const monthly = input.monthlyRent !== undefined ? input.monthlyRent : input.rent;
@@ -1402,6 +1513,7 @@ export class InventoryService {
           return { item: existing, created: false };
         }
       }
+      this.assertGradeEdit(input, user);
       if (!input.sector && !input.address && !quickSurvey && !input.incompleteConfirmed) throw new BadRequestException('Sector/locality or address required');
       const rawAssigned = input.assignedToId === '' ? null : input.assignedToId;
       const assignedToId = ownerUserId
@@ -1459,6 +1571,11 @@ export class InventoryService {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
       const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id } });
       if (!current) throw new NotFoundException('Inventory item not found');
+      if (user.role === 'BROKER_AGENT' && !hasDelegatedAccess(user, 'inventory', 'view', 'edit')) {
+        if (!hasAssignedInventoryEditGrant(user) || current.assignedToId !== user.id)
+          throw new ForbiddenException('This edit permission applies only to properties currently assigned to you');
+        await this.access.requireFullDetails(id, user, tx);
+      }
       await this.access.assertEditableFields(id, input, user, tx);
       if (input.expectedRevision !== undefined && input.expectedRevision !== current.revision)
         throw new ConflictException('Property changed. Reload before saving.');
@@ -1479,13 +1596,18 @@ export class InventoryService {
         if (!ownerReview.accept) return tx.inventoryItem.update({ where: { id }, data: { revision: { increment: 1 } }, include });
         input = { ...input, ...ownerEditablePropertySchema.parse(proposal.propertyChanges) };
       }
+      this.assertGradeEdit(input, user, current);
       const effectiveInput = { ...current, ...input };
       if (ownerReview && (!effectiveInput.houseNo?.trim() || (!effectiveInput.sector?.trim() && !effectiveInput.address?.trim())))
         throw new BadRequestException('House number and sector or address are required');
       if (input.survey) throw new BadRequestException('Use Survey when adding a new property');
       if (input.organizationId && input.organizationId !== current.organizationId) throw new BadRequestException('Property firm cannot be changed');
       const affectsPublicListing = Object.keys(input).some(
-        (key) => !['expectedRevision', 'clientMutationId', 'directionsUrl', 'directoryMonth', 'availableSince', 'incompleteConfirmed'].includes(key),
+        (key) =>
+          !(key === 'details' && Object.keys(input.details ?? {}).every((field) => field === 'propertyGrade')) &&
+          !['expectedRevision', 'clientMutationId', 'gradeClearConfirmed', 'directionsUrl', 'directoryMonth', 'availableSince', 'incompleteConfirmed'].includes(
+            key,
+          ),
       );
       const temporaryEditor = user.role === 'BROKER_AGENT' && current.createdById !== user.id && current.assignedToId !== user.id;
       if (
@@ -1552,6 +1674,12 @@ export class InventoryService {
       await tx.$queryRaw`SELECT id FROM "InventoryItem" WHERE id = ${id} FOR UPDATE`;
       const current = await tx.inventoryItem.findFirst({ where: { ...this.editScope(user), id, deletedAt: null }, include });
       if (!current) throw new NotFoundException('Inventory item not found');
+      if (
+        user.role === 'BROKER_AGENT' &&
+        !hasDelegatedAccess(user, 'inventory', 'view', 'edit') &&
+        (!hasAssignedInventoryEditGrant(user) || current.assignedToId !== user.id)
+      )
+        throw new ForbiddenException('This edit permission applies only to properties currently assigned to you');
       await this.access.requireFullDetails(id, user, tx);
       const newUrls = [...new Set(urls)].filter((url) => !current.photoUrls.includes(url));
       if (!newUrls.length) return { item: current, changed: false };
@@ -1849,6 +1977,7 @@ export class InventoryService {
   async bulkCreate(items: InventoryInput[], user: RequestUser) {
     // Validation happens on the complete batch before any write. Every insert is atomic.
     const orgId = this.orgId(user, items[0]?.organizationId)!;
+    for (const item of items) this.assertGradeEdit(item, user);
     if (items.some((i) => !i.sector && !i.address)) throw new BadRequestException('Every item needs a locality/address');
     const data = items.map((i) => ({
       ...this.fields(i),

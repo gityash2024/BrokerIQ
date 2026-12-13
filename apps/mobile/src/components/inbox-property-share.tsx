@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import {
   hasDelegatedAccess,
+  PropertySharingReview,
+  PropertySharingReviewRequired,
+  type PropertySharingContext,
   inventoryAccessNeedsRefresh,
   inventoryShareFingerprint,
   clientPropertyShare,
@@ -22,6 +25,7 @@ import { View } from 'react-native';
 import { toast } from '@/lib/toast';
 
 type ShareProps = {
+  conversationId?: string;
   draftPrefix?: string;
   messageLimit?: number;
   onDraft: (draft: string) => void;
@@ -30,11 +34,18 @@ type ShareProps = {
 
 export function InboxPropertyShare(props: ShareProps) {
   const { user } = useAuth();
-  const scope = JSON.stringify([user?.id, user?.role, user?.organization?.id, user?.rolePermissions ?? [], user?.delegatedPermissions ?? []]);
+  const scope = JSON.stringify([
+    user?.id,
+    user?.role,
+    user?.organization?.id,
+    user?.rolePermissions ?? [],
+    user?.delegatedPermissions ?? [],
+    props.conversationId,
+  ]);
   return <ScopedInboxPropertyShare key={scope} {...props} />;
 }
 
-function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096 }: ShareProps) {
+function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096, conversationId }: ShareProps) {
   const { user } = useAuth();
   const { c } = useTheme();
   const [formatOpen, setFormatOpen] = useState(false);
@@ -55,6 +66,22 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
   const [sent, setSent] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [stale, setStale] = useState(false);
+  const [historyReview] = useState(() => new PropertySharingReview());
+  const [historyState, setHistoryState] = useState(() => historyReview.snapshot());
+  async function reviewHistory(selected: LedgerItem[], required: boolean) {
+    if (!conversationId) return;
+    try {
+      await historyReview.refresh(
+        (path) => api<PropertySharingContext>(path, { ownerContext: owner }),
+        conversationId,
+        selected.map((item) => item.id),
+        required,
+      );
+      assertAccountContext(owner);
+    } finally {
+      if (mounted.current) setHistoryState(historyReview.snapshot());
+    }
+  }
   const prepared = useRef<{ items: LedgerItem[]; fingerprints: string[] } | null>(null);
   const accepted = useRef(0);
   const draftFits = (message: string) => draftPrefix.length + (draftPrefix ? 2 : 0) + message.length <= messageLimit;
@@ -94,6 +121,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       }
       throw error;
     }
+    await reviewHistory(fresh, true);
   }
   async function addDraft(message: string, index: number) {
     if (lock.current || stopped) return;
@@ -114,6 +142,8 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
     }
   }
   const reset = () => {
+    historyReview.reset();
+    setHistoryState(historyReview.snapshot());
     setMessages([]);
     setSent(0);
     setStopped(false);
@@ -159,6 +189,8 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       assertAccountContext(owner);
       const nextMessages = propertyShareMessages(descriptions, messageLimit);
       if (nextMessages.length !== selected.length) throw new Error('Review each selected property before sharing.');
+      await reviewHistory(selected, false);
+      assertAccountContext(owner);
       prepared.current = { items: selected, fingerprints: selected.map(inventoryShareFingerprint) };
       setItems(selected);
       setMessages(nextMessages);
@@ -197,7 +229,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
       setStopped(!result.complete);
       if (result.complete) toast.success('All property messages accepted for sending. Delivery status is shown in Inbox.');
     } catch (error) {
-      setStopped(true);
+      setStopped(!(error instanceof PropertySharingReviewRequired) || accepted.current > 0);
       toast.error(errorMessage(error));
     } finally {
       lock.current = false;
@@ -208,7 +240,15 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
   return (
     <View style={{ flex: 1, minHeight: 0, gap: 8 }}>
       {!messages.length && (
-        <VisitPropertyPicker fill open value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />
+        <VisitPropertyPicker
+          conversationId={conversationId}
+          fill
+          open
+          value={null}
+          onChange={() => undefined}
+          purpose="photos"
+          multiple={{ values: items, onChange: change }}
+        />
       )}
       {!messages.length && (
         <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8, borderTopWidth: 1, borderColor: c.line }}>
@@ -223,7 +263,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
           />
           <Button
             title={`Preview (${items.length})`}
-            accessibilityLabel={`Preview ${items.length} properties`}
+            accessibilityLabel={`Preview ${items.length} ${items.length === 1 ? 'property' : 'properties'}`}
             loading={busy}
             disabled={!items.length}
             style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8 }}
@@ -254,6 +294,28 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
             </View>
           </Sheet>
         </View>
+      )}
+      {!!messages.length && conversationId && (historyState.repeated > 0 || historyState.unavailable) && (
+        <View style={{ padding: 10, gap: 6, borderWidth: 1, borderColor: c.line, borderRadius: 12 }}>
+          <Txt v="caption">
+            {historyState.unavailable
+              ? 'Sharing history is unavailable. Check this client’s conversation before continuing.'
+              : `${historyState.repeated} selected properties already have a successful sharing record for this client.`}
+          </Txt>
+          <Chip
+            label="I reviewed the history; share again if needed"
+            active={historyState.acknowledged}
+            onPress={() => {
+              historyReview.acknowledge(!historyState.acknowledged);
+              setHistoryState(historyReview.snapshot());
+            }}
+          />
+        </View>
+      )}
+      {!!messages.length && historyState.historyLimited && (
+        <Txt v="caption" color="muted">
+          History covers the latest 1,000 successful sharing records for this client. Check older messages if needed.
+        </Txt>
       )}
       {!!messages.length && (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }}>

@@ -51,7 +51,11 @@ export function DelegatedPermissions({ value, onChange, role = 'SUB_BROKER_ADMIN
                     <Chip
                       key={grant}
                       label={
-                        action === 'approve_details' ? 'Approve property details access' : (action[0].toUpperCase() + action.slice(1)).replaceAll('_', ' ')
+                        action === 'confirm_availability'
+                          ? 'Confirm availability / edit assigned properties'
+                          : action === 'approve_details'
+                            ? 'Approve property details access'
+                            : (action[0].toUpperCase() + action.slice(1)).replaceAll('_', ' ')
                       }
                       active={value.includes(grant)}
                       onPress={() => onChange(value.includes(grant) ? value.filter((item) => item !== grant) : [...value, grant])}

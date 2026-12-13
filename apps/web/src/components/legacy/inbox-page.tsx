@@ -1130,6 +1130,7 @@ function WaThread({ id, connected, onRead }: { id: string; connected: boolean; o
         size="sm"
       >
         <InboxPropertyShare
+          conversationId={id}
           draftPrefix={text}
           onSend={mode === 'send' ? (text) => send({ text }, true) : undefined}
           onDraft={(draft) => {

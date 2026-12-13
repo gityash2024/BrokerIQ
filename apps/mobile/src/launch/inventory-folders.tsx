@@ -1,3 +1,5 @@
+import { canEditAssignedInventory } from '@brokeriq/shared';
+import { PropertyGradeEditor } from '@/components/property-grade-editor';
 import { CompactActionRail } from '@/components/compact-action-rail';
 import { SectorDelegation } from '@/components/sector-delegation';
 import { inventoryAccessNeedsRefresh, inventoryAccessRefreshInterval } from '@brokeriq/shared';
@@ -465,7 +467,10 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                   </View>
                   {!survey && <NativeInventoryRecordActions item={item} />}
                 </Row>
-                <InventoryHighlights item={item} />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <InventoryHighlights item={item} style={{ flex: 1 }} />
+                  <PropertyGradeEditor item={item} />
+                </View>
                 <Txt v="caption" color="muted">
                   {inventoryCreatedLabel(item)} · {inventoryPossessionLabel(item)}
                 </Txt>
@@ -492,7 +497,7 @@ export function NativeInventoryFolders({ initialMode = 'AVAILABLE' }: { initialM
                       title="Confirm availability"
                       size="sm"
                       variant="secondary"
-                      disabled={!canEdit || item.canEdit === false}
+                      disabled={(!canEdit && !canEditAssignedInventory(user, item)) || item.canEdit === false}
                       onPress={() => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } })}
                     />
                     <Button title="More" size="sm" variant="ghost" onPress={() => setRecordActions(item)} />

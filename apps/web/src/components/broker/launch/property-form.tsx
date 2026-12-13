@@ -8,6 +8,7 @@ import { useState, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   INVENTORY_PROPERTY_TYPES as PROPERTY_TYPES,
+  canEditPropertyGrade,
   prepareInventoryEditorInput,
   inventoryEditorPatch,
   inventoryInputSchema,
@@ -211,6 +212,7 @@ export function PropertyForm({
         ...(activate && !partialAvailability ? { directoryMonth: values.directoryMonth } : {}),
         ...(markRented ? { status: 'RENTED', availability: 'RENTED' } : {}),
       } as InventoryInput;
+      if (property.details?.propertyGrade === null && canEditPropertyGrade(user)) property.gradeClearConfirmed = true;
       if (partialAvailability) delete property.directoryMonth;
       const checked = inventoryInputSchema.safeParse(property);
       if (!checked.success) throw new Error(checked.error.issues[0].message);

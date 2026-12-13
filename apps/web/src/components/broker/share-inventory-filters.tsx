@@ -1,4 +1,5 @@
 'use client';
+import { SHARE_MEDIA_CHOICES } from '@brokeriq/shared';
 import { AreaInput } from '@/components/ui/area-input';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -59,6 +60,22 @@ export function ShareInventoryFilterFields({ value, onChange }: { value: ShareIn
   );
   return (
     <div className="grid gap-3 rounded-xl border border-line bg-surface-2 p-3 sm:grid-cols-2">
+      <label className="text-xs font-semibold">
+        Shareable media
+        <select
+          aria-label="Shareable media"
+          value={value.media ?? ''}
+          onChange={(event) => onChange({ ...value, media: (event.target.value || undefined) as ShareInventoryFilters['media'] })}
+          className="mt-1 block w-full rounded-lg border border-line bg-surface p-2.5"
+        >
+          {SHARE_MEDIA_CHOICES.map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
+            </option>
+          ))}
+        </select>
+        <span className="mt-1 block font-normal text-muted">Filters loaded results; All checks every matching page.</span>
+      </label>
       {multi('sectors', 'Sector / locality', choices)}
       {(Object.keys(SHARE_FILTER_CHOICES) as (keyof typeof SHARE_FILTER_CHOICES)[]).map((key) =>
         multi(key, SHARE_FILTER_LABELS[key], SHARE_FILTER_CHOICES[key]),

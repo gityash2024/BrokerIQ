@@ -1,3 +1,4 @@
+import { SHARE_MEDIA_CHOICES } from '@brokeriq/shared';
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { FilterDensityContext } from '@/lib/filter-density';
 import { useState } from 'react';
@@ -32,6 +33,21 @@ export function ShareInventoryFilterFields({ value, onChange }: { value: ShareIn
   return (
     <FilterDensityContext.Provider value={true}>
       <View style={{ gap: 10 }}>
+        <View style={{ gap: 6 }}>
+          <Txt v="caption" color="muted">
+            Shareable media · Filters loaded results; All checks every matching page.
+          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {SHARE_MEDIA_CHOICES.map((choice) => (
+              <Chip
+                key={choice.value}
+                label={choice.label}
+                active={(value.media ?? '') === choice.value}
+                onPress={() => onChange({ ...value, media: (choice.value || undefined) as ShareInventoryFilters['media'] })}
+              />
+            ))}
+          </View>
+        </View>
         <CompactFilterGrid>
           {multi('sectors', 'Sector / locality')}
           {(Object.keys(SHARE_FILTER_CHOICES) as (keyof typeof SHARE_FILTER_CHOICES)[]).map((key) => multi(key, SHARE_FILTER_LABELS[key]))}

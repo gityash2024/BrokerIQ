@@ -113,7 +113,7 @@ test('Inbox details-only draft rechecks the reviewed property and preserves the 
   const dialog = page.getByRole('dialog', { name: 'Share property', exact: true });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('checkbox').filter({ hasText: 'ISOLATED-SHARE' }).check();
-  await dialog.getByLabel('Details only', { exact: true }).check();
+  await dialog.getByLabel('Choose sharing format', { exact: true }).selectOption('DETAILS');
   await dialog.getByRole('button', { name: 'Preview 1 property', exact: true }).click();
   await expect(dialog).toContainText('25,000');
   await expect(dialog).toContainText('Lift: Yes');

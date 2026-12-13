@@ -25,7 +25,11 @@ export function DelegatedPermissions({ value, onChange, role = 'SUB_BROKER_ADMIN
                     onChange={(e) => onChange(e.target.checked ? [...value, grant] : value.filter((item) => item !== grant))}
                   />
                   <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                    {action === 'approve_details' ? 'Approve property details access' : action.replace('_', ' ')}
+                    {action === 'confirm_availability'
+                      ? 'Confirm availability / edit assigned properties'
+                      : action === 'approve_details'
+                        ? 'Approve property details access'
+                        : action.replace('_', ' ')}
                   </span>
                 </label>
               );

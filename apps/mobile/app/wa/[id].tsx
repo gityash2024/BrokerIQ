@@ -521,6 +521,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
         <Sheet full fillContent open={propertyOpen && canSend && canCompose} onClose={() => setPropertyOpen(false)} title="Share property">
           {propertyOpen && (
             <InboxPropertyShare
+              conversationId={id}
               draftPrefix={text}
               messageLimit={sms ? 1600 : email ? 20000 : 4096}
               onSend={mode === 'send' ? (text) => send({ text }, true) : undefined}

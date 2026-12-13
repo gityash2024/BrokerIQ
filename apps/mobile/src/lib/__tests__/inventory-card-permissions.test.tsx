@@ -1,3 +1,4 @@
+jest.mock('@/components/property-grade-editor', () => ({ PropertyGradeEditor: () => null }));
 import React from 'react';
 import { PropertyCard } from '@/launch/property-card';
 import { useAuth } from '@/lib/auth';

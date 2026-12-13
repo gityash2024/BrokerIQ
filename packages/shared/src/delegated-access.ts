@@ -14,11 +14,12 @@ export const delegatedActions = [
   'connection_status',
   'sync',
   'approve_details',
+  'confirm_availability',
 ] as const;
 export type DelegatedAction = (typeof delegatedActions)[number];
 
 export const delegatedGrantSchema = z
-  .array(z.string().regex(/^[a-z_]+:(view|create|edit|delete|export|approve|assign|publish|send|connection_status|sync|approve_details)$/))
+  .array(z.string().regex(/^[a-z_]+:(view|create|edit|delete|export|approve|assign|publish|send|connection_status|sync|approve_details|confirm_availability)$/))
   .max(350);
 export const delegatedGrant = (module: string, action: DelegatedAction) => `${module}:${action}`;
 
@@ -56,7 +57,8 @@ export function roleModulePermissions(policies: ModulePolicies | undefined, role
   if (!['BROKER_ADMIN', 'BROKER_AGENT'].includes(role)) return [];
   return PLATFORM_MODULES.flatMap((module) => {
     if (['consumer', 'legacy'].includes(module.key) || !moduleAllowed(policies, module.key, role)) return [];
-    const actions = actionsByModule[module.key] ?? (['view', 'create', 'edit', 'delete'] as const);
+    const baseActions = actionsByModule[module.key] ?? (['view', 'create', 'edit', 'delete'] as const);
+    const actions: readonly DelegatedAction[] = role === 'BROKER_AGENT' && module.key === 'inventory' ? [...baseActions, 'confirm_availability'] : baseActions;
     const adminActions: DelegatedAction[] = ['approve', 'publish', 'assign', 'approve_details', 'connection_status', 'sync'];
     return [{ ...module, actions: role === 'BROKER_AGENT' ? actions.filter((action) => !adminActions.includes(action)) : actions }];
   });
@@ -65,7 +67,9 @@ export function roleModulePermissions(policies: ModulePolicies | undefined, role
 /** Export is an explicit Agent grant, including accounts using the default role policy. */
 export function defaultRoleModuleGrants(policies: ModulePolicies | undefined, role: string) {
   return roleModulePermissions(policies, role).flatMap(({ key, actions }) =>
-    actions.filter((action) => role !== 'BROKER_AGENT' || action !== 'export').map((action) => delegatedGrant(key, action)),
+    actions
+      .filter((action) => action !== 'confirm_availability' && (role !== 'BROKER_AGENT' || action !== 'export'))
+      .map((action) => delegatedGrant(key, action)),
   );
 }
 

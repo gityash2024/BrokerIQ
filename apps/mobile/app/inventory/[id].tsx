@@ -1,3 +1,4 @@
+import { canEditAssignedInventory } from '@brokeriq/shared';
 import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
 import { formatUiDateTime } from '@brokeriq/shared';
@@ -120,7 +121,7 @@ export default function PropertyDetail() {
     shareExternally && !!(shareablePropertyPhotoUrls(item?.photoUrls).length || shareablePropertyVideoUrls(item?.videoUrls).length),
     true,
   );
-  const canEdit = itemEditable && item?.canEdit !== false;
+  const canEdit = (itemEditable || canEditAssignedInventory(user, item)) && item?.canEdit !== false;
   const canManageMedia = canEdit && item?.detailAccessMode !== 'HALF';
   const canSetAgentCover =
     !!item &&

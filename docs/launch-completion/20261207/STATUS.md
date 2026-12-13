@@ -1,6 +1,6 @@
 # BrokerIQ completion progress
 
-Updated13December2026 — Legacy AI Tools and the first two13December sharing fixes are deployed as Build141 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
+Updated14December2026 — Legacy AI Tools and the first two13December sharing fixes are deployed as Build141 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
 
 ## Active release — Legacy AI Tools & property sharing Build141
 
@@ -12,6 +12,10 @@ Released13December2026 at22:57IST (`2026-12-13T17:27:07.289Z`), source `28de0c53
 - Fresh backup/scratch restore verified136tables,5013media and50KYC documents; no migration/seed/restore on production. Existing roles/module policies, minimum2.3.0 and OTP preserved. Only BrokerIQ processes/boot entries changed; neighboring identities/restarts unchanged. The first15-minute release window checks passed with15health/login/process samples and unchanged process identities/restart counts.
 
 [Release evidence](evidence/legacy-ai-tools/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md) with [confirmed internal grades, sharing tools and assigned-property Agent availability editing](CLIENT-ADDONS-20261213-NEXT.md). Those new additions are in progress after the141pin, not deployed.
+
+## Upcoming Build142 — internal grades, sharing tools and assigned Agent editing
+
+Implementation and local regressions are ready for release verification, with actual [Web/native screenshots and scoped evidence](evidence/property-sharing-grades/verification.json). Match shares the media/tenant/grade wrapping badge row. Shared255, mobile453, targeted API17/6suites and browser9 pass; revised UI was explicitly approved14December; exact-source CI and signed-release verification remain pending. This is not a deployed release; Build141 remains current. The subsequent Marketplace module audit stays separate, including unresolved S37 private-link disclosure choices.
 
 ## Previous release — Team & Agents Build140
 

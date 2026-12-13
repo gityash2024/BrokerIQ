@@ -1,3 +1,4 @@
+import { hasAssignedInventoryEditGrant } from '@brokeriq/shared';
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC, type RequestUser } from '../decorators';
@@ -269,7 +270,7 @@ export class ModuleGuard implements CanActivate {
     if (
       route === '/me/uploads/sign' &&
       request.body?.kind === 'listing' &&
-      (!has('inventory', 'view') || (!has('inventory', 'create') && !has('inventory', 'edit')))
+      (!has('inventory', 'view') || (!has('inventory', 'create') && !has('inventory', 'edit') && !hasAssignedInventoryEditGrant(user)))
     ) {
       throw new ForbiddenException('Inventory media requires create or edit permission');
     }
@@ -280,8 +281,18 @@ export class ModuleGuard implements CanActivate {
     const catalog = key && roleModulePermissions(await this.modules.all(), user.role).find((module) => module.key === key);
     if (!catalog) return;
     const actions =
-      explicitlyMapped?.actions ??
-      (request.method === 'DELETE' ? ['delete'] : request.method === 'POST' ? ['create'] : ['PATCH', 'PUT'].includes(request.method) ? ['edit'] : ['view']);
+      hasAssignedInventoryEditGrant(user) &&
+      !has('inventory', 'edit') &&
+      ((['/inventory/:id', '/inventory/:id/photos'].includes(route) && request.method === 'PATCH') || /^\/media\/property-video(?:\/|$)/.test(route))
+        ? ['view', 'confirm_availability']
+        : (explicitlyMapped?.actions ??
+          (request.method === 'DELETE'
+            ? ['delete']
+            : request.method === 'POST'
+              ? ['create']
+              : ['PATCH', 'PUT'].includes(request.method)
+                ? ['edit']
+                : ['view']));
     const assignment =
       request.body &&
       Object.prototype.hasOwnProperty.call(route === '/inventory/:id/units' ? (request.body.property ?? {}) : request.body, 'assignedToId') &&

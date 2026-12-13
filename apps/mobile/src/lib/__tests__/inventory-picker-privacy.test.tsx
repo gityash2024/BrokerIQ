@@ -17,7 +17,7 @@ jest.mock('@/lib/api', () => ({
   assertAccountContext: jest.fn(),
   errorMessage: (e: Error) => e.message,
 }));
-jest.mock('@/components/inventory-highlights', () => ({ InventoryHighlights: () => null }));
+jest.mock('@/components/inventory-highlights', () => ({ InventoryHighlights: () => null, InventoryMediaThumbnail: () => null }));
 jest.mock('@/components/share-inventory-filters', () => ({ ShareInventoryFilterFields: () => null }));
 jest.mock('@/components/request-loader', () => ({ InlineLoader: () => null }));
 jest.mock('@/components/keyboard-scroll-view', () => ({ ScrollView: require('react-native').ScrollView }));
@@ -92,4 +92,60 @@ it('hides a chosen expired property projection even when it is no longer in load
     .join(' ');
   expect(labels).toContain('Property access expired. Select the property again.');
   expect(labels).not.toContain('PRIVATE UNIT');
+});
+
+it('retains selected properties across search and selected-only view without showing expired entries', async () => {
+  mockItems = [
+    { ...mockItems[0], id: 'one', houseNo: 'ONE', detailAccessExpiresAt: undefined },
+    { ...mockItems[0], id: 'two', houseNo: 'TWO', detailAccessExpiresAt: undefined },
+  ];
+  function Harness() {
+    const [values, onChange] = React.useState<LedgerItem[]>([]);
+    return <VisitPropertyPicker open value={null} onChange={jest.fn()} purpose="photos" multiple={{ values, onChange }} fill />;
+  }
+  await act(async () => {
+    tree = create(<Harness />);
+  });
+  act(() => tree.root.findAllByType('TestChoice')[0].props.onPress());
+  act(() =>
+    tree.root
+      .findAllByType('TestButton')
+      .find((n: any) => n.props.accessibilityLabel === 'Selected only')
+      .props.onPress(),
+  );
+  expect(tree.root.findAllByType('TestChoice')).toHaveLength(1);
+  expect(tree.root.findAllByType('TestChoice')[0].props.accessibilityState.checked).toBe(true);
+  act(() => tree.root.findByType('TestInput').props.onChangeText('not-found'));
+  expect(tree.root.findAllByType('TestChoice')).toHaveLength(0);
+  act(() => tree.root.findByType('TestInput').props.onChangeText('ONE'));
+  expect(tree.root.findAllByType('TestChoice')[0].props.accessibilityState.checked).toBe(true);
+});
+
+it('applies shareable-media selection across every loaded API page and retains the existing selection', async () => {
+  const { ShareInventoryFilterFields } = require('@/components/share-inventory-filters');
+  const photo = { ...mockItems[0], id: 'photo', detailAccessExpiresAt: undefined, photoUrls: ['https://example.test/photo.jpg'] };
+  const video = { ...photo, id: 'video', photoUrls: [], videoUrls: ['https://example.test/video.mp4'] };
+  mockItems = [photo, video];
+  const onChange = jest.fn();
+  await act(async () => {
+    tree = create(<VisitPropertyPicker open value={null} onChange={jest.fn()} purpose="photos" multiple={{ values: [video], onChange }} fill />);
+  });
+  act(() =>
+    tree.root
+      .findAllByType('TestButton')
+      .find((n: any) => n.props.title === 'Filters')
+      .props.onPress(),
+  );
+  act(() => tree.root.findByType(ShareInventoryFilterFields).props.onChange({ media: 'PHOTOS' }));
+  expect(tree.root.findAllByType('TestChoice')).toHaveLength(1);
+  (api as jest.Mock)
+    .mockResolvedValueOnce({ items: [photo, video], totalPages: 2 })
+    .mockResolvedValueOnce({ items: [{ ...photo, id: 'second-page-photo' }], totalPages: 2 });
+  await act(async () =>
+    tree.root
+      .findAllByType('TestButton')
+      .find((n: any) => n.props.accessibilityLabel === 'Select all matching properties')
+      .props.onPress(),
+  );
+  expect(onChange).toHaveBeenCalledWith([video, photo, expect.objectContaining({ id: 'second-page-photo' })]);
 });

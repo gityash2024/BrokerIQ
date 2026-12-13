@@ -4,6 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   inventoryInputSchema,
+  propertyGradeSchema,
   createInventoryFolderSchema,
   inventoryUnitBatchSchema,
   inventoryUnitAppendSchema,
@@ -73,6 +74,28 @@ export class InventoryController {
   @Get()
   findAll(@Query(new ZodPipe(inventoryFilterSchema)) query: InventoryFilterQuery, @CurrentUser() user: RequestUser) {
     return this.inventory.findAll(query, user);
+  }
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Header('Cache-Control', 'private, no-store')
+  @Get('sharing-context')
+  sharingContext(
+    @Query(
+      new ZodPipe(
+        z.object({
+          conversationId: z.string().min(1).max(100),
+          ids: z
+            .string()
+            .min(1)
+            .max(12000)
+            .transform((value) => [...new Set(value.split(',').filter(Boolean))])
+            .refine((ids) => ids.length > 0 && ids.length <= 100 && ids.every((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id)), 'Select up to 100 properties'),
+        }),
+      ),
+    )
+    query: { conversationId: string; ids: string[] },
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.inventory.sharingContext(query.conversationId, query.ids, user);
   }
   @Header('Cache-Control', 'private, no-store')
   @Get('export')
@@ -239,6 +262,24 @@ export class InventoryController {
   @Post('survey-units')
   surveyUnits(@Body(new ZodPipe(surveyUnitsInputSchema)) dto: SurveyUnitsInput, @CurrentUser() user: RequestUser) {
     return this.inventory.createSurveyUnits(dto, user);
+  }
+  @Roles('SUPER_ADMIN', 'BROKER_ADMIN')
+  @Patch(':id/grade')
+  updateGrade(
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ grade: propertyGradeSchema.nullable(), expectedRevision: z.number().int().nonnegative() }).strict()))
+    body: { grade: string | null; expectedRevision: number },
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.inventory.update(
+      id,
+      {
+        details: { propertyGrade: body.grade },
+        ...(body.grade === null ? { gradeClearConfirmed: true as const } : {}),
+        expectedRevision: body.expectedRevision,
+      },
+      user,
+    );
   }
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Patch(':id/survey-call')

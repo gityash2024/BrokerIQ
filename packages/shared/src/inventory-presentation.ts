@@ -1,3 +1,4 @@
+import { propertyGradeLabel, normalizePropertyGrade } from './property-grades';
 import { inventoryDate, inventoryDateLabel, inventoryDateSchema } from './inventory-folders';
 import type { LedgerItem, OwnerEditableProperty } from './inventory';
 import { INVENTORY_PROPERTY_TYPES, PROPERTY_FIELDS, propertyDateSchema, propertyTenantTypes } from './property-fields';
@@ -57,7 +58,7 @@ export function inventoryTenantLabel(item: { details?: unknown }, translate?: (v
     .join(' · ');
 }
 
-export type InventoryHighlight = { key: 'media' | 'lift' | 'tenant'; label: string };
+export type InventoryHighlight = { key: 'media' | 'lift' | 'tenant' | 'grade'; label: string; description?: string };
 /** Consume only audience-projected media. A cover alone does not grant gallery access. */
 export function inventoryHighlights(
   item: Pick<ClientShareProperty, 'details' | 'amenities' | 'photoUrls' | 'videoUrls'>,
@@ -72,10 +73,12 @@ export function inventoryHighlights(
       ? details.lift
       : undefined;
   const tenant = inventoryTenantLabel(item, translate);
+  const grade = propertyGradeLabel(details);
   return [
     ...(photos || videos ? [{ key: 'media' as const, label: translate(photos && videos ? 'Photos + video' : photos ? 'Photos' : 'Video') }] : []),
     ...(lift !== undefined ? [{ key: 'lift' as const, label: translate(lift ? 'Lift' : 'No lift') }] : []),
     ...(tenant ? [{ key: 'tenant' as const, label: tenant }] : []),
+    ...(grade ? [{ key: 'grade' as const, label: grade.split('—')[0], description: translate(grade) }] : []),
   ];
 }
 
@@ -156,7 +159,7 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
     item.furnishing && /^(UNFURNISHED|SEMI_FURNISHED|FULLY_FURNISHED)$/.test(item.furnishing) && `🛋️ Furnishing: ${readableValue(item.furnishing)}`,
     `🏢 Floor: ${floor || 'Not recorded'}`,
     ...inventoryHighlights(item)
-      .filter((highlight) => highlight.key !== 'tenant')
+      .filter((highlight) => highlight.key === 'media' || highlight.key === 'lift')
       .map(
         (highlight) =>
           `${highlight.key === 'media' ? '🎞️ Media' : '🛗 Lift'}: ${highlight.key === 'lift' ? (highlight.label === 'Lift' ? 'Yes' : 'No') : highlight.label}`,
@@ -170,6 +173,7 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
 export type InventoryFact = { label: string; value: string };
 /** Calendar facts keep their stored ISO value; both clients show day/month/year. */
 function propertyFactValue(key: string, value: unknown): string {
+  if (key === 'propertyGrade') return normalizePropertyGrade(value) ?? '';
   if (key === 'possessionDate' || key === 'availableFrom') {
     const date = propertyDateSchema.safeParse(value);
     if (date.success) return inventoryDateLabel(date.data);

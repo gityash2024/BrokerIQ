@@ -1,3 +1,5 @@
+import { canEditAssignedInventory } from '@brokeriq/shared';
+import { PropertyGradeEditor } from '@/components/property-grade-editor';
 import {
   inventoryAvailabilityDate,
   inventoryCreatedLabel,
@@ -65,7 +67,7 @@ export function PropertyCard({
   })();
 
   const cleanPhone = phone ? phone.replace(/\D/g, '').slice(-10) : '';
-  const canReviewAvailability = hasDelegatedAccess(user, 'inventory', 'edit');
+  const canReviewAvailability = hasDelegatedAccess(user, 'inventory', 'edit') || canEditAssignedInventory(user, item);
 
   const openProperty = () => (onSelect && selected !== undefined ? onSelect() : router.push(`/inventory/${item.id}` as any));
   const reviewAvailability = () => router.push({ pathname: '/inventory-edit', params: { id: item.id, makeAvailable: '1' } });
@@ -154,7 +156,10 @@ export function PropertyCard({
           </View>
           <ChevronRight size={17} color={c.muted} style={{ alignSelf: 'center' }} />
         </Pressable>
-        <InventoryHighlights item={item} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <InventoryHighlights item={item} style={{ flex: 1 }} />
+          <PropertyGradeEditor item={item} />
+        </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Txt v="caption" color="muted">
             {t(inventoryCreatedLabel(item))} · {t(inventoryPossessionLabel(item))}
@@ -420,7 +425,10 @@ export function PropertyCard({
           />
         )}
 
-        <InventoryHighlights item={item} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <InventoryHighlights item={item} style={{ flex: 1 }} />
+          <PropertyGradeEditor item={item} />
+        </View>
 
         {/* Micro Spec Chips */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

@@ -1,3 +1,4 @@
+import { canEditPropertyGrade } from '@brokeriq/shared';
 import { useInventoryCompletenessDialog } from '@/launch/inventory-completeness-dialog';
 import { useInventoryAccessClock } from '@/lib/use-inventory-access-clock';
 import { inventoryAccessNeedsRefresh } from '@brokeriq/shared';
@@ -132,7 +133,7 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
   const compactSurvey = !ownerMode && (createSurvey || Boolean(id && !availabilityReview && form.sourceType === 'SURVEY' && form.status === 'DRAFT'));
   const halfAccess = form.detailAccessMode === 'HALF';
   const allowUnits = !ownerMode && !compactSurvey && !halfAccess;
-  const canCreateUnits = !delegated || hasDelegatedAccess(user, 'inventory', 'create');
+  const canCreateUnits = hasDelegatedAccess(user, 'inventory', 'create');
   const units: InventoryUnitDraft[] = allowUnits ? (form._additionalUnits ?? []) : [];
   const configuration = inventoryUnitConfiguration(form);
   const customConfiguration = form._customConfiguration ?? (!configuration && !!form.roomKind);
@@ -297,6 +298,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
         : id && baseline.current
           ? inventoryEditorPatch(effective, baseline.current)
           : prepareInventoryEditorInput(effective);
+      if (input.details?.propertyGrade === null && canEditPropertyGrade(user)) input.gradeClearConfirmed = true;
+      if (!id && !canEditPropertyGrade(user) && input.details) delete input.details.propertyGrade;
       if (!halfAccess && !markRented && form._activateInDirectory && !partialAvailability) input.directoryMonth = form.directoryMonth;
       if (!halfAccess && markRented) {
         const missing = missingInventoryFolderFields(effective);
@@ -672,6 +675,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 <ChoiceField label="Property type" value={form.propertyType} choices={PROPERTY_TYPES} onChange={(v) => change('propertyType', v)} />
                 {form.category === 'COMMERCIAL' && (
                   <NativePropertyExtras
+                    gradeEditable={canEditPropertyGrade(user)}
+                    hideGrade={ownerMode}
                     categoryFieldsOnly
                     value={form}
                     onChange={(next) => {
@@ -772,6 +777,8 @@ export function InventoryEditorForm({ ownerMode = false }: { ownerMode?: boolean
                 </Row>
               </NativeCard>
               <NativePropertyExtras
+                gradeEditable={canEditPropertyGrade(user)}
+                hideGrade={ownerMode}
                 excludeCategoryFields
                 quickEntry={{ open: additionalOpen, onToggle: setAdditionalOpen }}
                 value={form}

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { PROPERTY_TYPES } from './enums';
+import { PROPERTY_GRADES, normalizePropertyGrade, propertyGradeSchema } from './property-grades';
+export { PROPERTY_GRADES } from './property-grades';
 export const INVENTORY_PROPERTY_TYPES = [...PROPERTY_TYPES, 'FARMHOUSE', 'FACTORY', 'BARE_SHELL_OFFICE', 'READY_OFFICE', 'OTHER'] as [string, ...string[]];
 export type PropertyField = {
   key: string;
@@ -13,7 +15,6 @@ export type PropertyField = {
   integer?: boolean;
 };
 export const TENANT_TYPES = ['FAMILY', 'BACHELORS', 'GIRLS', 'BOYS', 'COMPANY', 'ANY'] as const;
-export const PROPERTY_GRADES = ['Grade 1—Luxury', 'Grade 2—Premium', 'Grade 3—Standard'] as const;
 export type TenantType = (typeof TENANT_TYPES)[number];
 export function propertyTenantTypes(input: unknown): TenantType[] {
   const details = input && typeof input === 'object' && !Array.isArray(input) ? (input as Record<string, unknown>) : undefined;
@@ -27,6 +28,7 @@ export function togglePropertyTenantType(values: TenantType[], selected: TenantT
 /** Preserve an unchanged legacy single-select echo while respecting intentional changes. */
 export function mergePropertyDetails(previous: Record<string, unknown> = {}, patch: Record<string, unknown>) {
   const result = { ...previous, ...patch };
+  if (Object.hasOwn(result, 'propertyGrade')) result.propertyGrade = normalizePropertyGrade(result.propertyGrade);
   if (Object.hasOwn(patch, 'tenantTypes')) {
     const values = propertyTenantTypes({ tenantTypes: patch.tenantTypes ?? [] });
     result.tenantTypes = values.length ? values : null;
@@ -135,6 +137,7 @@ for (const field of PROPERTY_FIELDS) {
         : field.options
           ? z.enum(field.options as [string, ...string[]])
           : z.string().trim().max(200);
+  if (field.key === 'propertyGrade') schema = propertyGradeSchema;
   if (['possessionDate', 'availableFrom'].includes(field.key)) schema = propertyDateSchema;
   if (field.kind === 'multi')
     schema = z
@@ -186,6 +189,7 @@ export function visiblePropertyFields(category?: string | null) {
 
 export function preparePropertyDetails(value: Record<string, any> = {}) {
   const result = { ...value };
+  if (Object.hasOwn(result, 'propertyGrade')) result.propertyGrade = normalizePropertyGrade(result.propertyGrade);
   for (const f of PROPERTY_FIELDS) {
     if (result[f.key] === undefined) delete result[f.key];
     else if (result[f.key] === '') result[f.key] = null;
