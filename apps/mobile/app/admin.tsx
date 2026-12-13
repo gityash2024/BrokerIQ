@@ -158,7 +158,7 @@ export default function AdminScreen() {
                   </Txt>
                   {!!l.moderationFlags?.length && (
                     <Txt v="caption" color="danger">
-                      ⚠️ {l.moderationFlags.join(', ')}
+                      ⚠️ {l.moderationFlags.filter((flag: string) => !flag.startsWith('SCAN_HASH:')).join(', ')}
                     </Txt>
                   )}
                   {!!l.blockedReason && (

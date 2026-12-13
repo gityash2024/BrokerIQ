@@ -148,11 +148,13 @@ function ModerationQueue() {
                       </p>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      {l.moderationFlags.map((f: string) => (
-                        <Badge key={f} tone={f === 'FROM_SCANNER' ? 'info' : 'warning'}>
-                          <AlertTriangle className="size-3" /> {FLAG_LABELS[f] ?? f}
-                        </Badge>
-                      ))}
+                      {l.moderationFlags
+                        .filter((f: string) => !f.startsWith('SCAN_HASH:'))
+                        .map((f: string) => (
+                          <Badge key={f} tone={f === 'FROM_SCANNER' ? 'info' : 'warning'}>
+                            <AlertTriangle className="size-3" /> {FLAG_LABELS[f] ?? f}
+                          </Badge>
+                        ))}
                       {l._count.reports > 0 && <Badge tone="danger">{l._count.reports} reports</Badge>}
                       {l.bedrooms != null && <Badge>{l.bedrooms} BHK</Badge>}
                       {(l.superArea ?? l.carpetArea) && <Badge>{l.superArea ?? l.carpetArea} sqft</Badge>}
