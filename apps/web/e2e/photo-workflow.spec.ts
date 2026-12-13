@@ -104,8 +104,11 @@ test('WhatsApp Share property marks shareable photos before choosing a property'
   const dialog = page.getByRole('dialog', { name: 'Share property', exact: true });
   const withPhotos = dialog.getByRole('checkbox', { name: /Photo picker A/ });
   const withoutPhotos = dialog.getByRole('checkbox', { name: /Photo picker B/ });
-  await expect(withPhotos).toContainText('· Photos');
-  await expect(withoutPhotos).not.toContainText('· Photos');
+  // Media stays discoverable through one badge, without repeating it in the summary.
+  await expect(withPhotos.getByText('Photos', { exact: true })).toHaveCount(1);
+  await expect(withPhotos).not.toContainText('· Photos');
+  await expect(withPhotos).toContainText('AVAILABLE');
+  await expect(withoutPhotos.getByText('Photos', { exact: true })).toHaveCount(0);
   await withPhotos.click();
   await expect(withPhotos).toBeChecked();
   await expect(dialog.getByRole('button', { name: 'Preview 1 property', exact: true })).toBeEnabled();
