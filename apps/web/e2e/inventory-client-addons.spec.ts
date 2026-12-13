@@ -117,6 +117,8 @@ test('Inbox details-only draft rechecks the reviewed property and preserves the 
   await dialog.getByRole('button', { name: 'Preview 1 property', exact: true }).click();
   await expect(dialog).toContainText('25,000');
   await expect(dialog).toContainText('Lift: Yes');
+  await expect(dialog).not.toContainText('Allowed tenants');
+  await expect(dialog).not.toContainText('Family');
   const changed = await request.patch(API + '/inventory/' + id, { headers, data: { monthlyRent: 26000 } });
   expect(changed.status()).toBe(200);
   await dialog.getByRole('button', { name: 'Add properties to editable draft', exact: true }).click();

@@ -45,4 +45,8 @@ Review images are local-only under `../evidence/team-agents/`; the public reposi
 
 ## Remaining release gates
 
-User UI approval, remaining acceptance-state checks, CI on the pinned release commit, signed release APK and upgrade verification, final regression smoke, landing-page release identity/history update and atomic deployment. No new Team release is claimed until these gates pass. Physical-device and broader master-plan gates remain tracked separately in the coverage ledger.
+User UI approval is recorded. Remaining gates are the acceptance-state checks, CI on the final pinned release commit, signed release APK and upgrade verification, final regression smoke, landing-page release identity/history update and atomic deployment. No new Team release is claimed until these gates pass. Physical-device and broader master-plan gates remain tracked separately in the coverage ledger.
+
+## Client report carried into this release
+
+On 13 December the user clarified the 12 December voice note: it reinforces the compact Inbox property-sharing panel request and additionally removes allowed tenant type from client-facing property messages. Stored tenant suitability and internal broker/agent highlights remain. Build140 is being repinned and rebuilt to include this clarification; the earlier `c0bc7db` CI/artifact proof alone does not certify this later change. The request ledger tracks the superseded earlier sharing instruction and the focused native share-panel verification separately.

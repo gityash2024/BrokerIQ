@@ -194,5 +194,39 @@ it('describes only the selected photo/video mode in the preview while retaining 
   expect(text).toContain('Media: Photos');
   expect(text).not.toContain('Photos + video');
   expect(text).toContain('Lift: Yes');
-  expect(text).toContain('Allowed tenants: Family');
+  expect(text).not.toMatch(/Allowed tenants|Family/);
+});
+
+it.each([
+  ['BOTH', 'All photos + videos'],
+  ['PHOTOS', 'All photos only'],
+  ['VIDEOS', 'All videos only'],
+  ['DETAILS', 'Details only'],
+])('keeps tenant suitability out of client drafts and sends for %s without removing media, lift or price', async (_mode, label) => {
+  const onDraft = jest.fn(),
+    onSend = jest.fn().mockResolvedValue(true);
+  serverItems[0] = {
+    ...serverItems[0],
+    photoUrls: ['https://brokeriq.example/api/media/f/listing/org/202612/aaaaaaaaaaaaaaaaaaaa'],
+    videoUrls: ['https://brokeriq.example/api/media/f/listing/org/202612/bbbbbbbbbbbbbbbbbbbb'],
+    amenities: ['LIFT'],
+    details: { tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'BACHELORS'] },
+  };
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="Existing client draft" />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([serverItems[0]]));
+  act(() => tree.root.findAll((node: any) => node.props.label === label && node.props.onPress)[0].props.onPress());
+  await act(async () => button('Preview').props.onPress());
+  await act(async () => button('Add properties to editable draft').props.onPress());
+  expect(onDraft).toHaveBeenCalledTimes(1);
+  const draft = onDraft.mock.calls[0][0];
+  expect(draft).toContain('Existing client draft');
+  expect(draft).toContain('Lift: Yes');
+  expect(draft).toContain('30,000');
+  expect(draft).not.toMatch(/Allowed tenants|Family|Bachelors/);
+  await act(async () => button('Send all').props.onPress());
+  expect(onSend).toHaveBeenCalledTimes(1);
+  expect(onSend.mock.calls[0][0]).not.toMatch(/Allowed tenants|Family|Bachelors/);
+  expect(serverItems[0].details).toEqual({ tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'BACHELORS'] });
 });

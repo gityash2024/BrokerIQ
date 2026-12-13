@@ -33,5 +33,14 @@
     "Landing release identity/history",
     "Deployment"
   ],
-  "intendedAndroidBuild": 140
+  "intendedAndroidBuild": 140,
+  "clientReport20261212": {
+    "clarificationDate": "2026-12-13",
+    "compactInboxSharePanel": "IMPLEMENTED_IN_OWNERS139_FOCUSED_NATIVE_RENDER_PENDING",
+    "tenantTypes": "OMITTED_FROM_GENERATED_CLIENT_MESSAGES_INTERNAL_FIELDS_PRESERVED",
+    "sharedTargetTestsPassed": 34,
+    "nativeTargetTestsPassed": 22,
+    "postgresMediaPrivacyJourneyPassed": true,
+    "finalPinnedCiAndSignedArtifact": "PENDING_REBUILD"
+  }
 }

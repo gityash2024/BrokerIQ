@@ -130,6 +130,8 @@ describe('Agent property media permissions across approvals and Sector Full fall
           ownerPhone: '+919999999999',
           status: 'DRAFT',
           availability: 'UNKNOWN',
+          amenities: ['LIFT'],
+          details: { tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'BACHELORS'] },
           photoUrls: [photoUrl],
           videoUrls: [videoUrl],
         },
@@ -149,6 +151,7 @@ describe('Agent property media permissions across approvals and Sector Full fall
     await grant('FULL');
     const full = await detail();
     expect(full).toMatchObject({ detailAccessMode: 'FULL', detailAccessOrigin: 'PROPERTY', videoUrls: [videoUrl] });
+    expect(full.details).toMatchObject({ tenantTypes: ['FAMILY', 'BACHELORS'] });
     expect(full.photoUrls).toHaveLength(1);
     expect(full.photoUrls[0]).toContain('/api/media/property-photo/');
     const fullPhoto = await api()
@@ -169,7 +172,13 @@ describe('Agent property media permissions across approvals and Sector Full fall
     expect(shareablePropertyPhotoUrls(full.photoUrls)).toHaveLength(1);
     expect(shareablePropertyVideoUrls(full.videoUrls)).toEqual([videoUrl]);
     const fullGallery = await gallery();
-    expect((await readGallery(fullGallery.url).expect(200)).body).toMatchObject({ photos: full.photoUrls, videos: [videoUrl] });
+    expect(fullGallery.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
+    const fullPublic = (await readGallery(fullGallery.url).expect(200)).body;
+    expect(fullPublic).toMatchObject({ photos: full.photoUrls, videos: [videoUrl] });
+    expect(fullPublic.caption).toContain('Lift: Yes');
+    expect(fullPublic.caption).toContain('Media: Photos + video');
+    expect(fullPublic.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
+    expect(fullPublic).not.toHaveProperty('details');
 
     // Assignment cannot override an explicit still-valid individual Half restriction.
     await db.inventoryItem.update({ where: { id: propertyId }, data: { assignedToId: agentId } });
@@ -189,6 +198,7 @@ describe('Agent property media permissions across approvals and Sector Full fall
     await approve(['PHOTO', 'VIDEO']);
     await api().get(path(photoOnly.photoUrls[0])).expect(404);
     const half = await detail();
+    expect(half.details).toMatchObject({ tenantTypes: ['FAMILY', 'BACHELORS'] });
     expect(half.photoUrls).toHaveLength(1);
     expect(half.videoUrls).toHaveLength(1);
     expect(JSON.stringify(half)).not.toContain(photoUrl);
@@ -216,6 +226,8 @@ describe('Agent property media permissions across approvals and Sector Full fall
     expect(probe.streams[0]).toMatchObject({ codec_type: 'video', codec_name: 'h264' });
     execFileSync('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-i', decoded, '-f', 'null', '-'], { timeout: 15000 });
     const halfGallery = await gallery();
+    expect(halfGallery.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
+    expect((await readGallery(halfGallery.url).expect(200)).body.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
     expect((await readGallery(halfGallery.url).expect(200)).body.photos).toHaveLength(1);
     expect((await readGallery(halfGallery.url).expect(200)).body.videos).toHaveLength(1);
     await api()

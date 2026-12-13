@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergePropertyDetails, propertyDetailsSchema, propertyTenantTypes, togglePropertyTenantType, TENANT_TYPES } from '../property-fields';
-import { clientPropertyShare, inventoryFactGroups } from '../inventory-presentation';
+import { clientPropertyShare, inventoryFactGroups, inventoryHighlights, readableValue } from '../inventory-presentation';
 
 test('multiple allowed tenants validate alongside legacy single records and reject invalid combinations', () => {
   assert.equal(propertyDetailsSchema.safeParse({ tenantType: 'FAMILY' }).success, true);
@@ -34,17 +34,26 @@ test('Any toggles exclusively while multiple specific choices can be added and r
   assert.deepEqual(togglePropertyTenantType(['FAMILY', 'GIRLS'], 'ANY'), ['ANY']);
   assert.deepEqual(togglePropertyTenantType(['ANY'], 'COMPANY'), ['COMPANY']);
 });
-test('shared messages expose canonical tenant facts and recorded dates without leaking private free text or guessing missing dates', () => {
+test('client messages omit tenant suitability while internal facts retain it and dates remain omitted from sharing', () => {
   const text = clientPropertyShare({
     details: { tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'GIRLS'], possessionDate: '2026-12-10' },
     createdAt: '2026-12-08T04:00:00Z',
   });
-  assert.match(text, /Allowed tenants: Family · Girls/);
-  assert.doesNotMatch(text, /Created:|Possession date:/);
+  assert.doesNotMatch(text, /Allowed tenants|Family|Girls|Created:|Possession date:/);
   const hidden = clientPropertyShare({ details: { tenantType: 'Call private-owner 9876543210 house813', possessionDate: 'not a recorded date' } });
   assert.doesNotMatch(hidden, /private-owner|9876543210|house813|Allowed tenants|Possession date|Created:/);
   const groups = inventoryFactGroups({ details: { tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'GIRLS'] } } as any);
   assert.equal(groups.flatMap((group) => group.facts).filter((fact) => ['Allowed tenants', 'Tenant type'].includes(fact.label)).length, 1);
+  for (const tenantType of TENANT_TYPES) {
+    for (const details of [{ tenantType }, { tenantTypes: [tenantType] }]) {
+      const item = { details };
+      const label = readableValue(tenantType);
+      assert.doesNotMatch(clientPropertyShare(item), /Allowed tenants|Tenant type/);
+      assert.ok(!clientPropertyShare(item).includes(label), `${tenantType} must remain internal`);
+      assert.ok(inventoryHighlights(item).some((fact) => fact.key === 'tenant' && fact.label === label));
+      assert.deepEqual(item.details, details);
+    }
+  }
 });
 
 import { readFileSync } from 'node:fs';

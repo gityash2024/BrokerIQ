@@ -18,7 +18,7 @@ test('authorized photo/video combinations and recorded lift/tenant facts remain 
   );
   assert.deepEqual(inventoryHighlights({ details: { lift: false } }), [{ key: 'lift', label: 'No lift' }]);
 });
-test('client share adds actual highlights without dates or hidden address/contact fields', () => {
+test('client share adds media and lift highlights without internal tenant facts, dates or hidden address/contact fields', () => {
   const text = clientPropertyShare({
     houseNo: 'SECRET-HOUSE',
     sector: 'Sector 46',
@@ -30,8 +30,7 @@ test('client share adds actual highlights without dates or hidden address/contac
   });
   assert.match(text, /Media: Photos \+ video/);
   assert.match(text, /Lift: Yes/);
-  assert.match(text, /Allowed tenants: Family/);
-  assert.doesNotMatch(text, /SECRET|2026|Created|Possession/);
+  assert.doesNotMatch(text, /Allowed tenants|Family|SECRET|2026|Created|Possession/);
 });
 function half(approvalId: string, exp: number) {
   const body = Buffer.from(JSON.stringify({ approvalId, agentId: 'agent', exp })).toString('base64url');

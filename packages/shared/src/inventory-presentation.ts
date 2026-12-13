@@ -123,7 +123,7 @@ export function inventoryShareFingerprint(item: Partial<LedgerItem>): string {
   });
 }
 
-/** Client messages use structured fields so private inventory labels never become the heading. */
+/** Client messages use structured fields; tenant suitability remains internal to the broker workspace. */
 export function clientPropertyShare(item: ClientShareProperty, _contact?: string): string {
   const propertyType = item.propertyType && INVENTORY_PROPERTY_TYPES.includes(item.propertyType) ? readableValue(item.propertyType) : 'Property';
   const roomKind = item.roomKind && /^(BHK|RK|STUDIO)$/i.test(item.roomKind) ? item.roomKind.toUpperCase() : '';
@@ -155,7 +155,6 @@ export function clientPropertyShare(item: ClientShareProperty, _contact?: string
     rooms && `🛏️ Config: ${rooms} · ${propertyType}`,
     item.furnishing && /^(UNFURNISHED|SEMI_FURNISHED|FULLY_FURNISHED)$/.test(item.furnishing) && `🛋️ Furnishing: ${readableValue(item.furnishing)}`,
     `🏢 Floor: ${floor || 'Not recorded'}`,
-    inventoryTenantLabel(item) && `Allowed tenants: ${inventoryTenantLabel(item)}`,
     ...inventoryHighlights(item)
       .filter((highlight) => highlight.key !== 'tenant')
       .map(
