@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ShieldCheck, Clock3 } from 'lucide-react';
-import type { PublicInventoryClientLink } from '@brokeriq/shared';
+import { formatUiDate, type PublicInventoryClientLink } from '@brokeriq/shared';
 import { sget } from '@/lib/server';
 import { ClientLinkRefresh } from '@/components/broker/client-link-refresh';
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default async function ClientProperties({ params }: { params: Promise<{ t
           </div>
           {data && (
             <p className="flex items-center gap-2 text-xs text-muted">
-              <Clock3 className="size-4" /> Valid until {new Date(data.expiresAt).toLocaleDateString('en-GB')}
+              <Clock3 className="size-4" /> Valid until {formatUiDate(data.expiresAt)}
             </p>
           )}
         </header>
