@@ -361,11 +361,11 @@
       "routes": [],
       "api": ["/ai", "/listings/ai"],
       "jobs": [],
-      "implementation": "IMPLEMENTED_ISOLATED_REGRESSION_PASSED_UI_REVIEW_PENDING",
+      "implementation": "CI_AND_SIGNED_EMULATOR_VERIFICATION_PASSED_UI_REVIEW_PENDING",
       "webRender": "ACTUAL_1440_390_CAPTURED_REVIEW_PENDING",
       "mobileRender": "ACTUAL_NATIVE_360_AND_HOT_320_FONT130_PASSED_UI_REVIEW_PENDING",
       "actionEvidence": ["modules/legacy-ai-tools.md"],
-      "regressionEvidence": ["modules/legacy-ai-tools.md"],
+      "regressionEvidence": ["modules/legacy-ai-tools.md", "evidence/legacy-ai-tools/verification.json"],
       "releaseReady": false
     },
     {
@@ -1648,7 +1648,7 @@
   },
   "nextWork": {
     "key": "legacy_ai",
-    "state": "IMPLEMENTED_UI_REVIEW_AND_EXACT_PIN_RELEASE_CHECKS_PENDING",
+    "state": "LEGACY_UI_APPROVAL_AND_PRIVATE_DEPLOYMENT_CHECKS_PENDING",
     "reference": "modules/legacy-ai-tools.md",
     "previousModule": "team",
     "previousModuleDeployedBuild": 140

@@ -1,6 +1,6 @@
 # Legacy AI Tools — release candidate
 
-Status: **implementation and isolated regressions complete; actual UI review, final source CI and signed upgrade verification pending**. Production remains Team & Agents Build140. No Legacy deployment is claimed. Candidate version: v2.3.100 / Build141.
+Status: **implementation, actual renders, exact-pin CI and signed emulator verification passed; user UI approval and production candidate/deployment checks remain pending**. Production remains Team & Agents Build140. No Legacy deployment is claimed. Candidate: v2.3.100 / Build141, source `a05f03c37836fb30300c80fb963808ceb153302a`.
 
 ## Preserved scope and behavior
 
@@ -27,6 +27,16 @@ Status: **implementation and isolated regressions complete; actual UI review, fi
 
 Evidence directory: `../evidence/legacy-ai-tools/`. Raw logs, private QA credentials and provider keys are excluded from source control. Only isolated QA records were written; no customer message, paid inference or production database change occurred.
 
+## Final candidate verification
+
+[CI49123648992](https://github.com/gityash2024/BrokerIQ/actions/runs/49123648992) passed on the signed source: shared243, APIunit637, PostgreSQL1304 with43conditional skips, Broker-first159+25, native444/78suites, Web58 with one conditional skip, production builds, workspace typechecks, private-storage and native-protection checks.
+
+The final signed APK is191943476bytes with SHA256 `8c50aadf3b6329ef57181e55799854a440a8b486796fdb11a45a5b872aeca17b`. Expected certificate, selected access sound,62native libraries/16KB alignment and secure Activities passed. An actual140→141 upgrade followed by the final same-version141 candidate replacement retained the original app-owned file/preferences, UID, first-install identity and dataDir. The final candidate cold-launched in the foreground with no crash-buffer entry. No data clear was used; physical customer account/draft acceptance is not claimed.
+
+[Sanitized verification](../evidence/legacy-ai-tools/verification.json). Superseded unpublished141 artifacts and the temporary plaintext provider export were removed; published releases, current candidate, source, data, dependencies and cached audio model remain intact.
+
 ## Remaining release gates
 
-Obtain user approval of actual Web/native layouts, pass exact-pin CI, build and inspect the signed APK, verify in-place upgrade/data retention, then run private candidate/final regression and publish matching API/Web/mobile landing/download history. Production activation must be separately reviewed for module gating; do not broaden existing role permissions. Physical-device camera/account/draft acceptance and wider master-plan performance/soak gates remain open.
+Obtain user approval of actual Web/native layouts, then run private candidate/final regression and fresh backup verification before publishing matching API/Web/mobile landing/download history. Production activation must retain existing module and role boundaries. Physical-device camera/account/draft acceptance and wider master-plan performance/soak gates remain open.
+
+The new13December sharing-picker duplicate-media-text and property-image-preview requests are [queued for the next module/release](../CLIENT-ADDONS-20261213.md), as requested; they are not included in this Legacy candidate.

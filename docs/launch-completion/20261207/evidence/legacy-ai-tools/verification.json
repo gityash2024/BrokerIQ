@@ -1,0 +1,182 @@
+{
+  "module": "legacy_ai",
+  "sourceCommit": "a05f03c37836fb30300c80fb963808ceb153302a",
+  "state": "CI_AND_SIGNED_EMULATOR_VERIFICATION_PASSED_UI_REVIEW_PENDING_NOT_DEPLOYED",
+  "productionBuildUnchanged": 140,
+  "candidateBuild": 141,
+  "candidateVersion": "2.3.100",
+  "ci": {
+    "run": 49123648992,
+    "status": "COMPLETED",
+    "lastCompletedBaselineRun": 49110826738,
+    "lastCompletedBaselineSource": "33cf65a41e0c6de2b9a9333caad83bfaa86d7a5f",
+    "lastCompletedBaselinePassed": true,
+    "conclusion": "SUCCESS",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49123648992",
+    "counts": {
+      "shared": 243,
+      "apiUnit": 637,
+      "postgresPassed": 1304,
+      "postgresConditionalSkipped": 43,
+      "brokerFirst": 159,
+      "brokerInvitations": 25,
+      "privateStorage": 26,
+      "mobile": 444,
+      "nativePlugin": 3,
+      "webBrowserPassed": 58,
+      "webBrowserConditionalSkipped": 1
+    }
+  },
+  "localChecks": {
+    "mobileSuitesPassed": 78,
+    "mobileTestsPassed": 444,
+    "apiTargetPassed": 47,
+    "webBrowserJourneysPassed": 2,
+    "webAndMobileTypechecksPassed": true,
+    "changedSourceLintErrors": 0
+  },
+  "realFreeProvider": {
+    "textPassed": true,
+    "visionPassed": true,
+    "recordedRentAndBhkMatched": true,
+    "latestNativeTextAttempt": "FREE_CAPACITY_UNAVAILABLE_ORIGINAL_TEXT_PRESERVED",
+    "paidFallbackUsed": false,
+    "humanMessagesSent": false
+  },
+  "nativeScannerSave": {
+    "passed": true,
+    "created": 1,
+    "status": "DRAFT",
+    "price": 42000,
+    "bedrooms": 2,
+    "published": false
+  },
+  "nativeDescriptionAndExplicitDraftSave": {
+    "passed": true,
+    "status": "DRAFT",
+    "originalTextPreserved": true,
+    "coordinatesAccepted": true,
+    "published": false,
+    "providerOutcome": "free_capacity_unavailable_manual_draft_save_passed"
+  },
+  "renderEvidence": {
+    "webWidths": [1440, 390],
+    "nativeWidthsDp": [360, 320],
+    "nativeFontScale": 1.3,
+    "fontChangeScenario": "system_settings_background_then_resume",
+    "nativePreviewSigning": "DEBUG_QA_SAME_SOURCE_JS_NOT_OFFICIAL_SIGNED_SCREEN_CAPTURE",
+    "descriptionVisual": "Web editable preview replays the previously recorded real provider result; separate live provider checks above. Native source shows actual provider capacity failure and successful explicit Draft save.",
+    "captures": [
+      {
+        "file": "scanner-row-web-1440.png",
+        "sha256": "5ebabe80d36e836a053ac6a2d3bb68bed3246a6c5535966afdbc1b3d5841a7b5"
+      },
+      {
+        "file": "scanner-row-web-390.png",
+        "sha256": "32e1a4f90e3d9c3f406af8998c959e00d88289883f0c9a9f061ae09637a01c9c"
+      },
+      {
+        "file": "scanner-editor-web-390.png",
+        "sha256": "a97c8df008d54f0adb819407bdc0142c27e70d69b30d6ae416e3fc3768589215"
+      },
+      {
+        "file": "description-preview-web-1440.png",
+        "sha256": "8febe27bc8c10959f9e15f9ebdfce4d8c633feaed167907a878ae831073191ed"
+      },
+      {
+        "file": "description-preview-web-390.png",
+        "sha256": "b670d17d9c370fdce3bf0b70e1777f743f1f0779b851a80c8d94f3b8d1f18cc7"
+      },
+      {
+        "file": "scanner-row-native-360.png",
+        "sha256": "dceb307a1f1804888bad819b5ed206fc4d15c833dd9f445a6948906de9ab7ae6"
+      },
+      {
+        "file": "scanner-native-320-font130.png",
+        "sha256": "d07112d4bd80ed50b0d28e654e295d5eae358e7dc9a84a1f785437d8de179553"
+      },
+      {
+        "file": "scanner-actions-native-320-font130.png",
+        "sha256": "571f5f1fccfad001811a2f9dccd5f7fe1a8bdad626e9a1e2479adc9ea3421567"
+      },
+      {
+        "file": "scanner-editor-native-360.png",
+        "sha256": "adeaef36e81cd6561c60c472b97081ddff69e5a8e573ff57e85c66a5da2753fa"
+      },
+      {
+        "file": "description-editor-native-360.png",
+        "sha256": "9b4bd13ed2f840d3f2f0358784a4feb3301774bef40df93c7aa8332ec8b981e5"
+      },
+      {
+        "file": "description-native-result-360.png",
+        "sha256": "3ef120c6a52254101879a29257b0f76d4e8ddd4ed0209363b6857ae973cbcbda"
+      }
+    ]
+  },
+  "signedUpgrade": {
+    "fromBuild": 140,
+    "toBuild": 141,
+    "finalSource": "a05f03c37836fb30300c80fb963808ceb153302a",
+    "steps": ["140 to intermediate signed141", "same-version final signed141 replacement"],
+    "appOwnedFileAndPreferencesPreserved": true,
+    "uidFirstInstallAndDataDirPreserved": true,
+    "originalMarkerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
+    "finalColdLaunchPassed": true,
+    "crashBufferEmpty": true,
+    "dataCleared": false,
+    "physicalDeviceAcceptance": false
+  },
+  "remaining": [
+    "User approval of Web/native layouts",
+    "Private candidate and final regression/backup verification before deployment",
+    "Public landing and download/history update with the approved release"
+  ],
+  "checkedAt": "2026-12-13T15:10:52.187460+00:00",
+  "android": {
+    "version": "2.3.100",
+    "versionCode": 141,
+    "commit": "a05f03c37836fb30300c80fb963808ceb153302a",
+    "builtAt": "2026-12-13T14:50:17.791Z",
+    "url": "/downloads/BrokerIQ-v2.3.100-build141.apk",
+    "sha256": "8c50aadf3b6329ef57181e55799854a440a8b486796fdb11a45a5b872aeca17b",
+    "bytes": 191943476,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
+    "notificationSound": {
+      "resource": "brokeriq_property_access",
+      "path": "res/Pn.wav",
+      "sha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5"
+    }
+  },
+  "cleanup": {
+    "removedOnlySupersededUnpublishedCandidates": [
+      {
+        "artifact": "build141-5f9e5982462e",
+        "bytes": 191943617
+      },
+      {
+        "artifact": "build141-33cf65a41e0c",
+        "bytes": 191943713
+      },
+      {
+        "artifact": "build141-540dc2650702",
+        "bytes": 191944857
+      },
+      {
+        "artifact": "build141-593311eb238d",
+        "bytes": 191944977
+      }
+    ],
+    "latestCandidatePreserved": "build141-a05f03c37836",
+    "publishedBuildsUntouched": true,
+    "sourceDataAndDependenciesUntouched": true,
+    "freeBytesBefore": 23830921216,
+    "freeBytesAfter": 24617857024,
+    "checkedAt": "2026-12-13T14:51:49.853603+00:00",
+    "temporaryPlaintextProviderExportRemoved": true
+  },
+  "nextReleaseFollowUps": {
+    "reference": "../../CLIENT-ADDONS-20261213.md",
+    "items": ["N01", "N02"],
+    "state": "QUEUED_NOT_IMPLEMENTED"
+  }
+}

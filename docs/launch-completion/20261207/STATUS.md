@@ -87,7 +87,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Team & Agents Build140 and the compact Inbox/client privacy follow-up have completed their scoped release cycle. The approved master-plan sequence now moves to [Legacy AI Tools](modules/legacy-ai-tools.md). Source/caller and capability audits have started; actual Web/native UI review, provider/action checks and that module's deployment are still pending.
+Team & Agents Build140 and the compact Inbox/client privacy follow-up have completed their scoped release cycle. The approved master-plan sequence now moves to [Legacy AI Tools](modules/legacy-ai-tools.md). Legacy AI Tools now has actual Web/native renders, free-provider/action checks, exact-pin CI and signed Build141 emulator verification. User UI approval and private production candidate/deployment checks remain pending; Build140 remains active. The new13December sharing-picker and image-preview requests are [queued for the next module/release](CLIENT-ADDONS-20261213.md).
 
 ## Server space maintenance
 

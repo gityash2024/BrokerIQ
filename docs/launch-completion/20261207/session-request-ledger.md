@@ -102,3 +102,10 @@ No 89-reference entry should be marked verified merely because a related shared 
 ## Release reconciliation
 
 On13December, the active release, Team state, retained Owners139 release summary, seven public module entries, next-work pointer and this ledger were reconciled against the verified Build140 public manifest and signed APK proof. Historical failed/partial evidence remains; it does not become physical/provider/performance acceptance. The approved plan's next module is Legacy AI Tools.
+
+## Newly queued client follow-ups — 13 December 2026
+
+| ID | User request | Owning work / acceptance | State |
+| --- | --- | --- | --- |
+| S49 | Remove the repeated Photos/media word from a sharing-picker facts line when the media badge already shows it; retain property availability, all facts/badges and existing actions. | [13 December follow-ups](CLIENT-ADDONS-20261213.md), N01; actual Web/native compact-list review and existing picker-flow regressions. | Queued for the next module/release after current Legacy AI review; not yet implemented or deployed. |
+| S50 | Shared property links should show a recognizable property photo above title/details, as in the Housing reference; cover video-only as well as photo/mixed shares. | [13 December follow-ups](CLIENT-ADDONS-20261213.md), N02; authorized token/media/crawler/image checks and actual client-preview evidence. Recheck the earlier tenant/date omission rule in the reported path. | Voice note and screenshot requirement recorded; implementation/UI/delivery acceptance pending next module. |
