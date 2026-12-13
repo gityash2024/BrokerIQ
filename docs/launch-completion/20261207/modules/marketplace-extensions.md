@@ -1,6 +1,6 @@
 # Marketplace Extensions — next module audit
 
-Status: **implementation and scoped local verification complete; actual Web/native screenshots ready for approval; final CI/release checks pending; not deployed**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
+Status: **implementation and scoped local verification complete; actual Web/native UI explicitly approved; final CI/release checks pending; not deployed**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
 
 ## Master-plan contract
 
@@ -57,3 +57,5 @@ Local checks passed: shared256; native456/80suites; six owning API suites65; sep
 Actual isolated Web review covers select/review/create/copy/public approved-image loading/manage at1440/390, plus12existing customer route renders at those widths. Actual native review covers selection, two-property preview/create, explicit copy action, options, manage and confirmed revoke at360dp, with320dp/font1.3 bounded checks. It uses the existing QA debug APK with current Metro source, not a newly signed release or a physical phone. Device font/resolution were restored. Test-only labelled media is confined to isolated storage.
 
 [Verification and screenshots](../evidence/marketplace-extensions/verification.json). UI approval, complete final-pin CI, signed release/upgrade, migration recovery, backup/server checks and the landing/download update are pending; live Build142 is unchanged. This scoped module does not close the full45-module/32-contract/89-reference acceptance ledger.
+
+14December: user approved these actual Web/native layouts and authorized final CI, signed143release, deployment and landing/history update. Build143/v2.3.102 is reserved for this module; live142 remains unchanged until every release gate passes.

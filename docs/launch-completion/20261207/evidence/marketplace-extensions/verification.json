@@ -1,5 +1,5 @@
 {
-  "status": "IMPLEMENTED_LOCAL_VERIFIED_UI_APPROVAL_PENDING_NOT_DEPLOYED",
+  "status": "UI_APPROVED_FINAL_RELEASE_GATES_PENDING_NOT_DEPLOYED",
   "recordedAt": "2026-12-13T22:18:57.102611+00:00",
   "productionUnchanged": {
     "build": 142,
@@ -199,10 +199,14 @@
     "client-links-native-options-360.png",
     "client-links-native-select-320-font130.png"
   ],
-  "uiApproval": null,
+  "uiApproval": {
+    "source": "Explicit user approval in this chat",
+    "recordedAt": "2026-12-13T22:25:50.016232+00:00",
+    "scope": "Actual Web and Android selection/preview/client-page layouts",
+    "reviewedSourceCommit": "7e438728e32488fac9118472531c10df1a186a09"
+  },
   "deployment": false,
   "pending": [
-    "Explicit Web/native UI approval",
     "Final committed-source complete CI",
     "Signed release/upgrade and production header verification",
     "Final migration recovery/backup/server candidate checks",
