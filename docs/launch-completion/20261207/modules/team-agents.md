@@ -1,6 +1,6 @@
-# Team & Agents — UI review candidate
+# Team & Agents — released Build140
 
-Status: **reported overflow fixes implemented; local regression checks passed; Web and native UI approved by the user on 13 December 2026**. Owners & Leases Build139 remains the deployed release while Team & Agents Build140 completes CI, signing and release checks. This candidate has not been deployed or accepted on a physical device.
+Status: **approved and deployed on 13 December 2026 as v2.3.99 / Build140**. Exact Web/API/Android source `e471a11a5889a357cd84e28fb85e50d679c2f3f4`; published at `2026-12-13T10:42:48.999Z`. Public identity, APK checksum, retained module history and desktop/mobile landing checks passed. Physical-device and full-product acceptance remain open.
 
 Scope includes the Broker Admin Team & Agents workspace, member detail and permissions, invitations, KYC links, chat access, role changes, assignment and performance records, time logging, and the authorized native mobile team surfaces.
 
@@ -47,10 +47,12 @@ The module cycle will cover Web and native source inventory, actual list/detail/
 
 Review images are local-only under `../evidence/team-agents/`; the public repository excludes PNG/XML captures and all private sessions. The emulator preview is debug-signed and is not the signed public release.
 
-## Remaining release gates
+## Release verification
 
-User UI approval is recorded for the Team surfaces and the compact Inbox sharing panel. Remaining gates are the acceptance-state checks, CI on the final pinned release commit, signed release APK and upgrade verification, final regression smoke, landing-page release identity/history update and atomic deployment. No new Team release is claimed until these gates pass. Physical-device and broader master-plan gates remain tracked separately in the coverage ledger.
+The final approved source passed [CI49090785149](https://github.com/gityash2024/BrokerIQ/actions/runs/49090785149), signed APK checks, isolated139→140 upgrade preservation, private candidate smoke and exact public Web/API/APK verification. Both public landing and release history rendered at1440/390px with no horizontal overflow or page errors. All134–140 original signed downloads are reachable; the six preceding module entries are unchanged.
 
-## Client report carried into this release
+No schema migration, production seed or data restore ran. Login email OTP, minimum Android version2.3.0, neighboring runtime processes and unrelated saved boot entries were preserved. The fresh encrypted off-host snapshot was actually restored into scratch PostgreSQL before activation. Scoped cleanup retained current/rollback runtimes, dependencies, source, data, published artifacts and backup chains.
 
-On 13 December the user clarified the 12 December voice note: it reinforces the compact Inbox property-sharing panel request and additionally removes allowed tenant type from client-facing property messages. Stored tenant suitability and internal broker/agent highlights remain. Build140 is being repinned and rebuilt to include this clarification; the earlier `c0bc7db` CI/artifact proof alone does not certify this later change. The request ledger tracks the superseded earlier sharing instruction and the focused native share-panel verification separately.
+The 12 December client report is included: the compact Inbox property-sharing panel is user-approved and released; all four formats, selection, previews, drafts and send handlers remain. Client messages omit tenant suitability while internal broker/agent facts remain. Actual360dp and320dp/130% renders and local action checks are recorded in [share panel evidence](../evidence/team-agents/share-panel-verification.json).
+
+[Sanitized release verification](../evidence/team-agents/verification.json). Next module: [Legacy AI Tools](legacy-ai-tools.md), with its own actual UI review before deployment. Physical customer account/draft and broader master-plan gates remain open.

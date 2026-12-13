@@ -1,0 +1,20 @@
+{
+  "uiApproval": "Explicit user approval in this chat on 13 December 2026",
+  "nativeWidthsDp": [360, 320],
+  "textScale320": 1.3,
+  "fullHeightList": true,
+  "normalViewportVisibleProperties": 6,
+  "fourFormatsAvailable": true,
+  "detailsPreviewOmitsTenantSuitability": true,
+  "internalTenantHighlightsRetained": true,
+  "selectAll30ClearSearchSelectionPassed": true,
+  "messagesSent": 0,
+  "mobileTests": 437,
+  "mobileSuites": 75,
+  "typecheckPassed": true,
+  "signedPreview": false,
+  "releasePending": false,
+  "releasedBuild": 140,
+  "releasedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+  "signedReleaseVerified": true
+}

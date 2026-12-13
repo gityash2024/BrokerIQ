@@ -1,6 +1,6 @@
-# Owners & leases — next module
+# Owners & leases — retained Build139 release
 
-Status: **Owners & Leases implementation and review evidence prepared after verified Build138 deployment**. Deployment remains gated on the final pinned release checks.
+Status: **released as v2.3.98 / Build139**, source `8373f259578f8f0ab0cf137f851704e13dda394c`, published `2026-12-12T22:59:27.347Z`. Public history and the original signed download remain verified after Team140. The source-inventory notes below are retained historical planning, not a new pending Owners deployment. The later compact Inbox sharing follow-up and clarified client tenant-type exclusion are implemented, user-approved and released in [Team140](team-agents.md).
 
 ## Client follow-up UI requirements for the next release
 
@@ -13,7 +13,7 @@ The 12 December client recording shows the mobile Inbox property-sharing sheet o
 - Keep property highlights such as media, lift and tenant type readable inside each row.
 - Keep the existing access checks, preview generation, draft flow and send flow unchanged.
 
-The follow-up voice note was transcribed locally with low confidence. It was treated as reinforcement of this property-sharing issue and was not used to infer a separate business rule.
+The user clarified the voice note on13December: compact the property-sharing panel and omit tenant type from client messages. Keep tenant type for authorized brokers/agents internally. This overrides the earlier client-message highlight request and is released in140.
 
 Existing surfaces to reuse and preserve:
 

@@ -1,8 +1,26 @@
 # BrokerIQ completion progress
 
-Updated 11 December 2026 — Inventory sharing, partial saves and mobile alerts are deployed as Build138 on the existing connected domains. Exact public Web/API/APK identities and final public desktop/mobile landing/history visual checks passed. This is module-by-module progress, not whole-product or physical-device completion.
+Updated13December2026 — Team & Agents and the approved compact Inbox property-sharing follow-up are deployed as Build140 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
 
-## Active release — client add-ons Build138
+## Active release — Team & Agents Build140
+
+Released13December2026 at16:12IST (`2026-12-13T10:42:48.999Z`). Web/API/Android source `e471a11a5889a357cd84e28fb85e50d679c2f3f4`, **v2.3.99 / Build140**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.99-build140.apk).
+
+- Approved Team roster/detail/permission layouts contain long identities and role/status chips; compact Stats/Details actions retain the existing Admin/Sub-Broker Admin/Agent hierarchy and handlers.
+- The approved native Inbox sharing sheet gives the property list most of its height, uses compact selection controls, and puts all four formats behind one chooser beside Preview. Client messages omit tenant suitability while internal broker/agent facts remain.
+- Exact-pin [CI49090785149](https://github.com/gityash2024/BrokerIQ/actions/runs/49090785149) passed: shared243, APIunit632, PostgreSQL1294 with43conditional skips, Broker-first159+25, native437/75suites, browser56/one conditional skip, workspace typechecks/builds and protection/storage checks.
+- Signed139→140 emulator upgrade preserved app-owned file/preferences, UID, install identity and dataDir; cold launch passed with an empty crash buffer. Expected certificate,62native libraries/alignment, secure Activities, permissions and exact selected sound passed. APK191932972bytes; SHA256 `325a3a91d94829fe5b6c5329a87194bbde8734ac18444bcc745bab2e0907d108`.
+- Private server candidate and final public Web/API/APK identities match the tested pin. Home and updates renders passed1440/390px with no horizontal overflow or page errors. Six preceding module entries remain unchanged; all134–140 signed downloads return200.
+- Migration set unchanged; no production migration, seed or restore ran. Fresh encrypted off-host scratch restore verified136tables,4962media and50private KYC files. Minimum version2.3.0 and email OTP stay unchanged. Three neighboring PM2 runtime identities/restart counts and unrelated saved boot entries were preserved.
+- Scoped cleanup removed superseded unpublished140 APKs, duplicate139 copies and generated cache; current140, rollback139/138, published originals, source, dependencies, data and backup chains remain. Final free space21,720,731,648bytes (20.23GiB); strict public release verification passed again afterward.
+
+[Release evidence](evidence/team-agents/verification.json). Physical customer accounts/drafts and the remaining provider/role/performance/product gates stay open. Next: **[Legacy AI Tools](modules/legacy-ai-tools.md)**, following its own screenshot approval and release cycle.
+
+## Previous release — Owners & Leases Build139
+
+Owners & Leases is retained in public module history at source `8373f259578f8f0ab0cf137f851704e13dda394c`, **v2.3.98 / Build139**, published `2026-12-12T22:59:27.347Z`. The current140 regression preserves its owner directory, private property links, lease lifecycle and rent operations. The original signed139 artifact remains reachable. [Module notes](modules/owners-leases.md).
+
+## Previous release — client add-ons Build138
 
 Released11December2026 at22:06IST (`2026-12-11T16:36:07.691Z`). Web/API/Android source `5ecf648df4cb56122c2c232639f9e884861777fe`, version **v2.3.97 / Build138**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.97-build138.apk).
 
@@ -65,11 +83,11 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 - Physical Android upgrade/accounts/drafts, live face detection/poses and applicable device/provider acceptance.
 - 100-session CRM latency optimization and uninterrupted two-hour soak. Previous short runs exceeding p95 or interrupted runs are not accepted as passing.
 - Whole-product roles/screens,13languages, Connect, remaining coming-soon modules, final production cutover and store requirements.
-- Unapproved whole Property/Sharing layout revision needs actual previews and user approval before its later release.
+- Remaining Property/Sharing contracts and the reusable multi-property client-link privacy decision remain tracked in the session ledger; the specific approved compact Inbox panel is released in140.
 
 ## Current module
 
-Analytics & Reports Build137 module release and final public landing/history checks are complete. Next, complete the queued [client Inventory/media/completeness/rich-push add-ons](CLIENT-ADDONS-20261211.md), including the already selected private sound, before Owners & Leases. Those additions are not included in Build137. Apply the same module review/verification/release cycle while physical-device, product performance and remaining master-plan acceptance stay explicit.
+Team & Agents Build140 and the compact Inbox/client privacy follow-up have completed their scoped release cycle. The approved master-plan sequence now moves to [Legacy AI Tools](modules/legacy-ai-tools.md). Source/caller and capability audits have started; actual Web/native UI review, provider/action checks and that module's deployment are still pending.
 
 ## Server space maintenance
 

@@ -25,7 +25,7 @@
   "modules": [
     {
       "key": "consumer",
-      "name": "User marketplace • ग्राहक पोर्टल",
+      "name": "User marketplace \u2022 \u0917\u094d\u0930\u093e\u0939\u0915 \u092a\u094b\u0930\u094d\u091f\u0932",
       "baselineState": "ACTIVE",
       "routes": ["/user", "/account", "/rent", "/buy", "/plots", "/commercial", "/property", "/localities", "/locality", "/post-property", "/brokers"],
       "api": [
@@ -53,7 +53,7 @@
     },
     {
       "key": "today",
-      "name": "Today • आज का काम",
+      "name": "Today \u2022 \u0906\u091c \u0915\u093e \u0915\u093e\u092e",
       "baselineState": "ACTIVE",
       "routes": ["/broker/dashboard", "/broker/activity", "/broker/performance"],
       "api": ["/broker/dashboard", "/broker/today", "/broker/performance"],
@@ -67,7 +67,7 @@
     },
     {
       "key": "directory",
-      "name": "Area Directory • क्षेत्र निर्देशिका",
+      "name": "Area Directory \u2022 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0915\u093e",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory/directory"],
       "api": ["/area-directory"],
@@ -81,7 +81,7 @@
     },
     {
       "key": "inventory",
-      "name": "Inventory • इन्वेंटरी",
+      "name": "Inventory \u2022 \u0907\u0928\u094d\u0935\u0947\u0902\u091f\u0930\u0940",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inventory", "/broker/scanner", "/broker/listings", "/broker/publications"],
       "api": ["/inventory", "/inventory-pdf", "/listings", "/ai/scan", "/media/property-video"],
@@ -95,7 +95,7 @@
     },
     {
       "key": "leads",
-      "name": "Leads & Requirements • लीड्स",
+      "name": "Leads & Requirements \u2022 \u0932\u0940\u0921\u094d\u0938",
       "baselineState": "ACTIVE",
       "routes": ["/broker/leads", "/broker/pipeline", "/broker/follow-ups", "/broker/visits"],
       "api": ["/leads", "/follow-ups", "/visits", "/requirements/broker", "/broker-requirements"],
@@ -109,7 +109,7 @@
     },
     {
       "key": "inbox",
-      "name": "Inbox • इनबॉक्स",
+      "name": "Inbox \u2022 \u0907\u0928\u092c\u0949\u0915\u094d\u0938",
       "baselineState": "ACTIVE",
       "routes": ["/broker/inbox", "/broker/imports", "/broker/whatsapp-broadcast"],
       "api": ["/whatsapp", "/broker/whatsapp", "/webhooks/whatsapp", "/messaging", "/webhooks/textbee", "/webhooks/gmail", "/chat", "/imports"],
@@ -134,7 +134,7 @@
     },
     {
       "key": "automation",
-      "name": "Automation & Housing • ऑटोमेशन",
+      "name": "Automation & Housing \u2022 \u0911\u091f\u094b\u092e\u0947\u0936\u0928",
       "baselineState": "ACTIVE",
       "routes": ["/broker/automations", "/broker/connectors"],
       "api": ["/automations", "/broker/connectors", "/broker/portal-pack", "/broker/integrations", "/webhooks/leads", "/webhooks/meta-leads", "/connect"],
@@ -225,18 +225,23 @@
       "routes": ["/broker/team"],
       "api": ["/broker/team"],
       "jobs": [],
-      "implementation": "UI_FIXES_IMPLEMENTED_REVIEW_PENDING",
-      "webRender": "ACTUAL_ROSTER_DETAIL_PERMISSIONS_1440_390_REVIEW_PENDING",
-      "mobileRender": "ACTUAL_NATIVE_ROSTER_DETAIL_PERMISSIONS_INVITE_REVIEW_PENDING",
+      "implementation": "APPROVED_SCOPED_UI_AND_HIERARCHY_REGRESSION_RELEASED_BUILD140",
+      "webRender": "ACTUAL_ROSTER_DETAIL_PERMISSIONS_1440_390_USER_APPROVED",
+      "mobileRender": "ACTUAL_NATIVE_TEAM_AND_COMPACT_SHARE_360_320_FONT130_USER_APPROVED",
       "actionEvidence": ["modules/team-agents.md", "evidence/team-agents/verification.json"],
       "regressionEvidence": [
         "7 Web browser journeys passed",
-        "432 native regression tests passed",
+        "437 native regression tests passed",
         "10 PostgreSQL hierarchy/assignment/chat tests passed",
         "3 native delegated-navigation tests passed",
-        "Shared/Web build and Web/mobile typechecks passed"
+        "Shared/Web build and Web/mobile typechecks passed",
+        "Exact-pin CI49090785149 passed; signed139-to140 upgrade and public Web/API/APK verified"
       ],
-      "releaseReady": false
+      "releaseReady": true,
+      "moduleReleaseCycleComplete": true,
+      "deployedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+      "androidBuild": 140,
+      "remainingAcceptance": ["physical Android customer accounts/drafts", "broader master-plan role/screen coverage"]
     },
     {
       "key": "kyc",
@@ -254,7 +259,7 @@
     },
     {
       "key": "time_logging",
-      "name": "Time Logging • समय ट्रैकिंग",
+      "name": "Time Logging \u2022 \u0938\u092e\u092f \u091f\u094d\u0930\u0948\u0915\u093f\u0902\u0917",
       "baselineState": "ACTIVE",
       "routes": ["/broker/team/time-logging"],
       "api": ["/time-logging"],
@@ -356,10 +361,10 @@
       "routes": [],
       "api": ["/ai", "/listings/ai"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "SOURCE_AND_EXISTING_CALLER_AUDIT_STARTED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
-      "actionEvidence": [],
+      "actionEvidence": ["modules/legacy-ai-tools.md"],
       "regressionEvidence": [],
       "releaseReady": false
     },
@@ -1491,6 +1496,34 @@
       "verification": "modules/client-addons-verification.json",
       "fullProductAccepted": false,
       "moduleReleaseCycleComplete": true
+    },
+    {
+      "module": "Owners & Leases",
+      "moduleKey": "owners",
+      "status": "DEPLOYED_BUILD139",
+      "testedCommit": "8373f259578f8f0ab0cf137f851704e13dda394c",
+      "deployedCommit": "8373f259578f8f0ab0cf137f851704e13dda394c",
+      "publishedAt": "2026-12-12T22:59:27.347Z",
+      "androidBuild": 139,
+      "version": "2.3.98",
+      "webMobileAvailability": "VERIFIED_RELEASED_WEB_API_SIGNED_ANDROID_AND_PUBLIC_LANDING",
+      "verification": "modules/owners-leases.md",
+      "fullProductAccepted": false,
+      "moduleReleaseCycleComplete": true
+    },
+    {
+      "module": "Team & Agents",
+      "moduleKey": "team",
+      "status": "DEPLOYED_BUILD140",
+      "testedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+      "deployedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+      "publishedAt": "2026-12-13T10:42:48.999Z",
+      "androidBuild": 140,
+      "version": "2.3.99",
+      "webMobileAvailability": "VERIFIED_RELEASED_WEB_API_SIGNED_ANDROID_AND_PUBLIC_LANDING",
+      "verification": "evidence/team-agents/verification.json",
+      "fullProductAccepted": false,
+      "moduleReleaseCycleComplete": true
     }
   ],
   "sharingLocalization": {
@@ -1603,21 +1636,21 @@
     }
   },
   "activeRelease": {
-    "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
-    "androidBuild": 138,
-    "version": "2.3.97",
-    "publishedAt": "2026-12-11T16:36:07.691Z",
+    "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+    "androidBuild": 140,
+    "version": "2.3.99",
+    "publishedAt": "2026-12-13T10:42:48.999Z",
     "environment": "EXISTING_STAGING_DOMAINS",
     "fullProductAccepted": false,
-    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons"],
-    "finalLandingAndHistoryRender": "PUBLIC_WEB_API_ANDROID_LANDING_AND_HISTORY_VERIFIED",
+    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team"],
+    "finalLandingAndHistoryRender": "PUBLIC_1440_390_WEB_API_ANDROID_HISTORY_AND_CHECKSUM_VERIFIED",
     "moduleReleaseCycleComplete": true
   },
   "nextWork": {
-    "key": "team",
-    "state": "TEAM_UI_REVIEW_PENDING",
-    "reference": "modules/team-agents.md",
-    "previousModule": "owners",
-    "previousModuleDeployedBuild": 139
+    "key": "legacy_ai",
+    "state": "SOURCE_AND_EXISTING_FLOW_AUDIT_STARTED",
+    "reference": "modules/legacy-ai-tools.md",
+    "previousModule": "team",
+    "previousModuleDeployedBuild": 140
   }
 }

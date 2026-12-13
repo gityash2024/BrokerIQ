@@ -2,13 +2,13 @@
   "date": "2026-12-13",
   "timezone": "Asia/Kolkata",
   "module": "team",
-  "deployed": false,
+  "deployed": true,
   "uiApproval": "APPROVED_BY_USER_2026-12-13",
   "hierarchyHandlersChanged": false,
   "apiOrSchemaChanged": false,
   "webBrowserTestsPassed": 7,
   "postgresHierarchyTestsPassed": 10,
-  "mobileTestsPassed": 432,
+  "mobileTestsPassed": 437,
   "mobileSuitesPassed": 75,
   "nativeDelegatedNavigationTestsPassed": 3,
   "webAndMobileTypechecks": "PASS",
@@ -26,21 +26,161 @@
   "nativeLayouts": ["360dp", "320dp at130percent text", "360dp dark theme", "800dp tablet"],
   "webLayouts": ["1440px", "390px"],
   "pending": [
-    "Remaining acceptance-state checks",
-    "Pinned CI",
-    "Signed release and in-place upgrade",
-    "Final regression smoke",
-    "Landing release identity/history",
-    "Deployment"
+    "Physical Android/customer account and draft acceptance",
+    "Remaining master-plan role/screen/provider coverage",
+    "100-session latency optimization and uninterrupted two-hour soak",
+    "Next module Legacy AI Tools UI review and release"
   ],
   "intendedAndroidBuild": 140,
   "clientReport20261212": {
     "clarificationDate": "2026-12-13",
-    "compactInboxSharePanel": "IMPLEMENTED_IN_OWNERS139_FOCUSED_NATIVE_RENDER_PENDING",
-    "tenantTypes": "OMITTED_FROM_GENERATED_CLIENT_MESSAGES_INTERNAL_FIELDS_PRESERVED",
+    "compactInboxSharePanel": "USER_APPROVED_ACTUAL_360_AND_320_FONT130_RELEASED_BUILD140",
+    "tenantTypes": "OMITTED_FROM_CLIENT_MESSAGES_INTERNAL_FACTS_PRESERVED_RELEASED140",
     "sharedTargetTestsPassed": 34,
     "nativeTargetTestsPassed": 22,
     "postgresMediaPrivacyJourneyPassed": true,
-    "finalPinnedCiAndSignedArtifact": "PENDING_REBUILD"
+    "finalPinnedCiAndSignedArtifact": "PASS"
+  },
+  "testedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+  "deployedCommit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+  "version": "2.3.99",
+  "androidBuild": 140,
+  "publishedAt": "2026-12-13T10:42:48.999Z",
+  "ci": {
+    "run": 49090785149,
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49090785149",
+    "conclusion": "success",
+    "sharedPassed": 243,
+    "apiUnitPassed": 632,
+    "apiE2ePassed": 1294,
+    "apiE2eConditionalSkipped": 43,
+    "brokerFirstPassed": 159,
+    "invitePassed": 25,
+    "mobilePassed": 437,
+    "browserPassed": 56,
+    "browserConditionalSkipped": 1
+  },
+  "android": {
+    "sha256": "325a3a91d94829fe5b6c5329a87194bbde8734ac18444bcc745bab2e0907d108",
+    "bytes": 191932972,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
+    "nativeLibrariesChecked": 62,
+    "alignmentPassed": true,
+    "secureActivitiesAndRequiredPermissionsPassed": true,
+    "notificationSoundSha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5",
+    "upgrade": {
+      "fromBuild": 139,
+      "toBuild": 140,
+      "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+      "sha256": "325a3a91d94829fe5b6c5329a87194bbde8734ac18444bcc745bab2e0907d108",
+      "originalSigningCertificatePreserved": true,
+      "installedWithReplaceWithoutDataClear": true,
+      "launchPassed": true,
+      "appOwnedFileAndPreferencesPreserved": true,
+      "uidFirstInstallAndDataDirPreserved": true,
+      "markerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
+      "device": "BrokerIQ_Team_Upgrade / Android36 emulator",
+      "physicalDeviceAcceptance": false,
+      "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+      "checkedAt": "2026-12-13T10:33:43.691963+00:00"
+    }
+  },
+  "publicVerification": {
+    "result": "TEAM140_PUBLIC_WEB_API_ANDROID_LANDING_HISTORY_VERIFIED",
+    "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+    "androidBuild": 140,
+    "sha256": "325a3a91d94829fe5b6c5329a87194bbde8734ac18444bcc745bab2e0907d108",
+    "bytes": 191932972,
+    "checks": [
+      {
+        "route": "/",
+        "width": 1440,
+        "downloadLinks": 6,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 1440,
+        "downloadLinks": 2,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "downloadLinks": 6,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 390,
+        "downloadLinks": 2,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "moduleHistory": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team"],
+    "historicalDownloads": [
+      {
+        "build": 134,
+        "status": 200,
+        "bytes": 190968028
+      },
+      {
+        "build": 135,
+        "status": 200,
+        "bytes": 191114136
+      },
+      {
+        "build": 136,
+        "status": 200,
+        "bytes": 191339364
+      },
+      {
+        "build": 137,
+        "status": 200,
+        "bytes": 191430652
+      },
+      {
+        "build": 138,
+        "status": 200,
+        "bytes": 191850188
+      },
+      {
+        "build": 139,
+        "status": 200,
+        "bytes": 191929304
+      },
+      {
+        "build": 140,
+        "status": 200,
+        "bytes": 191932972
+      }
+    ],
+    "protectedSettingsUnchanged": true,
+    "pageErrors": [],
+    "physicalDeviceAcceptance": false,
+    "at": "2026-12-13T10:45:39.470Z"
+  },
+  "preservation": {
+    "migrationSetUnchanged": true,
+    "productionMigrationOrSeedRun": false,
+    "priorModuleEntriesUnchanged": 6,
+    "protectedMinVersion": "2.3.0",
+    "loginEmailOtpRequired": true,
+    "neighborRuntimePidsStatusRestartsPreserved": 3,
+    "unrelatedSavedBootEntriesPreserved": true
+  },
+  "backup": {
+    "snapshot": "production-20261213T071749Z",
+    "encryptedOffhostScratchRestorePassed": true,
+    "tables": 136,
+    "mediaFiles": 4962,
+    "mediaBytes": 3367699083,
+    "privateKycFiles": 50
+  },
+  "cleanup": {
+    "afterFreeBytes": 21720731648,
+    "reclaimedThisFinalPassBytes": 1277579264,
+    "supersededUnpublishedAndDuplicateApksRemoved": 6,
+    "currentRollbackSourceDependenciesDataBackupsRetained": true
   }
 }

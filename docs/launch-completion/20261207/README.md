@@ -4,7 +4,7 @@ The user-approved plan in this chat on 7 December 2026 is authoritative. This di
 
 ## Release status
 
-**Build134/v2.3.93 is deployed to the existing staging Web/API and Android download.** Exact source `a794e31abf83f3bc8edc27d00939d38682537458`. Deals & Invoices is active; landing and `/updates` show the real Web/mobile release. See [STATUS.md](STATUS.md). Whole-product completion, remaining screen reviews, physical-device acceptance and final production cutover remain separate.
+**Build140/v2.3.99 is deployed to the existing connected Web/API and signed Android download.** Exact source `e471a11a5889a357cd84e28fb85e50d679c2f3f4`. Team & Agents and the approved compact Inbox property-sharing/client privacy follow-up are released. Public desktop/mobile landing and `/updates` show Build140 and retain the preceding six module entries. See [STATUS.md](STATUS.md) and [release verification](evidence/team-agents/verification.json). Next: [Legacy AI Tools](modules/legacy-ai-tools.md). Whole-product, physical-device, provider and final production cutover gates remain separate.
 
 On8December the user explicitly authorized releasing all completed work now and testing it while remaining performance/device checks continue. The failed latency/soak checks remain pending; this exception does not create future module approval or whole-product acceptance. The specific unapproved Property/Sharing layouts stay in the launch checkout.
 
