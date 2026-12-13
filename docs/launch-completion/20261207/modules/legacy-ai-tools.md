@@ -19,7 +19,7 @@ Status: **implementation and isolated regressions complete; actual UI review, ex
 
 ## Verification so far — 13 December 2026
 
-- Full native regression: **77 suites / 442 tests passed**. Web/mobile type checks passed. Changed-source ESLint: zero errors (existing warnings remain).
+- Full native regression: **77 suites / 443 tests passed**. Web/mobile type checks passed. Changed-source ESLint: zero errors (existing warnings remain).
 - Shared AI unit plus real PostgreSQL Legacy HTTP regression: **47 tests passed**. Cases include invalid model JSON, private Draft import, concurrent/lost-response replay, partial errors, old callers, firm/creator separation, access restrictions and read-only description generation.
 - Actual browser journeys: **2 passed** against the real isolated API/PostgreSQL. Private recovery and lost-response retry preserve records; newer authored text survives a late AI response; editable preview application does not update the stored Draft.
 - Real configured free-provider text and image calls both passed separately. The controlled register scan extracted ₹42,000 and 2 BHK correctly. Retired-model/429/empty responses were also observed; free-provider capacity remains external and is not guaranteed. Errors preserve drafts and existing text.

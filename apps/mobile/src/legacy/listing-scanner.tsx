@@ -182,6 +182,8 @@ function ScopedScanner() {
     setBusy(true);
     try {
       await (camera ? scanDocs() : fromGallery());
+    } catch (error) {
+      if (alive.current) showError(error);
     } finally {
       picking.current = false;
       if (alive.current) setBusy(false);

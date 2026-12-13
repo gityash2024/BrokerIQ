@@ -1,6 +1,7 @@
 import React from 'react';
 import Scanner from '@/legacy/listing-scanner';
 const { act, create } = require('react-test-renderer');
+let mockGalleryFailure = false;
 let mockEpoch = 1,
   mockRows: any[] = [];
 const mockApi = jest.fn(),
@@ -21,7 +22,10 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => '754ced59-6d33-421d-94be-c26
 jest.mock('react-native-document-scanner-plugin', () => ({ __esModule: true, default: { scanDocument: jest.fn() } }));
 jest.mock('@/lib/image-picker', () => ({
   requestMediaLibraryPermissionsAsync: async () => ({ granted: true }),
-  launchImageLibraryAsync: async () => ({ canceled: false, assets: [{ uri: 'file:///isolated-page.jpg' }] }),
+  launchImageLibraryAsync: async () => {
+    if (mockGalleryFailure) throw new Error('Gallery unavailable');
+    return { canceled: false, assets: [{ uri: 'file:///isolated-page.jpg' }] };
+  },
 }));
 jest.mock('expo-image-manipulator', () => ({ SaveFormat: { JPEG: 'jpeg' }, manipulateAsync: async () => ({ base64: 'isolated-page' }) }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [] }), useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
@@ -66,6 +70,7 @@ let tree: any;
 const button = (title: string) => tree.root.findAll((n: any) => n.props.title === title && n.props.onPress)[0];
 beforeEach(() => {
   mockEpoch = 1;
+  mockGalleryFailure = false;
   mockRows = [];
   mockApi.mockReset();
   mockDiscard.mockClear();
@@ -110,4 +115,19 @@ it('fences a pending scan after account switching instead of displaying the prev
     await task;
   });
   expect(button('Save drafts')).toBeUndefined();
+});
+
+it('shows picker failures without an unhandled rejection or a stuck scanner', async () => {
+  mockGalleryFailure = true;
+  act(() => {
+    tree = create(<Scanner />);
+  });
+  await act(async () => {
+    button('Gallery').props.onPress();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  expect(mockShowError).toHaveBeenCalledWith(expect.objectContaining({ message: 'Gallery unavailable' }));
+  expect(mockApi).not.toHaveBeenCalled();
+  expect(button('Gallery').props.disabled).toBeFalsy();
 });
