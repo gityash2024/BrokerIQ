@@ -183,6 +183,20 @@ describe('Tenant & owner tools (e2e)', () => {
       .send({ ownerId, tenantName: 'Tara Tenant', rent: 32000, startDate: start })
       .expect(201);
     tenancyId = lease.body.id;
+    // Registration alone does not prove ownership of the tenancy email.
+    const unverified = await http
+      .patch(`/api/broker/tenancies/${tenancyId}/rent`)
+      .set(auth(broker.token))
+      .send({ rentDueDay: 10, tenantEmail: tenant.email.toUpperCase() })
+      .expect(200);
+    expect(unverified.body.tenantUserId).toBeNull();
+    await http
+      .get('/api/me/rent')
+      .set(auth(tenant.token))
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual([]));
+    // The isolated fixture now represents a tenant who verified that email.
+    await prisma.user.update({ where: { id: tenant.id }, data: { emailVerified: true } });
     const set = await http
       .patch(`/api/broker/tenancies/${tenancyId}/rent`)
       .set(auth(broker.token))

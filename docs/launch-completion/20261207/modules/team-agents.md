@@ -1,6 +1,6 @@
 # Team & Agents — UI review candidate
 
-Status: **reported overflow fixes implemented; local regression checks passed; UI approval pending**. Owners & Leases Build139 remains the deployed release. This candidate has not been deployed or accepted on a physical device.
+Status: **reported overflow fixes implemented; local regression checks passed; Web and native UI approved by the user on 13 December 2026**. Owners & Leases Build139 remains the deployed release while Team & Agents Build140 completes CI, signing and release checks. This candidate has not been deployed or accepted on a physical device.
 
 Scope includes the Broker Admin Team & Agents workspace, member detail and permissions, invitations, KYC links, chat access, role changes, assignment and performance records, time logging, and the authorized native mobile team surfaces.
 
