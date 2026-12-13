@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { useAuth } from '@/lib/auth';
 import { useFormDraft } from '@/lib/use-form-draft';
@@ -53,6 +53,8 @@ export default function Scanner() {
   );
 }
 function ScopedScanner() {
+  const { width, fontScale } = useWindowDimensions();
+  const layoutKey = `${width}:${fontScale}`;
   const { c } = useTheme();
   const qc = useQueryClient();
   const owner = useRef(captureAccountContext()).current,
@@ -231,7 +233,7 @@ function ScopedScanner() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Header title="AI scanner" subtitle="Rental drafts · Review first" />
+      <Header key={layoutKey} title="AI scanner" subtitle="Rental drafts · Review first" />
       {draft.savedDraft && (
         <Card style={{ gap: 8 }}>
           <Txt>A private scanner draft is saved on this device.</Txt>
@@ -242,8 +244,8 @@ function ScopedScanner() {
         </Card>
       )}
       {!!draft.error && <Txt color="danger">{draft.error}</Txt>}
-      <Card style={{ overflow: 'hidden', marginTop: 6 }}>
-        <View style={{ height: pages.length ? 112 : 160, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}>
+      <Card key={layoutKey} style={{ overflow: 'hidden', marginTop: 6 }}>
+        <View style={{ ...(pages.length ? { height: 112 } : { minHeight: 160 }), backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}>
           {scanning || pages.length ? (
             <Image source={{ uri: (scanning ?? pages[pages.length - 1]).uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
           ) : (
@@ -261,7 +263,8 @@ function ScopedScanner() {
         </View>
         <Row style={{ padding: 12 }}>
           <Button
-            title="Scan pages"
+            title="Scan"
+            accessibilityLabel="Scan pages"
             icon={<ScanLine size={18} color="#fff" />}
             style={{ flex: 1 }}
             loading={busy}
@@ -333,14 +336,17 @@ function ScopedScanner() {
 
       {rows.length > 0 && (
         <>
-          <Row style={{ justifyContent: 'space-between', marginTop: 8, marginBottom: 8 }}>
-            <Txt v="h3">{plural(rows.length, 'row')} — tap करके edit करें</Txt>
+          <Row key={layoutKey} style={{ justifyContent: 'space-between', marginTop: 8, marginBottom: 8 }}>
+            <Txt v="bodyStrong" style={{ flex: 1 }}>
+              {plural(rows.length, 'row')} · Tap to edit
+            </Txt>
             <Badge label={`${ready}/${rows.length} ready`} color={ready === rows.length ? c.success : c.warning} />
           </Row>
           <View style={{ gap: 8 }}>
             {rows.map((r, i) => (
               <Animated.View key={i} entering={FadeInDown.delay(Math.min(i, 10) * 40)}>
                 <Card
+                  key={layoutKey}
                   style={{ padding: 12, gap: 4, borderColor: r.error ? c.danger : !r.localityId || !r.price ? c.warning : c.line }}
                   onPress={() => {
                     if (!busy && !importing && !blocked) {
@@ -391,7 +397,7 @@ function ScopedScanner() {
               </Animated.View>
             ))}
           </View>
-          <Row style={{ marginTop: 12 }}>
+          <Row key={layoutKey} style={{ marginTop: 12 }}>
             <Button
               title={`Submit (${rows.length})`}
               accessibilityLabel={`Submit ${rows.length} for review`}

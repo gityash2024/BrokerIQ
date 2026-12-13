@@ -363,7 +363,7 @@
       "jobs": [],
       "implementation": "IMPLEMENTED_ISOLATED_REGRESSION_PASSED_UI_REVIEW_PENDING",
       "webRender": "ACTUAL_1440_390_CAPTURED_REVIEW_PENDING",
-      "mobileRender": "ACTUAL_NATIVE_360_CAPTURED_SMALL_TEXT_SCALE_CHECK_PENDING",
+      "mobileRender": "ACTUAL_NATIVE_360_AND_HOT_320_FONT130_PASSED_UI_REVIEW_PENDING",
       "actionEvidence": ["modules/legacy-ai-tools.md"],
       "regressionEvidence": ["modules/legacy-ai-tools.md"],
       "releaseReady": false

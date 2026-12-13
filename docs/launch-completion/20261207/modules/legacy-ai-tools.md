@@ -1,6 +1,6 @@
 # Legacy AI Tools — release candidate
 
-Status: **implementation and isolated regressions complete; actual UI review, exact-pin CI and signed release verification pending**. Production remains Team & Agents Build140. No Legacy deployment is claimed. Candidate version: v2.3.100 / Build141.
+Status: **implementation and isolated regressions complete; actual UI review, final source CI and signed upgrade verification pending**. Production remains Team & Agents Build140. No Legacy deployment is claimed. Candidate version: v2.3.100 / Build141.
 
 ## Preserved scope and behavior
 
@@ -23,7 +23,7 @@ Status: **implementation and isolated regressions complete; actual UI review, ex
 - Shared AI unit plus real PostgreSQL Legacy HTTP regression: **47 tests passed**. Cases include invalid model JSON, private Draft import, concurrent/lost-response replay, partial errors, old callers, firm/creator separation, access restrictions and read-only description generation.
 - Actual browser journeys: **2 passed** against the real isolated API/PostgreSQL. Private recovery and lost-response retry preserve records; newer authored text survives a late AI response; editable preview application does not update the stored Draft.
 - Real configured free-provider text and image calls both passed separately. The controlled register scan extracted ₹42,000 and 2 BHK correctly. Retired-model/429/empty responses were also observed; free-provider capacity remains external and is not guaranteed. Errors preserve drafts and existing text.
-- Web 1440/390px and native source renders are captured locally. Description preview visuals replay the **previously recorded real provider response**, separately from live provider verification; they do not claim a fresh provider success. QA APK is debug-signed and is not the official signed release.
+- Web 1440/390px and native 360dp plus hot 320dp/130% text renders passed. Dynamic font changes retain the complete editable row and remeasure controls without discarding the draft. A real native Draft save created exactly one private record with the recorded rent; no publication occurred. Native source renders are captured locally. Description preview visuals replay the **previously recorded real provider response**, separately from live provider verification; they do not claim a fresh provider success. QA APK is debug-signed and is not the official signed release.
 
 Evidence directory: `../evidence/legacy-ai-tools/`. Raw logs, private QA credentials and provider keys are excluded from source control. Only isolated QA records were written; no customer message, paid inference or production database change occurred.
 
