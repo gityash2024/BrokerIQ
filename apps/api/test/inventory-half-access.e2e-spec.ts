@@ -308,7 +308,8 @@ describe('Individual Half privacy and Sector Full precedence', () => {
     ).body;
     expect(otherGrade.items.some((row: { id: string }) => row.id === item.id)).toBe(false);
     await patch('admin', { tenantTypes: [] });
-    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ propertyGrade: 'Grade 1—Luxury' });
+    // Accepted legacy input is stored using the approved A–D taxonomy; unrelated tenant edits retain that grade.
+    expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ propertyGrade: 'A—Luxury' });
     expect((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).details).toMatchObject({ tenantType: null, tenantTypes: null });
   });
 });
