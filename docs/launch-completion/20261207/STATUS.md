@@ -1,8 +1,19 @@
 # BrokerIQ completion progress
 
-Updated13December2026 — Team & Agents and the approved compact Inbox property-sharing follow-up are deployed as Build140 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
+Updated13December2026 — Legacy AI Tools and the first two13December sharing fixes are deployed as Build141 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
 
-## Active release — Team & Agents Build140
+## Active release — Legacy AI Tools & property sharing Build141
+
+Released13December2026 at22:57IST (`2026-12-13T17:27:07.289Z`), source `28de0c531575298ded06dd7d4a473e62153088c3`, **v2.3.100 / Build141**. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.100-build141.apk).
+
+- User-approved Legacy scan/draft/retry and explicit description review; duplicate Photos text removed from sharing results; authorized photo/video-only/Half property image previews added. Internal tenant facts remain, client tenant/date omission remains.
+- Exact-pin CI passed: shared244, APIunit638, PostgreSQL1305/43conditional skips, Broker-first159+25, mobile444, browser59/one conditional skip, storage26, protection3, typechecks/builds. Signed140→141/replacement retained original app-owned marker/preferences and install identity; cold launch/crash checks passed. Physical acceptance remains open.
+- Live Web/API/APK identity, full checksum and1440/390landing/history checks passed. Eight module entries and all134–141downloads retained. APK191944148bytes; SHA256 `584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2`.
+- Fresh backup/scratch restore verified136tables,5013media and50KYC documents; no migration/seed/restore on production. Existing roles/module policies, minimum2.3.0 and OTP preserved. Only BrokerIQ processes/boot entries changed; neighboring identities/restarts unchanged. The first15-minute release window checks passed with15health/login/process samples and unchanged process identities/restart counts.
+
+[Release evidence](evidence/legacy-ai-tools/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md) with [confirmed internal grades, sharing tools and assigned-property Agent availability editing](CLIENT-ADDONS-20261213-NEXT.md). Those new additions are in progress after the141pin, not deployed.
+
+## Previous release — Team & Agents Build140
 
 Released13December2026 at16:12IST (`2026-12-13T10:42:48.999Z`). Web/API/Android source `e471a11a5889a357cd84e28fb85e50d679c2f3f4`, **v2.3.99 / Build140**. [Web](https://brokeriq.mymultimeds.com), [release history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.99-build140.apk).
 

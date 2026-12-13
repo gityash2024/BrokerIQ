@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "environment": "staging",
+  "portals": {
+    "version": "2.3.100",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "builtAt": "2026-12-13T17:09:47.420Z",
+    "publishedAt": "2026-12-13T17:27:07.289Z"
+  },
+  "android": {
+    "version": "2.3.100",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "builtAt": "2026-12-13T17:04:32.184Z",
+    "publishedAt": "2026-12-13T17:27:07.289Z",
+    "versionCode": 141,
+    "url": "/downloads/BrokerIQ-v2.3.100-build141.apk",
+    "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+    "bytes": 191944148,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce"
+  },
+  "moduleUpdates": [
+    {
+      "moduleKey": "deals",
+      "title": "Deals & Invoices",
+      "changes": [
+        "Deal lifecycle, private document versions and encrypted drafts",
+        "Partial payment reporting, authorized verification and invoice history",
+        "Property-aware Half access and compact Web/mobile controls",
+        "Native KYC face-capture lifecycle repair and safe retry errors",
+        "Multiple tenant eligibility choices with legacy compatibility",
+        "Approved compact Inventory, Leads and KYC presentation"
+      ],
+      "approvedAt": "2026-12-08T13:50:29.181220Z",
+      "web": {
+        "version": "2.3.93",
+        "commit": "a794e31abf83f3bc8edc27d00939d38682537458",
+        "builtAt": "2026-12-08T13:02:54.889Z",
+        "publishedAt": "2026-12-08T13:54:11.631Z"
+      },
+      "android": {
+        "version": "2.3.93",
+        "commit": "a794e31abf83f3bc8edc27d00939d38682537458",
+        "builtAt": "2026-12-08T11:50:43.602Z",
+        "publishedAt": "2026-12-08T13:54:11.631Z",
+        "versionCode": 134
+      }
+    },
+    {
+      "moduleKey": "broker_referrals",
+      "title": "Invite Other Broker Firms",
+      "changes": [
+        "Firm-scoped broker invitations with expiry, usage limits, resend and revoke",
+        "Independent invited-firm signup with verified recipient binding and a one-time 30-day Business trial",
+        "Approved compact invitation, KYC role/status, Team actions and Leads card refinements",
+        "Optional property quality grades and client-share date privacy refinements"
+      ],
+      "approvedAt": "2026-12-09T02:00:56Z",
+      "web": {
+        "version": "2.3.94",
+        "commit": "2264ce09d514cd1ef95004507db37f15609980ab",
+        "builtAt": "2026-12-09T03:26:22.534Z",
+        "publishedAt": "2026-12-09T05:20:41.208Z"
+      },
+      "android": {
+        "version": "2.3.94",
+        "commit": "2264ce09d514cd1ef95004507db37f15609980ab",
+        "builtAt": "2026-12-09T03:23:29.173Z",
+        "publishedAt": "2026-12-09T05:20:41.208Z",
+        "versionCode": 135
+      }
+    },
+    {
+      "moduleKey": "billing",
+      "title": "Billing & Subscriptions",
+      "changes": [
+        "Compact Web and Android plan, usage and payment management.",
+        "One-time Business trials, scheduled paid terms and audited timed Admin grants.",
+        "Test-only Stripe checkout, replay-safe settlement and permission-aware invoice PDFs.",
+        "Separate late-payment credits with audited Admin review; existing payment history retained."
+      ],
+      "approvedAt": "2026-12-09T08:36:09.328Z",
+      "web": {
+        "version": "2.3.95",
+        "commit": "265e4878322411ce6eb4f6fed1a224f52c8ec18e",
+        "builtAt": "2026-12-09T14:02:51.163Z",
+        "publishedAt": "2026-12-10T14:41:56.902Z"
+      },
+      "android": {
+        "version": "2.3.95",
+        "commit": "265e4878322411ce6eb4f6fed1a224f52c8ec18e",
+        "builtAt": "2026-12-09T10:32:41.515Z",
+        "publishedAt": "2026-12-10T14:41:56.902Z",
+        "versionCode": 136
+      }
+    },
+    {
+      "moduleKey": "reports",
+      "title": "Analytics & Reports",
+      "changes": [
+        "Scoped analytics with date, source, stage and agent filters, record drill-down and Web/native screens.",
+        "Verified invoice receipts, outstanding balances and permission-aware CSV/PDF reports in 13 languages.",
+        "Existing Deals, sharing, invitations and Billing workflows preserved and regression checked."
+      ],
+      "approvedAt": "2026-12-11T05:17:13.466Z",
+      "web": {
+        "version": "2.3.96",
+        "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+        "builtAt": "2026-12-11T08:17:41.352Z",
+        "publishedAt": "2026-12-11T08:48:24.645Z"
+      },
+      "android": {
+        "version": "2.3.96",
+        "commit": "4e05413bafc89ab6303c3ace739949dad7419e7d",
+        "builtAt": "2026-12-11T08:17:30.861Z",
+        "publishedAt": "2026-12-11T08:48:24.645Z",
+        "versionCode": 137
+      }
+    },
+    {
+      "moduleKey": "inventory_client_addons",
+      "title": "Inventory sharing, partial saves & mobile alerts",
+      "changes": [
+        "Compact property actions and clearer prices, with media, lift and tenant highlights.",
+        "Inbox property previews recheck current details and access before sharing.",
+        "Valid partial Inventory and Survey saves show missing details for confirmation.",
+        "Agent media follows Full access and Admin-approved Half access; video seeking preserves privacy.",
+        "Android adds permitted image previews and the selected property-access alert sound, respecting device settings."
+      ],
+      "approvedAt": "2026-12-11T12:20:12.800Z",
+      "web": {
+        "version": "2.3.97",
+        "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+        "builtAt": "2026-12-11T16:32:13.049Z",
+        "publishedAt": "2026-12-11T16:36:07.691Z"
+      },
+      "android": {
+        "version": "2.3.97",
+        "commit": "5ecf648df4cb56122c2c232639f9e884861777fe",
+        "builtAt": "2026-12-11T16:29:06.225Z",
+        "publishedAt": "2026-12-11T16:36:07.691Z",
+        "versionCode": 138
+      }
+    },
+    {
+      "moduleKey": "owners",
+      "title": "Owners & Leases",
+      "changes": ["Owner directory", "Private inventory links", "Lease lifecycle", "Rent operations", "Compact sharing UI"],
+      "approvedAt": "2026-12-12T22:59:27.347Z",
+      "web": {
+        "version": "2.3.98",
+        "commit": "8373f259578f8f0ab0cf137f851704e13dda394c",
+        "builtAt": "2026-12-12T22:26:43.753Z",
+        "publishedAt": "2026-12-12T22:59:27.347Z"
+      },
+      "android": {
+        "version": "2.3.98",
+        "commit": "8373f259578f8f0ab0cf137f851704e13dda394c",
+        "builtAt": "2026-12-12T19:33:07.910Z",
+        "publishedAt": "2026-12-12T22:59:27.347Z",
+        "versionCode": 139
+      }
+    },
+    {
+      "moduleKey": "team",
+      "title": "Team & Agents",
+      "changes": [
+        "Compact member cards with contained role/status badges and safe long-name and email layouts.",
+        "Inline Stats and Details actions, clear member identity and responsive permission controls on Web and Android.",
+        "Existing Broker Admin, Sub-Broker Admin and Agent hierarchy, invitations, assignments, KYC, chat and time-logging flows preserved.",
+        "Client property messages omit tenant suitability; internal broker/agent highlights stay available.",
+        "Inbox property-sharing panel uses a taller property list, compact selection toolbar and one format chooser beside Preview; all sharing options remain available."
+      ],
+      "approvedAt": "2026-12-13T10:34:29.716672Z",
+      "web": {
+        "version": "2.3.99",
+        "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+        "builtAt": "2026-12-13T10:41:17.729Z",
+        "publishedAt": "2026-12-13T10:42:48.999Z"
+      },
+      "android": {
+        "version": "2.3.99",
+        "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
+        "builtAt": "2026-12-13T09:28:07.507Z",
+        "publishedAt": "2026-12-13T10:42:48.999Z",
+        "versionCode": 140
+      }
+    },
+    {
+      "moduleKey": "legacy_ai",
+      "title": "Legacy AI Tools & property sharing",
+      "changes": [
+        "Reviewed scanner drafts, safe retries and explicit editable AI suggestions",
+        "Preserved fields, encrypted drafts and existing approval/access flows",
+        "Compact sharing results with media, lift and internal tenant badges",
+        "Property image previews for authorized photo/video and Half shares",
+        "Client messages omit tenant suitability and private dates"
+      ],
+      "approvedAt": "2026-12-13T16:49:27.455507Z",
+      "web": {
+        "version": "2.3.100",
+        "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+        "builtAt": "2026-12-13T17:09:47.420Z",
+        "publishedAt": "2026-12-13T17:27:07.289Z"
+      },
+      "android": {
+        "version": "2.3.100",
+        "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+        "builtAt": "2026-12-13T17:04:32.184Z",
+        "publishedAt": "2026-12-13T17:27:07.289Z",
+        "versionCode": 141
+      }
+    }
+  ],
+  "screenshots": []
+}

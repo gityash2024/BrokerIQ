@@ -1,0 +1,14 @@
+{
+  "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+  "fromBuild": 140,
+  "toBuild": 141,
+  "intermediateBuild141Replacements": true,
+  "appFileAndPreferencesPreserved": true,
+  "uidFirstInstallAndDataDirPreserved": true,
+  "markerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
+  "launchPassed": true,
+  "crashBufferEmpty": true,
+  "physicalDeviceAcceptance": false,
+  "checkedAt": "2026-12-13T17:09:27.900298+00:00"
+}

@@ -1,6 +1,6 @@
 # Client follow-ups — 13 December 2026
 
-Status: **included in the current Legacy AI Tools candidate by the user's latest explicit request**. Implementation and isolated regression checks passed; final exact-pin CI, signed APK and server deployment verification remain required. All existing media permissions, selections, search/filters, formats, previews, drafts and send flows remain.
+Status: **included in the current Legacy AI Tools candidate by the user's latest explicit request**. Deployed in verified v2.3.100 / Build141 after exact-pin CI49137863781, signed APK/upgrade and live Web/API/gallery checks. All existing media permissions, selections, search/filters, formats, previews, drafts and send flows remain.
 
 ## N01 — remove duplicate media text from the sharing picker
 

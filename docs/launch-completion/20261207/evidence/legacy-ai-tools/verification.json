@@ -1,31 +1,37 @@
 {
   "module": "legacy_ai",
-  "sourceCommit": "a05f03c37836fb30300c80fb963808ceb153302a",
-  "state": "CI_AND_SIGNED_EMULATOR_VERIFICATION_PASSED_UI_REVIEW_PENDING_NOT_DEPLOYED",
-  "productionBuildUnchanged": 140,
+  "sourceCommit": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "state": "DEPLOYED_PUBLIC_SIGNED_AND_OPERATOR_VERIFIED",
   "candidateBuild": 141,
   "candidateVersion": "2.3.100",
   "ci": {
-    "run": 49123648992,
+    "run": 49137863781,
     "status": "COMPLETED",
-    "lastCompletedBaselineRun": 49110826738,
-    "lastCompletedBaselineSource": "33cf65a41e0c6de2b9a9333caad83bfaa86d7a5f",
-    "lastCompletedBaselinePassed": true,
     "conclusion": "SUCCESS",
-    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49123648992",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49137863781",
     "counts": {
-      "shared": 243,
-      "apiUnit": 637,
-      "postgresPassed": 1304,
+      "shared": 244,
+      "apiUnit": 638,
+      "postgresPassed": 1305,
       "postgresConditionalSkipped": 43,
       "brokerFirst": 159,
       "brokerInvitations": 25,
       "privateStorage": 26,
       "mobile": 444,
       "nativePlugin": 3,
-      "webBrowserPassed": 58,
+      "webBrowserPassed": 59,
       "webBrowserConditionalSkipped": 1
-    }
+    },
+    "precedingFailedRuns": [
+      {
+        "run": 49131518572,
+        "cause": "Gmail timer assertion raced unrelated scheduled health probe; fixed test isolation only"
+      },
+      {
+        "run": 49135676368,
+        "cause": "Old photo test expected the duplicate summary text the user requested removed; assertion now verifies one media badge and no duplicate text"
+      }
+    ]
   },
   "localChecks": {
     "mobileSuitesPassed": 78,
@@ -111,35 +117,38 @@
         "file": "description-native-result-360.png",
         "sha256": "3ef120c6a52254101879a29257b0f76d4e8ddd4ed0209363b6857ae973cbcbda"
       }
-    ]
+    ],
+    "approval": "User explicitly approved Legacy and compact sharing layouts and authorized deployment with N01/N02; no new layout change in the final test-only pins.",
+    "captureLimits": "Existing Legacy captures retain their original filenames and hashes; compact sharing Web captures are local output/client-reports-20261213. The official signed APK upgrade is separately verified."
   },
   "signedUpgrade": {
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
     "fromBuild": 140,
     "toBuild": 141,
-    "finalSource": "a05f03c37836fb30300c80fb963808ceb153302a",
-    "steps": ["140 to intermediate signed141", "same-version final signed141 replacement"],
-    "appOwnedFileAndPreferencesPreserved": true,
+    "intermediateBuild141Replacements": true,
+    "appFileAndPreferencesPreserved": true,
     "uidFirstInstallAndDataDirPreserved": true,
-    "originalMarkerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
-    "finalColdLaunchPassed": true,
+    "markerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
+    "launchPassed": true,
     "crashBufferEmpty": true,
-    "dataCleared": false,
-    "physicalDeviceAcceptance": false
+    "physicalDeviceAcceptance": false,
+    "checkedAt": "2026-12-13T17:09:27.900298+00:00"
   },
   "remaining": [
-    "User approval of Web/native layouts",
-    "Private candidate and final regression/backup verification before deployment",
-    "Public landing and download/history update with the approved release"
+    "Physical device customer account/draft acceptance",
+    "External WhatsApp client cache/preview acceptance",
+    "Wider master-plan provider/performance/soak gates"
   ],
-  "checkedAt": "2026-12-13T15:10:52.187460+00:00",
+  "checkedAt": "2026-12-13T17:42:45.041113+00:00",
   "android": {
     "version": "2.3.100",
     "versionCode": 141,
-    "commit": "a05f03c37836fb30300c80fb963808ceb153302a",
-    "builtAt": "2026-12-13T14:50:17.791Z",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "builtAt": "2026-12-13T17:04:32.184Z",
     "url": "/downloads/BrokerIQ-v2.3.100-build141.apk",
-    "sha256": "8c50aadf3b6329ef57181e55799854a440a8b486796fdb11a45a5b872aeca17b",
-    "bytes": 191943476,
+    "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+    "bytes": 191944148,
     "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
     "notificationSound": {
       "resource": "brokeriq_property_access",
@@ -166,17 +175,488 @@
         "bytes": 191944977
       }
     ],
-    "latestCandidatePreserved": "build141-a05f03c37836",
+    "latestCandidatePreserved": "build141-28de0c531575",
     "publishedBuildsUntouched": true,
     "sourceDataAndDependenciesUntouched": true,
     "freeBytesBefore": 23830921216,
     "freeBytesAfter": 24617857024,
     "checkedAt": "2026-12-13T14:51:49.853603+00:00",
-    "temporaryPlaintextProviderExportRemoved": true
+    "temporaryPlaintextProviderExportRemoved": true,
+    "macFinal": {
+      "removedOnlySupersededUnpublishedCandidates": [
+        {
+          "artifact": "build141-a05f03c37836",
+          "bytes": 191943476
+        },
+        {
+          "artifact": "build141-0f7d694259a8",
+          "bytes": 191944148
+        },
+        {
+          "artifact": "build141-fe1beb8a400c",
+          "bytes": 191944148
+        }
+      ],
+      "activeAndPublishedArtifactsPreserved": true,
+      "sourceDataDependenciesAndBackupChainPreserved": true,
+      "freeBytesBefore": 21847404544,
+      "freeBytesAfter": 22423216128,
+      "at": "2026-12-13T17:35:36.906373+00:00"
+    },
+    "serverFinal": {
+      "removed": ["/opt/brokeriq/releases/rc-fe1beb8a400c", "/opt/brokeriq/artifacts/build141-fe1beb8a400c"],
+      "activeAndRollbackPreserved": true,
+      "publishedArtifactsBackupsUploadsAndExternalDependenciesPreserved": true,
+      "freeBytesBefore": 22800883712,
+      "freeBytesAfter": 24334475264,
+      "at": "2026-12-13T17:35:36.169Z"
+    },
+    "temporaryVideoTranscriptionVirtualenvRemoved": true
   },
   "nextReleaseFollowUps": {
+    "reference": "../../CLIENT-ADDONS-20261213-NEXT.md",
+    "items": [
+      "five internal grades and card edit",
+      "picker filters/thumbnails/selected-only",
+      "client-specific sharing history and requirement matching",
+      "explicit Agent full-field edit on assigned properties without role elevation"
+    ],
+    "state": "CONFIRMED_IMPLEMENTATION_IN_PROGRESS_NOT_DEPLOYED"
+  },
+  "deployedBuild": 141,
+  "publishedAt": "2026-12-13T17:27:07.289Z",
+  "deployedModulePolicy": {
+    "state": "ACTIVE",
+    "roles": ["SUPER_ADMIN", "BROKER_ADMIN"]
+  },
+  "publicVerification": {
+    "result": "LEGACY141_PUBLIC_WEB_API_ANDROID_LANDING_HISTORY_VERIFIED",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "androidBuild": 141,
+    "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+    "bytes": 191944148,
+    "checks": [
+      {
+        "route": "/",
+        "width": 1440,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 1440,
+        "downloadLinks": 2,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 390,
+        "downloadLinks": 2,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "moduleHistory": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team", "legacy_ai"],
+    "historicalDownloads": [
+      {
+        "build": 134,
+        "status": 200,
+        "bytes": 190968028
+      },
+      {
+        "build": 135,
+        "status": 200,
+        "bytes": 191114136
+      },
+      {
+        "build": 136,
+        "status": 200,
+        "bytes": 191339364
+      },
+      {
+        "build": 137,
+        "status": 200,
+        "bytes": 191430652
+      },
+      {
+        "build": 138,
+        "status": 200,
+        "bytes": 191850188
+      },
+      {
+        "build": 139,
+        "status": 200,
+        "bytes": 191929304
+      },
+      {
+        "build": 140,
+        "status": 200,
+        "bytes": 191932972
+      },
+      {
+        "build": 141,
+        "status": 200,
+        "bytes": 191944148
+      }
+    ],
+    "protectedSettingsUnchanged": true,
+    "pageErrors": [],
+    "physicalDeviceAcceptance": false,
+    "at": "2026-12-13T17:32:53.048Z"
+  },
+  "activation": {
+    "result": "LEGACY141_ACTIVATED_WITH_PRESERVED_NEIGHBORS",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "build": 141,
+    "neighbors": 3,
+    "neighborPidStatusRestartsUnchanged": true,
+    "applicationNeighborPathsMatchRetainedBootBaseline": true,
+    "pm2LogrotateModulePathChecked": true,
+    "operationalProofCorrection": "Initial comparator expected cwd/script not present in older deployed activation helper snapshot; actual process identities unchanged and paths checked against retained boot configuration.",
+    "backup": "/opt/brokeriq/backups/production-20261213T160157Z",
+    "noMigrations": true,
+    "clientFeedbackIncluded": true,
+    "publishedAt": "2026-12-13T17:27:07.289Z",
+    "at": "2026-12-13T17:31:09.895Z"
+  },
+  "privateRegression": {
+    "pin": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "workersDisabled": true,
+    "noMigrations": true,
+    "noFixtureWrites": true,
+    "noMessagesOrInference": true,
+    "readOnlyChecks": [
+      {
+        "role": "SUPER_ADMIN",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "SUPER_ADMIN",
+        "route": "/admin/organizations?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/inventory?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/leads?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/inventory?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/leads?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "route": "/api/ai/scan",
+        "status": 401
+      },
+      {
+        "route": "/api/ai/scan/import",
+        "status": 401
+      },
+      {
+        "route": "/api/listings/ai/description",
+        "status": 401
+      }
+    ],
+    "retainedModuleEntries": 7,
+    "at": "2026-12-13T17:10:26.598Z"
+  },
+  "publicGalleryVerification": {
+    "result": "EXISTING_CLIENT_GALLERY_CRAWLER_AND_IMAGE_VERIFIED",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "public": true,
+    "checks": [
+      {
+        "type": "VIDEO",
+        "legacy": false,
+        "metadataImage": true,
+        "jpeg1200x630": true,
+        "clientPrivacy": true,
+        "noStore": true
+      },
+      {
+        "type": "PHOTO",
+        "legacy": false,
+        "metadataImage": true,
+        "jpeg1200x630": true,
+        "clientPrivacy": true,
+        "noStore": true
+      },
+      {
+        "type": "PHOTO",
+        "legacy": true,
+        "metadataImage": true,
+        "jpeg1200x630": true,
+        "clientPrivacy": true,
+        "noStore": true
+      }
+    ],
+    "noDatabaseWrites": true,
+    "noMessageDelivery": true,
+    "noTokensOrCaptionsLogged": true,
+    "at": "2026-12-13T17:28:19.450Z"
+  },
+  "backup": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "snapshotStartedAt": "2026-12-13T16:01:58.530Z",
+    "verifiedAt": "2026-12-13T16:41:20.733713+00:00",
+    "privateKycDocuments": 50,
+    "tablesVerified": 136,
+    "mediaFilesVerified": 5013,
+    "mediaBytesVerified": 3363319583,
+    "dumpSha256": "35d624f1bbc514bc8327ba0d3b9676008e9b5df08996782484f80e2c652a5298"
+  },
+  "currentReleaseClientFeedback": {
     "reference": "../../CLIENT-ADDONS-20261213.md",
     "items": ["N01", "N02"],
-    "state": "QUEUED_NOT_IMPLEMENTED"
-  }
+    "state": "DEPLOYED_WEB_API_ANDROID141",
+    "externalWhatsAppPreviewCacheAcceptance": false,
+    "noHumanMessagesSent": true
+  },
+  "operatorObservation": {
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "publication": "2026-12-13T17:27:07.289Z",
+    "requiredMinutes": 15,
+    "complete": true,
+    "samples": [
+      {
+        "at": "2026-12-13T17:31:42.395Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:32:27.876Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:33:13.410Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:33:58.878Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:34:44.337Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:35:29.867Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:36:15.433Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:37:00.886Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:37:46.338Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:38:31.813Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:39:17.253Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:40:03.123Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:40:48.838Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:41:34.334Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      },
+      {
+        "at": "2026-12-13T17:42:07.921Z",
+        "health": true,
+        "db": true,
+        "login": true,
+        "exactPin": true,
+        "processesStable": true
+      }
+    ]
+  },
+  "publicReadOnlyRegression": {
+    "pin": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "workersDisabled": true,
+    "noMigrations": true,
+    "noFixtureWrites": true,
+    "noMessagesOrInference": true,
+    "readOnlyChecks": [
+      {
+        "role": "SUPER_ADMIN",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "SUPER_ADMIN",
+        "route": "/admin/organizations?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/inventory?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "route": "/leads?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/auth/me",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/inventory?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "role": "BROKER_AGENT",
+        "route": "/leads?page=1&pageSize=1",
+        "status": 200
+      },
+      {
+        "route": "/api/ai/scan",
+        "status": 401
+      },
+      {
+        "route": "/api/ai/scan/import",
+        "status": 401
+      },
+      {
+        "route": "/api/listings/ai/description",
+        "status": 401
+      }
+    ],
+    "retainedModuleEntries": 8,
+    "at": "2026-12-13T17:31:41.477Z"
+  },
+  "strictAfterCleanup": {
+    "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "versionCode": 141,
+    "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+    "bytes": 191944148,
+    "publishedAt": "2026-12-13T17:27:07.289Z",
+    "pm2CandidateVerified": true,
+    "installedDeviceAcceptance": false,
+    "fullProductSignoff": false
+  },
+  "publicScreenshots": [
+    {
+      "file": "output/legacy-ai/public-landing-1440.png",
+      "sha256": "35e0527a839a0929c5d14248d8c1d3ad2b4ab8c6edf79d00062fbf693435b734"
+    },
+    {
+      "file": "output/legacy-ai/public-landing-390.png",
+      "sha256": "3bcde530c505166b1692296dba9bb18c94ee034ac5c557e0b85271e4a6a31ccc"
+    },
+    {
+      "file": "output/legacy-ai/public-updates-1440.png",
+      "sha256": "8fbda482d8c7b76331df4adcae30f47bf7117d9e7a1ba7a3332d646a6b86972b"
+    },
+    {
+      "file": "output/legacy-ai/public-updates-390.png",
+      "sha256": "abc70892cd482899efc761c44b7c16af89899fb43ff49d74b8cbc12033d54bbc"
+    }
+  ]
 }

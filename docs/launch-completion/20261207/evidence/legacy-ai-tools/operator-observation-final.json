@@ -1,0 +1,128 @@
+{
+  "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "publication": "2026-12-13T17:27:07.289Z",
+  "requiredMinutes": 15,
+  "complete": true,
+  "samples": [
+    {
+      "at": "2026-12-13T17:31:42.395Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:32:27.876Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:33:13.410Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:33:58.878Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:34:44.337Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:35:29.867Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:36:15.433Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:37:00.886Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:37:46.338Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:38:31.813Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:39:17.253Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:40:03.123Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:40:48.838Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:41:34.334Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    },
+    {
+      "at": "2026-12-13T17:42:07.921Z",
+      "health": true,
+      "db": true,
+      "login": true,
+      "exactPin": true,
+      "processesStable": true
+    }
+  ]
+}

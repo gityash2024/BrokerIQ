@@ -1,0 +1,63 @@
+{
+  "pin": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "workersDisabled": true,
+  "noMigrations": true,
+  "noFixtureWrites": true,
+  "noMessagesOrInference": true,
+  "readOnlyChecks": [
+    {
+      "role": "SUPER_ADMIN",
+      "route": "/auth/me",
+      "status": 200
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "route": "/admin/organizations?page=1&pageSize=1",
+      "status": 200
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/auth/me",
+      "status": 200
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/inventory?page=1&pageSize=1",
+      "status": 200
+    },
+    {
+      "role": "BROKER_ADMIN",
+      "route": "/leads?page=1&pageSize=1",
+      "status": 200
+    },
+    {
+      "role": "BROKER_AGENT",
+      "route": "/auth/me",
+      "status": 200
+    },
+    {
+      "role": "BROKER_AGENT",
+      "route": "/inventory?page=1&pageSize=1",
+      "status": 200
+    },
+    {
+      "role": "BROKER_AGENT",
+      "route": "/leads?page=1&pageSize=1",
+      "status": 200
+    },
+    {
+      "route": "/api/ai/scan",
+      "status": 401
+    },
+    {
+      "route": "/api/ai/scan/import",
+      "status": 401
+    },
+    {
+      "route": "/api/listings/ai/description",
+      "status": 401
+    }
+  ],
+  "retainedModuleEntries": 8,
+  "at": "2026-12-13T17:31:41.477Z"
+}

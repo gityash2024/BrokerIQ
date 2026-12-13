@@ -1,0 +1,15 @@
+{
+  "result": "LEGACY141_ACTIVATED_WITH_PRESERVED_NEIGHBORS",
+  "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "build": 141,
+  "neighbors": 3,
+  "neighborPidStatusRestartsUnchanged": true,
+  "applicationNeighborPathsMatchRetainedBootBaseline": true,
+  "pm2LogrotateModulePathChecked": true,
+  "operationalProofCorrection": "Initial comparator expected cwd/script not present in older deployed activation helper snapshot; actual process identities unchanged and paths checked against retained boot configuration.",
+  "backup": "/opt/brokeriq/backups/production-20261213T160157Z",
+  "noMigrations": true,
+  "clientFeedbackIncluded": true,
+  "publishedAt": "2026-12-13T17:27:07.289Z",
+  "at": "2026-12-13T17:31:09.895Z"
+}

@@ -1,0 +1,11 @@
+{
+  "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+  "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+  "versionCode": 141,
+  "sha256": "584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2",
+  "bytes": 191944148,
+  "publishedAt": "2026-12-13T17:27:07.289Z",
+  "pm2CandidateVerified": true,
+  "installedDeviceAcceptance": false,
+  "fullProductSignoff": false
+}

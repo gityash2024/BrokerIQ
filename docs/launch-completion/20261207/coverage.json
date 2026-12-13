@@ -361,12 +361,15 @@
       "routes": [],
       "api": ["/ai", "/listings/ai"],
       "jobs": [],
-      "implementation": "CI_AND_SIGNED_EMULATOR_VERIFICATION_PASSED_UI_REVIEW_PENDING",
-      "webRender": "ACTUAL_1440_390_CAPTURED_REVIEW_PENDING",
-      "mobileRender": "ACTUAL_NATIVE_360_AND_HOT_320_FONT130_PASSED_UI_REVIEW_PENDING",
+      "implementation": "RELEASED_PINNED_WEB_API_ANDROID141",
+      "webRender": "ACTUAL_1440_390_APPROVED_AND_DEPLOYED",
+      "mobileRender": "ACTUAL_360_AND_320_FONT130_APPROVED_SIGNED141_UPGRADE_PASSED",
       "actionEvidence": ["modules/legacy-ai-tools.md"],
       "regressionEvidence": ["modules/legacy-ai-tools.md", "evidence/legacy-ai-tools/verification.json"],
-      "releaseReady": false
+      "releaseReady": true,
+      "moduleReleaseCycleComplete": true,
+      "releaseCommit": "28de0c531575298ded06dd7d4a473e62153088c3",
+      "remainingAcceptance": ["physical customer accounts/drafts", "external WhatsApp cache/preview receipt", "whole-product provider/performance/soak gates"]
     },
     {
       "key": "marketplace",
@@ -389,10 +392,10 @@
       ],
       "api": ["/public", "/brokers", "/enquiries", "/requirements", "/services", "/community", "/trust", "/rentals", "/referrals", "/growth", "/kyc"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "SOURCE_CONTRACT_AUDIT_STARTED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
-      "actionEvidence": [],
+      "actionEvidence": ["modules/marketplace-extensions.md", "CLIENT-ADDONS-20261213-NEXT.md"],
       "regressionEvidence": [],
       "releaseReady": false
     },
@@ -1636,21 +1639,22 @@
     }
   },
   "activeRelease": {
-    "commit": "e471a11a5889a357cd84e28fb85e50d679c2f3f4",
-    "androidBuild": 140,
-    "version": "2.3.99",
-    "publishedAt": "2026-12-13T10:42:48.999Z",
+    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
+    "androidBuild": 141,
+    "version": "2.3.100",
+    "publishedAt": "2026-12-13T17:27:07.289Z",
     "environment": "EXISTING_STAGING_DOMAINS",
     "fullProductAccepted": false,
-    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team"],
+    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team", "legacy_ai"],
     "finalLandingAndHistoryRender": "PUBLIC_1440_390_WEB_API_ANDROID_HISTORY_AND_CHECKSUM_VERIFIED",
     "moduleReleaseCycleComplete": true
   },
   "nextWork": {
-    "key": "legacy_ai",
-    "state": "LEGACY_UI_APPROVAL_AND_PRIVATE_DEPLOYMENT_CHECKS_PENDING",
-    "reference": "modules/legacy-ai-tools.md",
-    "previousModule": "team",
-    "previousModuleDeployedBuild": 140
+    "key": "marketplace",
+    "state": "SOURCE_AUDIT_AND_CONFIRMED_CLIENT_ADDITIONS_IN_PROGRESS_NOT_DEPLOYED",
+    "reference": "modules/marketplace-extensions.md",
+    "clientReference": "CLIENT-ADDONS-20261213-NEXT.md",
+    "previousModule": "legacy_ai",
+    "previousModuleDeployedBuild": 141
   }
 }
