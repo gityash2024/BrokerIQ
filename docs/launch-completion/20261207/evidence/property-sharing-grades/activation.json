@@ -1,0 +1,12 @@
+{
+  "result": "SHARING142_ACTIVATED_WITH_PRESERVED_NEIGHBORS",
+  "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+  "build": 142,
+  "neighbors": 3,
+  "neighborPidStatusRestartsPathsUnchanged": true,
+  "backup": "/opt/brokeriq/backups/production-20261213T201514Z",
+  "noMigrations": true,
+  "allPriorModuleEntriesPreserved": true,
+  "publishedAt": "2026-12-13T21:09:29.559Z",
+  "at": "2026-12-13T21:09:49.661Z"
+}

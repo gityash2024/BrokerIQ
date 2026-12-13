@@ -1,6 +1,15 @@
 {
-  "status": "UI_APPROVED_CI_SIGNED_RELEASE_PENDING",
-  "production": "Build141 remains current; upcoming Build142 not deployed",
+  "status": "DEPLOYED_SCOPED_WEB_API_ANDROID_VERIFIED",
+  "production": {
+    "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "version": "2.3.101",
+    "build": 142,
+    "publishedAt": "2026-12-13T21:09:29.559Z",
+    "web": "https://brokeriq.mymultimeds.com",
+    "apk": "https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.101-build142.apk",
+    "sha256": "92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5",
+    "bytes": 191966060
+  },
   "scope": [
     "internal A+ A B C D grades",
     "compact sharing picker and inline match badges",
@@ -23,17 +32,177 @@
     "selectionAndPreview": true,
     "signedRelease": false
   },
-  "pending": ["exact source CI", "signed Build142 upgrade and artifact checks", "deployment and landing update"],
+  "pending": [],
   "limitations": [
     "No physical phone acceptance",
     "No provider messages sent",
     "Historical Android System UI ANR and display resize failed observations retained in output; final static/resize bounded preview rechecked",
-    "Initial focused API run had foreign fixture401; isolated recheck and complete six-suite rerun17pass; failure retained"
+    "Initial focused API run had foreign fixture401; isolated recheck and complete six-suite rerun17pass; failure retained",
+    "Initial CI failed one legacy-grade assertion; corrected canonical A expectation only, then the exact final source passed full CI. Failed run retained.",
+    "Private deployment helper initially lacked full historical140 artifact metadata; corrected helper then verified all eight retained downloads before activation."
   ],
   "uiApproval": {
     "date": "2026-12-14",
     "scope": "revised Web and native layouts including inline Match badges",
     "source": "Explicit user answer in this chat"
   },
-  "nativeGradeEditor": "Actual load, B save, reopen, A+ restore; revision endpoint, no client send"
+  "nativeGradeEditor": "Actual load, B save, reopen, A+ restore; revision endpoint, no client send",
+  "exactSourceCI": {
+    "conclusion": "success",
+    "headSha": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "status": "completed",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49159160658"
+  },
+  "signedUpgrade": {
+    "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "sha256": "92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5",
+    "fromBuild": 141,
+    "toBuild": 142,
+    "intermediateUnpublished142Replacement": true,
+    "appFileAndPreferencesPreserved": true,
+    "uidFirstInstallAndDataDirPreserved": true,
+    "markerSha256": "6be6c40bca3b386c5ffc79e08adcb407a53c492fc3938f63a90b5764072cddbf",
+    "installedWithReplaceWithoutDataClear": true,
+    "launchPassed": true,
+    "crashBufferEmpty": true,
+    "productionApiEmbedded": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+    "checkedAt": "2026-12-13T20:26:58.348240+00:00"
+  },
+  "publicVerification": {
+    "result": "SHARING142_PUBLIC_WEB_API_ANDROID_LANDING_HISTORY_VERIFIED",
+    "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "androidBuild": 142,
+    "sha256": "92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5",
+    "bytes": 191966060,
+    "checks": [
+      {
+        "route": "/",
+        "width": 1440,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 1440,
+        "downloadLinks": 1,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 390,
+        "downloadLinks": 2,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "moduleHistory": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team", "legacy_ai", "inventory_client_addons"],
+    "historicalDownloads": [
+      {
+        "build": 134,
+        "status": 200,
+        "bytes": 190968028
+      },
+      {
+        "build": 135,
+        "status": 200,
+        "bytes": 191114136
+      },
+      {
+        "build": 136,
+        "status": 200,
+        "bytes": 191339364
+      },
+      {
+        "build": 137,
+        "status": 200,
+        "bytes": 191430652
+      },
+      {
+        "build": 138,
+        "status": 200,
+        "bytes": 191850188
+      },
+      {
+        "build": 139,
+        "status": 200,
+        "bytes": 191929304
+      },
+      {
+        "build": 140,
+        "status": 200,
+        "bytes": 191932972
+      },
+      {
+        "build": 141,
+        "status": 200,
+        "bytes": 191944148
+      },
+      {
+        "build": 142,
+        "status": 200,
+        "bytes": 191966060
+      }
+    ],
+    "protectedSettingsUnchanged": true,
+    "pageErrors": [],
+    "physicalDeviceAcceptance": false,
+    "at": "2026-12-13T21:10:23.676Z"
+  },
+  "activation": {
+    "result": "SHARING142_ACTIVATED_WITH_PRESERVED_NEIGHBORS",
+    "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "build": 142,
+    "neighbors": 3,
+    "neighborPidStatusRestartsPathsUnchanged": true,
+    "backup": "/opt/brokeriq/backups/production-20261213T201514Z",
+    "noMigrations": true,
+    "allPriorModuleEntriesPreserved": true,
+    "publishedAt": "2026-12-13T21:09:29.559Z",
+    "at": "2026-12-13T21:09:49.661Z"
+  },
+  "operatorObservation": {
+    "minutes": 15,
+    "samples": 21,
+    "complete": true,
+    "processIdentityAndRestartCountsUnchanged": true
+  },
+  "bootPersistence": {
+    "result": "BROKERIQ_ONLY_BOOT_PATHS_PERSISTED",
+    "at": "2026-12-13T21:10:08.848Z",
+    "neighborsPreserved": true,
+    "services": [
+      {
+        "name": "brokeriq-api",
+        "cwd": "/opt/brokeriq/releases/rc-a6e4e0b8f085/apps/api",
+        "script": "/opt/brokeriq/releases/rc-a6e4e0b8f085/apps/api/dist/src/main.js"
+      },
+      {
+        "name": "brokeriq-web",
+        "cwd": "/opt/brokeriq/releases/rc-a6e4e0b8f085/apps/web",
+        "script": "/opt/brokeriq/releases/rc-a6e4e0b8f085/apps/web/node_modules/next/dist/bin/next"
+      }
+    ]
+  },
+  "backup": {
+    "scratchRestore": true,
+    "tables": 136,
+    "media": 5031,
+    "privateKyc": 50,
+    "offhostEncryptedChainRetained": true,
+    "noProductionRestoreOrMigration": true
+  },
+  "nativeArtifact": {
+    "libraries": 62,
+    "alignmentPassed": true,
+    "secureActivitiesPassed": true,
+    "originalCertificate": true,
+    "selectedSoundUnchanged": true
+  }
 }

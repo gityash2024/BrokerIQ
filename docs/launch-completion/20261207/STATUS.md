@@ -1,21 +1,22 @@
 # BrokerIQ completion progress
 
-Updated14December2026 — Legacy AI Tools and the first two13December sharing fixes are deployed as Build141 on the existing connected domains. Exact public Web/API/APK identities, full download checksum and desktop/mobile landing/history checks passed. Module progress does not establish physical-device or whole-product acceptance.
+Updated14December2026 — **v2.3.101 / Build142** is deployed on the connected Web/API and signed Android download. The revised Web/native layouts were explicitly approved. Exact public identity/checksum, upgrade, regression and landing/history checks passed; physical-device and whole-product acceptance remain separate.
 
-## Active release — Legacy AI Tools & property sharing Build141
+## Active release — Property grades & smarter sharing Build142
 
-Released13December2026 at22:57IST (`2026-12-13T17:27:07.289Z`), source `28de0c531575298ded06dd7d4a473e62153088c3`, **v2.3.100 / Build141**. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.100-build141.apk).
+Released14December2026 at02:39IST (`2026-12-13T21:09:29.559Z`), source `a6e4e0b8f0859e9d346c77d213b78995f0a2835b`. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.101-build142.apk).
 
-- User-approved Legacy scan/draft/retry and explicit description review; duplicate Photos text removed from sharing results; authorized photo/video-only/Half property image previews added. Internal tenant facts remain, client tenant/date omission remains.
-- Exact-pin CI passed: shared244, APIunit638, PostgreSQL1305/43conditional skips, Broker-first159+25, mobile444, browser59/one conditional skip, storage26, protection3, typechecks/builds. Signed140→141/replacement retained original app-owned marker/preferences and install identity; cold launch/crash checks passed. Physical acceptance remains open.
-- Live Web/API/APK identity, full checksum and1440/390landing/history checks passed. Eight module entries and all134–141downloads retained. APK191944148bytes; SHA256 `584f2e49789ae1c8ac8849d64807e6ee5aa122d8f0cec233b1e036220acd00d2`.
-- Fresh backup/scratch restore verified136tables,5013media and50KYC documents; no migration/seed/restore on production. Existing roles/module policies, minimum2.3.0 and OTP preserved. Only BrokerIQ processes/boot entries changed; neighboring identities/restarts unchanged. The first15-minute release window checks passed with15health/login/process samples and unchanged process identities/restart counts.
+- Internal A+–D grades, compatible legacy mapping and authorized card editing; compact thumbnail/filter/selected-only sharing; inline Match and exact-client successful-sharing history/duplicate confirmation; opt-in assigned-Agent full-field editing. Grade, tenant suitability and dates remain omitted from client shares. Existing Half/Full, hierarchy, four formats and management authority remain.
+- Exact-pin [CI49159160658](https://github.com/gityash2024/BrokerIQ/actions/runs/49159160658) passed: shared255, APIunit638, PostgreSQL1315/43conditional skips, Broker-first159+25, mobile453/79suites, browser64/one conditional skip, storage/protection/typechecks/builds. Local scoped API17, browser9 and native26 checks passed. The first CI's old grade assertion and operational/helper failures remain recorded; the final exact pin passed.
+- Signed141→142/replacement retained app marker/preferences, UID, install identity and dataDir. Cold launch and crash-buffer checks passed. Original certificate, selected sound, secure Activities and62native-library alignment passed. APK191966060bytes; SHA256 `92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5`.
+- Live API/Web/APK exact identities and full download checksum passed;1440/390home/updates renders have no page errors or horizontal overflow. Prior eight module entries and134–141downloads are retained, with142added. Minimum2.3.0, email OTP and all module policies remain unchanged. Neighboring runtime/boot entries are preserved.
+- Fresh encrypted off-host backup/scratch restore verified136tables,5031media and50private KYC files. No production migration, seed or restore ran. First15-minute observation passed21health/login/process samples with stable process identities/restart counters. Only verified unused generated caches and the superseded unpublished candidate were cleaned; current/rollback/data/dependencies/backup chains remain. Server usable space exceeds20GiB.
 
-[Release evidence](evidence/legacy-ai-tools/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md) with [confirmed internal grades, sharing tools and assigned-property Agent availability editing](CLIENT-ADDONS-20261213-NEXT.md). Those new additions are in progress after the141pin, not deployed.
+[Release evidence and approved UI](evidence/property-sharing-grades/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md). Its independent source audit and55existing-baseline tests passed. New integrity fixes reproduce and cover retry-safe saves and consistent live-public eligibility; these next-module changes are **not deployed**. New selected-Inventory client-link decisions are recorded in that contract.
 
-## Upcoming Build142 — internal grades, sharing tools and assigned Agent editing
+## Previous release — Legacy AI Tools Build141
 
-Implementation and local regressions are ready for release verification, with actual [Web/native screenshots and scoped evidence](evidence/property-sharing-grades/verification.json). Match shares the media/tenant/grade wrapping badge row. Shared255, mobile453, targeted API17/6suites and browser9 pass; revised UI was explicitly approved14December; exact-source CI and signed-release verification remain pending. This is not a deployed release; Build141 remains current. The subsequent Marketplace module audit stays separate, including unresolved S37 private-link disclosure choices.
+Released13December2026 at22:57IST, source `28de0c531575298ded06dd7d4a473e62153088c3`, **v2.3.100 / Build141**. Legacy scan/draft/retry and explicit description review, duplicate Photos removal and authorized photo/video/Half crawler previews completed their verified release cycle. [Retained release evidence](evidence/legacy-ai-tools/verification.json); published141download and all prior history remain available in142.
 
 ## Previous release — Team & Agents Build140
 
@@ -98,11 +99,11 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 - Physical Android upgrade/accounts/drafts, live face detection/poses and applicable device/provider acceptance.
 - 100-session CRM latency optimization and uninterrupted two-hour soak. Previous short runs exceeding p95 or interrupted runs are not accepted as passing.
 - Whole-product roles/screens,13languages, Connect, remaining coming-soon modules, final production cutover and store requirements.
-- Remaining Property/Sharing contracts and the reusable multi-property client-link privacy decision remain tracked in the session ledger; the specific approved compact Inbox panel is released in140.
+- Remaining Property/Sharing contracts and the new reusable multi-property client link remain tracked in the session ledger. Its privacy, latest-details,7-day validity and reviewed-media decisions are now confirmed; implementation/render/release acceptance remain open.
 
 ## Current module
 
-Team & Agents Build140 and the compact Inbox/client privacy follow-up have completed their scoped release cycle. The approved master-plan sequence now moves to [Legacy AI Tools](modules/legacy-ai-tools.md). Legacy AI Tools now has actual Web/native renders, free-provider/action checks, exact-pin CI and signed Build141 emulator verification. User UI approval and private production candidate/deployment checks remain pending; Build140 remains active. The new13December sharing-picker and image-preview requests are [queued for the next module/release](CLIENT-ADDONS-20261213.md).
+Legacy AI Tools141 and approved internal grades/sharing/Agent additions142 have completed their scoped release cycles. Continue [Marketplace extensions](modules/marketplace-extensions.md) using an isolated database, preserve all owning-module policies and existing single-property links, and obtain actual Web/native UI approval before its own release.
 
 ## Server space maintenance
 

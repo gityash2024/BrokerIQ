@@ -1,0 +1,85 @@
+{
+  "result": "SHARING142_PUBLIC_WEB_API_ANDROID_LANDING_HISTORY_VERIFIED",
+  "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+  "androidBuild": 142,
+  "sha256": "92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5",
+  "bytes": 191966060,
+  "checks": [
+    {
+      "route": "/",
+      "width": 1440,
+      "downloadLinks": 3,
+      "noHorizontalOverflow": true
+    },
+    {
+      "route": "/updates",
+      "width": 1440,
+      "downloadLinks": 1,
+      "noHorizontalOverflow": true
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "downloadLinks": 3,
+      "noHorizontalOverflow": true
+    },
+    {
+      "route": "/updates",
+      "width": 390,
+      "downloadLinks": 2,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "moduleHistory": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team", "legacy_ai", "inventory_client_addons"],
+  "historicalDownloads": [
+    {
+      "build": 134,
+      "status": 200,
+      "bytes": 190968028
+    },
+    {
+      "build": 135,
+      "status": 200,
+      "bytes": 191114136
+    },
+    {
+      "build": 136,
+      "status": 200,
+      "bytes": 191339364
+    },
+    {
+      "build": 137,
+      "status": 200,
+      "bytes": 191430652
+    },
+    {
+      "build": 138,
+      "status": 200,
+      "bytes": 191850188
+    },
+    {
+      "build": 139,
+      "status": 200,
+      "bytes": 191929304
+    },
+    {
+      "build": 140,
+      "status": 200,
+      "bytes": 191932972
+    },
+    {
+      "build": 141,
+      "status": 200,
+      "bytes": 191944148
+    },
+    {
+      "build": 142,
+      "status": 200,
+      "bytes": 191966060
+    }
+  ],
+  "protectedSettingsUnchanged": true,
+  "pageErrors": [],
+  "physicalDeviceAcceptance": false,
+  "at": "2026-12-13T21:10:23.676Z"
+}

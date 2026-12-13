@@ -1,0 +1,18 @@
+{
+  "commit": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+  "ciPassed": true,
+  "ci": {
+    "conclusion": "success",
+    "headSha": "a6e4e0b8f0859e9d346c77d213b78995f0a2835b",
+    "status": "completed",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49159160658"
+  },
+  "upgradePassed": true,
+  "versionCode": 142,
+  "sha256": "92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5",
+  "bytes": 191966060,
+  "nativeLibraries": 62,
+  "signerPreserved": true,
+  "notificationSoundPreserved": true,
+  "at": "2026-12-13T21:09:01.243Z"
+}
