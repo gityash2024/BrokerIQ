@@ -1,3 +1,4 @@
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { env } from '../src/config/env';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
@@ -194,6 +195,8 @@ describe('Gmail firm OAuth authorization (real PostgreSQL)', () => {
     expect((await db.message.findUniqueOrThrow({ where: { id: reply.body.id } })).status).toBe('FAILED');
   });
   it('schedules only linked firm conversations with an active Admin and keeps provider work out of the timer', async () => {
+    // Exercise the Gmail timer directly; unrelated health/worker cron ticks must not race this provider assertion.
+    for (const job of app.get(SchedulerRegistry).getCronJobs().values()) job.stop();
     await db.conversation.updateMany({ where: { organizationId: org, channel: 'EMAIL' }, data: { lastEmailSyncAt: new Date(0) } });
     const fetch = provider();
     const previous = env().JOBS_ENABLED;
