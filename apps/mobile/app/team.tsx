@@ -1,20 +1,17 @@
 import { CompactFilterGrid } from '@/components/compact-filter-grid';
 import { JumpFlatList } from '@/components/list-jump';
 import { LoadingArtwork } from '@/components/request-loader';
-import { DelegatedPermissions } from '@/components/delegated-permissions';
 import { firmRoleLabel } from '@brokeriq/shared';
 import { useState } from 'react';
 import { ChoiceField } from '@/launch/form';
 import { ManagementExport } from '@/components/management-export';
-import { Share, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Activity, ArrowUpRight, Crown, Search, Send, Trophy, UserPlus } from 'lucide-react-native';
+import { Activity, ArrowUpRight, Crown, Search, Trophy, UserPlus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { timeAgo } from '@brokeriq/shared';
-import { post } from '@/lib/api';
 import { hasDelegatedAccess } from '@brokeriq/shared';
 import { useAuth } from '@/lib/auth';
-import { useApiMutation } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { useTeam } from '@/components/crm';
 import { Avatar, Badge, Button, Card, ErrorView, Header, IconBtn, Input, Row, Screen, Sheet, Txt } from '@/ui';
@@ -90,11 +87,13 @@ export default function Team() {
       />
 
       {q.isError ? (
-        <ErrorView error={q.error} />
+        <ErrorView error={q.error} onRetry={() => q.refetch()} />
       ) : (
         <JumpFlatList
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
+          refreshing={q.isRefetching}
+          onRefresh={() => void q.refetch()}
           ListHeaderComponent={
             <View style={{ gap: 8 }}>
               <Input placeholder="Search" value={search} onChangeText={setSearch} icon={<Search size={16} color={c.muted} />} style={{ minHeight: 40 }} />
@@ -121,8 +120,8 @@ export default function Team() {
           }
           data={filteredMembers}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={{ paddingHorizontal: 12, gap: 0, paddingBottom: 60 }}
-          ListEmptyComponent={q.isLoading ? <LoadingArtwork h={100} /> : null}
+          contentContainerStyle={{ paddingHorizontal: 12, gap: 10, paddingBottom: 60 }}
+          ListEmptyComponent={q.isLoading ? <LoadingArtwork h={100} /> : <Txt color="muted">No members match your filters.</Txt>}
           ListFooterComponent={
             (q.data?.invites ?? []).length ? (
               <View style={{ gap: 8, marginTop: 10 }}>
@@ -165,10 +164,10 @@ export default function Team() {
                     style={{
                       padding: 14,
                       gap: 10,
+                      minWidth: 0,
                       opacity: m.status === 'ACTIVE' ? 1 : 0.5,
-                      borderWidth: 0,
-                      borderBottomWidth: 1,
-                      borderRadius: 0,
+                      borderWidth: 1,
+                      borderRadius: 16,
                       borderColor: c.line,
                     }}
                   >
@@ -289,10 +288,10 @@ export default function Team() {
                     )}
 
                     {/* Bottom Row: Leads & Activity stats */}
-                    <Txt v="caption" color="muted" style={{ flexShrink: 1 }}>
+                    <Txt v="caption" color="muted" numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1, minWidth: 0 }}>
                       {m.stats?.openLeads ?? 0} open · {m.stats?.won30d ?? 0} won · {m.stats?.activities30d ?? 0} activities
                     </Txt>
-                    <Row gap={6}>
+                    <Row gap={8} align="center" style={{ minWidth: 0 }}>
                       <Button
                         title="Stats"
                         accessibilityLabel={performanceOpen.includes(m.id) ? 'Hide performance & location' : 'Performance & location'}
@@ -301,7 +300,13 @@ export default function Team() {
                         size="sm"
                         color={c.brand}
                         icon={<Activity size={16} color={c.brand} />}
-                        style={{ flex: 1, minWidth: 0, paddingHorizontal: 6, backgroundColor: performanceOpen.includes(m.id) ? c.brandSoft : 'transparent' }}
+                        style={{
+                          flexGrow: 0,
+                          flexShrink: 1,
+                          minWidth: 96,
+                          paddingHorizontal: 10,
+                          backgroundColor: performanceOpen.includes(m.id) ? c.brandSoft : 'transparent',
+                        }}
                         onPress={() => setPerformanceOpen((current) => (current.includes(m.id) ? current.filter((id) => id !== m.id) : [...current, m.id]))}
                       />
                       <Button
@@ -311,7 +316,7 @@ export default function Team() {
                         size="sm"
                         color={c.brand}
                         icon={<ArrowUpRight size={16} color={c.brand} />}
-                        style={{ flex: 1, minWidth: 0, paddingHorizontal: 6 }}
+                        style={{ flexGrow: 0, flexShrink: 1, minWidth: 96, paddingHorizontal: 10 }}
                         onPress={() => router.push(`/team-member/${encodeURIComponent(m.id)}` as any)}
                       />
                     </Row>

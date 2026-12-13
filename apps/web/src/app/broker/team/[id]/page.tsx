@@ -106,19 +106,21 @@ function Editor({ member }: { member: Member }) {
         <div className="card p-4">सदस्य की firm access समाप्त कर दी गई है।</div>
       ) : (
         <>
-          <div className="card flex flex-wrap items-center gap-4 p-3">
+          <div className="card flex min-w-0 flex-wrap items-start gap-3 p-3">
             <Avatar name={member.name} src={member.avatarUrl} size={56} />
-            <div className="flex-1">
-              <h1 className="text-2xl font-semibold">{member.name}</h1>
-              <p className="text-sm text-muted">
+            <div className="min-w-0 flex-1 basis-40">
+              <h1 className="break-words text-2xl font-semibold [overflow-wrap:anywhere]">{member.name}</h1>
+              <p className="break-words text-sm text-muted [overflow-wrap:anywhere]">
                 {member.email} · {member.phone || 'फोन उपलब्ध नहीं'}
               </p>
-              <p className="text-sm text-muted">
+              <p className="break-words text-sm text-muted [overflow-wrap:anywhere]">
                 {member.organization?.name} · Joined {formatDate(member.createdAt)}
               </p>
+              <div className="mt-2 flex min-w-0 flex-wrap items-start gap-1.5">
+                <Badge className="max-w-full whitespace-normal break-words leading-tight">{firmRoleLabel(member.role)}</Badge>
+                <Badge className="max-w-full whitespace-normal break-words leading-tight">{member.status}</Badge>
+              </div>
             </div>
-            <Badge>{owner ? 'Property Owner' : member.role}</Badge>
-            <Badge>{member.status}</Badge>
           </div>
           {user?.role === 'BROKER_ADMIN' && member.role === 'BROKER_AGENT' && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-3">

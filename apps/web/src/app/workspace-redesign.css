@@ -1908,6 +1908,22 @@ body:has(.workspace-savebar) .assistant-launcher {
   overflow-wrap: normal;
   word-break: normal;
 }
+.team-roster-table .team-role-cell {
+  min-width: 0;
+}
+.team-roster-table .team-role-cell .inline-flex {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.team-roster-table .team-role-cell .inline-flex svg {
+  flex: 0 0 auto;
+}
+.team-roster-table td:nth-child(2) p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .team-roster-table td:nth-child(2) {
   min-width: 210px;
 }
@@ -1959,8 +1975,21 @@ body:has(.workspace-savebar) .assistant-launcher {
     display: block;
     min-width: 0 !important;
     padding: 0 !important;
+    border: 0;
     overflow-wrap: anywhere;
     text-align: left;
+  }
+  .workspace-shell .team-roster-table tbody tr + tr td {
+    border-top: 0;
+  }
+  .team-roster-table .team-role-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .team-roster-table .team-role-cell .team-mobile-field-label {
+    flex-basis: 100%;
   }
   .team-roster-table td:first-child {
     grid-column: 2;

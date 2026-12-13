@@ -104,17 +104,23 @@ function MemberEditor({ member, refresh }: { member: Member; refresh: () => Prom
   return (
     <>
       <Button title="टीम सूची" variant="ghost" onPress={() => goBack('/team')} />
-      <Card style={{ padding: 12, gap: 8 }}>
-        <Row gap={12}>
+      <Card style={{ padding: 12, gap: 8, minWidth: 0, overflow: 'hidden' }}>
+        <Row gap={12} align="flex-start" style={{ minWidth: 0 }}>
           <Avatar name={member.name} uri={member.avatarUrl} size={48} />
-          <View style={{ flex: 1 }}>
-            <Txt v="h2">{member.name}</Txt>
-            <Txt color="muted">{member.email}</Txt>
-            <Txt color="muted">{member.organization?.name}</Txt>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Txt v="h2" numberOfLines={2} ellipsizeMode="tail" style={{ flexShrink: 1 }}>
+              {member.name}
+            </Txt>
+            <Txt color="muted" numberOfLines={1} ellipsizeMode="middle" style={{ flexShrink: 1 }}>
+              {member.email}
+            </Txt>
+            <Txt color="muted" numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1 }}>
+              {member.organization?.name}
+            </Txt>
           </View>
         </Row>
-        <Row gap={8}>
-          <Badge label={delegated || owner || member.role === 'SUB_BROKER_ADMIN' ? firmRoleLabel(member.role) : member.role} />
+        <Row gap={6} wrap style={{ minWidth: 0 }}>
+          <Badge label={firmRoleLabel(member.role)} />
           <Badge label={member.status} />
           {!owner && (!delegated || user.delegatedPermissions?.includes('kyc:view')) && <Badge label={`KYC: ${member.kycStatus}`} />}
         </Row>

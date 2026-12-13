@@ -662,28 +662,28 @@ export default function TeamPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar name={m.name} src={m.avatarUrl} size={38} />
-                        <div className="min-w-0">
-                          <p className="font-semibold flex items-center gap-1.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold flex min-w-0 items-start gap-1.5 break-words">
                             {m.name} {m.id === user?.id && <span className="text-xs font-normal text-muted">(आप)</span>}
                           </p>
-                          <p className="truncate text-xs text-muted">{m.email ?? m.phone}</p>
-                          {isSuper && <p className="text-xs text-brand-600">{(m.organization as { name?: string } | undefined)?.name}</p>}
+                          <p className="break-all text-xs text-muted">{m.email ?? m.phone}</p>
+                          {isSuper && <p className="break-words text-xs text-brand-600">{(m.organization as { name?: string } | undefined)?.name}</p>}
                         </div>
                       </div>
                     </td>
 
                     {/* Role */}
-                    <td className="px-4 py-3">
+                    <td className="team-role-cell px-4 py-3">
                       <span className="team-mobile-field-label">Role</span>
                       {m.role === 'BROKER_ADMIN' ? (
-                        <Badge tone="brand">
+                        <Badge tone="brand" className="max-w-full whitespace-normal break-words leading-tight">
                           <Crown className="size-3 mr-1" /> Admin
                         </Badge>
                       ) : (
-                        <Badge>{firmRoleLabel(m.role)}</Badge>
+                        <Badge className="max-w-full whitespace-normal break-words leading-tight">{firmRoleLabel(m.role)}</Badge>
                       )}
                       {m.status === 'SUSPENDED' && (
-                        <Badge tone="danger" className="ml-1">
+                        <Badge tone="danger" className="mt-1 max-w-full whitespace-normal break-words leading-tight sm:ml-1 sm:mt-0">
                           Suspended
                         </Badge>
                       )}
@@ -746,8 +746,13 @@ export default function TeamPage() {
 
                     {/* Actions */}
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button size="xs" variant="ghost" onClick={() => router.push(`${teamBase}/${m.id}`)}>
+                      <div className="flex flex-wrap items-center justify-start gap-1 sm:justify-end">
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          className="max-w-full whitespace-normal text-left leading-tight"
+                          onClick={() => router.push(`${teamBase}/${m.id}`)}
+                        >
                           Details & Target
                         </Button>
                         {m.id !== user?.id && (

@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-13",
+  "timezone": "Asia/Kolkata",
+  "module": "team",
+  "deployed": false,
+  "uiApproval": "PENDING",
+  "hierarchyHandlersChanged": false,
+  "apiOrSchemaChanged": false,
+  "webBrowserTestsPassed": 7,
+  "postgresHierarchyTestsPassed": 10,
+  "mobileTestsPassed": 432,
+  "mobileSuitesPassed": 75,
+  "nativeDelegatedNavigationTestsPassed": 3,
+  "webAndMobileTypechecks": "PASS",
+  "productionWebBuild": "PASS",
+  "sharedBuild": "PASS",
+  "nativePreview": "DEBUG_SIGNED_EMULATOR_ONLY",
+  "nativeActions": [
+    "Stats expands and collapses location/KYC/target information",
+    "Details opens member detail",
+    "Permission editor opens through existing member action",
+    "Invite chooser retains Admin/Sub-Broker Admin/Agent/Property Owner choices"
+  ],
+  "nativeLayouts": ["360dp", "320dp at130percent text"],
+  "webLayouts": ["1440px", "390px"],
+  "pending": [
+    "UI approval",
+    "Remaining acceptance-state checks",
+    "Pinned CI",
+    "Signed release and in-place upgrade",
+    "Final regression smoke",
+    "Landing release identity/history",
+    "Deployment"
+  ]
+}

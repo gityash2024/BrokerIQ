@@ -140,8 +140,8 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
   return (
     <section className="workspace-editor-panel card space-y-5 p-4 sm:p-4">
       {editAssignmentAgents && (
-        <fieldset className="space-y-3 rounded-xl border border-line p-3">
-          <legend className="px-1 text-sm font-semibold">Agents in assignment dashboard</legend>
+        <fieldset className="min-w-0 space-y-3 rounded-xl border border-line p-3">
+          <legend className="max-w-full break-words px-1 text-sm font-semibold">Agents in assignment dashboard</legend>
           <p className="text-sm text-muted">
             Select the agents this Sub-Broker Admin can see in the assignment report. Enable Today and Team viewing, plus Leads or Inventory viewing for the
             corresponding counts.
@@ -165,13 +165,14 @@ function PermissionForm({ member, back, onReload, roleMode }: { member: Member; 
               </label>
               <div className="grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
                 {matchedAgents?.map(({ id, name, email }) => (
-                  <label key={id} className="flex min-h-11 items-center gap-2 rounded-lg bg-surface-2 px-3 py-1">
+                  <label key={id} className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg bg-surface-2 px-3 py-1">
                     <input
                       type="checkbox"
+                      className="shrink-0"
                       checked={selectedAgents.includes(id)}
                       onChange={(event) => selectAgents(event.target.checked ? [...selectedAgents, id] : selectedAgents.filter((agentId) => agentId !== id))}
                     />
-                    <span className="min-w-0 break-words text-sm">
+                    <span className="min-w-0 break-words text-sm [overflow-wrap:anywhere]">
                       {name}
                       <span className="block text-xs text-muted">{email}</span>
                     </span>

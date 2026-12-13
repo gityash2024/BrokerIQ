@@ -1,6 +1,6 @@
-# Team & Agents — next module
+# Team & Agents — UI review candidate
 
-Status: **source audit started after Owners & Leases Build139 deployment**. No Team release, render acceptance, or device acceptance is claimed yet.
+Status: **reported overflow fixes implemented; local regression checks passed; UI approval pending**. Owners & Leases Build139 remains the deployed release. This candidate has not been deployed or accepted on a physical device.
 
 Scope includes the Broker Admin Team & Agents workspace, member detail and permissions, invitations, KYC links, chat access, role changes, assignment and performance records, time logging, and the authorized native mobile team surfaces.
 
@@ -9,3 +9,40 @@ The first review targets are the client-reported role-badge overflow, long membe
 Before implementation, audit the existing Team API contracts, firm and delegated permissions, role transitions, invitation expiry and cancellation, KYC links, chat-access toggles, location privacy, drafts, and export paths. Reuse existing entities and endpoints. Preserve every existing action and record scope.
 
 The module cycle will cover Web and native source inventory, actual list/detail/invite/permission renders, role and permission actions, loading/empty/error/offline states, responsive layout checks, regression tests, signed build verification, landing-page history update, and deployment only after the final review gate.
+
+## Changes in this candidate
+
+- Web roster and member detail constrain long names, email addresses, organization names, roles and status badges to their cards. The existing table remains available at wide desktop widths.
+- Card mode clears inherited table-cell separators that previously crossed member headers and badges.
+- Permission fieldsets and action labels wrap without displacing their checkboxes. The permission selection and save handlers are unchanged.
+- Native member cards use a rounded border and compact Stats/Details actions. Role badges remain visible below the identity; email ellipsis preserves the full accessibility label. Stats still expands the existing location, KYC and target information.
+- Native detail identity and badges wrap safely. Pull-to-refresh, retry and a filtered-empty message support the existing roster query.
+- No API, database schema, role transition, invitation, assignment, chat-access, KYC or time-logging behavior was changed.
+
+## Screen and access inventory
+
+| Surface | Purpose and existing actions | Access preserved | Actual evidence |
+| --- | --- | --- | --- |
+| Team roster | Search, role/status/KYC/date filters, sorting, selection, exports, member details, actions and pending invites | Broker Admin; delegated viewing remains server-scoped | Web 1440/390; native 360; native 320 at 130% text |
+| Member detail | Identity, role/status, profile, targets, location, chat, KYC/time links and membership actions | Existing full-admin, self and owner restrictions remain | Web 1440/390; native 360; native Stats/Details navigation |
+| Team invitation | Name/email, role choice, module grants and invitation creation | Full Broker Admin enforced by the existing API | Web invitation journey test; native role chooser |
+| Permission editor | Module actions, assignment-dashboard agent selection, conflict reload and save | Full Broker Admin; no self-edit or implicit Agent promotion | Web 1440/390; native 360; permission/delegation regression tests |
+| Leaderboard and time logging | Existing performance and original location history | Existing firm, role and delegated permission boundaries | Existing Web time-logging journey; further release smoke remains required |
+
+## Verification on 13 December 2026
+
+- Web and mobile TypeScript checks passed.
+- Shared build and production Web build passed.
+- Full mobile regression: **75 suites, 432 tests passed**.
+- Web browser journeys: **7 tests passed**, covering team invitations, explicit Sub-Broker Admin permissions, chat disable/restore, delegated workspace/lead access, roster overflow and time-logging refresh. The final divider adjustment also passed the UI review journey again.
+- PostgreSQL integration: **3 suites, 10 tests passed** for Sub-Broker Admin boundaries, assignment dashboards and Agent chat access.
+- Native delegated navigation: **3 tests passed**.
+- ESLint: no errors; existing warnings remain in these Team source files.
+- Actual native QA APK installed in place on the isolated Android emulator. The list, role bounds, Stats expand/collapse and Details navigation passed. Permission editing and invitation-role selection rendered using existing navigation.
+- Desktop sidebar geometry was verified at 272 px expanded, 80 px collapsed and 272 px restored; no app shell change was necessary. Screenshot capture now disables animations to avoid a capture-only overlap artifact.
+
+Review images are local-only under `../evidence/team-agents/`; the public repository excludes PNG/XML captures and all private sessions. The emulator preview is debug-signed and is not the signed public release.
+
+## Remaining release gates
+
+User UI approval, remaining acceptance-state checks, CI on the pinned release commit, signed release APK and upgrade verification, final regression smoke, landing-page release identity/history update and atomic deployment. No new Team release is claimed until these gates pass. Physical-device and broader master-plan gates remain tracked separately in the coverage ledger.
