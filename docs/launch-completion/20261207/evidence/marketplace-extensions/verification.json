@@ -1,5 +1,5 @@
 {
-  "status": "UI_APPROVED_FINAL_RELEASE_GATES_PENDING_NOT_DEPLOYED",
+  "status": "DEPLOYED_BUILD143_FINAL_CI_SIGNED_UPGRADE_PUBLIC_VERIFIED",
   "recordedAt": "2026-12-13T22:18:57.102611+00:00",
   "productionUnchanged": {
     "build": 142,
@@ -183,8 +183,11 @@
     "scope": "Two additive client-link tables, indexes and foreign keys only",
     "existingTablesAltered": false,
     "isolatedFreshApplyPassed": true,
-    "productionApplied": false,
-    "finalReleaseRecoveryRehearsal": "pending release approval"
+    "productionApplied": true,
+    "finalReleaseRecoveryRehearsal": "PASS",
+    "originalTablesVerified": 136,
+    "existingRowsPreserved": true,
+    "offhostEncryptedRestore": "136 tables,5031 media,50 private KYC files"
   },
   "screenshots": [
     "client-links-select-web-1440.png",
@@ -205,12 +208,23 @@
     "scope": "Actual Web and Android selection/preview/client-page layouts",
     "reviewedSourceCommit": "7e438728e32488fac9118472531c10df1a186a09"
   },
-  "deployment": false,
+  "deployment": {
+    "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
+    "version": "2.3.102",
+    "build": 143,
+    "publishedAt": "2026-12-13T23:25:56.851Z",
+    "ci": "https://github.com/gityash2024/BrokerIQ/actions/runs/49175625240",
+    "sha256": "1792b36675677b350ec5c5efea8afa6a9e99296c31a1dd86c4c7bb4d8591ff43",
+    "bytes": 191985184,
+    "neighborsUnchanged": true,
+    "moduleHistoryEntries": 10,
+    "retainedDownloads": "134–143",
+    "protectedSettingsUnchanged": true,
+    "bootPathsPersistedBrokerIQOnly": true
+  },
   "pending": [
-    "Final committed-source complete CI",
-    "Signed release/upgrade and production header verification",
-    "Final migration recovery/backup/server candidate checks",
-    "Landing/download/history update only with approved successful deployment"
+    "First15-minute operator observation in progress",
+    "Physical-device acceptance, provider delivery and whole-master-plan acceptance remain separate"
   ],
   "limitations": [
     "Local full-suite recheck had intermittent Gmail authorization401s:1321pass,4fail,43conditional skips. Focused Gmail/media/new link/eligibility recheck24pass. Full CI remains the release gate.",
@@ -218,6 +232,28 @@
     "Initial browser public-tab viewport mismatch, native test CLI argument, wrong module profile and reused fixture issues remain in private output; corrected scoped rechecks pass.",
     "Desktop screenshot originally caught a sidebar CSS transition; fresh capture waits for network/layout readiness and disables animation; no shared-shell source change.",
     "No physical-device acceptance, no provider delivery and no whole-master-plan completion claimed.",
-    "All fixture writes/media are isolated test databases/storage. Production data, services, dependencies and published142 release unchanged."
-  ]
+    "Preflight caught generated next-env declarations before SQL; restored only generated committed source bytes. Additive migration passed all136 original-table digests. Activation repaired forward after identical baseline declaration and UTC approval-format checks; failed attempts retained.",
+    "Full exact-source final CI passed; earlier local Gmail failures remain historical evidence."
+  ],
+  "finalCI": {
+    "shared": 256,
+    "apiUnit": 638,
+    "apiPostgres": 1325,
+    "apiConditionalSkips": 43,
+    "brokerFirst": [165, 25],
+    "native": 456,
+    "nativeSuites": 80,
+    "browserPassed": 67,
+    "browserConditionalSkip": 1,
+    "result": "PASS"
+  },
+  "signedRelease": {
+    "certificatePreserved": true,
+    "soundPreserved": true,
+    "nativeLibraries64BitAligned": 62,
+    "upgrade": "Published142 → first143; final143 replaces same-version APK with identical zip contents except embedded app.config source pin",
+    "appFilePreferencesUidInstallIdentityDataDirPreserved": true,
+    "coldLaunchPassed": true,
+    "physicalDevice": false
+  }
 }

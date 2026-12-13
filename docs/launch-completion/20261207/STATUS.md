@@ -1,18 +1,22 @@
 # BrokerIQ completion progress
 
-Updated14December2026 — **v2.3.101 / Build142** is deployed on the connected Web/API and signed Android download. The revised Web/native layouts were explicitly approved. Exact public identity/checksum, upgrade, regression and landing/history checks passed; physical-device and whole-product acceptance remain separate.
+Updated14December2026 — **v2.3.102 / Build143** is deployed on the connected Web/API and signed Android download. Marketplace Web/native UI was explicitly approved. Final exact-pin CI, signed upgrade, additive migration preservation, public identity and landing/history checks passed. Physical-device and whole-product acceptance remain separate.
 
-## Active release — Property grades & smarter sharing Build142
+## Active release — Marketplace Extensions Build143
 
-Released14December2026 at02:39IST (`2026-12-13T21:09:29.559Z`), source `a6e4e0b8f0859e9d346c77d213b78995f0a2835b`. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.101-build142.apk).
+Source `8787f811f3abc182d0721699cd7e91d2b760183a`. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.102-build143.apk).
 
-- Internal A+–D grades, compatible legacy mapping and authorized card editing; compact thumbnail/filter/selected-only sharing; inline Match and exact-client successful-sharing history/duplicate confirmation; opt-in assigned-Agent full-field editing. Grade, tenant suitability and dates remain omitted from client shares. Existing Half/Full, hierarchy, four formats and management authority remain.
-- Exact-pin [CI49159160658](https://github.com/gityash2024/BrokerIQ/actions/runs/49159160658) passed: shared255, APIunit638, PostgreSQL1315/43conditional skips, Broker-first159+25, mobile453/79suites, browser64/one conditional skip, storage/protection/typechecks/builds. Local scoped API17, browser9 and native26 checks passed. The first CI's old grade assertion and operational/helper failures remain recorded; the final exact pin passed.
-- Signed141→142/replacement retained app marker/preferences, UID, install identity and dataDir. Cold launch and crash-buffer checks passed. Original certificate, selected sound, secure Activities and62native-library alignment passed. APK191966060bytes; SHA256 `92bfc9714e641d98829315d8af03b32dac90f04d35d42797349c95ef969722e5`.
-- Live API/Web/APK exact identities and full download checksum passed;1440/390home/updates renders have no page errors or horizontal overflow. Prior eight module entries and134–141downloads are retained, with142added. Minimum2.3.0, email OTP and all module policies remain unchanged. Neighboring runtime/boot entries are preserved.
-- Fresh encrypted off-host backup/scratch restore verified136tables,5031media and50private KYC files. No production migration, seed or restore ran. First15-minute observation passed21health/login/process samples with stable process identities/restart counters. Only verified unused generated caches and the superseded unpublished candidate were cleaned; current/rollback/data/dependencies/backup chains remain. Server usable space exceeds20GiB.
+- Approved private multi-property Inventory client links retain latest permitted facts and only current privacy-reviewed media, editable7-day default expiry, early revoke and explicit preview/copy/share. Owner contacts, exact unit/address, grades, tenant suitability and dates remain internal. Existing single-property and public saved-home shortlists remain separate.
+- Final exact-pin [CI49175625240](https://github.com/gityash2024/BrokerIQ/actions/runs/49175625240) passed shared256, APIunit638, PostgreSQL1325/43conditional skips, Broker-first165+25, native456/80suites and browser67/one conditional skip, typechecks/builds/protection/storage checks. Server isolated54 and read-only13 regression checks passed.
+- Signed142→143 upgrade plus final metadata-only143 replacement retained app-owned files/preferences, UID/install identity/dataDir. Cold launch, original certificate, selected sound and62native-library alignment passed. APK191985184bytes; SHA256 `1792b36675677b350ec5c5efea8afa6a9e99296c31a1dd86c4c7bb4d8591ff43`.
+- Actual encrypted off-host restore and migration rehearsal passed. Live additive two-table migration preserved all136 original tables and Prisma history. Failed generated-file and approval-format operator checks were repaired forward and retained as evidence.
+- Public Web/API/APK identity/full download checksum and1440/390landing/history renders pass, with no page errors/overflow. Nine prior module entries and134–142downloads remain, with Marketplace143added. Minimum2.3.0, OTP/module policies and neighboring processes/boot entries remain unchanged. First15-minute observation is running.
 
-[Release evidence and approved UI](evidence/property-sharing-grades/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md). Its new private selected-Inventory client links, privacy-reviewed media, latest permitted details, expiry/revoke and retry-safe save/shortlist integrity fixes are implemented. Scoped API/Web/native checks and actual screenshots are ready for UI approval; final committed-source CI and signed-release checks remain pending. [Review evidence](evidence/marketplace-extensions/verification.json). Marketplace changes are **not deployed**; existing module policies remain unchanged.
+[Release evidence](evidence/marketplace-extensions/verification.json). Next: **Campaigns**, followed by Co-broking and Social publishing. User authorized continuous implementation/testing/screenshots while away; new module UI remains staged for approval before deployment. Existing production messages and provider delivery are not test targets.
+
+## Previous release — Property grades & smarter sharing Build142
+
+Build142/v2.3.101, pin `a6e4e0b8f0859e9d346c77d213b78995f0a2835b`, remains in module history and its signed download remains available. Internal A+–D grading, compatible migration, compact sharing/inline Match, duplicate-send review and assigned-Agent editing remain preserved. [Evidence](evidence/property-sharing-grades/verification.json).
 
 ## Previous release — Legacy AI Tools Build141
 
@@ -103,7 +107,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Legacy AI Tools141 and approved internal grades/sharing/Agent additions142 have completed their scoped release cycles. Continue [Marketplace extensions](modules/marketplace-extensions.md) using an isolated database, preserve all owning-module policies and existing single-property links, and obtain actual Web/native UI approval before its own release.
+Marketplace Extensions143 is deployed after explicit UI approval and final gates. Continue Campaigns with isolated provider-free regression and actual Web/native screenshots; stage new UI for approval and advance independent next-module work while the user is away.
 
 ## Server space maintenance
 

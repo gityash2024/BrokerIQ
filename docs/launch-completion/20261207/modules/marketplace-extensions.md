@@ -1,6 +1,6 @@
 # Marketplace Extensions — next module audit
 
-Status: **implementation and scoped local verification complete; actual Web/native UI explicitly approved; final CI/release checks pending; not deployed**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
+Status: **deployed as v2.3.102 / Build143 after explicit UI approval and final exact-pin CI/signed/regression checks**. Legacy AI Tools141 and the approved grades/sharing/assigned-Agent additions142 are released. Their existing functions remain the baseline; do not implement them again here.
 
 ## Master-plan contract
 
@@ -59,3 +59,10 @@ Actual isolated Web review covers select/review/create/copy/public approved-imag
 [Verification and screenshots](../evidence/marketplace-extensions/verification.json). UI approval, complete final-pin CI, signed release/upgrade, migration recovery, backup/server checks and the landing/download update are pending; live Build142 is unchanged. This scoped module does not close the full45-module/32-contract/89-reference acceptance ledger.
 
 14December: user approved these actual Web/native layouts and authorized final CI, signed143release, deployment and landing/history update. Build143/v2.3.102 is reserved for this module; live142 remains unchanged until every release gate passes.
+
+
+## Final release —14December2026
+
+Build143, pin `8787f811f3abc182d0721699cd7e91d2b760183a`, is active. Final CI49175625240 passed, signed upgrade/certificate/sound/alignment passed, all136 original table digests survived the additive two-table migration, public Web/API/APK identities and full checksum passed, and1440/390landing/history renders passed. All nine older entries and134–142downloads are retained. Runtime minimum/auth/module policies and neighboring processes/boot entries remain unchanged. Earlier pending paragraphs document the review stage, not current deployment status. [Final evidence](../evidence/marketplace-extensions/verification.json).
+
+The first15-minute health/process observation continues. Physical-phone, real provider delivery and full45-module acceptance remain open. Next module is Campaigns; new module UI will be staged for approval while independent implementation continues under the user's overnight instruction.
