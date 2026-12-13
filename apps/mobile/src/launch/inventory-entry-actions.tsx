@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { hasDelegatedAccess, moduleAllowed } from '@brokeriq/shared';
-import { Camera, FileText, Plus } from 'lucide-react-native';
+import { Camera, FileText, Plus, Link2 } from 'lucide-react-native';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useTheme } from '@/lib/theme';
@@ -82,6 +82,16 @@ export function NativeInventoryEntryActions({
         />
         {survey && <SurveyPhotoAction allowed={canCreate} sector={params?.sector} customFolderId={params?.customFolderId} />}
         {survey && <SurveyPhoneAction allowed={canCreate} sector={params?.sector} customFolderId={params?.customFolderId} />}
+        <Button
+          title="Client property links"
+          variant="secondary"
+          disabled={!hasDelegatedAccess(user, 'inventory', 'view')}
+          icon={<Link2 size={18} color={c.brand} />}
+          onPress={() => {
+            setCaptureOpen(false);
+            router.push('/inventory-client-links');
+          }}
+        />
         {!survey && (
           <Button
             title="PDF Inventory"

@@ -26,6 +26,7 @@ describe('native module routes', () => {
   });
   it('keeps private detail routes in their parent module', () => {
     expect(nativeModuleKey('/inventory/[id]')).toBe('inventory');
+    expect(nativeModuleKey('/inventory-client-links')).toBe('inventory');
     expect(nativeModuleKey('/scanner')).toBe('inventory');
     expect(nativeModuleKey('/publication-reviews')).toBe('inventory');
     expect(nativeModuleKey('/time-logging')).toBe('time_logging');

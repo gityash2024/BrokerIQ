@@ -35,8 +35,11 @@ export class ShortlistService {
   }
 
   async share(userId: string) {
-    const s = await this.prisma.shortlistShare.upsert({ where: { userId }, create: { userId, token: randomToken(12) }, update: {} });
-    return { url: `${web()}/shortlist/${s.token}`, token: s.token };
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':saved-shortlist'}, 0))`;
+      const s = await tx.shortlistShare.upsert({ where: { userId }, create: { userId, token: randomToken(12) }, update: {} });
+      return { url: `${web()}/shortlist/${s.token}`, token: s.token };
+    });
   }
 
   async revoke(userId: string) {

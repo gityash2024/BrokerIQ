@@ -2721,6 +2721,7 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
+  clientLinks InventoryClientLinkItem[]
   /// Firm Owner CRM association, separate from the authenticated owner account.
   ownerRecordId        String?
   ownerRecord          Owner?               @relation(fields: [ownerRecordId], references: [id], onDelete: SetNull)
@@ -3489,4 +3490,33 @@ model ClientInvoicePayment {
   @@unique([invoiceId, idempotencyKey])
   @@unique([proofMediaId])
   @@index([invoiceId, createdAt])
+}
+
+/// Explicit selected-property client link; live scope and approved renditions are rechecked on every read.
+model InventoryClientLink {
+  id               String                    @id
+  organizationId   String
+  createdById      String
+  clientMutationId String
+  requestHash      String
+  mediaMode        String
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime                  @default(now())
+  items            InventoryClientLinkItem[]
+
+  @@unique([createdById, clientMutationId])
+  @@index([organizationId, createdAt])
+}
+
+model InventoryClientLinkItem {
+  linkId      String
+  inventoryId String
+  position    Int
+  link        InventoryClientLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  inventory   InventoryItem       @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+
+  @@id([linkId, inventoryId])
+  @@unique([linkId, position])
+  @@index([inventoryId])
 }

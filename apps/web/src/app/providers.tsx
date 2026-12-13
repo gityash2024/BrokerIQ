@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { hasDelegatedAccess, moduleAllowed, type PublicConfig } from '@brokeriq/shared';
@@ -64,12 +65,14 @@ export function Providers({ children, config }: { children: React.ReactNode; con
 }
 
 function OptionalWidgets() {
+  const pathname = usePathname();
   const config = useConfig();
   const { user } = useAuth();
   const role = user?.role ?? '';
   const assistantRole = role === 'PROPERTY_OWNER' ? 'USER' : role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : role;
   const assistantScope = JSON.stringify([user?.id, role, user?.organization?.id, user?.delegatedPermissions, user?.rolePermissions]);
 
+  if (pathname.startsWith('/client-properties/')) return null;
   return (
     <>
       {user && hasDelegatedAccess(user, 'assistant', 'view') && moduleAllowed(config.modules, 'assistant', assistantRole) && (

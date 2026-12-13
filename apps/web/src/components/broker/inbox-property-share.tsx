@@ -22,6 +22,7 @@ import { VisitPropertyPicker } from './visit-property-picker';
 import { api, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { Link2 } from 'lucide-react';
 
 type ShareProps = {
   conversationId?: string;
@@ -290,6 +291,25 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
                 <option value="DETAILS">Details only</option>
               </select>
             </label>
+            <Button
+              external
+              href={
+                '/broker/inventory/client-links?ids=' +
+                encodeURIComponent(
+                  items
+                    .map((item) => item.id)
+                    .slice(0, 20)
+                    .join(','),
+                )
+              }
+              variant="secondary"
+              size="icon"
+              className="min-h-11 min-w-11"
+              aria-label="Create client property link"
+              disabled={busy || !items.length || items.length > 20}
+            >
+              <Link2 className="size-4" />
+            </Button>
             <Button className="min-h-11 flex-1" loading={busy} disabled={busy || !items.length} onClick={() => void prepare()}>
               Preview {items.length} {items.length === 1 ? 'property' : 'properties'}
             </Button>

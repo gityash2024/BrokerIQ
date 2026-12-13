@@ -1,3 +1,5 @@
+import { InventoryClientLinksService } from './inventory-client-links.service';
+import { InventoryClientLinksController, PublicInventoryClientLinksController } from './inventory-client-links.controller';
 import { InventoryGalleryPreviewService } from './inventory-gallery-preview.service';
 import { InventoryOverviewController } from './inventory-overview.controller';
 import { Module } from '@nestjs/common';
@@ -17,6 +19,8 @@ import { PrismaModule } from '../../prisma/prisma.service';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    InventoryClientLinksController,
+    PublicInventoryClientLinksController,
     InventoryHalfMediaController,
     InventoryOverviewController,
     InventoryOwnerController,
@@ -28,6 +32,7 @@ import { PrismaModule } from '../../prisma/prisma.service';
     PublicInventoryGalleryController,
   ],
   providers: [
+    InventoryClientLinksService,
     InventoryGalleryPreviewService,
     InventoryHalfMediaService,
     InventoryService,

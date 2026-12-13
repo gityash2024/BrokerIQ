@@ -1,7 +1,7 @@
 'use client';
 
 import { hasDelegatedAccess, moduleAllowed } from '@brokeriq/shared';
-import { Camera, FileText, Plus } from 'lucide-react';
+import { Camera, FileText, Plus, Link2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,9 @@ export function InventoryEntryActions({
       </Button>
       {survey && <SurveyPhotoAction allowed={canCreate} sector={sector} customFolderId={customFolderId} />}
       {survey && <SurveyPhoneAction allowed={canCreate} sector={sector} customFolderId={customFolderId} />}
+      <Button href="/broker/inventory/client-links" variant="secondary" disabled={!hasDelegatedAccess(user, 'inventory', 'view')}>
+        <Link2 className="size-4" /> Client links
+      </Button>
       {!survey && (
         <Button
           href="/broker/inventory/pdf"

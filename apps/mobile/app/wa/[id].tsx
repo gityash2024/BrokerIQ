@@ -521,6 +521,10 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
         <Sheet full fillContent open={propertyOpen && canSend && canCompose} onClose={() => setPropertyOpen(false)} title="Share property">
           {propertyOpen && (
             <InboxPropertyShare
+              onClientLink={(ids) => {
+                setPropertyOpen(false);
+                router.push({ pathname: '/inventory-client-links', params: { ids: ids.join(',') } });
+              }}
               conversationId={id}
               draftPrefix={text}
               messageLimit={sms ? 1600 : email ? 20000 : 4096}

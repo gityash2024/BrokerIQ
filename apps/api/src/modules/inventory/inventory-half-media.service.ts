@@ -438,6 +438,26 @@ export class InventoryHalfMediaService implements OnModuleInit {
     }
   }
 
+  /** Only a caller that rechecks its current public-link scope may read this frozen rendition. */
+  async readReviewedRendition(id: string, inventoryId: string) {
+    const eligible = async () => {
+      const row = await this.db.inventoryHalfMedia.findFirst({ where: { id, inventoryId, revokedAt: null }, include: { inventory: true } });
+      if (
+        !row ||
+        row.inventory.deletedAt ||
+        row.privacyRevision !== row.inventory.privacyRevision ||
+        !(row.kind === 'PHOTO' ? row.inventory.photoUrls : row.inventory.videoUrls).includes(row.sourceUrl)
+      )
+        throw new NotFoundException('Media unavailable');
+      return row;
+    };
+    const row = await eligible();
+    const data = await this.storage.read(this.renditionKey(id));
+    if (data.contentType !== (row.kind === 'PHOTO' ? 'image/webp' : 'video/mp4')) throw new NotFoundException('Media unavailable');
+    await eligible();
+    return data;
+  }
+
   async read(rawToken: string) {
     const token = rawToken.replace(/\.(?:mp4|webp)$/, '');
     if (token.length > 1500) throw new NotFoundException('Media access ended');

@@ -313,6 +313,7 @@ export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'we
       '/broker/business-hours',
       '/broker/webhook-key',
       '/public/photo-galleries',
+      '/public/inventory-client-links',
       '/public/config',
       '/public/screen-capture-protection',
       '/public/taxonomies',

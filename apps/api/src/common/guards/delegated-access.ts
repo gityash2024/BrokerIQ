@@ -69,6 +69,7 @@ export function delegatedEndpoint(
   if ((path === '/inventory/:id/access/agents' && method === 'GET') || (path === '/inventory/:id/access/grant' && method === 'POST'))
     return { module: 'inventory', actions: ['view', 'approve_details'] };
   if (path === '/inventory/:id/access/:agentid/review' && method === 'POST') return { module: 'inventory', actions: ['view', 'approve_details'] };
+  if (/^\/inventory\/client-links(?:\/|$)/.test(path)) return { module: 'inventory', actions: ['view'] };
   if (path === '/inventory/:id/photo-gallery' && method === 'POST') return { module: 'inventory', actions: ['view'] };
   if (path === '/inventory/:id/agent-cover-photo' && method === 'PATCH') return { module: 'inventory', actions: ['view', 'edit'] };
   if (path === '/inventory/:id' && method === 'DELETE') return { module: 'inventory', actions: ['view', 'delete'] };

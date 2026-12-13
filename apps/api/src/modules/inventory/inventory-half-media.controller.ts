@@ -41,7 +41,7 @@ export class InventoryHalfMediaController {
 }
 
 /** Called only after the same current grant/privacy authorization as a complete response. */
-function sendApprovedMedia(req: Request, res: Response, data: { body: Buffer; contentType: string }) {
+export function sendApprovedMedia(req: Request, res: Response, data: { body: Buffer; contentType: string }) {
   res.type(data.contentType);
   if (data.contentType.startsWith('video/')) {
     res.set('Accept-Ranges', 'bytes');

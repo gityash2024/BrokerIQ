@@ -76,6 +76,7 @@ export function normalizeNativeIntent(value: string): string {
       'post-property',
       'publish-rental',
       'inventory-edit',
+      'inventory-client-links',
       'publication-reviews',
       'time-logging',
       'team',

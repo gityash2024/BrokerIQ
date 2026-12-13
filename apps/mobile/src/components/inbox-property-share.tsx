@@ -19,13 +19,14 @@ import { VisitPropertyPicker } from './visit-property-picker';
 import { api, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
 import { Button, Chip, Sheet, Txt } from '@/ui';
 import { ScrollView } from '@/components/keyboard-scroll-view';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, Link2 } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 import { View } from 'react-native';
 import { toast } from '@/lib/toast';
 
 type ShareProps = {
   conversationId?: string;
+  onClientLink?: (ids: string[]) => void;
   draftPrefix?: string;
   messageLimit?: number;
   onDraft: (draft: string) => void;
@@ -45,7 +46,7 @@ export function InboxPropertyShare(props: ShareProps) {
   return <ScopedInboxPropertyShare key={scope} {...props} />;
 }
 
-function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096, conversationId }: ShareProps) {
+function ScopedInboxPropertyShare({ onDraft, onSend, onClientLink, draftPrefix = '', messageLimit = 4096, conversationId }: ShareProps) {
   const { user } = useAuth();
   const { c } = useTheme();
   const [formatOpen, setFormatOpen] = useState(false);
@@ -261,6 +262,17 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
             style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8 }}
             onPress={() => setFormatOpen(true)}
           />
+          {onClientLink && (
+            <Button
+              title=""
+              accessibilityLabel="Create client property link"
+              icon={<Link2 size={18} color={c.brand} />}
+              variant="secondary"
+              disabled={busy || !items.length || items.length > 20}
+              style={{ minWidth: 44, minHeight: 44, paddingHorizontal: 10 }}
+              onPress={() => onClientLink(items.map((item) => item.id))}
+            />
+          )}
           <Button
             title={`Preview (${items.length})`}
             accessibilityLabel={`Preview ${items.length} ${items.length === 1 ? 'property' : 'properties'}`}
