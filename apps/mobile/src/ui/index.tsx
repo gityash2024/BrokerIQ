@@ -982,6 +982,7 @@ export function Sheet({
   footer,
   inline = false,
   compact: compactProp,
+  fillContent = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -992,6 +993,8 @@ export function Sheet({
   footer?: React.ReactNode;
   inline?: boolean;
   compact?: boolean;
+  /** Lets a child list own scrolling and use the full sheet height. */
+  fillContent?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -1010,9 +1013,10 @@ export function Sheet({
             borderColor: c.line,
             paddingBottom: insets.bottom + 12,
             maxHeight: full ? '94%' : '88%',
+            ...(fillContent ? { height: full ? ('94%' as const) : ('88%' as const) } : {}),
           }}
         >
-          <View style={{ alignItems: 'center', paddingTop: 10 }}>
+          <View style={{ alignItems: 'center', paddingTop: fillContent ? 6 : 10 }}>
             <View style={{ width: 38, height: 4, borderRadius: 3, backgroundColor: c.subtle, opacity: 0.55 }} />
           </View>
           <View
@@ -1021,7 +1025,7 @@ export function Sheet({
               alignItems: 'center',
               gap: 10,
               paddingHorizontal: 16,
-              paddingVertical: 10,
+              paddingVertical: fillContent ? 4 : 10,
               flexShrink: 0,
               backgroundColor: c.surface,
               borderBottomWidth: 1,
@@ -1032,18 +1036,26 @@ export function Sheet({
             <Txt v="h3" style={{ flex: 1, minWidth: 0 }}>
               {title}
             </Txt>
-            <IconBtn accessibilityLabel="Close" onPress={onClose}>
+            <IconBtn
+              accessibilityLabel="Close"
+              onPress={onClose}
+              style={fillContent ? { width: 44, height: 44, borderWidth: 0, elevation: 0, shadowOpacity: 0 } : undefined}
+            >
               <X size={20} color={c.muted} />
             </IconBtn>
           </View>
           <FilterDensityContext.Provider value={compact}>
-            <ScrollView
-              style={{ flexShrink: 1 }}
-              contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 12 : 16 }}
-              keyboardShouldPersistTaps="handled"
-            >
-              {children}
-            </ScrollView>
+            {fillContent ? (
+              <View style={{ flex: 1, minHeight: 0, paddingHorizontal: 12, paddingTop: 8 }}>{children}</View>
+            ) : (
+              <ScrollView
+                style={{ flexShrink: 1 }}
+                contentContainerStyle={{ padding: compact ? 16 : 20, gap: compact ? 12 : 16 }}
+                keyboardShouldPersistTaps="handled"
+              >
+                {children}
+              </ScrollView>
+            )}
           </FilterDensityContext.Provider>
           {footer && <View style={{ flexShrink: 0, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>{footer}</View>}
         </View>

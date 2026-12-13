@@ -518,7 +518,7 @@ export function NativeWaThread({ id, embedded = false }: { id: string; embedded?
             <Send size={19} color="#fff" />
           </IconBtn>
         </View>
-        <Sheet full open={propertyOpen && canSend && canCompose} onClose={() => setPropertyOpen(false)} title="Share property">
+        <Sheet full fillContent open={propertyOpen && canSend && canCompose} onClose={() => setPropertyOpen(false)} title="Share property">
           {propertyOpen && (
             <InboxPropertyShare
               draftPrefix={text}

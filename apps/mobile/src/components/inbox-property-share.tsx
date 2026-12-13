@@ -14,7 +14,10 @@ import {
 } from '@brokeriq/shared';
 import { VisitPropertyPicker } from './visit-property-picker';
 import { api, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
-import { Button, Chip, Txt } from '@/ui';
+import { Button, Chip, Sheet, Txt } from '@/ui';
+import { ScrollView } from '@/components/keyboard-scroll-view';
+import { ChevronDown } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 import { View } from 'react-native';
 import { toast } from '@/lib/toast';
 
@@ -33,6 +36,8 @@ export function InboxPropertyShare(props: ShareProps) {
 
 function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLimit = 4096 }: ShareProps) {
   const { user } = useAuth();
+  const { c } = useTheme();
+  const [formatOpen, setFormatOpen] = useState(false);
   const owner = useRef(captureAccountContext()).current;
   const canBrowse = hasDelegatedAccess(user, 'inventory', 'view');
   const [items, setItems] = useState<LedgerItem[]>([]);
@@ -201,35 +206,57 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
   }
   if (!canBrowse) return <Txt color="muted">Ask your Broker Admin for Inventory view access to choose properties.</Txt>;
   return (
-    <View style={{ gap: 12 }}>
-      {!messages.length && <VisitPropertyPicker open value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />}
+    <View style={{ flex: 1, minHeight: 0, gap: 8 }}>
       {!messages.length && (
-        <>
-          <Txt v="bodyStrong">What would you like to share?</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {(
-              [
-                ['BOTH', 'All photos + videos'],
-                ['PHOTOS', 'All photos only'],
-                ['VIDEOS', 'All videos only'],
-                ['DETAILS', 'Details only'],
-              ] as const
-            ).map(([mode, label]) => (
-              <Chip
-                key={mode}
-                label={label}
-                active={mediaMode === mode}
-                onPress={() => {
-                  if (!lock.current) setMediaMode(mode);
-                }}
-              />
-            ))}
-          </View>
-          <Button title={`Preview ${items.length} properties`} loading={busy} disabled={!items.length} onPress={() => void prepare()} />
-        </>
+        <VisitPropertyPicker fill open value={null} onChange={() => undefined} purpose="photos" multiple={{ values: items, onChange: change }} />
+      )}
+      {!messages.length && (
+        <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8, borderTopWidth: 1, borderColor: c.line }}>
+          <Button
+            title={{ BOTH: 'Photos + videos', PHOTOS: 'Photos only', VIDEOS: 'Videos only', DETAILS: 'Details only' }[mediaMode]}
+            accessibilityLabel="Choose sharing format"
+            accessibilityState={{ expanded: formatOpen }}
+            variant="secondary"
+            icon={<ChevronDown size={16} color={c.primary} />}
+            style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8 }}
+            onPress={() => setFormatOpen(true)}
+          />
+          <Button
+            title={`Preview (${items.length})`}
+            accessibilityLabel={`Preview ${items.length} properties`}
+            loading={busy}
+            disabled={!items.length}
+            style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8 }}
+            onPress={() => void prepare()}
+          />
+          <Sheet open={formatOpen} onClose={() => setFormatOpen(false)} title="What would you like to share?">
+            <View style={{ gap: 8 }}>
+              {(
+                [
+                  ['BOTH', 'All photos + videos'],
+                  ['PHOTOS', 'All photos only'],
+                  ['VIDEOS', 'All videos only'],
+                  ['DETAILS', 'Details only'],
+                ] as const
+              ).map(([mode, label]) => (
+                <Chip
+                  key={mode}
+                  label={label}
+                  active={mediaMode === mode}
+                  onPress={() => {
+                    if (!lock.current) {
+                      setMediaMode(mode);
+                      setFormatOpen(false);
+                    }
+                  }}
+                />
+              ))}
+            </View>
+          </Sheet>
+        </View>
       )}
       {!!messages.length && (
-        <>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }}>
           <Txt v="bodyStrong">
             {items.length} properties · {messages.length} messages · {sent} accepted
           </Txt>
@@ -263,7 +290,7 @@ function ScopedInboxPropertyShare({ onDraft, onSend, draftPrefix = '', messageLi
             </Txt>
           )}
           {!sent && !stopped && <Button title="Change selection" variant="ghost" disabled={busy} onPress={reset} />}
-        </>
+        </ScrollView>
       )}
     </View>
   );

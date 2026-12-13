@@ -3,6 +3,7 @@ import { ShareInventoryFilterFields } from './share-inventory-filters';
 import { InlineLoader } from '@/components/request-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { CheckCheck, X } from 'lucide-react-native';
 
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -31,8 +32,11 @@ export function VisitPropertyPicker({
   purpose = 'visit',
   excluded = [],
   multiple,
+  fill = false,
 }: {
   open: boolean;
+  /** Inbox owns a full-height sheet; other pickers retain their existing layout. */
+  fill?: boolean;
   value: LedgerItem | null;
   onChange: (item: LedgerItem | null) => void;
   purpose?: 'visit' | 'photos';
@@ -126,47 +130,73 @@ export function VisitPropertyPicker({
         <Button title={purpose === 'photos' ? 'Change property' : 'Change / custom address'} variant="secondary" onPress={() => onChange(null)} />
       </>
     );
-  return (
+  const content = (
     <>
-      {purpose === 'photos' && (
+      {purpose === 'photos' && !fill && (
         <Txt v="caption" color="muted">
           Available properties · Rent & Sale
         </Txt>
       )}
       {multiple && (
         <>
-          <Txt v="caption" color="muted">
-            {multiple.values.length} selected · Search and load more without losing your selection.
-          </Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          {!fill && (
+            <Txt v="caption" color="muted">
+              {multiple.values.length} selected · Search and load more without losing your selection.
+            </Txt>
+          )}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: fill ? 4 : 8, alignItems: 'center' }}>
+            {fill && (
+              <Txt v="caption" color="muted" style={{ flex: 1, minWidth: 60 }}>
+                {multiple.values.length} selected
+              </Txt>
+            )}
             <Button
               size="sm"
-              title="Select all matching properties"
+              title={fill ? 'All' : 'Select all matching properties'}
+              icon={fill ? <CheckCheck size={16} color={c.primary} /> : undefined}
+              accessibilityLabel="Select all matching properties"
               variant="secondary"
               loading={selectingAll}
               disabled={selectingAll}
               onPress={() => void selectAll()}
-              style={{ maxWidth: '78%' }}
+              style={fill ? { minHeight: 44, paddingHorizontal: 8 } : { maxWidth: '78%' }}
             />
             <Button
               size="sm"
               title={`Filters${Object.keys(filterQuery).length ? ` (${Object.keys(filterQuery).length})` : ''}`}
               variant="secondary"
+              style={fill ? { minHeight: 44, paddingHorizontal: 8 } : undefined}
               accessibilityState={{ expanded: filterOpen }}
               onPress={() => setFilterOpen(!filterOpen)}
             />
             {!!multiple.values.length && (
-              <Button size="sm" title="Clear selection" variant="ghost" onPress={() => (selectionRun.current++, multiple.onChange([]))} />
+              <Button
+                size="sm"
+                title={fill ? undefined : 'Clear selection'}
+                icon={fill ? <X size={18} color={c.muted} /> : undefined}
+                accessibilityLabel="Clear selection"
+                style={fill ? { width: 44, minHeight: 44, paddingHorizontal: 0 } : undefined}
+                variant="ghost"
+                onPress={() => (selectionRun.current++, multiple.onChange([]))}
+              />
             )}
           </View>
         </>
       )}
-      {multiple && <>{filterOpen && <ShareInventoryFilterFields value={filters} onChange={setFilters} />}</>}
+      {multiple &&
+        filterOpen &&
+        (fill ? (
+          <ScrollView style={{ maxHeight: 210 }}>
+            <ShareInventoryFilterFields value={filters} onChange={setFilters} />
+          </ScrollView>
+        ) : (
+          <ShareInventoryFilterFields value={filters} onChange={setFilters} />
+        ))}
       <Input value={search} onChangeText={setSearch} accessibilityLabel="Search properties" placeholder="House / floor / sector / address" />
       {list.isError ? (
         <ErrorView error={list.error} />
       ) : (
-        <ScrollView nestedScrollEnabled style={{ maxHeight: 170 }}>
+        <ScrollView nestedScrollEnabled style={fill ? { flex: 1, minHeight: 0 } : { maxHeight: 170 }}>
           {list.data?.pages
             .flatMap((page) => page.items)
             .filter((item) => !excluded.includes(item.id) && !inventoryAccessNeedsRefresh(item, accessNow))
@@ -204,4 +234,5 @@ export function VisitPropertyPicker({
       )}
     </>
   );
+  return fill ? <View style={{ flex: 1, minHeight: 0, gap: 6 }}>{content}</View> : content;
 }

@@ -6,6 +6,9 @@ const { act, create } = require('react-test-renderer');
 const mockApi = api as jest.Mock;
 const mockToast = { error: jest.fn(), success: jest.fn() };
 let mockUser: any = { id: 'broker', role: 'BROKER_ADMIN' };
+jest.mock('@/lib/theme', () => ({ useTheme: () => ({ c: { line: '#ddd', primary: '#7135eb' } }) }));
+jest.mock('lucide-react-native', () => ({ ChevronDown: () => null }));
+jest.mock('@/components/keyboard-scroll-view', () => ({ ScrollView: require('react-native').ScrollView }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/api', () => ({
   api: jest.fn(),
@@ -20,6 +23,7 @@ jest.mock('@/ui', () => {
   return {
     Txt: Text,
     Chip: View,
+    Sheet: ({ open, children }: any) => (open ? <View>{children}</View> : null),
     Button: ({ title, ...props }: any) => (
       <Pressable {...props}>
         <Text>{title}</Text>
@@ -109,6 +113,7 @@ it('uses the explicit photo-only option before preview without silently sharing 
     tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={jest.fn()} />);
   });
   act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange(items));
+  act(() => button('Photos + videos').props.onPress());
   const option = tree.root.findAll((node: any) => node.props.label === 'All photos only' && node.props.onPress)[0];
   act(() => option.props.onPress());
   await act(async () => button('Preview').props.onPress());
@@ -122,6 +127,7 @@ it('fetches the current projection even for details-only preview and blocks a ch
     tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="Existing client draft" />);
   });
   act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([items[0]]));
+  act(() => button('Photos + videos').props.onPress());
   const details = tree.root.findAll((node: any) => node.props.label === 'Details only' && node.props.onPress)[0];
   act(() => details.props.onPress());
   await act(async () => button('Preview').props.onPress());
@@ -185,6 +191,7 @@ it('describes only the selected photo/video mode in the preview while retaining 
     tree = create(<InboxPropertyShare onDraft={jest.fn()} onSend={jest.fn()} />);
   });
   act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([serverItems[0]]));
+  act(() => button('Photos + videos').props.onPress());
   act(() => tree.root.findAll((node: any) => node.props.label === 'All photos only' && node.props.onPress)[0].props.onPress());
   await act(async () => button('Preview').props.onPress());
   const text = tree.root
@@ -216,6 +223,7 @@ it.each([
     tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} draftPrefix="Existing client draft" />);
   });
   act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange([serverItems[0]]));
+  act(() => button('Photos + videos').props.onPress());
   act(() => tree.root.findAll((node: any) => node.props.label === label && node.props.onPress)[0].props.onPress());
   await act(async () => button('Preview').props.onPress());
   await act(async () => button('Add properties to editable draft').props.onPress());
@@ -229,4 +237,30 @@ it.each([
   expect(onSend).toHaveBeenCalledTimes(1);
   expect(onSend.mock.calls[0][0]).not.toMatch(/Allowed tenants|Family|Bachelors/);
   expect(serverItems[0].details).toEqual({ tenantType: 'FAMILY', tenantTypes: ['FAMILY', 'BACHELORS'] });
+});
+
+it('keeps all four formats available through the compact chooser without sending or changing selection', () => {
+  const onSend = jest.fn(),
+    onDraft = jest.fn();
+  act(() => {
+    tree = create(<InboxPropertyShare onDraft={onDraft} onSend={onSend} />);
+  });
+  act(() => tree.root.findByType(VisitPropertyPicker).props.multiple.onChange(items));
+  for (const [label, title] of [
+    ['All videos only', 'Videos only'],
+    ['Details only', 'Details only'],
+    ['All photos only', 'Photos only'],
+    ['All photos + videos', 'Photos + videos'],
+  ]) {
+    const chooser = tree.root.findAll((node: any) => node.props.accessibilityLabel === 'Choose sharing format' && node.props.onPress)[0];
+    act(() => chooser.props.onPress());
+    const options = tree.root.findAll((node: any) => typeof node.props.label === 'string' && node.props.onPress);
+    expect(new Set(options.map((node: any) => node.props.label)).size).toBe(4);
+    act(() => options.find((node: any) => node.props.label === label).props.onPress());
+    expect(button(title)).toBeDefined();
+    expect(tree.root.findByType(VisitPropertyPicker).props.multiple.values).toEqual(items);
+  }
+  expect(mockApi).not.toHaveBeenCalled();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onDraft).not.toHaveBeenCalled();
 });

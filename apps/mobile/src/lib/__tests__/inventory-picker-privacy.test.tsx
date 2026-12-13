@@ -7,6 +7,7 @@ const { act, create } = require('react-test-renderer');
 let mockUser: any;
 let mockOwner: any;
 let mockItems: LedgerItem[];
+jest.mock('lucide-react-native', () => ({ CheckCheck: () => null, X: () => null }));
 jest.mock('@tanstack/react-query', () => ({ useInfiniteQuery: jest.fn(() => ({ data: { pages: [{ items: mockItems, total: mockItems.length }] } })) }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/lib/api', () => ({

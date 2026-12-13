@@ -10,7 +10,14 @@ const mockItems: LedgerItem[] = [
 ];
 
 jest.mock('@tanstack/react-query', () => ({ useInfiniteQuery: () => ({ data: { pages: [{ items: mockItems, total: 2 }] } }) }));
-jest.mock('lucide-react-native', () => ({ ArrowUpDown: () => null, Images: () => null, UsersRound: () => null, Video: () => null }));
+jest.mock('lucide-react-native', () => ({
+  ArrowUpDown: () => null,
+  Images: () => null,
+  UsersRound: () => null,
+  Video: () => null,
+  CheckCheck: () => null,
+  X: () => null,
+}));
 jest.mock('@/components/share-inventory-filters', () => ({ ShareInventoryFilterFields: () => null }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { id: 'broker' } }) }));
 jest.mock('@/lib/api', () => ({
