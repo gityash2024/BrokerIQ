@@ -36,7 +36,7 @@ jest.mock('@/ui', () => {
   return { Input: TextInput, Txt: Text, Button: View, ErrorView: View, PressableScale: Pressable };
 });
 
-it('marks photos in sharing results and the selected preview while leaving visit captions unchanged', () => {
+it('keeps media badges and selection while omitting duplicate Photos text from sharing result facts', () => {
   const onChange = jest.fn();
   let tree: any;
   const labels = () => tree.root.findAll((node: any) => typeof node.props.children === 'string' && node.props.children.endsWith('· Photos'));
@@ -44,8 +44,8 @@ it('marks photos in sharing results and the selected preview while leaving visit
     act(() => {
       tree = create(<VisitPropertyPicker open value={null} onChange={onChange} purpose="photos" />);
     });
-    expect(new Set(labels().map((node: any) => node.props.children)).size).toBe(1);
-    let eligible = labels()[0].parent;
+    expect(labels()).toHaveLength(0);
+    let eligible = tree.root.findAll((node: any) => node.props.accessibilityRole === 'button' && typeof node.props.onPress === 'function')[0];
     while (eligible && typeof eligible.props.onPress !== 'function') eligible = eligible.parent;
     expect(eligible).toBeDefined();
     act(() => eligible.props.onPress());

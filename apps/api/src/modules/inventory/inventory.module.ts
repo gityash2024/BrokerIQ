@@ -1,3 +1,4 @@
+import { InventoryGalleryPreviewService } from './inventory-gallery-preview.service';
 import { InventoryOverviewController } from './inventory-overview.controller';
 import { Module } from '@nestjs/common';
 import { TodayController } from './today.controller';
@@ -26,7 +27,14 @@ import { PrismaModule } from '../../prisma/prisma.service';
     InventoryGalleryController,
     PublicInventoryGalleryController,
   ],
-  providers: [InventoryHalfMediaService, InventoryService, InventoryAccessService, InventoryOwnerService, SurveyWhatsAppService],
+  providers: [
+    InventoryGalleryPreviewService,
+    InventoryHalfMediaService,
+    InventoryService,
+    InventoryAccessService,
+    InventoryOwnerService,
+    SurveyWhatsAppService,
+  ],
   exports: [InventoryService, InventoryAccessService],
 })
 export class InventoryModule {}

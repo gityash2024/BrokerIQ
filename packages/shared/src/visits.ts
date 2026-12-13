@@ -71,8 +71,12 @@ export function visitInventoryTitle(item: Pick<LedgerItem, 'houseNo' | 'unitLabe
     [item.houseNo, item.unitLabel, item.floor, item.sector].filter((v) => v !== null && v !== undefined && v !== '').join(' · ') || item.address || 'Property'
   );
 }
-export function visitInventoryDetails(item: LedgerItem, purpose: 'visit' | 'photos' = 'visit'): string {
-  const hasPhotos = purpose === 'photos' && ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN') && shareablePropertyPhotoUrls(item.photoUrls).length > 0;
+export function visitInventoryDetails(item: LedgerItem, purpose: 'visit' | 'photos' = 'visit', options: { mediaBadge?: boolean } = {}): string {
+  const hasPhotos =
+    !options.mediaBadge &&
+    purpose === 'photos' &&
+    ['OWN', 'APPROVED'].includes(item.detailAccess ?? 'OWN') &&
+    shareablePropertyPhotoUrls(item.photoUrls).length > 0;
   const compactPrice = (amount: number) =>
     Number.isFinite(amount) && Math.abs(amount) >= 1_000 && Math.abs(amount) < 1_00_000 ? `₹${Number((amount / 1_000).toFixed(2))}K` : formatPriceShort(amount);
   const rent = item.monthlyRent ?? item.rent;

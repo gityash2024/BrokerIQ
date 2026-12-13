@@ -119,3 +119,18 @@ test('sharing picker shows compact rent and furnishing while visit and client pr
   assert.ok(visitInventoryDetails({ ...item, monthlyRent: null, rent: null }, 'photos').includes('Price not recorded'));
   assert.ok(visitInventoryDetails({ ...item, monthlyRent: 0 }, 'photos').includes('₹0'));
 });
+
+test('media badges can replace the duplicate Photos summary while retaining availability and existing callers', () => {
+  const item = {
+    purpose: 'RENT',
+    monthlyRent: 30000,
+    bhk: 2,
+    furnishing: 'SEMI_FURNISHED',
+    availability: 'AVAILABLE',
+    photoUrls: ['https://res.cloudinary.com/example/image/upload/room.jpg'],
+  } as any;
+  const original = visitInventoryDetails(item, 'photos');
+  assert.match(original, /Photos/);
+  assert.equal(visitInventoryDetails(item, 'photos', { mediaBadge: true }), original.replace(' · Photos', ''));
+  assert.match(visitInventoryDetails(item, 'photos', { mediaBadge: true }), /AVAILABLE/);
+});

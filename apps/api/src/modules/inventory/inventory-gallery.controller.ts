@@ -1,4 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Header, NotFoundException, Param, Post } from '@nestjs/common';
+import type { Response } from 'express';
+import { InventoryGalleryPreviewService } from './inventory-gallery-preview.service';
+import { BadRequestException, Body, Controller, Get, Header, NotFoundException, Param, Post, Res } from '@nestjs/common';
 import { z } from 'zod';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { randomBytes } from 'node:crypto';
@@ -69,8 +71,23 @@ export class PublicInventoryGalleryController {
   constructor(
     private readonly db: PrismaService,
     private readonly propertyPhotos: PropertyPhotoService,
+    private readonly previews: InventoryGalleryPreviewService,
     private readonly halfMedia: InventoryHalfMediaService,
   ) {}
+
+  @Public()
+  @Get(':token/preview.jpg')
+  async preview(@Param('token') token: string, @Res() res: Response) {
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Referrer-Policy', 'no-referrer');
+    res.set('X-Content-Type-Options', 'nosniff');
+    const gallery = await this.get(token);
+    const image = await this.previews.image(gallery);
+    const current = await this.get(token);
+    if (JSON.stringify([gallery.photos, gallery.videos]) !== JSON.stringify([current.photos, current.videos]))
+      throw new NotFoundException('Property media changed');
+    return res.type('image/jpeg').send(image);
+  }
 
   @Public()
   @Get(':token')

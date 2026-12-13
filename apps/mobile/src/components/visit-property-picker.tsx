@@ -218,7 +218,7 @@ export function VisitPropertyPicker({
                   </Txt>
                 )}
                 <Txt v="caption" color="muted">
-                  {visitInventoryDetails(item, purpose)}
+                  {visitInventoryDetails(item, purpose, { mediaBadge: true })}
                 </Txt>
                 <View style={{ marginTop: 6 }}>
                   <InventoryHighlights item={item} />

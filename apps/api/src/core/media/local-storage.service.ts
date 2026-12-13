@@ -161,8 +161,9 @@ export class LocalStorageService {
   }
 
   /** Decrypt + decompress; optionally downscale a stored image to one of RESIZE_WIDTHS. */
-  async read(key: string, width?: number): Promise<{ contentType: string; body: Buffer }> {
+  async read(key: string, width?: number, maxBytes?: number): Promise<{ contentType: string; body: Buffer }> {
     if (!KEY_RE.test(key)) throw new NotFoundException();
+    if (maxBytes != null && (await fs.stat(this.pathFor(key))).size > maxBytes + 512) throw new NotFoundException('Media exceeds preview limit');
     const raw = await fs.readFile(this.pathFor(key)).catch(() => null);
     if (!raw || raw.length < 6 || !raw.subarray(0, 4).equals(MAGIC)) throw new NotFoundException();
     const flags = raw[4];
@@ -175,7 +176,12 @@ export class LocalStorageService {
     decipher.setAAD(raw.subarray(0, prefixLen));
     decipher.setAuthTag(tag);
     let body: Buffer = Buffer.concat([decipher.update(raw.subarray(prefixLen + 28)), decipher.final()]);
-    if (flags & FLAG_BROTLI) body = await unbrotli(body);
+    if (flags & FLAG_BROTLI)
+      body = await unbrotli(body, maxBytes == null ? undefined : { maxOutputLength: maxBytes }).catch((error) => {
+        if (maxBytes != null) throw new NotFoundException('Media exceeds preview limit');
+        throw error;
+      });
+    if (maxBytes != null && body.length > maxBytes) throw new NotFoundException('Media exceeds preview limit');
 
     if (width && contentType === 'image/webp') {
       body = await sharp(body).resize({ width, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();

@@ -190,7 +190,7 @@ function ScopedVisitPropertyPicker({
                   {visitInventoryTitle(item)}
                 </p>
                 {multiple && !eligible(item) && <p className="text-xs text-muted">Request property detail access before sharing.</p>}
-                <p className="text-xs text-muted">{visitInventoryDetails(item, purpose)}</p>
+                <p className="text-xs text-muted">{visitInventoryDetails(item, purpose, { mediaBadge: true })}</p>
                 <InventoryHighlights item={item} />
               </button>
             ))}

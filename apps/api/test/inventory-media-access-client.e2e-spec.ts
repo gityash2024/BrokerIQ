@@ -175,6 +175,20 @@ describe('Agent property media permissions across approvals and Sector Full fall
     expect(fullGallery.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
     const fullPublic = (await readGallery(fullGallery.url).expect(200)).body;
     expect(fullPublic).toMatchObject({ photos: full.photoUrls, videos: [videoUrl] });
+    await expect(storage.read(photoKey, undefined, 1)).rejects.toThrow('Media exceeds preview limit');
+    const fullPreviewPath = '/api/public/photo-galleries/' + new URL(fullGallery.url).pathname.slice('/photos/'.length) + '/preview.jpg';
+    const fullPreview = await api()
+      .get(fullPreviewPath)
+      .expect(200)
+      .expect('Content-Type', /image\/jpeg/);
+    expect(await sharp(fullPreview.body).metadata()).toMatchObject({ width: 1200, height: 630 });
+    const videoGallery = (await api().post(`/api/inventory/${propertyId}/photo-gallery`).set(headers()).send({ mediaMode: 'VIDEOS' }).expect(201)).body;
+    const videoPreview = await api()
+      .get('/api/public/photo-galleries/' + new URL(videoGallery.url).pathname.slice('/photos/'.length) + '/preview.jpg')
+      .expect(200)
+      .expect('Content-Type', /image\/jpeg/);
+    expect(await sharp(videoPreview.body).metadata()).toMatchObject({ width: 1200, height: 630 });
+
     expect(fullPublic.caption).toContain('Lift: Yes');
     expect(fullPublic.caption).toContain('Media: Photos + video');
     expect(fullPublic.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
@@ -226,6 +240,22 @@ describe('Agent property media permissions across approvals and Sector Full fall
     expect(probe.streams[0]).toMatchObject({ codec_type: 'video', codec_name: 'h264' });
     execFileSync('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-i', decoded, '-f', 'null', '-'], { timeout: 15000 });
     const halfGallery = await gallery();
+    const halfPreviewPath = '/api/public/photo-galleries/' + new URL(halfGallery.url).pathname.slice('/photos/'.length) + '/preview.jpg';
+    const halfPreview = await api()
+      .get(halfPreviewPath)
+      .expect(200)
+      .expect('Content-Type', /image\/jpeg/);
+    expect(await sharp(halfPreview.body).metadata()).toMatchObject({ width: 1200, height: 630 });
+    const halfVideoGallery = (await api().post(`/api/inventory/${propertyId}/photo-gallery`).set(headers('agent')).send({ mediaMode: 'VIDEOS' }).expect(201))
+      .body;
+    const halfVideoPreviewPath = '/api/public/photo-galleries/' + new URL(halfVideoGallery.url).pathname.slice('/photos/'.length) + '/preview.jpg';
+    expect((await readGallery(halfVideoGallery.url).expect(200)).body.photos).toEqual([]);
+    await api()
+      .get(halfVideoPreviewPath)
+      .expect(200)
+      .expect('Content-Type', /image\/jpeg/);
+    await api().get(fullPreviewPath).expect(404);
+
     expect(halfGallery.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
     expect((await readGallery(halfGallery.url).expect(200)).body.caption).not.toMatch(/Allowed tenants|Family|Bachelors/);
     expect((await readGallery(halfGallery.url).expect(200)).body.photos).toHaveLength(1);
@@ -287,6 +317,8 @@ describe('Agent property media permissions across approvals and Sector Full fall
     await api().get(path(fallback.videoUrls[0])).expect(404);
     await api().get(path(fallback.videoUrls[0])).set('Range', 'bytes=0-127').expect(404);
     await readGallery(halfGallery.url).expect(404);
+    await api().get(halfPreviewPath).expect(404);
+    await api().get(halfVideoPreviewPath).expect(404);
     const expired = await db.inventoryDetailAccess.findUniqueOrThrow({ where: { id: individualBefore.id } });
     expect(expired.accessMode).toBe('HALF');
     expect(expired.expiresAt!.getTime()).toBeLessThan(Date.now());

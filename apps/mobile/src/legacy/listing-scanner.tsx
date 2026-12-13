@@ -233,7 +233,7 @@ function ScopedScanner() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Header key={layoutKey} title="AI scanner" subtitle="Rental drafts · Review first" />
+      <Header key={'header:' + layoutKey} title="AI scanner" subtitle="Rental drafts · Review first" />
       {draft.savedDraft && (
         <Card style={{ gap: 8 }}>
           <Txt>A private scanner draft is saved on this device.</Txt>
@@ -244,7 +244,7 @@ function ScopedScanner() {
         </Card>
       )}
       {!!draft.error && <Txt color="danger">{draft.error}</Txt>}
-      <Card key={layoutKey} style={{ overflow: 'hidden', marginTop: 6 }}>
+      <Card key={'source:' + layoutKey} style={{ overflow: 'hidden', marginTop: 6 }}>
         <View style={{ ...(pages.length ? { height: 112 } : { minHeight: 160 }), backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}>
           {scanning || pages.length ? (
             <Image source={{ uri: (scanning ?? pages[pages.length - 1]).uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
@@ -336,7 +336,7 @@ function ScopedScanner() {
 
       {rows.length > 0 && (
         <>
-          <Row key={layoutKey} style={{ justifyContent: 'space-between', marginTop: 8, marginBottom: 8 }}>
+          <Row key={'row-heading:' + layoutKey} style={{ justifyContent: 'space-between', marginTop: 8, marginBottom: 8 }}>
             <Txt v="bodyStrong" style={{ flex: 1 }}>
               {plural(rows.length, 'row')} · Tap to edit
             </Txt>
@@ -346,7 +346,7 @@ function ScopedScanner() {
             {rows.map((r, i) => (
               <Animated.View key={i} entering={FadeInDown.delay(Math.min(i, 10) * 40)}>
                 <Card
-                  key={layoutKey}
+                  key={'row-card:' + layoutKey}
                   style={{ padding: 12, gap: 4, borderColor: r.error ? c.danger : !r.localityId || !r.price ? c.warning : c.line }}
                   onPress={() => {
                     if (!busy && !importing && !blocked) {
@@ -397,7 +397,7 @@ function ScopedScanner() {
               </Animated.View>
             ))}
           </View>
-          <Row key={layoutKey} style={{ marginTop: 12 }}>
+          <Row key={'actions:' + layoutKey} style={{ marginTop: 12 }}>
             <Button
               title={`Submit (${rows.length})`}
               accessibilityLabel={`Submit ${rows.length} for review`}
