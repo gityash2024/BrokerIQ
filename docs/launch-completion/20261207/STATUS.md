@@ -1,8 +1,16 @@
 # BrokerIQ completion progress
 
-Updated14December2026 — **v2.3.102 / Build143** is deployed on the connected Web/API and signed Android download. Marketplace Web/native UI was explicitly approved. Final exact-pin CI, signed upgrade, additive migration preservation, public identity and landing/history checks passed. Physical-device and whole-product acceptance remain separate.
+Updated14December2026 — **v2.3.103 / Build144** is deployed on the connected Web/API and signed Android download after explicit revised Campaigns UI approval. Exact-pin CI, signed upgrade, additive migration preservation and public landing/history checks passed. Co-broking continues in isolated staging; physical-device and whole-product acceptance remain separate.
 
-## Active release — Marketplace Extensions Build143
+## Current release — Campaigns Build144
+
+Released14December2026 after revised Web/Android UI approval, exact-pin CI, signed143→144 upgrade, encrypted backup restore, four additive migration preservation checks and public Web/API/APK verification. Source `6e2603c2699d82c50d86ebe5fb5599896c645b03`, **v2.3.103 / Build144**. Landing and mobile download point to144; all previous module history/downloads remain available. Only Campaigns policy changed; other policies, minimum version and OTP requirements were preserved. No real client campaign or provider charge was used for testing. Post-release15-minute/20sample public health and process observation passed with no restarts. [Release evidence](evidence/campaigns-release/verification.json).
+
+## Next module — Co-broking
+
+Continue the isolated network/privacy checkpoint on top of the verified Campaigns release. Complete the retained master contract: client options/shortlists, timed assisted/full-auto dispatch, atomic acceptance, proof/outcome, owner confirmation/disputes and audited manual payout ledger. Preserve existing public discovery, hierarchy and messaging. New Web/native UI requires its own screenshot approval before deployment.
+
+## Previous release — Marketplace Extensions Build143
 
 Source `8787f811f3abc182d0721699cd7e91d2b760183a`. [Web](https://brokeriq.mymultimeds.com), [history](https://brokeriq.mymultimeds.com/updates), [signed APK](https://brokeriq.mymultimeds.com/downloads/BrokerIQ-v2.3.102-build143.apk).
 
@@ -12,13 +20,7 @@ Source `8787f811f3abc182d0721699cd7e91d2b760183a`. [Web](https://brokeriq.mymult
 - Actual encrypted off-host restore and migration rehearsal passed. Live additive two-table migration preserved all136 original tables and Prisma history. Failed generated-file and approval-format operator checks were repaired forward and retained as evidence.
 - Public Web/API/APK identity/full download checksum and1440/390landing/history renders pass, with no page errors/overflow. Nine prior module entries and134–142downloads remain, with Marketplace143added. Minimum2.3.0, OTP/module policies and neighboring processes/boot entries remain unchanged. First15-minute observation passed20health/database/login/process samples with stable runtime identities/restart counters.
 
-[Release evidence](evidence/marketplace-extensions/verification.json). Next: **Campaigns**, followed by Co-broking and Social publishing. User authorized continuous implementation/testing/screenshots while away; new module UI remains staged for approval before deployment. Existing production messages and provider delivery are not test targets.
-
-## Staged next module — Campaigns
-
-Campaigns is implemented in an independent branch and remains **not deployed / UI approval pending**. Atomic recipient/queue transitions, STOP/dedup/interruption review, schedule/pause/resume/cancel, reviewed property links, Agent own drafts with Admin approval, explicit paid attempt allowances and delivery attribution are covered. Original Campaigns UI was rejected after review. Redesigned metrics/list/editor/message-preview layouts have [revised UI evidence](evidence/campaigns-redesign/verification.json); new UI approval remains pending. Baseline implementation/CI evidence is retained in [Campaigns evidence](evidence/campaigns/verification.json). No real client send or provider charge occurred. Production remains Marketplace143 with unchanged policies.
-
-Continue Co-broking independently from the last reviewed baseline so unapproved Campaigns code is not silently included in another release.
+[Release evidence](evidence/marketplace-extensions/verification.json). Next after this retained Marketplace release: Campaigns144 is now released; continue Co-broking and then Social publishing. User authorized continuous implementation/testing/screenshots while away; new module UI remains staged for approval before deployment. Existing production messages and provider delivery are not test targets.
 
 ## Previous release — Property grades & smarter sharing Build142
 
@@ -113,7 +115,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Marketplace Extensions143 is deployed after explicit UI approval and final gates. Continue Campaigns with isolated provider-free regression and actual Web/native screenshots; stage new UI for approval and advance independent next-module work while the user is away.
+Campaigns144 is deployed after explicit revised UI approval and final checks. Continue Co-broking with isolated provider-free regression and actual Web/native screenshots for its own UI approval.
 
 ## Server space maintenance
 
