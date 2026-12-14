@@ -22,6 +22,14 @@ export function delegatedEndpoint(
               : 'edit';
     return { module: 'broker_referrals', actions: ['view', action] };
   }
+  if (/^\/cobroking\/visits(?:\/|$)/.test(path))
+    return {
+      module: 'cobroking',
+      actions: [
+        'view',
+        ['GET', 'HEAD'].includes(method) ? 'view' : path.endsWith('/approve-terms') ? 'approve' : path === '/cobroking/visits' ? 'create' : 'edit',
+      ],
+    };
   if (/^\/cobroking\/shortlists(?:\/|$)/.test(path))
     return { module: 'cobroking', actions: ['view', ['GET', 'HEAD'].includes(method) ? 'view' : path.endsWith('/revoke') ? 'edit' : 'create'] };
   if (path === '/broker/referrals') return { module: 'broker_referrals', actions: ['view'] };

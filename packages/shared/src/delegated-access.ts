@@ -59,7 +59,10 @@ export function roleModulePermissions(policies: ModulePolicies | undefined, role
   if (!['BROKER_ADMIN', 'BROKER_AGENT'].includes(role)) return [];
   return PLATFORM_MODULES.flatMap((module) => {
     if (['consumer', 'legacy'].includes(module.key) || !moduleAllowed(policies, module.key, role)) return [];
-    const baseActions = actionsByModule[module.key] ?? (['view', 'create', 'edit', 'delete'] as const);
+    const baseActions =
+      module.key === 'cobroking' && role === 'BROKER_ADMIN'
+        ? (['view', 'create', 'edit', 'approve', 'assign', 'export'] as const)
+        : (actionsByModule[module.key] ?? (['view', 'create', 'edit', 'delete'] as const));
     const actions: readonly DelegatedAction[] = role === 'BROKER_AGENT' && module.key === 'inventory' ? [...baseActions, 'confirm_availability'] : baseActions;
     const adminActions: DelegatedAction[] = ['approve', 'publish', 'assign', 'approve_details', 'connection_status', 'sync'];
     return [{ ...module, actions: role === 'BROKER_AGENT' ? actions.filter((action) => !adminActions.includes(action)) : actions }];

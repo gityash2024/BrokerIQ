@@ -3545,6 +3545,8 @@ model InventoryClientLinkItem {
 
 /// Independent opt-in circles; joining BrokerIQ never grants membership.
 model CoBrokeNetwork {
+  visits      CoBrokeVisit[]
+  duty        CoBrokeDuty[]
   shortlists  CoBrokeShortlist[]
   id          String              @id @default(cuid())
   ownerOrgId  String
@@ -3630,4 +3632,153 @@ model CoBrokeShortlistItem {
 
   @@unique([shortlistId, listingId])
   @@index([listingId])
+}
+
+model CoBrokeVisit {
+  requestKey                String
+  fingerprint               String
+  id                        String               @id @default(cuid())
+  networkId                 String
+  requestId                 String
+  requesterOrgId            String
+  propertyOrgId             String
+  createdById               String
+  leadId                    String
+  listingId                 String
+  scheduledAt               DateTime
+  durationMinutes           Int                  @default(60)
+  priority                  String               @default("NORMAL")
+  dispatchMode              String               @default("ASSISTED")
+  state                     String               @default("DRAFT")
+  revision                  Int                  @default(1)
+  payoutPaise               Int
+  payerOrgId                String
+  terms                     String
+  requesterApprovedById     String?
+  propertyApprovedById      String?
+  approvedAt                DateTime?
+  dueAt                     DateTime?
+  dispatchedRounds          Int                  @default(0)
+  acceptedUserId            String?
+  acceptedOrgId             String?
+  acceptedAt                DateTime?
+  clientContactApproved     Boolean              @default(false)
+  proofVerifiedAt           DateTime?
+  outcome                   String?
+  outcomeNote               String?
+  outcomeAt                 DateTime?
+  ownerConfirmedAt          DateTime?
+  ownerConfirmedById        String?
+  ownerConfirmationEvidence String?
+  disputeReason             String?
+  clearedAt                 DateTime?
+  overdueNotifiedAt         DateTime?
+  paidAt                    DateTime?
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @updatedAt
+  network                   CoBrokeNetwork       @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  offers                    CoBrokeVisitOffer[]
+  proofs                    CoBrokeVisitProof[]
+  payouts                   CoBrokeVisitPayout[]
+
+  @@unique([requesterOrgId, requestKey])
+  @@index([requesterOrgId, scheduledAt])
+  @@index([propertyOrgId, scheduledAt])
+  @@index([state, dueAt])
+  @@index([acceptedUserId, scheduledAt])
+}
+
+model CoBrokeVisitOffer {
+  id             String       @id @default(cuid())
+  visitId        String
+  userId         String
+  organizationId String
+  visitRevision  Int
+  round          Int
+  state          String       @default("OFFERED")
+  termsSnapshot  Json
+  offeredAt      DateTime     @default(now())
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  declinedAt     DateTime?
+  visit          CoBrokeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@unique([visitId, visitRevision, round, userId])
+  @@index([userId, state, expiresAt])
+  @@index([visitId, state])
+  @@index([userId, acceptedAt])
+}
+
+model CoBrokeDuty {
+  id                String         @id @default(cuid())
+  networkId         String
+  userId            String
+  organizationId    String
+  optedIn           Boolean        @default(false)
+  onDuty            Boolean        @default(false)
+  breakUntil        DateTime?
+  maxActive         Int            @default(1)
+  maxDaily          Int            @default(6)
+  latitude          Float?
+  longitude         Float?
+  locationAt        DateTime?
+  locationConsentAt DateTime?
+  updatedAt         DateTime       @updatedAt
+  network           CoBrokeNetwork @relation(fields: [networkId], references: [id], onDelete: Cascade)
+
+  @@unique([networkId, userId])
+  @@index([networkId, onDuty, optedIn])
+}
+
+model CoBrokeVisitProof {
+  id                 String       @id @default(cuid())
+  visitId            String
+  visitRevision      Int
+  userId             String
+  sessionId          String?
+  challengeHash      String
+  expiresAt          DateTime
+  consumedAt         DateTime?
+  clientOtpHash      String?
+  clientOtpExpiresAt DateTime?
+  clientOtpAttempts  Int          @default(0)
+  otpVerifiedAt      DateTime?
+  latitude           Float?
+  longitude          Float?
+  accuracyMeters     Float?
+  mediaId            String?
+  livenessReference  String?
+  verifiedAt         DateTime?
+  exceptionById      String?
+  exceptionReason    String?
+  exceptionEvidence  String?
+  createdAt          DateTime     @default(now())
+  visit              CoBrokeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@index([visitId, visitRevision])
+  @@index([userId, expiresAt])
+}
+
+model CoBrokeVisitPayout {
+  id               String       @id @default(cuid())
+  visitId          String
+  organizationId   String
+  payeeOrgId       String
+  amountPaise      Int
+  state            String       @default("PENDING")
+  targetAt         DateTime
+  overdueAt        DateTime
+  proofMediaId     String?
+  paymentReference String?
+  paidAt           DateTime?
+  recordedById     String?
+  voidedAt         DateTime?
+  voidReason       String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  visit            CoBrokeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, state, targetAt])
+  @@index([payeeOrgId, state])
+  @@index([visitId])
 }

@@ -38,7 +38,7 @@ export function planActivityModule(method: string, path: string, body?: { kind?:
   if (/^\/(?:broker\/)?inspections$/.test(clean)) return 'inspections';
   if (/^\/(?:broker\/)?(?:social|social-posts)(?:\/(?:posts|publish|schedule)|\/[^/]+\/(?:publish|schedule))?$/.test(clean)) return 'social_autopost';
   if (
-    /^\/cobroking\/(?:requests|networks|circles|dispatches|shortlists)$/.test(clean) ||
+    /^\/cobroking\/(?:requests|networks|circles|dispatches|shortlists|visits)$/.test(clean) ||
     /^\/cobroking\/.+\/(?:dispatch|broadcast|offer|auto-dispatch|start)$/.test(clean)
   )
     return 'cobroking';

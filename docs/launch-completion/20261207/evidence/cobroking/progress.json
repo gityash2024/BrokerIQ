@@ -13,11 +13,15 @@
     "Current creator/firm/lead permissions and assignment rechecked on public reads",
     "Idempotent creation, audited choices, concurrent editor protection, expiry and revoke",
     "Client Web options with current masked facts only; existing Inventory/saved-home links retained",
-    "Scoped creation plan gate and explicit Sub-Broker grants without automatic account changes"
+    "Scoped creation plan gate and explicit Sub-Broker grants without automatic account changes",
+    "Visit draft and both-firm financial terms approval API",
+    "Transactional idempotent visit creation, revision-checked approvals, changed terms invalidate approvals/offers",
+    "Reschedule invalidates stale pending/accepted offers; current Agent assignment and Admin financial boundary",
+    "Deterministic dispatch timing, acknowledgement expiry, retries/escalation and configurable ranking policy helpers"
   ],
   "verification": {
-    "coBrokingApiTests": 21,
-    "combinedCoBrokingCampaignAndInventoryLinkTests": 46,
+    "coBrokingApiTests": 32,
+    "combinedCoBrokingCampaignAndInventoryLinkTests": 57,
     "sharedTests": 260,
     "publicAndExistingFinancialGuardTests": 56,
     "typechecks": ["api", "web", "mobile"],
@@ -108,15 +112,17 @@
     },
     "lintErrors": 0,
     "nativeFinalReview": "incomplete; no final native acceptance or signed Co-broking APK claimed",
-    "productionHtmlHeaderCheck": "API no-store verified; new Web production build/header gate remains pending"
+    "productionHtmlHeaderCheck": "API no-store verified; new Web production build/header gate remains pending",
+    "dispatchPolicyTests": 11,
+    "workflowPolicyGuardTests": 62,
+    "visitTypecheck": "PASS"
   },
   "remainingMasterContract": [
-    "Timed assisted/full-auto dispatch and atomic acceptance",
-    "Live camera/liveness/GPS/client OTP proof and audited failure exceptions",
-    "Outcome, commission snapshot, owner confirmation, issues/documents/dispute holds",
-    "Audited manual payout proof ledger and overdue escalation",
-    "Native internal shortlist actions and final complete Web/native UI review",
-    "Exact-pin CI/signed upgrade/migration preservation/regression before any Co-broking deployment"
+    "Wire dispatch policy to durable worker/atomic offers, global conflict locks and current eligibility/timeout advancement",
+    "Native/internal client shortlist and visit screens plus actual final Web/native review",
+    "Live camera/liveness/GPS/client OTP proof and audited Admin exceptions",
+    "Mandatory outcomes, owner confirmation, documents/issues/dispute hold and audited manual payout settlement",
+    "Production build/no-store header, migration preservation, exact-pin CI/signed upgrade and final regression before UI-approved deployment"
   ],
   "externalDelivery": "blocked in isolated QA",
   "uiApproved": false,
@@ -128,7 +134,14 @@
     "Development HTML uses Next no-cache; API strict no-store passes; production Web header gate remains open",
     "Browser stale-editor harness initially matched Next route announcer alert as well as the real warning; selector scoped; real client stale-choice recovery passed",
     "Co-broking Web account context updated to current revision API on rebase; mobile retains its existing epoch context",
-    "Visual review found undefined utility button classes on the new client page; reused the existing Button component and reran actual responsive/save/stale-editor checks"
+    "Visual review found undefined utility button classes on the new client page; reused the existing Button component and reran actual responsive/save/stale-editor checks",
+    "New visit test initially used a nonexistent ListingStatus WITHDRAWN; corrected isolated fixture to existing ARCHIVED;11workflow tests passed"
   ],
-  "recordedAt": "2026-12-14T06:33:05.891916+00:00"
+  "recordedAt": "2026-12-14T06:46:22.999288+00:00",
+  "confirmedPayoutDecision": {
+    "decision": "For each visit both participating firms decide the payer and payout amount and their Broker Admins approve the same revision",
+    "source": "Explicit user reply14December2026",
+    "automaticBankPayout": false
+  },
+  "reservedWorkflowTables": "Five additive workflow tables are isolated schema scaffolding; proof/payout/duty/offer execution is not implemented or production activated"
 }
