@@ -1,11 +1,30 @@
 import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Alert, FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, CheckCheck, Clock3, ImagePlus, Layers3, Plus, Radio, Send, ShieldCheck } from 'lucide-react-native';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  Clapperboard,
+  FileText,
+  Images,
+  Layers3,
+  Maximize2,
+  MoreHorizontal,
+  Play,
+  Plus,
+  Radio,
+  Search,
+  Send,
+  ShieldCheck,
+  X,
+} from 'lucide-react-native';
 import { SOCIAL_NETWORK_LABELS, type SocialBrandView, type SocialPublicationView, type SocialPropertyView, type SocialNetwork } from '@brokeriq/shared';
 import { api, captureAccountContext, assertAccountContext } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
@@ -40,18 +59,35 @@ const labels: Record<string, string> = {
   AWAITING_CONFIRMATION: 'Manual confirmation',
   PUBLISHING: 'Publishing',
 };
+const feedTabs = [
+  { key: 'All posts', label: 'Posts', icon: Layers3 },
+  { key: 'Needs approval', label: 'Review', icon: ShieldCheck },
+  { key: 'Drafts', label: 'Drafts', icon: FileText },
+  { key: 'Calendar', label: 'Calendar', icon: CalendarDays },
+] as const;
+
+function statusTone(status: string) {
+  if (status === 'PUBLISHED') return 'success';
+  if (['REVIEW', 'NEEDS_REVIEW'].includes(status)) return 'warning';
+  if (['UNCERTAIN', 'FAILED'].includes(status)) return 'danger';
+  if (['APPROVED', 'QUEUED', 'SCHEDULED'].includes(status)) return 'brand';
+  return 'neutral';
+}
+
 export function SocialPublishing() {
   const { user } = useAuth();
   return <Workspace key={JSON.stringify([user?.id, user?.organization?.id, user?.rolePermissions, user?.delegatedPermissions])} />;
 }
 function Workspace() {
   const { width, fontScale } = useWindowDimensions();
-  const wrapOverview = width < 350 || fontScale > 1.15;
+  const wrapTabs = width / Math.max(1, fontScale) < 300;
   const { c } = useTheme(),
     owner = useRef(captureAccountContext()).current,
     options = { ownerContext: owner };
-  const [tab, setTab] = useState('All posts'),
+  const [tab, setTab] = useState<(typeof feedTabs)[number]['key']>('All posts'),
     [search, setSearch] = useState(''),
+    [searchOpen, setSearchOpen] = useState(false),
+    [postMenuId, setPostMenuId] = useState<string | null>(null),
     [editor, setEditor] = useState<SocialPublicationView | null | undefined>(),
     [preview, setPreview] = useState<SocialPublicationView | null>(null),
     [connections, setConnections] = useState(false),
@@ -95,13 +131,24 @@ function Workspace() {
       ]);
     else perform();
   };
-  const rows = (posts.data ?? []).filter(
+  const publications = posts.data ?? [];
+  const postMenu = publications.find((post) => post.id === postMenuId);
+  const canCreate = !!brands.data?.brands.some((brand) => brand.enabled && brand.networks.length);
+  const query = search.trim().toLowerCase();
+  const reviewCount = publications.filter((post) => post.status === 'REVIEW').length;
+  const draftCount = publications.filter((post) => post.status === 'DRAFT').length;
+  const scheduledCount = publications.filter((post) => ['QUEUED', 'SCHEDULED'].includes(post.status)).length;
+
+  const rows = publications.filter(
     (p) =>
       (tab !== 'Needs approval' || p.status === 'REVIEW') &&
       (tab !== 'Drafts' || p.status === 'DRAFT') &&
       (tab !== 'Calendar' || (!!p.scheduledAt && ['APPROVED', 'QUEUED', 'SCHEDULED'].includes(p.status))) &&
-      [p.title, p.text, p.brand.name].some((v) => v.toLowerCase().includes(search.toLowerCase())),
+      [p.title, p.text, p.brand.name, ...p.networks.map((network) => SOCIAL_NETWORK_LABELS[network])].some((value) => value.toLowerCase().includes(query)),
   );
+  const canCancel = (post: SocialPublicationView) =>
+    !['PUBLISHED', 'CANCELLED', 'UNCERTAIN', 'DISPATCHING', 'CANCEL_UNCERTAIN'].includes(post.status) && (post.canEdit || post.canPublish);
+
   return (
     <BrokerScreen
       title="Social publishing"
@@ -109,216 +156,238 @@ function Workspace() {
       compactHeader
       toolbar={
         <IconBtn
-          accessibilityLabel="Create social post"
-          disabled={!brands.data?.brands.some((b) => b.enabled && b.networks.length)}
-          onPress={() => setEditor(null)}
+          accessibilityLabel={searchOpen ? 'Close search' : 'Search posts'}
+          onPress={() => {
+            setSearchOpen(!searchOpen);
+            if (searchOpen) setSearch('');
+          }}
         >
-          <Plus size={21} color={c.brand} />
+          {searchOpen ? <X size={20} color={c.fg} /> : <Search size={20} color={c.fg} />}
         </IconBtn>
       }
     >
-      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28, gap: 10 }} keyboardShouldPersistTaps="handled">
-        <Txt v="caption" color="muted">
-          Plan your property posts. Review together, then publish.
-        </Txt>
-        {error ? <ErrorView error={error} onRetry={() => setError(undefined)} /> : null}
-        {posts.error || connection.error || brands.error ? (
-          <ErrorView error={posts.error ?? connection.error ?? brands.error} onRetry={() => void reload()} />
-        ) : null}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {[
-            { label: 'Drafts', icon: Layers3, value: posts.data?.filter((p) => p.status === 'DRAFT').length },
-            { label: 'Needs approval', icon: ShieldCheck, value: posts.data?.filter((p) => p.status === 'REVIEW').length },
-            { label: 'Scheduled', icon: Clock3, value: posts.data?.filter((p) => ['QUEUED', 'SCHEDULED'].includes(p.status)).length },
-            { label: 'Published', icon: CheckCheck, value: posts.data?.filter((p) => p.status === 'PUBLISHED').length },
-          ].map((m) => (
-            <View
-              key={m.label}
-              style={{
-                width: wrapOverview ? '48%' : undefined,
-                flex: wrapOverview ? undefined : 1,
-                flexShrink: 0,
-                minWidth: 0,
-                minHeight: 48,
-                flexDirection: wrapOverview ? 'row' : 'column',
-                alignItems: wrapOverview ? 'center' : undefined,
-                paddingHorizontal: 6,
-                paddingVertical: 10,
-                borderWidth: 1,
-                borderColor: c.line,
-                backgroundColor: c.surface,
-                borderRadius: 14,
-                gap: 4,
-              }}
-            >
-              <Row style={{ justifyContent: 'space-between', gap: 4 }}>
-                <Txt v="h2" style={{ flexShrink: 1 }}>
-                  {m.value ?? '—'}
-                </Txt>
-                <m.icon size={15} color={c.brand} />
-              </Row>
-              <Txt v="caption" color="muted" style={wrapOverview ? { flex: 1 } : undefined}>
-                {m.label}
-              </Txt>
-            </View>
-          ))}
-        </View>
-        <Card onPress={() => setConnections(true)} style={{ padding: 12 }}>
-          <Row style={{ gap: 10 }}>
-            <Radio size={20} color={c.brand} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Txt v="bodyStrong">Your channels</Txt>
-              <Txt v="caption" color="muted">
-                {connection.data?.selectedOrganization?.name ?? 'Connect with Buffer Free'}
-              </Txt>
-            </View>
-            {!wrapOverview && <Badge tone={connection.data?.connected ? 'success' : 'warning'}>{connection.data?.connected ? 'Connected' : 'Setup'}</Badge>}
-          </Row>
-          {wrapOverview && <Badge tone={connection.data?.connected ? 'success' : 'warning'}>{connection.data?.connected ? 'Connected' : 'Setup'}</Badge>}
-        </Card>
-        <View style={{ gap: 8 }}>
-          <Input placeholder="Search posts or channels" value={search} onChangeText={setSearch} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {['All posts', 'Needs approval', 'Drafts', 'Calendar'].map((t) => (
-              <Pressable
-                key={t}
-                accessibilityRole="tab"
-                accessibilityLabel={tr(t)}
-                accessibilityState={{ selected: tab === t }}
-                onPress={() => setTab(t)}
-                style={{
-                  width: wrapOverview ? '48%' : undefined,
-                  flex: wrapOverview ? undefined : 1,
-                  flexShrink: 0,
-                  minWidth: 0,
-                  minHeight: 48,
-                  paddingHorizontal: 4,
-                  paddingVertical: 8,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderWidth: 1,
-                  borderColor: tab === t ? c.brand : c.line,
-                  backgroundColor: tab === t ? c.brandSoft : c.surface,
-                  borderRadius: 12,
-                }}
-              >
-                <Txt v="caption" color={tab === t ? 'brand' : 'muted'} style={{ textAlign: 'center' }}>
-                  {t}
-                </Txt>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-        {tab === 'Calendar' && (
-          <Row>
-            <CalendarDays size={18} color={c.brand} />
-            <Txt v="small" color="muted" style={{ flex: 1 }}>
-              Scheduled times use your device timezone.
-            </Txt>
-          </Row>
-        )}
-        {posts.isLoading ? (
-          <Loader />
-        ) : !rows.length ? (
-          <Card style={{ padding: 18 }}>
-            <View style={{ alignItems: 'center', gap: 10, paddingVertical: 18 }}>
-              <Send size={30} color={c.brand} />
-              <Txt v="title">{tab === 'Calendar' ? 'Your calendar is clear' : 'Your next property deserves a great post'}</Txt>
-              <Txt v="small" color="muted" style={{ textAlign: 'center' }}>
-                Connect a channel, choose a public property and prepare your first draft.
-              </Txt>
-            </View>
-          </Card>
-        ) : (
-          rows.map((p) => (
-            <Card key={p.id} style={{ padding: 14, gap: 12 }}>
-              <Row style={{ alignItems: 'flex-start', gap: 10 }}>
-                <View
-                  style={{
-                    width: 54,
-                    height: 54,
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                    backgroundColor: c.brandSoft,
+      <FlatList
+        data={rows}
+        keyExtractor={(post) => post.id}
+        initialNumToRender={3}
+        windowSize={5}
+        contentContainerStyle={{ padding: 14, paddingBottom: 88 }}
+        keyboardShouldPersistTaps="handled"
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListHeaderComponentStyle={{ marginBottom: 12 }}
+        ListHeaderComponent={
+          <View style={{ gap: 12 }}>
+            {searchOpen && (
+              <Input
+                autoFocus
+                placeholder="Search posts or channels"
+                value={search}
+                onChangeText={setSearch}
+                returnKeyType="search"
+                icon={<Search size={17} color={c.muted} />}
+              />
+            )}
+            {!searchOpen && (
+              <>
+                {canCreate && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('Create social post')}
+                    onPress={() => setEditor(null)}
+                    style={({ pressed }) => ({ borderRadius: 20, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
+                  >
+                    <LinearGradient
+                      colors={['#27134F', '#5931A7', '#713AC3']}
+                      start={{ x: 0, y: 0.2 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{ minHeight: 76, padding: 12, justifyContent: 'center' }}
+                    >
+                      <View
+                        pointerEvents="none"
+                        style={{
+                          position: 'absolute',
+                          right: -24,
+                          top: -54,
+                          width: 152,
+                          height: 152,
+                          borderRadius: 76,
+                          borderWidth: 22,
+                          borderColor: '#FFFFFF13',
+                        }}
+                      />
+                      <Row style={{ gap: 12 }}>
+                        <View style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF25' }}>
+                          <Plus size={23} color="#fff" />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Txt v="title" color="white">
+                            Create a post
+                          </Txt>
+                          <Txt v="caption" color="#EAE0FF">
+                            Start with a property listing
+                          </Txt>
+                        </View>
+                        <ArrowUpRight size={20} color="#fff" />
+                      </Row>
+                    </LinearGradient>
+                  </Pressable>
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setConnections(true)}
+                  style={({ pressed }) => ({
+                    minHeight: 48,
+                    flexDirection: 'row',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                    gap: 9,
+                    paddingHorizontal: 10,
+                    paddingVertical: 8,
+                    borderRadius: 14,
+                    backgroundColor: pressed ? c.surface2 : c.surface,
+                    borderWidth: 1,
+                    borderColor: c.line,
+                  })}
                 >
-                  {p.media[0]?.kind === 'PHOTO' ? (
-                    <Image source={{ uri: p.media[0].url }} style={{ width: 54, height: 54 }} contentFit="cover" />
-                  ) : (
-                    <ImagePlus size={23} color={c.brand} />
+                  <Radio size={18} color={c.brand} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Txt v="bodyStrong">Your channels</Txt>
+                    <Txt v="caption" color="muted" numberOfLines={1}>
+                      {connection.data?.selectedOrganization?.name ?? 'Connect with Buffer Free'}
+                    </Txt>
+                  </View>
+                  {connection.data && (
+                    <Txt v="caption" color={connection.data.connected ? 'success' : 'brand'} style={{ flexShrink: 1, textAlign: 'right' }}>
+                      {connection.data.connected ? 'Connected' : 'Setup'}
+                    </Txt>
                   )}
-                </View>
-                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                  <Txt v="title" numberOfLines={2}>
-                    {p.title}
-                  </Txt>
-                  <Txt v="caption" color="muted" numberOfLines={2}>
-                    {p.brand.name}
-                  </Txt>
-                </View>
+                  <ChevronRight size={16} color={c.muted} />
+                </Pressable>
+              </>
+            )}
+            {error ? <ErrorView error={error} onRetry={() => setError(undefined)} /> : null}
+            {posts.error || connection.error || brands.error ? (
+              <ErrorView error={posts.error ?? connection.error ?? brands.error} onRetry={() => void reload()} />
+            ) : null}
+            <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: 1, borderColor: c.line }}>
+              {feedTabs.map(({ key, label, icon: Icon }) => {
+                const selected = tab === key;
+                const count = key === 'Needs approval' ? reviewCount : key === 'Drafts' ? draftCount : key === 'Calendar' ? scheduledCount : 0;
+                return (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="tab"
+                    accessibilityLabel={tr(key)}
+                    accessibilityValue={
+                      key === 'All posts'
+                        ? { text: `${publications.filter((post) => post.status === 'PUBLISHED').length} ${tr('Published')}` }
+                        : count
+                          ? { text: String(count) }
+                          : undefined
+                    }
+                    accessibilityState={{ selected }}
+                    onPress={() => setTab(key)}
+                    style={({ pressed }) => ({
+                      width: wrapTabs ? '50%' : '25%',
+                      minHeight: 52,
+                      paddingHorizontal: 3,
+                      paddingVertical: 5,
+                      gap: 3,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderBottomWidth: 2,
+                      borderBottomColor: selected ? c.brand : 'transparent',
+                      backgroundColor: pressed || selected ? c.brandSoft : 'transparent',
+                      borderTopLeftRadius: 10,
+                      borderTopRightRadius: 10,
+                    })}
+                  >
+                    <Row style={{ gap: 4, justifyContent: 'center' }}>
+                      <Icon size={17} color={selected ? c.brand : c.muted} />
+                      {count > 0 && (
+                        <Txt v="label" color={selected ? 'brand' : 'muted'}>
+                          {count}
+                        </Txt>
+                      )}
+                    </Row>
+                    <Txt v="caption" color={selected ? 'brand' : 'muted'} style={{ textAlign: 'center' }}>
+                      {label}
+                    </Txt>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {tab === 'Calendar' && (
+              <Row style={{ gap: 8 }}>
+                <CalendarDays size={18} color={c.brand} />
+                <Txt v="caption" color="muted" style={{ flex: 1 }}>
+                  Scheduled times use your device timezone.
+                </Txt>
               </Row>
-              <Row style={{ flexWrap: 'wrap', gap: 6 }}>
-                <Badge
-                  tone={
-                    p.status === 'PUBLISHED'
-                      ? 'success'
-                      : ['REVIEW', 'NEEDS_REVIEW'].includes(p.status)
-                        ? 'warning'
-                        : ['UNCERTAIN', 'FAILED'].includes(p.status)
-                          ? 'danger'
-                          : 'neutral'
-                  }
-                >
-                  {labels[p.status] ?? p.status}
-                </Badge>
-                {p.networks.map((n) => (
-                  <Badge key={n} tone="brand">
-                    {SOCIAL_NETWORK_LABELS[n]}
-                  </Badge>
-                ))}
-              </Row>
-              <Txt v="small" color="muted" numberOfLines={3}>
-                {p.text || 'Property media post'}
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          posts.isLoading ? (
+            <Loader />
+          ) : (
+            <Card style={{ padding: 20, alignItems: 'center', gap: 10 }}>
+              <Send size={27} color={c.brand} />
+              <Txt v="title" style={{ textAlign: 'center' }}>
+                {query
+                  ? 'No matching posts'
+                  : tab === 'Calendar'
+                    ? 'Your calendar is clear'
+                    : tab === 'Drafts'
+                      ? 'No drafts yet'
+                      : tab === 'Needs approval'
+                        ? 'No posts need approval'
+                        : 'No posts yet'}
               </Txt>
-              {p.scheduledAt && (
-                <Txt v="caption" color="muted">
-                  {new Date(p.scheduledAt).toLocaleString()}
-                </Txt>
+              {query ? <Button title="Clear search" variant="ghost" size="sm" onPress={() => setSearch('')} /> : null}
+              {!query && tab === 'All posts' && (
+                <Button title={canCreate ? 'Create a post' : 'Your channels'} size="sm" onPress={() => (canCreate ? setEditor(null) : setConnections(true))} />
               )}
-              {p.lastError && (
-                <Txt v="small" color="muted">
-                  {p.lastError}
-                </Txt>
-              )}
-              <Row style={{ flexWrap: 'wrap', gap: 6 }}>
-                <Button size="sm" variant="ghost" title="Preview" onPress={() => setPreview(p)} />
-                {p.canEdit && <Button size="sm" variant="secondary" title="Edit draft" onPress={() => setEditor(p)} />}
-                {p.status === 'DRAFT' && p.canEdit && <Button size="sm" title="Request approval" disabled={busy} onPress={() => action(p, 'submit')} />}
-                {p.status === 'REVIEW' && p.canApprove && <Button size="sm" title="Review & approve" disabled={busy} onPress={() => setPreview(p)} />}
-                {p.status === 'APPROVED' && p.canPublish && (
-                  <Button size="sm" title={p.scheduledAt ? 'Schedule post' : 'Publish approved post'} disabled={busy} onPress={() => action(p, 'queue')} />
-                )}
-                {p.canPublish &&
-                  ['SCHEDULED', 'UNCERTAIN', 'PUBLISHING', 'DISPATCHING', 'AWAITING_CONFIRMATION', 'PARTIAL', 'CANCEL_UNCERTAIN'].includes(p.status) && (
-                    <Button size="sm" variant="secondary" title="Check status" disabled={busy} onPress={() => action(p, 'refresh')} />
-                  )}
-                {!['PUBLISHED', 'CANCELLED', 'UNCERTAIN', 'DISPATCHING', 'CANCEL_UNCERTAIN'].includes(p.status) && (p.canEdit || p.canPublish) && (
-                  <Button size="sm" variant="ghost" title="Cancel" disabled={busy} onPress={() => action(p, 'cancel')} />
-                )}
-              </Row>
             </Card>
-          ))
+          )
+        }
+        renderItem={({ item: p }) => (
+          <PostFeedCard
+            post={p}
+            busy={busy}
+            canCancel={canCancel(p)}
+            onPreview={() => setPreview(p)}
+            onEdit={() => setEditor(p)}
+            onSubmit={() => action(p, 'submit')}
+            onPublish={() => action(p, 'queue')}
+            onRefresh={() => action(p, 'refresh')}
+            onMenu={() => setPostMenuId(p.id)}
+          />
         )}
-        <Row style={{ gap: 10, alignItems: 'flex-start', padding: 4 }}>
-          <ShieldCheck size={18} color={c.brand} />
-          <Txt v="caption" color="muted" style={{ flex: 1 }}>
-            Agents prepare drafts. Admin approval is required unless channel authority has been delegated. Changed property details or permissions require a
-            fresh review.
-          </Txt>
-        </Row>
-      </ScrollView>
+      />
+      <Sheet open={!!postMenu} onClose={() => setPostMenuId(null)} title="Post actions">
+        {postMenu?.canEdit && (
+          <Button
+            title="Edit draft"
+            variant="secondary"
+            onPress={() => {
+              setPostMenuId(null);
+              setEditor(postMenu);
+            }}
+          />
+        )}
+        {postMenu && canCancel(postMenu) && (
+          <Button
+            title="Cancel post"
+            variant="ghost"
+            color={c.danger}
+            disabled={busy}
+            onPress={() => {
+              setPostMenuId(null);
+              action(postMenu, 'cancel');
+            }}
+          />
+        )}
+      </Sheet>
       <Sheet open={connections} onClose={() => setConnections(false)} title="Your social channels" full fillContent>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
           <Txt v="small" color="muted">
@@ -421,20 +490,42 @@ function Workspace() {
       )}
       <Sheet open={!!preview} onClose={() => setPreview(null)} title="Post preview" full fillContent>
         {preview && (
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-            <Txt v="title">{preview.title}</Txt>
-            <Txt v="caption" color="muted">
-              {preview.brand.name} · Revision {preview.revision}
-            </Txt>
-            <Badge tone="brand">{labels[preview.status] ?? preview.status}</Badge>
-            {preview.media.map((m) =>
-              m.kind === 'PHOTO' ? (
-                <Image key={m.id} source={{ uri: m.url }} style={{ width: '100%', height: 220, borderRadius: 14 }} contentFit="contain" />
-              ) : (
-                <SocialVideo key={m.id} url={m.url} />
-              ),
-            )}
-            <Txt style={{ lineHeight: 25 }}>{preview.text}</Txt>
+          <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 24, gap: 12 }}>
+            <View style={{ backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
+              <Row style={{ padding: 12, gap: 9 }}>
+                <View style={{ width: 38, height: 38, backgroundColor: c.brandSoft, borderRadius: 13, alignItems: 'center', justifyContent: 'center' }}>
+                  <Clapperboard size={19} color={c.brand} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Txt v="bodyStrong">{preview.brand.name}</Txt>
+                  <Txt v="caption" color="muted">
+                    Revision {preview.revision}
+                  </Txt>
+                </View>
+              </Row>
+              {preview.media.map((media) =>
+                media.kind === 'PHOTO' ? (
+                  <Image
+                    key={media.id}
+                    source={{ uri: media.url }}
+                    style={{ width: '100%', aspectRatio: 1.55, backgroundColor: c.surface2 }}
+                    contentFit="contain"
+                  />
+                ) : (
+                  <SocialVideo key={media.id} url={media.url} />
+                ),
+              )}
+              <View style={{ padding: 12, gap: 8 }}>
+                <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+                  <Badge tone={statusTone(preview.status)}>{labels[preview.status] ?? preview.status}</Badge>
+                  {preview.networks.map((network) => (
+                    <Badge key={network}>{SOCIAL_NETWORK_LABELS[network]}</Badge>
+                  ))}
+                </Row>
+                <Txt v="h3">{preview.title}</Txt>
+                {!!preview.text && <Txt style={{ lineHeight: 23 }}>{preview.text}</Txt>}
+              </View>
+            </View>
             <Txt v="caption" color="muted">
               Preview only. Social networks may display media differently.
             </Txt>
@@ -482,6 +573,140 @@ function Workspace() {
     </BrokerScreen>
   );
 }
+function PostFeedCard({
+  post,
+  busy,
+  canCancel,
+  onPreview,
+  onEdit,
+  onSubmit,
+  onPublish,
+  onRefresh,
+  onMenu,
+}: {
+  post: SocialPublicationView;
+  busy: boolean;
+  canCancel: boolean;
+  onPreview: () => void;
+  onEdit: () => void;
+  onSubmit: () => void;
+  onPublish: () => void;
+  onRefresh: () => void;
+  onMenu: () => void;
+}) {
+  const { c } = useTheme();
+  const cover = post.media.find((item) => item.kind === 'PHOTO');
+  const hasVideo = post.media.some((item) => item.kind === 'VIDEO');
+  const canSubmit = post.canEdit && post.status === 'DRAFT';
+  const canReview = post.canApprove && post.status === 'REVIEW';
+  const canPublish = post.canPublish && post.status === 'APPROVED';
+  const canRefresh =
+    post.canPublish && ['SCHEDULED', 'UNCERTAIN', 'PUBLISHING', 'DISPATCHING', 'AWAITING_CONFIRMATION', 'PARTIAL', 'CANCEL_UNCERTAIN'].includes(post.status);
+  const primary = canReview
+    ? { title: 'Review & approve', run: onPreview }
+    : canPublish
+      ? { title: post.scheduledAt ? 'Schedule post' : 'Publish approved post', run: onPublish }
+      : canSubmit
+        ? { title: 'Request approval', run: onSubmit }
+        : canRefresh
+          ? { title: 'Check status', run: onRefresh }
+          : post.canEdit
+            ? { title: 'Edit draft', run: onEdit }
+            : null;
+
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
+      <Row style={{ paddingLeft: 11, paddingRight: 4, gap: 8, minHeight: 52, paddingVertical: 3 }}>
+        <View style={{ height: 32, width: 32, borderRadius: 12, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Clapperboard size={16} color={c.brand} />
+        </View>
+        <Txt v="bodyStrong" style={{ flex: 1, minWidth: 0 }} numberOfLines={2}>
+          {post.brand.name}
+        </Txt>
+        {(post.canEdit || canCancel) && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Post actions')}
+            onPress={onMenu}
+            style={({ pressed }) => ({
+              minHeight: 48,
+              minWidth: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 14,
+              backgroundColor: pressed ? c.brandSoft : 'transparent',
+            })}
+          >
+            <MoreHorizontal size={21} color={c.muted} />
+          </Pressable>
+        )}
+      </Row>
+      {post.media.length > 0 && (
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Preview post media')} onPress={onPreview} style={{ aspectRatio: 1.95 }}>
+          {cover ? (
+            <Image
+              source={{ uri: cover.url }}
+              style={{ width: '100%', height: '100%', backgroundColor: c.brandSoft }}
+              contentFit="cover"
+              recyclingKey={cover.id}
+            />
+          ) : (
+            <LinearGradient colors={['#2A1A50', '#603CB0']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF30' }}>
+                <Play size={23} color="#fff" fill="#fff" />
+              </View>
+            </LinearGradient>
+          )}
+          <Row style={{ position: 'absolute', bottom: 9, left: 10, right: 10, justifyContent: 'space-between', gap: 6 }}>
+            <Row style={{ flexShrink: 1, backgroundColor: '#1B142CE8', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, gap: 5 }}>
+              {hasVideo ? <Clapperboard size={14} color="#fff" /> : <Images size={14} color="#fff" />}
+              <Txt v="caption" color="white" style={{ flexShrink: 1 }}>
+                {post.media.length > 1 ? `${post.media.length} ${tr('Media')}` : hasVideo ? 'Video' : 'Photo'}
+              </Txt>
+            </Row>
+            <View style={{ backgroundColor: '#1B142CE8', borderRadius: 8, padding: 7 }}>
+              <Maximize2 size={15} color="#fff" />
+            </View>
+          </Row>
+        </Pressable>
+      )}
+      <View style={{ padding: 12, gap: 7 }}>
+        <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+          <Badge tone={statusTone(post.status)}>{labels[post.status] ?? post.status}</Badge>
+          {post.networks.map((network) => (
+            <Badge key={network}>{SOCIAL_NETWORK_LABELS[network]}</Badge>
+          ))}
+        </Row>
+        <Txt v="h3" numberOfLines={2}>
+          {post.title}
+        </Txt>
+        {!!post.text && (
+          <Txt v="small" color="muted" numberOfLines={2}>
+            {post.text}
+          </Txt>
+        )}
+        {post.scheduledAt && (
+          <Row style={{ gap: 6 }}>
+            <Clock3 size={15} color={c.brand} />
+            <Txt v="caption" color="muted" style={{ flex: 1 }}>
+              {new Date(post.scheduledAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+            </Txt>
+          </Row>
+        )}
+        {!!post.lastError && (
+          <Txt v="small" color="danger">
+            {post.lastError}
+          </Txt>
+        )}
+        <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+          <Button size="sm" variant="secondary" title="Preview" onPress={onPreview} />
+          {primary && <Button size="sm" title={primary.title} disabled={busy} onPress={primary.run} style={{ flexGrow: 1, maxWidth: '100%' }} />}
+        </Row>
+      </View>
+    </View>
+  );
+}
+
 function Composer({
   owner,
   brands,
