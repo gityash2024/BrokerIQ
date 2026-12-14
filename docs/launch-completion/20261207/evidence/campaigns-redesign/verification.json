@@ -1,5 +1,5 @@
 {
-  "status": "REDESIGNED_UI_REVIEW_PENDING_NOT_DEPLOYED",
+  "status": "REDESIGNED_UI_APPROVED_RELEASED144",
   "recordedAt": "2026-12-14T05:16:33.434294+00:00",
   "originalUi": "rejected by user",
   "scope": "Campaigns presentation only; existing backend, permission and sending contracts retained",
@@ -96,7 +96,12 @@
       "widths": [320, 390, 1440],
       "draftSaveAndPauseResume": true
     },
-    "newSourceCI": "pending commit/push"
+    "newSourceCI": {
+      "conclusion": "success",
+      "headSha": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+      "status": "completed",
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49220579828"
+    }
   },
   "screenshots": [
     "campaigns-overview-web-1440.png",
@@ -110,20 +115,23 @@
     "campaigns-agent-preview-web-390.png",
     "campaigns-paid-preview-web-390.png"
   ],
-  "production": {
-    "build": 143,
-    "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
-    "unchanged": true
-  },
   "release": {
-    "uiApproved": false,
-    "signedApk": false,
-    "deployed": false
+    "uiApproved": true,
+    "userApprovedAt": "2026-12-14T05:33:55.118Z",
+    "signedApk": true,
+    "deployed": true,
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "evidence": "../campaigns-release/verification.json"
   },
   "retainedFailures": [
     "Initial interactive Web harness waited5seconds instead of existing runtime-config refresh; actual45second-label recheck passed",
     "Development warning overlay intercepted native Save tap; dismissed overlay, actual native save succeeded",
     "Transient uiautomator hierarchy failure retried using fresh dumps",
     "Owning browser test matched new Review preview heading before navigation; explicit saved-detail URL wait added"
-  ]
+  ],
+  "productionAtUiReview": {
+    "build": 143,
+    "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
+    "unchanged": true
+  }
 }

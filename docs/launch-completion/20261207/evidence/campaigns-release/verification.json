@@ -1,0 +1,469 @@
+{
+  "status": "RELEASED_REVIEWED_CAMPAIGNS144",
+  "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+  "version": "2.3.103",
+  "build": 144,
+  "uiApproval": {
+    "moduleKey": "campaigns",
+    "title": "Campaigns",
+    "userApprovedAt": "2026-12-14T05:33:55.118Z",
+    "reviewedUiCommit": "d81a7b08d680112423c1ecf3a9a29f21bd06e8b4",
+    "platforms": ["web", "android"],
+    "evidencePath": "docs/launch-completion/20261207/evidence/campaigns-redesign/verification.json",
+    "authorization": "User approved revised UI and requested final CI, signed APK, regression checks, deployment and Web/mobile landing updates. Continue Co-broking after verified release.",
+    "changes": [
+      "Campaign dashboard and Audience/Message/Review studio",
+      "Agent own drafts and assigned audience with Admin approval",
+      "Atomic scheduling, pause/resume/cancel and interruption review",
+      "Reviewed property links and explicit paid WhatsApp attempt allowance"
+    ],
+    "testedCommit": "6e2603c2699d82c50d86ebe5fb5599896c645b03"
+  },
+  "ci": {
+    "conclusion": "success",
+    "headSha": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "status": "completed",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49220579828"
+  },
+  "signedRelease": {
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "ciPassed": true,
+    "ci": {
+      "conclusion": "success",
+      "headSha": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+      "status": "completed",
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49220579828"
+    },
+    "upgradePassed": true,
+    "versionCode": 144,
+    "version": "2.3.103",
+    "sha256": "2ee2ab87e658335dad9690c507d7377d3c7cfcb129385395cc247b5c9a9a27d2",
+    "bytes": 192009836,
+    "nativeLibraries": 62,
+    "signerPreserved": true,
+    "notificationSoundPreserved": true,
+    "appFileAndPreferencesPreserved": true,
+    "compiledHttpChecks": 14,
+    "serverIsolatedRegression": {
+      "passed": 127,
+      "conditionalSkipped": 11,
+      "suitesPassed": 8
+    },
+    "physicalDeviceAcceptance": false,
+    "at": "2026-12-14T06:05:17.226Z"
+  },
+  "nativeUpgrade": {
+    "result": "SIGNED143_TO144_UPGRADE_VERIFIED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "fromBuild": 143,
+    "toBuild": 144,
+    "sha256": "2ee2ab87e658335dad9690c507d7377d3c7cfcb129385395cc247b5c9a9a27d2",
+    "bytes": 192009836,
+    "uidFirstInstallDataDirPreserved": true,
+    "appOwnedFileAndPreferencesPreserved": true,
+    "markerSha256": "e69bf851f0f4a9fb65d76ca561acad003188e31bee3244493e6da9b67c0ea4a9",
+    "testMethod": "Separate same-certificate instrumentation APK; target release APK never replaced with debug/helper variant",
+    "probeRemoved": true,
+    "noUninstallOrDataClearOfTarget": true,
+    "coldLaunchPassed": true,
+    "crashBufferEmpty": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+    "at": "2026-12-14T05:45:20.966051+00:00"
+  },
+  "compiledIsolatedHttp": {
+    "result": "CAMPAIGNS_COMPILED_ISOLATED_HTTP_PASSED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "checks": 14,
+    "isolatedDatabaseOnly": true,
+    "jobsDisabled": true,
+    "missingIntegrationsStructured": true,
+    "noProductionFixtureWrites": true,
+    "noProviderSend": true,
+    "firmIsolation": true,
+    "agentApprovalAndAssignedAudience": true,
+    "staleEditorsRejected": true,
+    "clientLinkPrivacyAndRevoke": true,
+    "schedulePauseCancel": true,
+    "verifiedAt": "2026-12-14T05:50:47.635Z"
+  },
+  "serverIsolatedRegression": {
+    "result": "CAMPAIGNS_SERVER_ISOLATED_REGRESSION_PASSED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "database": "brokeriq_test_campaigns144_20261214",
+    "tests": 127,
+    "suites": 8,
+    "providersInterceptedInTests": true,
+    "productionWrites": false,
+    "jobsDisabled": true,
+    "verifiedAt": "2026-12-14T05:49:50.578Z",
+    "conditionalSkipped": 11
+  },
+  "privateCandidate": {
+    "pin": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "privateApiHealth": true,
+    "privateWebRoutes": true,
+    "androidBuild": 144,
+    "preservedModuleHistory": 10,
+    "workersDisabled": true,
+    "fourReviewedAdditiveMigrations": true,
+    "at": "2026-12-14T05:53:38.222Z"
+  },
+  "backupRestore": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "snapshotStartedAt": "2026-12-14T05:39:42.218Z",
+    "verifiedAt": "2026-12-14T05:41:17.627851+00:00",
+    "tablesVerified": 138,
+    "mediaFilesVerified": 5035,
+    "dumpSha256": "c24b84ad28f67516be30af48e9f87e8e7033995b503904aed12c9d12c44714c2"
+  },
+  "migration": {
+    "result": "CAMPAIGNS_LIVE_MIGRATIONS_PRESERVED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "baselineCommit": "8787f811f3abc182d0721699cd7e91d2b760183a",
+    "scratchDatabase": "brokeriq_restore_campaigns144_20261214",
+    "backupDumpSha256": "c24b84ad28f67516be30af48e9f87e8e7033995b503904aed12c9d12c44714c2",
+    "backupVerifiedAt": "2026-12-14T05:41:17.627851+00:00",
+    "originalTablesVerified": 138,
+    "existingRowsPreserved": true,
+    "applicationStarted": false,
+    "prismaHistoryVerified": true,
+    "migrations": {
+      "20261214060000_campaign_lifecycle": "680c1bc0c60ad0e37ae5b3ce8c2425d6fc8a91b9a6fb91ba2accb2e85cddaef5",
+      "20261214063000_campaign_property_selection": "562ea739445b0834a79fcac79c3786be773aeb1feff6d614845bd7dc6eb58706",
+      "20261214070000_campaign_agent_drafts": "e3da18fced8760527fb04e12d789d12a3e520c0656eed7206e4651c9dfc7cd8c",
+      "20261214073000_campaign_paid_allowance": "4f96ffa1eb8cb14adf059e7c7e8db726393f7d33ddb4a3a84522929c1255fb6d"
+    },
+    "checks": {
+      "campaignDefaults": 0,
+      "recipientClaims": 0
+    },
+    "startedAt": "2026-12-14T06:06:07.664Z",
+    "verifiedAt": "2026-12-14T06:06:14.711Z"
+  },
+  "deployment": {
+    "result": "CAMPAIGNS_PINNED_RELEASE_ACTIVATED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "versionCode": 144,
+    "backupDumpSha256": "c24b84ad28f67516be30af48e9f87e8e7033995b503904aed12c9d12c44714c2",
+    "moduleHistoryRetained": true,
+    "neighborsUnchanged": true,
+    "physicalDeviceAcceptance": false,
+    "verifiedAt": "2026-12-14T06:06:53.563Z"
+  },
+  "public": {
+    "result": "CAMPAIGNS144_PUBLIC_WEB_API_ANDROID_LANDING_HISTORY_VERIFIED",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "androidBuild": 144,
+    "sha256": "2ee2ab87e658335dad9690c507d7377d3c7cfcb129385395cc247b5c9a9a27d2",
+    "bytes": 192009836,
+    "checks": [
+      {
+        "route": "/",
+        "width": 1440,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 1440,
+        "downloadLinks": 1,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "downloadLinks": 3,
+        "noHorizontalOverflow": true
+      },
+      {
+        "route": "/updates",
+        "width": 390,
+        "downloadLinks": 1,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "moduleHistory": [
+      "deals",
+      "broker_referrals",
+      "billing",
+      "reports",
+      "inventory_client_addons",
+      "owners",
+      "team",
+      "legacy_ai",
+      "inventory_client_addons",
+      "marketplace",
+      "campaigns"
+    ],
+    "historicalDownloads": [
+      {
+        "filename": "BrokerIQ-v2.3.93-build134.apk",
+        "status": 200,
+        "bytes": 190968028
+      },
+      {
+        "filename": "BrokerIQ-v2.3.94-build135.apk",
+        "status": 200,
+        "bytes": 191114136
+      },
+      {
+        "filename": "BrokerIQ-v2.3.95-build136.apk",
+        "status": 200,
+        "bytes": 191339364
+      },
+      {
+        "filename": "BrokerIQ-v2.3.96-build137.apk",
+        "status": 200,
+        "bytes": 191430652
+      },
+      {
+        "filename": "BrokerIQ-v2.3.97-build138.apk",
+        "status": 200,
+        "bytes": 191850188
+      },
+      {
+        "filename": "BrokerIQ-v2.3.98-build139.apk",
+        "status": 200,
+        "bytes": 191929304
+      },
+      {
+        "filename": "BrokerIQ-v2.3.99-build140.apk",
+        "status": 200,
+        "bytes": 191932972
+      },
+      {
+        "filename": "BrokerIQ-v2.3.100-build141.apk",
+        "status": 200,
+        "bytes": 191944148
+      },
+      {
+        "filename": "BrokerIQ-v2.3.101-build142.apk",
+        "status": 200,
+        "bytes": 191966060
+      },
+      {
+        "filename": "BrokerIQ-v2.3.102-build143.apk",
+        "status": 200,
+        "bytes": 191985184
+      },
+      {
+        "filename": "BrokerIQ-v2.3.103-build144.apk",
+        "status": 200,
+        "bytes": 192009836
+      }
+    ],
+    "protectedSettingsUnchanged": true,
+    "privateClientPageNoStoreNoReferrerNoIndex": true,
+    "pageErrors": [],
+    "physicalDeviceAcceptance": false,
+    "at": "2026-12-14T06:13:35.310Z"
+  },
+  "limitations": [
+    "No real client campaign or provider charge was performed; transports intercepted in isolated tests",
+    "Signed upgrade uses owned Android emulator; physical phone accounts/business drafts not claimed verified",
+    "Manually approved paid-attempt allowance is not a provider tariff or bank spending cap",
+    "Advanced autonomous Agent brand/channel/budget delegation remains a master-plan follow-up"
+  ],
+  "retainedFailures": [
+    "Initial server source API build reached its 1536MiB Node heap; bounded isolated API build at 2560MiB succeeded",
+    "Old Next public-file index may require refresh of unchanged BrokerIQ Web before activation; retain operator log",
+    "Earlier harness timing/overlay/navigation failures retained in campaigns-redesign evidence",
+    "Two initial public verification fetch errors during activation recovered; exact public API/Web and full APK checksum subsequently passed. No schema rollback performed."
+  ],
+  "recordedAt": "2026-12-14T06:14:27.105969+00:00",
+  "ciCounts": {
+    "shared": 260,
+    "apiUnit": 638,
+    "postgresPassed": 1344,
+    "postgresConditionalSkipped": 43,
+    "brokerFirst": 184,
+    "brokerInvitations": 25,
+    "mobile": 458,
+    "mobileSuites": 81,
+    "browser": 70
+  },
+  "postReleaseObservation": {
+    "status": "PASSED_15_MINUTE_20_SAMPLE_READ_ONLY_OBSERVATION",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "start": "2026-12-14T06:14:14.323Z",
+    "samples": [
+      {
+        "at": "2026-12-14T06:14:14.324Z",
+        "healthMs": 571,
+        "manifestMs": 566,
+        "dbLatencyMs": 1,
+        "processStable": true
+      },
+      {
+        "at": "2026-12-14T06:15:04.209Z",
+        "healthMs": 686,
+        "manifestMs": 566,
+        "dbLatencyMs": 4,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:15:52.396Z",
+        "healthMs": 823,
+        "manifestMs": 764,
+        "dbLatencyMs": 1,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:16:40.720Z",
+        "healthMs": 675,
+        "manifestMs": 650,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:17:28.898Z",
+        "healthMs": 556,
+        "manifestMs": 1046,
+        "dbLatencyMs": 1,
+        "processStable": true
+      },
+      {
+        "at": "2026-12-14T06:18:19.335Z",
+        "healthMs": 700,
+        "manifestMs": 531,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:19:07.537Z",
+        "healthMs": 979,
+        "manifestMs": 548,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:19:56.017Z",
+        "healthMs": 577,
+        "manifestMs": 567,
+        "dbLatencyMs": 5,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:20:44.095Z",
+        "healthMs": 620,
+        "manifestMs": 990,
+        "dbLatencyMs": 2,
+        "processStable": true
+      },
+      {
+        "at": "2026-12-14T06:21:34.116Z",
+        "healthMs": 651,
+        "manifestMs": 676,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:22:22.295Z",
+        "healthMs": 527,
+        "manifestMs": 1057,
+        "dbLatencyMs": 1,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:23:10.856Z",
+        "healthMs": 555,
+        "manifestMs": 1024,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:23:59.383Z",
+        "healthMs": 548,
+        "manifestMs": 547,
+        "dbLatencyMs": 1,
+        "processStable": true
+      },
+      {
+        "at": "2026-12-14T06:24:49.226Z",
+        "healthMs": 652,
+        "manifestMs": 538,
+        "dbLatencyMs": 1,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:25:37.380Z",
+        "healthMs": 583,
+        "manifestMs": 569,
+        "dbLatencyMs": 1,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:26:25.465Z",
+        "healthMs": 536,
+        "manifestMs": 666,
+        "dbLatencyMs": 1,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:27:13.634Z",
+        "healthMs": 553,
+        "manifestMs": 684,
+        "dbLatencyMs": 2,
+        "processStable": true
+      },
+      {
+        "at": "2026-12-14T06:28:03.714Z",
+        "healthMs": 549,
+        "manifestMs": 1084,
+        "dbLatencyMs": 6,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:28:52.303Z",
+        "healthMs": 654,
+        "manifestMs": 1055,
+        "dbLatencyMs": 2,
+        "processStable": null
+      },
+      {
+        "at": "2026-12-14T06:29:40.862Z",
+        "healthMs": 658,
+        "manifestMs": 648,
+        "dbLatencyMs": 2,
+        "processStable": true
+      }
+    ],
+    "productionFixtureWrites": false,
+    "finishedAt": "2026-12-14T06:29:43.593Z"
+  },
+  "bootPersistence": {
+    "result": "BROKERIQ_ONLY_BOOT_PATHS_PERSISTED",
+    "at": "2026-12-14T06:13:07.986Z",
+    "neighborsPreserved": true,
+    "services": [
+      {
+        "name": "brokeriq-api",
+        "cwd": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/api",
+        "script": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/api/dist/src/main.js"
+      },
+      {
+        "name": "brokeriq-web",
+        "cwd": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/web",
+        "script": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/web/node_modules/next/dist/bin/next"
+      }
+    ]
+  },
+  "productionReadOnlyAudit": {
+    "campaignRows": [],
+    "campaignJobs": [],
+    "otherServiceProcessesUnchanged": true,
+    "at": "2026-12-14T06:13:54.861Z"
+  },
+  "safeServerCleanup": {
+    "removed": "/opt/brokeriq/build/analytics137-f13c941/node_modules",
+    "scope": "only dependency cache of unused historical build checkout",
+    "current": "/opt/brokeriq/releases/rc-8787f811f3ab",
+    "sourceAndReleaseArtifactsRetained": true,
+    "runtimeAndDependencyReferences": [],
+    "estimatedCacheKiB": 5761352,
+    "reclaimedBytes": 4185726976,
+    "availableBytes": 24623697920,
+    "at": "2026-12-14T05:38:49.163Z"
+  }
+}
