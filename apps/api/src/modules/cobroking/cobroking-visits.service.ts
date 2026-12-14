@@ -84,9 +84,10 @@ export class CoBrokingVisitsService {
   async scope(tx: Prisma.TransactionClient, user: RequestUser, id: string, manager = false, requireLive = true) {
     const row = await tx.coBrokeVisit.findUnique({ where: { id } });
     if (!row) throw new NotFoundException();
-    const party = [row.requesterOrgId, row.propertyOrgId].includes(user.orgId!);
-    if (!party && row.acceptedUserId !== user.id) throw new NotFoundException();
-    if (user.role === 'BROKER_AGENT' && row.createdById !== user.id && row.acceptedUserId !== user.id) throw new NotFoundException();
+    const party = [row.requesterOrgId, row.propertyOrgId].includes(user.orgId!),
+      accepted = row.acceptedUserId === user.id && row.acceptedOrgId === user.orgId;
+    if (!party && !accepted) throw new NotFoundException();
+    if (user.role === 'BROKER_AGENT' && row.createdById !== user.id && !accepted) throw new NotFoundException();
     if (manager) {
       this.admin(user);
       if (!party) throw new ForbiddenException();
@@ -95,7 +96,7 @@ export class CoBrokingVisitsService {
       await approvedNetworkMember(tx, row.networkId, user.orgId!);
       await this.live(tx, row);
     }
-    if (user.orgId === row.requesterOrgId && user.role === 'BROKER_AGENT' && row.acceptedUserId !== user.id) await this.lead(tx, user, row.leadId);
+    if (user.orgId === row.requesterOrgId && user.role === 'BROKER_AGENT' && !accepted) await this.lead(tx, user, row.leadId);
     return row;
   }
   async create(user: RequestUser, input: CoBrokeVisitInput) {
@@ -193,8 +194,8 @@ export class CoBrokingVisitsService {
       where: {
         networkId,
         AND: [
-          { OR: [{ requesterOrgId: actor.orgId! }, { propertyOrgId: actor.orgId! }, { acceptedUserId: actor.id }] },
-          ...(actor.role === 'BROKER_AGENT' ? [{ OR: [{ createdById: actor.id }, { acceptedUserId: actor.id }] }] : []),
+          { OR: [{ requesterOrgId: actor.orgId! }, { propertyOrgId: actor.orgId! }, { acceptedUserId: actor.id, acceptedOrgId: actor.orgId! }] },
+          ...(actor.role === 'BROKER_AGENT' ? [{ OR: [{ createdById: actor.id }, { acceptedUserId: actor.id, acceptedOrgId: actor.orgId! }] }] : []),
         ],
       },
       orderBy: [{ scheduledAt: 'desc' }, { id: 'asc' }],

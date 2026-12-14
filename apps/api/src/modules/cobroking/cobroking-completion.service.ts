@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { Cron } from '@nestjs/schedule';
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import sharp from 'sharp';
-import { Prisma } from '@prisma/client';
+import { Prisma, type CoBrokeVisit } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LocalStorageService } from '../../core/media/local-storage.service';
 import { IntegrationNotConfiguredException } from '../../common/exceptions';
@@ -30,6 +30,13 @@ export class CoBrokingCompletionService {
   private admin(u: RequestUser) {
     if (u.role !== 'BROKER_ADMIN' || u.delegatedActor) throw new ForbiddenException('Current firm Broker Admin is required');
   }
+  private accepted(u: RequestUser, r: CoBrokeVisit) {
+    return r.acceptedUserId === u.id && r.acceptedOrgId === u.orgId;
+  }
+  private partyAdmin(u: RequestUser, r: CoBrokeVisit) {
+    this.admin(u);
+    if (![r.requesterOrgId, r.propertyOrgId].includes(u.orgId!)) throw new ForbiddenException();
+  }
   private async lock(tx: Prisma.TransactionClient, u: RequestUser, id: string, live = true) {
     const f = await this.visits.scope(tx, u, id, false, live);
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`cobroke-network:${f.networkId}`},0))`;
@@ -40,7 +47,7 @@ export class CoBrokingCompletionService {
     const u = await this.actors.current(user.id, user.orgId ?? undefined);
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id);
-      if (r.acceptedUserId !== u.id || !['ACCEPTED', 'PROOF_PENDING', 'PROVED'].includes(r.state))
+      if (!this.accepted(u, r) || !['ACCEPTED', 'PROOF_PENDING', 'PROVED'].includes(r.state))
         throw new ForbiddenException('Only the currently accepted partner may open visit directions');
       const listing = await tx.listing.findUniqueOrThrow({
           where: { id: r.listingId },
@@ -55,8 +62,7 @@ export class CoBrokingCompletionService {
     const u = await this.actors.current(user.id, user.orgId ?? undefined);
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id, false);
-      this.admin(u);
-      if (![r.requesterOrgId, r.propertyOrgId].includes(u.orgId!)) throw new ForbiddenException();
+      this.partyAdmin(u, r);
       await this.visits.audit(tx, u, 'documents.view', r);
       return tx.coBrokeVisitDocument.findMany({
         where: { visitId: id },
@@ -68,7 +74,7 @@ export class CoBrokingCompletionService {
   async document(user: RequestUser, id: string, label: string, kind: string, dataUrl: string) {
     const u = await this.actors.current(user.id, user.orgId ?? undefined, 'edit');
     const row = await this.db.$transaction((tx) => this.visits.scope(tx, u, id, false, false));
-    if (row.acceptedUserId !== u.id) this.admin(u);
+    if (!this.accepted(u, row)) this.partyAdmin(u, row);
     const m = /^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
     if (!m) throw new BadRequestException('Choose an image or PDF');
     const bytes = Buffer.from(m[2], 'base64');
@@ -81,7 +87,7 @@ export class CoBrokingCompletionService {
     const key = await this.storage.putKyc(bytes, m[1], u.id);
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id, false);
-      if (r.acceptedUserId !== u.id) this.admin(u);
+      if (!this.accepted(u, r)) this.partyAdmin(u, r);
       const doc = await tx.coBrokeVisitDocument.create({
         data: { visitId: id, organizationId: u.orgId!, uploadedById: u.id, kind, label, storageKey: key, contentType: m[1], sha256: sha(bytes) },
       });
@@ -95,7 +101,7 @@ export class CoBrokingCompletionService {
       const r = await this.lock(tx, u, id, false),
         doc = await tx.coBrokeVisitDocument.findFirst({ where: { id: docId, visitId: id } });
       if (!doc) throw new NotFoundException();
-      if (r.acceptedUserId !== u.id || doc.uploadedById !== u.id) this.admin(u);
+      if (!this.accepted(u, r) || doc.uploadedById !== u.id) this.partyAdmin(u, r);
       await this.visits.audit(tx, u, 'document.download', r, { documentId: docId });
       return doc;
     });
@@ -111,7 +117,7 @@ export class CoBrokingCompletionService {
     if (!sessionId) throw new ForbiddenException('A current device session is required');
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id);
-      if (r.acceptedUserId !== u.id || !['ACCEPTED', 'PROOF_PENDING'].includes(r.state))
+      if (!this.accepted(u, r) || !['ACCEPTED', 'PROOF_PENDING'].includes(r.state))
         throw new ForbiddenException('Only the current accepted partner can record visit proof');
       if (Math.abs(Date.now() - r.scheduledAt.getTime()) > 12 * 3600000)
         throw new BadRequestException('Visit proof must be captured around the scheduled visit');
@@ -145,7 +151,7 @@ export class CoBrokingCompletionService {
         p = await tx.coBrokeVisitProof.findFirst({
           where: { id: input.proofId, visitId: id, userId: u.id, sessionId, visitRevision: r.revision, consumedAt: null, expiresAt: { gt: new Date() } },
         });
-      if (!p || r.acceptedUserId !== u.id || !['ACCEPTED', 'PROOF_PENDING'].includes(r.state) || !equal(p.challengeHash, sha(input.nonce)))
+      if (!p || !this.accepted(u, r) || !['ACCEPTED', 'PROOF_PENDING'].includes(r.state) || !equal(p.challengeHash, sha(input.nonce)))
         throw new ConflictException('Proof challenge expired or changed');
       if (input.accuracyMeters > 100) throw new BadRequestException('GPS accuracy is too low; retry or request a documented exception');
       const docs = await tx.coBrokeVisitDocument.findMany({
@@ -183,7 +189,7 @@ export class CoBrokingCompletionService {
         p = await tx.coBrokeVisitProof.findFirst({
           where: { id: proofId, visitId: id, visitRevision: r.revision, userId: u.id, consumedAt: { not: null }, verifiedAt: null },
         });
-      if (!p || r.acceptedUserId !== u.id || !r.clientContactApproved || r.state !== 'PROOF_PENDING')
+      if (!p || !this.accepted(u, r) || !r.clientContactApproved || r.state !== 'PROOF_PENDING')
         throw new ForbiddenException('Current accepted visit and approved client contact are required');
       if (p.clientOtpExpiresAt && p.clientOtpExpiresAt.getTime() > Date.now() + 9 * 60000) throw new BadRequestException('Wait before requesting another OTP');
       const lead = await tx.lead.findFirstOrThrow({
@@ -210,7 +216,7 @@ export class CoBrokingCompletionService {
     const result = await this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id),
         p = await tx.coBrokeVisitProof.findFirst({ where: { id: proofId, visitId: id, visitRevision: r.revision, userId: u.id } });
-      if (!p || r.acceptedUserId !== u.id || !p.clientOtpHash || !p.clientOtpExpiresAt || p.clientOtpExpiresAt <= new Date() || p.clientOtpAttempts >= 5)
+      if (!p || !this.accepted(u, r) || !p.clientOtpHash || !p.clientOtpExpiresAt || p.clientOtpExpiresAt <= new Date() || p.clientOtpAttempts >= 5)
         throw new BadRequestException('OTP is unavailable or expired');
       if (p.otpVerifiedAt) return true;
       const valid = equal(p.clientOtpHash, hashOtp(p.id, otp));
@@ -287,7 +293,7 @@ export class CoBrokingCompletionService {
     const u = await this.actors.current(user.id, user.orgId ?? undefined);
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id, false);
-      if (r.acceptedUserId !== u.id) this.admin(u);
+      if (!this.accepted(u, r)) this.partyAdmin(u, r);
       await this.visits.audit(tx, u, 'proof.view', r);
       const list = await tx.coBrokeVisitProof.findMany({
         where: { visitId: id, visitRevision: r.revision },
@@ -315,7 +321,7 @@ export class CoBrokingCompletionService {
     const u = await this.actors.current(user.id, user.orgId ?? undefined, 'edit');
     return this.db.$transaction(async (tx) => {
       const r = await this.lock(tx, u, id, false);
-      if (r.acceptedUserId !== u.id) throw new ForbiddenException('Only the accepted partner records the outcome');
+      if (!this.accepted(u, r)) throw new ForbiddenException('Only the accepted partner records the outcome');
       if (r.outcome) {
         if (r.outcome === kind && r.outcomeNote === note) return { state: r.state };
         throw new ConflictException('Outcome exists; ask both firms to resolve corrections with a dispute');

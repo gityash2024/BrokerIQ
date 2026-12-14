@@ -100,3 +100,42 @@ test('Only exact new candidate BrokerIQ processes may start; neighbors unchanged
   a.assertNeighbors([n], [structuredClone(n)]);
   assert.throws(() => a.assertNeighbors([n], [{ ...n, pid: 5 }]));
 });
+
+test('Activation rejects generic smoke without Co-broking and private boundary checks', () => {
+  const at = new Date().toISOString(),
+    dump = 'd'.repeat(64);
+  const ci = { headSha: pin, status: 'completed', conclusion: 'success', url: 'https://github.com/gityash2024/BrokerIQ/actions/runs/1' };
+  const review = { testedCommit: pin, userApprovedAt: at, evidencePath: 'reviewed/screenshots', moduleKey: 'cobroking', platforms: ['web', 'android'] };
+  const backup = { dumpSha256: dump, verifiedAt: at };
+  const live = {
+    result: 'COBROKING_LIVE_MIGRATIONS_PRESERVED',
+    commit: pin,
+    baselineCommit: c.BASELINE,
+    backupDumpSha256: dump,
+    backupVerifiedAt: at,
+    existingRowsPreserved: true,
+    prismaHistoryVerified: true,
+    applicationStarted: false,
+    migrations: c.MIGRATIONS,
+    checks: { coBrokeRows: 0, legacyNetworkLinks: 0 },
+  };
+  const smoke = {
+    result: 'COBROKING_CANDIDATE_SMOKE_PASSED',
+    commit: pin,
+    jobsDisabled: true,
+    oldClientCompatible: true,
+    firmIsolation: true,
+    campaignApproval: true,
+    permissionLifecycle: true,
+    privacyAndFinancialRegression: true,
+    coBrokingApproval: true,
+    acceptedFirmAndPrivateDocumentBoundaries: true,
+    verifiedAt: at,
+  };
+  a.assertReleaseEvidence(pin, ci, smoke, review, backup, live);
+  for (const field of ['coBrokingApproval', 'acceptedFirmAndPrivateDocumentBoundaries', 'campaignApproval']) {
+    const incomplete = { ...smoke };
+    delete incomplete[field];
+    assert.throws(() => a.assertReleaseEvidence(pin, ci, incomplete, review, backup, live));
+  }
+});

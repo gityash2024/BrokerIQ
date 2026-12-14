@@ -37,6 +37,8 @@ function assertReleaseEvidence(pin, ci, smoke, review, backup, live) {
       smoke.oldClientCompatible === true &&
       smoke.firmIsolation === true &&
       smoke.campaignApproval === true &&
+      smoke.coBrokingApproval === true &&
+      smoke.acceptedFirmAndPrivateDocumentBoundaries === true &&
       smoke.permissionLifecycle === true &&
       smoke.privacyAndFinancialRegression === true &&
       Number.isFinite(Date.parse(smoke.verifiedAt)) &&

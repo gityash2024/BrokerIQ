@@ -412,4 +412,31 @@ describe('Co-broking live dispatch, proof and financial boundaries', () => {
       .auth(foreignToken, { type: 'bearer' });
     expect([403, 404]).toContain(denied.status);
   });
+  it('an accepted third-firm Admin can read own capture but cannot download either party’s private documents', async () => {
+    const org = await db.organization.findUniqueOrThrow({ where: { id: foreign.orgId! } });
+    await net.invite(owner, networkId, org.slug);
+    await net.membership(foreign, networkId, 'accept');
+    await duty(foreign);
+    const f = await ready();
+    await dispatch.advance(f.visit.id);
+    const offer = await db.coBrokeVisitOffer.findFirstOrThrow({ where: { visitId: f.visit.id, userId: foreign.id, state: 'OFFERED' } });
+    await dispatch.accept(foreign, offer.id, 'accept');
+    const mine = await doc(f.visit.id, foreign);
+    expect((await completion.readDocument(foreign, f.visit.id, mine.id)).body.length).toBeGreaterThan(0);
+    const privateDoc = await doc(f.visit.id, owner, 'PAYMENT_PROOF');
+    await expect(completion.documents(foreign, f.visit.id)).rejects.toThrow();
+    await expect(completion.ledger(foreign, f.visit.id)).rejects.toThrow();
+    await expect(completion.readDocument(foreign, f.visit.id, privateDoc.id)).rejects.toThrow();
+  });
+  it('moving an accepted Agent to another approved firm revokes the old visit’s private contact/proof context', async () => {
+    const f = await accepted();
+    const moved = { ...agent, orgId: foreign.orgId! };
+    try {
+      await db.user.update({ where: { id: agent.id }, data: { organizationId: foreign.orgId! } });
+      await expect(completion.contacts(moved, f.visit.id)).rejects.toThrow();
+      await expect(completion.challenge(moved, f.visit.id, 'moved-firm-session')).rejects.toThrow();
+    } finally {
+      await db.user.update({ where: { id: agent.id }, data: { organizationId: agent.orgId! } });
+    }
+  });
 });
