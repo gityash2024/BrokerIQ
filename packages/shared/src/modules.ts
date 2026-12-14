@@ -237,7 +237,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     ['/public', '/brokers', '/enquiries', '/requirements', '/services', '/community', '/trust', '/rentals', '/referrals', '/growth', '/kyc'],
   ),
   future('campaigns', 'Campaigns', ['/broker/campaigns', '/campaigns'], ['/campaigns', '/broker/campaigns'], ['campaign.batch']),
-  future('cobroking', 'Co-broking network', ['/broker/network', '/network'], ['/cobroking']),
+  future('cobroking', 'Co-broking network', ['/broker/network', '/network'], ['/cobroking', '/public/cobroking-options']),
   future('social_autopost', 'Social publishing', ['/social'], ['/social'], ['social.post']),
   future('legacy', 'Other future workflows', [], []),
   ...GROWTH_FEATURES.filter((f) => !['campaigns', 'cobroking', 'social_autopost', SCREEN_CAPTURE_PROTECTION].includes(f.key)).map((f): PlatformModule => ({

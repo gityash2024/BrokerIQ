@@ -420,11 +420,11 @@
       "routes": ["/broker/network", "/network"],
       "api": ["/cobroking"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
+      "implementation": "IN_PROGRESS_NETWORKS_AND_SHORTLISTS_VERIFIED_MASTER_CONTRACT_OPEN",
+      "webRender": "ACTUAL_ROLES_AND_CLIENT_OPTIONS_320_390_1440_VERIFIED",
+      "mobileRender": "FINAL_NATIVE_REVIEW_PENDING",
+      "actionEvidence": ["modules/cobroking.md", "evidence/cobroking/progress.json"],
+      "regressionEvidence": ["evidence/cobroking/progress.json"],
       "releaseReady": false
     },
     {

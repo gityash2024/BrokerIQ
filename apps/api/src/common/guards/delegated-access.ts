@@ -22,6 +22,8 @@ export function delegatedEndpoint(
               : 'edit';
     return { module: 'broker_referrals', actions: ['view', action] };
   }
+  if (/^\/cobroking\/shortlists(?:\/|$)/.test(path))
+    return { module: 'cobroking', actions: ['view', ['GET', 'HEAD'].includes(method) ? 'view' : path.endsWith('/revoke') ? 'edit' : 'create'] };
   if (path === '/broker/referrals') return { module: 'broker_referrals', actions: ['view'] };
   if (
     /^\/broker\/team\/(members\/)?[^/]+$/.test(path) &&

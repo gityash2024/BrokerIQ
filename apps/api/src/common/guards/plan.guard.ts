@@ -37,7 +37,10 @@ export function planActivityModule(method: string, path: string, body?: { kind?:
   if (/^\/(?:broker\/)?video-visits$/.test(clean)) return 'video_visits';
   if (/^\/(?:broker\/)?inspections$/.test(clean)) return 'inspections';
   if (/^\/(?:broker\/)?(?:social|social-posts)(?:\/(?:posts|publish|schedule)|\/[^/]+\/(?:publish|schedule))?$/.test(clean)) return 'social_autopost';
-  if (/^\/cobroking\/(?:requests|networks|dispatches)$/.test(clean) || /^\/cobroking\/.+\/(?:dispatch|broadcast|offer|auto-dispatch|start)$/.test(clean))
+  if (
+    /^\/cobroking\/(?:requests|networks|circles|dispatches|shortlists)$/.test(clean) ||
+    /^\/cobroking\/.+\/(?:dispatch|broadcast|offer|auto-dispatch|start)$/.test(clean)
+  )
     return 'cobroking';
   if (/^\/broker\/campaigns\/[^/]+\/resume$/.test(clean)) return 'campaigns';
   if (/^\/(?:broker\/)?(?:deals|invoices|campaigns)$/.test(clean)) return moduleForPath(clean, 'api');

@@ -234,10 +234,18 @@ export class ModuleGuard implements CanActivate {
       ['GET', 'HEAD'].includes(req.method) &&
       /^\/public\/reports\/download\/[^/]+$/.test(path) &&
       this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
+    // Only the opaque client-options projection/choices are public. The handler
+    // rechecks issuer membership, current grants, approved submissions and expiry.
+    const publicCoOptions =
+      !user &&
+      key === 'cobroking' &&
+      billingPublic &&
+      ((['GET', 'HEAD'].includes(req.method) && /^\/public\/cobroking-options\/[A-Za-z0-9_-]{1,100}$/.test(path)) ||
+        (req.method === 'POST' && /^\/public\/cobroking-options\/[A-Za-z0-9_-]{1,100}\/choices$/.test(path)));
     if (publicReportDownload) await this.modules.assertPath('/broker/reports', 'BROKER_ADMIN');
     await this.modules.assertPath(
       path,
-      agentConnect || publicInvoice || publicReportDownload ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'),
+      agentConnect || publicInvoice || publicReportDownload || publicCoOptions ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'),
     );
     return true;
   }

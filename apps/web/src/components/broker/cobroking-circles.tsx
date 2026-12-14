@@ -32,7 +32,7 @@ function ScopedCircles() {
     [name, setName] = useState(''),
     [creating, setCreating] = useState(false);
   const list = useQuery({
-    queryKey: ['cobroke-circles', owner.scope, owner.epoch],
+    queryKey: ['cobroke-circles', owner.scope, owner.revision],
     queryFn: () => api<CoBrokeCircle[]>('/cobroking/circles', { ownerContext: owner }),
   });
   const mutate = useApiMutation(

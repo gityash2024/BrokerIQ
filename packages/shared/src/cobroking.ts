@@ -42,3 +42,31 @@ export interface CoBrokeListingOption {
 }
 export const coBrokePriceLabel = (price: number, purpose: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price) + (purpose === 'RENT' ? '/month' : '');
+
+export interface CoBrokeClientOption {
+  key: string;
+  selected: boolean;
+  propertyCode: string;
+  purpose: string;
+  propertyType: string;
+  price: number;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  builtUpArea: number | null;
+  furnishing: string | null;
+  locality: string;
+}
+export interface CoBrokeClientOptions {
+  title: string;
+  expiresAt: string;
+  revision: string;
+  items: CoBrokeClientOption[];
+}
+export interface CoBrokeShortlistView {
+  id: string;
+  title: string;
+  url: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  updatedAt: string;
+}

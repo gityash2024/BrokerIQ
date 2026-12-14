@@ -2553,39 +2553,39 @@ enum RecipientStatus {
 
 /// Broadcast to a segment of the firm's own leads, through the firm's own WhatsApp number (cost is the firm's) and/or email.
 model Campaign {
-  id               String          @id @default(cuid())
-  organizationId   String
-  createdById      String?
-  name             String
-  channel          CampaignChannel @default(WHATSAPP)
+  id                String          @id @default(cuid())
+  organizationId    String
+  createdById       String?
+  name              String
+  channel           CampaignChannel @default(WHATSAPP)
   /// { stages?, sources?, tags?, temperatures?, bedrooms?, localityIds?, minBudget?, maxBudget?, activeWithinDays? }
-  segment          Json
-  templateName     String?
-  templateLanguage String?
-  clientLinkId     String?
-  approvedById     String?
-  approvedAt       DateTime?
-  audienceOwnerId  String?
-  recipientLimit   Int             @default(5000)
+  segment           Json
+  templateName      String?
+  templateLanguage  String?
+  clientLinkId      String?
+  approvedById      String?
+  approvedAt        DateTime?
+  audienceOwnerId   String?
+  recipientLimit    Int             @default(5000)
   paidBudgetPaise   Int?
   paidUnitPaise     Int?
   paidReservedPaise Int             @default(0)
   /// Template body params; "{name}" is replaced with the lead's first name
-  params           String[]
-  emailSubject     String?
-  emailBody        String?
-  status           CampaignStatus  @default(DRAFT)
-  startedAt        DateTime?
-  scheduledAt      DateTime?
-  pausedAt         DateTime?
-  pauseReason      String?
-  finishedAt       DateTime?
-  total            Int             @default(0)
-  sent             Int             @default(0)
-  failed           Int             @default(0)
-  skipped          Int             @default(0)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  params            String[]
+  emailSubject      String?
+  emailBody         String?
+  status            CampaignStatus  @default(DRAFT)
+  startedAt         DateTime?
+  scheduledAt       DateTime?
+  pausedAt          DateTime?
+  pauseReason       String?
+  finishedAt        DateTime?
+  total             Int             @default(0)
+  sent              Int             @default(0)
+  failed            Int             @default(0)
+  skipped           Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   recipients   CampaignRecipient[]
@@ -3545,6 +3545,7 @@ model InventoryClientLinkItem {
 
 /// Independent opt-in circles; joining BrokerIQ never grants membership.
 model CoBrokeNetwork {
+  shortlists  CoBrokeShortlist[]
   id          String              @id @default(cuid())
   ownerOrgId  String
   name        String
@@ -3595,4 +3596,38 @@ model CoBrokeSubmission {
 
   @@unique([networkId, listingId])
   @@index([networkId, status])
+}
+
+/// Separate from public saved homes and private Inventory client links.
+model CoBrokeShortlist {
+  requestKey     String
+  fingerprint    String
+  id             String                 @id
+  networkId      String
+  organizationId String
+  createdById    String
+  leadId         String
+  title          String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  network        CoBrokeNetwork         @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  items          CoBrokeShortlistItem[]
+
+  @@unique([organizationId, requestKey])
+  @@index([organizationId, createdAt])
+  @@index([networkId])
+}
+
+model CoBrokeShortlistItem {
+  id          String           @id @default(cuid())
+  shortlistId String
+  listingId   String
+  position    Int
+  selected    Boolean          @default(false)
+  shortlist   CoBrokeShortlist @relation(fields: [shortlistId], references: [id], onDelete: Cascade)
+
+  @@unique([shortlistId, listingId])
+  @@index([listingId])
 }

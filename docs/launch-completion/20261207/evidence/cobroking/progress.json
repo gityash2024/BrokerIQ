@@ -1,10 +1,133 @@
 {
   "status": "IN_PROGRESS_NOT_DEPLOYED",
-  "production": "Marketplace Build143 unchanged",
-  "implemented": ["Withdrawn-origin and inactive-firm boundaries", "Assigned-Agent lead scope and incoming lead identity masking", "Atomic request/accept with transactional once-only audit", "Independent opt-in approved networks and submission review", "Masked private network discovery", "Revoke/freeze and current contact access checks", "Web/native staged layouts"],
-  "verification": {"isolatedApiTests": 10, "webActualRoles": ["BROKER_ADMIN", "BROKER_AGENT"], "webWidths": [320,390,1440], "webOverflow": false, "typechecks": ["api", "web", "mobile"], "lintErrors": 0, "nativeFinalReview": "incomplete; do not claim passed"},
-  "remainingMasterContract": ["Shortlists/client options", "Timed assisted/full-auto dispatch and acceptance", "Camera/liveness/GPS/client OTP proof and audited exceptions", "Outcome/commission/owner confirmation/disputes", "Audited manual payout ledger and overdue escalation", "Final native/CI/regression and UI approval"],
+  "production": "Campaigns v2.3.103 Build144 /6e2603c2699d82c50d86ebe5fb5599896c645b03 verified; Co-broking not deployed",
+  "implemented": [
+    "Withdrawn-origin and inactive-firm boundaries",
+    "Assigned-Agent lead scope and incoming lead identity masking",
+    "Atomic request/accept with transactional once-only audit",
+    "Independent opt-in approved networks and submission review",
+    "Masked private network discovery",
+    "Revoke/freeze and current contact access checks",
+    "Web/native staged layouts",
+    "Independent approved-network client options/shortlists",
+    "Current creator/firm/lead permissions and assignment rechecked on public reads",
+    "Idempotent creation, audited choices, concurrent editor protection, expiry and revoke",
+    "Client Web options with current masked facts only; existing Inventory/saved-home links retained",
+    "Scoped creation plan gate and explicit Sub-Broker grants without automatic account changes"
+  ],
+  "verification": {
+    "coBrokingApiTests": 21,
+    "combinedCoBrokingCampaignAndInventoryLinkTests": 46,
+    "sharedTests": 260,
+    "publicAndExistingFinancialGuardTests": 56,
+    "typechecks": ["api", "web", "mobile"],
+    "webActualRoles": {
+      "results": [
+        {
+          "role": "BROKER_ADMIN",
+          "width": 320,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        },
+        {
+          "role": "BROKER_ADMIN",
+          "width": 390,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        },
+        {
+          "role": "BROKER_ADMIN",
+          "width": 1440,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        },
+        {
+          "role": "BROKER_AGENT",
+          "width": 320,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        },
+        {
+          "role": "BROKER_AGENT",
+          "width": 390,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        },
+        {
+          "role": "BROKER_AGENT",
+          "width": 1440,
+          "noOverflow": true,
+          "maskedProjection": true,
+          "roleScopedActions": true,
+          "pageErrors": []
+        }
+      ],
+      "isolatedOnly": true,
+      "externalProvidersBlocked": true
+    },
+    "actualClientOptions": {
+      "result": "COBROKING_CLIENT_OPTIONS_ACTUAL_BROWSER_PASSED",
+      "checks": [
+        {
+          "width": 1440,
+          "noOverflow": true,
+          "choiceSaved": true,
+          "privateFactsAbsent": true
+        },
+        {
+          "width": 390,
+          "noOverflow": true,
+          "choiceSaved": true,
+          "privateFactsAbsent": true
+        },
+        {
+          "width": 320,
+          "noOverflow": true,
+          "choiceSaved": true,
+          "privateFactsAbsent": true
+        }
+      ],
+      "staleChoicesRefreshWithoutSilentOverwrite": true,
+      "noProviderSend": true,
+      "jobsDisabled": true,
+      "developmentHtmlNoCache": true,
+      "apiStrictNoStore": true,
+      "productionHtmlHeaderGate": "pending final production build",
+      "pageErrors": [],
+      "at": "2026-12-14T06:29:44.682Z"
+    },
+    "lintErrors": 0,
+    "nativeFinalReview": "incomplete; no final native acceptance or signed Co-broking APK claimed",
+    "productionHtmlHeaderCheck": "API no-store verified; new Web production build/header gate remains pending"
+  },
+  "remainingMasterContract": [
+    "Timed assisted/full-auto dispatch and atomic acceptance",
+    "Live camera/liveness/GPS/client OTP proof and audited failure exceptions",
+    "Outcome, commission snapshot, owner confirmation, issues/documents/dispute holds",
+    "Audited manual payout proof ledger and overdue escalation",
+    "Native internal shortlist actions and final complete Web/native UI review",
+    "Exact-pin CI/signed upgrade/migration preservation/regression before any Co-broking deployment"
+  ],
   "externalDelivery": "blocked in isolated QA",
   "uiApproved": false,
-  "deployed": false
+  "deployed": false,
+  "base": "Verified Campaigns144 source; original isolated checkpoint cherry-picked with both shared exports retained",
+  "retainedFailures": [
+    "Initial new shortlist fixture reused an org-unique phone; distinct fixture phones now used",
+    "New public endpoint initially matched the Legacy policy; exact Co-broking route and annotated projection exception now have regression coverage",
+    "Development HTML uses Next no-cache; API strict no-store passes; production Web header gate remains open",
+    "Browser stale-editor harness initially matched Next route announcer alert as well as the real warning; selector scoped; real client stale-choice recovery passed",
+    "Co-broking Web account context updated to current revision API on rebase; mobile retains its existing epoch context"
+  ],
+  "recordedAt": "2026-12-14T06:33:05.891916+00:00"
 }
