@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, MapPin, ShieldCheck, RefreshCw } from 'lucide-react';
 import { coBrokePriceLabel, formatUiDate, readableValue, type CoBrokeClientOptions } from '@brokeriq/shared';
 import { API_URL } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 const API = API_URL;
 export function CoBrokeClientOptionsPage({ token }: { token: string }) {
   const [data, setData] = useState<CoBrokeClientOptions | null>(null),
@@ -84,9 +85,9 @@ export function CoBrokeClientOptionsPage({ token }: { token: string }) {
             <h1 className="mt-1 text-2xl font-semibold">Your property options</h1>
             <p className="mt-2 text-sm text-muted">Choose the properties you would like to discuss with your broker.</p>
           </div>
-          <button type="button" className="btn-secondary" onClick={() => void refresh()} disabled={loading || busy}>
+          <Button type="button" variant="secondary" onClick={() => void refresh()} disabled={loading || busy}>
             <RefreshCw className="size-4" /> Refresh
-          </button>
+          </Button>
         </header>
         {loading && <p role="status">Loading current options…</p>}
         {error && (
@@ -151,10 +152,10 @@ export function CoBrokeClientOptionsPage({ token }: { token: string }) {
             <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-4 py-3 shadow-sm">
               <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
                 <span className="text-sm font-medium">{selected.length} selected</span>
-                <button type="button" className="btn-primary" disabled={busy || loading} onClick={() => void save()}>
+                <Button type="button" disabled={busy || loading} onClick={() => void save()}>
                   <Check className="size-4" />
                   {busy ? 'Saving…' : 'Save choices'}
-                </button>
+                </Button>
               </div>
             </footer>
           </>
