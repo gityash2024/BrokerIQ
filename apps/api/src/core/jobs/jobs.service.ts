@@ -13,7 +13,7 @@ export type JobHandler = (payload: any, job: Job) => Promise<void>;
 /** Financial receipts, imports, capture, lead ingestion and existing visit work are excluded. */
 export function planLimitedJobModule(type: string): string | null {
   if (type === 'campaign.batch') return 'campaigns';
-  if (type === 'social.post') return 'social_autopost';
+  if (type === 'social.post' || type === 'social.publish') return 'social_autopost';
   if (/^cobroking\.(?:dispatch|broadcast|offer)(?:\.|$)/.test(type)) return 'cobroking';
   return null;
 }
@@ -74,13 +74,23 @@ export class JobsService implements OnModuleDestroy {
       if (!campaign || !['RUNNING', 'SCHEDULED'].includes(campaign.status)) return;
       orgId = campaign.organizationId;
     } else if (module === 'social_autopost') {
-      if (typeof payload.listingId !== 'string') throw new Error('Social publishing requires an existing listing');
-      const listing = await this.prisma.listing.findFirst({
-        where: { id: payload.listingId, deletedAt: null, status: 'ACTIVE' },
-        select: { organizationId: true },
-      });
-      if (!listing) return;
-      orgId = listing.organizationId;
+      if (job.type === 'social.publish') {
+        if (typeof payload.publicationId !== 'string') throw new Error('Social publishing requires an existing publication');
+        const publication = await this.prisma.socialPublication.findUnique({
+          where: { id: payload.publicationId },
+          select: { organizationId: true, status: true },
+        });
+        if (!publication || publication.status !== 'QUEUED') return;
+        orgId = publication.organizationId;
+      } else {
+        if (typeof payload.listingId !== 'string') throw new Error('Social publishing requires an existing listing');
+        const listing = await this.prisma.listing.findFirst({
+          where: { id: payload.listingId, deletedAt: null, status: 'ACTIVE' },
+          select: { organizationId: true },
+        });
+        if (!listing) return;
+        orgId = listing.organizationId;
+      }
     } else {
       if (typeof payload.requestId !== 'string') throw new Error('Co-broking dispatch requires an existing scoped request');
       const request = await this.prisma.coBrokeRequest.findUnique({ where: { id: payload.requestId }, select: { ownerOrgId: true } });

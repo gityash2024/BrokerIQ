@@ -39,7 +39,7 @@ export function normalizeNativeIntent(value: string): string {
     if (/^\/user\/search(?:\?|$)/.test(path)) return path.replace('/user/search', '/(user)/search');
     if (path === '/broker' || path === '/broker/') return '/(broker)/dashboard';
     // Canonicalize known workspace URLs; NativeModuleGate checks the current runtime policy and role.
-    if (/^\/broker\/(?:analytics|reports|billing|invite-brokers)(?:\?|$)/.test(path)) return path.replace('/broker/', '/');
+    if (/^\/broker\/(?:analytics|reports|billing|social|invite-brokers)(?:\?|$)/.test(path)) return path.replace('/broker/', '/');
     if (
       /^\/broker(?:\?|$)/.test(path) ||
       /^\/broker\/(?:leads|inventory|inbox|kyc|settings|publications|team|listings|imports|follow-ups|visits|pipeline|deals|invoices|analytics|reports|billing|activity|performance)(?:\/|\?|$)/.test(
@@ -100,6 +100,7 @@ export function normalizeNativeIntent(value: string): string {
       'invite-brokers',
       'reports',
       'billing',
+      'social',
       'flatmates',
       'my-rent',
     ]);
@@ -137,7 +138,7 @@ export function notificationDestination(
   const suffix = query ? '?' + query : '';
   const match = (pattern: string) => base.match(new RegExp(pattern))?.[1];
   const known =
-    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
+    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|social|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
       base,
     );
   if (!known) return null;

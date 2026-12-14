@@ -3802,3 +3802,113 @@ model CoBrokeVisitDocument {
 
   @@index([visitId, createdAt])
 }
+
+/// Organization-bound Metricool brand discovered from the firm's own current credentials.
+model SocialBrand {
+  provider       String              @default("metricool")
+  id             String              @id @default(cuid())
+  organizationId String
+  externalId     String
+  accountId      String
+  credentialHash String
+  name           String
+  networks       String[]
+  enabled        Boolean             @default(true)
+  revision       Int                 @default(1)
+  verifiedAt     DateTime            @default(now())
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  grants         SocialBrandGrant[]
+  publications   SocialPublication[]
+
+  @@unique([organizationId, provider, accountId, externalId])
+  @@index([organizationId, enabled])
+}
+
+model SocialBrandGrant {
+  id             String      @id @default(cuid())
+  organizationId String
+  brandId        String
+  userId         String
+  networks       String[]
+  canApprove     Boolean     @default(false)
+  canPublish     Boolean     @default(false)
+  enabled        Boolean     @default(true)
+  updatedAt      DateTime    @updatedAt
+  brand          SocialBrand @relation(fields: [brandId], references: [id], onDelete: Restrict)
+
+  @@unique([brandId, userId])
+  @@index([organizationId, userId])
+}
+
+/// Local drafts and approval revisions remain separate from legacy Meta SocialPost history.
+model SocialPublication {
+  id               String                 @id @default(cuid())
+  organizationId   String
+  brandId          String
+  listingId        String
+  createdById      String
+  clientMutationId String
+  mutationHash     String
+  title            String
+  text             String
+  networks         String[]
+  mediaIds         String[]
+  mediaSnapshot    Json
+  sourceHash       String
+  brandRevision    Int
+  revision         Int                    @default(1)
+  status           String                 @default("DRAFT")
+  scheduledAt      DateTime?
+  timezone         String                 @default("Asia/Kolkata")
+  approvedById     String?
+  approvedAt       DateTime?
+  approvedHash     String?
+  publishedById    String?
+  remoteId         String?
+  providerUuid     String                 @unique @default(uuid())
+  providerStatuses Json?
+  lastError        String?
+  submittedAt      DateTime?
+  dispatchedAt     DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  brand            SocialBrand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  attempts         SocialPublishAttempt[]
+
+  @@unique([organizationId, createdById, clientMutationId])
+  @@index([organizationId, status, scheduledAt])
+  @@index([organizationId, createdById, updatedAt])
+}
+
+model SocialPublishAttempt {
+  id            String            @id @default(cuid())
+  publicationId String
+  revision      Int
+  operation     String
+  state         String            @default("STARTED")
+  requestHash   String
+  remoteId      String?
+  error         String?
+  createdAt     DateTime          @default(now())
+  completedAt   DateTime?
+  publication   SocialPublication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+
+  @@index([publicationId, revision, createdAt])
+}
+
+model SocialAuthorization {
+  returnTo          String    @default("web")
+  id                String    @id
+  actorId           String
+  organizationId    String
+  sessionId         String
+  sessionVersion    Int
+  verifierEnc       String
+  clientFingerprint String
+  expiresAt         DateTime
+  consumedAt        DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([expiresAt])
+}

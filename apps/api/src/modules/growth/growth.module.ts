@@ -1,3 +1,11 @@
+import { SocialProviderService } from './social-provider.service';
+import { BufferConnectionService } from './buffer-connection.service';
+import { SocialConnectionController } from './social-connection.controller';
+import { SocialPublishingController } from './social-publishing.controller';
+import { SocialPublishingService } from './social-publishing.service';
+import { SocialActorService } from './social-actor.service';
+import { SocialSourceService } from './social-source.service';
+import { MetricoolProviderService } from './metricool-provider.service';
 import { OwnersModule } from '../owners/owners.module';
 import { Module } from '@nestjs/common';
 import { ListingsModule } from '../listings/listings.module';
@@ -12,7 +20,18 @@ import { OwnerReportService } from './owner-report.service';
 /** Broker growth tools (v4): visiting card, photo branding settings, social auto-post, comparison PDF, reports, owner reports. */
 @Module({
   imports: [ListingsModule, MediaModule, OwnersModule],
-  controllers: [GrowthController, CardController],
-  providers: [SocialService, ComparisonService, ReportsService, OwnerReportService],
+  controllers: [SocialConnectionController, SocialPublishingController, GrowthController, CardController],
+  providers: [
+    SocialProviderService,
+    BufferConnectionService,
+    SocialPublishingService,
+    SocialActorService,
+    SocialSourceService,
+    MetricoolProviderService,
+    SocialService,
+    ComparisonService,
+    ReportsService,
+    OwnerReportService,
+  ],
 })
 export class GrowthModule {}

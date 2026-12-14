@@ -108,6 +108,21 @@ export function IntegrationCard({
   const remove = useApiMutation(() => del(`${apiBase}/${def.key}`), { success: 'Credentials हटाए गए', invalidate });
   const missing = def.fields.filter((f) => f.required && !f.setupOptional && !String(values[f.key] ?? '').trim()).map((f) => f.label);
 
+  if (def.key === 'buffer')
+    return (
+      <section className="rounded-2xl border border-line bg-surface p-5">
+        <div className="flex flex-wrap justify-between gap-2">
+          <h3 className="font-semibold">Social publishing connection</h3>
+          <StatusPill view={view} />
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          Connect your firm’s Buffer account from Social publishing. Your social passwords and tokens stay out of this form.
+        </p>
+        <Button className="mt-4" variant="secondary" href="/broker/social" disabled={readOnly || apiBase.startsWith('/admin')}>
+          Open Social publishing
+        </Button>
+      </section>
+    );
   return (
     <div id={def.key} className={cn('card overflow-hidden transition', open && 'ring-2 ring-brand-500/20')}>
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-4 p-4 text-left sm:p-5">

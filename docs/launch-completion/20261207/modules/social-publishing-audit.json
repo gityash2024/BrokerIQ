@@ -1,6 +1,6 @@
 {
-  "status": "IMPLEMENTATION_STARTED_IN_SEPARATE_WORKTREE_NOT_DEPLOYED",
-  "nextModule": "Social Publishing / Metricool",
+  "status": "BUFFER_FREE_IMPLEMENTED_REVIEW_PENDING_NOT_DEPLOYED",
+  "nextModule": "Social Publishing — Buffer Free",
   "after": "Verified and activated approved Co-broking release",
   "existingFlowsToPreserve": [
     "Firm photo branding",
@@ -9,11 +9,6 @@
     "Current integration Settings and feature controls",
     "Existing jobs and socialPost platform uniqueness"
   ],
-  "found": {
-    "provider": "Existing Meta Graph adapter only; no Metricool integration registry entry or scoped brand adapter found",
-    "surface": "Growth/Photo branding toggles and listing actions; no dedicated Social composer/calendar found",
-    "authorization": "Existing Broker Admin social listing action; draft/delegated brand/channel scope must be added explicitly"
-  },
   "masterRequirements": [
     "Firm-owned API-enabled brand scopes",
     "Media draft and preview",
@@ -24,29 +19,46 @@
     "Agents default to draft approval without broader role grants"
   ],
   "implementationStarted": true,
-  "providerCalls": false,
   "externalPublication": false,
   "uiApprovalRequiredBeforeDeployment": true,
   "branch": "codex/social-publishing-20261214",
-  "checkpointCommit": "e83044a6",
   "worktree": "/Users/yashjangid/.codex/worktrees/social-publishing/BrokerIQ",
   "implemented": [
-    "Firm-owned Metricool registry/setup fields with encrypted secret metadata",
-    "Organization-only credential resolution without platform fallback",
-    "Read-only fixed-origin brand discovery with bounded response/timeout, redirect rejection and minimal safe metadata",
-    "Provider credential failures do not invalidate BrokerIQ login sessions"
+    "Additive firm/provider/channel scope and encrypted OAuth PKCE connection",
+    "Web/native composer, source search, media previews, approval revisions, calendar and team grants",
+    "Current authority/source/plan checks at dispatch boundary",
+    "Persisted duplicate prevention and uncertain-outcome reconciliation",
+    "Buffer Free documented adapter; legacy Meta/Metricool retained"
   ],
   "verified": {
-    "sharedTests": 262,
-    "adapterAndSettingsTests": 21,
-    "apiTypecheck": true,
-    "scopedLint": "passed; existing Settings source warnings retained"
+    "sharedTests": 267,
+    "mobileTests": 458,
+    "webStorageTests": 26,
+    "api": "Latest provider/settings/OAuth/lifecycle run in private social-final-tests.log",
+    "responsiveWidths": [1440, 390, 320],
+    "horizontalOverflow": false,
+    "browserComposerAndApproval": true,
+    "fullPinnedCI": "pending",
+    "apiTests": 55
   },
   "remaining": [
-    "Authorized connection controller and verified firm-brand mapping",
-    "Local drafts/media previews and current brand/channel delegation",
-    "Admin approvals/calendar and idempotent scheduled jobs/status/retry/cancel",
-    "Actual Web/native screenshots and separate user UI approval",
-    "Full release CI/signed APK/regression/deployment after module completion"
-  ]
+    "Real account consent and selected-channel connection verification",
+    "Controlled real provider media/publish/status/cancel acceptance",
+    "Final localization/accessibility audit",
+    "User UI review of actual Web/native screenshots",
+    "Pinned CI, signed release/upgrade and deployment/landing after all gates pass"
+  ],
+  "providerChoice": "Buffer Free; optional Metricool retained",
+  "selectedChannels": ["Facebook Page", "Instagram Professional", "LinkedIn"],
+  "realProviderAcceptance": false,
+  "uiApproval": false,
+  "signedApkVerification": false,
+  "productionChanged": false,
+  "directPublishingApiCalls": false,
+  "providerAccountUiConfigured": true,
+  "baselineFound": {
+    "provider": "Existing Meta Graph adapter only; no Metricool integration registry entry or scoped brand adapter found",
+    "surface": "Growth/Photo branding toggles and listing actions; no dedicated Social composer/calendar found",
+    "authorization": "Existing Broker Admin social listing action; draft/delegated brand/channel scope must be added explicitly"
+  }
 }

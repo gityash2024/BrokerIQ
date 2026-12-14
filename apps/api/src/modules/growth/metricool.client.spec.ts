@@ -7,7 +7,7 @@ const transport = (response: Response) => jest.fn<ReturnType<typeof fetch>, Para
 describe('Read-only firm Metricool brand discovery', () => {
   it('uses only a fixed HTTPS origin, header secret and current account ID; returns minimal brand metadata', async () => {
     const http = transport(new Response(JSON.stringify([{ id: 91, label: 'QA firm', hash: 'private-provider-metadata', ownerUsername: 'private-owner' }])));
-    await expect(discoverMetricoolBrands(credentials, http)).resolves.toEqual([{ externalId: '91', name: 'QA firm' }]);
+    await expect(discoverMetricoolBrands(credentials, http)).resolves.toEqual([{ externalId: '91', name: 'QA firm', networks: [] }]);
     const [url, options] = http.mock.calls[0];
     expect(String(url)).toBe('https://app.metricool.com/api/admin/simpleProfiles?userId=123');
     expect(String(url)).not.toContain(credentials.apiToken);

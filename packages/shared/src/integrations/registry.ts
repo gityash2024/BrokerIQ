@@ -540,6 +540,43 @@ export const INTEGRATIONS: IntegrationDef[] = [
     testable: true,
   },
   {
+    key: 'buffer_oauth',
+    name: 'Social publishing OAuth client',
+    category: 'messaging',
+    scope: 'platform',
+    description: 'BrokerIQ के लिए Buffer OAuth app. हर firm अपने social channels को अलग consent से connect करती है।',
+    freeTier: 'Buffer Free में API, 3 channels और 10 queued posts/channel; provider limits लागू हैं। कोई automatic paid upgrade नहीं।',
+    docsUrl: 'https://developers.buffer.com/guides/building-apps.html',
+    steps: [
+      'Buffer Free account → Settings → API → App Clients में BrokerIQ private client बनाएँ।',
+      'Scopes: account:read, posts:read, posts:write, assets:read, assets:write, offline_access.',
+      'Redirect URL: API public origin के बाद /api/webhooks/social/buffer/callback रखें। HTTPS आवश्यक है।',
+      'Client ID और secret यहाँ सुरक्षित save करें। Firm Admin Social publishing में Connect से अपना account authorize करेगा।',
+    ],
+    fields: [
+      { key: 'clientId', label: 'OAuth client ID', type: 'text', required: true },
+      { key: 'clientSecret', label: 'OAuth client secret', type: 'password', secret: true, required: true },
+    ],
+    usedFor: ['Free social publishing connection'],
+    testable: false,
+  },
+  {
+    key: 'buffer',
+    name: 'Social publishing connection',
+    category: 'messaging',
+    scope: 'organization',
+    description: 'Social publishing में Connect से अपनी firm का Buffer account और organization चुनें।',
+    freeTier: 'Free account: अधिकतम 3 channels, 10 scheduled posts/channel. Quotas या provider requirements होने पर publishing pause होगी।',
+    docsUrl: 'https://buffer.com/pricing',
+    steps: [
+      'BrokerIQ → Social publishing खोलें। Connect account से authorize करें और अपनी organization चुनें।',
+      'Social passwords या tokens chat में न भेजें। Approved posts ही provider को भेजे जाएँगे।',
+    ],
+    fields: [],
+    usedFor: ['Firm-owned social channels'],
+    testable: false,
+  },
+  {
     key: 'metricool',
     name: 'Metricool — firm social publishing',
     category: 'messaging',
@@ -753,6 +790,7 @@ export function getIntegration(key: string): IntegrationDef | undefined {
 }
 
 export function settingsPathFor(def: Pick<IntegrationDef, 'key' | 'scope'>): string {
+  if (def.key === 'buffer') return '/broker/social';
   return def.scope === 'platform' ? `/admin/settings/integrations?key=${def.key}` : `/broker/connectors?key=${def.key}`;
 }
 

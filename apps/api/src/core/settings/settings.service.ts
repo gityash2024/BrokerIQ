@@ -176,6 +176,16 @@ export class SettingsService {
 
   /** Decrypted values for the integration in its own scope (or null when not configured / disabled). */
   async resolve(key: string, orgId?: string | null): Promise<IntegrationValues | null> {
+    if (key === 'buffer') {
+      if (!orgId) return null;
+      const row = await this.prisma.orgSetting.findUnique({ where: { organizationId_key: { organizationId: orgId, key: 'social.buffer.connection' } } });
+      try {
+        const value = JSON.parse(this.crypto.decrypt(String((row?.value as { enc?: string })?.enc ?? '')));
+        return value.enabled === true && typeof value.organizationId === 'string' && value.organizationId ? { organizationId: value.organizationId } : null;
+      } catch {
+        return null;
+      }
+    }
     if (key === 'textbee' || key === 'gmail' || key === 'metricool') return orgId ? this.resolveOrganizationOnly(key, orgId) : null;
     const def = this.defOrThrow(key);
     const { stored } = await this.loadStored(key, orgId);
@@ -243,7 +253,8 @@ export class SettingsService {
       key,
       enabled: stored?.enabled ?? true,
       configured: !!resolved,
-      source: stored && this.isComplete(def, this.withDefaults(def, values)) ? 'database' : resolved ? 'env' : 'none',
+      source:
+        key === 'buffer' && resolved ? 'database' : stored && this.isComplete(def, this.withDefaults(def, values)) ? 'database' : resolved ? 'env' : 'none',
       fields,
       lastTestedAt: meta?.lastTestedAt ?? null,
       lastTestOk: meta?.lastTestOk ?? null,
@@ -253,6 +264,7 @@ export class SettingsService {
   }
 
   async save(key: string, input: { enabled?: boolean; fields: Record<string, unknown> }, opts: { orgId?: string | null; userId?: string }) {
+    if (key === 'buffer') throw new BadRequestException('Manage this account through Social publishing → Connect account.');
     const def = this.defOrThrow(key);
     if (opts.orgId != null && def.scope !== 'organization')
       throw new BadRequestException('Platform credentials cannot be changed through a firm settings scope.');
@@ -312,6 +324,7 @@ export class SettingsService {
   }
 
   async remove(key: string, orgId?: string | null) {
+    if (key === 'buffer') throw new BadRequestException('Disconnect this account through Social publishing.');
     const def = this.defOrThrow(key);
     if (orgId != null && def.scope !== 'organization') throw new BadRequestException('Platform credentials cannot be removed through a firm settings scope.');
     if (def.scope === 'organization' && orgId) {

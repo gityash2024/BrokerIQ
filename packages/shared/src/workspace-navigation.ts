@@ -126,6 +126,11 @@ export function brokerWorkspaceGroups(policies: ModulePolicies | undefined, role
     label: 'Campaigns',
     links: [{ label: 'Campaigns', href: '/broker/campaigns', nativeHref: '/campaigns', module: 'campaigns' }],
   });
+  groups.push({
+    key: 'social',
+    label: 'Social publishing',
+    links: [{ label: 'Social publishing', href: '/broker/social', nativeHref: '/social', module: 'social_autopost' }],
+  });
   // Billing remains an Admin workflow and retains its native destination in free mode.
   if (role === 'BROKER_ADMIN')
     groups.push({

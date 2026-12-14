@@ -81,6 +81,7 @@ jobs:
             test/inventory-media-access-client.e2e-spec.ts test/inventory-partial-save.e2e-spec.ts \
             test/inventory-client-links.e2e-spec.ts \
             test/campaign-lifecycle.e2e-spec.ts \
+            test/social-publishing.e2e-spec.ts test/social-buffer-connection.e2e-spec.ts \
             test/cobroking-integrity.e2e-spec.ts test/cobroking-shortlists.e2e-spec.ts \
             test/cobroking-visits.e2e-spec.ts test/cobroking-workflow.e2e-spec.ts \
             test/notification-images.e2e-spec.ts test/owners-leases.e2e-spec.ts
