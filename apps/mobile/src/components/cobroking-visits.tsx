@@ -20,7 +20,7 @@ import { api, captureAccountContext, assertAccountContext } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useApiMutation, useDebounced } from '@/lib/hooks';
 import { DateTimeField } from './date-time-field';
-import { Badge, Button, Card, Empty, ErrorView, Input, Loader, Row, Sheet, Txt } from '@/ui';
+import { Badge, Button, Card, Empty, ErrorView, Input, Loader, Row, Segmented, Sheet, Txt } from '@/ui';
 const visitTime = (value: string) =>
   formatUiDateTime(new Date(value), { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const money = (p: number) => '₹' + (p / 100).toLocaleString('en-IN');
@@ -711,15 +711,15 @@ function NativeVisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
             </Txt>
           </View>
         </Row>
-        <Row wrap>
-          {[
-            ['terms', 'Terms'],
-            ['proof', 'Proof'],
-            ['settlement', 'Payout'],
-          ].map(([k, l]) => (
-            <Button key={k} title={l} size="sm" variant={tab === k ? 'primary' : 'secondary'} onPress={() => setTab(k)} />
-          ))}
-        </Row>
+        <Segmented
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'terms', label: 'Terms' },
+            { value: 'proof', label: 'Proof' },
+            { value: 'settlement', label: 'Payout' },
+          ]}
+        />
       </Card>
       {tab === 'terms' && (
         <Card style={{ padding: 14, gap: 10 }}>
@@ -754,7 +754,7 @@ function NativeVisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
               {!!contacts && <Txt translate={false}>{contacts}</Txt>}
             </>
           )}
-          {admin && (
+          {admin && !['CANCELLED', 'CLEARED', 'PAID', 'DISPUTED'].includes(v.state) && (
             <>
               <Input label="Updated payout (₹)" value={newAmount} onChangeText={setAmount} keyboardType="decimal-pad" />
               <Choose
@@ -771,7 +771,7 @@ function NativeVisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
                 title="Propose revised terms"
                 size="sm"
                 variant="secondary"
-                disabled={newAmount === ''}
+                disabled={newAmount === '' || !['DRAFT', 'READY', 'OFFERED', 'ESCALATED'].includes(v.state)}
                 onPress={() =>
                   post('/terms', {
                     expectedRevision: v.revision,
@@ -788,7 +788,7 @@ function NativeVisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
                 <Button
                   title="Reschedule"
                   size="sm"
-                  disabled={!when}
+                  disabled={!when || !['DRAFT', 'READY', 'OFFERED', 'ACCEPTED', 'ESCALATED'].includes(v.state)}
                   variant="secondary"
                   onPress={() => post('/reschedule', { expectedRevision: v.revision, scheduledAt: when!.toISOString(), priority: v.priority })}
                 />
@@ -805,7 +805,7 @@ function NativeVisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
             <Txt v="small" color="muted">
               Fresh camera, blink/turn guidance, GPS and client OTP. Property firm Admin reviews the evidence; this is not an automated biometric result.
             </Txt>
-            {v.acceptedUserId === user?.id && (
+            {v.acceptedUserId === user?.id && ['ACCEPTED', 'PROOF_PENDING'].includes(v.state) && (
               <>
                 <Button title="Capture live proof & GPS" loading={busy} onPress={() => void liveCapture()} />
                 <Button

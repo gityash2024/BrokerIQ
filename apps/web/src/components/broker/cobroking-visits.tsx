@@ -592,7 +592,7 @@ function VisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
             </Button>
           )}
           {v.acceptedUserId === user?.id && <Contacts id={id} />}
-          {admin && (
+          {admin && !['CANCELLED', 'CLEARED', 'PAID', 'DISPUTED'].includes(v.state) && (
             <details className="border-t border-line pt-3">
               <summary className="cursor-pointer text-sm font-semibold">Change terms, reschedule or cancel</summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -610,7 +610,7 @@ function VisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
                 <Textarea aria-label="New terms" placeholder="Updated terms" value={newTerms} onChange={(e) => setTerms(e.target.value)} />
                 <Button
                   variant="secondary"
-                  disabled={amount === ''}
+                  disabled={amount === '' || !['DRAFT', 'READY', 'OFFERED', 'ESCALATED'].includes(v.state)}
                   loading={mutation.isPending}
                   onClick={() =>
                     post(
@@ -631,7 +631,7 @@ function VisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
                 <Input aria-label="New visit time" type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} />
                 <Button
                   variant="secondary"
-                  disabled={!time}
+                  disabled={!time || !['DRAFT', 'READY', 'OFFERED', 'ACCEPTED', 'ESCALATED'].includes(v.state)}
                   onClick={() =>
                     post(
                       '/reschedule',
@@ -657,7 +657,7 @@ function VisitDetail({ id, onBack }: { id: string; onBack: () => void }) {
       )}
       {section === 'proof' && (
         <div className="space-y-4">
-          {v.acceptedUserId === user?.id && <CameraProof id={id} onChanged={() => void proofs.refetch()} />}
+          {v.acceptedUserId === user?.id && ['ACCEPTED', 'PROOF_PENDING'].includes(v.state) && <CameraProof id={id} onChanged={() => void proofs.refetch()} />}
           <div className="card space-y-3 p-4">
             <h3 className="font-semibold">Visit evidence</h3>
             {proofs.isError && <p role="alert">{errorMessage(proofs.error)}</p>}

@@ -473,6 +473,7 @@ export function Button({
   full?: boolean;
 }) {
   const { c, isDark } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
   const t = useT();
   const dir = useTextDir();
   const bg = {
@@ -559,7 +560,10 @@ export function Button({
         icon
       )}
       {!!title && (
-        <Text style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}>
+        <Text
+          key={`${width}:${fontScale}`}
+          style={[{ color: fg, fontFamily: fonts.semibold, fontSize: size === 'sm' ? 13 : 14, flexShrink: 1, textAlign: 'center' }, dir]}
+        >
           {translate ? t(title) : title}
         </Text>
       )}
@@ -759,6 +763,7 @@ export function Segmented<T extends string>({
   options: { value: T; label: string; count?: number; icon?: React.ReactNode }[];
 }) {
   const { c } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
   const t = useT();
   const dir = useTextDir();
   const fitted = options.length <= 3;
@@ -804,6 +809,7 @@ export function Segmented<T extends string>({
           >
             {o.icon}
             <Text
+              key={`${width}:${fontScale}`}
               style={[
                 { fontFamily: fonts.semibold, fontSize: fitted ? 12 : 13, lineHeight: 17, textAlign: 'center', flexShrink: 1, color: on ? c.fg : c.muted },
                 dir,
@@ -811,7 +817,11 @@ export function Segmented<T extends string>({
             >
               {t(o.label)}
             </Text>
-            {!!o.count && <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: c.brand }}>{o.count}</Text>}
+            {!!o.count && (
+              <Text key={`count:${width}:${fontScale}`} style={{ fontFamily: fonts.bold, fontSize: 11, color: c.brand }}>
+                {o.count}
+              </Text>
+            )}
           </PressableScale>
         );
       })}
@@ -845,6 +855,7 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 
 export function Badge({ label, color, icon, solid }: { label: string; color?: string; icon?: React.ReactNode; solid?: boolean }) {
   const { c } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
   const t = useT();
   const dir = useTextDir();
   const col = color ?? c.muted;
@@ -864,7 +875,9 @@ export function Badge({ label, color, icon, solid }: { label: string; color?: st
       }}
     >
       {icon}
-      <Text style={[{ fontFamily: fonts.bold, fontSize: 11, flexShrink: 1, color: solid ? '#fff' : col }, dir]}>{t(label)}</Text>
+      <Text key={`${width}:${fontScale}`} style={[{ fontFamily: fonts.bold, fontSize: 11, flexShrink: 1, color: solid ? '#fff' : col }, dir]}>
+        {t(label)}
+      </Text>
     </View>
   );
 }
