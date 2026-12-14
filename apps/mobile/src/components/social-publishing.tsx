@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { Image } from 'expo-image';
@@ -45,6 +45,8 @@ export function SocialPublishing() {
   return <Workspace key={JSON.stringify([user?.id, user?.organization?.id, user?.rolePermissions, user?.delegatedPermissions])} />;
 }
 function Workspace() {
+  const { width, fontScale } = useWindowDimensions();
+  const wrapOverview = width < 350 || fontScale > 1.15;
   const { c } = useTheme(),
     owner = useRef(captureAccountContext()).current,
     options = { ownerContext: owner };
@@ -115,53 +117,97 @@ function Workspace() {
         </IconBtn>
       }
     >
-      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <Txt v="small" color="muted">
+      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28, gap: 10 }} keyboardShouldPersistTaps="handled">
+        <Txt v="caption" color="muted">
           Plan your property posts. Review together, then publish.
         </Txt>
         {error ? <ErrorView error={error} onRetry={() => setError(undefined)} /> : null}
         {posts.error || connection.error || brands.error ? (
           <ErrorView error={posts.error ?? connection.error ?? brands.error} onRetry={() => void reload()} />
         ) : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {[
             { label: 'Drafts', icon: Layers3, value: posts.data?.filter((p) => p.status === 'DRAFT').length },
             { label: 'Needs approval', icon: ShieldCheck, value: posts.data?.filter((p) => p.status === 'REVIEW').length },
             { label: 'Scheduled', icon: Clock3, value: posts.data?.filter((p) => ['QUEUED', 'SCHEDULED'].includes(p.status)).length },
             { label: 'Published', icon: CheckCheck, value: posts.data?.filter((p) => p.status === 'PUBLISHED').length },
           ].map((m) => (
-            <View key={m.label} style={{ width: 132, padding: 13, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, borderRadius: 16, gap: 10 }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Txt v="caption" color="muted" style={{ flex: 1 }}>
-                  {m.label}
+            <View
+              key={m.label}
+              style={{
+                width: wrapOverview ? '48%' : undefined,
+                flex: wrapOverview ? undefined : 1,
+                flexShrink: 0,
+                minWidth: 0,
+                minHeight: 48,
+                flexDirection: wrapOverview ? 'row' : 'column',
+                alignItems: wrapOverview ? 'center' : undefined,
+                paddingHorizontal: 6,
+                paddingVertical: 10,
+                borderWidth: 1,
+                borderColor: c.line,
+                backgroundColor: c.surface,
+                borderRadius: 14,
+                gap: 4,
+              }}
+            >
+              <Row style={{ justifyContent: 'space-between', gap: 4 }}>
+                <Txt v="h2" style={{ flexShrink: 1 }}>
+                  {m.value ?? '—'}
                 </Txt>
                 <m.icon size={15} color={c.brand} />
               </Row>
-              <Txt v="h1" style={{ fontSize: 27, lineHeight: 34 }}>
-                {m.value ?? '—'}
+              <Txt v="caption" color="muted" style={wrapOverview ? { flex: 1 } : undefined}>
+                {m.label}
               </Txt>
             </View>
           ))}
-        </ScrollView>
-        <Card onPress={() => setConnections(true)} style={{ padding: 14 }}>
+        </View>
+        <Card onPress={() => setConnections(true)} style={{ padding: 12 }}>
           <Row style={{ gap: 10 }}>
             <Radio size={20} color={c.brand} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Txt v="title">Your channels</Txt>
+              <Txt v="bodyStrong">Your channels</Txt>
               <Txt v="caption" color="muted">
                 {connection.data?.selectedOrganization?.name ?? 'Connect with Buffer Free'}
               </Txt>
             </View>
-            <Badge tone={connection.data?.connected ? 'success' : 'warning'}>{connection.data?.connected ? 'Connected' : 'Setup'}</Badge>
+            {!wrapOverview && <Badge tone={connection.data?.connected ? 'success' : 'warning'}>{connection.data?.connected ? 'Connected' : 'Setup'}</Badge>}
           </Row>
+          {wrapOverview && <Badge tone={connection.data?.connected ? 'success' : 'warning'}>{connection.data?.connected ? 'Connected' : 'Setup'}</Badge>}
         </Card>
-        <View style={{ gap: 12 }}>
+        <View style={{ gap: 8 }}>
           <Input placeholder="Search posts or channels" value={search} onChangeText={setSearch} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {['All posts', 'Needs approval', 'Drafts', 'Calendar'].map((t) => (
-              <Chip key={t} label={t} active={tab === t} onPress={() => setTab(t)} />
+              <Pressable
+                key={t}
+                accessibilityRole="tab"
+                accessibilityLabel={tr(t)}
+                accessibilityState={{ selected: tab === t }}
+                onPress={() => setTab(t)}
+                style={{
+                  width: wrapOverview ? '48%' : undefined,
+                  flex: wrapOverview ? undefined : 1,
+                  flexShrink: 0,
+                  minWidth: 0,
+                  minHeight: 48,
+                  paddingHorizontal: 4,
+                  paddingVertical: 8,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderWidth: 1,
+                  borderColor: tab === t ? c.brand : c.line,
+                  backgroundColor: tab === t ? c.brandSoft : c.surface,
+                  borderRadius: 12,
+                }}
+              >
+                <Txt v="caption" color={tab === t ? 'brand' : 'muted'} style={{ textAlign: 'center' }}>
+                  {t}
+                </Txt>
+              </Pressable>
             ))}
-          </ScrollView>
+          </View>
         </View>
         {tab === 'Calendar' && (
           <Row>
