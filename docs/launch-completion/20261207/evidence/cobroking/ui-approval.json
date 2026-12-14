@@ -1,0 +1,15 @@
+{
+  "moduleKey": "cobroking",
+  "title": "Co-broking",
+  "userApprovedAt": "2026-12-14T09:00:14.682544Z",
+  "reviewedUiCommit": "fd595bebc333271418452599c44dc69eca34dd96",
+  "platforms": ["web", "android"],
+  "evidencePath": "docs/launch-completion/20261207/evidence/cobroking/screenshots.md",
+  "authorization": "User approved Web/Android layouts and explicitly requested final CI, signed APK, regression, deployment, web/mobile landing updates and the next module.",
+  "changes": [
+    "Approved private partner networks and client options",
+    "Both-firm visit terms and timed Assisted / Full Auto offers",
+    "Guided private visit proof, outcome and owner clearance",
+    "Dispute holds and audited manual payout ledger"
+  ]
+}
