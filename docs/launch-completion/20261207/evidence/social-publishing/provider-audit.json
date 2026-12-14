@@ -1,0 +1,25 @@
+{
+  "status": "PUBLIC_DOCUMENTATION_REVIEW_ONLY",
+  "at": "2026-12-14T10:09:30.525822+00:00",
+  "sources": [
+    "https://help.metricool.com/basic-guide-for-api-integration-r97af",
+    "https://app.metricool.com/resources/apidocs/index.html",
+    "https://help.metricool.com/plans-add-ons-and-api-access-explained-xux1u",
+    "https://app.metricool.com/api/swagger.json"
+  ],
+  "verifiedFacts": [
+    "REST API access is offered on Advanced/Custom plans",
+    "Authenticate with X-Mc-Auth; server-owned userId/blogId brand scope",
+    "Scheduler supports draft/schedule/status/approval/update/delete endpoints"
+  ],
+  "implementationConstraints": [
+    "Resolve credentials per firm without accepting caller-selected external account/brand identifiers",
+    "Do not expose tokens in browser/mobile payloads, URLs or logs",
+    "Preserve existing optional Meta listing auto-post and photo branding",
+    "Use local explicit approval and idempotent dispatch state; ambiguous writes require reconciliation before retry",
+    "Document provider-side scheduled deletion separately from deleting an already-published social post"
+  ],
+  "authenticatedProviderCalls": false,
+  "externalPostsCreated": false,
+  "verifiedSchema": "GET /admin/simpleProfiles returns an array of PublicBlog; read-only adapter accepts positive numeric id and label/title, ignores deleted/demo brands and returns only id/name"
+}

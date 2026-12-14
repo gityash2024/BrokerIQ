@@ -539,6 +539,28 @@ export const INTEGRATIONS: IntegrationDef[] = [
     usedFor: ['Facebook Page auto-post', 'Instagram auto-post'],
     testable: true,
   },
+  {
+    key: 'metricool',
+    name: 'Metricool — firm social publishing',
+    category: 'messaging',
+    scope: 'organization',
+    description: 'अपनी firm के Metricool brands पर reviewed social drafts और publishing के लिए account connection।',
+    freeTier: 'Metricool API के लिए आपकी firm का Advanced या Custom plan चाहिए; BrokerIQ कोई provider subscription नहीं खरीदता।',
+    docsUrl: 'https://help.metricool.com/basic-guide-for-api-integration-r97af',
+    steps: [
+      'अपनी firm के API-enabled Metricool account में Account Settings → API खोलें। Advanced या Custom plan पर API access मिलता है।',
+      'API token नीचे के secret field में भरें। Token को chat, captions, media URLs या screenshots में न भेजें।',
+      'Metricool में अपना account userId खोलें और नीचे भरें। हर firm अपने ही account credentials रखती है।',
+      'Social Publishing में account connection verify होने पर केवल server-verified brands चुनें। दूसरे account का brandId manually भरकर publishing access नहीं मिलता।',
+      'यह setup connection fields रखता है; publishing/approval workflow अलग review और module activation के बाद उपलब्ध होगा। Existing Meta auto-post और photo branding पहले जैसे रहेंगे।',
+    ],
+    fields: [
+      { key: 'apiToken', label: 'Metricool API token', type: 'password', required: true, secret: true },
+      { key: 'userId', label: 'Metricool account user ID', type: 'text', required: true },
+    ],
+    usedFor: ['Firm-owned social brands', 'Social publishing drafts and approvals'],
+    testable: false,
+  },
   // ---------------------------------------------------------------- Lead sources (broker)
   {
     key: 'email_inbox',
