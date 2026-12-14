@@ -431,9 +431,11 @@
       "mobileRender": "ACTUAL_ADMIN_AGENT_360_AND_FINAL_AGENT_320_FONT130_VERIFIED",
       "actionEvidence": ["modules/cobroking.md", "evidence/cobroking/progress.json"],
       "regressionEvidence": ["evidence/cobroking/progress.json"],
-      "releaseReady": false,
+      "releaseReady": true,
       "uiApproved": true,
-      "releaseStatus": "UI_APPROVED_TWO_FIRM_POLICY_CONFIRMED_FINAL_REPIN_REQUIRED"
+      "releaseStatus": "DEPLOYED_AND_VERIFIED_BUILD145",
+      "deployedCommit": "a5b1f6272f1f69b3b874942b0decb99715be0fb2",
+      "verification": "evidence/cobroking/verification145.json"
     },
     {
       "key": "social_autopost",
@@ -442,10 +444,10 @@
       "routes": ["/social"],
       "api": ["/social"],
       "jobs": ["social.post"],
-      "implementation": "NOT_AUDITED",
+      "implementation": "IN_PROGRESS_FIRM_CONNECTION_AND_READ_ONLY_ADAPTER",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
-      "actionEvidence": [],
+      "actionEvidence": ["modules/social-publishing-audit.json"],
       "regressionEvidence": [],
       "releaseReady": false
     },

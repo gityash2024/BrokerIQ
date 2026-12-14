@@ -1,0 +1,16 @@
+{
+  "result": "REVIEWED_BROKERIQ_ONLY_GENERATED_CLEANUP",
+  "generatedPathsRemoved": 90,
+  "beforeFreeBytes": 18146549760,
+  "afterFreeBytes": 29024722944,
+  "actualFreeBytesIncrease": 10878173184,
+  "freeGiB": 27.03,
+  "protectedReleases": ["/opt/brokeriq/releases/rc-6e2603c2699d", "/opt/brokeriq/releases/rc-8787f811f3ab", "/opt/brokeriq/releases/rc-a5b1f6272f1f"],
+  "allProcessIdentitiesAndRestartsUnchanged": true,
+  "publishedApksRehashedAfterCleanup": 12,
+  "sourceHistoryBackupsDataMediaSecretsRuntimesAndDependencyStoresRetained": true,
+  "publicApiAndDatabaseHealthAfterCleanup": "passed exact Build145 source",
+  "retiredOldCandidateBuildMarkersRequireRebuild": true,
+  "completedAt": "2026-12-14T10:57:14.194716+00:00",
+  "verifiedAt": "2026-12-14T10:58:33.253266+00:00"
+}

@@ -1,13 +1,13 @@
 {
-  "status": "UI_APPROVED_TWO_FIRM_POLICY_CONFIRMED_FINAL_REPIN_REQUIRED",
-  "applicationCommit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
-  "updatedAt": "2026-12-14T09:50:27.385664+00:00",
+  "status": "DEPLOYED_AND_VERIFIED",
+  "applicationCommit": "a5b1f6272f1f69b3b874942b0decb99715be0fb2",
+  "updatedAt": "2026-12-14T10:55:15.941143+00:00",
   "production": {
-    "module": "Campaigns",
-    "version": "2.3.103",
-    "build": 144,
-    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
-    "unchanged": true
+    "module": "Co-broking",
+    "version": "2.3.104",
+    "build": 145,
+    "commit": "a5b1f6272f1f69b3b874942b0decb99715be0fb2",
+    "deployed": true
   },
   "implemented": [
     "Mutually approved isolated networks, masked marketplace and reviewed submissions",
@@ -145,37 +145,32 @@
       "physicalPhoneAcceptance": false
     },
     "ci": {
-      "applicationCommit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
-      "runId": 49255573850,
-      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49255573850",
-      "status": "IN_PROGRESS",
-      "reviewedUiRun": {
-        "runId": 49243983093,
-        "status": "SUCCESS"
-      },
-      "supersededCandidateRun": {
-        "runId": 49249798952,
-        "status": "SUCCESS",
-        "notActivatable": true
-      }
+      "headSha": "a5b1f6272f1f69b3b874942b0decb99715be0fb2",
+      "status": "completed",
+      "conclusion": "success",
+      "runId": 49260842242,
+      "jobId": 151554405481,
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49260842242",
+      "verifiedAt": "2026-12-14T10:26:57.034224+00:00"
     },
     "finalWorkflowCases": 16,
     "serverRegressionCases": 179,
     "serverRegressionSuites": 12,
-    "compiledHttpChecks": 38,
+    "compiledHttpChecks": 39,
     "releaseGuardTests": 8,
     "signedAndroidVersion": "2.3.104",
     "signedAndroidBuild": 145,
     "signedUpgrade144To145": true,
     "restoredBaselineTablesPreserved": 138,
-    "restoredMediaFilesVerified": 5059
+    "restoredMediaFilesVerified": 5059,
+    "publicLandingWidths": [1440, 390],
+    "publicHistoryEntries": 12,
+    "postReleaseObservation": "20 samples passed across15minutes; API/DB and BrokerIQ/neighbor process identities/restarts stable"
   },
   "limitations": [
-    "Guided liveness requires explicit human review; no automatic biometric or hardware attestation claim",
-    "No real client OTP/push delivery or financial transfer was exercised; providers were blocked in isolated QA",
-    "No production Co-broking DDL/policy, seed or deployment has run",
-    "Final exact CI, still-fresh live migration and public landing checks remain release gates",
-    "Upgrade evidence covers an owned QA clone and isolated file/preferences; no authenticated customer drafts or physical phone acceptance is claimed"
+    "Guided liveness uses explicit human review; no automatic biometric or hardware attestation claim",
+    "No real client OTP/push delivery or financial transfer was exercised in isolated QA",
+    "Upgrade verifies owned QA file/preferences, identity and cold launch; no authenticated customer drafts or physical phone acceptance claim"
   ],
   "failuresAndCorrections": [
     "Retained exploratory browser selector failures; actual responsive draft save subsequently passed",
@@ -252,5 +247,6 @@
   "nextModuleAfterRelease": "Social publishing",
   "uiApproved": true,
   "uiApproval": "ui-approval.json",
-  "dispatchEligibilityDecision": "dispatch-eligibility-decision.json"
+  "dispatchEligibilityDecision": "dispatch-eligibility-decision.json",
+  "releaseEvidence": "verification145.json"
 }
