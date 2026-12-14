@@ -1,6 +1,6 @@
 {
   "status": "IMPLEMENTED_SCOPED_VERIFIED_UI_REVIEW_PENDING_NOT_DEPLOYED",
-  "recordedAt": "2026-12-14T00:35:20.121968+00:00",
+  "recordedAt": "2026-12-14T04:58:32.146215+00:00",
   "production": {
     "build": 143,
     "version": "2.3.102",
@@ -29,7 +29,19 @@
     "typechecks": ["api", "web", "mobile"],
     "format": "PASS",
     "nativeEditorTests": 2,
-    "exactPinCI": "pending commit/push",
+    "exactPinCI": {
+      "status": "PASS",
+      "commit": "b0359be02bc0e4a605cad0da093618fba23b5747",
+      "run": 49186194237,
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49186194237",
+      "apiUnit": 638,
+      "apiPostgres": 1344,
+      "conditionalSkips": 43,
+      "brokerFirst": 184,
+      "invitationAcceptance": 25,
+      "native": 458,
+      "browser": 70
+    },
     "browserOwningCI": {
       "passed": 3,
       "widths": [320, 390, 1440]
