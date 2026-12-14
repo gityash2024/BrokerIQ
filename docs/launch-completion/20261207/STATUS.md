@@ -8,7 +8,7 @@ Released14December2026 after revised Web/Android UI approval, exact-pin CI, sign
 
 ## Next module — Co-broking
 
-Co-broking is implemented and ready for its own Web/Android UI review, including timed dispatch, both-firm approved terms, private guided proof, owner/dispute clearance and manual payout ledger. Local46 Co-broking/93 adjacent API cases,657 API unit,260 shared and458 mobile tests pass; actual responsive and native screenshots are recorded. Final source CI49243983093 is running. **Not deployed or UI-approved.** Signed release/upgrade, restored-backup migration rehearsal and final server/public checks remain required after approval. [Screenshots](evidence/cobroking/screenshots.md) · [Evidence](evidence/cobroking/progress.json).
+Co-broking Web/Android UI is **approved**, and the user authorized final verification/deployment. Corrected candidate `78944932` is signed v2.3.104 / Build145:95 adjacent cases,179 server cases,38 compiled HTTP checks, actual144→145 upgrade, private landing previews and preserved-backup migration rehearsal pass. Final CI49255573850 is running. **Not deployed:** the user confirmed offers only to the client/property firms and payout only between those firms. That final policy is implemented with regression checks and requires fresh exact-source release evidence. Current144 and neighboring services remain unchanged. [Approved screenshots](evidence/cobroking/screenshots.md) · [UI approval](evidence/cobroking/ui-approval.json) · [Final access audit](evidence/cobroking/final-access-audit.md).
 
 ## Previous release — Marketplace Extensions Build143
 
@@ -115,7 +115,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Campaigns144 is deployed after explicit revised UI approval and final checks. Continue Co-broking with isolated provider-free regression and actual Web/native screenshots for its own UI approval.
+Campaigns144 is deployed after explicit revised UI approval and final checks. Co-broking UI is approved; finish exact-source CI/APK/server re-verification for the confirmed two-firm eligibility before controlled deployment. Continue Social Publishing / Metricool only through its normal implementation, actual UI review and separate approval cycle.
 
 ## Server space maintenance
 

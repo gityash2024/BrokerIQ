@@ -11,4 +11,4 @@ Workflow regression:16 passed. Before/after logs are retained privately in outpu
 
 Activation also explicitly requires Co-broking approval and the accepted-firm/private-document boundary regression, in addition to existing Campaign and prior-flow checks.
 
-Deployment is pending the user's third-firm dispatch/payee decision and fresh exact-source CI, signed release and server regression evidence. No Co-broking production migration or activation has been performed at this checkpoint.
+The user confirmed offers only to the client/property firms, with payout between those firms. New offer selection and stale acceptance enforce that scope. Deployment is pending fresh exact-source CI, signed release and server regression evidence for this final policy. No Co-broking production migration or activation has been performed at this checkpoint.

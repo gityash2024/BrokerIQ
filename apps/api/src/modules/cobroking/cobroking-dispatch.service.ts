@@ -190,7 +190,10 @@ export class CoBrokingDispatchService implements OnModuleInit {
   private async eligible(tx: Prisma.TransactionClient, row: CoBrokeVisit, now: Date) {
     const n = await tx.coBrokeNetwork.findUniqueOrThrow({ where: { id: row.networkId } }),
       policy = dispatchPolicySchema.parse(n.dispatchPolicy ?? defaultPolicy),
-      duties = await tx.coBrokeDuty.findMany({ where: { networkId: row.networkId, optedIn: true, onDuty: true }, orderBy: { userId: 'asc' } }),
+      duties = await tx.coBrokeDuty.findMany({
+        where: { networkId: row.networkId, organizationId: { in: [row.requesterOrgId, row.propertyOrgId] }, optedIn: true, onDuty: true },
+        orderBy: { userId: 'asc' },
+      }),
       listing = await tx.listing.findUnique({ where: { id: row.listingId }, select: { latitude: true, longitude: true } }),
       candidates: CoBrokeDispatchCandidate[] = [];
     const startDay = new Date(Math.floor((now.getTime() + 330 * 60000) / 86400000) * 86400000 - 330 * 60000); // rolling workload is actual accepted events; no client-supplied scores.
@@ -421,6 +424,8 @@ export class CoBrokingDispatchService implements OnModuleInit {
         await coBrokeAgentLock(tx, actor.id);
         const offer = await tx.coBrokeVisitOffer.findUniqueOrThrow({ where: { id: offerId }, include: { visit: true } }),
           row = offer.visit;
+        if (![row.requesterOrgId, row.propertyOrgId].includes(actor.orgId!))
+          throw new ForbiddenException('Only the client and property firms may receive or accept visit offers');
         await approvedNetworkMember(tx, row.networkId, actor.orgId!);
         await this.visits.live(tx, row);
         if (offer.state === 'ACCEPTED' && row.acceptedUserId === actor.id && row.revision === offer.visitRevision)

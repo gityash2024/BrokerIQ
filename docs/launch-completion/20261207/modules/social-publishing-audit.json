@@ -1,0 +1,30 @@
+{
+  "status": "PRELIMINARY_REPOSITORY_AUDIT_ONLY",
+  "nextModule": "Social Publishing / Metricool",
+  "after": "Verified and activated approved Co-broking release",
+  "existingFlowsToPreserve": [
+    "Firm photo branding",
+    "Optional existing Meta listing autopost",
+    "Broker listing Post action",
+    "Current integration Settings and feature controls",
+    "Existing jobs and socialPost platform uniqueness"
+  ],
+  "found": {
+    "provider": "Existing Meta Graph adapter only; no Metricool integration registry entry or scoped brand adapter found",
+    "surface": "Growth/Photo branding toggles and listing actions; no dedicated Social composer/calendar found",
+    "authorization": "Existing Broker Admin social listing action; draft/delegated brand/channel scope must be added explicitly"
+  },
+  "masterRequirements": [
+    "Firm-owned API-enabled brand scopes",
+    "Media draft and preview",
+    "Explicit approvals and calendar",
+    "Publish/schedule/status/retry/cancel",
+    "Duplicate prevention and ambiguous-provider outcome review",
+    "Structured missing-integration setup destination",
+    "Agents default to draft approval without broader role grants"
+  ],
+  "implementationStarted": false,
+  "providerCalls": false,
+  "externalPublication": false,
+  "uiApprovalRequiredBeforeDeployment": true
+}

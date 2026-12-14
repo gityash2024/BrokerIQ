@@ -1,7 +1,7 @@
 {
-  "status": "UI_REVIEW_READY_NOT_DEPLOYED",
-  "applicationCommit": "fd595bebc333271418452599c44dc69eca34dd96",
-  "updatedAt": "2026-12-14T08:27:01.134921+00:00",
+  "status": "UI_APPROVED_TWO_FIRM_POLICY_CONFIRMED_FINAL_REPIN_REQUIRED",
+  "applicationCommit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+  "updatedAt": "2026-12-14T09:50:27.385664+00:00",
   "production": {
     "module": "Campaigns",
     "version": "2.3.103",
@@ -23,8 +23,8 @@
     "Persisted settings with owner-only network controls; read-only terminal history; font-aware labels and compact native segmented tabs"
   ],
   "verification": {
-    "coBrokingRealDatabaseApiCases": 46,
-    "owningAndAdjacentRealDatabaseCases": 93,
+    "coBrokingRealDatabaseApiCases": 48,
+    "owningAndAdjacentRealDatabaseCases": 95,
     "apiUnitTests": 657,
     "apiUnitSuites": 64,
     "sharedTests": 260,
@@ -145,26 +145,48 @@
       "physicalPhoneAcceptance": false
     },
     "ci": {
-      "applicationCommit": "fd595bebc333271418452599c44dc69eca34dd96",
-      "runId": 49243983093,
-      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49243983093",
+      "applicationCommit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+      "runId": 49255573850,
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49255573850",
       "status": "IN_PROGRESS",
-      "earlierBackendCheckpointRun": 49241566618,
-      "earlierBackendCheckpoint": "API unit, full real-PG e2e, lint, shared and types succeeded before final UI repin cancelled remaining steps; not a complete CI pass"
-    }
+      "reviewedUiRun": {
+        "runId": 49243983093,
+        "status": "SUCCESS"
+      },
+      "supersededCandidateRun": {
+        "runId": 49249798952,
+        "status": "SUCCESS",
+        "notActivatable": true
+      }
+    },
+    "finalWorkflowCases": 16,
+    "serverRegressionCases": 179,
+    "serverRegressionSuites": 12,
+    "compiledHttpChecks": 38,
+    "releaseGuardTests": 8,
+    "signedAndroidVersion": "2.3.104",
+    "signedAndroidBuild": 145,
+    "signedUpgrade144To145": true,
+    "restoredBaselineTablesPreserved": 138,
+    "restoredMediaFilesVerified": 5059
   },
   "limitations": [
     "Guided liveness requires explicit human review; no automatic biometric or hardware attestation claim",
     "No real client OTP/push delivery or financial transfer was exercised; providers were blocked in isolated QA",
     "No production Co-broking DDL/policy, seed or deployment has run",
-    "Signed APK upgrade, restored-backup migration preservation, exact final CI, compiled server regression and final public landing verification remain release gates"
+    "Final exact CI, still-fresh live migration and public landing checks remain release gates",
+    "Upgrade evidence covers an owned QA clone and isolated file/preferences; no authenticated customer drafts or physical phone acceptance is claimed"
   ],
   "failuresAndCorrections": [
     "Retained exploratory browser selector failures; actual responsive draft save subsequently passed",
     "Native raw JSX spacing warnings corrected and fresh reload checked",
     "Private session HTTP test fixture used the wrong Prisma model then nullable test ID; corrected to actual RefreshToken session and passed14 workflow cases",
     "First enlarged-font screenshots exposed stale label measurement and a filled tab paint issue; font-aware text measurement plus existing segmented tabs passed subsequent actual screenshot inspection",
-    "Local Playwright initially collided with the owned Next dev lock; only that QA server was stopped and all3 permanent browser cases then passed"
+    "Local Playwright initially collided with the owned Next dev lock; only that QA server was stopped and all3 permanent browser cases then passed",
+    "Third-firm private document download and accepted-Agent firm-move cases failed before the backend fix and passed afterward; logs retained privately",
+    "Initial broad local run had3 unauthorized responses; explicit15-minute TTL and default-configuration repeat both passed95, with failure logs retained",
+    "First fresh QA AVD creation exceeded available space; no customer data deleted. A stopped owned QA AVD was APFS-cloned instead, original retained",
+    "Initial migration rehearsal CLI omitted explicit scratch port; failed before changes. Correct explicit5432 rehearsal preserved138 original tables"
   ],
   "screenshots": [
     {
@@ -227,5 +249,8 @@
     "COMPILED_SERVER_REGRESSION",
     "APPROVED_DEPLOYMENT_AND_PUBLIC_LANDING_VERIFICATION"
   ],
-  "nextModuleAfterRelease": "Social publishing"
+  "nextModuleAfterRelease": "Social publishing",
+  "uiApproved": true,
+  "uiApproval": "ui-approval.json",
+  "dispatchEligibilityDecision": "dispatch-eligibility-decision.json"
 }

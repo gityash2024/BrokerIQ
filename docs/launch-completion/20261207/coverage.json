@@ -432,8 +432,8 @@
       "actionEvidence": ["modules/cobroking.md", "evidence/cobroking/progress.json"],
       "regressionEvidence": ["evidence/cobroking/progress.json"],
       "releaseReady": false,
-      "uiApproved": false,
-      "releaseStatus": "AWAITING_UI_APPROVAL_AND_FINAL_RELEASE_GATES"
+      "uiApproved": true,
+      "releaseStatus": "UI_APPROVED_TWO_FIRM_POLICY_CONFIRMED_FINAL_REPIN_REQUIRED"
     },
     {
       "key": "social_autopost",

@@ -1,0 +1,13 @@
+{
+  "status": "USER_CONFIRMED",
+  "decision": "Offer eligibility is restricted to the client/requester and property firms; the payout ledger remains between those same two firms.",
+  "appliesTo": ["Assisted broadcasts", "Full Auto ranked offers", "Acceptance of stale or historical third-firm offers"],
+  "preserved": [
+    "Current role permissions",
+    "Opt-in/on-duty settings",
+    "Capacity and visit conflicts",
+    "Both original firms approve the same payout terms",
+    "Private historical evidence and audits"
+  ],
+  "userAnswer": "केवल client/property firm के Agents को offers दें; payout उन्हीं दोनों firms के बीच रहे (सुझाव)"
+}

@@ -412,15 +412,38 @@ describe('Co-broking live dispatch, proof and financial boundaries', () => {
       .auth(foreignToken, { type: 'bearer' });
     expect([403, 404]).toContain(denied.status);
   });
-  it('an accepted third-firm Admin can read own capture but cannot download either party’s private documents', async () => {
+  it('excludes an approved on-duty third firm from new offers and preserves historical private document boundaries', async () => {
     const org = await db.organization.findUniqueOrThrow({ where: { id: foreign.orgId! } });
     await net.invite(owner, networkId, org.slug);
     await net.membership(foreign, networkId, 'accept');
     await duty(foreign);
     const f = await ready();
     await dispatch.advance(f.visit.id);
-    const offer = await db.coBrokeVisitOffer.findFirstOrThrow({ where: { visitId: f.visit.id, userId: foreign.id, state: 'OFFERED' } });
-    await dispatch.accept(foreign, offer.id, 'accept');
+    expect(await db.coBrokeVisitOffer.count({ where: { visitId: f.visit.id, userId: foreign.id } })).toBe(0);
+    expect(await db.coBrokeVisitOffer.count({ where: { visitId: f.visit.id, organizationId: { in: [buyer.orgId!, owner.orgId!] } } })).toBeGreaterThan(0);
+    const automatic = await ready();
+    await db.coBrokeVisit.update({ where: { id: automatic.visit.id }, data: { dispatchMode: 'FULL_AUTO' } });
+    await dispatch.advance(automatic.visit.id);
+    const automaticOffers = await db.coBrokeVisitOffer.findMany({ where: { visitId: automatic.visit.id } });
+    expect(automaticOffers.length).toBe(1);
+    expect([buyer.orgId, owner.orgId]).toContain(automaticOffers[0].organizationId);
+    // Explicit stale/historical fixture verifies an old third-firm offer cannot bypass current eligibility.
+    const stale = await db.coBrokeVisitOffer.create({
+      data: {
+        visitId: f.visit.id,
+        userId: foreign.id,
+        organizationId: foreign.orgId!,
+        visitRevision: 1,
+        round: 1,
+        termsSnapshot: { payerOrgId: buyer.orgId!, payoutPaise: f.input.payoutPaise },
+        state: 'OFFERED',
+        expiresAt: new Date(Date.now() + 120000),
+      },
+    });
+    await expect(dispatch.accept(foreign, stale.id, 'accept')).rejects.toThrow();
+    expect((await db.coBrokeVisit.findUniqueOrThrow({ where: { id: f.visit.id } })).acceptedUserId).toBeNull();
+    // Historical accepted state is tested separately from the current offer policy.
+    await db.coBrokeVisit.update({ where: { id: f.visit.id }, data: { state: 'ACCEPTED', acceptedUserId: foreign.id, acceptedOrgId: foreign.orgId! } });
     const mine = await doc(f.visit.id, foreign);
     expect((await completion.readDocument(foreign, f.visit.id, mine.id)).body.length).toBeGreaterThan(0);
     const privateDoc = await doc(f.visit.id, owner, 'PAYMENT_PROOF');

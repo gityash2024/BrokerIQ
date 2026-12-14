@@ -1,0 +1,234 @@
+{
+  "status": "SUPERSEDED_BY_USER_CONFIRMED_TWO_FIRM_DISPATCH_POLICY",
+  "applicationCommit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+  "version": "2.3.104",
+  "build": 145,
+  "uiApproval": "ui-approval.json",
+  "previousCandidate": "09dec8f23981da76017ee66e7accb8694451e3b5 superseded, not activatable",
+  "serverRegression": {
+    "result": "COBROKING_SERVER_ISOLATED_REGRESSION_PASSED",
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "database": "brokeriq_test_cobroking145_access_20261214",
+    "tests": 179,
+    "suites": 12,
+    "providersInterceptedInTests": true,
+    "productionWrites": false,
+    "jobsDisabled": true,
+    "verifiedAt": "2026-12-14T09:40:17.176Z"
+  },
+  "compiledHttp": {
+    "result": "COBROKING_COMPILED_ISOLATED_HTTP_PASSED",
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "checks": 38,
+    "isolatedDatabaseOnly": true,
+    "jobsDisabled": true,
+    "missingIntegrationsStructured": true,
+    "noProductionFixtureWrites": true,
+    "noProviderSend": true,
+    "firmIsolation": true,
+    "coBrokingApproval": true,
+    "acceptedFirmAndPrivateDocumentBoundaries": true,
+    "historicalAcceptedAssignmentFixtures": true,
+    "agentApprovalAndAssignedAudience": true,
+    "staleEditorsRejected": true,
+    "clientLinkPrivacyAndRevoke": true,
+    "schedulePauseCancel": true,
+    "verifiedAt": "2026-12-14T09:40:42.567Z"
+  },
+  "migrationRehearsal": {
+    "result": "COBROKING_SCRATCH_MIGRATIONS_PRESERVED",
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "baselineCommit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "scratchDatabase": "brokeriq_restore_cobroking145_access_20261214",
+    "backupDumpSha256": "77c4721e5c3440a3e960850b6ff42fdee6f5fcc43df87062220cdbd61aeed68a",
+    "backupVerifiedAt": "2026-12-14T09:38:54.774455+00:00",
+    "originalTablesVerified": 138,
+    "existingRowsPreserved": true,
+    "applicationStarted": false,
+    "prismaHistoryVerified": true,
+    "migrations": {
+      "20261214080000_cobroking_circles": "b03107c30be73826d58a5a6961d3f600396eb02513fee02ce3aabb28b61eb7a3",
+      "20261214083000_cobroking_shortlists": "03a9c637f01d54e40b6e470e3a3ce6be4725b5aaac184c9f9fa1a6473ee7df57",
+      "20261214090000_cobroking_visit_workflow": "b30291c85ff17960fa2c8bed14c54dcac873c1afd4ef0b3a21e9e460fb760e85",
+      "20261214100000_cobroking_dispatch_evidence": "db46db6122fc3011cb3b6bc0fdd92e7a173045d0db233949e479df59184e909e"
+    },
+    "checks": {
+      "coBrokeRows": 0,
+      "legacyNetworkLinks": 0
+    },
+    "startedAt": "2026-12-14T09:40:35.245Z",
+    "verifiedAt": "2026-12-14T09:40:39.872Z"
+  },
+  "signedUpgrade": {
+    "result": "SIGNED144_TO145_UPGRADE_VERIFIED",
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "fromBuild": 144,
+    "toBuild": 145,
+    "sha256": "65c0b2f814d76bf941af4125b9e32ef7e8e04f69f31ccac3fa44e4b4f906e40b",
+    "bytes": 192063032,
+    "uidFirstInstallDataDirPreserved": true,
+    "appOwnedFileAndPreferencesPreserved": true,
+    "markerSha256": "e890ae0c53e84f739bbd536c405c3d4a07d153396352b8e030dfaae0ae55146b",
+    "testMethod": "Separate same-certificate instrumentation APK; target release APK never replaced with debug/helper variant",
+    "probeRemoved": true,
+    "noUninstallOrDataClearOfTarget": true,
+    "coldLaunchPassed": true,
+    "crashBufferEmpty": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+    "at": "2026-12-14T09:43:32.072966+00:00"
+  },
+  "android": {
+    "version": "2.3.104",
+    "versionCode": 145,
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "builtAt": "2026-12-14T09:40:57.069Z",
+    "url": "/downloads/BrokerIQ-v2.3.104-build145.apk",
+    "sha256": "65c0b2f814d76bf941af4125b9e32ef7e8e04f69f31ccac3fa44e4b4f906e40b",
+    "bytes": 192063032,
+    "certificateSha256": "d10762404de54b82b672efce4dedcb8d0ef5c39adb195b3444d52d49be8b35ce",
+    "notificationSound": {
+      "resource": "brokeriq_property_access",
+      "path": "res/Pn.wav",
+      "sha256": "708f4b07d687e997956e1f970d97a51b4dda7b5de3e4d01a96c4dd4af80fb8e5"
+    }
+  },
+  "nativeArtifact": {
+    "apk": "BrokerIQ-v2.3.104-build145.apk",
+    "checked64BitLibraries": 62,
+    "alignmentFailures": [],
+    "zipAlignmentExitCode": 0,
+    "secureActivityBytecode": {
+      "Class descriptor  : 'Lcom/brokeriq/app/MainActivity;'": {
+        "hasWindowFlagCall": true,
+        "hasSecure8192Constant": true
+      },
+      "Class descriptor  : 'Lcom/brokeriq/facecapture/FaceCaptureActivity;'": {
+        "hasWindowFlagCall": true,
+        "hasSecure8192Constant": true
+      }
+    },
+    "requiredPermissions": [
+      "CAMERA",
+      "RECORD_AUDIO",
+      "POST_NOTIFICATIONS",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_BACKGROUND_LOCATION",
+      "FOREGROUND_SERVICE_LOCATION"
+    ],
+    "backgroundAudioServicesAbsent": true,
+    "installedDeviceAcceptance": false
+  },
+  "privateLanding": {
+    "result": "PRIVATE_WEB_MOBILE_LANDING_PREVIEW_PASSED",
+    "commit": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "checks": [
+      {
+        "width": 1440,
+        "route": "/",
+        "noOverflow": true,
+        "finalDownloadLink": true,
+        "versionVisible": true,
+        "pageErrors": []
+      },
+      {
+        "width": 1440,
+        "route": "/updates",
+        "noOverflow": true,
+        "finalDownloadLink": true,
+        "versionVisible": true,
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "route": "/",
+        "noOverflow": true,
+        "finalDownloadLink": true,
+        "versionVisible": true,
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "route": "/updates",
+        "noOverflow": true,
+        "finalDownloadLink": true,
+        "versionVisible": true,
+        "pageErrors": []
+      }
+    ],
+    "productionLandingUpdated": false,
+    "at": "2026-12-14T09:48:15.769Z"
+  },
+  "ci": {
+    "headSha": "78944932b90b61d52127f28cb6ec9f64b0d1e769",
+    "runId": 49255573850,
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49255573850",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "remaining": ["Rebuild and reverify exact source with confirmed two-firm eligibility before deployment"],
+  "production": {
+    "root": "/opt/brokeriq/releases/rc-6e2603c2699d",
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "build": 144,
+    "history": 11,
+    "cobroking": [],
+    "jobs": [],
+    "coPolicy": {
+      "roles": ["SUPER_ADMIN", "BROKER_ADMIN"],
+      "state": "COMING_SOON"
+    },
+    "feature": {
+      "enabled": true
+    },
+    "effectiveFeature": true,
+    "processes": [
+      {
+        "name": "pm2-logrotate",
+        "pid": 987,
+        "status": "online",
+        "cwd": "/root/.pm2/modules/pm2-logrotate/node_modules/pm2-logrotate",
+        "script": "/root/.pm2/modules/pm2-logrotate/node_modules/pm2-logrotate/app.js",
+        "restarts": 0
+      },
+      {
+        "name": "mirsat-backend",
+        "pid": 2633871,
+        "status": "online",
+        "cwd": "/root/mirsat-backend",
+        "script": "/root/mirsat-backend/dist/server.js",
+        "restarts": 29
+      },
+      {
+        "name": "mirsat-backend-prod",
+        "pid": 3680261,
+        "status": "online",
+        "cwd": "/root/mirsat-backend-prod",
+        "script": "/root/mirsat-backend-prod/dist/server.js",
+        "restarts": 8
+      },
+      {
+        "name": "brokeriq-api",
+        "pid": 2772935,
+        "status": "online",
+        "cwd": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/api",
+        "script": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/api/dist/src/main.js",
+        "restarts": 0
+      },
+      {
+        "name": "brokeriq-web",
+        "pid": 2772936,
+        "status": "online",
+        "cwd": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/web",
+        "script": "/opt/brokeriq/releases/rc-6e2603c2699d/apps/web/node_modules/next/dist/bin/next",
+        "restarts": 0
+      }
+    ],
+    "at": "2026-12-14T09:45:14.402Z"
+  },
+  "noProductionMigrationOrActivation": true,
+  "physicalDeviceAcceptance": false,
+  "realProviderDeliveryOrBankTransferExercised": false,
+  "updatedAt": "2026-12-14T09:48:47.500752+00:00",
+  "businessDecision": "dispatch-eligibility-decision.json"
+}
