@@ -212,7 +212,7 @@
     "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
     "version": "2.3.102",
     "build": 143,
-    "publishedAt": "2026-12-13T23:25:56.851Z",
+    "publishedAt": "2026-12-13T23:25:54.527Z",
     "ci": "https://github.com/gityash2024/BrokerIQ/actions/runs/49175625240",
     "sha256": "1792b36675677b350ec5c5efea8afa6a9e99296c31a1dd86c4c7bb4d8591ff43",
     "bytes": 191985184,
@@ -222,10 +222,7 @@
     "protectedSettingsUnchanged": true,
     "bootPathsPersistedBrokerIQOnly": true
   },
-  "pending": [
-    "First15-minute operator observation in progress",
-    "Physical-device acceptance, provider delivery and whole-master-plan acceptance remain separate"
-  ],
+  "pending": ["Physical-device acceptance, provider delivery and whole-master-plan acceptance remain separate"],
   "limitations": [
     "Local full-suite recheck had intermittent Gmail authorization401s:1321pass,4fail,43conditional skips. Focused Gmail/media/new link/eligibility recheck24pass. Full CI remains the release gate.",
     "Earlier concurrent shortlist upsert race409 reproduced on Linux CI; fixed with per-user transaction advisory lock. Failed run retained.",
@@ -255,5 +252,21 @@
     "appFilePreferencesUidInstallIdentityDataDirPreserved": true,
     "coldLaunchPassed": true,
     "physicalDevice": false
-  }
+  },
+  "first15MinuteObservation": {
+    "complete": true,
+    "samples": 20,
+    "exactPinHealthDbLoginProcessesStable": true,
+    "publication": "2026-12-13T23:25:54.527Z",
+    "lastSample": "2026-12-13T23:40:54.889Z"
+  },
+  "safeCleanup": {
+    "removed": "Superseded unpublished143 artifact staging only",
+    "bytes": 191985758,
+    "independentMacArchiveChecksumVerified": true,
+    "currentRollbackPublishedDownloadsSourceDataDependenciesBackupsPreserved": true,
+    "postCleanupExactPublicVerification": "PASS",
+    "serverAvailableBytes": 20432433152
+  },
+  "auditedOperatorTools": "ops/marketplace-release (immutable Build142 →143 contract; refuses later migrations)"
 }
