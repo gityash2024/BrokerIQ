@@ -8,7 +8,7 @@ Released14December2026 after revised Web/Android UI approval, exact-pin CI, sign
 
 ## Next module — Co-broking
 
-Continue the isolated network/privacy checkpoint on top of the verified Campaigns release. Complete the retained master contract: client options/shortlists, timed assisted/full-auto dispatch, atomic acceptance, proof/outcome, owner confirmation/disputes and audited manual payout ledger. Preserve existing public discovery, hierarchy and messaging. New Web/native UI requires its own screenshot approval before deployment.
+Co-broking is implemented and ready for its own Web/Android UI review, including timed dispatch, both-firm approved terms, private guided proof, owner/dispute clearance and manual payout ledger. Local46 Co-broking/93 adjacent API cases,657 API unit,260 shared and458 mobile tests pass; actual responsive and native screenshots are recorded. Final source CI49243983093 is running. **Not deployed or UI-approved.** Signed release/upgrade, restored-backup migration rehearsal and final server/public checks remain required after approval. [Screenshots](evidence/cobroking/screenshots.md) · [Evidence](evidence/cobroking/progress.json).
 
 ## Previous release — Marketplace Extensions Build143
 

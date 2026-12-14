@@ -425,13 +425,15 @@
       "baselineState": "COMING_SOON",
       "routes": ["/broker/network", "/network"],
       "api": ["/cobroking"],
-      "jobs": [],
-      "implementation": "IN_PROGRESS_NETWORKS_AND_SHORTLISTS_VERIFIED_MASTER_CONTRACT_OPEN",
-      "webRender": "ACTUAL_ROLES_AND_CLIENT_OPTIONS_320_390_1440_VERIFIED",
-      "mobileRender": "FINAL_NATIVE_REVIEW_PENDING",
+      "jobs": ["cobroking.notice"],
+      "implementation": "IMPLEMENTED_UI_REVIEW_READY_NOT_DEPLOYED",
+      "webRender": "ACTUAL_ADMIN_AGENT_AND_CLIENT_OPTIONS_320_390_1440_VERIFIED",
+      "mobileRender": "ACTUAL_ADMIN_AGENT_360_AND_FINAL_AGENT_320_FONT130_VERIFIED",
       "actionEvidence": ["modules/cobroking.md", "evidence/cobroking/progress.json"],
       "regressionEvidence": ["evidence/cobroking/progress.json"],
-      "releaseReady": false
+      "releaseReady": false,
+      "uiApproved": false,
+      "releaseStatus": "AWAITING_UI_APPROVAL_AND_FINAL_RELEASE_GATES"
     },
     {
       "key": "social_autopost",

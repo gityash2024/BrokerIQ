@@ -1,31 +1,44 @@
 {
-  "status": "IN_PROGRESS_NOT_DEPLOYED",
-  "production": "Campaigns v2.3.103 Build144 /6e2603c2699d82c50d86ebe5fb5599896c645b03 verified; Co-broking not deployed",
+  "status": "UI_REVIEW_READY_NOT_DEPLOYED",
+  "applicationCommit": "fd595bebc333271418452599c44dc69eca34dd96",
+  "updatedAt": "2026-12-14T08:27:01.134921+00:00",
+  "production": {
+    "module": "Campaigns",
+    "version": "2.3.103",
+    "build": 144,
+    "commit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
+    "unchanged": true
+  },
   "implemented": [
-    "Withdrawn-origin and inactive-firm boundaries",
-    "Assigned-Agent lead scope and incoming lead identity masking",
-    "Atomic request/accept with transactional once-only audit",
-    "Independent opt-in approved networks and submission review",
-    "Masked private network discovery",
-    "Revoke/freeze and current contact access checks",
-    "Web/native staged layouts",
-    "Independent approved-network client options/shortlists",
-    "Current creator/firm/lead permissions and assignment rechecked on public reads",
-    "Idempotent creation, audited choices, concurrent editor protection, expiry and revoke",
-    "Client Web options with current masked facts only; existing Inventory/saved-home links retained",
-    "Scoped creation plan gate and explicit Sub-Broker grants without automatic account changes",
-    "Visit draft and both-firm financial terms approval API",
-    "Transactional idempotent visit creation, revision-checked approvals, changed terms invalidate approvals/offers",
-    "Reschedule invalidates stale pending/accepted offers; current Agent assignment and Admin financial boundary",
-    "Deterministic dispatch timing, acknowledgement expiry, retries/escalation and configurable ranking policy helpers"
+    "Mutually approved isolated networks, masked marketplace and reviewed submissions",
+    "Transactional requests/acceptance with assigned-Agent lead scope and current contact revocation",
+    "Independent current-permission client options with idempotent creation, choices, stale-editor protection, expiry/revoke and strict public cache/privacy headers",
+    "Both participating full Broker Admins approve identical integer-paise payer/terms/commission snapshots before dispatch",
+    "Normal T-2h/Urgent T-45m/Emergency/late-ready scheduling, Assisted120s atomic first-valid accept and initial+2retries/escalation",
+    "Full Auto ranked eligible approved opted-in/on-duty partners, acknowledgement timeout advance and global ordinary/Co-broking visit conflicts",
+    "Configurable ranking/tie-break/priority/network and personal capacity/break/consented fresh distance policies",
+    "Device-session/revision-bound fresh guided capture, GPS, client OTP and explicit property-firm human proof review with documented evidence exceptions",
+    "Mandatory accepted-partner outcome, owner confirmation/evidence and both-firm dispute holds/resolution",
+    "Audited private evidence and cleared manual payout proof, 2h target and once-only24h Operations escalation; no bank transfer",
+    "Persisted settings with owner-only network controls; read-only terminal history; font-aware labels and compact native segmented tabs"
   ],
   "verification": {
-    "coBrokingApiTests": 32,
-    "combinedCoBrokingCampaignAndInventoryLinkTests": 57,
+    "coBrokingRealDatabaseApiCases": 46,
+    "owningAndAdjacentRealDatabaseCases": 93,
+    "apiUnitTests": 657,
+    "apiUnitSuites": 64,
     "sharedTests": 260,
-    "publicAndExistingFinancialGuardTests": 56,
-    "typechecks": ["api", "web", "mobile"],
-    "webActualRoles": {
+    "mobileTests": 458,
+    "mobileSuites": 81,
+    "webStorageContracts": 26,
+    "nativeProtectionTests": 3,
+    "newPermanentBrowserTests": 3,
+    "browserWidths": [320, 390, 1440],
+    "types": ["api", "web", "mobile"],
+    "builds": ["api production", "web production"],
+    "eslint": "zero errors; existing repository warnings retained",
+    "format": "passed",
+    "actualWebRoles": {
       "results": [
         {
           "role": "BROKER_ADMIN",
@@ -104,44 +117,115 @@
       "staleChoicesRefreshWithoutSilentOverwrite": true,
       "noProviderSend": true,
       "jobsDisabled": true,
-      "developmentHtmlNoCache": true,
+      "productionHtmlNoStore": true,
       "apiStrictNoStore": true,
-      "productionHtmlHeaderGate": "pending final production build",
+      "productionHtmlHeaderGate": "passed",
       "pageErrors": [],
-      "at": "2026-12-14T06:33:47.249Z"
+      "at": "2026-12-14T08:21:07.062Z"
     },
-    "lintErrors": 0,
-    "nativeFinalReview": "incomplete; no final native acceptance or signed Co-broking APK claimed",
-    "productionHtmlHeaderCheck": "API no-store verified; new Web production build/header gate remains pending",
-    "dispatchPolicyTests": 11,
-    "workflowPolicyGuardTests": 62,
-    "visitTypecheck": "PASS"
+    "actualResponsiveDraftSave": {
+      "actualFormSaved": true,
+      "width": 390,
+      "visitId": "cmxmzcs9r001mpqf0janbv26l",
+      "payoutPaise": 327501,
+      "remainsDraftUntilBothFirmApproval": true,
+      "noProviderSend": true,
+      "at": "2026-12-14T07:57:46.257Z"
+    },
+    "native": {
+      "device": "owned BrokerIQ_Sharing_Review emulator-5556",
+      "adminAndAgent360": true,
+      "finalAgent320Font130": true,
+      "displayRestored": {
+        "size": "720x1600",
+        "fontScale": 1
+      },
+      "screenshots": "Existing native QA shell serving current JS; final signed release/upgrade is a later gate",
+      "newTextWarningsAfterFreshReload": false,
+      "physicalPhoneAcceptance": false
+    },
+    "ci": {
+      "applicationCommit": "fd595bebc333271418452599c44dc69eca34dd96",
+      "runId": 49243983093,
+      "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49243983093",
+      "status": "IN_PROGRESS",
+      "earlierBackendCheckpointRun": 49241566618,
+      "earlierBackendCheckpoint": "API unit, full real-PG e2e, lint, shared and types succeeded before final UI repin cancelled remaining steps; not a complete CI pass"
+    }
   },
-  "remainingMasterContract": [
-    "Wire dispatch policy to durable worker/atomic offers, global conflict locks and current eligibility/timeout advancement",
-    "Native/internal client shortlist and visit screens plus actual final Web/native review",
-    "Live camera/liveness/GPS/client OTP proof and audited Admin exceptions",
-    "Mandatory outcomes, owner confirmation, documents/issues/dispute hold and audited manual payout settlement",
-    "Production build/no-store header, migration preservation, exact-pin CI/signed upgrade and final regression before UI-approved deployment"
+  "limitations": [
+    "Guided liveness requires explicit human review; no automatic biometric or hardware attestation claim",
+    "No real client OTP/push delivery or financial transfer was exercised; providers were blocked in isolated QA",
+    "No production Co-broking DDL/policy, seed or deployment has run",
+    "Signed APK upgrade, restored-backup migration preservation, exact final CI, compiled server regression and final public landing verification remain release gates"
   ],
-  "externalDelivery": "blocked in isolated QA",
-  "uiApproved": false,
-  "deployed": false,
-  "base": "Verified Campaigns144 source; original isolated checkpoint cherry-picked with both shared exports retained",
-  "retainedFailures": [
-    "Initial new shortlist fixture reused an org-unique phone; distinct fixture phones now used",
-    "New public endpoint initially matched the Legacy policy; exact Co-broking route and annotated projection exception now have regression coverage",
-    "Development HTML uses Next no-cache; API strict no-store passes; production Web header gate remains open",
-    "Browser stale-editor harness initially matched Next route announcer alert as well as the real warning; selector scoped; real client stale-choice recovery passed",
-    "Co-broking Web account context updated to current revision API on rebase; mobile retains its existing epoch context",
-    "Visual review found undefined utility button classes on the new client page; reused the existing Button component and reran actual responsive/save/stale-editor checks",
-    "New visit test initially used a nonexistent ListingStatus WITHDRAWN; corrected isolated fixture to existing ARCHIVED;11workflow tests passed"
+  "failuresAndCorrections": [
+    "Retained exploratory browser selector failures; actual responsive draft save subsequently passed",
+    "Native raw JSX spacing warnings corrected and fresh reload checked",
+    "Private session HTTP test fixture used the wrong Prisma model then nullable test ID; corrected to actual RefreshToken session and passed14 workflow cases",
+    "First enlarged-font screenshots exposed stale label measurement and a filled tab paint issue; font-aware text measurement plus existing segmented tabs passed subsequent actual screenshot inspection",
+    "Local Playwright initially collided with the owned Next dev lock; only that QA server was stopped and all3 permanent browser cases then passed"
   ],
-  "recordedAt": "2026-12-14T06:46:22.999288+00:00",
-  "confirmedPayoutDecision": {
-    "decision": "For each visit both participating firms decide the payer and payout amount and their Broker Admins approve the same revision",
-    "source": "Explicit user reply14December2026",
-    "automaticBankPayout": false
-  },
-  "reservedWorkflowTables": "Five additive workflow tables are isolated schema scaffolding; proof/payout/duty/offer execution is not implemented or production activated"
+  "screenshots": [
+    {
+      "file": "screenshots/web-properties-1440.png",
+      "sha256": "3334030d608dc975c72f1df5962582748a2819edddcdbe24afa3c3aab1f1c058",
+      "bytes": 249953
+    },
+    {
+      "file": "screenshots/web-visit-terms-1440.png",
+      "sha256": "57c9796d7dd408e50212ffabc809e58974118299f3a2721350fced8ba8daaa4d",
+      "bytes": 267262
+    },
+    {
+      "file": "screenshots/web-proof-1440.png",
+      "sha256": "01845b83ceb36949ee6db5fbe0100eeb4c3c91f22a0e19c43bbf75837eeeb0e8",
+      "bytes": 240210
+    },
+    {
+      "file": "screenshots/web-ledger-1440.png",
+      "sha256": "ed092a33c25462efd791fa1d3bc3ad1d57eaade9f8adac199d35623197ea2f33",
+      "bytes": 287597
+    },
+    {
+      "file": "screenshots/web-client-options-1440.png",
+      "sha256": "eeb5f8eb7cd8f58a703e90b540828888d5a3bfddd5e954f8137042562faaa3b2",
+      "bytes": 333858
+    },
+    {
+      "file": "screenshots/web-client-page-390.png",
+      "sha256": "6c53ca257e04ff7e9676fd8e508ba3cf98b3c562792fb5de22b64e13105a1e2c",
+      "bytes": 63409
+    },
+    {
+      "file": "screenshots/android-properties-360.png",
+      "sha256": "0ec54b0900246ee023e764838861d9d57dcb5a303257229cb2db672aca4df0b7",
+      "bytes": 179333
+    },
+    {
+      "file": "screenshots/android-agent-proof-360.png",
+      "sha256": "7e41b047ab46e895303ce424a0cf4e74323d0747092267737b2d9fc0784f074d",
+      "bytes": 169255
+    },
+    {
+      "file": "screenshots/android-agent-proof-320-font130.png",
+      "sha256": "d018d105f1d14704a5a33929444b59ab8adb244c5329bf7145b0dd0d9d2ddb58",
+      "bytes": 164258
+    },
+    {
+      "file": "screenshots/android-agent-terms-320-font130.png",
+      "sha256": "4ac0d44acd8aed1fda3d8652999705bca377c60ae1c3ddfdb8cf9909572b8f24",
+      "bytes": 163501
+    }
+  ],
+  "pendingApproval": "Co-broking Web/native UI approval has not been supplied",
+  "remainingReleaseGates": [
+    "UI_APPROVAL",
+    "FINAL_CI",
+    "SIGNED_ANDROID_RELEASE_AND_UPGRADE",
+    "RESTORED_BACKUP_MIGRATION_PRESERVATION",
+    "COMPILED_SERVER_REGRESSION",
+    "APPROVED_DEPLOYMENT_AND_PUBLIC_LANDING_VERIFICATION"
+  ],
+  "nextModuleAfterRelease": "Social publishing"
 }
