@@ -8,6 +8,7 @@ import { AccessService } from '../../core/access/access.service';
 
 const requestSchema = z.object({
   listingId: z.string().min(1),
+  networkId: z.string().min(1).max(64).optional(),
   leadId: z.string().optional().nullable(),
   sharePct: z.number().min(0).max(100).optional().nullable(),
   message: z.string().max(500).optional().nullable(),

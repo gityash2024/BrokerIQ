@@ -638,6 +638,9 @@ model PushToken {
 }
 
 model Organization {
+  coBrokeNetworks            CoBrokeNetwork[]
+  coBrokeMemberships         CoBrokeMember[]
+  coBrokeSubmissions         CoBrokeSubmission[]
   inventorySectorDelegations InventorySectorDelegation[]
   blockedReason              String?
   /**
@@ -934,20 +937,21 @@ model Amenity {
 // ============================================================ Marketplace
 
 model Listing {
-  propertyCode       String            @unique @default(dbgenerated("brokeriq_next_property_code()"))
-  reviewRequiredRole String?           @default("SUPER_ADMIN")
-  inventoryOrigin    InventoryItem?    @relation("InventoryPublicListing")
+  coBrokeSubmissions CoBrokeSubmission[]
+  propertyCode       String              @unique @default(dbgenerated("brokeriq_next_property_code()"))
+  reviewRequiredRole String?             @default("SUPER_ADMIN")
+  inventoryOrigin    InventoryItem?      @relation("InventoryPublicListing")
   blockedReason      String?
   blockedAt          DateTime?
   blockedById        String?
   statusBeforeBlock  ListingStatus?
-  id                 String            @id @default(cuid())
-  refNo              Int               @unique @default(autoincrement())
-  slug               String            @unique
+  id                 String              @id @default(cuid())
+  refNo              Int                 @unique @default(autoincrement())
+  slug               String              @unique
   purpose            ListingPurpose
   category           PropertyCategory
   propertyType       PropertyType
-  status             ListingStatus     @default(DRAFT)
+  status             ListingStatus       @default(DRAFT)
   title              String
   description        String?
   localityId         String
@@ -962,7 +966,7 @@ model Listing {
   securityDeposit    Float?
   brokerageType      BrokerageType?
   brokerageAmount    Float?
-  priceNegotiable    Boolean           @default(false)
+  priceNegotiable    Boolean             @default(false)
   bedrooms           Int?
   bathrooms          Int?
   balconies          Int?
@@ -990,13 +994,13 @@ model Listing {
   postedByType       PostedByType
   postedById         String
   organizationId     String?
-  isVerified         Boolean           @default(false)
-  isFeatured         Boolean           @default(false)
+  isVerified         Boolean             @default(false)
+  isFeatured         Boolean             @default(false)
   featuredUntil      DateTime?
-  coBroking          Boolean           @default(false)
+  coBroking          Boolean             @default(false)
   coBrokingSharePct  Float?
   /// Denormalised broker rank (Organization.rankScore) used by search relevance; 0 for owner listings.
-  rankBoost          Float             @default(0)
+  rankBoost          Float               @default(0)
   visitVerifiedAt    DateTime?
   visitVerifiedById  String?
   tokenReceivedAt    DateTime?
@@ -1006,15 +1010,15 @@ model Listing {
   pgFood             String?
   pgRules            String[]
   ownerId            String?
-  views              Int               @default(0)
-  enquiryCount       Int               @default(0)
-  shortlistCount     Int               @default(0)
+  views              Int                 @default(0)
+  enquiryCount       Int                 @default(0)
+  shortlistCount     Int                 @default(0)
   rejectionReason    String?
   moderationFlags    String[]
   publishedAt        DateTime?
   expiresAt          DateTime?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   deletedAt          DateTime?
 
   locality           Locality                   @relation(fields: [localityId], references: [id])
@@ -2065,19 +2069,21 @@ model FeedbackComment {
 
 /// A broker asks the listing's firm to work its property for a client (commission split).
 model CoBrokeRequest {
-  id              String        @id @default(cuid())
+  networkId       String?
+  network         CoBrokeNetwork? @relation(fields: [networkId], references: [id], onDelete: Restrict)
+  id              String          @id @default(cuid())
   listingId       String
   ownerOrgId      String
   requesterOrgId  String
   requesterUserId String
   leadId          String?
-  sharePct        Float         @default(50)
+  sharePct        Float           @default(50)
   message         String?
-  status          CoBrokeStatus @default(PENDING)
+  status          CoBrokeStatus   @default(PENDING)
   respondedAt     DateTime?
   respondedById   String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   listing   Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
   ownerOrg  Organization @relation("CoBrokeOwner", fields: [ownerOrgId], references: [id], onDelete: Cascade)
@@ -2737,24 +2743,24 @@ model ShortlistShare {
 
 /// Internal broker inventory ledger (Google Sheet / Excel register style).
 model InventoryItem {
-  clientLinks InventoryClientLinkItem[]
+  clientLinks          InventoryClientLinkItem[]
   /// Firm Owner CRM association, separate from the authenticated owner account.
   ownerRecordId        String?
-  ownerRecord          Owner?               @relation(fields: [ownerRecordId], references: [id], onDelete: SetNull)
+  ownerRecord          Owner?                    @relation(fields: [ownerRecordId], references: [id], onDelete: SetNull)
   tenancies            Tenancy[]
   deals                Deal[]
-  privacyRevision      Int                  @default(1)
+  privacyRevision      Int                       @default(1)
   halfMedia            InventoryHalfMedia[]
-  propertyCode         String               @unique @default(dbgenerated("brokeriq_next_property_code()"))
+  propertyCode         String                    @unique @default(dbgenerated("brokeriq_next_property_code()"))
   publicationHash      String?
-  convertedRequirement BrokerRequirement?   @relation("RequirementConversion")
+  convertedRequirement BrokerRequirement?        @relation("RequirementConversion")
   visits               SiteVisit[]
-  id                   String               @id @default(cuid())
+  id                   String                    @id @default(cuid())
   organizationId       String
   createdById          String?
   assignedToId         String?
   ownerUserId          String?
-  date                 DateTime             @default(now())
+  date                 DateTime                  @default(now())
   sector               String?
   localityId           String?
   houseNo              String?
@@ -2769,46 +2775,46 @@ model InventoryItem {
   securityDeposit      Float?
   brokerage            String?
   tenantPreference     String?
-  amenities            String[]             @default([])
+  amenities            String[]                  @default([])
   notes                String?
-  status               String               @default("DRAFT") // DRAFT | ACTIVE | RENTED
+  status               String                    @default("DRAFT") // DRAFT | ACTIVE | RENTED
   pageNo               Int?
   category             String?
   address              String?
   unitLabel            String?
   roomKind             String? // BHK | RK | STUDIO, never inferred from a phone number
-  area                 Decimal?             @db.Decimal(18, 4)
+  area                 Decimal?                  @db.Decimal(18, 4)
   areaUnit             String? // SQ_FT | SQ_YD | SQ_M | ACRE | HECTARE
-  monthlyRent          Decimal?             @db.Decimal(18, 2)
-  totalSalePrice       Decimal?             @db.Decimal(18, 2)
-  ratePerArea          Decimal?             @db.Decimal(18, 2)
+  monthlyRent          Decimal?                  @db.Decimal(18, 2)
+  totalSalePrice       Decimal?                  @db.Decimal(18, 2)
+  ratePerArea          Decimal?                  @db.Decimal(18, 2)
   rateAreaUnit         String?
-  availability         String               @default("UNKNOWN")
+  availability         String                    @default("UNKNOWN")
   availabilityAt       DateTime?
   availableSince       String? // Local calendar date (YYYY-MM-DD) for the current availability period
-  verificationStatus   String               @default("NEEDS_REVIEW")
+  verificationStatus   String                    @default("NEEDS_REVIEW")
   surveyNoAnswerAt     DateTime?
   surveyReopenedAt     DateTime?
-  sourceType           String               @default("MANUAL")
+  sourceType           String                    @default("MANUAL")
   sourceEntryId        String?
   sourceUnitKey        String?
   directionsUrl        String?
   directoryMonth       String?
   customFolderId       String?
-  details              Json                 @default("{}")
-  connectSurveyFields  Json                 @default("{}")
-  photoUrls            String[]             @default([])
+  details              Json                      @default("{}")
+  connectSurveyFields  Json                      @default("{}")
+  photoUrls            String[]                  @default([])
   agentCoverPhotoUrl   String?
-  videoUrls            String[]             @default([])
-  price                Decimal?             @db.Decimal(18, 2)
-  ratePerSqft          Decimal?             @db.Decimal(18, 4)
-  revision             Int                  @default(1)
+  videoUrls            String[]                  @default([])
+  price                Decimal?                  @db.Decimal(18, 2)
+  ratePerSqft          Decimal?                  @db.Decimal(18, 4)
+  revision             Int                       @default(1)
   clientMutationId     String?
   deletedAt            DateTime?
-  isPublished          Boolean              @default(false)
-  publishedListingId   String?              @unique
-  createdAt            DateTime             @default(now())
-  updatedAt            DateTime             @updatedAt
+  isPublished          Boolean                   @default(false)
+  publishedListingId   String?                   @unique
+  createdAt            DateTime                  @default(now())
+  updatedAt            DateTime                  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    User?        @relation("InventoryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
@@ -3535,4 +3541,58 @@ model InventoryClientLinkItem {
   @@id([linkId, inventoryId])
   @@unique([linkId, position])
   @@index([inventoryId])
+}
+
+/// Independent opt-in circles; joining BrokerIQ never grants membership.
+model CoBrokeNetwork {
+  id          String              @id @default(cuid())
+  ownerOrgId  String
+  name        String
+  status      String              @default("ACTIVE")
+  createdById String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  owner       Organization        @relation(fields: [ownerOrgId], references: [id], onDelete: Restrict)
+  members     CoBrokeMember[]
+  submissions CoBrokeSubmission[]
+  requests    CoBrokeRequest[]
+
+  @@index([ownerOrgId, status])
+}
+
+model CoBrokeMember {
+  id             String         @id @default(cuid())
+  networkId      String
+  organizationId String
+  status         String         @default("INVITED")
+  invitedById    String
+  acceptedById   String?
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  network        CoBrokeNetwork @relation(fields: [networkId], references: [id], onDelete: Restrict)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([networkId, organizationId])
+  @@index([organizationId, status])
+}
+
+model CoBrokeSubmission {
+  id             String         @id @default(cuid())
+  networkId      String
+  organizationId String
+  listingId      String
+  status         String         @default("PENDING")
+  submittedById  String
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  network        CoBrokeNetwork @relation(fields: [networkId], references: [id], onDelete: Restrict)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  listing        Listing        @relation(fields: [listingId], references: [id], onDelete: Restrict)
+
+  @@unique([networkId, listingId])
+  @@index([networkId, status])
 }

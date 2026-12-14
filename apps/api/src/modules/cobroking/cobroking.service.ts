@@ -1,8 +1,10 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CoBrokeStatus, Prisma } from '@prisma/client';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma, type CoBrokeStatus } from '@prisma/client';
+import { z } from 'zod';
+import { SHAREABLE_LISTING } from '../listings/public-listing-scope';
+import { approvedNetworkMember } from './cobroking-networks.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
-import { AuditService } from '../../core/audit/audit.service';
 import { LISTING_CARD_SELECT } from '../listings/listings.service';
 import { requireOrg } from '../../common/utils';
 import type { RequestUser } from '../../common/decorators';
@@ -25,7 +27,7 @@ const ORG_PUBLIC = {
   rating: true,
   responseMinutes: true,
 } satisfies Prisma.OrganizationSelect;
-const ORG_CONTACT = { ...ORG_PUBLIC, phone: true, whatsapp: true, email: true } satisfies Prisma.OrganizationSelect;
+const ORG_CONTACT = { ...ORG_PUBLIC, status: true, phone: true, whatsapp: true, email: true } satisfies Prisma.OrganizationSelect;
 
 /**
  * Co-broking network: firms mark listings as open to co-broking; other BrokerIQ brokers can
@@ -34,15 +36,28 @@ const ORG_CONTACT = { ...ORG_PUBLIC, phone: true, whatsapp: true, email: true } 
  */
 @Injectable()
 export class CoBrokingService {
+  private readonly logger = new Logger(CoBrokingService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
-    private readonly audit: AuditService,
   ) {}
 
   async network(user: RequestUser, q: NetworkQuery) {
     const orgId = requireOrg(user);
-    const page = Math.max(1, Number(q.page) || 1);
+    await this.assertActor(user);
+    const parsed = z
+      .object({
+        q: z.string().trim().max(200).optional(),
+        localityIds: z.string().max(2000).optional(),
+        bedrooms: z.string().max(150).optional(),
+        minPrice: z.coerce.number().finite().min(0).max(1e12).optional(),
+        maxPrice: z.coerce.number().finite().min(0).max(1e12).optional(),
+        page: z.coerce.number().int().min(1).max(10000).default(1),
+      })
+      .safeParse(q);
+    if (!parsed.success || (parsed.data.minPrice != null && parsed.data.maxPrice != null && parsed.data.minPrice > parsed.data.maxPrice))
+      throw new BadRequestException('Valid search, price range and page are required');
+    const page = parsed.data.page;
     const take = 24;
     const bedrooms = (q.bedrooms ?? '')
       .split(',')
@@ -50,9 +65,9 @@ export class CoBrokingService {
       .filter((n) => n > 0);
     const where: Prisma.ListingWhereInput = {
       coBroking: true,
-      status: 'ACTIVE',
-      deletedAt: null,
+      ...SHAREABLE_LISTING,
       organizationId: { not: orgId },
+      organization: { is: { status: 'ACTIVE' } },
       ...(q.localityIds ? { localityId: { in: q.localityIds.split(',').filter(Boolean) } } : {}),
       ...(bedrooms.length ? { bedrooms: { in: bedrooms } } : {}),
       ...(q.minPrice || q.maxPrice
@@ -85,131 +100,269 @@ export class CoBrokingService {
     return { items: items.map((l) => ({ ...l, myRequest: mine.find((m) => m.listingId === l.id) ?? null })), total, page, pageSize: take };
   }
 
-  async request(user: RequestUser, body: { listingId: string; leadId?: string | null; sharePct?: number | null; message?: string | null }) {
+  private async assertActor(user: RequestUser, tx: Prisma.TransactionClient = this.prisma) {
     const orgId = requireOrg(user);
-    const listing = await this.prisma.listing.findFirst({
-      where: { id: body.listingId, deletedAt: null },
-      select: { id: true, title: true, coBroking: true, coBrokingSharePct: true, status: true, organizationId: true },
-    });
-    if (!listing?.organizationId) throw new NotFoundException('Listing नहीं मिली');
-    if (listing.organizationId === orgId) throw new BadRequestException('यह आपकी अपनी listing है');
-    if (!listing.coBroking || listing.status !== 'ACTIVE') throw new BadRequestException('यह listing अभी co-broking के लिए खुली नहीं है');
-    if (body.leadId) {
-      const lead = await this.prisma.lead.findFirst({ where: { id: body.leadId, organizationId: orgId }, select: { id: true } });
-      if (!lead) throw new BadRequestException('Lead नहीं मिली');
-    }
-    const sharePct = body.sharePct ?? listing.coBrokingSharePct ?? 50;
-    const existing = await this.prisma.coBrokeRequest.findUnique({ where: { listingId_requesterOrgId: { listingId: listing.id, requesterOrgId: orgId } } });
-    if (existing && ['PENDING', 'ACCEPTED'].includes(existing.status)) return existing;
-    const data = {
-      requesterUserId: user.id,
-      leadId: body.leadId ?? null,
-      sharePct,
-      message: body.message ?? null,
-      status: 'PENDING' as CoBrokeStatus,
-      respondedAt: null,
-      respondedById: null,
-    };
-    const req = existing
-      ? await this.prisma.coBrokeRequest.update({ where: { id: existing.id }, data })
-      : await this.prisma.coBrokeRequest.create({ data: { ...data, listingId: listing.id, ownerOrgId: listing.organizationId, requesterOrgId: orgId } });
-    const requester = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true } });
-    await this.notifications.notifyOrg(
-      listing.organizationId,
-      {
-        kind: 'COBROKE_REQUEST',
-        title: `🤝 Co-broke request: ${requester?.name ?? 'Broker'}`,
-        body: `${listing.title} — ${sharePct}% share`,
-        link: '/broker/network?tab=incoming',
+    const actor = await tx.user.findFirst({
+      where: {
+        id: user.id,
+        organizationId: orgId,
+        role: { in: ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'] },
+        status: 'ACTIVE',
+        deletedAt: null,
+        organization: { status: 'ACTIVE' },
       },
-      { adminsOnly: true },
-    );
-    if (req.leadId) await this.leadNote(orgId, req.leadId, user.id, `Co-broke request भेजी: ${listing.title} (${sharePct}% share)`);
-    await this.audit.log(user, 'cobroke.request', 'CoBrokeRequest', req.id, { listingId: listing.id });
-    return req;
+      select: { id: true, role: true },
+    });
+    if (!actor) throw new ForbiddenException('Active firm membership is required');
+    return actor;
+  }
+
+  private async record(tx: Prisma.TransactionClient, user: RequestUser, action: string, id: string, meta?: Prisma.InputJsonValue) {
+    await tx.auditLog.create({
+      data: {
+        actorId: user.id,
+        actorRole: user.delegatedActor ? 'SUB_BROKER_ADMIN' : user.role,
+        organizationId: user.orgId,
+        action,
+        entity: 'CoBrokeRequest',
+        entityId: id,
+        meta,
+      },
+    });
+  }
+
+  async request(user: RequestUser, body: { listingId: string; networkId?: string; leadId?: string | null; sharePct?: number | null; message?: string | null }) {
+    const orgId = requireOrg(user);
+    const result = await this.prisma.$transaction(async (tx) => {
+      if (body.networkId) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`cobroke-network:${body.networkId}`},0))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`cobroke:${orgId}:${body.listingId}`}, 0))`;
+      const actor = await this.assertActor(user, tx);
+      const listing = await tx.listing.findFirst({
+        where: { id: body.listingId, ...SHAREABLE_LISTING, coBroking: true, organization: { is: { status: 'ACTIVE' } } },
+        select: { id: true, title: true, coBrokingSharePct: true, organizationId: true },
+      });
+      if (!listing?.organizationId) throw new NotFoundException('Listing is not currently available for co-broking');
+      if (body.networkId) {
+        await approvedNetworkMember(tx, body.networkId, orgId);
+        await approvedNetworkMember(tx, body.networkId, listing.organizationId);
+        if (
+          !(await tx.coBrokeSubmission.findFirst({
+            where: { networkId: body.networkId, listingId: listing.id, organizationId: listing.organizationId, status: 'APPROVED' },
+            select: { id: true },
+          }))
+        )
+          throw new BadRequestException('An approved network submission is required');
+        listing.title = 'Network property';
+      }
+      if (listing.organizationId === orgId) throw new BadRequestException('यह आपकी अपनी listing है');
+      if (
+        body.leadId &&
+        !(await tx.lead.findFirst({
+          where: { id: body.leadId, organizationId: orgId, deletedAt: null, ...(actor.role === 'BROKER_AGENT' ? { assignedToId: user.id } : {}) },
+          select: { id: true },
+        }))
+      )
+        throw new BadRequestException('Current permitted lead is required');
+      const sharePct = body.sharePct ?? listing.coBrokingSharePct ?? 50;
+      if (!Number.isFinite(sharePct) || sharePct < 0 || sharePct > 100) throw new BadRequestException('Commission share must be between0 and100');
+      const existing = await tx.coBrokeRequest.findUnique({ where: { listingId_requesterOrgId: { listingId: listing.id, requesterOrgId: orgId } } });
+      if (existing && (existing.networkId ?? null) !== (body.networkId ?? null))
+        throw new BadRequestException('A request already exists in another sharing scope');
+      if (existing && ['PENDING', 'ACCEPTED'].includes(existing.status)) return { request: existing, changed: false, title: listing.title };
+      const data = {
+        requesterUserId: user.id,
+        networkId: body.networkId ?? null,
+        leadId: body.leadId ?? null,
+        sharePct,
+        message: body.message?.trim() || null,
+        status: 'PENDING' as CoBrokeStatus,
+        respondedAt: null,
+        respondedById: null,
+      };
+      const request = existing
+        ? await tx.coBrokeRequest.update({ where: { id: existing.id }, data })
+        : await tx.coBrokeRequest.create({ data: { ...data, listingId: listing.id, ownerOrgId: listing.organizationId, requesterOrgId: orgId } });
+      await this.record(tx, user, 'cobroke.request', request.id, { listingId: listing.id, sharePct });
+      if (request.leadId)
+        await tx.activity.create({
+          data: {
+            organizationId: orgId,
+            leadId: request.leadId,
+            userId: user.id,
+            type: 'NOTE',
+            content: `Co-broke request भेजी: ${listing.title} (${sharePct}% share)`,
+          },
+        });
+      return { request, changed: true, title: listing.title };
+    });
+    if (result.changed)
+      await this.notifications
+        .notifyOrg(
+          result.request.ownerOrgId,
+          {
+            kind: 'COBROKE_REQUEST',
+            title: '🤝 New co-broke request',
+            body: `${result.title} — ${result.request.sharePct}% share`,
+            link: '/broker/network?tab=incoming',
+          },
+          { adminsOnly: true },
+        )
+        .catch((e) => this.logger.warn(`Co-broking notification failed: ${String(e).slice(0, 120)}`));
+    return result.request;
   }
 
   async list(user: RequestUser, box: 'incoming' | 'outgoing') {
     const orgId = requireOrg(user);
+    await this.assertActor(user);
     const rows = await this.prisma.coBrokeRequest.findMany({
       where: box === 'incoming' ? { ownerOrgId: orgId } : { requesterOrgId: orgId },
       orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
       take: 200,
       include: {
-        listing: { select: { id: true, slug: true, title: true, price: true, coverUrl: true, bedrooms: true, locality: { select: { name: true } } } },
+        listing: {
+          select: { id: true, slug: true, title: true, price: true, purpose: true, coverUrl: true, bedrooms: true, locality: { select: { name: true } } },
+        },
         ownerOrg: { select: ORG_CONTACT },
         requester: { select: ORG_CONTACT },
-        lead: { select: { id: true, name: true } },
+        lead: { select: { id: true, name: true, assignedToId: true, deletedAt: true, organizationId: true } },
       },
     });
-    // Phone / WhatsApp of the other firm only after acceptance.
-    const strip = (o: any) => ({
-      id: o.id,
-      name: o.name,
-      slug: o.slug,
-      logoUrl: o.logoUrl,
-      verification: o.verification,
-      rating: o.rating,
-      responseMinutes: o.responseMinutes,
+    const permitted = new Set(
+      (
+        await this.prisma.listing.findMany({
+          where: { id: { in: rows.map((x) => x.listingId) }, ...SHAREABLE_LISTING, coBroking: true, organization: { is: { status: 'ACTIVE' } } },
+          select: { id: true },
+        })
+      ).map((x) => x.id),
+    );
+    const project = (org: (typeof rows)[number]['ownerOrg'], open: boolean) => ({
+      id: org.id,
+      name: org.name,
+      slug: org.slug,
+      logoUrl: org.logoUrl,
+      verification: org.verification,
+      rating: org.rating,
+      responseMinutes: org.responseMinutes,
+      ...(open ? { phone: org.phone, whatsapp: org.whatsapp, email: org.email } : {}),
     });
+    const networkAccess = new Map<string, boolean>();
+    for (const row of rows.filter((x) => !!x.networkId)) {
+      let permitted = true;
+      try {
+        await approvedNetworkMember(this.prisma, row.networkId!, row.ownerOrgId);
+        await approvedNetworkMember(this.prisma, row.networkId!, row.requesterOrgId);
+        permitted = !!(await this.prisma.coBrokeSubmission.findFirst({
+          where: { networkId: row.networkId!, listingId: row.listingId, status: 'APPROVED' },
+          select: { id: true },
+        }));
+      } catch {
+        permitted = false;
+      }
+      networkAccess.set(row.id, permitted);
+    }
     return rows.map((r) => {
-      const open = r.status === 'ACCEPTED' || r.status === 'CLOSED';
+      const available =
+        permitted.has(r.listingId) && r.ownerOrg.status === 'ACTIVE' && r.requester.status === 'ACTIVE' && (!r.networkId || networkAccess.get(r.id) === true);
+      const open = available && ['ACCEPTED', 'CLOSED'].includes(r.status);
+      const lead =
+        box === 'outgoing' &&
+        r.lead &&
+        !r.lead.deletedAt &&
+        r.lead.organizationId === orgId &&
+        (user.role !== 'BROKER_AGENT' || r.lead.assignedToId === user.id)
+          ? { id: r.lead.id, name: r.lead.name }
+          : null;
       return {
-        ...r,
-        ownerOrg: open ? r.ownerOrg : strip(r.ownerOrg),
-        requester: open ? r.requester : strip(r.requester),
-        lead: box === 'outgoing' ? r.lead : null,
+        id: r.id,
+        listingId: r.listingId,
+        ownerOrgId: r.ownerOrgId,
+        requesterOrgId: r.requesterOrgId,
+        requesterUserId: box === 'outgoing' ? r.requesterUserId : null,
+        leadId: lead?.id ?? null,
+        lead,
+        sharePct: r.sharePct,
+        message: r.message,
+        status: r.status,
+        respondedAt: r.respondedAt,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+        networkId: r.networkId,
+        listing: r.networkId ? { ...r.listing, title: `${r.listing.bedrooms ?? ''} BHK · ${r.listing.locality.name}`, slug: null, coverUrl: null } : r.listing,
+        ownerOrg: project(r.ownerOrg, open),
+        requester: project(r.requester, open),
+        available,
+        contactsAvailable: open,
       };
     });
   }
 
   async respond(user: RequestUser, id: string, action: 'accept' | 'reject' | 'cancel' | 'close') {
     const orgId = requireOrg(user);
-    const r = await this.prisma.coBrokeRequest.findUnique({ where: { id }, include: { listing: { select: { title: true } } } });
-    if (!r) throw new NotFoundException();
-    const isOwner = r.ownerOrgId === orgId;
-    const isRequester = r.requesterOrgId === orgId;
-    if (!isOwner && !isRequester) throw new ForbiddenException();
-    const next: Record<string, { status: CoBrokeStatus; allowed: boolean; from: CoBrokeStatus[] }> = {
-      accept: { status: 'ACCEPTED', allowed: isOwner, from: ['PENDING'] },
-      reject: { status: 'REJECTED', allowed: isOwner, from: ['PENDING', 'ACCEPTED'] },
-      cancel: { status: 'CANCELLED', allowed: isRequester, from: ['PENDING', 'ACCEPTED'] },
-      close: { status: 'CLOSED', allowed: isOwner || isRequester, from: ['ACCEPTED'] },
-    };
-    const step = next[action];
-    if (!step?.allowed) throw new ForbiddenException('यह action आप नहीं कर सकते');
-    if (!step.from.includes(r.status)) throw new BadRequestException('Request इस stage में नहीं है');
-    const updated = await this.prisma.coBrokeRequest.update({ where: { id }, data: { status: step.status, respondedAt: new Date(), respondedById: user.id } });
-    const actor = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true } });
-    const otherOrg = isOwner ? r.requesterOrgId : r.ownerOrgId;
-    const titles: Record<string, string> = {
-      accept: '✅ Co-broke request accept हुई',
-      reject: 'Co-broke request मना हुई',
-      cancel: 'Co-broke request वापस ली गई',
-      close: 'Co-broke deal बंद',
-    };
-    await this.notifications.notifyOrg(
-      otherOrg,
-      {
-        kind: 'COBROKE_UPDATE',
-        title: titles[action],
-        body: `${r.listing.title} · ${actor?.name ?? ''}`,
-        link: `/broker/network?tab=${isOwner ? 'outgoing' : 'incoming'}`,
-      },
-      { adminsOnly: false },
-    );
-    if (r.leadId && action === 'accept')
-      await this.leadNote(
-        r.requesterOrgId,
-        r.leadId,
-        null,
-        `${actor?.name ?? 'Listing firm'} ने co-broke accept किया: ${r.listing.title} (${r.sharePct}% share)`,
-      );
-    await this.audit.log(user, `cobroke.${action}`, 'CoBrokeRequest', id);
-    return updated;
-  }
-
-  private async leadNote(orgId: string, leadId: string, userId: string | null, content: string) {
-    await this.prisma.activity.create({ data: { organizationId: orgId, leadId, userId, type: 'NOTE', content } }).catch(() => undefined);
+    const result = await this.prisma.$transaction(async (tx) => {
+      const scope = await tx.coBrokeRequest.findUnique({ where: { id }, select: { networkId: true } });
+      if (scope?.networkId) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`cobroke-network:${scope.networkId}`},0))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`cobroke-response:${id}`}, 0))`;
+      await this.assertActor(user, tx);
+      const r = await tx.coBrokeRequest.findUnique({ where: { id }, include: { listing: { select: { title: true } } } });
+      if (!r) throw new NotFoundException();
+      const isOwner = r.ownerOrgId === orgId,
+        isRequester = r.requesterOrgId === orgId;
+      if (!isOwner && !isRequester) throw new ForbiddenException();
+      const next: Record<string, { status: CoBrokeStatus; allowed: boolean; from: CoBrokeStatus[] }> = {
+        accept: { status: 'ACCEPTED', allowed: isOwner, from: ['PENDING'] },
+        reject: { status: 'REJECTED', allowed: isOwner, from: ['PENDING', 'ACCEPTED'] },
+        cancel: { status: 'CANCELLED', allowed: isRequester, from: ['PENDING', 'ACCEPTED'] },
+        close: { status: 'CLOSED', allowed: isOwner || isRequester, from: ['ACCEPTED'] },
+      };
+      const step = next[action];
+      if (!step?.allowed) throw new ForbiddenException('यह action आप नहीं कर सकते');
+      if (r.networkId && action === 'accept') {
+        await approvedNetworkMember(tx, r.networkId, r.ownerOrgId);
+        await approvedNetworkMember(tx, r.networkId, r.requesterOrgId);
+        if (!(await tx.coBrokeSubmission.findFirst({ where: { networkId: r.networkId, listingId: r.listingId, status: 'APPROVED' }, select: { id: true } })))
+          throw new BadRequestException('Network submission is no longer approved');
+      }
+      if (r.status === step.status) return { request: r, changed: false, isOwner };
+      if (!step.from.includes(r.status)) throw new BadRequestException('Request इस stage में नहीं है');
+      if (
+        action === 'accept' &&
+        (!(await tx.listing.findFirst({
+          where: { id: r.listingId, ...SHAREABLE_LISTING, coBroking: true, organization: { is: { status: 'ACTIVE' } } },
+          select: { id: true },
+        })) ||
+          !(await tx.organization.findFirst({ where: { id: r.requesterOrgId, status: 'ACTIVE' }, select: { id: true } })))
+      )
+        throw new BadRequestException('The property or partner firm is no longer available');
+      const request = await tx.coBrokeRequest.update({ where: { id }, data: { status: step.status, respondedAt: new Date(), respondedById: user.id } });
+      await this.record(tx, user, `cobroke.${action}`, id, { from: r.status, to: step.status, agreedSharePct: r.sharePct });
+      if (
+        r.leadId &&
+        action === 'accept' &&
+        (await tx.lead.findFirst({ where: { id: r.leadId, organizationId: r.requesterOrgId, deletedAt: null }, select: { id: true } }))
+      )
+        await tx.activity.create({
+          data: {
+            organizationId: r.requesterOrgId,
+            leadId: r.leadId,
+            type: 'NOTE',
+            content: `Listing firm ने co-broke accept किया: ${r.networkId ? 'Network property' : r.listing.title} (${r.sharePct}% share)`,
+          },
+        });
+      return { request, changed: true, isOwner };
+    });
+    if (result.changed)
+      await this.notifications
+        .notifyOrg(
+          result.isOwner ? result.request.requesterOrgId : result.request.ownerOrgId,
+          {
+            kind: 'COBROKE_UPDATE',
+            title: `Co-broke request ${result.request.status.toLowerCase()}`,
+            link: `/broker/network?tab=${result.isOwner ? 'outgoing' : 'incoming'}`,
+          },
+          { adminsOnly: false },
+        )
+        .catch((e) => this.logger.warn(`Co-broking notification failed: ${String(e).slice(0, 120)}`));
+    const { listing: _listing, ...request } = result.request as typeof result.request & { listing?: unknown };
+    return { ...request, leadId: result.isOwner ? null : request.leadId, requesterUserId: result.isOwner ? null : request.requesterUserId };
   }
 }

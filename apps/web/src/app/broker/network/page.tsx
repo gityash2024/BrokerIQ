@@ -3,6 +3,8 @@ import { useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { CoBrokingCircles } from '@/components/broker/cobroking-circles';
+import { errorMessage as describeError } from '@/lib/api';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -21,7 +23,7 @@ const STATUS_TONE: Record<string, any> = { PENDING: 'warning', ACCEPTED: 'succes
 
 function NetworkInner() {
   const sp = useSearchParams();
-  const [tab, setTab] = useRouteState<'network' | 'incoming' | 'outgoing'>('network.tab', (sp.get('tab') as any) || 'network');
+  const [tab, setTab] = useRouteState<'network' | 'incoming' | 'outgoing' | 'circles'>('network.tab', (sp.get('tab') as any) || 'network');
   return (
     <>
       <PageHeader
@@ -32,12 +34,13 @@ function NetworkInner() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'network', label: 'Network listings' },
+          { value: 'circles', label: 'Approved networks' },
+          { value: 'network', label: 'Public listings' },
           { value: 'incoming', label: 'मेरी listings पर requests' },
           { value: 'outgoing', label: 'मेरी भेजी requests' },
         ]}
       />
-      <div className="mt-5">{tab === 'network' ? <Network /> : <Requests box={tab} />}</div>
+      <div className="mt-5">{tab === 'circles' ? <CoBrokingCircles /> : tab === 'network' ? <Network /> : <Requests box={tab} />}</div>
     </>
   );
 }
@@ -57,6 +60,13 @@ function Network() {
       </div>
       {list.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{<LoadingArtwork className="col-span-full h-64" />}</div>
+      ) : list.isError ? (
+        <div role="alert" className="card p-4">
+          {describeError(list.error)}
+          <Button variant="ghost" onClick={() => list.refetch()}>
+            Retry
+          </Button>
+        </div>
       ) : !list.data?.items.length ? (
         <Empty
           icon={<Handshake className="size-6" />}
@@ -80,7 +90,11 @@ function Network() {
                   {l.title}
                 </p>
                 <p className="text-sm">
-                  <b>{formatPriceShort(l.price)}/mo</b> · <span data-no-i18n>{l.locality.name}</span>
+                  <b>
+                    {formatPriceShort(l.price)}
+                    {l.purpose === 'RENT' ? '/month' : ''}
+                  </b>{' '}
+                  · <span data-no-i18n>{l.locality.name}</span>
                 </p>
                 <div className="flex items-center gap-2 text-xs text-muted">
                   <Avatar name={l.organization?.name} src={l.organization?.logoUrl} size={22} />
@@ -112,6 +126,7 @@ function Requests({ box }: { box: 'incoming' | 'outgoing' }) {
   const q = useQuery({ queryKey: ['cobroke', box], queryFn: () => api<any[]>(`/cobroking/requests?box=${box}`) });
   const act = async (id: string, action: string) => {
     try {
+      if (!window.confirm(`Confirm ${action} for this co-broking request?`)) return;
       await patch(`/cobroking/requests/${id}`, { action });
       toast.success('Updated');
       q.refetch();
@@ -120,6 +135,15 @@ function Requests({ box }: { box: 'incoming' | 'outgoing' }) {
     }
   };
   if (q.isLoading) return <LoadingArtwork className="h-40" />;
+  if (q.isError)
+    return (
+      <div role="alert" className="card p-4">
+        {describeError(q.error)}
+        <Button variant="ghost" onClick={() => q.refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
   if (!q.data?.length)
     return (
       <Empty
@@ -140,9 +164,15 @@ function Requests({ box }: { box: 'incoming' | 'outgoing' }) {
                 <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
                 <span className="text-xs text-muted">{formatDateTime(r.updatedAt)}</span>
               </div>
-              <Link href={`/property/${r.listing.slug}`} target="_blank" className="mt-1 block truncate font-semibold hover:text-brand-600" data-no-i18n>
-                {r.listing.title}
-              </Link>
+              {r.listing.slug ? (
+                <Link href={`/property/${r.listing.slug}`} target="_blank" className="mt-1 block truncate font-semibold hover:text-brand-600" data-no-i18n>
+                  {r.listing.title}
+                </Link>
+              ) : (
+                <p className="mt-1 font-semibold" data-no-i18n>
+                  {r.listing.title}
+                </p>
+              )}
               <p className="text-sm text-muted">
                 <span data-no-i18n>{other.name}</span> · {r.sharePct}% share
                 {r.lead ? (

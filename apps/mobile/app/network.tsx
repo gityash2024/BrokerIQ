@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Handshake, MessageCircle, Phone } from 'lucide-react-native';
 import { whatsappLink } from '@brokeriq/shared';
@@ -7,28 +7,35 @@ import { api, patch, post } from '@/lib/api';
 import { showError, useApiMutation } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
-import { Badge, Button, Card, Empty, Header, Input, Loader, Row, Screen, Segmented, Txt } from '@/ui';
+import { Badge, Button, Card, Empty, ErrorView, Input, Loader, Row, Segmented, Txt } from '@/ui';
+import { BrokerScreen } from '@/launch/screen';
+import { ScrollView } from '@/components/keyboard-scroll-view';
+import { CoBrokingCircles } from '@/components/cobroking-circles';
 import { ListingRow } from '@/components/listing';
 
 const TONE: Record<string, string> = { PENDING: '#F59E0B', ACCEPTED: '#10B981', REJECTED: '#E11D48', CANCELLED: '#94A3B8', CLOSED: '#0EA5E9' };
 
 /** Co-broking: other BrokerIQ firms' open listings + requests in/out. */
 export default function Network() {
-  const [tab, setTab] = useState<'network' | 'incoming' | 'outgoing'>('network');
+  const [tab, setTab] = useState<'network' | 'incoming' | 'outgoing' | 'circles'>('network');
   return (
-    <Screen edges={['top', 'bottom']}>
-      <Header title="Co-broking network" subtitle="दूसरे brokers की inventory, commission split के साथ" />
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'network', label: 'Network' },
-          { value: 'incoming', label: 'Incoming' },
-          { value: 'outgoing', label: 'Outgoing' },
-        ]}
-      />
-      <View style={{ marginTop: 12, gap: 10 }}>{tab === 'network' ? <NetworkList /> : <Requests box={tab} />}</View>
-    </Screen>
+    <BrokerScreen title="Co-broking" back compactHeader>
+      <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 28, gap: 12 }}>
+        <Segmented
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'circles', label: 'Partners' },
+            { value: 'network', label: 'Public' },
+            { value: 'incoming', label: 'Incoming' },
+            { value: 'outgoing', label: 'Outgoing' },
+          ]}
+        />
+        <View style={{ marginTop: 12, gap: 10 }}>
+          {tab === 'circles' ? <CoBrokingCircles /> : tab === 'network' ? <NetworkList /> : <Requests box={tab} />}
+        </View>
+      </ScrollView>
+    </BrokerScreen>
   );
 }
 
@@ -41,6 +48,8 @@ function NetworkList() {
       <Input placeholder="Sector, society या title…" value={q} onChangeText={setQ} />
       {list.isLoading ? (
         <Loader />
+      ) : list.isError ? (
+        <ErrorView error={list.error} onRetry={() => list.refetch()} />
       ) : !list.data?.items.length ? (
         <Empty title="अभी network में कोई listing नहीं" text="अपनी listings co-broking के लिए खोलें और brokers को invite करें।" />
       ) : (
@@ -69,10 +78,18 @@ function Requests({ box }: { box: 'incoming' | 'outgoing' }) {
   const { c } = useTheme();
   const q = useQuery({ queryKey: ['cobroke', box], queryFn: () => api<any[]>(`/cobroking/requests?box=${box}`) });
   const act = (id: string, action: string) =>
-    patch(`/cobroking/requests/${id}`, { action })
-      .then(() => (toast.success('Updated'), q.refetch()))
-      .catch(showError);
+    Alert.alert('Confirm action', `Confirm ${action} for this co-broking request?`, [
+      { text: 'Back', style: 'cancel' },
+      {
+        text: 'Confirm',
+        onPress: () =>
+          patch(`/cobroking/requests/${id}`, { action })
+            .then(() => (toast.success('Updated'), q.refetch()))
+            .catch(showError),
+      },
+    ]);
   if (q.isLoading) return <Loader />;
+  if (q.isError) return <ErrorView error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data?.length) return <Empty icon={<Handshake size={26} color={c.brand} />} title="कोई request नहीं" />;
   return (
     <>
