@@ -1,0 +1,15 @@
+{
+  "moduleKey": "campaigns",
+  "title": "Campaigns",
+  "userApprovedAt": "2026-12-14T05:33:55.118Z",
+  "reviewedUiCommit": "d81a7b08d680112423c1ecf3a9a29f21bd06e8b4",
+  "platforms": ["web", "android"],
+  "evidencePath": "docs/launch-completion/20261207/evidence/campaigns-redesign/verification.json",
+  "authorization": "User approved revised UI and requested final CI, signed APK, regression checks, deployment and Web/mobile landing updates. Continue Co-broking after verified release.",
+  "changes": [
+    "Campaign dashboard and Audience/Message/Review studio",
+    "Agent own drafts and assigned audience with Admin approval",
+    "Atomic scheduling, pause/resume/cancel and interruption review",
+    "Reviewed property links and explicit paid WhatsApp attempt allowance"
+  ]
+}
