@@ -27,7 +27,13 @@ export function delegatedEndpoint(
       module: 'cobroking',
       actions: [
         'view',
-        ['GET', 'HEAD'].includes(method) ? 'view' : path.endsWith('/approve-terms') ? 'approve' : path === '/cobroking/visits' ? 'create' : 'edit',
+        ['GET', 'HEAD'].includes(method)
+          ? 'view'
+          : /\/(approve-terms|review|owner-confirmation|resolve-dispute|payout)$/.test(path)
+            ? 'approve'
+            : path === '/cobroking/visits'
+              ? 'create'
+              : 'edit',
       ],
     };
   if (/^\/cobroking\/shortlists(?:\/|$)/.test(path))

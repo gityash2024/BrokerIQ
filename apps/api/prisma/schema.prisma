@@ -3545,20 +3545,21 @@ model InventoryClientLinkItem {
 
 /// Independent opt-in circles; joining BrokerIQ never grants membership.
 model CoBrokeNetwork {
-  visits      CoBrokeVisit[]
-  duty        CoBrokeDuty[]
-  shortlists  CoBrokeShortlist[]
-  id          String              @id @default(cuid())
-  ownerOrgId  String
-  name        String
-  status      String              @default("ACTIVE")
-  createdById String
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  owner       Organization        @relation(fields: [ownerOrgId], references: [id], onDelete: Restrict)
-  members     CoBrokeMember[]
-  submissions CoBrokeSubmission[]
-  requests    CoBrokeRequest[]
+  dispatchPolicy Json?
+  visits         CoBrokeVisit[]
+  duty           CoBrokeDuty[]
+  shortlists     CoBrokeShortlist[]
+  id             String              @id @default(cuid())
+  ownerOrgId     String
+  name           String
+  status         String              @default("ACTIVE")
+  createdById    String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  owner          Organization        @relation(fields: [ownerOrgId], references: [id], onDelete: Restrict)
+  members        CoBrokeMember[]
+  submissions    CoBrokeSubmission[]
+  requests       CoBrokeRequest[]
 
   @@index([ownerOrgId, status])
 }
@@ -3635,9 +3636,12 @@ model CoBrokeShortlistItem {
 }
 
 model CoBrokeVisit {
+  commissionSharePct        Float
+  propertyContactApproved   Boolean                @default(false)
+  documents                 CoBrokeVisitDocument[]
   requestKey                String
   fingerprint               String
-  id                        String               @id @default(cuid())
+  id                        String                 @id @default(cuid())
   networkId                 String
   requestId                 String
   requesterOrgId            String
@@ -3646,11 +3650,11 @@ model CoBrokeVisit {
   leadId                    String
   listingId                 String
   scheduledAt               DateTime
-  durationMinutes           Int                  @default(60)
-  priority                  String               @default("NORMAL")
-  dispatchMode              String               @default("ASSISTED")
-  state                     String               @default("DRAFT")
-  revision                  Int                  @default(1)
+  durationMinutes           Int                    @default(60)
+  priority                  String                 @default("NORMAL")
+  dispatchMode              String                 @default("ASSISTED")
+  state                     String                 @default("DRAFT")
+  revision                  Int                    @default(1)
   payoutPaise               Int
   payerOrgId                String
   terms                     String
@@ -3658,11 +3662,11 @@ model CoBrokeVisit {
   propertyApprovedById      String?
   approvedAt                DateTime?
   dueAt                     DateTime?
-  dispatchedRounds          Int                  @default(0)
+  dispatchedRounds          Int                    @default(0)
   acceptedUserId            String?
   acceptedOrgId             String?
   acceptedAt                DateTime?
-  clientContactApproved     Boolean              @default(false)
+  clientContactApproved     Boolean                @default(false)
   proofVerifiedAt           DateTime?
   outcome                   String?
   outcomeNote               String?
@@ -3674,9 +3678,9 @@ model CoBrokeVisit {
   clearedAt                 DateTime?
   overdueNotifiedAt         DateTime?
   paidAt                    DateTime?
-  createdAt                 DateTime             @default(now())
-  updatedAt                 DateTime             @updatedAt
-  network                   CoBrokeNetwork       @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  createdAt                 DateTime               @default(now())
+  updatedAt                 DateTime               @updatedAt
+  network                   CoBrokeNetwork         @relation(fields: [networkId], references: [id], onDelete: Cascade)
   offers                    CoBrokeVisitOffer[]
   proofs                    CoBrokeVisitProof[]
   payouts                   CoBrokeVisitPayout[]
@@ -3781,4 +3785,20 @@ model CoBrokeVisitPayout {
   @@index([organizationId, state, targetAt])
   @@index([payeeOrgId, state])
   @@index([visitId])
+}
+
+model CoBrokeVisitDocument {
+  id             String       @id @default(cuid())
+  visitId        String
+  organizationId String
+  uploadedById   String
+  kind           String
+  label          String
+  storageKey     String
+  sha256         String
+  contentType    String
+  createdAt      DateTime     @default(now())
+  visit          CoBrokeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@index([visitId, createdAt])
 }

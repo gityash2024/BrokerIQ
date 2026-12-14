@@ -101,3 +101,9 @@ it('rejects invalid caps/ranking or malformed candidate metrics instead of coerc
   expect(() => rankCoBrokeCandidates([], { ...policy, rankBy: ['distance', 'distance'] }, ready)).toThrow();
   expect(rankCoBrokeCandidates([candidate('bad', { responseSeconds: NaN }), candidate('bad-count', { activeAssignments: -1 })], policy, ready)).toEqual([]);
 });
+
+it('honors the explicit configurable tie-break when ranking scores are equal', () => {
+  const all = [candidate('a', { assignmentsToday: 5 }), candidate('b', { assignmentsToday: 1 })];
+  expect(rankCoBrokeCandidates(all, { ...policy, tieBreak: 'FEWEST_TODAY_THEN_ID' }, ready).map((c) => c.userId)).toEqual(['b', 'a']);
+  expect(rankCoBrokeCandidates(all, { ...policy, tieBreak: 'STABLE_ID' }, ready).map((c) => c.userId)).toEqual(['a', 'b']);
+});

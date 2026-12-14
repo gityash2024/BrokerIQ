@@ -70,3 +70,92 @@ export interface CoBrokeShortlistView {
   revokedAt: string | null;
   updatedAt: string;
 }
+
+export interface CoBrokeVisitView {
+  id: string;
+  networkId: string;
+  requestId: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  priority: string;
+  dispatchMode: string;
+  state: string;
+  revision: number;
+  payoutPaise: number;
+  payerOrgId: string;
+  requesterOrgId: string;
+  propertyOrgId: string;
+  requesterApproved: boolean;
+  propertyApproved: boolean;
+  dueAt: string | null;
+  acceptedUserId: string | null;
+  canApprove: boolean;
+  clientContactApproved: boolean;
+  terms?: string;
+}
+export interface CoBrokeOfferView {
+  id: string;
+  visitId: string;
+  state: string;
+  expiresAt: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  priority: string;
+  payoutPaise: number;
+  commissionSharePct: number;
+  revision: number;
+  terms: string;
+}
+export interface CoBrokeEvidence {
+  id: string;
+  createdAt: string;
+  consumedAt: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  accuracyMeters: number | null;
+  documentIds: string[];
+  livenessReference: string | null;
+  otpVerifiedAt: string | null;
+  verifiedAt: string | null;
+  exceptionReason: string | null;
+}
+export interface CoBrokePayoutView {
+  id: string;
+  amountPaise: number;
+  state: string;
+  organizationId: string;
+  payeeOrgId: string;
+  targetAt: string;
+  overdueAt: string;
+  proofMediaId: string | null;
+  paymentReference: string | null;
+  paidAt: string | null;
+}
+export interface CoBrokeLedger {
+  state: string;
+  outcome: string | null;
+  outcomeNote: string | null;
+  disputeReason: string | null;
+  ownerConfirmedAt: string | null;
+  payouts: CoBrokePayoutView[];
+}
+export interface CoBrokeDocumentView {
+  id: string;
+  kind: string;
+  label: string;
+  contentType: string;
+  createdAt: string;
+  organizationId: string;
+  sha256: string;
+}
+export interface CoBrokeAcceptedRequest {
+  id: string;
+  networkId: string | null;
+  status: string;
+  ownerOrgId: string;
+  requesterOrgId: string;
+  leadId: string | null;
+  lead: { id: string; name: string | null } | null;
+  listing: { title: string; id: string };
+  available: boolean;
+}

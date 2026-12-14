@@ -49,6 +49,7 @@ export interface CoBrokeDispatchCandidate {
   lastAssignedAt: Date | null;
 }
 export interface CoBrokeDispatchRanking {
+  tieBreak?: 'OLDEST_ASSIGNMENT_THEN_ID' | 'FEWEST_TODAY_THEN_ID' | 'STABLE_ID';
   rankBy: ('workload' | 'distance' | 'response')[];
   maxActive: number;
   maxDaily: number;
@@ -95,6 +96,8 @@ export function rankCoBrokeCandidates(candidates: CoBrokeDispatchCandidate[], po
         bv = score(b, key);
       if (av !== bv) return av < bv ? -1 : 1;
     }
+    if (policy.tieBreak === 'STABLE_ID') return a.userId.localeCompare(b.userId);
+    if (policy.tieBreak === 'FEWEST_TODAY_THEN_ID' && a.assignmentsToday !== b.assignmentsToday) return a.assignmentsToday - b.assignmentsToday;
     const aTime = a.lastAssignedAt?.getTime() ?? 0,
       bTime = b.lastAssignedAt?.getTime() ?? 0;
     if (aTime !== bTime) return aTime - bTime;

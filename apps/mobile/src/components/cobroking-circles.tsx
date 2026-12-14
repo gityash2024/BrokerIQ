@@ -1,3 +1,5 @@
+import { CoBrokeNativeVisits } from './cobroking-visits';
+import { CoBrokeNativeShortlists } from './cobroking-shortlists';
 import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
@@ -113,10 +115,11 @@ function ScopedCircles() {
   );
 }
 function CircleWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
+  const [visitDetailOpen, setVisitDetailOpen] = useState(false);
   const { user } = useAuth(),
     owner = useRef(captureAccountContext()).current,
     admin = user?.role === 'BROKER_ADMIN';
-  const [tab, setTab] = useState<'marketplace' | 'members' | 'submissions'>('marketplace'),
+  const [tab, setTab] = useState<'marketplace' | 'members' | 'submissions' | 'visits' | 'options'>('marketplace'),
     [page, setPage] = useState(1),
     [slug, setSlug] = useState(''),
     [picker, setPicker] = useState(false);
@@ -172,22 +175,32 @@ function CircleWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
     canManage = admin && n.canManage;
   return (
     <View style={{ gap: 12 }}>
-      <Button title="Back to networks" size="sm" variant="ghost" onPress={onBack} />
-      <Card style={{ padding: 14, gap: 8 }}>
-        <Txt v="bodyStrong">{n.name}</Txt>
-        <Txt v="small" color="muted">
-          Masked details. Owner contact, exact unit/address and unreviewed media stay private.
-        </Txt>
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'marketplace', label: 'Properties' },
-            { value: 'members', label: 'Partners' },
-            { value: 'submissions', label: 'Submissions' },
-          ]}
-        />
-      </Card>
+      {!visitDetailOpen && (
+        <>
+          <View style={{ alignItems: 'flex-start' }}>
+            <Button title="Networks" size="sm" variant="ghost" onPress={onBack} />
+          </View>
+          <Card style={{ padding: 14, gap: 8 }}>
+            <Txt v="bodyStrong">{n.name}</Txt>
+            <Txt v="small" color="muted">
+              Approved partners · Private property details.
+            </Txt>
+            <Segmented
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'marketplace', label: 'Properties' },
+                { value: 'members', label: 'Partners' },
+                { value: 'submissions', label: 'Submissions' },
+                { value: 'options', label: 'Client options' },
+                { value: 'visits', label: 'Visits' },
+              ]}
+            />
+          </Card>
+        </>
+      )}
+      {tab === 'visits' && <CoBrokeNativeVisits networkId={id} canManageNetwork={!!detail.data?.canManage} onDetailChange={setVisitDetailOpen} />}
+      {tab === 'options' && <CoBrokeNativeShortlists networkId={id} />}
       {tab === 'marketplace' &&
         (market.isError ? (
           <ErrorView error={market.error} onRetry={() => market.refetch()} />

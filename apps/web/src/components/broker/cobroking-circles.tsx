@@ -1,4 +1,6 @@
 'use client';
+import { CoBrokeVisits } from './cobroking-visits';
+import { CoBrokeShortlists } from './cobroking-shortlists';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Handshake, ShieldCheck, Plus, ArrowLeft, Building2 } from 'lucide-react';
@@ -150,7 +152,7 @@ function CircleWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
   const { user } = useAuth(),
     owner = useRef(captureAccountContext()).current,
     admin = user?.role === 'BROKER_ADMIN';
-  const [tab, setTab] = useState<'marketplace' | 'members' | 'submissions'>('marketplace'),
+  const [tab, setTab] = useState<'marketplace' | 'members' | 'submissions' | 'visits' | 'options'>('marketplace'),
     [page, setPage] = useState(1),
     [slug, setSlug] = useState(''),
     [listingId, setListingId] = useState('');
@@ -217,10 +219,7 @@ function CircleWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
           </h2>
           <Badge tone="success">Approved network</Badge>
         </div>
-        <p className="text-sm text-muted">
-          Masked property details. Owner contact, exact unit/address and unreviewed media stay private. Requests retain the existing approval and commission
-          flow.
-        </p>
+        <p className="text-sm text-muted">Approved partners · Owner contacts, exact address and unreviewed media stay private.</p>
         <Segmented
           value={tab}
           onChange={setTab}
@@ -228,9 +227,13 @@ function CircleWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
             { value: 'marketplace', label: 'Properties' },
             { value: 'members', label: 'Partners' },
             { value: 'submissions', label: 'Submissions' },
+            { value: 'options', label: 'Client options' },
+            { value: 'visits', label: 'Visits & payout' },
           ]}
         />
       </div>
+      {tab === 'visits' && <CoBrokeVisits networkId={id} canManageNetwork={detail.data.canManage} />}
+      {tab === 'options' && <CoBrokeShortlists networkId={id} />}
       {tab === 'marketplace' &&
         (market.isError ? (
           <p role="alert">{errorMessage(market.error)}</p>

@@ -1,3 +1,4 @@
+import { coBrokeAgentLock, hasCoBrokeConflict } from '../cobroking/cobroking-dispatch.service';
 import { projectVisitPropertyPrivacy } from './visit-property-privacy';
 import { inventoryDetailScope } from '../inventory/inventory-access.service';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
@@ -204,6 +205,9 @@ export class VisitsService {
         };
       }
       const scheduledAt = new Date(body.scheduledAt);
+      await coBrokeAgentLock(tx, assignedToId);
+      if (await hasCoBrokeConflict(tx, assignedToId, scheduledAt, 60))
+        throw new ConflictException('Assignee has another visit at this time. Choose another time.');
       const visit = await tx.siteVisit.create({
         data: {
           organizationId: lead.organizationId,
@@ -352,6 +356,11 @@ export class VisitsService {
       }
       const scheduledAt = body.scheduledAt ? new Date(body.scheduledAt) : undefined;
       const changedDate = scheduledAt && scheduledAt.getTime() !== visit.scheduledAt.getTime();
+      if (visit.assignedToId && (changedDate || body.status === 'SCHEDULED' || body.status === 'CONFIRMED')) {
+        await coBrokeAgentLock(tx, visit.assignedToId);
+        if (await hasCoBrokeConflict(tx, visit.assignedToId, scheduledAt ?? visit.scheduledAt, 60))
+          throw new ConflictException('Assignee has another visit at this time. Choose another time.');
+      }
       const updated = await tx.siteVisit.update({
         where: { id },
         data: {

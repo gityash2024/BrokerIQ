@@ -1,3 +1,4 @@
+import { coBrokeAgentLock, hasCoBrokeConflict } from '../cobroking/cobroking-dispatch.service';
 import { ModulesService } from '../../core/features/modules.service';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
@@ -152,20 +153,26 @@ export class VisitBookingService {
     });
     if (me.tenantVerifiedAt && !lead.tags.includes('verified-tenant'))
       await this.prisma.lead.update({ where: { id: lead.id }, data: { tags: { push: 'verified-tenant' } } });
-    const visit = await this.prisma.siteVisit.create({
-      data: {
-        organizationId: l.organization.id,
-        leadId: lead.id,
-        listingId: l.id,
-        assignedToId: lead.assignedToId,
-        scheduledAt: at,
-        address: [l.societyName, l.address, l.locality.name].filter(Boolean).join(', '),
-        note: body.note ?? null,
-        tenantUserId: user.id,
-        bookedByTenant: true,
-        mode: video ? 'VIDEO' : 'IN_PERSON',
-        meetingUrl: video ? videoRoomUrl(randomToken(12)) : null,
-      },
+    const visit = await this.prisma.$transaction(async (tx) => {
+      if (lead.assignedToId) {
+        await coBrokeAgentLock(tx, lead.assignedToId);
+        if (await hasCoBrokeConflict(tx, lead.assignedToId, at, 60)) throw new BadRequestException('This slot is unavailable. Choose another time.');
+      }
+      return tx.siteVisit.create({
+        data: {
+          organizationId: l.organization!.id,
+          leadId: lead.id,
+          listingId: l.id,
+          assignedToId: lead.assignedToId,
+          scheduledAt: at,
+          address: [l.societyName, l.address, l.locality.name].filter(Boolean).join(', '),
+          note: body.note ?? null,
+          tenantUserId: user.id,
+          bookedByTenant: true,
+          mode: video ? 'VIDEO' : 'IN_PERSON',
+          meetingUrl: video ? videoRoomUrl(randomToken(12)) : null,
+        },
+      });
     });
     await this.prisma.enquiry.create({
       data: {

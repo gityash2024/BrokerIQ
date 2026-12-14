@@ -65,6 +65,8 @@ export class CoBrokingVisitsService {
       select: { id: true },
     });
     if (!request || !listing) throw new ForbiddenException('The accepted property and current network approval are required');
+    const creator = await this.actors.current(row.createdById, row.requesterOrgId);
+    await this.lead(tx, creator, row.leadId);
     return request;
   }
   private admin(user: RequestUser) {
@@ -93,7 +95,7 @@ export class CoBrokingVisitsService {
       await approvedNetworkMember(tx, row.networkId, user.orgId!);
       await this.live(tx, row);
     }
-    if (user.orgId === row.requesterOrgId && user.role === 'BROKER_AGENT') await this.lead(tx, user, row.leadId);
+    if (user.orgId === row.requesterOrgId && user.role === 'BROKER_AGENT' && row.acceptedUserId !== user.id) await this.lead(tx, user, row.leadId);
     return row;
   }
   async create(user: RequestUser, input: CoBrokeVisitInput) {
@@ -135,6 +137,7 @@ export class CoBrokingVisitsService {
       }
       const row = await tx.coBrokeVisit.create({
         data: {
+          commissionSharePct: request.sharePct,
           requestKey: input.clientMutationId,
           fingerprint,
           networkId: request.networkId,
@@ -246,6 +249,7 @@ export class CoBrokingVisitsService {
         where: { id },
         data: {
           [key]: actor.id,
+          ...(!requester ? { propertyContactApproved: true } : {}),
           ...(complete ? { state: 'READY', approvedAt: now, dueAt: coBrokeDispatchDue(row.scheduledAt, now, row.priority as CoBrokePriority) } : {}),
         },
       });
@@ -280,6 +284,7 @@ export class CoBrokingVisitsService {
           ...patch,
           state: 'DRAFT',
           revision: { increment: 1 },
+          propertyContactApproved: false,
           requesterApprovedById: null,
           propertyApprovedById: null,
           approvedAt: null,
@@ -333,7 +338,8 @@ export class CoBrokingVisitsService {
     return this.db.$transaction(async (tx) => {
       const row = await this.locked(tx, actor, id, false);
       if (row.state === 'CANCELLED') return this.dto(row, actor);
-      if (['CLEARED', 'PAID'].includes(row.state)) throw new BadRequestException('Retain the financial record; use a documented dispute/correction');
+      if (row.clearedAt || ['CLEARED', 'PAID'].includes(row.state))
+        throw new BadRequestException('Retain the financial record; use a documented dispute/correction');
       await tx.coBrokeVisitOffer.updateMany({ where: { visitId: id, state: { in: ['OFFERED', 'ACCEPTED'] } }, data: { state: 'CANCELLED' } });
       const next = await tx.coBrokeVisit.update({ where: { id }, data: { state: 'CANCELLED', revision: { increment: 1 }, disputeReason: reason } });
       await this.audit(tx, actor, 'cancel', next, { reason });
