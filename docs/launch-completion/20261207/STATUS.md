@@ -1,14 +1,18 @@
 # BrokerIQ completion progress
 
-Updated14December2026 — **v2.3.103 / Build144** is deployed on the connected Web/API and signed Android download after explicit revised Campaigns UI approval. Exact-pin CI, signed upgrade, additive migration preservation and public landing/history checks passed. Co-broking continues in isolated staging; physical-device and whole-product acceptance remain separate.
+Updated14December2026 — **v2.3.104 / Build145 Co-broking is deployed** on exact application pin `a5b1f6272f1f69b3b874942b0decb99715be0fb2`, following explicit UI approval, confirmed two-firm offer/payout scope, full CI, signed upgrade and preserved additive migrations. Live Web/mobile landing and all12 history entries pass verification. Post-release observation passes20 samples across15minutes, with stable processes and API/DB. Physical-device/provider and whole-product acceptance remain separate.
 
 ## Current release — Campaigns Build144
 
 Released14December2026 after revised Web/Android UI approval, exact-pin CI, signed143→144 upgrade, encrypted backup restore, four additive migration preservation checks and public Web/API/APK verification. Source `6e2603c2699d82c50d86ebe5fb5599896c645b03`, **v2.3.103 / Build144**. Landing and mobile download point to144; all previous module history/downloads remain available. Only Campaigns policy changed; other policies, minimum version and OTP requirements were preserved. No real client campaign or provider charge was used for testing. Post-release15-minute/20sample public health and process observation passed with no restarts. [Release evidence](evidence/campaigns-release/verification.json).
 
-## Next module — Co-broking
+## Current release — Co-broking Build145
 
-Co-broking Web/Android UI is **approved**, and the user authorized final verification/deployment. Corrected candidate `78944932` is signed v2.3.104 / Build145:95 adjacent cases,179 server cases,38 compiled HTTP checks, actual144→145 upgrade, private landing previews and preserved-backup migration rehearsal pass. Final CI49255573850 is running. **Not deployed:** the user confirmed offers only to the client/property firms and payout only between those firms. That final policy is implemented with regression checks and requires fresh exact-source release evidence. Current144 and neighboring services remain unchanged. [Approved screenshots](evidence/cobroking/screenshots.md) · [UI approval](evidence/cobroking/ui-approval.json) · [Final access audit](evidence/cobroking/final-access-audit.md).
+Approved UI and confirmed offer eligibility are deployed: only current eligible partners of the client/property firms receive or accept offers, with payout between those firms. Final source CI49260842242 passes, as do95 adjacent cases,179 server cases,39 compiled HTTP checks and actual signed144→145 upgrade. All138 original tables are preserved through4 additive migrations. Public API, exact APK, Web/mobile landing and12-entry release history pass; neighboring services and existing role/account grants remain intact. [Verification](evidence/cobroking/verification145.json) · [UI approval](evidence/cobroking/ui-approval.json).
+
+## Next module — Social Publishing / Metricool
+
+Implementation has started in its own worktree. Firm-only encrypted Settings resolution, a registry/setup guide and read-only fixed-origin brand discovery are implemented with262 shared and21 adapter/settings tests, API types and scoped lint passing. Current Meta listing autopost/photo branding remain separate. Drafts, media previews, verified brand/delegated scope, approvals/calendar/jobs and actual Web/native UI screenshots are still to complete. No Social publication, provider write or module deployment has run. [Module checkpoint](modules/social-publishing-audit.json).
 
 ## Previous release — Marketplace Extensions Build143
 
@@ -115,7 +119,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Campaigns144 is deployed after explicit revised UI approval and final checks. Co-broking UI is approved; finish exact-source CI/APK/server re-verification for the confirmed two-firm eligibility before controlled deployment. Continue Social Publishing / Metricool only through its normal implementation, actual UI review and separate approval cycle.
+Co-broking Build145 is deployed and its public release checks pass. Continue Social Publishing / Metricool in its isolated worktree; complete implementation and actual Web/native UI review before its separate approved deployment.
 
 ## Server space maintenance
 
@@ -131,3 +135,7 @@ Earlier138 candidates were held until actual native checks exposed and corrected
 The existing LGPL FFmpeg runtime lackedlibx264, so reviewed Half-video sanitization could fail. A checksum-pinned GPL runtime was exercised through the actual compiled sanitizer and atomically activated; H.264/AAC decoding, duration, private-metadata removal, unchanged originals and revoked-media denial passed. The prior runtime remains available for rollback. [Runtime identity and maintenance details](modules/client-addons-verification.json).
 
 Scoped server cleanup removed24 generated Android cache trees and6 inactive Web build trees (4290277376bytes), preserving source, installed dependencies, data, current/rollback artifacts and neighboring services. Mac cleanup archived old builds/download caches only after checksum verification; the original AVD was preserved and a disposable RAM AVD enabled native verification. Fresh backups are encrypted off-host and actually restored into scratch PostgreSQL before activation.
+
+User reiterated ongoing server housekeeping on14December2026: inspect before/after every release checkpoint, remove only proven-unused BrokerIQ generated caches/build outputs and checksum-matched duplicate APKs, retain current plus two accepted rollback releases and all referenced/data/backup/secret paths, and verify neighboring process identities plus public health afterward. This is an ongoing release task; authorization does not extend to unrelated services or unverified dependencies.
+
+Build145 post-release cleanup removed90 proven-unused generated paths and checksum-matched duplicate APKs, increasing server free space by10,878,173,184bytes to27.03GiB. Current145 plus accepted rollback144/143 remain intact. All12 published APKs were rehashed after cleanup, public API/DB health passed and all PM2 process identities/restarts stayed unchanged. Source/history, backup chains, data/media/KYC, secrets, shared runtime and global dependency stores were retained. [Housekeeping evidence](evidence/cobroking/server-housekeeping145.json).

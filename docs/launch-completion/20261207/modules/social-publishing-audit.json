@@ -1,5 +1,5 @@
 {
-  "status": "PRELIMINARY_REPOSITORY_AUDIT_ONLY",
+  "status": "IMPLEMENTATION_STARTED_IN_SEPARATE_WORKTREE_NOT_DEPLOYED",
   "nextModule": "Social Publishing / Metricool",
   "after": "Verified and activated approved Co-broking release",
   "existingFlowsToPreserve": [
@@ -23,8 +23,30 @@
     "Structured missing-integration setup destination",
     "Agents default to draft approval without broader role grants"
   ],
-  "implementationStarted": false,
+  "implementationStarted": true,
   "providerCalls": false,
   "externalPublication": false,
-  "uiApprovalRequiredBeforeDeployment": true
+  "uiApprovalRequiredBeforeDeployment": true,
+  "branch": "codex/social-publishing-20261214",
+  "checkpointCommit": "e83044a6",
+  "worktree": "/Users/yashjangid/.codex/worktrees/social-publishing/BrokerIQ",
+  "implemented": [
+    "Firm-owned Metricool registry/setup fields with encrypted secret metadata",
+    "Organization-only credential resolution without platform fallback",
+    "Read-only fixed-origin brand discovery with bounded response/timeout, redirect rejection and minimal safe metadata",
+    "Provider credential failures do not invalidate BrokerIQ login sessions"
+  ],
+  "verified": {
+    "sharedTests": 262,
+    "adapterAndSettingsTests": 21,
+    "apiTypecheck": true,
+    "scopedLint": "passed; existing Settings source warnings retained"
+  },
+  "remaining": [
+    "Authorized connection controller and verified firm-brand mapping",
+    "Local drafts/media previews and current brand/channel delegation",
+    "Admin approvals/calendar and idempotent scheduled jobs/status/retry/cancel",
+    "Actual Web/native screenshots and separate user UI approval",
+    "Full release CI/signed APK/regression/deployment after module completion"
+  ]
 }

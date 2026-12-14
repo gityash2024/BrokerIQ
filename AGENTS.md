@@ -18,3 +18,7 @@
 ## Commands
 - `pnpm install` · `pnpm -r typecheck` · `pnpm --filter @brokeriq/api test:e2e` (needs `DATABASE_URL`)
 - API dev: `pnpm --filter @brokeriq/api dev` · Web dev: `pnpm --filter @brokeriq/web dev` · Mobile: `pnpm --filter @brokeriq/mobile start`
+
+## BrokerIQ server housekeeping (user-confirmed)
+
+At each release/build checkpoint, inspect BrokerIQ server disk usage and clean confirmed-unused BrokerIQ generated builds/caches and exact duplicate historical APK copies. Before removal, check the current release, at least the two most recent accepted rollback releases, PM2 processes, other running processes/open files and configured serving paths. Protect every referenced path. Preserve source/history needed for rebuilding, published downloads, backups/restore chains, application data, private media/KYC, secrets, shared runtime/SDKs and dependency stores. Original cutover rollback state remains protected. Limit mutations to BrokerIQ-owned paths and record the plan, measured free space and before/after process identities; never restart or clean unrelated services. Confirm public health/download availability after cleanup. These routine scoped cleanups are authorized by the user; no repeated permission question is required.
