@@ -47,6 +47,9 @@ for (const width of [320, 390, 1440])
       const saved = page.waitForResponse((r) => r.url() === API + '/broker/campaigns/' + id && r.request().method() === 'PATCH');
       await page.getByRole('button', { name: 'Save draft', exact: true }).click();
       expect((await saved).status()).toBe(200);
+      // Review now has its own Message preview heading. Wait for the saved detail
+      // route before changing the fixture to scheduled and reloading it.
+      await page.waitForURL(`**/broker/campaigns/${id}`);
       await expect(page.getByRole('heading', { name: 'Message preview' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       // Future-only test record: workers cannot reach a provider before cleanup.

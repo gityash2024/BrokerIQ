@@ -1,5 +1,5 @@
 {
-  "status": "IMPLEMENTED_SCOPED_VERIFIED_UI_REVIEW_PENDING_NOT_DEPLOYED",
+  "status": "BASELINE_IMPLEMENTATION_CI_PASSED_ORIGINAL_UI_REJECTED",
   "recordedAt": "2026-12-14T04:58:32.146215+00:00",
   "production": {
     "build": 143,
@@ -166,5 +166,6 @@
     "Whole45-module/master-plan acceptance remains open",
     "Initial profile/media-root, native alert label and RN footer whitespace failures retained and corrected; final actual rechecks passed",
     "Autonomous Agent brand/channel/budget delegation remains an advanced master-plan item; default Admin approval is enforced"
-  ]
+  ],
+  "currentUiReview": "../campaigns-redesign/verification.json"
 }

@@ -16,7 +16,7 @@ Source `8787f811f3abc182d0721699cd7e91d2b760183a`. [Web](https://brokeriq.mymult
 
 ## Staged next module — Campaigns
 
-Campaigns is implemented in an independent branch and remains **not deployed / UI approval pending**. Atomic recipient/queue transitions, STOP/dedup/interruption review, schedule/pause/resume/cancel, reviewed property links, Agent own drafts with Admin approval, explicit paid attempt allowances and delivery attribution are covered. Actual Web/mobile reviews and isolated regression evidence are retained in [Campaigns evidence](evidence/campaigns/verification.json). No real client send or provider charge occurred. Production remains Marketplace143 with unchanged policies.
+Campaigns is implemented in an independent branch and remains **not deployed / UI approval pending**. Atomic recipient/queue transitions, STOP/dedup/interruption review, schedule/pause/resume/cancel, reviewed property links, Agent own drafts with Admin approval, explicit paid attempt allowances and delivery attribution are covered. Original Campaigns UI was rejected after review. Redesigned metrics/list/editor/message-preview layouts have [revised UI evidence](evidence/campaigns-redesign/verification.json); new UI approval remains pending. Baseline implementation/CI evidence is retained in [Campaigns evidence](evidence/campaigns/verification.json). No real client send or provider charge occurred. Production remains Marketplace143 with unchanged policies.
 
 Continue Co-broking independently from the last reviewed baseline so unapproved Campaigns code is not silently included in another release.
 

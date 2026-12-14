@@ -1,0 +1,129 @@
+{
+  "status": "REDESIGNED_UI_REVIEW_PENDING_NOT_DEPLOYED",
+  "recordedAt": "2026-12-14T05:16:33.434294+00:00",
+  "originalUi": "rejected by user",
+  "scope": "Campaigns presentation only; existing backend, permission and sending contracts retained",
+  "references": [
+    "https://support.google.com/google-ads/answer/7321090",
+    "https://support.google.com/google-ads/answer/6324971?hl=en",
+    "https://support.housing.com/support/solutions/articles/4000200869-what-is-a-seller-dashboard-",
+    "https://housing.com/partners"
+  ],
+  "referenceLimits": "Housing authenticated campaign screen not accessible; official public guidance used",
+  "actualWeb": {
+    "checks": [
+      {
+        "width": 1440,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      },
+      {
+        "width": 320,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      }
+    ],
+    "isolatedOnly": true,
+    "jobsDisabled": true,
+    "allProvidersBlocked": true
+  },
+  "rolesAndPaidApproval": {
+    "results": [
+      {
+        "role": "BROKER_ADMIN",
+        "width": 390,
+        "noOverflow": true,
+        "noProviderSend": true,
+        "explicitPaidAllowance": true
+      },
+      {
+        "role": "BROKER_ADMIN",
+        "width": 1440,
+        "noOverflow": true,
+        "noProviderSend": true,
+        "explicitPaidAllowance": true
+      },
+      {
+        "role": "BROKER_AGENT",
+        "width": 390,
+        "noOverflow": true,
+        "noProviderSend": true,
+        "agentCannotApprove": true
+      },
+      {
+        "role": "BROKER_AGENT",
+        "width": 1440,
+        "noOverflow": true,
+        "noProviderSend": true,
+        "agentCannotApprove": true
+      }
+    ],
+    "isolatedOnly": true,
+    "providersBlocked": true
+  },
+  "actualNative": {
+    "actualDebugMetro": true,
+    "physicalDevice": false,
+    "widthDp": [360, 320],
+    "fontScale": [1, 1.3],
+    "deviceRestored": true,
+    "editSaveDraft": true,
+    "noProviderSend": true
+  },
+  "checks": {
+    "native": 458,
+    "nativeSuites": 81,
+    "editorRevisionAndTemplateParams": 2,
+    "webTypecheck": "PASS",
+    "mobileTypecheck": "PASS",
+    "lint": "0errors;45warnings",
+    "owningBrowser": {
+      "passed": 3,
+      "widths": [320, 390, 1440],
+      "draftSaveAndPauseResume": true
+    },
+    "newSourceCI": "pending commit/push"
+  },
+  "screenshots": [
+    "campaigns-overview-web-1440.png",
+    "campaigns-review-web-1440.png",
+    "campaigns-review-web-390.png",
+    "campaigns-message-web-1440.png",
+    "campaigns-native-overview-360.png",
+    "campaigns-native-message-360.png",
+    "campaigns-native-preview-360.png",
+    "campaigns-native-review-320-font130.png",
+    "campaigns-agent-preview-web-390.png",
+    "campaigns-paid-preview-web-390.png"
+  ],
+  "production": {
+    "build": 143,
+    "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
+    "unchanged": true
+  },
+  "release": {
+    "uiApproved": false,
+    "signedApk": false,
+    "deployed": false
+  },
+  "retainedFailures": [
+    "Initial interactive Web harness waited5seconds instead of existing runtime-config refresh; actual45second-label recheck passed",
+    "Development warning overlay intercepted native Save tap; dismissed overlay, actual native save succeeded",
+    "Transient uiautomator hierarchy failure retried using fresh dumps",
+    "Owning browser test matched new Review preview heading before navigation; explicit saved-detail URL wait added"
+  ]
+}

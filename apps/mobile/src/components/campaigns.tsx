@@ -1,12 +1,13 @@
+import { NativeFormContext } from '@/lib/native-form';
 import { FilterDensityContext } from '@/lib/filter-density';
 import { goBack } from '@/lib/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
-import { Alert, View, ScrollView as NativeScrollView } from 'react-native';
+import { Alert, Pressable, View, ScrollView as NativeScrollView } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Ban, Megaphone, Plus, Send, Pause, Play, Pencil } from 'lucide-react-native';
+import { Ban, Megaphone, Plus, Send, Pause, Play, Pencil, Mail, MessageCircle, Users, ShieldCheck, Check, ArrowUpRight } from 'lucide-react-native';
 import {
   campaignMoneyMinor,
   campaignMoneyLabel,
@@ -35,6 +36,14 @@ import { useTheme } from '@/lib/theme';
 import { Badge, Button, Card, Chip, Empty, ErrorView, IconBtn, Input, Loader, Row, Segmented, Sheet, Txt } from '@/ui';
 
 const TONE: Record<string, string> = { DRAFT: '#64748B', PAUSED: '#64748B', SCHEDULED: '#F59E0B', RUNNING: '#F59E0B', DONE: '#10B981', CANCELLED: '#94A3B8' };
+const STATUS_LABEL: Record<string, string> = {
+  DRAFT: 'Draft',
+  RUNNING: 'Running',
+  SCHEDULED: 'Scheduled',
+  PAUSED: 'Paused',
+  DONE: 'Completed',
+  CANCELLED: 'Cancelled',
+};
 const CHANNEL: Record<string, string> = { WHATSAPP: 'WhatsApp', EMAIL: 'Email', BOTH: 'WhatsApp + Email' };
 
 /** WhatsApp / email broadcasts to the firm's own leads (from the firm's own WhatsApp number). */
@@ -52,6 +61,14 @@ function ScopedCampaignList() {
     queryFn: () => api<any[]>('/broker/campaigns', { ownerContext: owner }),
     refetchInterval: (q) => ((q.state.data as any[] | undefined)?.some((x) => x.status === 'RUNNING') ? 5000 : false),
   });
+  const rows = list.data ?? [],
+    visible = rows.filter((x) => (status === 'ALL' || x.status === status) && x.name.toLowerCase().includes(search.toLowerCase()));
+  const metrics = [
+    { label: 'Campaigns', value: rows.length, icon: Megaphone, color: c.brand },
+    { label: 'In progress', value: rows.filter((x) => ['RUNNING', 'SCHEDULED'].includes(x.status)).length, icon: Play, color: c.info },
+    { label: 'Drafts', value: rows.filter((x) => x.status === 'DRAFT').length, icon: Pencil, color: c.warning },
+    { label: 'Messages sent', value: rows.reduce((n, x) => n + (x.sent ?? 0), 0), icon: Send, color: c.success },
+  ];
   return (
     <BrokerScreen
       title="Campaigns"
@@ -63,46 +80,117 @@ function ScopedCampaignList() {
         </IconBtn>
       }
     >
-      <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 28, gap: 10 }}>
-        <Input placeholder="Search recent campaigns" value={search} onChangeText={setSearch} />
-        <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-          {['ALL', 'DRAFT', 'SCHEDULED', 'RUNNING', 'PAUSED', 'DONE', 'CANCELLED'].map((value) => (
-            <Chip key={value} label={value} active={status === value} style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => setStatus(value)} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28, gap: 16 }}>
+        <Txt v="caption" color="muted">
+          Keep clients connected to their next property.
+        </Txt>
+        <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }} accessibilityLabel="Campaign overview metrics">
+          {metrics.map((m) => (
+            <View key={m.label} style={{ width: 145, borderWidth: 1, borderColor: c.line, borderRadius: 16, backgroundColor: c.surface, padding: 13, gap: 8 }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Txt v="caption" color="muted" style={{ flex: 1 }}>
+                  {m.label}
+                </Txt>
+                <m.icon size={15} color={m.color} />
+              </Row>
+              <Txt v="h1" style={{ fontSize: 27, lineHeight: 34 }}>
+                {list.data ? m.value.toLocaleString('en-IN') : '—'}
+              </Txt>
+            </View>
           ))}
         </NativeScrollView>
+        <View style={{ gap: 10 }}>
+          <Txt v="title">Your campaigns</Txt>
+          <Input placeholder="Search recent campaigns" value={search} onChangeText={setSearch} />
+          <NativeScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 16, borderBottomWidth: 1, borderBottomColor: c.line }}
+          >
+            {['ALL', 'DRAFT', 'SCHEDULED', 'RUNNING', 'PAUSED', 'DONE', 'CANCELLED'].map((value) => (
+              <Pressable
+                key={value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: status === value }}
+                onPress={() => setStatus(value)}
+                style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: status === value ? c.brand : 'transparent' }}
+              >
+                <Txt v="caption" color={status === value ? 'brand' : 'muted'}>
+                  {STATUS_LABEL[value] ?? 'All campaigns'}
+                </Txt>
+              </Pressable>
+            ))}
+          </NativeScrollView>
+        </View>
         {list.isError ? (
           <ErrorView error={list.error} onRetry={() => list.refetch()} />
         ) : !list.data ? (
           <Loader />
-        ) : !list.data.length ? (
+        ) : !rows.length ? (
           <Empty
             icon={<Megaphone size={26} color={c.brand} />}
-            title="अभी कोई campaign नहीं"
-            text="नई listing या offer — सही leads को एक tap में भेजें। STOP लिखने वाले leads अपने-आप हट जाते हैं।"
-            action={<Button title="पहला campaign बनाएँ" onPress={() => router.push('/campaigns/new')} />}
+            title="Your next conversation starts here"
+            text="Choose your clients, prepare a message and review before sending."
+            action={<Button title="Create your first campaign" onPress={() => router.push('/campaigns/new')} />}
           />
+        ) : !visible.length ? (
+          <Empty title="No matching campaigns" text="Try another search or status." />
         ) : (
-          list.data
-            .filter((x) => (status === 'ALL' || x.status === status) && x.name.toLowerCase().includes(search.toLowerCase()))
-            .map((x) => (
-              <Card
+          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 16, backgroundColor: c.surface, overflow: 'hidden' }}>
+            {visible.map((x, index) => (
+              <Pressable
                 key={x.id}
-                style={{ padding: 14, gap: 4, marginTop: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel={x.name}
                 onPress={() => router.push({ pathname: '/campaigns/[id]', params: { id: x.id } })}
+                style={{ padding: 14, gap: 12, borderTopWidth: index ? 1 : 0, borderTopColor: c.line }}
               >
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Txt v="bodyStrong" style={{ flex: 1 }}>
-                    {x.name}
-                  </Txt>
-                  <Badge label={x.status} color={TONE[x.status]} />
+                <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+                    <Txt v="bodyStrong">{x.name}</Txt>
+                    <Row style={{ gap: 5 }}>
+                      {x.channel === 'EMAIL' ? <Mail size={13} color={c.muted} /> : <MessageCircle size={13} color={c.success} />}
+                      <Txt v="caption" color="muted" style={{ flex: 1 }}>{`${CHANNEL[x.channel]} · ${timeAgo(x.createdAt)}`}</Txt>
+                    </Row>
+                  </View>
+                  <Badge label={STATUS_LABEL[x.status] ?? x.status} color={TONE[x.status]} />
                 </Row>
-                <Txt
-                  v="caption"
-                  color="muted"
-                >{`${CHANNEL[x.channel]} · ${timeAgo(x.createdAt)}${x.status !== 'DRAFT' ? ` · ${x.sent}/${x.total} भेजे` : ''}`}</Txt>
-              </Card>
-            ))
+                {x.status === 'DRAFT' ? (
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <Txt v="caption" color="muted">
+                      Not sent · draft
+                    </Txt>
+                    <ArrowUpRight size={16} color={c.brand} />
+                  </Row>
+                ) : (
+                  <View style={{ gap: 7 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Txt v="caption">{`${x.sent ?? 0} / ${x.total ?? 0} sent`}</Txt>
+                      {!!x.failed && <Txt v="caption" color="danger">{`${x.failed} failed`}</Txt>}
+                    </Row>
+                    <View style={{ height: 4, borderRadius: 3, backgroundColor: c.surface2, overflow: 'hidden' }}>
+                      <View
+                        style={{
+                          height: 4,
+                          borderRadius: 3,
+                          backgroundColor: c.brand,
+                          width: `${Math.min(100, Math.max(0, x.total ? ((x.sent ?? 0) / x.total) * 100 : 0))}%`,
+                        }}
+                      />
+                    </View>
+                    {!!x.skipped && <Txt v="caption" color="muted">{`${x.skipped} skipped`}</Txt>}
+                  </View>
+                )}
+              </Pressable>
+            ))}
+          </View>
         )}
+        <Row style={{ alignItems: 'flex-start', gap: 7 }}>
+          <ShieldCheck size={16} color={c.success} />
+          <Txt v="caption" color="muted" style={{ flex: 1 }}>
+            Your firm's leads only. Opt-outs respected; approval before sending.
+          </Txt>
+        </Row>
       </ScrollView>
     </BrokerScreen>
   );
@@ -239,6 +327,7 @@ export function CampaignEditor() {
   );
 }
 function ScopedCampaignEditor({ id }: { id?: string }) {
+  const [helpOpen, setHelpOpen] = useState(false);
   const [paidBudget, setPaidBudget] = useState(''),
     [paidUnit, setPaidUnit] = useState('');
   const { user } = useAuth();
@@ -359,242 +448,386 @@ function ScopedCampaignEditor({ id }: { id?: string }) {
       </BrokerScreen>
     );
   return (
-    <BrokerScreen title={id ? 'Edit campaign draft' : 'नया campaign'} back>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
-        <View style={{ gap: 12 }}>
-          <Row wrap>
-            {['Audience', 'Message', 'Review'].map((label, index) => (
-              <Chip key={label} label={`${index + 1}. ${label}`} active={step === index} onPress={() => setStep(index)} />
-            ))}
-          </Row>
-          {step === 0 && (
-            <>
-              <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} placeholder="जैसे: Sector 65 नई listings" />
-              <Segmented
-                value={f.channel}
-                onChange={(v) => setF({ ...f, channel: v })}
-                options={[
-                  { value: 'WHATSAPP', label: 'WhatsApp' },
-                  { value: 'EMAIL', label: 'Email' },
-                  { value: 'BOTH', label: 'दोनों' },
-                ]}
-              />
-              <Card style={{ padding: 12, gap: 10 }}>
-                <Txt v="bodyStrong">Properties (optional)</Txt>
-                <Txt v="caption" color="muted">
-                  Use a reviewed client link. Owner contact, exact unit, grades and tenant suitability stay private.
-                </Txt>
-                <Button
-                  title={clientLinkId ? `${propertyPreview.data?.properties.length ?? '…'} selected properties` : 'Choose a property link'}
-                  variant="secondary"
-                  onPress={() => {
-                    links.refetch();
-                    setLinksOpen(true);
+    <BrokerScreen title={id ? 'Edit campaign' : 'New campaign'} back compactHeader>
+      <NativeFormContext.Provider value={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
+          <View style={{ gap: 16 }}>
+            <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: c.line }}>
+              {['Audience', 'Message', 'Review'].map((label, index) => (
+                <Pressable
+                  key={label}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${index + 1}. ${label}`}
+                  accessibilityState={{ selected: step === index }}
+                  onPress={() => setStep(index)}
+                  style={{
+                    flex: 1,
+                    minHeight: 54,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 5,
+                    paddingBottom: 10,
+                    borderBottomWidth: 2,
+                    borderBottomColor: step === index ? c.brand : 'transparent',
                   }}
-                />
-                <Button title="Create / review client link" variant="ghost" size="sm" onPress={() => router.push('/inventory-client-links')} />
-              </Card>
-              <Input label="Recipient limit (max5,000)" keyboardType="number-pad" value={recipientLimit} onChangeText={setRecipientLimit} />
-              <Txt v="bodyStrong">किन leads को?</Txt>
-              <SegmentFilters seg={seg} onChange={setSeg} />
-              <Txt v="small">
-                {preview.data ? `${preview.data.total} leads${f.channel !== 'WHATSAPP' ? ` · ${preview.data.withEmail} के पास email` : ''}` : '…'}
-              </Txt>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              {f.channel !== 'EMAIL' &&
-                (preview.data && !preview.data.whatsappConnected ? (
-                  <Txt v="small" color="warning" onPress={() => router.push('/connectors')}>
-                    पहले Connectors में अपना WhatsApp Business number जोड़ें →
-                  </Txt>
-                ) : (
-                  <>
-                    <Txt v="caption" color="muted">
-                      Approved WhatsApp template; use {'{name}'} in a parameter for the lead's name
-                    </Txt>
-                    <Row wrap>
-                      {approved.map((t) => (
-                        <Chip
-                          key={`${t.name}|${t.language}`}
-                          label={`${t.name} (${t.language})`}
-                          active={f.template === `${t.name}|${t.language}`}
-                          onPress={() => {
-                            setF({ ...f, template: `${t.name}|${t.language}` });
-                            setParams([]);
-                          }}
-                        />
-                      ))}
-                    </Row>
-                    {templates.data && !approved.length && (
-                      <Txt v="caption" color="muted">
-                        कोई approved template नहीं — website पर Inbox → Templates में Sync करें।
+                >
+                  <View
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 12,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: step === index ? c.brand : step > index ? c.successSoft : c.surface2,
+                    }}
+                  >
+                    {step > index ? (
+                      <Check size={13} color={c.success} />
+                    ) : (
+                      <Txt v="label" color={step === index ? 'white' : 'muted'}>
+                        {index + 1}
                       </Txt>
                     )}
-                  </>
-                ))}
-              {f.channel !== 'EMAIL' && tpl?.body && (
-                <Card style={{ padding: 12 }}>
-                  <Txt v="small">{tpl.body}</Txt>
-                </Card>
-              )}
-              {f.channel !== 'EMAIL' &&
-                Array.from({ length: slots }, (_, index) => (
-                  <Input
-                    key={index}
-                    label={`{{${index + 1}}}`}
-                    hint={index === 0 ? '{name} = lead name' : undefined}
-                    value={params[index] ?? ''}
-                    onChangeText={(value) =>
-                      setParams((old) => {
-                        const next = [...old];
-                        next[index] = value;
-                        return next;
-                      })
-                    }
-                  />
-                ))}
-              {!!templateError && (
-                <Txt color="danger" v="small">
-                  {templateError}
-                </Txt>
-              )}
-              {f.channel !== 'WHATSAPP' && (
-                <>
-                  <Input label="Email subject" value={f.emailSubject} onChangeText={(v) => setF({ ...f, emailSubject: v })} />
-                  <Input
-                    label="Email message ({name} = नाम)"
-                    value={f.emailBody}
-                    onChangeText={(v) => setF({ ...f, emailBody: v })}
-                    multiline
-                    style={{ minHeight: 110 }}
-                  />
-                </>
-              )}
-              {f.channel !== 'EMAIL' && (
-                <Card style={{ padding: 12, gap: 10 }}>
-                  <Txt v="bodyStrong">Paid WhatsApp allowance</Txt>
-                  <Input label="Campaign budget (₹)" keyboardType="decimal-pad" value={paidBudget} onChangeText={setPaidBudget} />
-                  <Input label="Allowance per attempted send (₹)" keyboardType="decimal-pad" value={paidUnit} onChangeText={setPaidUnit} />
-                  <Txt v="caption" color="muted">
-                    Admin approval is required. BrokerIQ reserves your allowance per attempt; it does not set provider prices. Check your WhatsApp account's own
-                    spending cap.
+                  </View>
+                  <Txt v="caption" color={step === index ? 'brand' : 'muted'}>
+                    {label}
                   </Txt>
-                </Card>
-              )}
-              <Input label="Schedule (optional)" dateMode="datetime-local" value={scheduledAt} onChangeText={setScheduledAt} />
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ gap: 4 }}>
+              <Txt v="title">{['Choose your audience', 'Create your message', 'Review your campaign'][step]}</Txt>
               <Txt v="caption" color="muted">
-                Leave empty for immediate sending after approval. Schedule uses your device timezone.
+                {['Select clients from your existing leads.', 'Prepare what your clients will receive.', 'Check details, then save your draft.'][step]}
               </Txt>
-            </>
-          )}
-          {step === 2 && (
-            <Card style={{ padding: 14, gap: 10 }}>
-              <Txt v="bodyStrong">{f.name || 'Campaign draft'}</Txt>
-              <Txt v="small">{`Up to ${recipientLimit} recipients`}</Txt>
-              {f.channel !== 'EMAIL' && (
-                <Txt v="small">{`WhatsApp budget: ${paidBudget || 'Not set'} INR · per attempt: ${paidUnit || 'Not set'} INR · Admin approval required`}</Txt>
-              )}
-              {!!clientLinkId &&
-                (propertyPreview.isError ? (
-                  <ErrorView error={propertyPreview.error} onRetry={() => propertyPreview.refetch()} />
-                ) : (
-                  <View style={{ gap: 6 }}>
-                    <Txt v="bodyStrong">Selected properties</Txt>
-                    <Txt v="small">{`${propertyPreview.data?.properties.length ?? '…'} properties · reviewed client link`}</Txt>
-                    <Button title="Review selected properties" variant="ghost" size="sm" onPress={() => setPropertyReviewOpen(true)} />
+            </View>
+            {step !== 2 && (
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: c.line,
+                  borderRadius: 12,
+                  padding: 12,
+                  backgroundColor: c.surface,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                <Users size={18} color={c.brand} />
+                <Txt v="bodyStrong">{preview.data?.total ?? '—'}</Txt>
+                <Txt v="caption" color="muted" style={{ flex: 1 }}>
+                  eligible leads
+                </Txt>
+                <Txt v="caption" color="muted">{`${preview.data?.optedOut ?? 0} opted out`}</Txt>
+              </View>
+            )}
+            {step === 0 && (
+              <>
+                <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} placeholder="जैसे: Sector 65 नई listings" />
+                <Segmented
+                  value={f.channel}
+                  onChange={(v) => setF({ ...f, channel: v })}
+                  options={[
+                    { value: 'WHATSAPP', label: 'WhatsApp' },
+                    { value: 'EMAIL', label: 'Email' },
+                    { value: 'BOTH', label: 'दोनों' },
+                  ]}
+                />
+                <Card style={{ padding: 12, gap: 10 }}>
+                  <Txt v="bodyStrong">Properties (optional)</Txt>
+                  <Txt v="caption" color="muted">
+                    Use a reviewed client link. Owner contact, exact unit, grades and tenant suitability stay private.
+                  </Txt>
+                  <Button
+                    title={clientLinkId ? `${propertyPreview.data?.properties.length ?? '…'} selected properties` : 'Choose a property link'}
+                    variant="secondary"
+                    onPress={() => {
+                      links.refetch();
+                      setLinksOpen(true);
+                    }}
+                  />
+                  <Button title="Create / review client link" variant="ghost" size="sm" onPress={() => router.push('/inventory-client-links')} />
+                </Card>
+                <Input label="Recipient limit (max5,000)" keyboardType="number-pad" value={recipientLimit} onChangeText={setRecipientLimit} />
+                <Txt v="bodyStrong">किन leads को?</Txt>
+                <SegmentFilters seg={seg} onChange={setSeg} />
+                <Txt v="small">
+                  {preview.data ? `${preview.data.total} leads${f.channel !== 'WHATSAPP' ? ` · ${preview.data.withEmail} के पास email` : ''}` : '…'}
+                </Txt>
+              </>
+            )}
+            {step === 1 && (
+              <>
+                {f.channel !== 'EMAIL' &&
+                  (preview.data && !preview.data.whatsappConnected ? (
+                    <Txt v="small" color="warning" onPress={() => router.push('/connectors')}>
+                      पहले Connectors में अपना WhatsApp Business number जोड़ें →
+                    </Txt>
+                  ) : (
+                    <>
+                      <Txt v="caption" color="muted">
+                        Approved WhatsApp template; use {'{name}'} in a parameter for the lead's name
+                      </Txt>
+                      <Row wrap>
+                        {approved.map((t) => (
+                          <Chip
+                            key={`${t.name}|${t.language}`}
+                            label={`${t.name} (${t.language})`}
+                            active={f.template === `${t.name}|${t.language}`}
+                            onPress={() => {
+                              setF({ ...f, template: `${t.name}|${t.language}` });
+                              setParams([]);
+                            }}
+                          />
+                        ))}
+                      </Row>
+                      {templates.data && !approved.length && (
+                        <Txt v="caption" color="muted">
+                          कोई approved template नहीं — website पर Inbox → Templates में Sync करें।
+                        </Txt>
+                      )}
+                    </>
+                  ))}
+                {f.channel !== 'EMAIL' && tpl?.body && (
+                  <Card style={{ padding: 12 }}>
+                    <Txt v="small">{tpl.body}</Txt>
+                  </Card>
+                )}
+                {f.channel !== 'EMAIL' &&
+                  Array.from({ length: slots }, (_, index) => (
+                    <Input
+                      key={index}
+                      label={`{{${index + 1}}}`}
+                      hint={index === 0 ? '{name} = lead name' : undefined}
+                      value={params[index] ?? ''}
+                      onChangeText={(value) =>
+                        setParams((old) => {
+                          const next = [...old];
+                          next[index] = value;
+                          return next;
+                        })
+                      }
+                    />
+                  ))}
+                {!!templateError && (
+                  <Txt color="danger" v="small">
+                    {templateError}
+                  </Txt>
+                )}
+                {f.channel !== 'WHATSAPP' && (
+                  <>
+                    <Input label="Email subject" value={f.emailSubject} onChangeText={(v) => setF({ ...f, emailSubject: v })} />
+                    <Input
+                      label="Email message ({name} = नाम)"
+                      value={f.emailBody}
+                      onChangeText={(v) => setF({ ...f, emailBody: v })}
+                      multiline
+                      style={{ minHeight: 110 }}
+                    />
+                  </>
+                )}
+                {f.channel !== 'EMAIL' && (
+                  <Card style={{ padding: 12, gap: 10 }}>
+                    <Txt v="bodyStrong">Paid WhatsApp allowance</Txt>
+                    <Input label="Campaign budget (₹)" keyboardType="decimal-pad" value={paidBudget} onChangeText={setPaidBudget} />
+                    <Input label="Allowance per attempted send (₹)" keyboardType="decimal-pad" value={paidUnit} onChangeText={setPaidUnit} />
                     <Txt v="caption" color="muted">
-                      The reviewed link will be included. Current access and expiry are rechecked before sending.
+                      Admin approval is required. BrokerIQ reserves your allowance per attempt; it does not set provider prices. Check your WhatsApp account's
+                      own spending cap.
+                    </Txt>
+                  </Card>
+                )}
+                <Input label="Schedule (optional)" dateMode="datetime-local" value={scheduledAt} onChangeText={setScheduledAt} />
+                <Txt v="caption" color="muted">
+                  Leave empty for immediate sending after approval. Schedule uses your device timezone.
+                </Txt>
+              </>
+            )}
+            {step === 2 && (
+              <View style={{ gap: 14 }}>
+                <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 16, padding: 14, gap: 14, backgroundColor: c.surface }}>
+                  <View style={{ gap: 4 }}>
+                    <Txt v="caption" color="muted">
+                      Campaign name
+                    </Txt>
+                    <Txt v="bodyStrong">{f.name || 'Campaign draft'}</Txt>
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+                    {[
+                      { label: 'Channel', value: CHANNEL[f.channel] },
+                      { label: 'Schedule', value: scheduledAt ? new Date(scheduledAt).toLocaleString() : 'After approval' },
+                      { label: 'Audience', value: `${preview.data?.total ?? '—'} eligible leads` },
+                      { label: 'Recipient limit', value: `Up to ${recipientLimit}` },
+                    ].map((row) => (
+                      <View key={row.label} style={{ width: '46%', flexGrow: 1, gap: 4 }}>
+                        <Txt v="caption" color="muted">
+                          {row.label}
+                        </Txt>
+                        <Txt v="bodyStrong">{row.value}</Txt>
+                      </View>
+                    ))}
+                  </View>
+                  <Row style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: 12, justifyContent: 'space-between' }}>
+                    <Badge label="Draft" />
+                    <Txt v="caption" color="muted">{`${preview.data?.optedOut ?? 0} opted out`}</Txt>
+                  </Row>
+                </View>
+                {preview.isError && <ErrorView error={preview.error} onRetry={() => preview.refetch()} />}
+                {!!clientLinkId &&
+                  (propertyPreview.isError ? (
+                    <ErrorView error={propertyPreview.error} onRetry={() => propertyPreview.refetch()} />
+                  ) : (
+                    <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, padding: 12, gap: 8, backgroundColor: c.surface }}>
+                      <Row style={{ justifyContent: 'space-between' }}>
+                        <Txt v="bodyStrong">Selected properties</Txt>
+                        <Badge label={String(propertyPreview.data?.properties.length ?? '…')} />
+                      </Row>
+                      <Button title="Review selected properties" variant="ghost" size="sm" onPress={() => setPropertyReviewOpen(true)} />
+                    </View>
+                  ))}
+                <NativeCampaignPreview
+                  channel={f.channel}
+                  subject={campaignMessagePreview(f.emailSubject, 'Client', propertyPreview.data?.url)}
+                  body={campaignMessagePreview(f.emailBody, 'Client', propertyPreview.data?.url)}
+                  whatsapp={campaignTemplatePreview(tpl?.body, params, propertyPreview.data?.url) || f.template}
+                />
+                {f.channel !== 'EMAIL' && (
+                  <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, padding: 14, gap: 5, backgroundColor: c.surface }}>
+                    <Txt v="bodyStrong">Paid WhatsApp allowance</Txt>
+                    <Txt v="small">{`Budget ₹${paidBudget || 'Not set'} · ₹${paidUnit || 'Not set'} per attempt`}</Txt>
+                    <Txt v="caption" color="muted">
+                      Admin approval required. Provider prices and account spending cap remain separate.
                     </Txt>
                   </View>
-                ))}
-              <Row wrap>
-                <Badge label={CHANNEL[f.channel]} />
-                <Badge label={scheduledAt ? 'Scheduled' : 'Send after approval'} />
-              </Row>
-              {preview.isError ? (
-                <ErrorView error={preview.error} onRetry={() => preview.refetch()} />
-              ) : (
-                <Txt v="small">{`${preview.data?.total ?? '…'} eligible leads · ${preview.data?.optedOut ?? 0} opted out`}</Txt>
-              )}
-              {f.channel !== 'EMAIL' && <Txt v="small">{campaignTemplatePreview(tpl?.body, params, propertyPreview.data?.url) || f.template}</Txt>}
-              {f.channel !== 'WHATSAPP' && (
-                <>
-                  <Txt v="bodyStrong">{campaignMessagePreview(f.emailSubject, 'Client', propertyPreview.data?.url)}</Txt>
-                  <Txt v="small">{campaignMessagePreview(f.emailBody, 'Client', propertyPreview.data?.url)}</Txt>
-                </>
-              )}
-              {!!scheduledAt && <Txt v="small">{new Date(scheduledAt).toLocaleString()}</Txt>}
-              <Txt v="caption" color="muted">
-                Save keeps a draft. Sending requires separate confirmation. STOP, unsubscribe and current firm access are checked before delivery. Email cap:
-                200 attempts per firm/day. WhatsApp charges use your own account.
-              </Txt>
-            </Card>
-          )}
+                )}
+                <Row style={{ alignItems: 'center', gap: 7 }}>
+                  <ShieldCheck size={16} color={c.success} />
+                  <Txt v="caption" color="muted" style={{ flex: 1 }}>
+                    Saving keeps a draft. Sending needs separate approval.
+                  </Txt>
+                </Row>
+                <Button title="Delivery & privacy checks" variant="ghost" size="sm" onPress={() => setHelpOpen(true)} />
+              </View>
+            )}
+          </View>
+        </ScrollView>
+        <View style={{ padding: 12, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
+          <Row>
+            {step > 0 && <Button title="Back" variant="secondary" onPress={() => setStep(step - 1)} style={{ flex: 1 }} />}
+            {step < 2 ? (
+              <Button title="Continue" onPress={() => setStep(step + 1)} style={{ flex: 1 }} />
+            ) : (
+              <Button
+                title="Save draft"
+                style={{ flex: 1 }}
+                loading={save.isPending}
+                disabled={
+                  f.name.trim().length < 2 ||
+                  !!templateError ||
+                  Number(recipientLimit) < 1 ||
+                  Number(recipientLimit) > 5000 ||
+                  (!!clientLinkId && !propertyPreview.data)
+                }
+                onPress={() => save.mutate(undefined)}
+              />
+            )}
+          </Row>
         </View>
-      </ScrollView>
-      <View style={{ padding: 12, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
-        <Row>
-          {step > 0 && <Button title="Back" variant="secondary" onPress={() => setStep(step - 1)} style={{ flex: 1 }} />}
-          {step < 2 ? (
-            <Button title="Continue" onPress={() => setStep(step + 1)} style={{ flex: 1 }} />
-          ) : (
+        <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="Delivery & privacy checks">
+          <Txt v="small">
+            Save keeps a draft. Sending requires separate confirmation. STOP, unsubscribe and current firm access are checked before delivery. Email cap: 200
+            attempts per firm/day. WhatsApp charges use your own account. The reviewed property link is checked for access and expiry. Owner contacts, exact
+            unit/address, grades and tenant suitability remain private.
+          </Txt>
+        </Sheet>
+        <Sheet open={propertyReviewOpen} onClose={() => setPropertyReviewOpen(false)} title="Selected property preview">
+          <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 12 }}>
+            {propertyPreview.data?.properties.map((p) => (
+              <Txt key={p.key} v="small">
+                {p.caption}
+              </Txt>
+            ))}
+          </ScrollView>
+        </Sheet>
+        <Sheet open={linksOpen} onClose={() => setLinksOpen(false)} title="Property client links">
+          <ScrollView style={{ maxHeight: 420 }}>
             <Button
-              title="Save draft"
-              style={{ flex: 1 }}
-              loading={save.isPending}
-              disabled={
-                f.name.trim().length < 2 ||
-                !!templateError ||
-                Number(recipientLimit) < 1 ||
-                Number(recipientLimit) > 5000 ||
-                (!!clientLinkId && !propertyPreview.data)
-              }
-              onPress={() => save.mutate(undefined)}
+              title="No property attachment"
+              variant="ghost"
+              onPress={() => {
+                setClientLinkId('');
+                setLinksOpen(false);
+              }}
             />
-          )}
-        </Row>
-      </View>
-      <Sheet open={propertyReviewOpen} onClose={() => setPropertyReviewOpen(false)} title="Selected property preview">
-        <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 12 }}>
-          {propertyPreview.data?.properties.map((p) => (
-            <Txt key={p.key} v="small">
-              {p.caption}
-            </Txt>
-          ))}
-        </ScrollView>
-      </Sheet>
-      <Sheet open={linksOpen} onClose={() => setLinksOpen(false)} title="Property client links">
-        <ScrollView style={{ maxHeight: 420 }}>
-          <Button
-            title="No property attachment"
-            variant="ghost"
-            onPress={() => {
-              setClientLinkId('');
-              setLinksOpen(false);
-            }}
-          />
-          {links.isError ? (
-            <ErrorView error={links.error} onRetry={() => links.refetch()} />
-          ) : (
-            links.data
-              ?.filter((link) => !link.revokedAt && new Date(link.expiresAt) > new Date())
-              .map((link) => (
-                <Button
-                  key={link.id}
-                  variant="secondary"
-                  title={`${link.propertyCount} properties · ${new Date(link.expiresAt).toLocaleDateString()}`}
-                  onPress={() => {
-                    setClientLinkId(link.id);
-                    setLinksOpen(false);
-                  }}
-                />
-              ))
-          )}
-        </ScrollView>
-      </Sheet>
+            {links.isError ? (
+              <ErrorView error={links.error} onRetry={() => links.refetch()} />
+            ) : (
+              links.data
+                ?.filter((link) => !link.revokedAt && new Date(link.expiresAt) > new Date())
+                .map((link) => (
+                  <Button
+                    key={link.id}
+                    variant="secondary"
+                    title={`${link.propertyCount} properties · ${new Date(link.expiresAt).toLocaleDateString()}`}
+                    onPress={() => {
+                      setClientLinkId(link.id);
+                      setLinksOpen(false);
+                    }}
+                  />
+                ))
+            )}
+          </ScrollView>
+        </Sheet>
+      </NativeFormContext.Provider>
     </BrokerScreen>
+  );
+}
+
+function NativeCampaignPreview({ channel, subject, body, whatsapp }: { channel: string; subject?: string; body?: string; whatsapp?: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 16, overflow: 'hidden', backgroundColor: c.surface }}>
+      <Row style={{ padding: 13, borderBottomWidth: 1, borderBottomColor: c.line, justifyContent: 'space-between' }}>
+        <Txt v="bodyStrong">Message preview</Txt>
+        <Txt v="caption" color="muted">
+          Client view
+        </Txt>
+      </Row>
+      {channel !== 'WHATSAPP' && (
+        <View style={{ padding: 14, gap: 14 }}>
+          <Row style={{ gap: 10, alignItems: 'flex-start' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Mail size={16} color={c.brand} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt v="bodyStrong">{subject || 'Email subject'}</Txt>
+              <Txt v="caption" color="muted">
+                To: Client
+              </Txt>
+            </View>
+          </Row>
+          <Txt v="small" style={{ lineHeight: 23 }}>
+            {body || 'Your email message will appear here.'}
+          </Txt>
+        </View>
+      )}
+      {channel !== 'EMAIL' && (
+        <View style={{ padding: 14, gap: 10, backgroundColor: c.successSoft, borderTopWidth: channel === 'BOTH' ? 1 : 0, borderTopColor: c.line }}>
+          <Row style={{ gap: 6 }}>
+            <MessageCircle size={14} color={c.success} />
+            <Txt v="caption" color="muted">
+              WhatsApp
+            </Txt>
+          </Row>
+          <View style={{ padding: 13, borderRadius: 14, borderTopLeftRadius: 3, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+            <Txt v="small" style={{ lineHeight: 22 }}>
+              {whatsapp || 'Approved template parameters are reviewed in Edit draft.'}
+            </Txt>
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -646,14 +879,15 @@ function ScopedCampaignDetail() {
   });
   const x = q.data;
   return (
-    <BrokerScreen title={x?.name ?? 'Campaign'} back>
+    <BrokerScreen title="Campaign details" back compactHeader>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {q.isError ? (
           <ErrorView error={q.error} onRetry={() => q.refetch()} />
         ) : !x ? (
           <Loader />
         ) : (
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 14 }}>
+            <Txt v="h2">{x.name}</Txt>
             <Row>
               <Badge label={x.status} color={TONE[x.status]} />
               <Txt v="caption" color="muted">
@@ -676,16 +910,7 @@ function ScopedCampaignDetail() {
               </Txt>
             )}
             {x.scheduledAt && <Txt v="small" color="muted">{`Scheduled: ${new Date(x.scheduledAt).toLocaleString()}`}</Txt>}
-            {x.status === 'DRAFT' && (
-              <Card style={{ padding: 14, gap: 8 }}>
-                <Txt v="bodyStrong">Message preview</Txt>
-                <Txt v="small">{x.emailSubject || x.templateName || 'WhatsApp template'}</Txt>
-                <Txt v="small">{x.emailBody || 'Approved template parameters are reviewed in Edit draft.'}</Txt>
-                <Txt v="caption" color="muted">
-                  Recipients are rechecked when you approve. Save/edit never sends a message.
-                </Txt>
-              </Card>
-            )}
+            {x.status === 'DRAFT' && <NativeCampaignPreview channel={x.channel} subject={x.emailSubject} body={x.emailBody} whatsapp={x.templateName} />}
             {user?.role === 'BROKER_AGENT' && x.status === 'DRAFT' && (
               <Txt v="small" color="muted">
                 Draft saved for Broker Admin approval. Only your currently assigned leads are eligible; no messages are sent by saving.

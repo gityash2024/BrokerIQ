@@ -1,6 +1,6 @@
 # Campaigns — implementation and staged UI review
 
-Status14December2026: implemented and scoped regression verified; actual responsive Web/native screenshots prepared. **Not deployed.** Production remains approved Marketplace143. The user authorized continuous module work while away; new UI remains staged for approval.
+Status14December2026: implementation and baseline CI verified; original UI rejected by the user, revised responsive Web/native UI under verification. **Not deployed.** Production remains approved Marketplace143. The user authorized continuous module work while away; new UI remains staged for approval.
 
 ## Existing flow retained
 
@@ -31,3 +31,13 @@ Agents can create/edit only their own drafts and target only currently assigned 
 All fixture writes are isolated. Interactive QA workers are disabled and real mail/WhatsApp transport is blocked. Browser regression uses normal workers with future-only campaign records removed afterward. Automated transport tests intercept providers. No client campaign, real provider charge or automatic campaign activation occurred. The module remains coming soon in production.
 
 [Staged evidence](../evidence/campaigns/verification.json). Continue independent Co-broking work while this UI waits for review.
+
+## Revised UI after user feedback
+
+The first Campaigns UI was explicitly rejected. The revision uses a concise metrics overview, desktop campaign table, compact mobile campaign rows, readable lifecycle tabs and a stepper with completed-step markers. The editor separates audience information, campaign facts and an Email/WhatsApp message preview. Mobile fields use stacked labels and a fixed Save/Continue footer; horizontal metrics preserve listing height. Only existing backend values are shown; there are no invented conversion/spend charts or new external ad integrations. Existing approval, permissions, privacy, scheduling and sending handlers are retained.
+
+Reference research: [Google Ads overview](https://support.google.com/google-ads/answer/7321090), [Google campaign setup](https://support.google.com/google-ads/answer/6324971?hl=en), [Housing seller dashboard guidance](https://support.housing.com/support/solutions/articles/4000200869-what-is-a-seller-dashboard-), [Housing partner products](https://housing.com/partners). Housing's authenticated campaign screen was not accessible, so no exact reproduction is claimed. The revision adapts overview/setup patterns to BrokerIQ's existing WhatsApp/email workflow.
+
+New UI approval is pending; the previous CI result applies to the previous source pin. Updated UI checks and screenshots are recorded separately before release.
+
+Revised UI checks pass Web1440/390/320 with edit/save and pause/resume, Agent versus Admin actions and manual paid allowance; Android360/320 with font1.3, restored device settings and actual draft save; native458/81suites, both UI typechecks, formatting and lint0errors. The owning browser regression now explicitly waits for the saved detail route before changing its future-only fixture, avoiding an implicit heading-based navigation race. [Current revised screenshots and evidence](../evidence/campaigns-redesign/verification.json).

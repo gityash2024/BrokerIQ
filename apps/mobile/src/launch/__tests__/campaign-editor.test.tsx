@@ -50,6 +50,12 @@ jest.mock('lucide-react-native', () => ({
   Pause: () => null,
   Play: () => null,
   Pencil: () => null,
+  Mail: () => null,
+  MessageCircle: () => null,
+  Users: () => null,
+  ShieldCheck: () => null,
+  Check: () => null,
+  ArrowUpRight: () => null,
 }));
 jest.mock('@/components/keyboard-scroll-view', () => ({ ScrollView: require('react-native').View }));
 jest.mock('@/launch/screen', () => ({ BrokerScreen: require('react-native').View }));
@@ -108,7 +114,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 const button = (title: string) => tree.root.findAll((n: any) => n.props.title === title)[0];
-const chip = (label: string) => tree.root.findAll((n: any) => n.props.label === label)[0];
+const chip = (label: string) => tree.root.findAll((n: any) => n.props.label === label || n.props.accessibilityLabel === label)[0];
 it('waits for a fresh draft instead of hydrating stale cached data, and keeps the loaded revision for saving', async () => {
   const old = draft('STALE CAMPAIGN', '2026-12-14T00:00:00.000Z'),
     fresh = draft('Current reviewed campaign', '2026-12-14T00:00:10.000Z');
