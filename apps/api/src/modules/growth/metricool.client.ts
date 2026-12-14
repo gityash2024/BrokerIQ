@@ -1,4 +1,4 @@
-import { BadGatewayException, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException } from '@nestjs/common';
 
 export type MetricoolBrand = { externalId: string; name: string };
 
@@ -21,7 +21,7 @@ export async function discoverMetricoolBrands(credentials: Record<string, unknow
   } catch {
     throw new BadGatewayException('Metricool brand discovery is unavailable; no publishing request was made');
   }
-  if (response.status === 401 || response.status === 403) throw new UnauthorizedException('Check this firm’s Metricool API access and account credentials');
+  if (response.status === 401 || response.status === 403) throw new BadRequestException('Check this firm’s Metricool API access and account credentials');
   if (!response.ok || !response.body) throw new BadGatewayException('Metricool brand discovery returned an unavailable response');
   const reader = response.body.getReader(),
     chunks: Uint8Array[] = [];

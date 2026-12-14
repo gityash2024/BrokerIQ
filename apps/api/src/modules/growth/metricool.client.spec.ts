@@ -1,4 +1,4 @@
-import { BadGatewayException, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { discoverMetricoolBrands } from './metricool.client';
 
 const credentials = { apiToken: 'isolated-provider-token', userId: '123' };
@@ -38,7 +38,7 @@ describe('Read-only firm Metricool brand discovery', () => {
   });
   it.each([401, 403])('does not disclose provider error bodies or tokens on HTTP%s', async (status) => {
     const http = transport(new Response('private-body-' + credentials.apiToken, { status }));
-    await expect(discoverMetricoolBrands(credentials, http)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(discoverMetricoolBrands(credentials, http)).rejects.toBeInstanceOf(BadRequestException);
     await expect(discoverMetricoolBrands(credentials, http)).rejects.not.toThrow(credentials.apiToken);
   });
   it.each(['{}', '[{"id":-1,"label":"invalid"}]', '[{"id":1,"label":"same"},{"id":1,"label":"duplicate"}]', '[{"id":1}]', 'x'.repeat(1024 * 1024 + 1)])(
