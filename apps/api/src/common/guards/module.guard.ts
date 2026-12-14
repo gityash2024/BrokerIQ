@@ -19,6 +19,9 @@ export class ModuleGuard implements CanActivate {
     const user = req.user;
     const requestPath = (req.path || req.url).replace(/^\/api(?=\/|$)/i, '');
     const billingPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [context.getHandler(), context.getClass()]);
+    // Previously sent signed opt-out links remain usable when campaign navigation is disabled.
+    // The public handler still verifies the purpose-bound HMAC and enforces throttling.
+    if (billingPublic && req.method === 'GET' && /^\/public\/unsubscribe\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(requestPath)) return true;
     // Provider signatures remain authoritative even when Billing navigation is paused.
     // Do not expand this exception to other public/private financial endpoints.
     if (

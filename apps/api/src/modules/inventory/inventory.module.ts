@@ -40,6 +40,6 @@ import { PrismaModule } from '../../prisma/prisma.service';
     InventoryOwnerService,
     SurveyWhatsAppService,
   ],
-  exports: [InventoryService, InventoryAccessService],
+  exports: [InventoryService, InventoryAccessService, InventoryClientLinksService],
 })
 export class InventoryModule {}

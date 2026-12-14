@@ -120,6 +120,12 @@ export function brokerWorkspaceGroups(policies: ModulePolicies | undefined, role
       ],
     },
   ];
+  // Campaign navigation appears only when its existing runtime policy permits it.
+  groups.push({
+    key: 'campaigns',
+    label: 'Campaigns',
+    links: [{ label: 'Campaigns', href: '/broker/campaigns', nativeHref: '/campaigns', module: 'campaigns' }],
+  });
   // Billing remains an Admin workflow and retains its native destination in free mode.
   if (role === 'BROKER_ADMIN')
     groups.push({

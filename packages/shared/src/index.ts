@@ -109,3 +109,4 @@ export * from './inventory-availability-access';
 
 export * from './property-sharing-context';
 export * from './inventory-client-links';
+export * from './campaigns';

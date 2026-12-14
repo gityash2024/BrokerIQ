@@ -1,0 +1,158 @@
+{
+  "status": "IMPLEMENTED_SCOPED_VERIFIED_UI_REVIEW_PENDING_NOT_DEPLOYED",
+  "recordedAt": "2026-12-14T00:35:20.121968+00:00",
+  "production": {
+    "build": 143,
+    "version": "2.3.102",
+    "commit": "8787f811f3abc182d0721699cd7e91d2b760183a",
+    "campaignPolicy": "unchanged coming soon"
+  },
+  "scope": [
+    "Atomic start/recipient snapshots and durable queue/audit",
+    "At-most-once recipient claims; interrupted delivery requires receipt review",
+    "Current STOP, actor/firm/module/plan/template and property-link boundaries",
+    "Schedule/pause/resume/cancel with sent history retained",
+    "Explicit Sub-Broker Admin grants; Agent own drafts/assigned audience and Admin-only sending approval",
+    "Optional reviewed property link and1–5000recipient cap",
+    "Fresh draft loading and stale edit rejection",
+    "Web/native review and bounded native footer",
+    "Manual paid WhatsApp budget/attempt allowance with explicit Admin acknowledgement and atomic reservation",
+    "Successful-recipient lead attribution and signed opt-out even while module hidden"
+  ],
+  "tests": {
+    "shared": 260,
+    "native": 458,
+    "nativeSuites": 81,
+    "scopedApiPlanJobChecks": 90,
+    "scopedApiSuites": 5,
+    "newCampaignLifecycle": 19,
+    "typechecks": ["api", "web", "mobile"],
+    "format": "PASS",
+    "nativeEditorTests": 2,
+    "exactPinCI": "pending commit/push",
+    "browserOwningCI": {
+      "passed": 3,
+      "widths": [320, 390, 1440]
+    },
+    "brokerFirstCampaignAndPermissions": 40
+  },
+  "actualWeb": {
+    "checks": [
+      {
+        "width": 1440,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      },
+      {
+        "width": 320,
+        "noOverflow": true,
+        "editDraft": true,
+        "threeSteps": true,
+        "pauseResume": true,
+        "pageErrors": []
+      }
+    ],
+    "isolatedOnly": true,
+    "jobsDisabled": true,
+    "allProvidersBlocked": true,
+    "approvalAndAgent": {
+      "results": [
+        {
+          "role": "BROKER_ADMIN",
+          "width": 390,
+          "noOverflow": true,
+          "noProviderSend": true,
+          "explicitPaidAllowance": true
+        },
+        {
+          "role": "BROKER_ADMIN",
+          "width": 1440,
+          "noOverflow": true,
+          "noProviderSend": true,
+          "explicitPaidAllowance": true
+        },
+        {
+          "role": "BROKER_AGENT",
+          "width": 390,
+          "noOverflow": true,
+          "noProviderSend": true,
+          "agentCannotApprove": true
+        },
+        {
+          "role": "BROKER_AGENT",
+          "width": 1440,
+          "noOverflow": true,
+          "noProviderSend": true,
+          "agentCannotApprove": true
+        }
+      ],
+      "isolatedOnly": true,
+      "providersBlocked": true
+    }
+  },
+  "actualNative": {
+    "isolatedApi": true,
+    "jobsDisabled": true,
+    "providersBlocked": true,
+    "debugApkWithCurrentMetroSource": true,
+    "signedRelease": false,
+    "physicalDevice": false,
+    "draftEditMessageReviewedPropertiesSave": true,
+    "pauseResume": true,
+    "widthDp": [360, 320],
+    "fontScale": [1, 1.3],
+    "deviceSettingsRestored": true,
+    "approvalAndAgent": {
+      "agentOwnDraftReviewed": true,
+      "agentCannotApprove": true,
+      "paidAllowanceReviewed": true,
+      "noProviderSend": true,
+      "isolatedOnly": true,
+      "widthDp": 360
+    }
+  },
+  "screenshots": [
+    "campaigns-overview-web-1440.png",
+    "campaigns-overview-web-390.png",
+    "campaigns-review-web-390.png",
+    "campaigns-message-web-1440.png",
+    "campaigns-native-overview-final-360.png",
+    "campaigns-native-review-final-360.png",
+    "campaigns-native-message-final-360.png",
+    "campaigns-native-review-320-font130.png",
+    "campaigns-native-paused-final-360.png",
+    "campaigns-paid-approval-web-1440.png",
+    "campaigns-paid-preview-web-390.png",
+    "campaigns-agent-preview-web-390.png",
+    "campaigns-native-paid-detail-360.png",
+    "campaigns-native-paid-message-360.png",
+    "campaigns-native-paid-preview-360.png",
+    "campaigns-native-agent-detail-360.png",
+    "campaigns-native-agent-preview-360.png"
+  ],
+  "release": {
+    "uiApproval": false,
+    "signedApk": false,
+    "productionMigrations": false,
+    "deployed": false
+  },
+  "limitations": [
+    "Provider transports are intercepted/blocked; no real client delivery or provider bill is claimed",
+    "Manual paid attempt allowance does not determine or cap actual provider currency charges; review provider account cap separately",
+    "Native evidence is debug APK/current Metro on owned emulator; no physical-device acceptance",
+    "Whole45-module/master-plan acceptance remains open",
+    "Initial profile/media-root, native alert label and RN footer whitespace failures retained and corrected; final actual rechecks passed",
+    "Autonomous Agent brand/channel/budget delegation remains an advanced master-plan item; default Admin approval is enforced"
+  ]
+}

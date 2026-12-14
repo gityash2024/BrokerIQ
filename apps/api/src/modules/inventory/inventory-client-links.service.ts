@@ -250,6 +250,17 @@ export class InventoryClientLinksService {
     });
     return rows.map((row) => this.dto(row, user));
   }
+  /** Internal campaign selection uses the same current actor and public privacy boundary. */
+  async campaignSelection(id: string, requester: RequestUser) {
+    const user = await this.actor(requester.id);
+    const link = await this.db.inventoryClientLink.findFirst({
+      where: { id, ...(user.orgId ? { organizationId: user.orgId } : { createdById: user.id }), ...(!this.fullAdmin(user) ? { createdById: user.id } : {}) },
+    });
+    if (!link) throw new NotFoundException('Client link not found');
+    const view = await this.view(link.id);
+    if (!view.properties.length) throw new BadRequestException('This client link has no currently permitted properties');
+    return { id: link.id, url: this.url(link.id), ...view };
+  }
   async revoke(id: string, requester: RequestUser) {
     const user = await this.actor(requester.id);
     return this.db.$transaction(async (tx) => {

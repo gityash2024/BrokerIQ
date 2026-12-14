@@ -49,6 +49,7 @@ export function normalizeNativeIntent(value: string): string {
       return notificationDestination(path, 'BROKER_ADMIN', true) ?? '/notifications';
     if (/^\/(?:\((?:broker|user)\)\/)?(?:home|search|saved|messages|profile|dashboard|inventory|leads|inbox|kyc|automations)(?:\?|$)/.test(path)) return path;
     if (/^\/(?:property|locality|broker|lead|inventory|chat|wa|import-review|project)\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path;
+    if (/^\/(?:broker\/)?campaigns(?:\/(?:new|[A-Za-z0-9_-]+)(?:\/edit)?)?(?:\?|$)/.test(path)) return path.replace(/^\/broker\//, '/');
     const screens = new Set([
       'login',
       'connect-approve',

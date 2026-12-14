@@ -14,6 +14,12 @@ Source `8787f811f3abc182d0721699cd7e91d2b760183a`. [Web](https://brokeriq.mymult
 
 [Release evidence](evidence/marketplace-extensions/verification.json). Next: **Campaigns**, followed by Co-broking and Social publishing. User authorized continuous implementation/testing/screenshots while away; new module UI remains staged for approval before deployment. Existing production messages and provider delivery are not test targets.
 
+## Staged next module — Campaigns
+
+Campaigns is implemented in an independent branch and remains **not deployed / UI approval pending**. Atomic recipient/queue transitions, STOP/dedup/interruption review, schedule/pause/resume/cancel, reviewed property links, Agent own drafts with Admin approval, explicit paid attempt allowances and delivery attribution are covered. Actual Web/mobile reviews and isolated regression evidence are retained in [Campaigns evidence](evidence/campaigns/verification.json). No real client send or provider charge occurred. Production remains Marketplace143 with unchanged policies.
+
+Continue Co-broking independently from the last reviewed baseline so unapproved Campaigns code is not silently included in another release.
+
 ## Previous release — Property grades & smarter sharing Build142
 
 Build142/v2.3.101, pin `a6e4e0b8f0859e9d346c77d213b78995f0a2835b`, remains in module history and its signed download remains available. Internal A+–D grading, compatible migration, compact sharing/inline Match, duplicate-send review and assigned-Agent editing remain preserved. [Evidence](evidence/property-sharing-grades/verification.json).

@@ -620,21 +620,26 @@ export const transcribeSchema = z.object({
 });
 
 // ------------------------------------------------------------------ Broker growth tools
-export const campaignSegmentSchema = z.object({
-  stages: z.array(z.enum(LEAD_STAGES)).max(20).optional(),
-  sources: z.array(z.enum(LEAD_SOURCES)).max(30).optional(),
-  temperatures: z
-    .array(z.enum(['HOT', 'WARM', 'COLD']))
-    .max(3)
-    .optional(),
-  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
-  bedrooms: z.array(z.number().int().min(0).max(10)).max(10).optional(),
-  localityIds: z.array(z.string().min(1).max(40)).max(50).optional(),
-  minBudget: z.number().nonnegative().max(1e10).optional().nullable(),
-  maxBudget: z.number().nonnegative().max(1e10).optional().nullable(),
-  /** Only leads with activity in the last N days */
-  activeWithinDays: z.number().int().min(1).max(730).optional().nullable(),
-});
+export const campaignSegmentSchema = z
+  .object({
+    stages: z.array(z.enum(LEAD_STAGES)).max(20).optional(),
+    sources: z.array(z.enum(LEAD_SOURCES)).max(30).optional(),
+    temperatures: z
+      .array(z.enum(['HOT', 'WARM', 'COLD']))
+      .max(3)
+      .optional(),
+    tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+    bedrooms: z.array(z.number().int().min(0).max(10)).max(10).optional(),
+    localityIds: z.array(z.string().min(1).max(40)).max(50).optional(),
+    minBudget: z.number().nonnegative().max(1e10).optional().nullable(),
+    maxBudget: z.number().nonnegative().max(1e10).optional().nullable(),
+    /** Only leads with activity in the last N days */
+    activeWithinDays: z.number().int().min(1).max(730).optional().nullable(),
+  })
+  .refine((s) => s.minBudget == null || s.maxBudget == null || s.minBudget <= s.maxBudget, {
+    message: 'Min budget must not exceed max budget',
+    path: ['maxBudget'],
+  });
 export type CampaignSegment = z.infer<typeof campaignSegmentSchema>;
 export const campaignSchema = z
   .object({
@@ -646,10 +651,19 @@ export const campaignSchema = z
     params: z.array(z.string().max(500)).max(10).default([]),
     emailSubject: z.string().trim().max(200).optional().nullable(),
     emailBody: z.string().trim().max(10000).optional().nullable(),
+    scheduledAt: z.iso.datetime().optional().nullable(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
+    clientLinkId: z.string().min(1).max(64).optional().nullable(),
+    recipientLimit: z.number().int().min(1).max(5000).optional(),
+    paidBudgetPaise: z.number().int().min(1).max(1000000000).optional().nullable(),
+    paidUnitPaise: z.number().int().min(1).max(1000000000).optional().nullable(),
   })
   .refine((c) => c.channel === 'EMAIL' || !!c.templateName, { message: 'WhatsApp के लिए approved template चुनें', path: ['templateName'] })
   .refine((c) => c.channel === 'WHATSAPP' || (!!c.emailSubject && !!c.emailBody), { message: 'Email का subject और message लिखें', path: ['emailBody'] });
 export type CampaignInput = z.infer<typeof campaignSchema>;
+
+export const campaignApprovalSchema = z.object({ paidBudgetConfirmed: z.boolean().default(false), expectedUpdatedAt: z.iso.datetime().optional() });
+export type CampaignApprovalInput = z.infer<typeof campaignApprovalSchema>;
 
 export const WATERMARK_POSITIONS = ['br', 'bl', 'tr', 'tl', 'center'] as const;
 export const photoBrandingSchema = z.object({

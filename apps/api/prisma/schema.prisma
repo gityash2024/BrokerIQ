@@ -2523,6 +2523,8 @@ model Blocklist {
 
 enum CampaignStatus {
   DRAFT
+  SCHEDULED
+  PAUSED
   RUNNING
   DONE
   CANCELLED
@@ -2536,6 +2538,8 @@ enum CampaignChannel {
 
 enum RecipientStatus {
   PENDING
+  SENDING
+  REVIEW
   SENT
   FAILED
   SKIPPED
@@ -2552,12 +2556,23 @@ model Campaign {
   segment          Json
   templateName     String?
   templateLanguage String?
+  clientLinkId     String?
+  approvedById     String?
+  approvedAt       DateTime?
+  audienceOwnerId  String?
+  recipientLimit   Int             @default(5000)
+  paidBudgetPaise   Int?
+  paidUnitPaise     Int?
+  paidReservedPaise Int             @default(0)
   /// Template body params; "{name}" is replaced with the lead's first name
   params           String[]
   emailSubject     String?
   emailBody        String?
   status           CampaignStatus  @default(DRAFT)
   startedAt        DateTime?
+  scheduledAt      DateTime?
+  pausedAt         DateTime?
+  pauseReason      String?
   finishedAt       DateTime?
   total            Int             @default(0)
   sent             Int             @default(0)
@@ -2583,6 +2598,7 @@ model CampaignRecipient {
   channel    String?
   error      String?
   sentAt     DateTime?
+  claimedAt  DateTime?
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   lead     Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)

@@ -392,11 +392,11 @@
       ],
       "api": ["/public", "/brokers", "/enquiries", "/requirements", "/services", "/community", "/trust", "/rentals", "/referrals", "/growth", "/kyc"],
       "jobs": [],
-      "implementation": "SOURCE_CONTRACT_AUDIT_STARTED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": ["modules/marketplace-extensions.md", "CLIENT-ADDONS-20261213-NEXT.md"],
-      "regressionEvidence": [],
+      "implementation": "SCOPED_PRIVATE_CLIENT_LINKS_RELEASED143_REMAINING_MASTER_CONTRACT_OPEN",
+      "webRender": "SCOPED_UI_APPROVED143",
+      "mobileRender": "SCOPED_UI_APPROVED143",
+      "actionEvidence": ["modules/marketplace-extensions.md", "evidence/marketplace-extensions/verification.json"],
+      "regressionEvidence": ["evidence/marketplace-extensions/verification.json"],
       "releaseReady": false
     },
     {
@@ -406,11 +406,11 @@
       "routes": ["/broker/campaigns", "/campaigns"],
       "api": ["/campaigns", "/broker/campaigns"],
       "jobs": ["campaign.batch"],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
+      "implementation": "IMPLEMENTED_SCOPED_VERIFIED_PENDING_UI_APPROVAL",
+      "webRender": "ACTUAL_320_390_1440_PREPARED",
+      "mobileRender": "ACTUAL_360_320_FONT130_PREPARED",
+      "actionEvidence": ["modules/campaigns.md", "evidence/campaigns/verification.json"],
+      "regressionEvidence": ["evidence/campaigns/verification.json"],
       "releaseReady": false
     },
     {

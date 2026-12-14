@@ -71,7 +71,7 @@ export class JobsService implements OnModuleDestroy {
       if (typeof payload.campaignId !== 'string') throw new Error('Campaign dispatch requires an existing campaign');
       const campaign = await this.prisma.campaign.findUnique({ where: { id: payload.campaignId }, select: { organizationId: true, status: true } });
       // The original handler handles missing/cancelled work without sending.
-      if (!campaign || campaign.status !== 'RUNNING') return;
+      if (!campaign || !['RUNNING', 'SCHEDULED'].includes(campaign.status)) return;
       orgId = campaign.organizationId;
     } else if (module === 'social_autopost') {
       if (typeof payload.listingId !== 'string') throw new Error('Social publishing requires an existing listing');
