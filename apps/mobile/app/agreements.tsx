@@ -3,19 +3,19 @@ import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { FileSignature, Plus } from 'lucide-react-native';
-import { formatINR } from '@brokeriq/shared';
+import { formatINR, type RentAgreementRecord } from '@brokeriq/shared';
 import { api, post } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
-import { Badge, Button, Card, Empty, Header, Input, Loader, Row, Screen, Sheet, Txt } from '@/ui';
+import { Badge, Button, Card, Empty, ErrorView, Header, Input, Loader, Row, Screen, Sheet, Txt } from '@/ui';
 import { useFlag } from '@/lib/config';
 
 /** Draft 11-month rent agreement PDF (opens in the browser via a short-lived link). */
 export default function AgreementsScreen() {
   const { c } = useTheme();
-  const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<any[]>('/agreements') });
-  const [sign, setSign] = useState<any>(null);
+  const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<RentAgreementRecord[]>('/agreements') });
+  const [sign, setSign] = useState<RentAgreementRecord | null>(null);
   const esignOn = useFlag('agreement_esign');
   const pdf = (id: string) =>
     post<{ url: string }>(`/agreements/${id}/link`)
@@ -33,6 +33,8 @@ export default function AgreementsScreen() {
       </Txt>
       {q.isLoading ? (
         <Loader />
+      ) : q.isError ? (
+        <ErrorView error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
         <Empty
           icon={<FileSignature size={26} color={c.brand} />}
@@ -44,7 +46,24 @@ export default function AgreementsScreen() {
           <Card key={a.id} style={{ padding: 14, gap: 4, marginTop: 10 }}>
             <Txt v="bodyStrong">{`${a.landlordName} → ${a.tenantName}`}</Txt>
             <Txt v="caption" color="muted" numberOfLines={1}>{`${a.propertyAddress} · ${formatINR(a.rent)}/month`}</Txt>
-            {a.signStatus !== 'DRAFT' && (
+            <Row wrap gap={6}>
+              <Badge label={'Version ' + a.version} color={c.brand} />
+              <Badge
+                label={
+                  a.signStatus === 'SIGNED'
+                    ? 'Confirmed'
+                    : a.signStatus === 'SIGNING'
+                      ? 'Awaiting confirmation'
+                      : a.signStatus === 'SUPERSEDED'
+                        ? 'Invitations closed'
+                        : a.isLatest
+                          ? 'Draft'
+                          : 'Previous version'
+                }
+                color={a.signStatus === 'SIGNED' ? c.success : c.muted}
+              />
+            </Row>
+            {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
               <Row wrap gap={6}>
                 {(a.signatures ?? []).map((s: any) => (
                   <Badge
@@ -57,7 +76,15 @@ export default function AgreementsScreen() {
             )}
             <Row wrap>
               <Button title="PDF खोलें" size="sm" variant="secondary" onPress={() => pdf(a.id)} />
-              {esignOn && a.signStatus !== 'SIGNED' && (
+              {a.isLatest && (
+                <Button
+                  title="New version"
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: '/agreements/new', params: { revise: a.id } })}
+                />
+              )}
+              {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && (
                 <Button title={a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'} size="sm" onPress={() => setSign(a)} />
               )}
             </Row>
@@ -70,7 +97,7 @@ export default function AgreementsScreen() {
 }
 
 /** Both parties get a link (email, or the firm's own WhatsApp when there is no email) to read the agreement and confirm it with an OTP. */
-function SignSheet({ agreement, onClose, onSent }: { agreement: any | null; onClose: () => void; onSent: () => void }) {
+function SignSheet({ agreement, onClose, onSent }: { agreement: RentAgreementRecord | null; onClose: () => void; onSent: () => void }) {
   const [f, setF] = useState({ landlordEmail: '', tenantEmail: '' });
   const [busy, setBusy] = useState(false);
   const reachable = (email: string, phone?: string | null) => !!email || !!phone;
@@ -78,6 +105,7 @@ function SignSheet({ agreement, onClose, onSent }: { agreement: any | null; onCl
   const [manual, setManual] = useState<{ party: string; name: string; waLink: string }[]>([]);
   const close = () => (setManual([]), onClose());
   const send = async () => {
+    if (!agreement) return;
     setBusy(true);
     try {
       const r = await post<{ manual?: { party: string; name: string; waLink: string }[] }>(`/agreements/${agreement.id}/sign`, f);

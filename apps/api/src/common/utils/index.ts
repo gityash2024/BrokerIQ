@@ -3,7 +3,7 @@ import { ForbiddenException } from '@nestjs/common';
 import type { RequestUser } from '../decorators';
 import { env } from '../../config/env';
 
-export const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
+export const sha256 = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
 export const randomToken = (bytes = 32) => randomBytes(bytes).toString('base64url');
 export const randomOtp = () => String(randomInt(0, 1_000_000)).padStart(6, '0');
 export const shortCode = (len = 8) => randomBytes(len).toString('base64url').replace(/[-_]/g, '').slice(0, len);

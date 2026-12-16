@@ -9,6 +9,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { FeaturesService } from '../src/core/features/features.service';
 import { SettingsService } from '../src/core/settings/settings.service';
 import { OTP_REQUEST, WhatsAppService } from '../src/modules/whatsapp/whatsapp.service';
+import { issueOtp } from '../src/modules/rentals/otp';
 import { EsignService } from '../src/modules/rentals/esign.service';
 import { WhatsAppWindowClosedException } from '../src/common/exceptions';
 import { MailService } from '../src/core/mail/mail.service';
@@ -354,6 +355,79 @@ describe('Tenant & owner tools (e2e)', () => {
     expect(done.signatures.every((s) => s.signedAt && s.ip)).toBe(true);
     const pdf = await http.get(`/api/public/sign/${links[0]}/pdf`).buffer(true).parse(binary).expect(200);
     expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+    const own = await http.get(`/api/agreements/${a.body.id}/pdf`).set(auth(broker.token)).buffer(true).parse(binary).expect(200);
+    expect(own.body).toEqual(pdf.body);
+    expect((own.body as Buffer).toString('latin1')).toContain('reviewed-agreement.pdf');
+    const revision = await http
+      .post(`/api/agreements/${a.body.id}/revisions`)
+      .set(auth(broker.token))
+      .send({
+        landlordName: done.landlordName,
+        tenantName: done.tenantName,
+        propertyAddress: done.propertyAddress,
+        rent: 35000,
+        deposit: 70000,
+        startDate: istToday(),
+      })
+      .expect(201);
+    expect(revision.body).toMatchObject({ version: 2, signStatus: 'DRAFT', rent: 35000 });
+    const original = await http.get(`/api/public/sign/${links[0]}/pdf`).buffer(true).parse(binary).expect(200);
+    expect(original.body).toEqual(pdf.body);
+    const old = await prisma.rentAgreement.findUniqueOrThrow({ where: { id: a.body.id } });
+    expect(old).toMatchObject({ rent: 32000, signStatus: 'SIGNED', documentHash: done.documentHash });
+  });
+
+  it('saves a replacement version and closes only the previous pending invitations', async () => {
+    const from = auth(broker.token);
+    const body = {
+      landlordName: 'Version Owner',
+      tenantName: 'Version Tenant',
+      propertyAddress: 'Sector 65, Gurugram',
+      rent: 27000,
+      deposit: 54000,
+      startDate: istToday(),
+      extraClauses: ['Water included.'],
+    };
+    const a = await http.post('/api/agreements').set(from).send(body).expect(201);
+    const original = await http.get(`/api/agreements/${a.body.id}/pdf`).set(from).buffer(true).parse(binary).expect(200);
+    const revisionUrl = `/api/agreements/${a.body.id}/revisions`;
+    await http.post(revisionUrl).set(auth(tenant.token)).send(body).expect(404);
+    await http.get(`/api/agreements/${a.body.id}`).set(auth(tenant.token)).expect(404);
+    const owners = { landlordEmail: email('draft-owner'), tenantEmail: tenant.email };
+    const before = mails.length;
+    const started = await http.post(`/api/agreements/${a.body.id}/sign`).set(from).send(owners).expect(201);
+    const links = mails.slice(before).map((m) => /\/sign\/([\w-]+)/.exec(m.html)![1]);
+    expect(started.body.documentHash).toBe(require('node:crypto').createHash('sha256').update(original.body).digest('hex'));
+    const [first, second] = await Promise.all(links.map((token) => prisma.agreementSignature.findUniqueOrThrow({ where: { token } })));
+    await prisma.agreementSignature.update({ where: { id: first.id }, data: { signedAt: new Date() } });
+    const { otp, state } = issueOtp(`sign:${second.id}`);
+    await prisma.agreementSignature.update({ where: { id: second.id }, data: { otpHash: state.hash, otpExpiresAt: new Date(state.exp) } });
+    const versions = await Promise.all([
+      http
+        .post(revisionUrl)
+        .set(from)
+        .send({ ...body, rent: 28500 }),
+      http
+        .post(revisionUrl)
+        .set(from)
+        .send({ ...body, rent: 30000 }),
+    ]);
+    expect(versions.map((item) => item.status).sort()).toEqual([201, 409]);
+    const revision = versions.find((item) => item.status === 201)!;
+    expect(revision.body).toMatchObject({ revisionRootId: a.body.id, version: 2, signStatus: 'DRAFT' });
+    await http.post(`/api/public/sign/${links[1]}/confirm`).send({ otp }).expect(404);
+    await http.get(`/api/public/sign/${links[1]}/pdf`).expect(404);
+    await http.post(`/api/agreements/${a.body.id}/sign`).set(from).send(owners).expect(409);
+    const archived = await http.get(`/api/agreements/${a.body.id}/pdf`).set(from).buffer(true).parse(binary).expect(200);
+    expect(archived.body).toEqual(original.body);
+    const history = await http.get('/api/agreements').set(from).expect(200);
+    expect(history.body.find((row: any) => row.id === revision.body.id)).toMatchObject({ isLatest: true, version: 2 });
+    const older = history.body.find((row: any) => row.id === a.body.id);
+    expect(older).toMatchObject({ isLatest: false, signStatus: 'SUPERSEDED', rent: 27000, extraClauses: ['Water included.'] });
+    expect(older.signatures.filter((row: any) => row.signedAt)).toHaveLength(1);
+    const nextPdf = await http.get(`/api/agreements/${revision.body.id}/pdf`).set(from).buffer(true).parse(binary).expect(200);
+    expect(nextPdf.body).not.toEqual(original.body);
+    await http.post(`/api/agreements/${revision.body.id}/sign`).set(from).send(owners).expect(201);
   });
 
   it('agreement OTP-sign without an email goes on the firm own WhatsApp and keeps the OTP out of the inbox', async () => {

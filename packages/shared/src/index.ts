@@ -14,6 +14,7 @@ export * from './i18n/translate';
 export * from './matching';
 export * from './commute';
 export * from './flatmates';
+export * from './rent-agreements';
 export * from './seo-slugs';
 export * from './query-parser';
 export * from './features';

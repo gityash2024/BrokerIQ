@@ -9,6 +9,8 @@ import {
   flatmateProfileSchema,
   flatmateReportSchema,
   phoneSchema,
+  rentAgreementSchema,
+  type RentAgreementInput,
   type FlatmateProfileInput,
   type FlatmateReportInput,
   type FlatmateResponse,
@@ -18,27 +20,6 @@ import { CommunityService } from './community.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Public, Roles, type RequestUser, Feature } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
-
-const agreementSchema = z.object({
-  listingId: z.string().optional().nullable(),
-  landlordName: z.string().trim().min(2).max(100),
-  landlordAddress: z.string().max(300).optional().nullable(),
-  landlordPhone: z.string().max(20).optional().nullable(),
-  tenantName: z.string().trim().min(2).max(100),
-  tenantAddress: z.string().max(300).optional().nullable(),
-  tenantPhone: z.string().max(20).optional().nullable(),
-  propertyAddress: z.string().trim().min(5).max(300),
-  rent: z.number().min(0),
-  deposit: z.number().min(0),
-  maintenance: z.number().min(0).optional().nullable(),
-  startDate: z.coerce.date(),
-  months: z.number().int().min(1).max(11).default(11),
-  lockInMonths: z.number().int().min(0).max(11).default(0),
-  noticeMonths: z.number().int().min(0).max(6).default(1),
-  escalationPct: z.number().min(0).max(20).default(0),
-  furnishing: z.string().max(30).optional().nullable(),
-  extraClauses: z.array(z.string().max(500)).max(10).default([]),
-});
 
 const partnerSchema = z.object({
   category: z.enum(['PACKERS', 'FURNITURE', 'BROADBAND', 'CLEANING', 'PAINTING', 'OTHER']),
@@ -143,8 +124,20 @@ export class CommunityController {
 
   @Feature('rent_agreement')
   @Post('agreements')
-  createAgreement(@CurrentUser() user: RequestUser, @Body(new ZodPipe(agreementSchema)) body: z.infer<typeof agreementSchema>) {
+  createAgreement(@CurrentUser() user: RequestUser, @Body(new ZodPipe(rentAgreementSchema)) body: RentAgreementInput) {
     return this.svc.createAgreement(user, body);
+  }
+
+  @Feature('rent_agreement')
+  @Get('agreements/:id')
+  agreement(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.svc.detailAgreement(user.id, id);
+  }
+
+  @Feature('rent_agreement')
+  @Post('agreements/:id/revisions')
+  createAgreementRevision(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(rentAgreementSchema)) body: RentAgreementInput) {
+    return this.svc.createAgreementRevision(user, id, body);
   }
 
   @Feature('rent_agreement')
@@ -152,14 +145,15 @@ export class CommunityController {
   async agreementPdf(@CurrentUser() user: RequestUser, @Param('id') id: string, @Res() res: Response) {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="rent-agreement.pdf"');
-    res.send(await this.svc.agreementPdf(user.id, id));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(await this.svc.agreementPdf(id, user.id));
   }
 
   /** Short-lived signed link so the PDF opens in any browser / the app without an auth header. */
   @Feature('rent_agreement')
   @Post('agreements/:id/link')
   async agreementLink(@CurrentUser() user: RequestUser, @Param('id') id: string) {
-    await this.svc.agreementPdf(user.id, id);
+    await this.svc.detailAgreement(user.id, id);
     const e = Math.floor(Date.now() / 1000) + 600;
     return { url: `${env().PUBLIC_API_URL.replace(/\/$/, '')}/api/public/agreements/${id}/pdf?e=${e}&s=${this.sign(id, e)}` };
   }
@@ -170,12 +164,18 @@ export class CommunityController {
   async signedPdf(@Param('id') id: string, @Query('e') e: string, @Query('s') s: string, @Res() res: Response) {
     const exp = Number(e);
     const expected = this.sign(id, exp);
-    if (!exp || exp < Date.now() / 1000 || !s || s.length !== expected.length || !timingSafeEqual(Buffer.from(s), Buffer.from(expected)))
+    if (
+      !Number.isSafeInteger(exp) ||
+      exp < Date.now() / 1000 ||
+      !/^[a-f0-9]{32}$/.test(s ?? '') ||
+      !timingSafeEqual(Buffer.from(s, 'hex'), Buffer.from(expected, 'hex'))
+    )
       throw new ForbiddenException('Link expire हो गया');
-    const a = await this.prisma.rentAgreement.findUniqueOrThrow({ where: { id } });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="rent-agreement.pdf"');
-    res.send(await this.svc.renderAgreement(a));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.send(await this.svc.agreementPdf(id));
   }
 
   private sign(id: string, exp: number) {

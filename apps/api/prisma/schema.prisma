@@ -2389,6 +2389,8 @@ model RentAgreement {
   createdById     String
   organizationId  String?
   listingId       String?
+  revisionRootId  String?
+  version         Int       @default(1)
   landlordName    String
   landlordAddress String?
   landlordPhone   String?
@@ -2416,9 +2418,19 @@ model RentAgreement {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  signatures AgreementSignature[]
+  signatures  AgreementSignature[]
+  pdfArtifact RentAgreementPdf?
 
+  @@unique([revisionRootId, version])
   @@index([createdById])
+}
+
+model RentAgreementPdf {
+  agreementId String @id
+  draft       Bytes
+  final       Bytes?
+
+  agreement RentAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
 }
 
 /// Move-in service partners managed by Super Admin (packers, furniture rental, broadband, cleaning).

@@ -757,6 +757,7 @@ function LeaseDetails({ id, onClose }: { id: string; onClose: () => void }) {
   const [checkOpen, setCheckOpen] = useState(false);
   const rentOn = useFlag('rent_tracker');
   const inspectOn = useFlag('inspections');
+  const agreementOn = useFlag('rent_agreement');
   const q = useQuery({ queryKey: ['tenancy', id, scope], queryFn: () => api<Lease>(`/broker/tenancies/${encodeURIComponent(id)}`), refetchInterval: 15000 });
   const lease = accessRejected(q.error) ? undefined : q.data;
   const renew = useOwnersMutation(
@@ -844,6 +845,11 @@ function LeaseDetails({ id, onClose }: { id: string; onClose: () => void }) {
               </div>
               {active && (
                 <div className="flex flex-wrap gap-2">
+                  {agreementOn && !lease.privacyRestricted && (
+                    <Button size="sm" variant="secondary" href={'/broker/agreements/new?lease=' + encodeURIComponent(lease.id)}>
+                      Create rent agreement
+                    </Button>
+                  )}
                   {rentOn && (
                     <Button size="sm" variant="secondary" onClick={() => setRentOpen(true)}>
                       <IndianRupee className="size-4" /> Rent

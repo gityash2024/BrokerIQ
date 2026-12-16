@@ -1,17 +1,26 @@
 'use client';
 import { BackButton } from '@/components/ui/back-button';
 import { LoadingArtwork } from '@/components/ui/request-loader';
-import { useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Download, ExternalLink, FileSignature, PenLine, Plus, MessageCircle } from 'lucide-react';
-import { formatINR } from '@brokeriq/shared';
+import {
+  formatINR,
+  rentAgreementForm,
+  rentAgreementLeasePrefill,
+  rentAgreementPayload,
+  type LeaseRecord,
+  type RentAgreementField,
+  type RentAgreementRecord,
+} from '@brokeriq/shared';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { Field, Input, Select, Textarea } from '../ui/field';
 import { Dialog } from '../ui/dialog';
+import { ApiErrorState } from '../ui/api-error';
 import { Badge, Empty } from '../ui/misc';
 import { PageHeader } from '@/components/panel/shell';
 import { useFlag } from '@/lib/config';
@@ -28,9 +37,9 @@ const STEPS = [
 
 /** Draft 11-month rent agreement → PDF, plus the Haryana e-stamp / police verification steps. */
 export function Agreements() {
-  const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<any[]>('/agreements') });
+  const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<RentAgreementRecord[]>('/agreements') });
   const pathname = usePathname();
-  const [sign, setSign] = useState<any>(null);
+  const [sign, setSign] = useState<RentAgreementRecord | null>(null);
   const esignOn = useFlag('agreement_esign');
   const download = async (id: string) => {
     try {
@@ -64,6 +73,8 @@ export function Agreements() {
       </div>
       {q.isLoading ? (
         <LoadingArtwork className="h-32" />
+      ) : q.isError ? (
+        <ApiErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
         <Empty
           icon={<FileSignature className="size-6" />}
@@ -76,13 +87,27 @@ export function Agreements() {
           {q.data.map((a) => (
             <div key={a.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <p className="font-semibold" data-no-i18n>
-                  {a.landlordName} → {a.tenantName}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="break-words font-semibold" data-no-i18n>
+                    {a.landlordName} → {a.tenantName}
+                  </p>
+                  <Badge>Version {a.version}</Badge>
+                  <Badge tone={a.signStatus === 'SIGNED' ? 'success' : 'neutral'}>
+                    {a.signStatus === 'SIGNED'
+                      ? 'Confirmed'
+                      : a.signStatus === 'SIGNING'
+                        ? 'Awaiting confirmation'
+                        : a.signStatus === 'SUPERSEDED'
+                          ? 'Invitations closed'
+                          : a.isLatest
+                            ? 'Draft'
+                            : 'Previous version'}
+                  </Badge>
+                </div>
                 <p className="truncate text-sm text-muted">
                   <span data-no-i18n>{a.propertyAddress}</span> · {formatINR(a.rent)}/month · {formatDate(a.startDate)} से {a.months} महीने
                 </p>
-                {a.signStatus !== 'DRAFT' && (
+                {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {(a.signatures ?? []).map((s: any) => (
                       <Badge key={s.party} tone={s.signedAt ? 'success' : 'warning'}>
@@ -93,7 +118,12 @@ export function Agreements() {
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                {esignOn && a.signStatus !== 'SIGNED' && (
+                {a.isLatest && (
+                  <Button size="sm" variant="secondary" href={`${pathname}/new?revise=${encodeURIComponent(a.id)}`}>
+                    <PenLine className="size-4" /> New version
+                  </Button>
+                )}
+                {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && (
                   <Button size="sm" onClick={() => setSign(a)}>
                     <PenLine className="size-4" /> {a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'}
                   </Button>
@@ -113,69 +143,63 @@ export function Agreements() {
 }
 
 export function AgreementCreatePage() {
+  return (
+    <Suspense fallback={<LoadingArtwork className="h-32" />}>
+      <AgreementFormRoute />
+    </Suspense>
+  );
+}
+
+function AgreementFormRoute() {
+  const params = useSearchParams();
+  const version = params.get('revise');
+  const leaseId = version ? null : params.get('lease');
+  const query = useQuery({
+    queryKey: ['agreement', version],
+    queryFn: () => api<RentAgreementRecord>('/agreements/' + encodeURIComponent(version!)),
+    enabled: !!version,
+  });
+  const lease = useQuery({
+    queryKey: ['agreement-prefill-lease', leaseId],
+    queryFn: () => api<LeaseRecord>('/broker/tenancies/' + encodeURIComponent(leaseId!)),
+    enabled: !!leaseId,
+  });
+  if ((version && query.isPending) || (leaseId && lease.isPending)) return <LoadingArtwork className="h-32" />;
+  if (query.isError) return <ApiErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (lease.isError) return <ApiErrorState error={lease.error} onRetry={() => lease.refetch()} />;
+  return <AgreementForm key={version ?? leaseId ?? 'new'} source={query.data} lease={lease.data} />;
+}
+
+function AgreementForm({ source, lease }: { source?: RentAgreementRecord; lease?: LeaseRecord }) {
   const router = useRouter();
   const path = usePathname();
-  const back = path.startsWith('/broker/') ? '/broker/agreements' : '/account/agreements';
+  const back = path.replace(/\/new$/, '');
   const client = useQueryClient();
-  const [f, setF] = useState<Record<string, string>>({
-    landlordName: '',
-    landlordAddress: '',
-    landlordPhone: '',
-    tenantName: '',
-    tenantAddress: '',
-    tenantPhone: '',
-    propertyAddress: '',
-    rent: '',
-    deposit: '',
-    maintenance: '',
-    startDate: '',
-    lockInMonths: '0',
-    noticeMonths: '1',
-    escalationPct: '0',
-    furnishing: '',
-    extra: '',
-  });
+  const [f, setF] = useState(() => rentAgreementForm(source ?? (lease && rentAgreementLeasePrefill(lease))));
   const [busy, setBusy] = useState(false);
-  const n = (k: string) => (f[k] ? Number(f[k]) : undefined);
   const save = async () => {
     setBusy(true);
     try {
-      const a = await api<any>('/agreements', {
+      const a = await api<RentAgreementRecord>(source ? '/agreements/' + source.id + '/revisions' : '/agreements', {
         method: 'POST',
-        body: {
-          landlordName: f.landlordName,
-          landlordAddress: f.landlordAddress || undefined,
-          landlordPhone: f.landlordPhone || undefined,
-          tenantName: f.tenantName,
-          tenantAddress: f.tenantAddress || undefined,
-          tenantPhone: f.tenantPhone || undefined,
-          propertyAddress: f.propertyAddress,
-          rent: n('rent'),
-          deposit: n('deposit') ?? 0,
-          maintenance: n('maintenance'),
-          startDate: f.startDate,
-          lockInMonths: n('lockInMonths') ?? 0,
-          noticeMonths: n('noticeMonths') ?? 1,
-          escalationPct: n('escalationPct') ?? 0,
-          furnishing: f.furnishing || undefined,
-          extraClauses: f.extra
-            .split('\n')
-            .map((x) => x.trim())
-            .filter(Boolean),
-        },
+        body: { ...rentAgreementPayload(f), listingId: lease?.listingId },
       });
-      toast.success('Agreement बन गया');
+      toast.success(source ? 'New version saved' : 'Agreement बन गया');
       await client.invalidateQueries({ queryKey: ['agreements'] });
-      const { url } = await api<{ url: string }>(`/agreements/${a.id}/link`, { method: 'POST' });
-      window.location.assign(url);
       router.replace(back);
+      try {
+        const { url } = await api<{ url: string }>(`/agreements/${a.id}/link`, { method: 'POST' });
+        window.location.assign(url);
+      } catch (error) {
+        toast.error(errorMessage(error));
+      }
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
       setBusy(false);
     }
   };
-  const inp = (k: string, label: string, props: Record<string, any> = {}) => (
+  const inp = (k: RentAgreementField, label: string, props: Record<string, any> = {}) => (
     <Field label={label}>
       <Input value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...props} />
     </Field>
@@ -183,7 +207,14 @@ export function AgreementCreatePage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="New rent agreement"
+        title={source ? 'Revise rent agreement' : 'New rent agreement'}
+        subtitle={
+          source?.signStatus === 'SIGNING'
+            ? 'Saving a new version closes the existing OTP invitations. The previous version stays in the agreement list.'
+            : source
+              ? 'Edits are saved as a new version. Earlier versions remain in the agreement list.'
+              : undefined
+        }
         actions={
           <BackButton href={back} variant="secondary">
             Back to agreements
@@ -203,6 +234,7 @@ export function AgreementCreatePage() {
           {inp('deposit', 'Security deposit (₹)', { inputMode: 'numeric' })}
           {inp('maintenance', 'Maintenance (₹/month)', { inputMode: 'numeric' })}
           {inp('startDate', 'Start date', { type: 'date' })}
+          {inp('months', 'Agreement duration (months)', { inputMode: 'numeric' })}
           {inp('lockInMonths', 'Lock-in (महीने)', { inputMode: 'numeric' })}
           {inp('noticeMonths', 'Notice period (महीने)', { inputMode: 'numeric' })}
           {inp('escalationPct', 'Renewal पर बढ़ोतरी (%)', { inputMode: 'numeric' })}
@@ -221,7 +253,7 @@ export function AgreementCreatePage() {
           </div>
         </div>
         <Button onClick={save} loading={busy} disabled={!f.landlordName || !f.tenantName || !f.propertyAddress || !f.rent || !f.startDate}>
-          PDF बनाएँ
+          {source ? 'Save new version and PDF' : 'PDF बनाएँ'}
         </Button>
       </section>
     </div>
@@ -229,13 +261,14 @@ export function AgreementCreatePage() {
 }
 
 /** Sends both parties a link to read the agreement and confirm it with an OTP (email, or the firm's own WhatsApp when there is no email). */
-function SignDialog({ agreement, onClose, onSent }: { agreement: any | null; onClose: () => void; onSent: () => void }) {
+function SignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRecord | null; onClose: () => void; onSent: () => void }) {
   const [f, setF] = useState({ landlordEmail: '', tenantEmail: '' });
   const [busy, setBusy] = useState(false);
   const reachable = (email: string, phone?: string | null) => !!email.trim() || !!phone;
   // Parties the firm's WhatsApp couldn't reach (24h window): forwarded from the broker's own WhatsApp.
   const [manual, setManual] = useState<{ party: string; name: string; waLink: string }[]>([]);
   const send = async () => {
+    if (!agreement) return;
     setBusy(true);
     try {
       const r = await api<{ manual?: { party: string; name: string; waLink: string }[] }>(`/agreements/${agreement.id}/sign`, { method: 'POST', body: f });

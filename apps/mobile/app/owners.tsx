@@ -794,6 +794,7 @@ function LeaseDetail({
     refetchInterval: 15000,
   });
   const lease = q.isError ? undefined : q.data;
+  const agreementOn = useFlag('rent_agreement');
   return (
     <Sheet open={!!id} onClose={onClose} title="Lease details" full icon={<KeyRound size={20} color={c.brand} />}>
       {q.isError ? (
@@ -871,6 +872,14 @@ function LeaseDetail({
           {lease.status === 'ACTIVE' && !lease.privacyRestricted ? (
             <Section title="Next steps">
               <Row wrap gap={7}>
+                {agreementOn && (
+                  <Button
+                    title="Create rent agreement"
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => router.push({ pathname: '/agreements/new', params: { lease: lease.id } })}
+                  />
+                )}
                 {rentOn && <Button title="Record rent" size="sm" icon={<IndianRupee size={16} color={c.onPrimary} />} onPress={() => onRent(lease)} />}
                 {inspectOn && (
                   <Button

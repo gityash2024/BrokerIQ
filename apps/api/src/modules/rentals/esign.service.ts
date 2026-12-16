@@ -1,5 +1,5 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleInit } from '@nestjs/common';
-import type { RentAgreement } from '@prisma/client';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, type OnModuleInit } from '@nestjs/common';
+import type { AgreementSignature, Prisma, RentAgreement } from '@prisma/client';
 import { formatINR, whatsappLink } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../../core/mail/mail.service';
@@ -13,6 +13,8 @@ import { env } from '../../config/env';
 import { issueOtp, maskContact, otpRequestCode, samePhone, sendOtpOnWhatsApp, verifyOtp } from './otp';
 
 type Party = 'LANDLORD' | 'TENANT';
+type Signer = { party: Party; name: string; email: string | null; phone: string | null };
+type AgreementForSigning = RentAgreement & { signatures: AgreementSignature[] };
 const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
 const api = () => env().PUBLIC_API_URL.replace(/\/$/, '');
 const otpText = (otp: string) => `Rent agreement confirm करने का OTP: ${otp} (10 मिनट तक)। किसी को न बताएँ।`;
@@ -72,34 +74,52 @@ export class EsignService implements OnModuleInit {
   }
 
   async start(userId: string, agreementId: string, emails: { landlordEmail?: string; tenantEmail?: string }) {
-    const a = await this.prisma.rentAgreement.findFirst({ where: { id: agreementId, createdById: userId }, include: { signatures: true } });
-    if (!a) throw new NotFoundException('Agreement नहीं मिला');
-    if (a.signStatus === 'SIGNED') throw new BadRequestException('यह agreement पहले ही sign हो चुका है');
-    const parties: { party: Party; name: string; email: string | null; phone: string | null }[] = [
-      { party: 'LANDLORD', name: a.landlordName, email: emails.landlordEmail?.toLowerCase() ?? null, phone: a.landlordPhone },
-      { party: 'TENANT', name: a.tenantName, email: emails.tenantEmail?.toLowerCase() ?? null, phone: a.tenantPhone },
-    ];
-    for (const p of parties) {
-      if (p.email) continue;
-      if (!p.phone) throw new BadRequestException(`${p.name} का email डालें (agreement में phone भी नहीं है)`);
-      if (!a.organizationId) throw new BadRequestException(`${p.name} का email डालें — WhatsApp से भेजने के लिए firm account चाहिए`);
-    }
-    const documentHash = agreementHash(a);
-    await this.prisma.rentAgreement.update({
-      where: { id: a.id },
-      data: { signStatus: 'SIGNING', documentHash, landlordEmail: parties[0].email, tenantEmail: parties[1].email },
-    });
-    // Parties the firm's WhatsApp couldn't reach (24h window closed): the broker forwards the link from their own WhatsApp.
-    const manual: { party: Party; name: string; phone: string; url: string; waLink: string }[] = [];
-    for (const p of parties) {
-      const existing = a.signatures.find((s) => s.party === p.party);
-      if (existing?.signedAt && existing.email === p.email && existing.phone === p.phone) continue;
-      const sig = await this.prisma.agreementSignature.upsert({
-        where: { agreementId_party: { agreementId: a.id, party: p.party } },
-        create: { agreementId: a.id, party: p.party, name: p.name, email: p.email, phone: p.phone, token: randomToken(18) },
-        update: { email: p.email, phone: p.phone, name: p.name, signedAt: null, otpHash: null, otpExpiresAt: null, attempts: 0, token: randomToken(18) },
+    const { agreement: a, invitations } = await this.prisma.$transaction(async (tx) => {
+      const base = await tx.rentAgreement.findFirst({ where: { id: agreementId, createdById: userId } });
+      if (!base) throw new NotFoundException('Agreement नहीं मिला');
+      await this.community.lockAgreement(tx, base);
+      const agreement = await tx.rentAgreement.findUniqueOrThrow({ where: { id: base.id }, include: { signatures: true } });
+      if (agreement.signStatus === 'SIGNED') throw new BadRequestException('यह agreement पहले ही sign हो चुका है');
+      if ((await this.community.latestAgreement(tx, agreement)).id !== agreementId) {
+        throw new ConflictException('Send the latest version for confirmation');
+      }
+      const parties: Signer[] = [
+        { party: 'LANDLORD', name: agreement.landlordName, email: emails.landlordEmail?.toLowerCase() ?? null, phone: agreement.landlordPhone },
+        { party: 'TENANT', name: agreement.tenantName, email: emails.tenantEmail?.toLowerCase() ?? null, phone: agreement.tenantPhone },
+      ];
+      for (const party of parties) {
+        if (party.email) continue;
+        if (!party.phone) throw new BadRequestException(`${party.name} का email डालें (agreement में phone भी नहीं है)`);
+        if (!agreement.organizationId) throw new BadRequestException(`${party.name} का email डालें — WhatsApp से भेजने के लिए firm account चाहिए`);
+      }
+      const artifact = await tx.rentAgreementPdf.findUnique({ where: { agreementId } });
+      const documentHash = agreement.documentHash ?? (artifact ? sha256(artifact.draft) : agreementHash(agreement));
+      await tx.rentAgreement.update({
+        where: { id: agreement.id },
+        data: { signStatus: 'SIGNING', documentHash, landlordEmail: parties[0].email, tenantEmail: parties[1].email },
       });
-      const link = `${web()}/sign/${sig.token}`;
+      const invitations: { signer: Signer; token: string }[] = [];
+      for (const party of parties) {
+        const previous = agreement.signatures.find((signature) => signature.party === party.party);
+        if (previous?.signedAt && previous.email === party.email && previous.phone === party.phone) continue;
+        const values = {
+          name: party.name,
+          email: party.email,
+          phone: party.phone,
+          token: randomToken(18),
+        };
+        const signature = await tx.agreementSignature.upsert({
+          where: { agreementId_party: { agreementId, party: party.party } },
+          create: { agreementId, party: party.party, ...values },
+          update: { ...values, signedAt: null, otpHash: null, otpExpiresAt: null, attempts: 0, ip: null, userAgent: null },
+        });
+        invitations.push({ signer: party, token: signature.token });
+      }
+      return { agreement, invitations };
+    });
+    const manual: { party: Party; name: string; phone: string; url: string; waLink: string }[] = [];
+    for (const { signer: p, token } of invitations) {
+      const link = `${web()}/sign/${token}`;
       const text =
         `नमस्ते ${p.name}, ${a.propertyAddress} का rent agreement (किराया ${formatINR(a.rent)}/month) आपकी confirmation के लिए तैयार है।\n` +
         `पढ़ें और OTP से confirm करें: ${link}\n(यह electronic confirmation है — stamp duty / registration की जगह नहीं लेता।)`;
@@ -138,9 +158,9 @@ export class EsignService implements OnModuleInit {
     };
   }
 
-  private async byToken(token: string) {
-    const s = await this.prisma.agreementSignature.findUnique({ where: { token }, include: { agreement: { include: { signatures: true } } } });
-    if (!s) throw new NotFoundException('Link गलत या पुराना है');
+  private async byToken(token: string, db: Prisma.TransactionClient = this.prisma) {
+    const s = await db.agreementSignature.findUnique({ where: { token }, include: { agreement: { include: { signatures: true } } } });
+    if (!s || s.agreement.signStatus === 'SUPERSEDED') throw new NotFoundException('Link गलत या पुराना है');
     return s;
   }
 
@@ -153,7 +173,7 @@ export class EsignService implements OnModuleInit {
       signedAt: s.signedAt,
       signStatus: a.signStatus,
       documentHash: a.documentHash,
-      termsChanged: !!a.documentHash && a.documentHash !== agreementHash(a),
+      termsChanged: !(await this.agreementHashMatches(this.prisma, a)),
       agreement: {
         landlordName: a.landlordName,
         tenantName: a.tenantName,
@@ -173,11 +193,14 @@ export class EsignService implements OnModuleInit {
   }
 
   async requestOtp(token: string) {
-    const s = await this.byToken(token);
-    if (s.signedAt) throw new BadRequestException('आप पहले ही confirm कर चुके हैं');
-    if (!s.email && !s.phone) throw new BadRequestException('Email/phone नहीं है — जिसने agreement भेजा उससे संपर्क करें');
-    const { otp, state } = issueOtp(`sign:${s.id}`);
-    await this.prisma.agreementSignature.update({ where: { id: s.id }, data: { otpHash: state.hash, otpExpiresAt: new Date(state.exp), attempts: 0 } });
+    const { s, otp } = await this.prisma.$transaction(async (tx) => {
+      const s = await this.lockSigningToken(tx, token);
+      if (s.signedAt || s.agreement.signStatus !== 'SIGNING') throw new BadRequestException('आप पहले ही confirm कर चुके हैं');
+      if (!s.email && !s.phone) throw new BadRequestException('Email/phone नहीं है — जिसने agreement भेजा उससे संपर्क करें');
+      const { otp, state } = issueOtp(`sign:${s.id}`);
+      await tx.agreementSignature.update({ where: { id: s.id }, data: { otpHash: state.hash, otpExpiresAt: new Date(state.exp), attempts: 0 } });
+      return { s, otp };
+    });
     if (s.email)
       await this.mail.send({
         to: s.email,
@@ -203,30 +226,60 @@ export class EsignService implements OnModuleInit {
     });
     const s = pending.find((x) => samePhone(x.phone, p.phone) && otpRequestCode('sign', x.id, x.party) === p.code);
     if (!s) return;
-    const { otp, state } = issueOtp(`sign:${s.id}`);
-    await this.prisma.agreementSignature.update({ where: { id: s.id }, data: { otpHash: state.hash, otpExpiresAt: new Date(state.exp), attempts: 0 } });
+    const issued = await this.prisma.$transaction(async (tx) => {
+      const base = await tx.rentAgreement.findUnique({ where: { id: s.agreementId } });
+      if (!base) return null;
+      await this.community.lockAgreement(tx, base);
+      const current = await tx.agreementSignature.findFirst({
+        where: { id: s.id, token: s.token, signedAt: null, agreement: { signStatus: 'SIGNING' } },
+      });
+      if (!current) return null;
+      const { otp, state } = issueOtp(`sign:${s.id}`);
+      await tx.agreementSignature.update({ where: { id: s.id }, data: { otpHash: state.hash, otpExpiresAt: new Date(state.exp), attempts: 0 } });
+      return otp;
+    });
+    if (!issued) return;
+    const otp = issued;
     await sendOtpOnWhatsApp(this.wa, p.orgId, { name: s.name, phone: s.phone! }, { text: otpText(otp), otp, code: p.code }).catch((e) =>
       this.logger.warn(`OTP relay ${s.id}: ${(e as Error).message}`),
     );
   }
 
   async confirm(token: string, otp: string, meta: { ip?: string; ua?: string }) {
-    const s = await this.byToken(token);
-    if (s.signedAt) return this.view(token);
-    const a = s.agreement;
-    if (a.documentHash && a.documentHash !== agreementHash(a)) throw new BadRequestException('Agreement बदल गया है — भेजने वाले से नया link मँगवाएँ');
-    const ok = verifyOtp(s.otpHash ? { hash: s.otpHash, exp: s.otpExpiresAt?.getTime() ?? 0, tries: s.attempts } : null, `sign:${s.id}`, otp);
-    if (!ok) {
-      await this.prisma.agreementSignature.update({ where: { id: s.id }, data: { attempts: { increment: 1 } } });
-      throw new BadRequestException('OTP गलत है');
-    }
-    await this.prisma.agreementSignature.update({
-      where: { id: s.id },
-      data: { signedAt: new Date(), otpHash: null, otpExpiresAt: null, ip: meta.ip ?? null, userAgent: meta.ua?.slice(0, 300) ?? null },
+    const result = await this.prisma.$transaction(async (tx) => {
+      const s = await this.lockSigningToken(tx, token);
+      const a = s.agreement;
+      if (s.signedAt) return { kind: 'recorded' } as const;
+      if (a.signStatus !== 'SIGNING' || !(await this.agreementHashMatches(tx, a)))
+        throw new BadRequestException('Agreement बदल गया है — भेजने वाले से नया link मँगवाएँ');
+      const ok = verifyOtp(s.otpHash ? { hash: s.otpHash, exp: s.otpExpiresAt?.getTime() ?? 0, tries: s.attempts } : null, `sign:${s.id}`, otp);
+      if (!ok) {
+        await tx.agreementSignature.update({ where: { id: s.id }, data: { attempts: { increment: 1 } } });
+        return { kind: 'invalid' } as const;
+      }
+      const signedAt = new Date();
+      const signed = await tx.agreementSignature.update({
+        where: { id: s.id },
+        data: { signedAt, otpHash: null, otpExpiresAt: null, ip: meta.ip ?? null, userAgent: meta.ua?.slice(0, 300) ?? null },
+      });
+      const all = a.signatures.map((signature) => (signature.id === signed.id ? signed : signature));
+      if (all.length !== 2 || !all.every((signature) => signature.signedAt)) return { kind: 'recorded' } as const;
+      await tx.rentAgreement.update({ where: { id: a.id }, data: { signStatus: 'SIGNED', signedAt } });
+      const stored = await tx.rentAgreementPdf.findUnique({ where: { agreementId: a.id }, select: { draft: true } });
+      const final = Uint8Array.from(
+        await this.renderCertificate({ ...a, signedAt, signStatus: 'SIGNED', signatures: all }, stored?.draft && Buffer.from(stored.draft)),
+      );
+      if (stored) {
+        await tx.rentAgreementPdf.update({ where: { agreementId: a.id }, data: { final } });
+      } else {
+        const draft = await this.community.renderAgreement(a);
+        await tx.rentAgreementPdf.create({ data: { agreementId: a.id, draft: Uint8Array.from(draft), final } });
+      }
+      return { kind: 'complete', a, all } as const;
     });
-    const all = await this.prisma.agreementSignature.findMany({ where: { agreementId: a.id } });
-    if (all.length === 2 && all.every((x) => x.signedAt)) {
-      await this.prisma.rentAgreement.update({ where: { id: a.id }, data: { signStatus: 'SIGNED', signedAt: new Date() } });
+    if (result.kind === 'invalid') throw new BadRequestException('OTP गलत है');
+    if (result.kind === 'complete') {
+      const { a, all } = result;
       for (const x of all) {
         const pdfUrl = `${api()}/api/public/sign/${x.token}/pdf`;
         await this.deliver(a.organizationId, x, {
@@ -239,16 +292,41 @@ export class EsignService implements OnModuleInit {
     return this.view(token);
   }
 
+  private async lockSigningToken(tx: Prisma.TransactionClient, token: string) {
+    const previous = await this.byToken(token, tx);
+    await this.community.lockAgreement(tx, previous.agreement);
+    return this.byToken(token, tx);
+  }
+
+  private async agreementHashMatches(db: Prisma.TransactionClient, agreement: RentAgreement) {
+    if (!agreement.documentHash || agreement.documentHash === agreementHash(agreement)) return true;
+    const artifact = await db.rentAgreementPdf.findUnique({ where: { agreementId: agreement.id }, select: { draft: true } });
+    return !!artifact && agreement.documentHash === sha256(artifact.draft);
+  }
+
   async pdf(token: string) {
     const s = await this.byToken(token);
     const a = s.agreement;
+    const cached = await this.prisma.rentAgreementPdf.findUnique({ where: { agreementId: a.id } });
+    if (cached?.final) return Buffer.from(cached.final);
+    if (a.signStatus === 'SIGNED') return this.renderCertificate(a);
+    return cached ? Buffer.from(cached.draft) : this.community.renderAgreement(a);
+  }
+
+  private renderCertificate(a: AgreementForSigning, original?: Buffer) {
     const signed = a.signatures.filter((x) => x.signedAt);
     return this.community.renderAgreement(a, (doc) => {
       if (!signed.length) return;
       doc.addPage();
       doc.font('B').fontSize(15).fillColor('#0f172a').text('Electronic confirmation certificate', { align: 'center' });
       doc.moveDown(0.8).font('R').fontSize(10);
-      doc.text(`Agreement terms SHA-256: ${a.documentHash ?? agreementHash(a)}`);
+      if (original) {
+        doc.file(original, { type: 'application/pdf', name: 'reviewed-agreement.pdf', description: 'The agreement PDF shown to the parties' });
+        doc.text(`Reviewed PDF SHA-256: ${a.documentHash}`);
+        doc.moveDown(0.4).text('The original reviewed document is included as an attachment.');
+      } else {
+        doc.text(`Agreement terms SHA-256: ${a.documentHash ?? agreementHash(a)}`);
+      }
       doc.moveDown(0.6);
       for (const x of a.signatures) {
         doc.font('B').text(`${x.party === 'LANDLORD' ? 'Licensor' : 'Licensee'}: ${pdfText(x.name)}`);
