@@ -28,6 +28,19 @@ export interface VideoVisitAccess {
   joinUrl: string | null;
 }
 
+export interface FirmWhatsAppListingPage {
+  items: {
+    id: string;
+    title: string;
+    price: number;
+    locality: { name: string };
+    whatsappBotEnabledAt: string | null;
+  }[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface LocalityListItem {
   id: string;
   name: string;

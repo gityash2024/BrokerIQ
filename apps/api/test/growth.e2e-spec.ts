@@ -11,6 +11,8 @@ import { AuthService } from '../src/modules/auth/auth.service';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { SettingsService } from '../src/core/settings/settings.service';
+import { WaBotService } from '../src/modules/wabot/wabot.service';
+import { WhatsAppService } from '../src/modules/whatsapp/whatsapp.service';
 
 /** Growth features: invite-only broker signup, referrals, Housing lead API connector. */
 jest.setTimeout(60000);
@@ -1165,6 +1167,63 @@ describe('Growth features (e2e)', () => {
     expect(record.timeline.every((event: any) => !('actorId' in event))).toBe(true);
     expect((await http.get('/api/services/requests').set(stranger).expect(200)).body.map((row: any) => row.id)).not.toContain(id);
     expect(await prisma.serviceRequestQuote.count({ where: { requestId: id, acceptedAt: { not: null } } })).toBe(2);
+  });
+
+  it('answers the firm bot only from separately enabled publications and revokes disabled property links', async () => {
+    const permitted = await createAndApprove(broker.token, { bedrooms: 5, price: 64211 });
+    const omitted = await createAndApprove(broker.token, { bedrooms: 5, price: 65311 });
+    const differentFirm = await createAndApprove(referred.token, { bedrooms: 5, price: 66411 });
+    const path = '/api/broker/whatsapp-search/listings';
+    await http.get(path).set(auth(tenant.token)).expect(403);
+    await http.put(`${path}/${differentFirm.id}`).set(auth(broker.token)).send({ enabled: true }).expect(404);
+    await http.put(`${path}/${differentFirm.id}`).set(auth(referred.token)).send({ enabled: true }).expect(200);
+    await http.put(`${path}/${permitted.id}`).set(auth(broker.token)).send({ enabled: true }).expect(200);
+    await prisma.listing.update({ where: { id: permitted.id }, data: { address: 'Hidden unit', contactName: 'Hidden owner', contactPhone: '9876543210' } });
+    const bot = app.get(WaBotService);
+    const transport = jest.spyOn(app.get(WhatsAppService), 'send').mockResolvedValue({} as never);
+    try {
+      const phone = '+919811899981';
+      const conv = await prisma.conversation.create({
+        data: { channel: 'WHATSAPP', organizationId: broker.orgId, contactPhone: phone, contactKey: phone, lastInboundAt: new Date() },
+      });
+      const inbound = async (body: string, id = conv.id, firm = broker.orgId) => {
+        const message = await prisma.message.create({ data: { conversationId: id, direction: 'INBOUND', body } });
+        return bot.onFirmMessage(firm, id, message.id);
+      };
+      const reply = await inbound('5 BHK Sector 65 under 80k');
+      expect(reply).toContain('64,211');
+      expect(reply).not.toContain('65,311');
+      expect(reply).not.toContain('66,411');
+      expect(transport).toHaveBeenCalledWith(broker.orgId, phone, expect.anything(), expect.objectContaining({ ownNumberOnly: true }));
+      expect(await inbound('5 BHK Sector 65 under 80k', conv.id, referred.orgId)).toBeNull();
+      const client = await inbound('visit 1');
+      const token = client!.split('/').at(-1);
+      const detail = await http.get(`/api/public/wabot/properties/${token}`).expect(200);
+      expect(detail.body).toMatchObject({ price: 64211, bedrooms: 5 });
+      for (const value of ['Hidden unit', 'Hidden owner', '9876543210', permitted.slug]) expect(detail.text).not.toContain(value);
+      await inbound('save 1');
+      expect(await inbound('shortlist')).toContain('64,211');
+      await inbound('alert');
+      expect((await prisma.firmWhatsAppSearch.findUnique({ where: { conversationId: conv.id } }))?.alerts).toBe(true);
+      await prisma.firmWhatsAppSearch.update({ where: { conversationId: conv.id }, data: { lastAlertAt: new Date(Date.now() - 60_000) } });
+      const beforeAlert = transport.mock.calls.length;
+      await bot.sendFirmAlerts(new Date());
+      expect(transport.mock.calls.slice(beforeAlert)).toEqual([
+        [broker.orgId, phone, expect.objectContaining({ text: expect.stringContaining('64,211') }), expect.objectContaining({ ownNumberOnly: true })],
+      ]);
+      await inbound('STOP');
+      expect((await prisma.firmWhatsAppSearch.findUnique({ where: { conversationId: conv.id } }))?.alerts).toBe(false);
+      expect(await inbound('5 BHK Sector 65 under 80k')).toBeNull();
+
+      await http.put(`${path}/${permitted.id}`).set(auth(broker.token)).send({ enabled: false }).expect(200);
+      await http.get(`/api/public/wabot/properties/${token}`).expect(404);
+      await http.put(`${path}/${permitted.id}`).set(auth(broker.token)).send({ enabled: true }).expect(200);
+      await http.get(`/api/public/wabot/properties/${token}`).expect(404);
+      await prisma.listing.update({ where: { id: omitted.id }, data: { status: 'ARCHIVED' } });
+      await http.put(`${path}/${omitted.id}`).set(auth(broker.token)).send({ enabled: true }).expect(404);
+    } finally {
+      transport.mockRestore();
+    }
   });
 
   it('makes a firm-owned batch of image copies without publishing selected photos', async () => {

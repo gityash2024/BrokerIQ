@@ -1020,6 +1020,7 @@ model Listing {
   rejectionReason    String?
   moderationFlags    String[]
   publishedAt        DateTime?
+  whatsappBotEnabledAt DateTime?
   expiresAt          DateTime?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -1444,10 +1445,29 @@ model Conversation {
   user          User?              @relation("ConversationUser", fields: [userId], references: [id], onDelete: SetNull)
   messages      Message[]
   folderEntries InboxFolderEntry[]
+  firmSearch    FirmWhatsAppSearch?
 
   @@unique([organizationId, channel, contactKey])
   @@index([organizationId, lastMessageAt])
   @@index([channel, lastEmailSyncAt])
+}
+
+model FirmWhatsAppSearch {
+  conversationId String   @id
+  filters        Json
+  label          String?
+  page           Int      @default(1)
+  shownIds       String[] @default([])
+  shortlistedIds String[] @default([])
+  stoppedAt      DateTime?
+  handoffAt      DateTime?
+  alerts         Boolean  @default(false)
+  lastAlertAt    DateTime?
+  updatedAt      DateTime @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([alerts, updatedAt])
 }
 
 model InboxFolder {

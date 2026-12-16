@@ -248,6 +248,8 @@ export class ModuleGuard implements CanActivate {
       !user && key === 'comparison_pdf' && billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/public\/comparisons\/[A-Za-z0-9_-]+\/pdf$/.test(path);
     const publicOwnerReport = !user && key === 'owner_reports' && billingPublic && ['GET', 'HEAD'].includes(req.method)
       && /^\/public\/owner-report\/[A-Za-z0-9_-]+$/.test(path);
+    const publicFirmSearch = !user && key === 'whatsapp_bot' && billingPublic && req.method === 'GET'
+      && /^\/public\/wabot\/properties\/[\w~.-]+$/.test(path);
     const publicCustomerTool =
       !user &&
       billingPublic &&
@@ -260,7 +262,7 @@ export class ModuleGuard implements CanActivate {
     if (publicReportDownload) await this.modules.assertPath('/broker/reports', 'BROKER_ADMIN');
     await this.modules.assertPath(
       path,
-      agentConnect || publicInvoice || publicReportDownload || publicCoOptions || publicComparison || publicOwnerReport
+      agentConnect || publicInvoice || publicReportDownload || publicCoOptions || publicComparison || publicOwnerReport || publicFirmSearch
         ? 'BROKER_ADMIN'
         : publicSlots || publicCustomerTool
           ? 'USER'

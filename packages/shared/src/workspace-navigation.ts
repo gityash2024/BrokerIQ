@@ -204,6 +204,7 @@ const brokerCatalogLinks: readonly WorkspaceLink[] = [
   { label: 'Co-broking network', href: '/broker/network', nativeHref: '/network', module: 'cobroking' },
   { label: 'Campaigns', href: '/broker/campaigns', nativeHref: '/campaigns', module: 'campaigns' },
   { label: 'Social publishing', href: '/broker/social', nativeHref: '/social', module: 'social_autopost' },
+  { label: 'WhatsApp search listings', href: '/broker/whatsapp-search', nativeHref: '/whatsapp-search', module: 'whatsapp_bot', adminOnly: true },
   { label: 'Deals', href: '/broker/deals', nativeHref: '/deals', module: 'deals', adminOnly: true },
   { label: 'Plan & billing', href: '/broker/billing', nativeHref: '/billing', module: 'billing', adminOnly: true },
 ];
