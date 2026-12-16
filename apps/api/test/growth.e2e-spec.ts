@@ -263,15 +263,19 @@ describe('Growth features (e2e)', () => {
     const r = await http
       .post('/api/requirements')
       .set(auth(tenant.token))
-      .send({ name: 'Tenant', phone: '9811100077', bedrooms: [3], maxBudget: 60000, localityIds: [localityId], shareWithBrokers: false })
+      .send({ name: 'Tenant', phone: '9811100077', bedrooms: [3], maxBudget: 60000, localityIds: [localityId] })
       .expect(201);
     expect(r.body.requirement.id).toBeTruthy();
+    expect(r.body.requirement).toMatchObject({ shareWithBrokers: false, sharedOrgIds: [] });
     coListing = await createAndApprove(broker.token, { coBroking: true, coBrokingSharePct: 40 });
     await sleep(600);
     const n = await prisma.notification.findFirst({ where: { userId: tenant.id, kind: 'REQUIREMENT_MATCH' } });
     expect(n?.link).toBe(`/property/${coListing.slug}`);
     const m = await http.get(`/api/requirements/${r.body.requirement.id}/matches`).set(auth(tenant.token)).expect(200);
-    expect(m.body.map((x: any) => x.id)).toContain(coListing.id);
+    expect(m.body.find((item: { id: string }) => item.id === coListing.id)).toMatchObject({
+      matchReasons: ['Preferred area', 'Within budget', 'Preferred BHK'],
+    });
+    await http.get(`/api/requirements/${r.body.requirement.id}/matches`).set(auth(referred.token)).expect(404);
     // Too-expensive listings are not matches.
     const pricey = await createAndApprove(broker.token, { price: 95000 });
     const m2 = await http.get(`/api/requirements/${r.body.requirement.id}/matches`).set(auth(tenant.token)).expect(200);

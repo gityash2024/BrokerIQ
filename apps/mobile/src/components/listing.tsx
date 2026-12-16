@@ -229,7 +229,19 @@ export function ListingCard({ l, width }: { l: ListingCardData; width?: number }
 }
 
 /** Compact horizontal row card (lists, matches, saved). */
-export function ListingRow({ l, right, onPress, selected }: { l: ListingCardData; right?: React.ReactNode; onPress?: () => void; selected?: boolean }) {
+export function ListingRow({
+  l,
+  right,
+  onPress,
+  selected,
+  matchReasons,
+}: {
+  l: ListingCardData;
+  right?: React.ReactNode;
+  onPress?: () => void;
+  selected?: boolean;
+  matchReasons?: string[];
+}) {
   const { c } = useTheme();
   return (
     <PressableScale
@@ -267,6 +279,11 @@ export function ListingRow({ l, right, onPress, selected }: { l: ListingCardData
           {l.bedrooms != null ? ` · ${l.bedrooms} BHK` : ''}
           {areaOf(l) ? ` · ${Math.round(areaOf(l)!)} sqft` : ''}
         </Txt>
+        {!!matchReasons?.length && (
+          <Txt v="caption" color="brand">
+            {matchReasons.join(' · ')}
+          </Txt>
+        )}
       </View>
       {right}
     </PressableScale>

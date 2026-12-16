@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 import type { Listing, Prisma, TenantRequirement } from '@prisma/client';
-import { formatINR, isRequirementMatch, requirementMatchScore, type TenantRequirementInput } from '@brokeriq/shared';
+import { describeRequirementMatch, formatINR, isRequirementMatch, type TenantRequirementInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventsService } from '../../core/events/events.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
@@ -104,7 +104,7 @@ export class RequirementsService implements OnModuleInit {
     });
     return rows
       .filter((l) => isRequirementMatch(r, l))
-      .map((l) => ({ ...l, matchScore: requirementMatchScore(r, l) }))
+      .map((l) => ({ ...l, ...describeRequirementMatch(r, l) }))
       .sort((a, b) => b.matchScore - a.matchScore)
       .slice(0, take);
   }

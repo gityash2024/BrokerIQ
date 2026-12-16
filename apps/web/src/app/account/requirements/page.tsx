@@ -92,7 +92,7 @@ function RequirementsInner() {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {matches.data.map((l) => (
-                  <ListingCard key={l.id} l={l} />
+                  <ListingCard key={l.id} l={l} matchReasons={l.matchReasons} />
                 ))}
               </div>
             )}

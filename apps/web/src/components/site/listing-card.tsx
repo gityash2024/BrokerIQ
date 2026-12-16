@@ -13,11 +13,13 @@ export function ListingCard({
   layout = 'grid',
   active,
   onHover,
+  matchReasons,
 }: {
   l: L;
   layout?: 'grid' | 'row';
   active?: boolean;
   onHover?: (id: string | null) => void;
+  matchReasons?: string[];
 }) {
   const area = areaOf(l);
   const row = layout === 'row';
@@ -76,6 +78,7 @@ export function ListingCard({
           {l.societyName ? `${l.societyName}, ` : ''}
           {l.locality.name}
         </p>
+        {!!matchReasons?.length && <p className="mt-2 text-xs font-medium text-brand-700 dark:text-brand-300">{matchReasons.join(' · ')}</p>}
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-muted">
           {l.bedrooms != null && l.category === 'RESIDENTIAL' && (
             <span className="inline-flex items-center gap-1">

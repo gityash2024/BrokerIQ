@@ -132,7 +132,7 @@ function Hero({ s }: { s: any }) {
         </Row>
         {requirementsOn && (
           <PressableScale
-            onPress={() => router.push(user ? '/requirements' : '/login')}
+            onPress={() => router.push(user ? '/customer-requirements' : '/login')}
             style={{
               marginTop: 16,
               alignSelf: 'flex-start',

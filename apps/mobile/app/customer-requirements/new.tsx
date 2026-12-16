@@ -27,7 +27,7 @@ export default function NewRequirement() {
     bedrooms: [] as number[],
     maxBudget: '',
     localityIds: [] as string[],
-    share: true,
+    share: false,
   });
   const [locQ, setLocQ] = useState('');
   const [busy, setBusy] = useState(false);

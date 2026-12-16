@@ -38,7 +38,7 @@ export function RequirementDialog({ open, onClose, prefill }: { open: boolean; o
     furnishing: '',
     moveInBy: '',
     notes: '',
-    shareWithBrokers: true,
+    shareWithBrokers: false,
   });
   const [busy, setBusy] = useState(false);
   const [locQ, setLocQ] = useState('');
@@ -78,6 +78,7 @@ export function RequirementDialog({ open, onClose, prefill }: { open: boolean; o
       toast.success(
         `ज़रूरत save हुई — अभी ${r.matches.length} matching properties${f.shareWithBrokers && r.requirement.sharedOrgIds.length ? `, ${r.requirement.sharedOrgIds.length} brokers को भेजी` : ''}`,
       );
+      setF((form) => ({ ...form, shareWithBrokers: false }));
       onClose();
       router.push(`/user/account/requirements?id=${r.requirement.id}`);
     } catch (e) {

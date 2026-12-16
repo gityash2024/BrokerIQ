@@ -32,11 +32,33 @@ export function isRequirementMatch(r: MatchRequirement, l: MatchListing): boolea
   return true;
 }
 
-export function requirementMatchScore(r: MatchRequirement, l: MatchListing): number {
+export function describeRequirementMatch(r: MatchRequirement, l: MatchListing) {
   let score = 50;
-  if (r.localityIds?.includes(l.localityId)) score += 20;
-  if (r.maxBudget && l.price <= r.maxBudget) score += 15;
-  if (r.bedrooms?.length && l.bedrooms != null && r.bedrooms.includes(l.bedrooms)) score += 10;
-  if (r.furnishing && l.furnishing === r.furnishing) score += 5;
-  return Math.min(100, score);
+  const reasons: string[] = [];
+  if (r.localityIds?.includes(l.localityId)) {
+    score += 20;
+    reasons.push('Preferred area');
+  }
+  if (r.maxBudget) {
+    if (l.price <= r.maxBudget) {
+      score += 15;
+      reasons.push('Within budget');
+    } else {
+      reasons.push('Above budget');
+    }
+  }
+  if (r.bedrooms?.length && l.bedrooms != null && r.bedrooms.includes(l.bedrooms)) {
+    score += 10;
+    reasons.push('Preferred BHK');
+  }
+  if (r.furnishing && l.furnishing === r.furnishing) {
+    score += 5;
+    reasons.push('Preferred furnishing');
+  }
+  if (r.propertyTypes?.includes(l.propertyType)) reasons.push('Preferred property type');
+  return { matchScore: score, matchReasons: reasons };
+}
+
+export function requirementMatchScore(r: MatchRequirement, l: MatchListing): number {
+  return describeRequirementMatch(r, l).matchScore;
 }

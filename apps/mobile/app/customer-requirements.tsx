@@ -10,7 +10,7 @@ import { showError, useApiMutation } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
 import { Badge, Button, Card, Chip, Empty, ErrorView, Header, Input, Loader, Row, Screen, SectionTitle, Sheet, Txt } from '@/ui';
-import { ListingRow } from '@/components/listing';
+import { ListingRow, SaveButton } from '@/components/listing';
 
 /** "अपनी ज़रूरत बताएँ" — requirements with instant matches and alerts on new listings. */
 export default function Requirements() {
@@ -21,7 +21,8 @@ export default function Requirements() {
   const list = useQuery({ queryKey: ['consumer-requirements'], queryFn: () => api<any[]>('/requirements/mine') });
   const [sel, setSel] = useState<string | null>(null);
   const { selected } = useLocalSearchParams<{ selected?: string }>();
-  const active = sel ?? selected ?? list.data?.[0]?.id ?? null;
+  const selectedId = sel ?? selected;
+  const active = list.data?.find((item) => item.id === selectedId)?.id ?? list.data?.[0]?.id ?? null;
   const matches = useQuery({
     queryKey: ['consumer-requirement-matches', active],
     queryFn: () => api<any[]>(`/requirements/${active}/matches`),
@@ -96,7 +97,7 @@ export default function Requirements() {
           ) : (
             <View style={{ gap: 10 }}>
               {matches.data.map((l) => (
-                <ListingRow key={l.id} l={l} />
+                <ListingRow key={l.id} l={l} matchReasons={l.matchReasons} right={<SaveButton id={l.id} size={18} />} />
               ))}
             </View>
           )}
@@ -119,7 +120,10 @@ export default function Requirements() {
                   variant="ghost"
                   onPress={() =>
                     del(`/requirements/${r.id}`)
-                      .then(() => list.refetch())
+                      .then(() => {
+                        setActionFor(null);
+                        return list.refetch();
+                      })
                       .catch(showError)
                   }
                 />

@@ -315,7 +315,7 @@ export const tenantRequirementSchema = z.object({
   moveInBy: z.coerce.date().optional().nullable(),
   officeHub: z.string().max(40).optional().nullable(),
   notes: z.string().max(500).optional().nullable(),
-  shareWithBrokers: z.boolean().default(true),
+  shareWithBrokers: z.boolean().default(false),
 });
 export type TenantRequirementInput = z.infer<typeof tenantRequirementSchema>;
 
