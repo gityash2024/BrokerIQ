@@ -11,6 +11,11 @@ test('bare native launch, canonical paths and host-style intents never produce u
   assert.equal(normalizeNativeIntent('brokeriq:///broker/leads/abc'), '/lead/abc');
   assert.equal(normalizeNativeIntent('brokeriq:///broker/leads/requirements'), '/requirements');
   assert.equal(normalizeNativeIntent('brokeriq://user/property/a-house'), '/property/a-house');
+  assert.equal(normalizeNativeIntent('brokeriq://projects/tower-a'), '/project/tower-a');
+  assert.equal(normalizeNativeIntent('brokeriq://projects?q=park'), '/sale-projects?q=park');
+  assert.equal(normalizeNativeIntent('brokeriq://broker/projects'), '/broker-projects');
+  assert.equal(normalizeNativeIntent('brokeriq://user/account/project-reservations'), '/project-reservations');
+  assert.equal(normalizeNativeIntent('brokeriq://customer-requirements'), '/customer-requirements');
   assert.equal(normalizeNativeIntent('brokeriq://user/search?bedrooms=2'), '/(user)/search?bedrooms=2');
   assert.equal(normalizeNativeIntent('brokeriq://lead-share-photos?id=lead_1&propertyId=unit_2'), '/lead-share-photos?id=lead_1&propertyId=unit_2');
   assert.equal(normalizeNativeIntent('brokeriq://inventory-client-links'), '/inventory-client-links');

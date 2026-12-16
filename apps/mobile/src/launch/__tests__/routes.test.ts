@@ -1,5 +1,5 @@
 import { defaultModulePolicies, moduleAllowed } from '@brokeriq/shared';
-import { nativeHomeForRole, nativeModuleKey, nativePlatformMonitorAllowed } from '../routes';
+import { nativeGuestPath, nativeHomeForRole, nativeModuleKey, nativePlatformMonitorAllowed } from '../routes';
 
 describe('native module routes', () => {
   it('gives Super Admin an explicit location monitor without granting other native admin routes', () => {
@@ -55,4 +55,16 @@ describe('native module routes', () => {
     }
     expect(nativeModuleKey('/deals-unrelated')).toBe('legacy');
   });
+});
+
+test('native projects use the sale workflow policy and reserve sign-in for private screens', () => {
+  for (const path of ['/sale-projects', '/project/[slug]']) {
+    expect(nativeModuleKey(path)).toBe('sale_listings');
+    expect(nativeGuestPath.test(path)).toBe(true);
+  }
+  for (const path of ['/project-reservations', '/broker-projects']) {
+    expect(nativeModuleKey(path)).toBe('sale_listings');
+    expect(nativeGuestPath.test(path)).toBe(false);
+  }
+  expect(nativeModuleKey('/project-something-else')).toBe('legacy');
 });

@@ -11,15 +11,17 @@ export function nativeHomeForRole(role?: string) {
   return ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(role) ? ('/(broker)/dashboard' as const) : ('/login' as const);
 }
 
+export const nativePublicProjectPath = /^\/(sale-projects|project)(\/|$)/;
 export const nativeConsumerPath =
-  /^\/(home|search|saved|messages|profile|property|locality|broker|post-property|my-listings|my-visits|enquiries|customer-requirements|customer-overview|chat)(\/|$)/;
-export const nativeGuestPath = /^\/(home|search|profile|property|locality|broker)(\/|$)/;
+  /^\/(home|search|saved|messages|profile|property|locality|broker|post-property|my-listings|my-visits|enquiries|customer-requirements|customer-overview|sale-projects|project|project-reservations|chat)(\/|$)/;
+export const nativeGuestPath = /^\/(home|search|profile|property|locality|broker|sale-projects|project)(\/|$)/;
 export function nativeModuleKey(path: string) {
   if (path === '/team' || path === '/team-invite' || path.startsWith('/team-member/') || path === '/leaderboard' || path.startsWith('/agent-assignments/'))
     return 'team';
   if (path === '/performance') return 'today';
   if (path === '/time-logging') return 'time_logging';
   if (path === '/agent-kyc' || path === '/kyc') return 'kyc';
+  if (nativePublicProjectPath.test(path) || path === '/project-reservations' || path === '/broker-projects') return 'sale_listings';
   if (nativeConsumerPath.test(path))
     return path.startsWith('/my-visits') ? 'slot_booking' : path.startsWith('/customer-requirements') ? 'tenant_requirements' : 'consumer';
   if (path === '/area-directory') return 'inventory';

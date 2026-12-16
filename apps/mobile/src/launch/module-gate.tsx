@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { BrokerScreen } from './screen';
 import { Txt, Button } from '@/ui';
-import { nativeConsumerPath as consumer, nativeGuestPath as guest, nativeModuleKey, nativePlatformMonitorAllowed } from './routes';
+import { nativeConsumerPath as consumer, nativeGuestPath as guest, nativeModuleKey, nativePlatformMonitorAllowed, nativePublicProjectPath } from './routes';
 const essential = [
   '/',
   '/login',
@@ -68,7 +68,7 @@ export function NativeModuleGate({ children, path: explicitPath }: { children: R
               ? 'today'
               : 'consumer'
             : nativeModuleKey(path);
-  const role = user?.role ?? 'PUBLIC';
+  const role = user?.role ?? (nativePublicProjectPath.test(path) ? 'USER' : 'PUBLIC');
   const policies = delegated ? delegatedModulePolicies(config.modules, user?.delegatedPermissions ?? []) : roleModulePolicies(config.modules, user);
   const actionAllowed =
     (!delegated && !user?.rolePermissions) ||

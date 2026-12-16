@@ -37,6 +37,10 @@ export function normalizeNativeIntent(value: string): string {
     if (/^\/user\/property\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path.replace('/user/property/', '/property/');
     if (path === '/user' || path === '/user/') return '/(user)/home';
     if (/^\/user\/search(?:\?|$)/.test(path)) return path.replace('/user/search', '/(user)/search');
+    if (/^\/projects(?:\?|$)/.test(path)) return path.replace('/projects', '/sale-projects');
+    if (/^\/projects\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path.replace('/projects/', '/project/');
+    if (/^\/broker\/projects(?:\?|$)/.test(path)) return path.replace('/broker/projects', '/broker-projects');
+    if (/^\/user\/account\/project-reservations(?:\?|$)/.test(path)) return path.replace('/user/account/project-reservations', '/project-reservations');
     if (path === '/broker' || path === '/broker/') return '/(broker)/dashboard';
     // Canonicalize known workspace URLs; NativeModuleGate checks the current runtime policy and role.
     if (/^\/broker\/(?:analytics|reports|billing|social|invite-brokers)(?:\?|$)/.test(path)) return path.replace('/broker/', '/');
@@ -104,6 +108,10 @@ export function normalizeNativeIntent(value: string): string {
       'flatmates',
       'services',
       'my-rent',
+      'sale-projects',
+      'broker-projects',
+      'project-reservations',
+      'customer-requirements',
     ]);
     return screens.has(path.slice(1).split('?')[0]) ? path : '/';
   } catch {

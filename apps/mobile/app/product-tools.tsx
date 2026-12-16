@@ -234,6 +234,7 @@ export default function ProductTools() {
           team: '/team',
           tenant_requirements: '/requirements',
           slot_booking: '/visits',
+          sale_listings: '/broker-projects',
         }
       : role === 'BROKER_AGENT'
         ? {
@@ -248,6 +249,7 @@ export default function ProductTools() {
             consumer: '/home',
             tenant_requirements: '/customer-requirements',
             slot_booking: '/my-visits',
+            sale_listings: '/sale-projects',
             commute: '/search',
             flatmates: '/flatmates',
             rent_agreement: '/agreements',
