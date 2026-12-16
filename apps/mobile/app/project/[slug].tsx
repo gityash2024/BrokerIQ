@@ -39,7 +39,8 @@ function Project() {
   const { user } = useAuth();
   const q = useQuery({ queryKey: ['project', slug], queryFn: () => api<any>(`/public/projects/${slug}`, { auth: false }) });
   const units = useQuery({
-    queryKey: ['public-sale-units', slug], enabled: !!q.data?.organizationId,
+    queryKey: ['public-sale-units', slug],
+    enabled: !!q.data?.organizationId,
     queryFn: () => api<SaleProjectUnit[]>(`/public/projects/${slug}/units`, { auth: false }),
   });
   const [open, setOpen] = useState(false);
@@ -61,7 +62,14 @@ function Project() {
   const enquire = async () => {
     setBusy(true);
     try {
-      await post('/enquiries', { projectId: p.id, name: f.name, phone: f.phone, message: `${p.name} — price list / brochure चाहिए`, wantsVisit, source: 'APP' });
+      await post('/enquiries', {
+        projectId: p.id,
+        name: f.name,
+        phone: f.phone,
+        message: `${p.name} — price list / brochure चाहिए`,
+        wantsVisit,
+        source: 'APP',
+      });
       toast.success('धन्यवाद! जल्द ही call आएगा');
       setOpen(false);
       if (p.brochureUrl) Linking.openURL(p.brochureUrl);
@@ -80,8 +88,11 @@ function Project() {
       setReserve(null);
       toast.success('Reservation requested');
       router.push('/project-reservations');
-    } catch (error) { showError(error); }
-    finally { setBusy(false); }
+    } catch (error) {
+      showError(error);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -159,18 +170,37 @@ function Project() {
               )}
               {units.isError && <ErrorView error={units.error} onRetry={() => units.refetch()} />}
               {!!units.data?.length && <SectionTitle title="Project units" />}
-              {units.data?.map((item) => <Card key={item.id} style={{ padding: 12, gap: 6 }}>
-                <Row wrap><Txt v="bodyStrong" style={{ flex: 1 }}>{item.tower} · {item.label}</Txt>
-                  <Badge color={c.brand} label={item.availability === 'AVAILABLE' ? 'Available' : projectReservationLabels[item.availability as 'HELD' | 'BOOKED' | 'SOLD']} /></Row>
-                <Txt v="caption" color="muted">{[item.configuration, item.floor && `Floor ${item.floor}`, item.areaSqFt && `${item.areaSqFt} sq ft`].filter(Boolean).join(' · ')}</Txt>
-                <Txt v="bodyStrong">{formatINR(item.pricePaise / 100)}</Txt>
-                <Txt v="small" color="muted">Booking amount {formatINR(item.bookingPaise / 100)}</Txt>
-                {item.availability === 'AVAILABLE' && (!user || user.role === 'USER') && <Button size="sm"
-                  title={user ? 'Request reservation' : 'Sign in to request'} onPress={() => {
-                    if (!user) return router.push('/login');
-                    setPhone(user.phone ?? ''); setReserve(item);
-                  }} />}
-              </Card>)}
+              {units.data?.map((item) => (
+                <Card key={item.id} style={{ padding: 12, gap: 6 }}>
+                  <Row wrap>
+                    <Txt v="bodyStrong" style={{ flex: 1 }}>
+                      {item.tower} · {item.label}
+                    </Txt>
+                    <Badge
+                      color={c.brand}
+                      label={item.availability === 'AVAILABLE' ? 'Available' : projectReservationLabels[item.availability as 'HELD' | 'BOOKED' | 'SOLD']}
+                    />
+                  </Row>
+                  <Txt v="caption" color="muted">
+                    {[item.configuration, item.floor && `Floor ${item.floor}`, item.areaSqFt && `${item.areaSqFt} sq ft`].filter(Boolean).join(' · ')}
+                  </Txt>
+                  <Txt v="bodyStrong">{formatINR(item.pricePaise / 100)}</Txt>
+                  <Txt v="small" color="muted">
+                    Booking amount {formatINR(item.bookingPaise / 100)}
+                  </Txt>
+                  {item.availability === 'AVAILABLE' && (!user || user.role === 'USER') && (
+                    <Button
+                      size="sm"
+                      title={user ? 'Request reservation' : 'Sign in to request'}
+                      onPress={() => {
+                        if (!user) return router.push('/login');
+                        setPhone(user.phone ?? '');
+                        setReserve(item);
+                      }}
+                    />
+                  )}
+                </Card>
+              ))}
               {!!p.listings?.length && <SectionTitle title="Available units (resale / rent)" />}
             </View>
           </>
@@ -204,16 +234,23 @@ function Project() {
       <Sheet open={open} onClose={() => setOpen(false)} title={p.name}>
         <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
         <Input label="Mobile" value={f.phone} onChangeText={(v) => setF({ ...f, phone: v })} keyboardType="phone-pad" />
-        <Row gap={8}><Switch value={wantsVisit} onValueChange={setWantsVisit} accessibilityLabel="Request a site visit" /><Txt>Request a site visit</Txt></Row>
+        <Row gap={8}>
+          <Switch value={wantsVisit} onValueChange={setWantsVisit} accessibilityLabel="Request a site visit" />
+          <Txt>Request a site visit</Txt>
+        </Row>
         <Button title="भेजें" loading={busy} disabled={f.name.length < 2 || f.phone.length < 10} onPress={enquire} />
       </Sheet>
-      {reserve && <Sheet open onClose={() => setReserve(null)} title="Request reservation">
-        <View style={{ gap: 10 }}>
-          <Txt v="small" color="muted">{reserve.tower} · {reserve.label}. The broker reviews requests before a unit is held.</Txt>
-          <Input label="Contact number" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-          <Button title="Send request" loading={busy} disabled={phone.replace(/\D/g, '').length < 10} onPress={() => void request()} />
-        </View>
-      </Sheet>}
+      {reserve && (
+        <Sheet open onClose={() => setReserve(null)} title="Request reservation">
+          <View style={{ gap: 10 }}>
+            <Txt v="small" color="muted">
+              {reserve.tower} · {reserve.label}. The broker reviews requests before a unit is held.
+            </Txt>
+            <Input label="Contact number" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
+            <Button title="Send request" loading={busy} disabled={phone.replace(/\D/g, '').length < 10} onPress={() => void request()} />
+          </View>
+        </Sheet>
+      )}
     </View>
   );
 }

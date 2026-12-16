@@ -56,7 +56,10 @@ describe('Web push & referrals (e2e)', () => {
     const keys = { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 6).toString('base64url') };
     const good = JSON.stringify({ endpoint: `https://fcm.googleapis.com/fcm/send/${uniq}a`, keys });
     const dead = JSON.stringify({ endpoint: `https://fcm.googleapis.com/fcm/send/${uniq}b`, keys });
-    const otherSession = await http.post('/api/auth/login').send({ email: email('push'), password: 'Passw0rd!' }).expect(200);
+    const otherSession = await http
+      .post('/api/auth/login')
+      .send({ email: email('push'), password: 'Passw0rd!' })
+      .expect(200);
     await http.post('/api/me/push-tokens').set(auth(u.body.accessToken)).send({ platform: 'web', token: good }).expect(201);
     await http.post('/api/me/push-tokens').set(auth(otherSession.body.accessToken)).send({ platform: 'web', token: dead }).expect(201);
 

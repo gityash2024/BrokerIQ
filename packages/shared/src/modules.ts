@@ -60,7 +60,10 @@ const featurePaths: Record<string, [string[], string[]]> = {
     ['/agreements', '/public/agreements'],
   ],
   move_in_services: [['/services'], ['/services', '/public/services']],
-  whatsapp_bot: [['/broker/whatsapp-search', '/whatsapp-search'], ['/wabot', '/broker/whatsapp-search', '/public/wabot']],
+  whatsapp_bot: [
+    ['/broker/whatsapp-search', '/whatsapp-search'],
+    ['/wabot', '/broker/whatsapp-search', '/public/wabot'],
+  ],
   photo_branding: [['/photo-branding'], ['/broker/branding']],
   visiting_card: [['/visiting-card'], ['/public/card', '/broker/visiting-card']],
   comparison_pdf: [['/comparisons'], ['/broker/comparisons', '/public/comparisons']],
@@ -74,10 +77,16 @@ const featurePaths: Record<string, [string[], string[]]> = {
   fair_rent: [['/fair-rent', '/tools/fair-rent'], ['/public/fair-rent']],
   video_visits: [[], ['/video-visits', '/public/video-visits']],
   agreement_esign: [[], ['/public/sign']],
-  compare_shortlist: [['/compare', '/shortlist'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
+  compare_shortlist: [
+    ['/compare', '/shortlist'],
+    ['/public/compare', '/public/shortlist', '/me/shortlist'],
+  ],
   web_push: [[], ['/public/webpush-key']],
   referrals: [['/invite', '/account/invite'], ['/me/referral']],
-  sale_listings: [['/projects', '/broker/projects'], ['/public/projects', '/broker/projects', '/me/project-reservations', '/webhooks/project-booking-stripe']],
+  sale_listings: [
+    ['/projects', '/broker/projects'],
+    ['/public/projects', '/broker/projects', '/me/project-reservations', '/webhooks/project-booking-stripe'],
+  ],
 };
 
 /** One registry drives web/native navigation, HTTP authorization and worker execution. */

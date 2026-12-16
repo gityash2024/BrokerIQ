@@ -16,7 +16,10 @@ const ordinalMonths = (n: number) =>
  */
 @Injectable()
 export class CommunityService {
-  constructor(private readonly prisma: PrismaService, private readonly digital: AgreementDigitalService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly digital: AgreementDigitalService,
+  ) {}
 
   // ------------------------------------------------------------------ rent agreement
   async listAgreements(userId: string) {
@@ -51,32 +54,35 @@ export class CommunityService {
   }
 
   createAgreementRevision(user: RequestUser, id: string, input: RentAgreementInput) {
-    return this.prisma.$transaction(async (tx) => {
-      const base = await this.requireAgreement(tx, user.id, id);
-      await this.lockAgreement(tx, base);
-      const latest = await this.latestAgreement(tx, base);
-      if (latest.id !== id) throw new ConflictException('Open the latest version before revising this agreement');
-      await this.digital.recallForRevision(tx, id);
-      if (latest.signStatus === 'SIGNING') {
-        await tx.rentAgreement.update({ where: { id }, data: { signStatus: 'SUPERSEDED' } });
-        await tx.agreementSignature.updateMany({
-          where: { agreementId: id, signedAt: null },
-          data: { otpHash: null, otpExpiresAt: null, attempts: 0 },
+    return this.prisma.$transaction(
+      async (tx) => {
+        const base = await this.requireAgreement(tx, user.id, id);
+        await this.lockAgreement(tx, base);
+        const latest = await this.latestAgreement(tx, base);
+        if (latest.id !== id) throw new ConflictException('Open the latest version before revising this agreement');
+        await this.digital.recallForRevision(tx, id);
+        if (latest.signStatus === 'SIGNING') {
+          await tx.rentAgreement.update({ where: { id }, data: { signStatus: 'SUPERSEDED' } });
+          await tx.agreementSignature.updateMany({
+            where: { agreementId: id, signedAt: null },
+            data: { otpHash: null, otpExpiresAt: null, attempts: 0 },
+          });
+        }
+        const draft = await tx.rentAgreement.create({
+          data: {
+            ...input,
+            listingId: latest.listingId,
+            createdById: user.id,
+            organizationId: latest.organizationId,
+            revisionRootId: latest.revisionRootId ?? latest.id,
+            version: latest.version + 1,
+          },
         });
-      }
-      const draft = await tx.rentAgreement.create({
-        data: {
-          ...input,
-          listingId: latest.listingId,
-          createdById: user.id,
-          organizationId: latest.organizationId,
-          revisionRootId: latest.revisionRootId ?? latest.id,
-          version: latest.version + 1,
-        },
-      });
-      await this.saveDraftPdf(tx, draft);
-      return { ...draft, isLatest: true };
-    }, { timeout: 45000 });
+        await this.saveDraftPdf(tx, draft);
+        return { ...draft, isLatest: true };
+      },
+      { timeout: 45000 },
+    );
   }
 
   async lockAgreement(tx: Prisma.TransactionClient, agreement: Pick<RentAgreement, 'revisionRootId' | 'id'>) {
@@ -146,9 +152,12 @@ export class CommunityService {
         .font('R')
         .fontSize(9)
         .fillColor('#64748b')
-        .text(signing === 'digital'
-          ? 'Prepared for digital signing. Complete applicable stamping, registration and witness requirements separately.'
-          : 'DRAFT — to be printed on e-stamp paper of the applicable value and signed by both parties with two witnesses.', { align: 'center' });
+        .text(
+          signing === 'digital'
+            ? 'Prepared for digital signing. Complete applicable stamping, registration and witness requirements separately.'
+            : 'DRAFT — to be printed on e-stamp paper of the applicable value and signed by both parties with two witnesses.',
+          { align: 'center' },
+        );
       if (a.revisionRootId) doc.moveDown(0.3).text('Version ' + a.version, { align: 'center' });
       doc.moveDown().fillColor('#0f172a').fontSize(10.5);
       doc.text(

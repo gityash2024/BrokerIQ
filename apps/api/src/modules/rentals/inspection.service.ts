@@ -15,7 +15,7 @@ type Party = 'LANDLORD' | 'TENANT';
 type Disputes = Partial<Record<Party, { reason: string; at: string }>>;
 const disputeState = (i: TenancyInspection) => (i.disputes as Disputes | null) ?? {};
 const state = (i: TenancyInspection) => ({ ...i, otp: undefined, confirmMeta: undefined });
-const confirmed = (i: TenancyInspection, p: Party) => p === 'LANDLORD' ? i.landlordConfirmedAt : i.tenantConfirmedAt;
+const confirmed = (i: TenancyInspection, p: Party) => (p === 'LANDLORD' ? i.landlordConfirmedAt : i.tenantConfirmedAt);
 const context = (i: TenancyInspection, p: Party) => `insp:${i.id}:${p}${i.version > 1 ? `:${i.version}` : ''}`;
 type Room = { name: string; items: { name: string; condition: string; note?: string | null }[] };
 const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
@@ -57,9 +57,12 @@ export class InspectionService implements OnModuleInit {
   }
 
   async list(orgId: string, tenancyId: string) {
-    const t = await this.prisma.tenancy.findFirst({ where: { id: tenancyId, organizationId: orgId }, include: {
-      inspections: { include: { revisions: { orderBy: { version: 'desc' }, select: { version: true, archivedAt: true } } } },
-    } });
+    const t = await this.prisma.tenancy.findFirst({
+      where: { id: tenancyId, organizationId: orgId },
+      include: {
+        inspections: { include: { revisions: { orderBy: { version: 'desc' }, select: { version: true, archivedAt: true } } } },
+      },
+    });
     if (!t) throw new NotFoundException('Lease नहीं मिला');
     return t.inspections.map((i) => ({ ...state(i), ...this.links(i) }));
   }
@@ -89,27 +92,45 @@ export class InspectionService implements OnModuleInit {
       if (input.version !== undefined && input.version !== (previous?.version ?? 0)) {
         throw new ConflictException('Checklist updated. Reload the current version before saving.');
       }
-      const moveIn = input.kind === 'MOVE_OUT' ? await tx.tenancyInspection.findUnique({
-        where: { tenancyId_kind: { tenancyId, kind: 'MOVE_IN' } }, select: { rooms: true, meters: true, keys: true, createdAt: true, version: true },
-      }) : null;
+      const moveIn =
+        input.kind === 'MOVE_OUT'
+          ? await tx.tenancyInspection.findUnique({
+              where: { tenancyId_kind: { tenancyId, kind: 'MOVE_IN' } },
+              select: { rooms: true, meters: true, keys: true, createdAt: true, version: true },
+            })
+          : null;
       const data = {
         rooms: input.rooms as Prisma.InputJsonValue,
         ...(input.meters === undefined ? {} : { meters: input.meters === null ? Prisma.DbNull : input.meters }),
-        keys: input.keys ?? null, photos: input.photos, notes: input.notes ?? null, depositAmount: deposit === null ? null : deposit / 100,
-        deductions: deductions as Prisma.InputJsonValue, refundAmount,
-        moveInSnapshot: moveIn ? JSON.parse(JSON.stringify(moveIn)) as Prisma.InputJsonValue : {},
+        keys: input.keys ?? null,
+        photos: input.photos,
+        notes: input.notes ?? null,
+        depositAmount: deposit === null ? null : deposit / 100,
+        deductions: deductions as Prisma.InputJsonValue,
+        refundAmount,
+        moveInSnapshot: moveIn ? (JSON.parse(JSON.stringify(moveIn)) as Prisma.InputJsonValue) : {},
       };
-      if (!previous) return tx.tenancyInspection.create({
-        data: { ...data, tenancyId, organizationId: orgId, kind: input.kind, token: randomToken(18), createdById: userId },
-      });
+      if (!previous)
+        return tx.tenancyInspection.create({
+          data: { ...data, tenancyId, organizationId: orgId, kind: input.kind, token: randomToken(18), createdById: userId },
+        });
       const snapshot = { ...state(previous), token: undefined, confirmMeta: previous.confirmMeta };
       await tx.tenancyInspectionRevision.create({
         data: { inspectionId: previous.id, version: previous.version, snapshot: JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue },
       });
-      return tx.tenancyInspection.update({ where, data: {
-        ...data, version: { increment: 1 }, createdById: userId,
-        landlordConfirmedAt: null, tenantConfirmedAt: null, otp: {}, disputes: Prisma.DbNull, confirmMeta: Prisma.DbNull,
-      } });
+      return tx.tenancyInspection.update({
+        where,
+        data: {
+          ...data,
+          version: { increment: 1 },
+          createdById: userId,
+          landlordConfirmedAt: null,
+          tenantConfirmedAt: null,
+          otp: {},
+          disputes: Prisma.DbNull,
+          confirmMeta: Prisma.DbNull,
+        },
+      });
     });
     return { ...state(entry), ...this.links(entry) };
   }
@@ -143,7 +164,7 @@ export class InspectionService implements OnModuleInit {
     const i = await this.load(token);
     const t = i.tenancy;
     type Baseline = Pick<TenancyInspection, 'rooms' | 'meters' | 'keys' | 'createdAt' | 'version'>;
-    const moveIn = i.kind === 'MOVE_OUT' ? i.moveInSnapshot as Baseline | null : null;
+    const moveIn = i.kind === 'MOVE_OUT' ? (i.moveInSnapshot as Baseline | null) : null;
     const mask = (p: Party) => {
       const c = this.contact(i, p);
       return { name: c.name, reachableAt: c.email ? maskContact(c.email) : c.phone ? maskContact(c.phone) : null };
@@ -230,14 +251,23 @@ export class InspectionService implements OnModuleInit {
       }
       delete otps[party];
       const at = new Date();
-      const confirmMeta = { ...((i.confirmMeta as Record<string, unknown>) ?? {}),
+      const confirmMeta = {
+        ...((i.confirmMeta as Record<string, unknown>) ?? {}),
         [party]: { ip: meta.ip ?? null, ua: meta.ua?.slice(0, 200) ?? null, at: at.toISOString(), action: reason ? 'DISPUTED' : 'CONFIRMED' },
       };
-      const response = reason ? { disputes: { ...disputes, [party]: { reason, at: at.toISOString() } } } :
-        party === 'LANDLORD' ? { landlordConfirmedAt: at } : { tenantConfirmedAt: at };
-      await tx.tenancyInspection.update({ where: { id: i.id }, data: {
-        ...response, otp: otps as unknown as Prisma.InputJsonValue, confirmMeta: confirmMeta as Prisma.InputJsonValue,
-      } });
+      const response = reason
+        ? { disputes: { ...disputes, [party]: { reason, at: at.toISOString() } } }
+        : party === 'LANDLORD'
+          ? { landlordConfirmedAt: at }
+          : { tenantConfirmedAt: at };
+      await tx.tenancyInspection.update({
+        where: { id: i.id },
+        data: {
+          ...response,
+          otp: otps as unknown as Prisma.InputJsonValue,
+          confirmMeta: confirmMeta as Prisma.InputJsonValue,
+        },
+      });
       return true;
     });
     if (!success) throw new BadRequestException('OTP गलत है');

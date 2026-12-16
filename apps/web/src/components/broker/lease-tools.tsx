@@ -5,7 +5,15 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ClipboardCheck, ExternalLink, IndianRupee, MessageCircle, Plus, Receipt, Trash2, X } from 'lucide-react';
-import { INSPECTION_CONDITIONS, INSPECTION_TEMPLATE, formatINR, whatsappLink, type InspectionItem, type InspectionRevisionView, type InspectionRoom } from '@brokeriq/shared';
+import {
+  INSPECTION_CONDITIONS,
+  INSPECTION_TEMPLATE,
+  formatINR,
+  whatsappLink,
+  type InspectionItem,
+  type InspectionRevisionView,
+  type InspectionRoom,
+} from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useFlag } from '@/lib/config';
 import { del, patch, post, useApiMutation } from '@/lib/hooks';
@@ -241,8 +249,12 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
           <div className="space-y-2 rounded-2xl bg-surface-2 p-4 text-sm">
             <div className="flex flex-wrap gap-2">
               <Badge tone="brand">Version {current.version}</Badge>
-              <Badge tone={current.landlordConfirmedAt ? 'success' : 'warning'}>Landlord {current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
-              <Badge tone={current.tenantConfirmedAt ? 'success' : 'warning'}>Tenant {current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
+              <Badge tone={current.landlordConfirmedAt ? 'success' : 'warning'}>
+                Landlord {current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓ confirmed' : 'pending'}
+              </Badge>
+              <Badge tone={current.tenantConfirmedAt ? 'success' : 'warning'}>
+                Tenant {current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓ confirmed' : 'pending'}
+              </Badge>
             </div>
             {current.disputes?.LANDLORD && <p className="break-words">Landlord · {current.disputes.LANDLORD.reason}</p>}
             {current.disputes?.TENANT && <p className="break-words">Tenant · {current.disputes.TENANT.reason}</p>}
@@ -252,7 +264,11 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
                 <ul className="mt-2 space-y-1">
                   {current.revisions.map((revision: { version: number; archivedAt: string }) => (
                     <li key={revision.version}>
-                      <Button size="xs" variant="secondary" onClick={() => setSelectedRevision((value) => value === revision.version ? null : revision.version)}>
+                      <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() => setSelectedRevision((value) => (value === revision.version ? null : revision.version))}
+                      >
                         Version {revision.version} · {formatDate(revision.archivedAt)}
                       </Button>
                     </li>
@@ -265,10 +281,19 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
             {revision.data && (
               <div className="space-y-1 rounded-xl border border-line p-3">
                 <p className="font-semibold">Version {revision.data.version}</p>
-                <p>Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}</p>
-                {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => <p key={side} className="break-words">{side} · {dispute.reason}</p>)}
+                <p>
+                  Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant{' '}
+                  {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}
+                </p>
+                {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => (
+                  <p key={side} className="break-words">
+                    {side} · {dispute.reason}
+                  </p>
+                ))}
                 {revision.data.snapshot.rooms.map((room, index) => (
-                  <p key={index} className="break-words">{room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}</p>
+                  <p key={index} className="break-words">
+                    {room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}
+                  </p>
                 ))}
                 {revision.data.snapshot.keys != null && <p>Keys · {revision.data.snapshot.keys}</p>}
                 {revision.data.snapshot.refundAmount != null && <p>Refund · {formatINR(revision.data.snapshot.refundAmount)}</p>}

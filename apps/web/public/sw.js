@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
     (async () => {
       const cache = await caches.open('brokeriq-browser-push');
       const owner = await cache.match(new URL('/_browser-push-owner', self.location.origin).href);
-      if (!owner || typeof data.recipientUserId !== 'string' || await owner.text() !== data.recipientUserId) return;
+      if (!owner || typeof data.recipientUserId !== 'string' || (await owner.text()) !== data.recipientUserId) return;
       return self.registration.showNotification(title, {
         body: data.body || '',
         icon: '/icon.svg',
@@ -38,7 +38,7 @@ self.addEventListener('notificationclick', (event) => {
     (async () => {
       const cache = await caches.open('brokeriq-browser-push');
       const owner = await cache.match(new URL('/_browser-push-owner', self.location.origin).href);
-      if (!owner || await owner.text() !== event.notification.data?.recipientUserId) return;
+      if (!owner || (await owner.text()) !== event.notification.data?.recipientUserId) return;
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const w of wins) {
         if (new URL(w.url).origin === self.location.origin && 'focus' in w) {

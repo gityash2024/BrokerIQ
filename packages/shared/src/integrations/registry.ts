@@ -63,7 +63,17 @@ export const INTEGRATIONS: IntegrationDef[] = [
       'Production mode के लिए provider की live subscription और अलग credentials जोड़ें।',
     ],
     fields: [
-      { key: 'mode', label: 'Provider mode', type: 'select', required: true, default: 'sandbox', options: [{ label: 'Sandbox', value: 'sandbox' }, { label: 'Live', value: 'live' }] },
+      {
+        key: 'mode',
+        label: 'Provider mode',
+        type: 'select',
+        required: true,
+        default: 'sandbox',
+        options: [
+          { label: 'Sandbox', value: 'sandbox' },
+          { label: 'Live', value: 'live' },
+        ],
+      },
       { key: 'userName', label: 'emSigner account email', type: 'email', required: true },
       { key: 'sandboxActorEmail', label: 'BrokerIQ sandbox tester email', type: 'email', help: 'Defaults to the emSigner account email.' },
       { key: 'appName', label: 'App name', type: 'text', required: true },
@@ -441,7 +451,17 @@ export const INTEGRATIONS: IntegrationDef[] = [
       'Mode, secret और webhook signing secret save करें। Super Admin project के लिए verified seller account चुने।',
     ],
     fields: [
-      { key: 'mode', label: 'Stripe mode', type: 'select', required: true, default: 'sandbox', options: [{ label: 'Sandbox', value: 'sandbox' }, { label: 'Live', value: 'live' }] },
+      {
+        key: 'mode',
+        label: 'Stripe mode',
+        type: 'select',
+        required: true,
+        default: 'sandbox',
+        options: [
+          { label: 'Sandbox', value: 'sandbox' },
+          { label: 'Live', value: 'live' },
+        ],
+      },
       { key: 'secretKey', label: 'Connect platform secret', type: 'password', required: true, secret: true },
       { key: 'webhookSecret', label: 'Connect webhook signing secret', type: 'password', required: true, secret: true },
       { key: 'sandboxBuyerEmail', label: 'BrokerIQ sandbox buyer email', type: 'email' },

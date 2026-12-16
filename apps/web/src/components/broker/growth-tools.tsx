@@ -191,7 +191,10 @@ export function OwnerReportCard({ owner }: { owner: { id: string; name: string; 
     invalidate: [key, ['owners']],
   });
   const revoke = useApiMutation(() => del(path + '/report-link'), { success: 'Report link revoked', invalidate: [key, ['owners']] });
-  const weekly = useApiMutation((on: boolean) => put(path + '/weekly-report', { on }), { success: 'Weekly email setting updated', invalidate: [key, ['owners']] });
+  const weekly = useApiMutation((on: boolean) => put(path + '/weekly-report', { on }), {
+    success: 'Weekly email setting updated',
+    invalidate: [key, ['owners']],
+  });
   if (!enabled) return null;
   const url = report.data?.url;
   return (
@@ -200,28 +203,53 @@ export function OwnerReportCard({ owner }: { owner: { id: string; name: string; 
         <FileBarChart className="size-4 text-brand-600" /> Owner report
       </p>
       <p className="mt-1 text-xs text-muted">Show the owner their property listings, availability, enquiries and visits.</p>
-      {report.isError && <p className="mt-2 text-sm text-danger" role="alert">Report settings are unavailable. <button className="underline" onClick={() => report.refetch()}>Try again</button></p>}
+      {report.isError && (
+        <p className="mt-2 text-sm text-danger" role="alert">
+          Report settings are unavailable.{' '}
+          <button className="underline" onClick={() => report.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
       {url && (
         <div className="mt-3 space-y-3">
           <CopyField label="Report link" value={url} />
           {report.data?.expiresAt && <p className="text-xs text-muted">Expires {formatUiDateTime(report.data.expiresAt)}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="whatsapp" external href={`https://wa.me/${owner.phone.replace(/\D/g, '').slice(-10) ? `91${owner.phone.replace(/\D/g, '').slice(-10)}` : ''}?text=${encodeURIComponent(`नमस्ते ${owner.name} जी, आपकी property की report यहाँ देखें: ${url}`)}`}>
+            <Button
+              size="sm"
+              variant="whatsapp"
+              external
+              href={`https://wa.me/${owner.phone.replace(/\D/g, '').slice(-10) ? `91${owner.phone.replace(/\D/g, '').slice(-10)}` : ''}?text=${encodeURIComponent(`नमस्ते ${owner.name} जी, आपकी property की report यहाँ देखें: ${url}`)}`}
+            >
               <Share2 className="size-4" /> Send to owner
             </Button>
-            <Button size="sm" variant="ghost" loading={revoke.isPending} onClick={() => revoke.mutate(undefined)}><Trash2 className="size-4" /> Revoke link</Button>
+            <Button size="sm" variant="ghost" loading={revoke.isPending} onClick={() => revoke.mutate(undefined)}>
+              <Trash2 className="size-4" /> Revoke link
+            </Button>
           </div>
         </div>
       )}
       <div className="mt-3 flex flex-wrap items-end gap-2">
-        <Field label="Valid for (days)"><Input type="number" min={1} max={30} value={days} onChange={(event) => setDays(event.target.value)} /></Field>
-        <Button size="sm" loading={create.isPending} disabled={report.isPending || !/^\d+$/.test(days) || Number(days) < 1 || Number(days) > 30} onClick={() => create.mutate(undefined)}>
+        <Field label="Valid for (days)">
+          <Input type="number" min={1} max={30} value={days} onChange={(event) => setDays(event.target.value)} />
+        </Field>
+        <Button
+          size="sm"
+          loading={create.isPending}
+          disabled={report.isPending || !/^\d+$/.test(days) || Number(days) < 1 || Number(days) > 30}
+          onClick={() => create.mutate(undefined)}
+        >
           <Link2 className="size-4" /> {url ? 'Replace link' : 'Create report link'}
         </Button>
       </div>
       <label className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
         <span>Weekly email with owner consent{!owner.email && <span className="block text-xs text-muted">Add the owner's email to enable.</span>}</span>
-        <Switch checked={!!report.data?.weeklyReport} disabled={(!owner.email && !report.data?.weeklyReport) || weekly.isPending || report.isPending} onCheckedChange={(value) => weekly.mutate(value)} />
+        <Switch
+          checked={!!report.data?.weeklyReport}
+          disabled={(!owner.email && !report.data?.weeklyReport) || weekly.isPending || report.isPending}
+          onCheckedChange={(value) => weekly.mutate(value)}
+        />
       </label>
     </div>
   );

@@ -62,7 +62,12 @@ const OPTIONS = Object.entries(FURNISHING_LABELS) as [Furnishing, string][];
 
 export function FairRentTool() {
   const enabled = useFlag('fair_rent');
-  const locs = useQuery({ queryKey: ['localities-all'], queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }), enabled, staleTime: 600_000 });
+  const locs = useQuery({
+    queryKey: ['localities-all'],
+    queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }),
+    enabled,
+    staleTime: 600_000,
+  });
   const [search, setSearch] = useState('');
   const [locality, setLocality] = useState<LocalityListItem | null>(null);
   const [bhk, setBhk] = useState(2);
@@ -81,29 +86,62 @@ export function FairRentTool() {
   return (
     <View style={{ gap: 12 }}>
       <Card style={{ padding: 16, gap: 10 }}>
-        <Input label="Sector / locality" placeholder="Search by name" value={search} onChangeText={(text) => { setSearch(text); setLocality(null); }} />
+        <Input
+          label="Sector / locality"
+          placeholder="Search by name"
+          value={search}
+          onChangeText={(text) => {
+            setSearch(text);
+            setLocality(null);
+          }}
+        />
         {locs.isLoading && <Loader />}
         {locs.isError && <Button title="Retry localities" size="sm" onPress={() => void locs.refetch()} />}
         {!locality && results.length > 0 && (
           <Row wrap>
-            {results.map((entry) => <Chip key={entry.id} label={entry.name} onPress={() => { setLocality(entry); setSearch(entry.name); }} />)}
+            {results.map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.name}
+                onPress={() => {
+                  setLocality(entry);
+                  setSearch(entry.name);
+                }}
+              />
+            ))}
           </Row>
         )}
         {!locality && search.length > 0 && locs.isSuccess && !results.length && <Txt color="muted">No matching locality</Txt>}
-        <Txt v="caption" color="muted">Bedrooms</Txt>
+        <Txt v="caption" color="muted">
+          Bedrooms
+        </Txt>
         <Row wrap>
           {Array.from({ length: 10 }, (_, index) => index + 1).map((bedrooms) => (
             <Chip key={bedrooms} label={`${bedrooms} BHK`} active={bhk === bedrooms} onPress={() => setBhk(bedrooms)} />
           ))}
         </Row>
-        <Txt v="caption" color="muted">Furnishing</Txt>
+        <Txt v="caption" color="muted">
+          Furnishing
+        </Txt>
         <Row wrap>
           <Chip label="Any" active={furnishing === null} onPress={() => setFurnishing(null)} />
-          {OPTIONS.map(([value, label]) => <Chip key={value} label={label} active={value === furnishing} onPress={() => setFurnishing(value)} />)}
+          {OPTIONS.map(([value, label]) => (
+            <Chip key={value} label={label} active={value === furnishing} onPress={() => setFurnishing(value)} />
+          ))}
         </Row>
-        <Input label="Asking rent (optional)" placeholder="₹ per month" keyboardType="number-pad" maxLength={9} value={price}
-          onChangeText={(value) => setPrice(value.replace(/\D/g, ''))} />
-        <Button title="Check rent" disabled={!locality} onPress={() => locality && setAsked({ id: locality.id, bedrooms: bhk, furnishing, price: Number(price) || null })} />
+        <Input
+          label="Asking rent (optional)"
+          placeholder="₹ per month"
+          keyboardType="number-pad"
+          maxLength={9}
+          value={price}
+          onChangeText={(value) => setPrice(value.replace(/\D/g, ''))}
+        />
+        <Button
+          title="Check rent"
+          disabled={!locality}
+          onPress={() => locality && setAsked({ id: locality.id, bedrooms: bhk, furnishing, price: Number(price) || null })}
+        />
       </Card>
       {q.isLoading && <Loader />}
       {q.isError && <Button title="Retry estimate" variant="secondary" size="sm" onPress={() => void q.refetch()} />}
@@ -111,13 +149,27 @@ export function FairRentTool() {
         <Card style={{ padding: 16, gap: 6 }}>
           {e.enough ? (
             <>
-              <Txt v="caption" color="muted">Median asking rent</Txt>
-              <Txt v="h1" color="brand">{formatINR(e.median)}</Txt>
+              <Txt v="caption" color="muted">
+                Median asking rent
+              </Txt>
+              <Txt v="h1" color="brand">
+                {formatINR(e.median)}
+              </Txt>
               <Summary e={e} />
-              {e.requestedFurnishing && <Txt v="small" color="muted">{e.furnishingApplied ? 'Same furnishing' : 'All furnishing types · Too few listings with the selected furnishing'}</Txt>}
-              {verdict && <Txt v="bodyStrong" color={verdict[1]}>{verdict[0]}</Txt>}
+              {e.requestedFurnishing && (
+                <Txt v="small" color="muted">
+                  {e.furnishingApplied ? 'Same furnishing' : 'All furnishing types · Too few listings with the selected furnishing'}
+                </Txt>
+              )}
+              {verdict && (
+                <Txt v="bodyStrong" color={verdict[1]}>
+                  {verdict[0]}
+                </Txt>
+              )}
             </>
-          ) : <Txt>Too few comparable listings ({e.samples}) for this estimate.</Txt>}
+          ) : (
+            <Txt>Too few comparable listings ({e.samples}) for this estimate.</Txt>
+          )}
         </Card>
       )}
     </View>

@@ -82,7 +82,12 @@ export function FairRentCard({
 /** /tools/fair-rent — pick locality + BHK (+ furnishing) and see the real rent range. */
 export function FairRentTool() {
   const on = useFlag('fair_rent');
-  const locs = useQuery({ queryKey: ['localities-all'], queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }), enabled: on, staleTime: 600_000 });
+  const locs = useQuery({
+    queryKey: ['localities-all'],
+    queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }),
+    enabled: on,
+    staleTime: 600_000,
+  });
   const [f, setF] = useState({ localityId: '', bedrooms: '2', furnishing: '', price: '' });
   const [asked, setAsked] = useState<typeof f | null>(null);
   const q = useQuery({
@@ -108,7 +113,7 @@ export function FairRentTool() {
         <div className="grid grid-cols-2 gap-3">
           <Field label="BHK">
             <Select value={f.bedrooms} onChange={(ev) => setF({ ...f, bedrooms: ev.target.value })}>
-            {Array.from({ length: 10 }, (_, index) => index + 1).map((b) => (
+              {Array.from({ length: 10 }, (_, index) => index + 1).map((b) => (
                 <option key={b} value={b}>
                   {b} BHK
                 </option>
@@ -156,10 +161,12 @@ export function FairRentTool() {
               <RangeBar e={e} price={Number(asked.price) || null} />
             </div>
             {e.verdict && <p className={cn('text-lg font-semibold', VERDICT[e.verdict].tone)}>{VERDICT[e.verdict].text}</p>}
-            <p className="text-xs text-muted">
-              {e.samples} published asking rents · पिछले 12 महीने
-            </p>
-            {e.requestedFurnishing && <p className="text-xs text-muted">{e.furnishingApplied ? 'Same furnishing' : 'All furnishing types · Too few listings with the selected furnishing'}</p>}
+            <p className="text-xs text-muted">{e.samples} published asking rents · पिछले 12 महीने</p>
+            {e.requestedFurnishing && (
+              <p className="text-xs text-muted">
+                {e.furnishingApplied ? 'Same furnishing' : 'All furnishing types · Too few listings with the selected furnishing'}
+              </p>
+            )}
             <Button variant="secondary" href={`/rent?localities=${locs.data?.find((l) => l.id === asked.localityId)?.slug ?? ''}&bedrooms=${asked.bedrooms}`}>
               ऐसे घर देखें →
             </Button>

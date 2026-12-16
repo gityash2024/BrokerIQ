@@ -132,15 +132,33 @@ const binary = (res: any, done: (error: Error | null, data: Buffer) => void) => 
     const to = '2026-12-31';
     const at = new Date('2026-12-13T08:00:00Z');
     const tenancy = await db.tenancy.create({
-      data: { organizationId: orgId, tenantName: 'Scoped rental customer', rent: 18000, startDate: at,
-        endDate: new Date('2027-11-30T00:00:00Z'), remindersSent: [], rentReminders: [] },
+      data: {
+        organizationId: orgId,
+        tenantName: 'Scoped rental customer',
+        rent: 18000,
+        startDate: at,
+        endDate: new Date('2027-11-30T00:00:00Z'),
+        remindersSent: [],
+        rentReminders: [],
+      },
     });
     await db.rentPayment.create({
-      data: { tenancyId: tenancy.id, organizationId: orgId, month: '2026-12', amount: 16789.35, paidOn: at,
-        receiptNo: 'RENT-100', token: orgId + '-export-test' },
+      data: {
+        tenancyId: tenancy.id,
+        organizationId: orgId,
+        month: '2026-12',
+        amount: 16789.35,
+        paidOn: at,
+        receiptNo: 'RENT-100',
+        token: orgId + '-export-test',
+      },
     });
-    await db.lead.create({ data: { organizationId: orgId, name: 'Scoped pipeline lead', phone: '9812344321', source: 'MANUAL', stage: 'INTERESTED', createdAt: at } });
-    await db.inventoryItem.create({ data: { organizationId: orgId, purpose: 'RENT', availability: 'AVAILABLE', verificationStatus: 'NEEDS_REVIEW', createdAt: at } });
+    await db.lead.create({
+      data: { organizationId: orgId, name: 'Scoped pipeline lead', phone: '9812344321', source: 'MANUAL', stage: 'INTERESTED', createdAt: at },
+    });
+    await db.inventoryItem.create({
+      data: { organizationId: orgId, purpose: 'RENT', availability: 'AVAILABLE', verificationStatus: 'NEEDS_REVIEW', createdAt: at },
+    });
     const types = ['leads', 'inventory', 'rentals'] as const;
     for (const type of types) {
       const csv = await http.get('/api/broker/reports/export.csv').query({ type, from, to, lang: 'hi' }).set(headers()).expect(200);
@@ -153,5 +171,4 @@ const binary = (res: any, done: (error: Error | null, data: Buffer) => void) => 
       expect(pdf.headers['content-disposition']).toContain(type + '.pdf');
     }
   });
-
 });

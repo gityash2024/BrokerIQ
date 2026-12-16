@@ -71,9 +71,12 @@ export class ShortlistService {
     });
     const opened = await this.prisma.shortlistShare.updateMany({ where: { id: s.id, token }, data: { opens: { increment: 1 } } });
     if (!opened.count) throw new NotFoundException('यह link बंद हो चुका है');
-    return { by: owner.name.trim().split(/\s+/)[0], listings: saved.map(({ listing }) => {
-      const { latitude: _latitude, longitude: _longitude, tokenReceivedAt: _token, ...publicCard } = listing;
-      return publicCard;
-    }) };
+    return {
+      by: owner.name.trim().split(/\s+/)[0],
+      listings: saved.map(({ listing }) => {
+        const { latitude: _latitude, longitude: _longitude, tokenReceivedAt: _token, ...publicCard } = listing;
+        return publicCard;
+      }),
+    };
   }
 }

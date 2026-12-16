@@ -16,11 +16,23 @@ import { FeaturesService } from '../../core/features/features.service';
 const BROKER_THREAD_DAYS = 7;
 const RESULTS = 5;
 const FIRM_INVITE = 'firm-whatsapp-property';
-const firmSelect = { id: true, whatsappBotEnabledAt: true, price: true, bedrooms: true, propertyType: true, furnishing: true, locality: { select: { name: true } } } satisfies Prisma.ListingSelect;
+const firmSelect = {
+  id: true,
+  whatsappBotEnabledAt: true,
+  price: true,
+  bedrooms: true,
+  propertyType: true,
+  furnishing: true,
+  locality: { select: { name: true } },
+} satisfies Prisma.ListingSelect;
 type FirmListing = Prisma.ListingGetPayload<{ select: typeof firmSelect }>;
 const firmScope = (organizationId?: string): Prisma.ListingWhereInput => ({
-  ...SHAREABLE_LISTING, purpose: 'RENT', publishedAt: { not: null }, ...(organizationId && { organizationId }),
-  organization: { status: 'ACTIVE' }, whatsappBotEnabledAt: { not: null },
+  ...SHAREABLE_LISTING,
+  purpose: 'RENT',
+  publishedAt: { not: null },
+  ...(organizationId && { organizationId }),
+  organization: { status: 'ACTIVE' },
+  whatsappBotEnabledAt: { not: null },
 });
 
 /**
@@ -42,9 +54,9 @@ export class WaBotService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.events.on('message.inbound', (e) => e.orgId
-      ? this.onFirmMessage(e.orgId, e.conversationId, e.messageId)
-      : this.onPlatformMessage(e.conversationId, e.messageId));
+    this.events.on('message.inbound', (e) =>
+      e.orgId ? this.onFirmMessage(e.orgId, e.conversationId, e.messageId) : this.onPlatformMessage(e.conversationId, e.messageId),
+    );
   }
 
   private web() {
@@ -184,18 +196,33 @@ export class WaBotService implements OnModuleInit {
 
   async firmListings(orgId: string, search: string, page: number) {
     const where: Prisma.ListingWhereInput = {
-      ...SHAREABLE_LISTING, organizationId: orgId, purpose: 'RENT', publishedAt: { not: null },
-      ...(search && { AND: [{ OR: [{ title: { contains: search, mode: 'insensitive' } }, { locality: { name: { contains: search, mode: 'insensitive' } } }] }] }),
+      ...SHAREABLE_LISTING,
+      organizationId: orgId,
+      purpose: 'RENT',
+      publishedAt: { not: null },
+      ...(search && {
+        AND: [{ OR: [{ title: { contains: search, mode: 'insensitive' } }, { locality: { name: { contains: search, mode: 'insensitive' } } }] }],
+      }),
     };
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.listing.findMany({ where, select: { ...firmSelect, title: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }], skip: (page - 1) * 25, take: 25 }),
+      this.prisma.listing.findMany({
+        where,
+        select: { ...firmSelect, title: true },
+        orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * 25,
+        take: 25,
+      }),
       this.prisma.listing.count({ where }),
     ]);
     return { items, total, page, pageSize: 25 };
   }
 
   async enableFirmListing(orgId: string, id: string, enabled: boolean) {
-    const match: Prisma.ListingWhereInput = { id, organizationId: orgId, ...(enabled ? { ...SHAREABLE_LISTING, purpose: 'RENT', publishedAt: { not: null } } : {}) };
+    const match: Prisma.ListingWhereInput = {
+      id,
+      organizationId: orgId,
+      ...(enabled ? { ...SHAREABLE_LISTING, purpose: 'RENT', publishedAt: { not: null } } : {}),
+    };
     const row = await this.prisma.listing.findFirst({ where: match, select: { whatsappBotEnabledAt: true } });
     if (!row) throw new NotFoundException('Published property not found');
     if (Boolean(row.whatsappBotEnabledAt) !== enabled) {
@@ -231,17 +258,29 @@ export class WaBotService implements OnModuleInit {
   }
 
   private async recentFirmReply(id: string, db: Prisma.TransactionClient) {
-    return Boolean(await db.message.findFirst({
-      where: { conversationId: id, direction: 'OUTBOUND', senderUserId: { not: null }, createdAt: { gt: new Date(Date.now() - BROKER_THREAD_DAYS * 86400_000) } },
-      select: { id: true },
-    }));
+    return Boolean(
+      await db.message.findFirst({
+        where: {
+          conversationId: id,
+          direction: 'OUTBOUND',
+          senderUserId: { not: null },
+          createdAt: { gt: new Date(Date.now() - BROKER_THREAD_DAYS * 86400_000) },
+        },
+        select: { id: true },
+      }),
+    );
   }
 
   async onFirmMessage(orgId: string, id: string, messageId?: string) {
     const conv = await this.prisma.conversation.findFirst({
       where: { id, organizationId: orgId, organization: { status: 'ACTIVE' }, channel: 'WHATSAPP', blockedAt: null },
-      select: { id: true, contactPhone: true, contactName: true, leadId: true,
-        messages: { where: { id: messageId, direction: 'INBOUND', type: 'TEXT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { body: true } } },
+      select: {
+        id: true,
+        contactPhone: true,
+        contactName: true,
+        leadId: true,
+        messages: { where: { id: messageId, direction: 'INBOUND', type: 'TEXT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { body: true } },
+      },
     });
     const message = conv?.messages[0]?.body?.trim().replace(/[.!]+$/, '');
     if (!conv?.contactPhone || !message) return null;
@@ -254,9 +293,12 @@ export class WaBotService implements OnModuleInit {
     const reply = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'firm-wa-search:' + id}))`;
       const state = await tx.firmWhatsAppSearch.findUnique({ where: { conversationId: id } });
-      const update = (data: Partial<Prisma.FirmWhatsAppSearchUncheckedCreateWithoutConversationInput>) => tx.firmWhatsAppSearch.upsert({
-        where: { conversationId: id }, create: { filters: {}, ...data, conversationId: id }, update: data,
-      });
+      const update = (data: Partial<Prisma.FirmWhatsAppSearchUncheckedCreateWithoutConversationInput>) =>
+        tx.firmWhatsAppSearch.upsert({
+          where: { conversationId: id },
+          create: { filters: {}, ...data, conversationId: id },
+          update: data,
+        });
       if (q.command === 'stop') {
         await update({ alerts: false, stoppedAt: new Date() });
         return null; // Firm inbox already acknowledges STOP for the lead.
@@ -280,7 +322,7 @@ export class WaBotService implements OnModuleInit {
       }
       if (word === 'shortlist' || action) {
         const chosen = action ? state?.shownIds[Number(action[2]) - 1] : null;
-        const ids = action ? (chosen ? [chosen] : []) : state?.shortlistedIds ?? [];
+        const ids = action ? (chosen ? [chosen] : []) : (state?.shortlistedIds ?? []);
         const rows = await tx.listing.findMany({ where: { ...firmScope(orgId), id: { in: ids } }, select: firmSelect });
         if (action) {
           if (!rows[0]) return 'यह property अब उपलब्ध नहीं है।';
@@ -289,7 +331,7 @@ export class WaBotService implements OnModuleInit {
           return 'Property shortlist में जोड़ दी।';
         }
         const byId = new Map(rows.map((row) => [row.id, row]));
-        const ordered = ids.flatMap((key) => byId.has(key) ? [byId.get(key)!] : []);
+        const ordered = ids.flatMap((key) => (byId.has(key) ? [byId.get(key)!] : []));
         return ordered.length ? ordered.map((item, index) => this.firmResult(item, index + 1)).join('\n') : 'आपकी shortlist खाली है।';
       }
       const more = q.command === 'more';
@@ -302,17 +344,40 @@ export class WaBotService implements OnModuleInit {
       const page = more ? state!.page + 1 : 1;
       const input = listingSearchSchema.parse({ ...(filters as Record<string, unknown>), page, pageSize: RESULTS });
       const where = { AND: [firmScope(orgId), this.listings.buildWhere(input)] };
-      const items = await tx.listing.findMany({ where, select: firmSelect, orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }], skip: (page - 1) * RESULTS, take: RESULTS + 1 });
+      const items = await tx.listing.findMany({
+        where,
+        select: firmSelect,
+        orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * RESULTS,
+        take: RESULTS + 1,
+      });
       if (!items.length && more) return 'और results नहीं हैं।';
       const shown = items.slice(0, RESULTS);
       await update({ filters: filters as Prisma.InputJsonValue, label, page, shownIds: shown.map((item) => item.id) });
       if (!shown.length) return 'इस firm की matching property अभी उपलब्ध नहीं है।';
-      return [label, ...shown.map((item, index) => this.firmResult(item, index + 1)),
-        items.length > RESULTS ? 'और results के लिए "more" भेजें।' : '', '"save 1" · "visit 1" · "alert"'].filter(Boolean).join('\n');
+      return [
+        label,
+        ...shown.map((item, index) => this.firmResult(item, index + 1)),
+        items.length > RESULTS ? 'और results के लिए "more" भेजें।' : '',
+        '"save 1" · "visit 1" · "alert"',
+      ]
+        .filter(Boolean)
+        .join('\n');
     });
-    if (reply) await this.wa.send(orgId, conv.contactPhone, { type: 'text', text: reply }, {
-      ownNumberOnly: true, leadId: conv.leadId, contactName: conv.contactName, meta: { firmSearch: true },
-    }).catch((error) => this.logger.warn(`Firm search response: ${(error as Error).message}`));
+    if (reply)
+      await this.wa
+        .send(
+          orgId,
+          conv.contactPhone,
+          { type: 'text', text: reply },
+          {
+            ownNumberOnly: true,
+            leadId: conv.leadId,
+            contactName: conv.contactName,
+            meta: { firmSearch: true },
+          },
+        )
+        .catch((error) => this.logger.warn(`Firm search response: ${(error as Error).message}`));
     return reply;
   }
 
@@ -412,9 +477,16 @@ ${lines.join('\n\n')}${more}
   async sendFirmAlerts(now = new Date()) {
     const sessions = await this.prisma.firmWhatsAppSearch.findMany({
       where: {
-        alerts: true, stoppedAt: null, handoffAt: null, lastAlertAt: { not: null },
-        conversation: { organization: { status: 'ACTIVE' }, channel: 'WHATSAPP', blockedAt: null,
-          lastInboundAt: { gt: new Date(now.getTime() - 23 * 3600_000), lte: now } },
+        alerts: true,
+        stoppedAt: null,
+        handoffAt: null,
+        lastAlertAt: { not: null },
+        conversation: {
+          organization: { status: 'ACTIVE' },
+          channel: 'WHATSAPP',
+          blockedAt: null,
+          lastInboundAt: { gt: new Date(now.getTime() - 23 * 3600_000), lte: now },
+        },
       },
       orderBy: [{ lastAlertAt: 'asc' }, { conversationId: 'asc' }],
       include: { conversation: { select: { organizationId: true, leadId: true, contactPhone: true } } },
@@ -422,27 +494,37 @@ ${lines.join('\n\n')}${more}
     });
     for (const state of sessions) {
       const { organizationId, leadId, contactPhone } = state.conversation;
-      if (!organizationId || !contactPhone || !state.lastAlertAt || await this.recentFirmReply(state.conversationId, this.prisma)) continue;
+      if (!organizationId || !contactPhone || !state.lastAlertAt || (await this.recentFirmReply(state.conversationId, this.prisma))) continue;
       const filters = listingSearchSchema.safeParse(state.filters);
       if (!filters.success) continue;
       const items = await this.prisma.listing.findMany({
         where: { AND: [firmScope(organizationId), this.listings.buildWhere(filters.data)], whatsappBotEnabledAt: { gt: state.lastAlertAt, lte: now } },
-        orderBy: [{ whatsappBotEnabledAt: 'desc' }, { id: 'asc' }], take: RESULTS, select: firmSelect,
+        orderBy: [{ whatsappBotEnabledAt: 'desc' }, { id: 'asc' }],
+        take: RESULTS,
+        select: firmSelect,
       });
       const claimed = await this.prisma.firmWhatsAppSearch.updateMany({
         where: { conversationId: state.conversationId, alerts: true, stoppedAt: null, handoffAt: null, updatedAt: state.updatedAt },
         data: { lastAlertAt: now, ...(items.length > 0 && { shownIds: items.map((item) => item.id) }) },
       });
       if (!claimed.count || !items.length) continue;
-      await this.wa.send(organizationId, contactPhone, {
-        type: 'text', text: ['Firm की नई matching properties', ...items.map((item, index) => this.firmResult(item, index + 1)), '"visit 1" · "save 1" · STOP'].join('\n'),
-      }, { ownNumberOnly: true, leadId, meta: { firmSearch: true, alert: true } }).catch(async (error) => {
-        await this.prisma.firmWhatsAppSearch.updateMany({
-          where: { conversationId: state.conversationId, lastAlertAt: now, alerts: true, stoppedAt: null },
-          data: { lastAlertAt: state.lastAlertAt },
+      await this.wa
+        .send(
+          organizationId,
+          contactPhone,
+          {
+            type: 'text',
+            text: ['Firm की नई matching properties', ...items.map((item, index) => this.firmResult(item, index + 1)), '"visit 1" · "save 1" · STOP'].join('\n'),
+          },
+          { ownNumberOnly: true, leadId, meta: { firmSearch: true, alert: true } },
+        )
+        .catch(async (error) => {
+          await this.prisma.firmWhatsAppSearch.updateMany({
+            where: { conversationId: state.conversationId, lastAlertAt: now, alerts: true, stoppedAt: null },
+            data: { lastAlertAt: state.lastAlertAt },
+          });
+          this.logger.warn(`Firm search alert: ${(error as Error).message}`);
         });
-        this.logger.warn(`Firm search alert: ${(error as Error).message}`);
-      });
     }
   }
 

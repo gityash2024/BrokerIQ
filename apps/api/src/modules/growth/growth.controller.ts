@@ -306,13 +306,21 @@ export class GrowthController {
     if (p.f === 'pdf') {
       const kind = isOperationalReport(p.k) ? p.k : undefined;
       const pdf = kind ? await this.reports.pdf(p.o, p.from, p.to, p.lang, kind, user) : await this.reports.pdf(p.o, p.from, p.to, p.lang);
-      await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'pdf', ...(kind ? { kind } : {}), from: p.from, to: p.to, lang: p.lang ?? 'en' });
+      await this.audit.log(user, 'report.export', 'Organization', p.o, {
+        format: 'pdf',
+        ...(kind ? { kind } : {}),
+        from: p.from,
+        to: p.to,
+        lang: p.lang ?? 'en',
+      });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${kind ?? 'business-report'}.pdf"`);
       return res.send(pdf);
     }
     const kind = REPORT_KINDS.find((k) => k === p.k) ?? 'deals';
-    const out = isOperationalReport(kind) ? await this.reports.csv(p.o, kind, p.from, p.to, p.lang, user) : await this.reports.csv(p.o, kind, p.from, p.to, p.lang);
+    const out = isOperationalReport(kind)
+      ? await this.reports.csv(p.o, kind, p.from, p.to, p.lang, user)
+      : await this.reports.csv(p.o, kind, p.from, p.to, p.lang);
     await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'csv', kind, from: p.from, to: p.to, lang: p.lang ?? 'en' });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${out.name}"`);

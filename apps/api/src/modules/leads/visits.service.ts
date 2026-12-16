@@ -374,10 +374,14 @@ export class VisitsService {
           feedback: body.feedback,
           rating: body.rating,
           ...(body.checkInLat != null && !visit.checkInAt ? { checkInAt: new Date(), checkInLat: body.checkInLat, checkInLng: body.checkInLng } : {}),
-          ...(changedDate ? {
-            reminderSentAt: null, tenantDayReminderAt: null, tenantHourReminderAt: null,
-            ...(visit.mode === 'VIDEO' ? { meetingUrl: videoRoomUrl(randomToken(12)) } : {}),
-          } : {}),
+          ...(changedDate
+            ? {
+                reminderSentAt: null,
+                tenantDayReminderAt: null,
+                tenantHourReminderAt: null,
+                ...(visit.mode === 'VIDEO' ? { meetingUrl: videoRoomUrl(randomToken(12)) } : {}),
+              }
+            : {}),
         },
         include,
       });

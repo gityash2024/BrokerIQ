@@ -2,7 +2,15 @@ import { Body, Controller, Get, Header, Param, Post, Put, Query, Res } from '@ne
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { invoicePaymentProofUploadSchema, rentOpeningSchema, rentProofAttachSchema, rentProofDraftSchema, rentProofReviewSchema, type RentProofDraft, type RentProofReview } from '@brokeriq/shared';
+import {
+  invoicePaymentProofUploadSchema,
+  rentOpeningSchema,
+  rentProofAttachSchema,
+  rentProofDraftSchema,
+  rentProofReviewSchema,
+  type RentProofDraft,
+  type RentProofReview,
+} from '@brokeriq/shared';
 import { CurrentUser, Feature, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { renderKyc } from '../../core/media/kyc-render';
@@ -30,15 +38,23 @@ export class RentProofsController {
   @Roles('USER')
   @Post('me/rent/:leaseId/proofs/:id/upload')
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  upload(@CurrentUser() user: RequestUser, @Param('leaseId') lease: string, @Param('id') id: string,
-    @Body(new ZodPipe(invoicePaymentProofUploadSchema)) body: z.infer<typeof invoicePaymentProofUploadSchema>) {
+  upload(
+    @CurrentUser() user: RequestUser,
+    @Param('leaseId') lease: string,
+    @Param('id') id: string,
+    @Body(new ZodPipe(invoicePaymentProofUploadSchema)) body: z.infer<typeof invoicePaymentProofUploadSchema>,
+  ) {
     return this.proofs.upload(user, lease, id, body.contentType);
   }
 
   @Roles('USER')
   @Put('me/rent/:leaseId/proofs/:id')
-  attach(@CurrentUser() user: RequestUser, @Param('leaseId') lease: string, @Param('id') id: string,
-    @Body(new ZodPipe(rentProofAttachSchema)) body: z.infer<typeof rentProofAttachSchema>) {
+  attach(
+    @CurrentUser() user: RequestUser,
+    @Param('leaseId') lease: string,
+    @Param('id') id: string,
+    @Body(new ZodPipe(rentProofAttachSchema)) body: z.infer<typeof rentProofAttachSchema>,
+  ) {
     return this.proofs.attach(user, lease, id, body.proofMediaId);
   }
 
@@ -57,8 +73,13 @@ export class RentProofsController {
 
   @Roles('BROKER_ADMIN', 'PROPERTY_OWNER')
   @Get(['owner/leases/:leaseId/rent/proofs/:id', 'broker/tenancies/:leaseId/rent/proofs/:id'])
-  async proof(@CurrentUser() user: RequestUser, @Param('leaseId') lease: string, @Param('id') id: string,
-    @Query('page') page: string | undefined, @Res() res: Response) {
+  async proof(
+    @CurrentUser() user: RequestUser,
+    @Param('leaseId') lease: string,
+    @Param('id') id: string,
+    @Query('page') page: string | undefined,
+    @Res() res: Response,
+  ) {
     const file = await this.proofs.proof(user, lease, id);
     res.setHeader('Cache-Control', 'private, no-store');
     return res.json(await renderKyc(file, page));
@@ -66,8 +87,12 @@ export class RentProofsController {
 
   @Roles('BROKER_ADMIN', 'PROPERTY_OWNER')
   @Post(['owner/leases/:leaseId/rent/proofs/:id/review', 'broker/tenancies/:leaseId/rent/proofs/:id/review'])
-  review(@CurrentUser() user: RequestUser, @Param('leaseId') lease: string, @Param('id') id: string,
-    @Body(new ZodPipe(rentProofReviewSchema)) body: RentProofReview) {
+  review(
+    @CurrentUser() user: RequestUser,
+    @Param('leaseId') lease: string,
+    @Param('id') id: string,
+    @Body(new ZodPipe(rentProofReviewSchema)) body: RentProofReview,
+  ) {
     return this.proofs.review(user, lease, id, body);
   }
 }

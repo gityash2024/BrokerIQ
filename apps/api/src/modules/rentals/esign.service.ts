@@ -82,8 +82,7 @@ export class EsignService implements OnModuleInit {
       const agreement = await tx.rentAgreement.findUniqueOrThrow({ where: { id: base.id }, include: { signatures: true } });
       if (agreement.signStatus === 'SIGNED') throw new BadRequestException('यह agreement पहले ही sign हो चुका है');
       const digital = await tx.agreementDigitalSigning.findUnique({ where: { agreementId }, select: { status: true } });
-      if (digital && ['STARTING', 'SENT'].includes(digital.status))
-        throw new ConflictException('This version already has a digital-signature request.');
+      if (digital && ['STARTING', 'SENT'].includes(digital.status)) throw new ConflictException('This version already has a digital-signature request.');
       if ((await this.community.latestAgreement(tx, agreement)).id !== agreementId) {
         throw new ConflictException('Send the latest version for confirmation');
       }
@@ -96,8 +95,10 @@ export class EsignService implements OnModuleInit {
         if (!party.phone) throw new BadRequestException(`${party.name} का email डालें (agreement में phone भी नहीं है)`);
         if (!agreement.organizationId) throw new BadRequestException(`${party.name} का email डालें — WhatsApp से भेजने के लिए firm account चाहिए`);
       }
-      if ((parties[0].email && parties[0].email === parties[1].email) ||
-          (!parties[0].email && !parties[1].email && samePhone(parties[0].phone, parties[1].phone))) {
+      if (
+        (parties[0].email && parties[0].email === parties[1].email) ||
+        (!parties[0].email && !parties[1].email && samePhone(parties[0].phone, parties[1].phone))
+      ) {
         throw new BadRequestException('Landlord और tenant के लिए अलग OTP contact चुनें');
       }
       const artifact = await tx.rentAgreementPdf.findUnique({ where: { agreementId } });
@@ -256,8 +257,13 @@ export class EsignService implements OnModuleInit {
       if (!base) return null;
       await this.community.lockAgreement(tx, base);
       const current = await tx.agreementSignature.findFirst({
-        where: { id: s.id, token: s.token, signedAt: null, agreement: { signStatus: 'SIGNING' },
-          OR: [{ inviteExpiresAt: null }, { inviteExpiresAt: { gt: new Date() } }] },
+        where: {
+          id: s.id,
+          token: s.token,
+          signedAt: null,
+          agreement: { signStatus: 'SIGNING' },
+          OR: [{ inviteExpiresAt: null }, { inviteExpiresAt: { gt: new Date() } }],
+        },
       });
       if (!current) return null;
       const { otp, state } = issueOtp(`sign:${s.id}`);

@@ -13,7 +13,10 @@ const selection = z.object({ enabled: z.boolean() });
 @Controller()
 @Feature('whatsapp_bot')
 export class WaBotController {
-  constructor(private readonly bot: WaBotService, private readonly audit: AuditService) {}
+  constructor(
+    private readonly bot: WaBotService,
+    private readonly audit: AuditService,
+  ) {}
 
   private admin(user: RequestUser) {
     if (user.role !== 'BROKER_ADMIN' || user.rolePermissions || user.delegatedActor) throw new ForbiddenException('Broker Admin access required');

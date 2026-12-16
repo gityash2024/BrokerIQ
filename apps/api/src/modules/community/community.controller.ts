@@ -278,7 +278,11 @@ export class CommunityController {
   @Roles('SUPER_ADMIN', 'MODERATOR')
   @Get('admin/service-requests/vendors')
   staffServiceVendors() {
-    return this.prisma.servicePartner.findMany({ where: { isActive: true }, orderBy: { name: 'asc' }, select: { id: true, name: true, category: true, visibility: true } });
+    return this.prisma.servicePartner.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, category: true, visibility: true },
+    });
   }
 
   @Roles('SUPER_ADMIN', 'MODERATOR')

@@ -48,7 +48,10 @@ const exports = [
   { key: 'agents', label: 'Agents CSV', format: 'csv', type: 'agents' },
   ...(Object.keys(REPORT_OPERATIONAL_EXPORTS) as OperationalReportKind[]).flatMap((type) =>
     (['csv', 'pdf'] as const).map((format) => ({
-      key: type + '-' + format, format, type, label: REPORT_OPERATIONAL_EXPORTS[type].label + ' ' + format.toUpperCase(),
+      key: type + '-' + format,
+      format,
+      type,
+      label: REPORT_OPERATIONAL_EXPORTS[type].label + ' ' + format.toUpperCase(),
       permission: REPORT_OPERATIONAL_EXPORTS[type].permission,
     })),
   ),
@@ -95,7 +98,9 @@ export default function ReportsPage() {
   });
   const canExport = !!user && hasDelegatedAccess(user, 'reports', 'view', 'export');
   const canDetails = !!user && ['deals', 'leads', 'inventory'].every((module) => hasDelegatedAccess(user, module, 'view'));
-  const availableExports = exports.filter((item) => 'permission' in item ? hasDelegatedAccess(user, item.permission, 'view') : canDetails || ['gst', 'agents'].includes(item.key));
+  const availableExports = exports.filter((item) =>
+    'permission' in item ? hasDelegatedAccess(user, item.permission, 'view') : canDetails || ['gst', 'agents'].includes(item.key),
+  );
   const selectedExport = availableExports.some((x) => x.key === exportKind) ? exportKind : (availableExports[0]?.key ?? 'gst');
   const { sortColumn, sortDirection, handleSort } = useSortableTable<keyof Monthly>();
   const sortedMonths = useMemo(() => {

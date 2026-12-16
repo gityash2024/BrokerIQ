@@ -36,12 +36,18 @@ export type RentAgreementRecord = Omit<RentAgreementInput, 'startDate'> & {
 
 export function agreementDigitalLabel(record: RentAgreementRecord) {
   switch (record.digitalSigning?.status) {
-    case 'STARTING': return 'Checking digital request';
-    case 'SENT': return 'Awaiting digital signatures';
-    case 'COMPLETED': return record.digitalSigning.mode === 'sandbox' ? 'Sandbox signatures verified' : 'Digital signatures verified';
-    case 'RECALLED': return 'Digital invitations closed';
-    case 'DECLINED': return 'Digital signing declined';
-    default: return null;
+    case 'STARTING':
+      return 'Checking digital request';
+    case 'SENT':
+      return 'Awaiting digital signatures';
+    case 'COMPLETED':
+      return record.digitalSigning.mode === 'sandbox' ? 'Sandbox signatures verified' : 'Digital signatures verified';
+    case 'RECALLED':
+      return 'Digital invitations closed';
+    case 'DECLINED':
+      return 'Digital signing declined';
+    default:
+      return null;
   }
 }
 
@@ -58,10 +64,14 @@ export function agreementPartyLabel(party: AgreementPartyStatus) {
   if (party.signedAt) return 'confirmed';
   if (party.inviteExpiresAt && Date.parse(party.inviteExpiresAt) <= Date.now()) return 'link expired';
   switch (party.invitationStatus) {
-    case 'FAILED': return 'delivery failed';
-    case 'MANUAL': return 'send manually';
-    case 'SENT': return 'invited';
-    default: return 'pending';
+    case 'FAILED':
+      return 'delivery failed';
+    case 'MANUAL':
+      return 'send manually';
+    case 'SENT':
+      return 'invited';
+    default:
+      return 'pending';
   }
 }
 

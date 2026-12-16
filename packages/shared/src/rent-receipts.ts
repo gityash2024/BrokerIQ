@@ -3,11 +3,14 @@ import { rentPaymentSchema } from './schemas';
 
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 export const rentOpeningSchema = z.object({ trackingMonth: month, openingPaise: z.number().int().min(0).max(1_000_000_000) }).strict();
-export const rentProofDraftSchema = rentPaymentSchema.omit({ amount: true }).extend({
-  amountPaise: z.number().int().positive().max(1_000_000_000),
-  clientKey: z.string().trim().min(8).max(100),
-  paidOn: z.string().date(),
-}).strict();
+export const rentProofDraftSchema = rentPaymentSchema
+  .omit({ amount: true })
+  .extend({
+    amountPaise: z.number().int().positive().max(1_000_000_000),
+    clientKey: z.string().trim().min(8).max(100),
+    paidOn: z.string().date(),
+  })
+  .strict();
 export const rentProofAttachSchema = z.object({ proofMediaId: z.string().max(180) }).strict();
 export const rentProofReviewSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('verify'), note: z.string().trim().max(500).optional() }).strict(),

@@ -10,7 +10,9 @@ export default function ComparePage() {
     <PageShell>
       <div className="container-x py-10">
         <h1 className="mb-6 font-display text-3xl font-semibold">Compare homes</h1>
-        <Suspense><CompareView /></Suspense>
+        <Suspense>
+          <CompareView />
+        </Suspense>
       </div>
     </PageShell>
   );

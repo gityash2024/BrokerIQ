@@ -740,32 +740,71 @@ function OwnerReportActions({ owner, scope }: { owner: Owner; scope: string }) {
     queryFn: () => api<{ url: string | null; expiresAt: string | null; weeklyReport: boolean }>(path + '/report-link', { ownerContext: context }),
   });
   const [days, setDays] = useState(7);
-  const create = useApiMutation(() => api(path + '/report-link', { method: 'POST', body: { expiresInDays: days }, ownerContext: context }),
-    { success: 'Report link created', invalidate: [key] });
-  const revoke = useApiMutation(() => api(path + '/report-link', { method: 'DELETE', ownerContext: context }), { success: 'Report link revoked', invalidate: [key] });
-  const weekly = useApiMutation((on: boolean) => api(path + '/weekly-report', { method: 'PUT', body: { on }, ownerContext: context }),
-    { success: 'Weekly email setting updated', invalidate: [key] });
+  const create = useApiMutation(() => api(path + '/report-link', { method: 'POST', body: { expiresInDays: days }, ownerContext: context }), {
+    success: 'Report link created',
+    invalidate: [key],
+  });
+  const revoke = useApiMutation(() => api(path + '/report-link', { method: 'DELETE', ownerContext: context }), {
+    success: 'Report link revoked',
+    invalidate: [key],
+  });
+  const weekly = useApiMutation((on: boolean) => api(path + '/weekly-report', { method: 'PUT', body: { on }, ownerContext: context }), {
+    success: 'Weekly email setting updated',
+    invalidate: [key],
+  });
   if (report.isError) return <ErrorView error={report.error} onRetry={() => report.refetch()} />;
   if (report.isPending) return <Loader />;
   const { url, expiresAt, weeklyReport } = report.data;
   return (
     <Section title="Owner report">
-      {url && expiresAt && <Txt v="small" color="muted">Expires {asDate(expiresAt)}</Txt>}
+      {url && expiresAt && (
+        <Txt v="small" color="muted">
+          Expires {asDate(expiresAt)}
+        </Txt>
+      )}
       <Row wrap gap={6}>
-        {[1, 7, 14, 30].map((option) => <Chip key={option} label={option + (option === 1 ? ' day' : ' days')} active={days === option} onPress={() => setDays(option)} />)}
+        {[1, 7, 14, 30].map((option) => (
+          <Chip key={option} label={option + (option === 1 ? ' day' : ' days')} active={days === option} onPress={() => setDays(option)} />
+        ))}
       </Row>
       <Row wrap gap={6}>
-        <Button size="sm" variant="secondary" title={url ? 'Replace report link' : 'Create report link'} loading={create.isPending} onPress={() => create.mutate(undefined)} />
-        {!!url && !!owner.phone && <Button size="sm" variant="whatsapp" title="Send to owner" onPress={() =>
-          void openExternal(whatsappLink(owner.phone, 'Your BrokerIQ property report: ' + url), context)} />}
+        <Button
+          size="sm"
+          variant="secondary"
+          title={url ? 'Replace report link' : 'Create report link'}
+          loading={create.isPending}
+          onPress={() => create.mutate(undefined)}
+        />
+        {!!url && !!owner.phone && (
+          <Button
+            size="sm"
+            variant="whatsapp"
+            title="Send to owner"
+            onPress={() => void openExternal(whatsappLink(owner.phone, 'Your BrokerIQ property report: ' + url), context)}
+          />
+        )}
         {!!url && <Button size="sm" variant="ghost" title="Revoke link" loading={revoke.isPending} onPress={() => revoke.mutate(undefined)} />}
       </Row>
       {!!owner.email || weeklyReport ? (
-        <Button size="sm" variant="secondary" title={weeklyReport ? 'Disable weekly email' : 'Enable weekly email'} loading={weekly.isPending}
-          onPress={() => weeklyReport ? weekly.mutate(false) : Alert.alert('Enable weekly email?', 'Enable this when the owner has agreed to receive the property report by email.', [
-            { text: 'Cancel', style: 'cancel' }, { text: 'Enable', onPress: () => weekly.mutate(true) },
-          ])} />
-      ) : <Txt v="caption" color="muted">Add the owner's email to enable weekly reports.</Txt>}
+        <Button
+          size="sm"
+          variant="secondary"
+          title={weeklyReport ? 'Disable weekly email' : 'Enable weekly email'}
+          loading={weekly.isPending}
+          onPress={() =>
+            weeklyReport
+              ? weekly.mutate(false)
+              : Alert.alert('Enable weekly email?', 'Enable this when the owner has agreed to receive the property report by email.', [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Enable', onPress: () => weekly.mutate(true) },
+                ])
+          }
+        />
+      ) : (
+        <Txt v="caption" color="muted">
+          Add the owner's email to enable weekly reports.
+        </Txt>
+      )}
     </Section>
   );
 }

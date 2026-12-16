@@ -1,9 +1,34 @@
-import { Body, Controller, Delete, Get, Header, ForbiddenException, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Header,
+  ForbiddenException,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { FURNISHINGS, inspectionSchema, otpSchema, ownerPaymentSchema, rentPaymentSchema, signStartSchema, tenancyRentSchema, type InspectionInput } from '@brokeriq/shared';
+import {
+  FURNISHINGS,
+  inspectionSchema,
+  otpSchema,
+  ownerPaymentSchema,
+  rentPaymentSchema,
+  signStartSchema,
+  tenancyRentSchema,
+  type InspectionInput,
+} from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
@@ -133,7 +158,12 @@ export class RentalsController {
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('broker/tenancies/:id/inspections/:inspectionId/revisions/:version')
   @Header('Cache-Control', 'private, no-store')
-  async inspectionRevision(@CurrentUser() user: RequestUser, @Param('id') id: string, @Param('inspectionId') inspectionId: string, @Param('version', ParseIntPipe) version: number) {
+  async inspectionRevision(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Param('inspectionId') inspectionId: string,
+    @Param('version', ParseIntPipe) version: number,
+  ) {
     await this.owners.authorizeTenancy(requireOrg(user), id, user);
     return this.inspections.revision(requireOrg(user), id, inspectionId, version);
   }
@@ -197,13 +227,18 @@ export class RentalsController {
 
   @Feature('agreement_esign')
   @Get('agreements/digital-signing/config')
-  digitalSignConfig(@CurrentUser() user: RequestUser) { return this.digital.available(user.id); }
+  digitalSignConfig(@CurrentUser() user: RequestUser) {
+    return this.digital.available(user.id);
+  }
 
   @Feature('agreement_esign')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('agreements/:id/digital-sign')
-  digitalSignStart(@CurrentUser() user: RequestUser, @Param('id') id: string,
-    @Body(new ZodPipe(digitalSignStartSchema)) body: z.infer<typeof digitalSignStartSchema>) {
+  digitalSignStart(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(digitalSignStartSchema)) body: z.infer<typeof digitalSignStartSchema>,
+  ) {
     return this.digital.start(this.community, user.id, id, body);
   }
 
@@ -263,7 +298,12 @@ export class RentalsController {
     if (!localityId || !Number.isInteger(b) || b < 1 || b > 10) throw new NotFoundException('Locality और BHK चुनें');
     const condition = z.enum(FURNISHINGS).safeParse(furnishing);
     const quoted = Number(price);
-    return this.fair.estimate({ localityId, bedrooms: b, furnishing: condition.success ? condition.data : null, price: Number.isFinite(quoted) && quoted > 0 ? quoted : null });
+    return this.fair.estimate({
+      localityId,
+      bedrooms: b,
+      furnishing: condition.success ? condition.data : null,
+      price: Number.isFinite(quoted) && quoted > 0 ? quoted : null,
+    });
   }
 
   // ------------------------------------------------------------------ compare & shared shortlist

@@ -93,7 +93,7 @@ export class EnquiriesService {
             ? 'Microsite QR contact form'
             : input.source === 'MICROSITE'
               ? 'Microsite contact form'
-                : (project?.name ?? 'Website enquiry'),
+              : (project?.name ?? 'Website enquiry'),
         listingId: listing?.id,
         message:
           [

@@ -63,58 +63,59 @@ export default function AgreementsScreen() {
         q.data.map((a) => {
           const digitalPending = a.digitalSigning?.status === 'STARTING' || a.digitalSigning?.status === 'SENT';
           return (
-          <Card key={a.id} style={{ padding: 14, gap: 4, marginTop: 10 }}>
-            <Txt v="bodyStrong">{`${a.landlordName} → ${a.tenantName}`}</Txt>
-            <Txt v="caption" color="muted" numberOfLines={1}>{`${a.propertyAddress} · ${formatINR(a.rent)}/month`}</Txt>
-            <Row wrap gap={6}>
-              <Badge label={'Version ' + a.version} color={c.brand} />
-              <Badge
-                label={
-                  agreementDigitalLabel(a) ?? (a.signStatus === 'SIGNED'
-                    ? 'Confirmed'
-                    : a.signStatus === 'SIGNING'
-                      ? 'Awaiting confirmation'
-                      : a.signStatus === 'SUPERSEDED'
-                        ? 'Invitations closed'
-                        : a.isLatest
-                          ? 'Draft'
-                          : 'Previous version')
-                }
-                color={a.signStatus === 'SIGNED' ? c.success : c.muted}
-              />
-            </Row>
-            {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
+            <Card key={a.id} style={{ padding: 14, gap: 4, marginTop: 10 }}>
+              <Txt v="bodyStrong">{`${a.landlordName} → ${a.tenantName}`}</Txt>
+              <Txt v="caption" color="muted" numberOfLines={1}>{`${a.propertyAddress} · ${formatINR(a.rent)}/month`}</Txt>
               <Row wrap gap={6}>
-                {(a.signatures ?? []).map((s) => (
-                  <Badge
-                    key={s.party}
-                    label={`${s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · ${agreementPartyLabel(s)}`}
-                    color={s.signedAt ? c.success : c.warning}
-                  />
-                ))}
-              </Row>
-            )}
-            <Row wrap>
-              <Button title="PDF खोलें" size="sm" variant="secondary" onPress={() => pdf(a.id)} />
-              {a.isLatest && (
-                <Button
-                  title="New version"
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => router.push({ pathname: '/agreements/new', params: { revise: a.id } })}
+                <Badge label={'Version ' + a.version} color={c.brand} />
+                <Badge
+                  label={
+                    agreementDigitalLabel(a) ??
+                    (a.signStatus === 'SIGNED'
+                      ? 'Confirmed'
+                      : a.signStatus === 'SIGNING'
+                        ? 'Awaiting confirmation'
+                        : a.signStatus === 'SUPERSEDED'
+                          ? 'Invitations closed'
+                          : a.isLatest
+                            ? 'Draft'
+                            : 'Previous version')
+                  }
+                  color={a.signStatus === 'SIGNED' ? c.success : c.muted}
                 />
+              </Row>
+              {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
+                <Row wrap gap={6}>
+                  {(a.signatures ?? []).map((s) => (
+                    <Badge
+                      key={s.party}
+                      label={`${s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · ${agreementPartyLabel(s)}`}
+                      color={s.signedAt ? c.success : c.warning}
+                    />
+                  ))}
+                </Row>
               )}
-              {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
-                <Button title={a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'} size="sm" onPress={() => setSign(a)} />
-              )}
-              {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
-                <Button title="Digital signature" size="sm" variant="secondary" onPress={() => setDigital(a)} />
-              )}
-              {esignOn && digitalPending && (
-                <Button title="Refresh signing status" size="sm" loading={refreshing === a.id} onPress={() => void refreshDigital(a.id)} />
-              )}
-            </Row>
-          </Card>
+              <Row wrap>
+                <Button title="PDF खोलें" size="sm" variant="secondary" onPress={() => pdf(a.id)} />
+                {a.isLatest && (
+                  <Button
+                    title="New version"
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => router.push({ pathname: '/agreements/new', params: { revise: a.id } })}
+                  />
+                )}
+                {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
+                  <Button title={a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'} size="sm" onPress={() => setSign(a)} />
+                )}
+                {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
+                  <Button title="Digital signature" size="sm" variant="secondary" onPress={() => setDigital(a)} />
+                )}
+                {esignOn && digitalPending && (
+                  <Button title="Refresh signing status" size="sm" loading={refreshing === a.id} onPress={() => void refreshDigital(a.id)} />
+                )}
+              </Row>
+            </Card>
           );
         })
       )}
@@ -145,13 +146,32 @@ function DigitalSignSheet({ agreement, onClose, onSent }: { agreement: RentAgree
   return (
     <Sheet open onClose={onClose} title="Digital signature">
       <View style={{ gap: 12 }}>
-        <Input label={`Landlord email · ${agreement.landlordName}`} autoCapitalize="none" keyboardType="email-address" value={landlordEmail} onChangeText={setLandlord} />
-        <Input label={`Tenant email · ${agreement.tenantName}`} autoCapitalize="none" keyboardType="email-address" value={tenantEmail} onChangeText={setTenant} />
+        <Input
+          label={`Landlord email · ${agreement.landlordName}`}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={landlordEmail}
+          onChangeText={setLandlord}
+        />
+        <Input
+          label={`Tenant email · ${agreement.tenantName}`}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={tenantEmail}
+          onChangeText={setTenant}
+        />
         <Row gap={12}>
           <Switch value={consentToSendAgreement} onValueChange={setConsent} accessibilityLabel="Allow agreement and signer emails to be sent to eMudhra" />
-          <View style={{ flex: 1 }}><Txt v="small">I have permission to send this agreement and the signer emails to eMudhra for digital signing.</Txt></View>
+          <View style={{ flex: 1 }}>
+            <Txt v="small">I have permission to send this agreement and the signer emails to eMudhra for digital signing.</Txt>
+          </View>
         </Row>
-        <Button title="Send for digital signing" loading={busy} disabled={!landlordEmail.trim() || !tenantEmail.trim() || !consentToSendAgreement} onPress={() => void send()} />
+        <Button
+          title="Send for digital signing"
+          loading={busy}
+          disabled={!landlordEmail.trim() || !tenantEmail.trim() || !consentToSendAgreement}
+          onPress={() => void send()}
+        />
       </View>
     </Sheet>
   );
@@ -176,7 +196,7 @@ function SignSheet({ agreement, onClose, onSent }: { agreement: RentAgreementRec
       onSent();
       setManual(r.manual ?? []);
       if (r.failed?.length) {
-        toast.error(`Invitation delivery failed: ${r.failed.map((side) => side === 'LANDLORD' ? 'Landlord' : 'Tenant').join(', ')}`);
+        toast.error(`Invitation delivery failed: ${r.failed.map((side) => (side === 'LANDLORD' ? 'Landlord' : 'Tenant')).join(', ')}`);
         return;
       }
       if (r.manual?.length) {

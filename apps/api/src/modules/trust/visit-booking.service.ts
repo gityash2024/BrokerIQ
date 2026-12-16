@@ -306,16 +306,18 @@ export class VisitBookingService {
       });
       const what = v.mode === 'VIDEO' ? 'video visit' : 'site visit';
       const title = hour ? `⏰ 1 घंटे में ${what}: ${v.listing?.title ?? ''}` : `📅 कल ${what}: ${when}`;
-      await this.notifications.notify(v.tenantUserId!, {
-        kind: 'VISIT_REMINDER',
-        title,
-        body: video ? `${when} · ${v.organization.name}` : `${v.address ?? ''} · ${v.organization.name}`,
-        link: video ? '/user/account/visits' : v.listing ? `/property/${v.listing.slug}` : '/account/visits',
-        ...(video ? { data: { visitId: v.id } } : {}),
-      }).catch(async (error) => {
-        if (video) await this.prisma.siteVisit.updateMany({ where: { id: v.id, scheduledAt: v.scheduledAt, [reminder]: now }, data: { [reminder]: null } });
-        throw error;
-      });
+      await this.notifications
+        .notify(v.tenantUserId!, {
+          kind: 'VISIT_REMINDER',
+          title,
+          body: video ? `${when} · ${v.organization.name}` : `${v.address ?? ''} · ${v.organization.name}`,
+          link: video ? '/user/account/visits' : v.listing ? `/property/${v.listing.slug}` : '/account/visits',
+          ...(video ? { data: { visitId: v.id } } : {}),
+        })
+        .catch(async (error) => {
+          if (video) await this.prisma.siteVisit.updateMany({ where: { id: v.id, scheduledAt: v.scheduledAt, [reminder]: now }, data: { [reminder]: null } });
+          throw error;
+        });
       const tpl = app.whatsappTemplates?.visitReminder;
       if (tpl && v.lead?.phone) {
         await this.wa

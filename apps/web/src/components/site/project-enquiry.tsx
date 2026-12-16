@@ -47,7 +47,9 @@ export function ProjectEnquiry({ projectId, name, brochureUrl }: { projectId: st
           <Input required placeholder="आपका नाम" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <Input required inputMode="tel" placeholder="Mobile number" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
           <Textarea rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={wantsVisit} onChange={(e) => setWantsVisit(e.target.checked)} /> Request a site visit</label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={wantsVisit} onChange={(e) => setWantsVisit(e.target.checked)} /> Request a site visit
+          </label>
           <Button type="submit" variant="accent" className="w-full" loading={loading}>
             {brochureUrl ? 'Download brochure' : 'Request callback'}
           </Button>

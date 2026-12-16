@@ -255,7 +255,10 @@ export class PublicService {
       !projectsOn
         ? Promise.resolve([])
         : this.prisma.project.findMany({
-            where: { ...publishedProjectScope, OR: [{ name: { contains: s, mode: 'insensitive' } }, { builder: { name: { contains: s, mode: 'insensitive' } } }] },
+            where: {
+              ...publishedProjectScope,
+              OR: [{ name: { contains: s, mode: 'insensitive' } }, { builder: { name: { contains: s, mode: 'insensitive' } } }],
+            },
             take: 6,
             select: { id: true, name: true, slug: true, builder: { select: { name: true } }, locality: { select: { name: true } } },
           }),

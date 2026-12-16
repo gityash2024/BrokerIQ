@@ -12,7 +12,15 @@ import { ApiErrorState } from '../ui/api-error';
 
 type Row = [string, (l: any) => React.ReactNode];
 const ROWS: Row[] = [
-  ['Price', (l) => <b>{formatINR(l.price)}{l.purpose === 'RENT' ? '/month' : ''}</b>],
+  [
+    'Price',
+    (l) => (
+      <b>
+        {formatINR(l.price)}
+        {l.purpose === 'RENT' ? '/month' : ''}
+      </b>
+    ),
+  ],
   ['Deposit', (l) => (l.securityDeposit ? formatINR(l.securityDeposit) : '—')],
   ['Maintenance', (l) => (l.maintenance ? formatINR(l.maintenance) : 'Included / —')],
   ['BHK / bath', (l) => `${l.bedrooms ?? '—'} BHK · ${l.bathrooms ?? '—'} bath`],

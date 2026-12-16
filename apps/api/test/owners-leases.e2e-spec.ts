@@ -357,52 +357,139 @@ describe('Owners & leases — preserved scope and lifecycle', () => {
     const tenant = await actor('payment-tenant', 'USER');
     const month = istDay().slice(0, 7);
     await db.inventoryItem.update({ where: { id: propertyId }, data: { ownerUserId } });
-    const lease = await db.tenancy.create({ data: { organizationId: orgId, inventoryId: propertyId, ownerId, tenantUserId: tenant.id,
-      tenantName: 'Payment tenant', rent: 48000, rentDueDay: 5, startDate: new Date(month + '-01T12:00:00+05:30'), endDate: new Date(Date.now() + 86400000 * 60) } });
+    const lease = await db.tenancy.create({
+      data: {
+        organizationId: orgId,
+        inventoryId: propertyId,
+        ownerId,
+        tenantUserId: tenant.id,
+        tenantName: 'Payment tenant',
+        rent: 48000,
+        rentDueDay: 5,
+        startDate: new Date(month + '-01T12:00:00+05:30'),
+        endDate: new Date(Date.now() + 86400000 * 60),
+      },
+    });
     const brokerPath = `${prefix}/tenancies/${lease.id}/rent`;
     const ownerPath = `/api/owner/leases/${lease.id}/rent`;
     const tenantPath = `/api/me/rent/${lease.id}`;
-    await http().put(brokerPath + '/opening').set(hdr(admin)).send({ trackingMonth: month, openingPaise: 100000 }).expect(200);
-    const bill = await http().post(`${prefix}/tenancies/${lease.id}/operations`).set(hdr(admin)).send({
-      clientMutationId: randomUUID(), details: { type: 'UTILITY', category: 'ELECTRICITY', period: month, title: 'Meter bill', amount: 1500 },
-    }).expect(201);
-    await http().patch(`${prefix}/tenancies/${lease.id}/operations/${bill.body.id}`).set(hdr(admin)).send({ expectedVersion: 1, status: 'APPROVED' }).expect(200);
+    await http()
+      .put(brokerPath + '/opening')
+      .set(hdr(admin))
+      .send({ trackingMonth: month, openingPaise: 100000 })
+      .expect(200);
+    const bill = await http()
+      .post(`${prefix}/tenancies/${lease.id}/operations`)
+      .set(hdr(admin))
+      .send({
+        clientMutationId: randomUUID(),
+        details: { type: 'UTILITY', category: 'ELECTRICITY', period: month, title: 'Meter bill', amount: 1500 },
+      })
+      .expect(201);
+    await http()
+      .patch(`${prefix}/tenancies/${lease.id}/operations/${bill.body.id}`)
+      .set(hdr(admin))
+      .send({ expectedVersion: 1, status: 'APPROVED' })
+      .expect(200);
     const postProof = async (amountPaise: number, reference: string, color: string) => {
       const body = { amountPaise, reference, mode: 'UPI', month, paidOn: istDay(), clientKey: randomUUID() };
       const target = tenantPath + '/proofs';
       const draft = await http().post(target).set(hdr(tenant.token)).send(body).expect(201);
       const again = await http().post(target).set(hdr(tenant.token)).send(body).expect(201);
       expect(again.body.id).toBe(draft.body.id);
-      const upload = await http().post(target + '/' + draft.body.id + '/upload').set(hdr(tenant.token)).send({ contentType: 'image/png' }).expect(201);
-      const bytes = await sharp({ create: { width: 24, height: 24, channels: 3, background: color } }).png().toBuffer();
+      const upload = await http()
+        .post(target + '/' + draft.body.id + '/upload')
+        .set(hdr(tenant.token))
+        .send({ contentType: 'image/png' })
+        .expect(201);
+      const bytes = await sharp({ create: { width: 24, height: 24, channels: 3, background: color } })
+        .png()
+        .toBuffer();
       await http().put(new URL(upload.body.uploadUrl).pathname).type('image/png').send(bytes).expect(200);
-      await http().get('/api/media/f/' + upload.body.proofMediaId).expect(404);
-      return { claim: await http().put(target + '/' + draft.body.id).set(hdr(tenant.token)).send({ proofMediaId: upload.body.proofMediaId }).expect(200), bytes };
+      await http()
+        .get('/api/media/f/' + upload.body.proofMediaId)
+        .expect(404);
+      return {
+        claim: await http()
+          .put(target + '/' + draft.body.id)
+          .set(hdr(tenant.token))
+          .send({ proofMediaId: upload.body.proofMediaId })
+          .expect(200),
+        bytes,
+      };
     };
     const first = await postProof(2000000, 'UTR-FIRST', '#369df0');
     const id = first.claim.body.id as string;
     expect(first.claim.body).toMatchObject({ status: 'PENDING', receiptUrl: null });
-    expect((await http().get(tenantPath + '/bills').set(hdr(tenant.token)).expect(200)).body.statement)
-      .toMatchObject({ outstandingPaise: 5050000, periods: [expect.objectContaining({ rentPaise: 4800000, utilitiesPaise: 150000, receivedPaise: 0 })] });
-    await http().get(ownerPath + '/proofs/' + id).set(hdr(anotherOwner)).expect(404);
-    await http().get(brokerPath + '/proofs/' + id).set(hdr(agent)).expect(403);
+    expect(
+      (
+        await http()
+          .get(tenantPath + '/bills')
+          .set(hdr(tenant.token))
+          .expect(200)
+      ).body.statement,
+    ).toMatchObject({ outstandingPaise: 5050000, periods: [expect.objectContaining({ rentPaise: 4800000, utilitiesPaise: 150000, receivedPaise: 0 })] });
+    await http()
+      .get(ownerPath + '/proofs/' + id)
+      .set(hdr(anotherOwner))
+      .expect(404);
+    await http()
+      .get(brokerPath + '/proofs/' + id)
+      .set(hdr(agent))
+      .expect(403);
     await db.user.update({ where: { id: ownerUserId }, data: { emailVerified: false } });
-    await http().post(ownerPath + '/proofs/' + id + '/review').set(hdr(owner)).send({ action: 'verify' }).expect(403);
+    await http()
+      .post(ownerPath + '/proofs/' + id + '/review')
+      .set(hdr(owner))
+      .send({ action: 'verify' })
+      .expect(403);
     await db.user.update({ where: { id: ownerUserId }, data: { emailVerified: true } });
-    const evidence = await http().get(ownerPath + '/proofs/' + id).set(hdr(owner)).expect('Cache-Control', 'private, no-store').expect(200);
+    const evidence = await http()
+      .get(ownerPath + '/proofs/' + id)
+      .set(hdr(owner))
+      .expect('Cache-Control', 'private, no-store')
+      .expect(200);
     expect(Buffer.from(evidence.body.data, 'base64')).toEqual(first.bytes);
-    const results = await Promise.all([[ownerPath, owner], [brokerPath, admin]].map(([path, token]) =>
-      http().post(path + '/proofs/' + id + '/review').set(hdr(token)).send({ action: 'verify' }).expect(201)));
+    const results = await Promise.all(
+      [
+        [ownerPath, owner],
+        [brokerPath, admin],
+      ].map(([path, token]) =>
+        http()
+          .post(path + '/proofs/' + id + '/review')
+          .set(hdr(token))
+          .send({ action: 'verify' })
+          .expect(201),
+      ),
+    );
     expect(results[0].body.receiptUrl).toBe(results[1].body.receiptUrl);
     expect(await db.rentPayment.count({ where: { claimId: id } })).toBe(1);
-    const statement = (await http().get(tenantPath + '/bills').set(hdr(tenant.token)).expect(200)).body.statement;
+    const statement = (
+      await http()
+        .get(tenantPath + '/bills')
+        .set(hdr(tenant.token))
+        .expect(200)
+    ).body.statement;
     expect(statement.outstandingPaise).toBe(3050000);
     expect(statement.periods[0].receivedPaise).toBe(2000000);
-    await http().get(new URL(results[0].body.receiptUrl).pathname).expect('Content-Type', /application\/pdf/).expect(200);
+    await http()
+      .get(new URL(results[0].body.receiptUrl).pathname)
+      .expect('Content-Type', /application\/pdf/)
+      .expect(200);
     const second = await postProof(1200000, 'UTR-SECOND', '#fa8321');
-    const rejected = await http().post(brokerPath + '/proofs/' + second.claim.body.id + '/review').set(hdr(admin))
-      .send({ action: 'reject', note: 'Payment could not be matched' }).expect(201);
+    const rejected = await http()
+      .post(brokerPath + '/proofs/' + second.claim.body.id + '/review')
+      .set(hdr(admin))
+      .send({ action: 'reject', note: 'Payment could not be matched' })
+      .expect(201);
     expect(rejected.body).toMatchObject({ status: 'REJECTED', receiptUrl: null });
-    expect((await http().get(tenantPath + '/bills').set(hdr(tenant.token)).expect(200)).body.statement.outstandingPaise).toBe(3050000);
+    expect(
+      (
+        await http()
+          .get(tenantPath + '/bills')
+          .set(hdr(tenant.token))
+          .expect(200)
+      ).body.statement.outstandingPaise,
+    ).toBe(3050000);
   });
 });

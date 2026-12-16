@@ -103,14 +103,24 @@ export class RentService {
       if (t.rentPayments.some((payment) => !payment.claimId)) throw new BadRequestException(`${monthName(input.month)} का किराया पहले से paid mark है`);
       if (t.rentPayments.length) {
         const bill = rentBills(t, t.rentPayments).periods.find((item) => item.month === input.month);
-        if (!bill || Math.round(input.amount * 100) > bill.outstandingPaise) throw new BadRequestException('Enter an amount within the outstanding bill balance');
+        if (!bill || Math.round(input.amount * 100) > bill.outstandingPaise)
+          throw new BadRequestException('Enter an amount within the outstanding bill balance');
       }
       const count = await tx.rentPayment.count({ where: { organizationId: orgId } });
-      const p = await tx.rentPayment.create({ data: {
-        tenancyId: id, organizationId: orgId, month: input.month, amount: input.amount,
-        paidOn: input.paidOn ? new Date(`${input.paidOn}T12:00:00+05:30`) : new Date(), mode: input.mode ?? 'UPI', reference: input.reference ?? null,
-        receiptNo: `RR-${input.month.replace('-', '')}-${String(count + 1).padStart(4, '0')}`, token: randomToken(18), createdById: userId,
-      } });
+      const p = await tx.rentPayment.create({
+        data: {
+          tenancyId: id,
+          organizationId: orgId,
+          month: input.month,
+          amount: input.amount,
+          paidOn: input.paidOn ? new Date(`${input.paidOn}T12:00:00+05:30`) : new Date(),
+          mode: input.mode ?? 'UPI',
+          reference: input.reference ?? null,
+          receiptNo: `RR-${input.month.replace('-', '')}-${String(count + 1).padStart(4, '0')}`,
+          token: randomToken(18),
+          createdById: userId,
+        },
+      });
       return { t, p };
     });
     const url = this.receiptUrl(p.token);
@@ -219,7 +229,9 @@ export class RentService {
         paidThisMonth: paid,
         upiLink: !paid && upiId ? upiRentLink(upiId, t.owner?.name ?? 'Owner', amountDue, month) : null,
         upiId,
-        payments: t.rentPayments.slice(0, 24).map((p) => ({ id: p.id, month: p.month, amount: p.amount, paidOn: p.paidOn, receiptUrl: this.receiptUrl(p.token) })),
+        payments: t.rentPayments
+          .slice(0, 24)
+          .map((p) => ({ id: p.id, month: p.month, amount: p.amount, paidOn: p.paidOn, receiptUrl: this.receiptUrl(p.token) })),
       };
     });
   }

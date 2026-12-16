@@ -727,16 +727,32 @@ describe('Growth features (e2e)', () => {
   });
 
   it('keeps owner reports scoped to the owner and ends access on expiry, rotation, or revocation', async () => {
-    const owner = await prisma.owner.create({ data: { organizationId: broker.orgId, name: 'Report owner', phone: '9811100084', email: email('report-owner') } });
+    const owner = await prisma.owner.create({
+      data: { organizationId: broker.orgId, name: 'Report owner', phone: '9811100084', email: email('report-owner') },
+    });
     const anotherOwner = await prisma.owner.create({ data: { organizationId: broker.orgId, name: 'Another owner', phone: '9811100085' } });
     const listing = await createAndApprove(broker.token, { price: 27500 });
     await prisma.listing.update({ where: { id: listing.id }, data: { ownerId: owner.id } });
-    const inventory = await prisma.inventoryItem.create({ data: { organizationId: broker.orgId, ownerRecordId: owner.id, purpose: 'RENT', availability: 'AVAILABLE', rent: 35000 } });
+    const inventory = await prisma.inventoryItem.create({
+      data: { organizationId: broker.orgId, ownerRecordId: owner.id, purpose: 'RENT', availability: 'AVAILABLE', rent: 35000 },
+    });
     const unrelated = await prisma.inventoryItem.create({ data: { organizationId: broker.orgId, ownerRecordId: anotherOwner.id, purpose: 'RENT' } });
-    await prisma.enquiry.create({ data: { listingId: listing.id, organizationId: broker.orgId, name: 'Test Renter', phone: '9811100086', email: email('private-enquiry') } });
+    await prisma.enquiry.create({
+      data: { listingId: listing.id, organizationId: broker.orgId, name: 'Test Renter', phone: '9811100086', email: email('private-enquiry') },
+    });
     await prisma.enquiry.create({ data: { listingId: listing.id, organizationId: referred.orgId, name: 'Other Firm', phone: '9811100087' } });
-    await prisma.tenancy.create({ data: { organizationId: broker.orgId, inventoryId: inventory.id, ownerId: owner.id,
-      tenantName: 'Private Renter', tenantPhone: '9811100088', rent: 35000, startDate: suiteStart, endDate: new Date(suiteStart.getTime() + 86_400_000) } });
+    await prisma.tenancy.create({
+      data: {
+        organizationId: broker.orgId,
+        inventoryId: inventory.id,
+        ownerId: owner.id,
+        tenantName: 'Private Renter',
+        tenantPhone: '9811100088',
+        rent: 35000,
+        startDate: suiteStart,
+        endDate: new Date(suiteStart.getTime() + 86_400_000),
+      },
+    });
 
     const route = `/api/broker/owners/${owner.id}/report-link`;
     const reportPath = (url: string) => `/api/public/owner-report/${new URL(url).pathname.split('/').at(-1)}`;
@@ -1116,14 +1132,24 @@ describe('Growth features (e2e)', () => {
     const customer = auth(tenant.token);
     const staff = auth(admin);
     const stranger = auth(broker.token);
-    const privatePartner = await http.post('/api/admin/services').set(staff)
-      .send({ category: 'PACKERS', name: `Managed Movers ${uniq}`, visibility: 'PRIVATE' }).expect(201);
-    expect((await http.get('/api/public/services?category=PACKERS').expect(200)).body.map((vendor: { id: string }) => vendor.id)).not.toContain(privatePartner.body.id);
+    const privatePartner = await http
+      .post('/api/admin/services')
+      .set(staff)
+      .send({ category: 'PACKERS', name: `Managed Movers ${uniq}`, visibility: 'PRIVATE' })
+      .expect(201);
+    expect((await http.get('/api/public/services?category=PACKERS').expect(200)).body.map((vendor: { id: string }) => vendor.id)).not.toContain(
+      privatePartner.body.id,
+    );
     await http.get('/api/admin/service-requests/vendors').set(stranger).expect(403);
-    expect((await http.get('/api/admin/service-requests/vendors').set(staff).expect(200)).body)
-      .toContainEqual(expect.objectContaining({ id: privatePartner.body.id, visibility: 'PRIVATE' }));
+    expect((await http.get('/api/admin/service-requests/vendors').set(staff).expect(200)).body).toContainEqual(
+      expect.objectContaining({ id: privatePartner.body.id, visibility: 'PRIVATE' }),
+    );
     const requestInput = { partnerId: p.body.id, name: 'Tenant', phone: '9811100077', clientKey: require('node:crypto').randomUUID() };
-    await http.post('/api/services/requests').set(customer).send({ ...requestInput, partnerId: privatePartner.body.id }).expect(404);
+    await http
+      .post('/api/services/requests')
+      .set(customer)
+      .send({ ...requestInput, partnerId: privatePartner.body.id })
+      .expect(404);
     const [created, repeated] = await Promise.all([
       http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
       http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
@@ -1145,9 +1171,16 @@ describe('Growth features (e2e)', () => {
     await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(201);
     const scheduled = await http.post(staffAction).set(staff).send({ action: 'schedule', slot }).expect(201);
     expect(scheduled.body).toMatchObject({ status: 'SCHEDULED', slot });
-    const changed = await http.post(staffAction).set(staff)
-      .send({ action: 'quote', partnerId: privatePartner.body.id, amountPaise: 143050, details: 'Packing, travel and stairs' }).expect(201);
-    expect(changed.body).toMatchObject({ status: 'QUOTED', slot: null, quote: { version: 2, acceptedAt: null, amountPaise: 143050, partnerId: privatePartner.body.id } });
+    const changed = await http
+      .post(staffAction)
+      .set(staff)
+      .send({ action: 'quote', partnerId: privatePartner.body.id, amountPaise: 143050, details: 'Packing, travel and stairs' })
+      .expect(201);
+    expect(changed.body).toMatchObject({
+      status: 'QUOTED',
+      slot: null,
+      quote: { version: 2, acceptedAt: null, amountPaise: 143050, partnerId: privatePartner.body.id },
+    });
     await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(409);
     await http.patch(`/api/admin/service-requests/${id}`).set(staff).send({ status: 'DONE' }).expect(409);
     await http.delete(`/api/admin/service-requests/${id}`).set(staff).expect(409);

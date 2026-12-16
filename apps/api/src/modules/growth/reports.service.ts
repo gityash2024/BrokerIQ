@@ -167,50 +167,68 @@ export class ReportsService {
 
   private async operational(orgId: string, kind: OperationalReportKind, range: ReturnType<ReportsService['range']>, actor?: RequestUser) {
     const period = { gte: range.start, lte: range.end };
-    return await this.prisma.$transaction(async (tx) => {
-      const firm = await tx.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } });
-      const title = REPORT_OPERATIONAL_EXPORTS[kind].label;
-      if (kind === 'leads') {
-        const leads = await tx.lead.groupBy({
-          by: ['source', 'stage'], where: { organizationId: orgId, deletedAt: null, createdAt: period },
-          _count: { _all: true }, orderBy: [{ source: 'asc' }, { stage: 'asc' }],
+    return await this.prisma.$transaction(
+      async (tx) => {
+        const firm = await tx.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } });
+        const title = REPORT_OPERATIONAL_EXPORTS[kind].label;
+        if (kind === 'leads') {
+          const leads = await tx.lead.groupBy({
+            by: ['source', 'stage'],
+            where: { organizationId: orgId, deletedAt: null, createdAt: period },
+            _count: { _all: true },
+            orderBy: [{ source: 'asc' }, { stage: 'asc' }],
+          });
+          return {
+            firm,
+            title,
+            basis: 'Leads created in the selected period, grouped by their current stage and source.',
+            headers: ['Source', 'Stage', 'Leads'],
+            rows: leads.map((lead) => [lead.source, lead.stage, lead._count._all]),
+            footer: ['Total', '', leads.reduce((total, lead) => total + lead._count._all, 0)],
+            moneyColumns: [],
+          };
+        }
+        const scope = await ownersAccess(tx, orgId, actor);
+        if (kind === 'inventory') {
+          const inventory = await tx.inventoryItem.groupBy({
+            by: ['purpose', 'availability', 'verificationStatus'],
+            where: { AND: [scope.inventory, { createdAt: period }] },
+            _count: { _all: true },
+            orderBy: [{ purpose: 'asc' }, { availability: 'asc' }, { verificationStatus: 'asc' }],
+          });
+          return {
+            firm,
+            title,
+            basis: 'Inventory added in the selected period, grouped by its current availability and verification status.',
+            headers: ['Purpose', 'Availability', 'Verification status', 'Properties'],
+            rows: inventory.map((item) => [item.purpose ?? 'Unspecified', item.availability, item.verificationStatus, item._count._all]),
+            footer: ['Total', '', '', inventory.reduce((total, item) => total + item._count._all, 0)],
+            moneyColumns: [],
+          };
+        }
+        const receipts = await tx.rentPayment.groupBy({
+          by: ['month'],
+          where: { organizationId: orgId, paidOn: period, tenancy: { is: scope.tenancy } },
+          _count: { _all: true },
+          _sum: { amount: true },
+          orderBy: { month: 'asc' },
         });
         return {
-          firm, title, basis: 'Leads created in the selected period, grouped by their current stage and source.',
-          headers: ['Source', 'Stage', 'Leads'],
-          rows: leads.map((lead) => [lead.source, lead.stage, lead._count._all]),
-          footer: ['Total', '', leads.reduce((total, lead) => total + lead._count._all, 0)],
-          moneyColumns: [],
+          firm,
+          title,
+          basis: 'Recorded receipts by payment date, grouped by the rent month they cover.',
+          headers: ['Rent month', 'Receipts', 'Received (INR)'],
+          rows: receipts.map((payment) => [payment.month, payment._count._all, invoiceMoney(payment._sum.amount ?? 0)]),
+          footer: [
+            'Total',
+            receipts.reduce((total, payment) => total + payment._count._all, 0),
+            invoiceMoney(receipts.reduce((total, payment) => total + (payment._sum.amount ?? 0), 0)),
+          ],
+          moneyColumns: [2],
         };
-      }
-      const scope = await ownersAccess(tx, orgId, actor);
-      if (kind === 'inventory') {
-        const inventory = await tx.inventoryItem.groupBy({
-          by: ['purpose', 'availability', 'verificationStatus'],
-          where: { AND: [scope.inventory, { createdAt: period }] },
-          _count: { _all: true }, orderBy: [{ purpose: 'asc' }, { availability: 'asc' }, { verificationStatus: 'asc' }],
-        });
-        return {
-          firm, title, basis: 'Inventory added in the selected period, grouped by its current availability and verification status.',
-          headers: ['Purpose', 'Availability', 'Verification status', 'Properties'],
-          rows: inventory.map((item) => [item.purpose ?? 'Unspecified', item.availability, item.verificationStatus, item._count._all]),
-          footer: ['Total', '', '', inventory.reduce((total, item) => total + item._count._all, 0)],
-          moneyColumns: [],
-        };
-      }
-      const receipts = await tx.rentPayment.groupBy({
-        by: ['month'],
-        where: { organizationId: orgId, paidOn: period, tenancy: { is: scope.tenancy } },
-        _count: { _all: true }, _sum: { amount: true }, orderBy: { month: 'asc' },
-      });
-      return {
-        firm, title, basis: 'Recorded receipts by payment date, grouped by the rent month they cover.',
-        headers: ['Rent month', 'Receipts', 'Received (INR)'],
-        rows: receipts.map((payment) => [payment.month, payment._count._all, invoiceMoney(payment._sum.amount ?? 0)]),
-        footer: ['Total', receipts.reduce((total, payment) => total + payment._count._all, 0), invoiceMoney(receipts.reduce((total, payment) => total + (payment._sum.amount ?? 0), 0))],
-        moneyColumns: [2],
-      };
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   async csv(orgId: string, kind: ReportKind, from?: string, to?: string, lang?: string, actor?: RequestUser): Promise<{ name: string; body: string }> {

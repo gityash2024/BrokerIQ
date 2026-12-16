@@ -67,97 +67,176 @@ export class OwnerReportService {
 
   async view(token: string) {
     if (!(await this.features.isEnabled('owner_reports'))) throw new NotFoundException();
-    const activeLink = () => ({ reportToken: token, organization: { status: 'ACTIVE' as const }, OR: [{ reportExpiresAt: null }, { reportExpiresAt: { gt: new Date() } }] });
-    const report = await this.prisma.$transaction(async (tx) => {
-      const owner = await tx.owner.findFirst({ where: activeLink(), include: {
-        organization: { select: { name: true, slug: true, logoUrl: true, phone: true, whatsapp: true } },
-      } });
-      if (!owner) throw new NotFoundException('यह link बंद हो चुका है');
-      const orgId = owner.organizationId;
-      const now = new Date();
-      const recent = new Date(now.getTime() - 30 * DAY);
-      const inventoryScope = { ownerRecordId: owner.id, organizationId: orgId, deletedAt: null };
-      const [listings, inventory] = await Promise.all([
-        tx.listing.findMany({
-          where: {
-            organizationId: orgId, deletedAt: null,
-            OR: [
-              { ownerId: owner.id, inventoryOrigin: { is: null } },
-              { ownerId: owner.id, inventoryOrigin: { is: { ownerRecordId: null, organizationId: orgId, deletedAt: null } } },
-              { inventoryOrigin: { is: inventoryScope } },
-            ],
+    const activeLink = () => ({
+      reportToken: token,
+      organization: { status: 'ACTIVE' as const },
+      OR: [{ reportExpiresAt: null }, { reportExpiresAt: { gt: new Date() } }],
+    });
+    const report = await this.prisma.$transaction(
+      async (tx) => {
+        const owner = await tx.owner.findFirst({
+          where: activeLink(),
+          include: {
+            organization: { select: { name: true, slug: true, logoUrl: true, phone: true, whatsapp: true } },
           },
-          orderBy: { updatedAt: 'desc' }, take: 50,
-          select: {
-            id: true, slug: true, propertyCode: true, title: true, status: true, price: true, purpose: true, coverUrl: true,
-            views: true, publishedAt: true, locality: { select: { name: true } },
-            inventoryOrigin: { select: { id: true, availability: true } },
-          },
-        }),
-        tx.inventoryItem.findMany({
-          where: inventoryScope, orderBy: { updatedAt: 'desc' }, take: 50,
-          select: { id: true, propertyCode: true, sector: true, rent: true, monthlyRent: true, totalSalePrice: true, status: true, purpose: true, availability: true },
-        }),
-      ]);
-      const listingsIds = listings.map(({ id }) => id);
-      const inventoryIds = [...new Set([...inventory.map(({ id }) => id), ...listings.flatMap(({ inventoryOrigin }) => inventoryOrigin ? [inventoryOrigin.id] : [])])];
-      const propertyWhere = { OR: [{ listingId: { in: listingsIds } }, { inventoryId: { in: inventoryIds } }] };
-      const visitScope = { organizationId: orgId, ...propertyWhere };
-      const enquiryScope = { OR: [{ organizationId: orgId }, { organizationId: null }], listingId: { in: listingsIds }, createdAt: { gte: recent } };
-      const [visitsDone, visitsUpcoming, recentVisits, enquiryCounts, recentEnquiries, shares, tenancies] = await Promise.all([
-        tx.siteVisit.groupBy({ by: ['listingId', 'inventoryId'], where: { ...visitScope, status: 'COMPLETED' }, _count: { _all: true } }),
-        tx.siteVisit.groupBy({
-          by: ['listingId', 'inventoryId'], where: { ...visitScope, status: { in: ['SCHEDULED', 'CONFIRMED'] }, scheduledAt: { gte: now } },
-          _count: { _all: true },
-        }),
-        tx.siteVisit.findMany({
-          where: visitScope, orderBy: { scheduledAt: 'desc' }, take: 15,
-          select: { listingId: true, inventoryId: true, scheduledAt: true, status: true },
-        }),
-        tx.enquiry.groupBy({ by: ['listingId'], where: enquiryScope, _count: { _all: true } }),
-        tx.enquiry.findMany({ where: enquiryScope, orderBy: { createdAt: 'desc' }, take: 15, select: { listingId: true, name: true, createdAt: true, wantsVisit: true } }),
-        tx.shareLink.groupBy({ by: ['listingId'], where: { organizationId: orgId, listingId: { in: listingsIds } }, _sum: { opens: true } }),
-        tx.tenancy.findMany({
-          where: { organizationId: orgId, ownerId: owner.id, status: 'ACTIVE', ...propertyWhere }, orderBy: { startDate: 'desc' },
-          select: { listingId: true, inventoryId: true, rent: true, startDate: true, endDate: true },
-        }),
-      ]);
-      const attach = (listingId: string | null, inventoryId: string | null) => {
-        const matches = (row: { listingId: string | null; inventoryId: string | null }) =>
-          row.inventoryId ? row.inventoryId === inventoryId : !!listingId && row.listingId === listingId;
-        const visits = (rows: typeof visitsDone) => rows.filter(matches).reduce((count, row) => count + row._count._all, 0);
-        const tenancy = tenancies.find(matches);
-        return {
-          shareOpens: shares.find((row) => row.listingId === listingId)?._sum.opens ?? 0,
-          visitsDone: visits(visitsDone), visitsUpcoming: visits(visitsUpcoming),
-          enquiries30d: enquiryCounts.find((row) => row.listingId === listingId)?._count._all ?? 0,
-          tenancy: tenancy ? { rent: tenancy.rent, startDate: tenancy.startDate, endDate: tenancy.endDate } : null,
+        });
+        if (!owner) throw new NotFoundException('यह link बंद हो चुका है');
+        const orgId = owner.organizationId;
+        const now = new Date();
+        const recent = new Date(now.getTime() - 30 * DAY);
+        const inventoryScope = { ownerRecordId: owner.id, organizationId: orgId, deletedAt: null };
+        const [listings, inventory] = await Promise.all([
+          tx.listing.findMany({
+            where: {
+              organizationId: orgId,
+              deletedAt: null,
+              OR: [
+                { ownerId: owner.id, inventoryOrigin: { is: null } },
+                { ownerId: owner.id, inventoryOrigin: { is: { ownerRecordId: null, organizationId: orgId, deletedAt: null } } },
+                { inventoryOrigin: { is: inventoryScope } },
+              ],
+            },
+            orderBy: { updatedAt: 'desc' },
+            take: 50,
+            select: {
+              id: true,
+              slug: true,
+              propertyCode: true,
+              title: true,
+              status: true,
+              price: true,
+              purpose: true,
+              coverUrl: true,
+              views: true,
+              publishedAt: true,
+              locality: { select: { name: true } },
+              inventoryOrigin: { select: { id: true, availability: true } },
+            },
+          }),
+          tx.inventoryItem.findMany({
+            where: inventoryScope,
+            orderBy: { updatedAt: 'desc' },
+            take: 50,
+            select: {
+              id: true,
+              propertyCode: true,
+              sector: true,
+              rent: true,
+              monthlyRent: true,
+              totalSalePrice: true,
+              status: true,
+              purpose: true,
+              availability: true,
+            },
+          }),
+        ]);
+        const listingsIds = listings.map(({ id }) => id);
+        const inventoryIds = [
+          ...new Set([...inventory.map(({ id }) => id), ...listings.flatMap(({ inventoryOrigin }) => (inventoryOrigin ? [inventoryOrigin.id] : []))]),
+        ];
+        const propertyWhere = { OR: [{ listingId: { in: listingsIds } }, { inventoryId: { in: inventoryIds } }] };
+        const visitScope = { organizationId: orgId, ...propertyWhere };
+        const enquiryScope = { OR: [{ organizationId: orgId }, { organizationId: null }], listingId: { in: listingsIds }, createdAt: { gte: recent } };
+        const [visitsDone, visitsUpcoming, recentVisits, enquiryCounts, recentEnquiries, shares, tenancies] = await Promise.all([
+          tx.siteVisit.groupBy({ by: ['listingId', 'inventoryId'], where: { ...visitScope, status: 'COMPLETED' }, _count: { _all: true } }),
+          tx.siteVisit.groupBy({
+            by: ['listingId', 'inventoryId'],
+            where: { ...visitScope, status: { in: ['SCHEDULED', 'CONFIRMED'] }, scheduledAt: { gte: now } },
+            _count: { _all: true },
+          }),
+          tx.siteVisit.findMany({
+            where: visitScope,
+            orderBy: { scheduledAt: 'desc' },
+            take: 15,
+            select: { listingId: true, inventoryId: true, scheduledAt: true, status: true },
+          }),
+          tx.enquiry.groupBy({ by: ['listingId'], where: enquiryScope, _count: { _all: true } }),
+          tx.enquiry.findMany({
+            where: enquiryScope,
+            orderBy: { createdAt: 'desc' },
+            take: 15,
+            select: { listingId: true, name: true, createdAt: true, wantsVisit: true },
+          }),
+          tx.shareLink.groupBy({ by: ['listingId'], where: { organizationId: orgId, listingId: { in: listingsIds } }, _sum: { opens: true } }),
+          tx.tenancy.findMany({
+            where: { organizationId: orgId, ownerId: owner.id, status: 'ACTIVE', ...propertyWhere },
+            orderBy: { startDate: 'desc' },
+            select: { listingId: true, inventoryId: true, rent: true, startDate: true, endDate: true },
+          }),
+        ]);
+        const attach = (listingId: string | null, inventoryId: string | null) => {
+          const matches = (row: { listingId: string | null; inventoryId: string | null }) =>
+            row.inventoryId ? row.inventoryId === inventoryId : !!listingId && row.listingId === listingId;
+          const visits = (rows: typeof visitsDone) => rows.filter(matches).reduce((count, row) => count + row._count._all, 0);
+          const tenancy = tenancies.find(matches);
+          return {
+            shareOpens: shares.find((row) => row.listingId === listingId)?._sum.opens ?? 0,
+            visitsDone: visits(visitsDone),
+            visitsUpcoming: visits(visitsUpcoming),
+            enquiries30d: enquiryCounts.find((row) => row.listingId === listingId)?._count._all ?? 0,
+            tenancy: tenancy ? { rent: tenancy.rent, startDate: tenancy.startDate, endDate: tenancy.endDate } : null,
+          };
         };
-      };
-      const shown = new Set(listings.flatMap(({ inventoryOrigin }) => inventoryOrigin ? [inventoryOrigin.id] : []));
-      return {
-        owner: { name: owner.name },
-        firm: { name: owner.organization.name, slug: owner.organization.slug, logoUrl: owner.organization.logoUrl, phone: owner.organization.whatsapp ?? owner.organization.phone },
-        generatedAt: now,
-        listings: [
-          ...listings.map((item) => ({
-            id: item.id, slug: item.status === 'ACTIVE' && (!item.inventoryOrigin || item.inventoryOrigin.availability === 'AVAILABLE') ? item.slug : null,
-            title: item.title, status: item.status, availability: item.inventoryOrigin?.availability ?? null,
-            price: item.price, purpose: item.purpose, coverUrl: this.propertyPhotos.url(item.coverUrl, item.propertyCode, owner.organization.name),
-            views: item.views, publishedAt: item.publishedAt, locality: item.locality.name, ...attach(item.id, item.inventoryOrigin?.id ?? null),
+        const shown = new Set(listings.flatMap(({ inventoryOrigin }) => (inventoryOrigin ? [inventoryOrigin.id] : [])));
+        return {
+          owner: { name: owner.name },
+          firm: {
+            name: owner.organization.name,
+            slug: owner.organization.slug,
+            logoUrl: owner.organization.logoUrl,
+            phone: owner.organization.whatsapp ?? owner.organization.phone,
+          },
+          generatedAt: now,
+          listings: [
+            ...listings.map((item) => ({
+              id: item.id,
+              slug: item.status === 'ACTIVE' && (!item.inventoryOrigin || item.inventoryOrigin.availability === 'AVAILABLE') ? item.slug : null,
+              title: item.title,
+              status: item.status,
+              availability: item.inventoryOrigin?.availability ?? null,
+              price: item.price,
+              purpose: item.purpose,
+              coverUrl: this.propertyPhotos.url(item.coverUrl, item.propertyCode, owner.organization.name),
+              views: item.views,
+              publishedAt: item.publishedAt,
+              locality: item.locality.name,
+              ...attach(item.id, item.inventoryOrigin?.id ?? null),
+            })),
+            ...inventory
+              .filter((item) => !shown.has(item.id))
+              .map((item) => ({
+                id: item.id,
+                slug: null,
+                title: item.propertyCode,
+                status: item.status,
+                availability: item.availability,
+                price:
+                  item.purpose === 'SALE'
+                    ? item.totalSalePrice == null
+                      ? null
+                      : Number(item.totalSalePrice)
+                    : item.monthlyRent == null
+                      ? item.rent
+                      : Number(item.monthlyRent),
+                purpose: item.purpose,
+                coverUrl: null,
+                views: 0,
+                publishedAt: null,
+                locality: item.sector,
+                ...attach(null, item.id),
+              })),
+          ],
+          recentEnquiries: recentEnquiries.map((enquiry) => ({
+            name: maskName(enquiry.name),
+            at: enquiry.createdAt,
+            wantsVisit: enquiry.wantsVisit,
+            listingId: enquiry.listingId,
           })),
-          ...inventory.filter((item) => !shown.has(item.id)).map((item) => ({
-            id: item.id, slug: null, title: item.propertyCode, status: item.status, availability: item.availability,
-            price: item.purpose === 'SALE'
-              ? item.totalSalePrice == null ? null : Number(item.totalSalePrice)
-              : item.monthlyRent == null ? item.rent : Number(item.monthlyRent),
-            purpose: item.purpose, coverUrl: null, views: 0, publishedAt: null, locality: item.sector, ...attach(null, item.id),
-          })),
-        ],
-        recentEnquiries: recentEnquiries.map((enquiry) => ({ name: maskName(enquiry.name), at: enquiry.createdAt, wantsVisit: enquiry.wantsVisit, listingId: enquiry.listingId })),
-        recentVisits,
-      };
-    }, { isolationLevel: 'RepeatableRead' });
+          recentVisits,
+        };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
     if (!(await this.prisma.owner.count({ where: activeLink() }))) throw new NotFoundException('यह link बंद हो चुका है');
     return report;
   }
@@ -167,8 +246,12 @@ export class OwnerReportService {
     if (!env().JOBS_ENABLED || !(await this.modulePolicy.enabled('owner_reports')) || !(await this.features.isEnabled('owner_reports'))) return;
     const week = new Date(Date.now() - 6 * DAY);
     const owners = await this.prisma.owner.findMany({
-      where: { weeklyReport: true, email: { not: null }, organization: { status: 'ACTIVE' },
-        OR: [{ reportWeeklySentAt: null }, { reportWeeklySentAt: { lt: week } }] },
+      where: {
+        weeklyReport: true,
+        email: { not: null },
+        organization: { status: 'ACTIVE' },
+        OR: [{ reportWeeklySentAt: null }, { reportWeeklySentAt: { lt: week } }],
+      },
       take: 2000,
     });
     for (const owner of owners) {
@@ -184,9 +267,12 @@ export class OwnerReportService {
         if (!issued?.reportToken || !issued.weeklyReport || issued.email !== owner.email) continue;
         const report = await this.view(issued.reportToken);
         if (!report.listings.length) continue;
-        const rows = report.listings.map((item) => (
-          `<tr><td>${escape(item.title)}</td><td>${item.price == null ? '—' : formatINR(item.price)}</td><td>${item.views}</td><td>${item.enquiries30d}</td><td>${item.visitsDone}</td></tr>`
-        )).join('');
+        const rows = report.listings
+          .map(
+            (item) =>
+              `<tr><td>${escape(item.title)}</td><td>${item.price == null ? '—' : formatINR(item.price)}</td><td>${item.views}</td><td>${item.enquiries30d}</td><td>${item.visitsDone}</td></tr>`,
+          )
+          .join('');
         await this.mail.send({
           to: issued.email!,
           subject: report.firm.name + ': आपकी property का हफ़्ते का हाल',
@@ -195,7 +281,8 @@ export class OwnerReportService {
         });
       } catch (error) {
         await this.prisma.owner.updateMany({
-          where: { id: owner.id, reportWeeklySentAt: started }, data: { reportWeeklySentAt: owner.reportWeeklySentAt },
+          where: { id: owner.id, reportWeeklySentAt: started },
+          data: { reportWeeklySentAt: owner.reportWeeklySentAt },
         });
         this.logger.warn(`Owner report ${owner.id}: ${(error as Error).message}`);
       }

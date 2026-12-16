@@ -2,7 +2,8 @@ import { api, assertAccountContext, captureAccountContext } from './api';
 
 const CACHE = 'brokeriq-browser-push';
 const marker = () => new URL('/_browser-push-owner', window.location.origin).href;
-export const browserPushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window;
+export const browserPushSupported = () =>
+  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window;
 
 export async function browserPushOwner(userId?: string) {
   if (!browserPushSupported()) return;
@@ -19,7 +20,7 @@ export async function browserPushOwner(userId?: string) {
 export async function enableBrowserPush() {
   const context = captureAccountContext();
   if (!context.userId) throw new Error('Sign in again to enable browser notifications.');
-  if (await Notification.requestPermission() !== 'granted') throw new Error('Browser notification permission was not granted.');
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Browser notification permission was not granted.');
   assertAccountContext(context);
   await navigator.serviceWorker.register('/sw.js');
   const reg = await navigator.serviceWorker.ready;

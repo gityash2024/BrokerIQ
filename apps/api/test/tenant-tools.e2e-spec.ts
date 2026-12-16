@@ -280,9 +280,7 @@ describe('Tenant & owner tools (e2e)', () => {
     await http.put(`/api/broker/tenancies/${tenancyId}/inspections`).set(auth(broker.token)).send({ kind: 'MOVE_IN', rooms, keys: 2 }).expect(200);
     const again = await http.get(`/api/public/inspections/${token}`).expect(200);
     expect(again.body).toMatchObject({ version: 2, tenantConfirmedAt: null, landlordConfirmedAt: null });
-    const history = await http
-      .get(`/api/broker/tenancies/${tenancyId}/inspections/${mi.body.id}/revisions/1`)
-      .set(auth(broker.token)).expect(200);
+    const history = await http.get(`/api/broker/tenancies/${tenancyId}/inspections/${mi.body.id}/revisions/1`).set(auth(broker.token)).expect(200);
     expect(history.body.snapshot).toMatchObject({ keys: 3, tenantConfirmedAt: expect.any(String), landlordConfirmedAt: expect.any(String) });
     expect(history.body.snapshot.token).toBeUndefined();
     expect(history.body.snapshot.otp).toBeUndefined();
@@ -323,25 +321,44 @@ describe('Tenant & owner tools (e2e)', () => {
 
     const checkin = `/api/broker/tenancies/${tenancyId}/inspections`;
     const publicCheckin = `/api/public/inspections/${token}`;
-    await http.post(publicCheckin + '/otp').send({ party: 'TENANT', version: 2 }).expect(201);
+    await http
+      .post(publicCheckin + '/otp')
+      .send({ party: 'TENANT', version: 2 })
+      .expect(201);
     const staleOtp = lastOtp();
-    const edits = await Promise.all([4, 5].map((keys) =>
-      http.put(checkin).set(auth(broker.token)).send({ kind: 'MOVE_IN', version: 2, rooms, keys }),
-    ));
+    const edits = await Promise.all([4, 5].map((keys) => http.put(checkin).set(auth(broker.token)).send({ kind: 'MOVE_IN', version: 2, rooms, keys })));
     expect(edits.map((edit) => edit.status).sort()).toEqual([200, 409]);
-    await http.post(publicCheckin + '/confirm').send({ party: 'TENANT', version: 2, otp: staleOtp }).expect(409);
-    await http.post(publicCheckin + '/confirm').send({ party: 'TENANT', otp: staleOtp }).expect(400);
+    await http
+      .post(publicCheckin + '/confirm')
+      .send({ party: 'TENANT', version: 2, otp: staleOtp })
+      .expect(409);
+    await http
+      .post(publicCheckin + '/confirm')
+      .send({ party: 'TENANT', otp: staleOtp })
+      .expect(400);
     const publicCheckout = `/api/public/inspections/${mo.body.url.split('/i/')[1]}`;
     expect((await http.get(publicCheckout).expect(200)).body.moveIn).toMatchObject({ keys: 2, version: 2 });
 
-    await http.post(publicCheckin + '/otp').send({ party: 'TENANT', version: 3 }).expect(201);
+    await http
+      .post(publicCheckin + '/otp')
+      .send({ party: 'TENANT', version: 3 })
+      .expect(201);
     const reason = 'The spare key was not handed over.';
-    await http.post(publicCheckin + '/dispute').send({ party: 'TENANT', version: 3, otp: lastOtp(), reason }).expect(201);
+    await http
+      .post(publicCheckin + '/dispute')
+      .send({ party: 'TENANT', version: 3, otp: lastOtp(), reason })
+      .expect(201);
     const disputed = await http.get(publicCheckin).expect(200);
     expect(disputed.body.disputes.TENANT.reason).toBe(reason);
     expect(disputed.body.tenantConfirmedAt).toBeNull();
-    await http.post(publicCheckin + '/otp').send({ party: 'LANDLORD', version: 3 }).expect(201);
-    await http.post(publicCheckin + '/confirm').send({ party: 'LANDLORD', version: 3, otp: lastOtp() }).expect(409);
+    await http
+      .post(publicCheckin + '/otp')
+      .send({ party: 'LANDLORD', version: 3 })
+      .expect(201);
+    await http
+      .post(publicCheckin + '/confirm')
+      .send({ party: 'LANDLORD', version: 3, otp: lastOtp() })
+      .expect(409);
     await http.put(checkin).set(auth(broker.token)).send({ kind: 'MOVE_IN', version: 3, rooms, keys: 1 }).expect(200);
     expect((await http.get(publicCheckin).expect(200)).body).toMatchObject({ version: 4, disputes: {}, tenantConfirmedAt: null });
   });
@@ -411,21 +428,35 @@ describe('Tenant & owner tools (e2e)', () => {
   });
 
   it('records one failed agreement invitation without losing the party reached, and expires pending links', async () => {
-    const draft = await http.post('/api/agreements').set(auth(broker.token)).send({
-      landlordName: 'Delivery Owner', tenantName: 'Delivery Tenant', propertyAddress: 'Rental property in Sector 65',
-      rent: 34000, deposit: 68000, startDate: istToday(),
-    }).expect(201);
+    const draft = await http
+      .post('/api/agreements')
+      .set(auth(broker.token))
+      .send({
+        landlordName: 'Delivery Owner',
+        tenantName: 'Delivery Tenant',
+        propertyAddress: 'Rental property in Sector 65',
+        rent: 34000,
+        deposit: 68000,
+        startDate: istToday(),
+      })
+      .expect(201);
     const input = { landlordEmail: email('delivery-owner'), tenantEmail: email('delivery-tenant') };
     const route = `/api/agreements/${draft.body.id}/sign`;
-    await http.post(route).set(auth(broker.token)).send({ ...input, tenantEmail: input.landlordEmail }).expect(400);
+    await http
+      .post(route)
+      .set(auth(broker.token))
+      .send({ ...input, tenantEmail: input.landlordEmail })
+      .expect(400);
     const transport = jest.mocked(app.get(MailService).send);
     transport.mockRejectedValueOnce(new Error('Transport refused'));
     const started = await http.post(route).set(auth(broker.token)).send(input).expect(201);
     expect(started.body.failed).toEqual(['LANDLORD']);
-    expect(started.body.signatures).toEqual(expect.arrayContaining([
-      expect.objectContaining({ party: 'LANDLORD', invitationStatus: 'FAILED' }),
-      expect.objectContaining({ party: 'TENANT', invitationStatus: 'SENT' }),
-    ]));
+    expect(started.body.signatures).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ party: 'LANDLORD', invitationStatus: 'FAILED' }),
+        expect.objectContaining({ party: 'TENANT', invitationStatus: 'SENT' }),
+      ]),
+    );
     const signedRequest = await prisma.agreementSignature.findUniqueOrThrow({ where: { agreementId_party: { agreementId: draft.body.id, party: 'TENANT' } } });
     await prisma.agreementSignature.update({ where: { id: signedRequest.id }, data: { inviteExpiresAt: new Date(Date.now() - 1000) } });
     const stale = `/api/public/sign/${signedRequest.token}`;
@@ -609,20 +640,32 @@ describe('Tenant & owner tools (e2e)', () => {
     expect(v.body.meetingUrl).toMatch(/^https:\/\/meet\.jit\.si\/BrokerIQ-[A-Za-z0-9]+$/);
     const scope = `/api/visits/${v.body.id}`;
     const invitePath = (url: string) => `/api/public/video-visits/${new URL(url).pathname.split('/').at(-1)}`;
-    const first = await http.get(scope + '/video').set(auth(broker.token)).expect(200);
+    const first = await http
+      .get(scope + '/video')
+      .set(auth(broker.token))
+      .expect(200);
     const old = invitePath(first.body.inviteUrl);
-    await http.get(scope + '/video').set(auth(tenant.token)).expect(403);
+    await http
+      .get(scope + '/video')
+      .set(auth(tenant.token))
+      .expect(403);
     await http.get(`/api/me/visits/${v.body.id}/video`).set(auth(tenant.token)).expect(404);
     const pending = await http.get(old).expect(200);
     expect(pending.headers['cache-control']).toBe('private, no-store');
     expect(pending.body).toMatchObject({ joinUrl: null, inviteUrl: null });
     expect(pending.text).not.toContain('Video Lead');
     await http.get(old + 'x').expect(404);
-    const changed = await http.patch(scope).set(auth(broker.token))
-      .send({ scheduledAt: new Date(Date.now() + 600_000).toISOString() }).expect(200);
+    const changed = await http
+      .patch(scope)
+      .set(auth(broker.token))
+      .send({ scheduledAt: new Date(Date.now() + 600_000).toISOString() })
+      .expect(200);
     expect(changed.body.meetingUrl).not.toBe(v.body.meetingUrl);
     await http.get(old).expect(404);
-    const next = await http.get(scope + '/video').set(auth(broker.token)).expect(200);
+    const next = await http
+      .get(scope + '/video')
+      .set(auth(broker.token))
+      .expect(200);
     const active = invitePath(next.body.inviteUrl);
     expect((await http.get(active).expect(200)).body.joinUrl).toBe(changed.body.meetingUrl);
     await http.delete(scope).set(auth(broker.token)).expect(200);
@@ -665,8 +708,14 @@ describe('Tenant & owner tools (e2e)', () => {
   });
 
   it('submits one sandbox digital-signing workflow, fences OTP, and recalls the previous version', async () => {
-    const body = { landlordName: 'Licensed landlord', tenantName: 'Licensed tenant',
-      propertyAddress: 'Sector 65, Gurugram', rent: 28000, deposit: 56000, startDate: istToday() };
+    const body = {
+      landlordName: 'Licensed landlord',
+      tenantName: 'Licensed tenant',
+      propertyAddress: 'Sector 65, Gurugram',
+      rent: 28000,
+      deposit: 56000,
+      startDate: istToday(),
+    };
     const draft = await http.post('/api/agreements').set(auth(broker.token)).send(body).expect(201);
     const route = `/api/agreements/${draft.body.id}/digital-sign`;
     const signers = { landlordEmail: email('licensed-landlord'), tenantEmail: email('licensed-tenant'), consentToSendAgreement: true };
@@ -675,10 +724,17 @@ describe('Tenant & owner tools (e2e)', () => {
     const settings = app.get(SettingsService);
     const resolver = settings.resolve.bind(settings);
     const credentials = jest.spyOn(settings, 'resolve').mockImplementation((key, orgId) =>
-      key === 'emsigner' ? Promise.resolve({
-        mode: 'sandbox', appName: 'BrokerIQ contract test', appSecret: 'contract-secret', userToken: 'contract-token',
-        userName: actor.email, sandboxActorEmail: actor.email,
-      }) : resolver(key, orgId));
+      key === 'emsigner'
+        ? Promise.resolve({
+            mode: 'sandbox',
+            appName: 'BrokerIQ contract test',
+            appSecret: 'contract-secret',
+            userToken: 'contract-token',
+            userName: actor.email,
+            sandboxActorEmail: actor.email,
+          })
+        : resolver(key, orgId),
+    );
     let reference = '';
     let remoteStatus = 'In Progress';
     let sends = 0;
@@ -694,8 +750,10 @@ describe('Tenant & owner tools (e2e)', () => {
           return respond({ AuthToken: 'fixture-session' });
         case '/api/InitiateAndSign':
           expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fixture-session');
-          expect(input[0].Signatories.map((signer: { EmailId: string; ModeOfSignature: string }) => [signer.EmailId, signer.ModeOfSignature]))
-            .toEqual([[signers.landlordEmail, '3'], [signers.tenantEmail, '3']]);
+          expect(input[0].Signatories.map((signer: { EmailId: string; ModeOfSignature: string }) => [signer.EmailId, signer.ModeOfSignature])).toEqual([
+            [signers.landlordEmail, '3'],
+            [signers.tenantEmail, '3'],
+          ]);
           expect(Buffer.from(input[0].FileData, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
           sends++;
           reference = input[0].ReferenceNo;
@@ -709,23 +767,43 @@ describe('Tenant & owner tools (e2e)', () => {
           expect(input.ReferenceNo).toBe(reference);
           recalls++;
           return respond(true);
-        default: throw new Error('Unexpected emSigner request');
+        default:
+          throw new Error('Unexpected emSigner request');
       }
     });
     try {
       await http.post(route).set(auth(tenant.token)).send(signers).expect(404);
-      await http.post(route).set(auth(broker.token)).send({ ...signers, consentToSendAgreement: false }).expect(400);
-      await http.post(route).set(auth(broker.token)).send({ ...signers, tenantEmail: signers.landlordEmail }).expect(400);
-      expect((await http.post(route).set(auth(broker.token)).send(signers).expect(201)).body).toMatchObject({ provider: 'emsigner', mode: 'sandbox', status: 'SENT' });
+      await http
+        .post(route)
+        .set(auth(broker.token))
+        .send({ ...signers, consentToSendAgreement: false })
+        .expect(400);
+      await http
+        .post(route)
+        .set(auth(broker.token))
+        .send({ ...signers, tenantEmail: signers.landlordEmail })
+        .expect(400);
+      expect((await http.post(route).set(auth(broker.token)).send(signers).expect(201)).body).toMatchObject({
+        provider: 'emsigner',
+        mode: 'sandbox',
+        status: 'SENT',
+      });
       await http.post(route).set(auth(broker.token)).send(signers).expect(201);
       expect(sends).toBe(1);
       await http.post(`/api/agreements/${draft.body.id}/sign`).set(auth(broker.token)).send(signers).expect(409);
       remoteStatus = 'Completed';
-      await http.post(route + '/refresh').set(auth(broker.token)).expect(502);
+      await http
+        .post(route + '/refresh')
+        .set(auth(broker.token))
+        .expect(502);
       expect((await prisma.rentAgreement.findUniqueOrThrow({ where: { id: draft.body.id } })).signStatus).toBe('DRAFT');
       await http.post(`/api/agreements/${draft.body.id}/revisions`).set(auth(broker.token)).send(body).expect(409);
       remoteStatus = 'In Progress';
-      const newer = await http.post(`/api/agreements/${draft.body.id}/revisions`).set(auth(broker.token)).send({ ...body, rent: 30000 }).expect(201);
+      const newer = await http
+        .post(`/api/agreements/${draft.body.id}/revisions`)
+        .set(auth(broker.token))
+        .send({ ...body, rent: 30000 })
+        .expect(201);
       expect(newer.body.version).toBe(2);
       expect(recalls).toBe(1);
       expect((await prisma.agreementDigitalSigning.findUniqueOrThrow({ where: { agreementId: draft.body.id } })).status).toBe('RECALLED');
@@ -736,8 +814,14 @@ describe('Tenant & owner tools (e2e)', () => {
   });
 
   it('keeps browser subscriptions bound to the active sign-in and cleans up stale or replaced subscriptions', async () => {
-    const alice = await http.post('/api/auth/register').send({ name: 'Browser user A', email: email('browser-a'), password: 'Passw0rd!' }).expect(201);
-    const bob = await http.post('/api/auth/register').send({ name: 'Browser user B', email: email('browser-b'), password: 'Passw0rd!' }).expect(201);
+    const alice = await http
+      .post('/api/auth/register')
+      .send({ name: 'Browser user A', email: email('browser-a'), password: 'Passw0rd!' })
+      .expect(201);
+    const bob = await http
+      .post('/api/auth/register')
+      .send({ name: 'Browser user B', email: email('browser-b'), password: 'Passw0rd!' })
+      .expect(201);
     const route = '/api/me/push-tokens';
     const endpoint = `https://fcm.googleapis.com/fcm/send/brokeriq-${alice.body.user.id}`;
     const keys = { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 6).toString('base64url') };
@@ -747,19 +831,52 @@ describe('Tenant & owner tools (e2e)', () => {
     expect(firstKey.body.publicKey).toBe(secondKey.body.publicKey);
     expect(await prisma.systemSetting.count({ where: { key: 'webpush.vapid' } })).toBe(1);
     await http.post(route).set(auth(alice.body.accessToken)).send(body(endpoint)).expect(201);
-    expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(true);
-    expect((await http.get(route + '/web-state').set(auth(bob.body.accessToken)).expect(200)).body.enabled).toBe(false);
-    await http.post(route).set(auth(bob.body.accessToken)).send(body(endpoint, Buffer.alloc(16, 9).toString('base64url'))).expect(403);
+    expect(
+      (
+        await http
+          .get(route + '/web-state')
+          .set(auth(alice.body.accessToken))
+          .expect(200)
+      ).body.enabled,
+    ).toBe(true);
+    expect(
+      (
+        await http
+          .get(route + '/web-state')
+          .set(auth(bob.body.accessToken))
+          .expect(200)
+      ).body.enabled,
+    ).toBe(false);
+    await http
+      .post(route)
+      .set(auth(bob.body.accessToken))
+      .send(body(endpoint, Buffer.alloc(16, 9).toString('base64url')))
+      .expect(403);
 
     const transport = jest.spyOn(webpush, 'sendNotification').mockResolvedValue({ statusCode: 201 } as never);
     const service = app.get(WebPushService);
     try {
       await http.post(route).set(auth(bob.body.accessToken)).send(body(endpoint)).expect(201);
-      expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(false);
+      expect(
+        (
+          await http
+            .get(route + '/web-state')
+            .set(auth(alice.body.accessToken))
+            .expect(200)
+        ).body.enabled,
+      ).toBe(false);
       expect(await service.send([alice.body.user.id], 'A', 'A')).toBe(0);
-      expect(await service.send([bob.body.user.id], 'B', 'B', {}, {
-        [bob.body.user.id]: { notificationId: 'owned-id', recipientUserId: bob.body.user.id },
-      })).toBe(1);
+      expect(
+        await service.send(
+          [bob.body.user.id],
+          'B',
+          'B',
+          {},
+          {
+            [bob.body.user.id]: { notificationId: 'owned-id', recipientUserId: bob.body.user.id },
+          },
+        ),
+      ).toBe(1);
       expect(JSON.parse(transport.mock.calls[0][1] as string)).toMatchObject({ notificationId: 'owned-id', recipientUserId: bob.body.user.id });
       await http.post('/api/auth/logout').send({ refreshToken: bob.body.refreshToken }).expect(200);
       expect(await service.send([bob.body.user.id], 'B', 'B')).toBe(0);
@@ -768,7 +885,14 @@ describe('Tenant & owner tools (e2e)', () => {
       await http.post(route).set(auth(alice.body.accessToken)).send(body(endpoint)).expect(201);
       transport.mockRejectedValueOnce({ statusCode: 410 });
       expect(await service.send([alice.body.user.id], 'A', 'A')).toBe(0);
-      expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(false);
+      expect(
+        (
+          await http
+            .get(route + '/web-state')
+            .set(auth(alice.body.accessToken))
+            .expect(200)
+        ).body.enabled,
+      ).toBe(false);
     } finally {
       transport.mockRestore();
     }

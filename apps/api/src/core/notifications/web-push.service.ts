@@ -11,8 +11,9 @@ const pushEndpoint = (value: string) => {
   try {
     const url = new URL(value);
     const host = url.hostname;
-    const supported = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com', 'notify.windows.com']
-      .some((domain) => host === domain || host.endsWith('.' + domain));
+    const supported = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com', 'notify.windows.com'].some(
+      (domain) => host === domain || host.endsWith('.' + domain),
+    );
     return supported && url.protocol === 'https:' && !url.username && !url.password && !url.port && !url.hash ? url.href : null;
   } catch {
     return null;
@@ -43,7 +44,9 @@ export class WebPushService {
       const stored = row?.value as { publicKey: string; privateKeyEnc: string } | undefined;
       if (stored) return { publicKey: stored.publicKey, privateKey: this.crypto.decrypt(stored.privateKeyEnc) };
       const generated = webpush.generateVAPIDKeys();
-      await tx.systemSetting.create({ data: { key: KEY, value: { publicKey: generated.publicKey, privateKeyEnc: this.crypto.encrypt(generated.privateKey) } } });
+      await tx.systemSetting.create({
+        data: { key: KEY, value: { publicKey: generated.publicKey, privateKeyEnc: this.crypto.encrypt(generated.privateKey) } },
+      });
       return generated;
     });
     return this.keys;
@@ -57,7 +60,11 @@ export class WebPushService {
     if (!sessionId) throw new ForbiddenException('Sign in again to enable browser notifications');
     await this.features.assertEnabled('web_push');
     let stored: unknown;
-    try { stored = JSON.parse(raw); } catch { throw new BadRequestException('Invalid push subscription'); }
+    try {
+      stored = JSON.parse(raw);
+    } catch {
+      throw new BadRequestException('Invalid push subscription');
+    }
     const sub = stored as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null;
     const endpoint = typeof sub?.endpoint === 'string' ? pushEndpoint(sub.endpoint) : null;
     if (!endpoint || !keyBytes(sub?.keys?.p256dh, 65) || !keyBytes(sub?.keys?.auth, 16)) throw new BadRequestException('Invalid push subscription');
@@ -73,11 +80,20 @@ export class WebPushService {
         if (!sameSecret) throw new ForbiddenException('Renew the browser subscription to switch accounts');
       }
       const token = JSON.stringify({ endpoint, keys: { p256dh: sub!.keys!.p256dh, auth: sub!.keys!.auth } });
-      await tx.pushToken.deleteMany({ where: { platform: 'web',
-        OR: [{ webSessionId: sessionId, webEndpointHash: { not: hash } }, { webEndpointHash: null, token: { in: [token, raw] } }],
-      } });
-      await tx.pushToken.upsert({ where: { webEndpointHash: hash }, create: { token, platform: 'web', userId, webSessionId: sessionId, webEndpointHash: hash },
-        update: { token, userId, webSessionId: sessionId } });
+      await tx.pushToken.deleteMany({
+        where: {
+          platform: 'web',
+          OR: [
+            { webSessionId: sessionId, webEndpointHash: { not: hash } },
+            { webEndpointHash: null, token: { in: [token, raw] } },
+          ],
+        },
+      });
+      await tx.pushToken.upsert({
+        where: { webEndpointHash: hash },
+        create: { token, platform: 'web', userId, webSessionId: sessionId, webEndpointHash: hash },
+        update: { token, userId, webSessionId: sessionId },
+      });
     });
     return { ok: true };
   }
@@ -100,9 +116,14 @@ export class WebPushService {
     throwOnFailure = false,
   ) {
     if (!(await this.features.isEnabled('web_push'))) return 0;
-    const subs = await this.prisma.pushToken.findMany({ where: { userId: { in: userIds }, platform: 'web',
-      webSession: { revokedAt: null, expiresAt: { gt: new Date() } }, user: { status: 'ACTIVE', deletedAt: null },
-    } });
+    const subs = await this.prisma.pushToken.findMany({
+      where: {
+        userId: { in: userIds },
+        platform: 'web',
+        webSession: { revokedAt: null, expiresAt: { gt: new Date() } },
+        user: { status: 'ACTIVE', deletedAt: null },
+      },
+    });
     if (!subs.length) return 0;
     const { publicKey, privateKey } = await this.vapid();
     const subject = env().PUBLIC_WEB_URL.startsWith('https://') ? env().PUBLIC_WEB_URL : 'mailto:support@brokeriq.in';
@@ -117,8 +138,15 @@ export class WebPushService {
           kind: data.kind ?? null,
           ...recipients[s.userId],
         });
-        const current = await this.prisma.pushToken.count({ where: { id: s.id, userId: s.userId, webSessionId: s.webSessionId,
-          updatedAt: s.updatedAt, webSession: { revokedAt: null, expiresAt: { gt: new Date() } } } });
+        const current = await this.prisma.pushToken.count({
+          where: {
+            id: s.id,
+            userId: s.userId,
+            webSessionId: s.webSessionId,
+            updatedAt: s.updatedAt,
+            webSession: { revokedAt: null, expiresAt: { gt: new Date() } },
+          },
+        });
         if (!current) continue;
         await webpush.sendNotification(JSON.parse(s.token), payload, {
           vapidDetails: { subject, publicKey, privateKey },

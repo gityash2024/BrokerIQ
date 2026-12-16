@@ -26,7 +26,11 @@ export default function SavedPage() {
   const status = useQuery({ queryKey: ['shortlist-link'], queryFn: () => api<{ url: string | null }>('/me/shortlist/share'), enabled: tools });
   const shareUrl = status.data?.url;
   const share = useApiMutation(() => post<{ url: string }>('/me/shortlist/share'), { invalidate: [['shortlist-link']], onSuccess: () => setShowShare(true) });
-  const unshare = useApiMutation(() => del('/me/shortlist/share'), { invalidate: [['shortlist-link']], success: 'Share link बंद कर दिया', onSuccess: () => setShowShare(false) });
+  const unshare = useApiMutation(() => del('/me/shortlist/share'), {
+    invalidate: [['shortlist-link']],
+    success: 'Share link बंद कर दिया',
+    onSuccess: () => setShowShare(false),
+  });
   const toggle = (id: string) =>
     setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length >= 4 ? (toast.error('ज़्यादा से ज़्यादा 4 घर'), p) : [...p, id]));
   return (
@@ -52,7 +56,7 @@ export default function SavedPage() {
                     <Columns3 className="size-4" /> Compare करें
                   </Button>
                 )}
-                <Button variant="secondary" loading={share.isPending} onClick={() => shareUrl ? setShowShare(true) : share.mutate(undefined)}>
+                <Button variant="secondary" loading={share.isPending} onClick={() => (shareUrl ? setShowShare(true) : share.mutate(undefined))}>
                   <Share2 className="size-4" /> {shareUrl ? 'Manage share link' : 'Family के साथ share'}
                 </Button>
               </>

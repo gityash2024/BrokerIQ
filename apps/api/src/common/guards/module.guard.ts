@@ -246,10 +246,9 @@ export class ModuleGuard implements CanActivate {
         (req.method === 'POST' && /^\/public\/cobroking-options\/[A-Za-z0-9_-]{1,100}\/choices$/.test(path)));
     const publicComparison =
       !user && key === 'comparison_pdf' && billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/public\/comparisons\/[A-Za-z0-9_-]+\/pdf$/.test(path);
-    const publicOwnerReport = !user && key === 'owner_reports' && billingPublic && ['GET', 'HEAD'].includes(req.method)
-      && /^\/public\/owner-report\/[A-Za-z0-9_-]+$/.test(path);
-    const publicFirmSearch = !user && key === 'whatsapp_bot' && billingPublic && req.method === 'GET'
-      && /^\/public\/wabot\/properties\/[\w~.-]+$/.test(path);
+    const publicOwnerReport =
+      !user && key === 'owner_reports' && billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/public\/owner-report\/[A-Za-z0-9_-]+$/.test(path);
+    const publicFirmSearch = !user && key === 'whatsapp_bot' && billingPublic && req.method === 'GET' && /^\/public\/wabot\/properties\/[\w~.-]+$/.test(path);
     const publicCustomerTool =
       !user &&
       billingPublic &&

@@ -21,8 +21,13 @@ export function videoVisitIdentity(token: string) {
 }
 
 export function videoVisitAccess(visit: VideoVisit | null, invite = false, version?: string, now = new Date()) {
-  if (!visit || visit.mode !== 'VIDEO' || !['SCHEDULED', 'CONFIRMED'].includes(visit.status) ||
-      !visit.meetingUrl || !/^https:\/\/meet\.jit\.si\/BrokerIQ-[A-Za-z0-9]{8,24}$/.test(visit.meetingUrl)) {
+  if (
+    !visit ||
+    visit.mode !== 'VIDEO' ||
+    !['SCHEDULED', 'CONFIRMED'].includes(visit.status) ||
+    !visit.meetingUrl ||
+    !/^https:\/\/meet\.jit\.si\/BrokerIQ-[A-Za-z0-9]{8,24}$/.test(visit.meetingUrl)
+  ) {
     throw new NotFoundException('Video visit is unavailable');
   }
   const revision = generation(visit.meetingUrl);

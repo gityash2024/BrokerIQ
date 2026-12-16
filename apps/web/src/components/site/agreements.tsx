@@ -107,62 +107,65 @@ export function Agreements() {
           {q.data.map((a) => {
             const digitalPending = a.digitalSigning?.status === 'STARTING' || a.digitalSigning?.status === 'SENT';
             return (
-            <div key={a.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="break-words font-semibold" data-no-i18n>
-                    {a.landlordName} → {a.tenantName}
-                  </p>
-                  <Badge>Version {a.version}</Badge>
-                  <Badge tone={a.signStatus === 'SIGNED' ? 'success' : 'neutral'}>
-                    {agreementDigitalLabel(a) ?? (a.signStatus === 'SIGNED'
-                      ? 'Confirmed'
-                      : a.signStatus === 'SIGNING'
-                        ? 'Awaiting confirmation'
-                        : a.signStatus === 'SUPERSEDED'
-                          ? 'Invitations closed'
-                          : a.isLatest
-                            ? 'Draft'
-                            : 'Previous version')}
-                  </Badge>
-                </div>
-                <p className="truncate text-sm text-muted">
-                  <span data-no-i18n>{a.propertyAddress}</span> · {formatINR(a.rent)}/month · {formatDate(a.startDate)} से {a.months} महीने
-                </p>
-                {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {(a.signatures ?? []).map((s) => (
-                      <Badge key={s.party} tone={s.signedAt ? 'success' : 'warning'}>
-                        {s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · {agreementPartyLabel(s)}
-                      </Badge>
-                    ))}
+              <div key={a.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="break-words font-semibold" data-no-i18n>
+                      {a.landlordName} → {a.tenantName}
+                    </p>
+                    <Badge>Version {a.version}</Badge>
+                    <Badge tone={a.signStatus === 'SIGNED' ? 'success' : 'neutral'}>
+                      {agreementDigitalLabel(a) ??
+                        (a.signStatus === 'SIGNED'
+                          ? 'Confirmed'
+                          : a.signStatus === 'SIGNING'
+                            ? 'Awaiting confirmation'
+                            : a.signStatus === 'SUPERSEDED'
+                              ? 'Invitations closed'
+                              : a.isLatest
+                                ? 'Draft'
+                                : 'Previous version')}
+                    </Badge>
                   </div>
-                )}
+                  <p className="truncate text-sm text-muted">
+                    <span data-no-i18n>{a.propertyAddress}</span> · {formatINR(a.rent)}/month · {formatDate(a.startDate)} से {a.months} महीने
+                  </p>
+                  {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(a.signatures ?? []).map((s) => (
+                        <Badge key={s.party} tone={s.signedAt ? 'success' : 'warning'}>
+                          {s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · {agreementPartyLabel(s)}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {a.isLatest && (
+                    <Button size="sm" variant="secondary" href={`${pathname}/new?revise=${encodeURIComponent(a.id)}`}>
+                      <PenLine className="size-4" /> New version
+                    </Button>
+                  )}
+                  {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
+                    <Button size="sm" onClick={() => setSign(a)}>
+                      <PenLine className="size-4" /> {a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'}
+                    </Button>
+                  )}
+                  {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
+                    <Button size="sm" variant="secondary" onClick={() => setDigital(a)}>
+                      <FileSignature className="size-4" /> Digital signature
+                    </Button>
+                  )}
+                  {esignOn && digitalPending && (
+                    <Button size="sm" loading={refreshing === a.id} onClick={() => refreshDigital(a.id)}>
+                      Refresh signing status
+                    </Button>
+                  )}
+                  <Button size="sm" variant="secondary" onClick={() => download(a.id)}>
+                    <Download className="size-4" /> PDF
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {a.isLatest && (
-                  <Button size="sm" variant="secondary" href={`${pathname}/new?revise=${encodeURIComponent(a.id)}`}>
-                    <PenLine className="size-4" /> New version
-                  </Button>
-                )}
-                {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
-                  <Button size="sm" onClick={() => setSign(a)}>
-                    <PenLine className="size-4" /> {a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'}
-                  </Button>
-                )}
-                {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
-                  <Button size="sm" variant="secondary" onClick={() => setDigital(a)}>
-                    <FileSignature className="size-4" /> Digital signature
-                  </Button>
-                )}
-                {esignOn && digitalPending && (
-                  <Button size="sm" loading={refreshing === a.id} onClick={() => refreshDigital(a.id)}>Refresh signing status</Button>
-                )}
-                <Button size="sm" variant="secondary" onClick={() => download(a.id)}>
-                  <Download className="size-4" /> PDF
-                </Button>
-              </div>
-            </div>
             );
           })}
         </div>
@@ -177,32 +180,47 @@ export function Agreements() {
 function DigitalSignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRecord; onClose: () => void; onSent: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }} title="Digital signature">
-      <form className="space-y-4" onSubmit={async (event) => {
-        event.preventDefault();
-        const fields = new FormData(event.currentTarget);
-        setBusy(true);
-        try {
-          await api(`/agreements/${agreement.id}/digital-sign`, {
-            method: 'POST',
-            body: { landlordEmail: fields.get('landlord'), tenantEmail: fields.get('tenant'), consentToSendAgreement: fields.has('consent') },
-          });
-          toast.success('Digital signature request recorded');
-          onClose();
-        } catch (error) {
-          toast.error(errorMessage(error));
-        } finally {
-          onSent();
-          setBusy(false);
-        }
-      }}>
-        <Field label={`Landlord email · ${agreement.landlordName}`}><Input name="landlord" type="email" required /></Field>
-        <Field label={`Tenant email · ${agreement.tenantName}`}><Input name="tenant" type="email" required /></Field>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Digital signature"
+    >
+      <form
+        className="space-y-4"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const fields = new FormData(event.currentTarget);
+          setBusy(true);
+          try {
+            await api(`/agreements/${agreement.id}/digital-sign`, {
+              method: 'POST',
+              body: { landlordEmail: fields.get('landlord'), tenantEmail: fields.get('tenant'), consentToSendAgreement: fields.has('consent') },
+            });
+            toast.success('Digital signature request recorded');
+            onClose();
+          } catch (error) {
+            toast.error(errorMessage(error));
+          } finally {
+            onSent();
+            setBusy(false);
+          }
+        }}
+      >
+        <Field label={`Landlord email · ${agreement.landlordName}`}>
+          <Input name="landlord" type="email" required />
+        </Field>
+        <Field label={`Tenant email · ${agreement.tenantName}`}>
+          <Input name="tenant" type="email" required />
+        </Field>
         <label className="flex items-start gap-2 text-sm">
           <input name="consent" type="checkbox" required className="mt-1" />
           <span>I have permission to send this agreement and the signer emails to eMudhra for digital signing.</span>
         </label>
-        <Button type="submit" loading={busy}>Send for digital signing</Button>
+        <Button type="submit" loading={busy}>
+          Send for digital signing
+        </Button>
       </form>
     </Dialog>
   );
@@ -340,11 +358,14 @@ function SignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRe
     if (!agreement) return;
     setBusy(true);
     try {
-      const r = await api<{ manual?: { party: string; name: string; waLink: string }[]; failed?: string[] }>(`/agreements/${agreement.id}/sign`, { method: 'POST', body: f });
+      const r = await api<{ manual?: { party: string; name: string; waLink: string }[]; failed?: string[] }>(`/agreements/${agreement.id}/sign`, {
+        method: 'POST',
+        body: f,
+      });
       onSent();
       setManual(r.manual ?? []);
       if (r.failed?.length) {
-        toast.error(`Invitation delivery failed: ${r.failed.map((side) => side === 'LANDLORD' ? 'Landlord' : 'Tenant').join(', ')}`);
+        toast.error(`Invitation delivery failed: ${r.failed.map((side) => (side === 'LANDLORD' ? 'Landlord' : 'Tenant')).join(', ')}`);
         return;
       }
       if (r.manual?.length) {

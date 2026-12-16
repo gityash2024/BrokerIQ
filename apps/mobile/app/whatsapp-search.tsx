@@ -16,27 +16,52 @@ export default function WhatsAppSearchSettings() {
     queryFn: () => api<FirmWhatsAppListingPage>(`/broker/whatsapp-search/listings?q=${encodeURIComponent(search)}&page=${page}`),
     enabled: canManage,
   });
-  const save = useApiMutation(({ id, enabled }: { id: string; enabled: boolean }) => api(`/broker/whatsapp-search/listings/${id}`, { method: 'PUT', body: { enabled } }), {
-    success: 'WhatsApp search updated', invalidate: [['firm-whatsapp-listings']],
-  });
+  const save = useApiMutation(
+    ({ id, enabled }: { id: string; enabled: boolean }) => api(`/broker/whatsapp-search/listings/${id}`, { method: 'PUT', body: { enabled } }),
+    {
+      success: 'WhatsApp search updated',
+      invalidate: [['firm-whatsapp-listings']],
+    },
+  );
   return (
     <Screen edges={['top', 'bottom']} keyboard>
       <Header title="WhatsApp search listings" subtitle="Choose the published rentals your firm’s bot can show." />
       {canManage ? (
         <>
-          <Input accessibilityLabel="Search published rentals" placeholder="Search property or locality" maxLength={100} value={search}
-            onChangeText={(value) => { setSearch(value); setPage(1); }} />
-          {q.isError ? <ErrorView error={q.error} onRetry={() => q.refetch()} /> : q.isPending ? <Loader /> : (
+          <Input
+            accessibilityLabel="Search published rentals"
+            placeholder="Search property or locality"
+            maxLength={100}
+            value={search}
+            onChangeText={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+          />
+          {q.isError ? (
+            <ErrorView error={q.error} onRetry={() => q.refetch()} />
+          ) : q.isPending ? (
+            <Loader />
+          ) : (
             <>
               {q.data.items.length === 0 && <Txt color="muted">No matching published rentals.</Txt>}
               {q.data.items.map((item) => (
                 <Card key={item.id} style={{ padding: 14, gap: 8, marginTop: 10 }}>
-                  <Txt v="bodyStrong" translate={false}>{item.title}</Txt>
-                  <Txt color="muted">{item.locality.name} · {formatINR(item.price)}/month</Txt>
+                  <Txt v="bodyStrong" translate={false}>
+                    {item.title}
+                  </Txt>
+                  <Txt color="muted">
+                    {item.locality.name} · {formatINR(item.price)}/month
+                  </Txt>
                   <Row wrap>
                     {item.whatsappBotEnabledAt && <Badge label="Enabled" />}
-                    <Button size="sm" variant="secondary" disabled={save.isPending} title={item.whatsappBotEnabledAt ? 'Remove from search' : 'Enable for search'}
-                      onPress={() => save.mutate({ id: item.id, enabled: !item.whatsappBotEnabledAt })} />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={save.isPending}
+                      title={item.whatsappBotEnabledAt ? 'Remove from search' : 'Enable for search'}
+                      onPress={() => save.mutate({ id: item.id, enabled: !item.whatsappBotEnabledAt })}
+                    />
                   </Row>
                 </Card>
               ))}
@@ -50,7 +75,9 @@ export default function WhatsAppSearchSettings() {
             </Row>
           )}
         </>
-      ) : <Txt>Broker Admin access is required.</Txt>}
+      ) : (
+        <Txt>Broker Admin access is required.</Txt>
+      )}
     </Screen>
   );
 }

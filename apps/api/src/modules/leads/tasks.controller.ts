@@ -460,7 +460,8 @@ export class TasksController {
       if (closeReference && current.leadId !== closeReference.leadId) throw new ConflictException('Deal changed; refresh before closing');
       const closing = body.status === 'CLOSED' && current.status !== 'CLOSED';
       const projectBooking = await tx.projectReservation.findUnique({
-        where: { dealId: id }, select: { id: true, unitId: true },
+        where: { dealId: id },
+        select: { id: true, unitId: true },
       });
       if (projectBooking) {
         if (user.role !== 'BROKER_ADMIN' || user.delegatedActor || user.rolePermissions)

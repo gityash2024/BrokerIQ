@@ -115,8 +115,14 @@ export default function InspectionEditor() {
         <Card style={{ padding: 14, gap: 8, marginTop: 12 }}>
           <Row wrap>
             <Badge label={`Version ${current.version}`} />
-            <Badge label={`Landlord ${current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓' : 'pending'}`} color={current.landlordConfirmedAt ? c.success : c.warning} />
-            <Badge label={`Tenant ${current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓' : 'pending'}`} color={current.tenantConfirmedAt ? c.success : c.warning} />
+            <Badge
+              label={`Landlord ${current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓' : 'pending'}`}
+              color={current.landlordConfirmedAt ? c.success : c.warning}
+            />
+            <Badge
+              label={`Tenant ${current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓' : 'pending'}`}
+              color={current.tenantConfirmedAt ? c.success : c.warning}
+            />
           </Row>
           {current.disputes?.LANDLORD && <Txt>Landlord · {current.disputes.LANDLORD.reason}</Txt>}
           {current.disputes?.TENANT && <Txt>Tenant · {current.disputes.TENANT.reason}</Txt>}
@@ -124,8 +130,12 @@ export default function InspectionEditor() {
             <Row wrap>
               <Txt color="muted">Previous versions</Txt>
               {current.revisions.map((entry: { version: number }) => (
-                <Chip key={entry.version} label={`Version ${entry.version}`} active={selectedRevision === entry.version}
-                  onPress={() => setSelectedRevision((value) => value === entry.version ? null : entry.version)} />
+                <Chip
+                  key={entry.version}
+                  label={`Version ${entry.version}`}
+                  active={selectedRevision === entry.version}
+                  onPress={() => setSelectedRevision((value) => (value === entry.version ? null : entry.version))}
+                />
               ))}
             </Row>
           )}
@@ -134,10 +144,19 @@ export default function InspectionEditor() {
           {revision.data && (
             <View style={{ gap: 4 }}>
               <Txt v="bodyStrong">Version {revision.data.version}</Txt>
-              <Txt>Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}</Txt>
-              {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => <Txt key={side}>{side} · {dispute.reason}</Txt>)}
+              <Txt>
+                Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant{' '}
+                {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}
+              </Txt>
+              {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => (
+                <Txt key={side}>
+                  {side} · {dispute.reason}
+                </Txt>
+              ))}
               {revision.data.snapshot.rooms.map((room, index) => (
-                <Txt key={index}>{room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}</Txt>
+                <Txt key={index}>
+                  {room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}
+                </Txt>
               ))}
               {revision.data.snapshot.keys != null && <Txt>Keys · {revision.data.snapshot.keys}</Txt>}
               {revision.data.snapshot.refundAmount != null && <Txt>Refund · {formatINR(revision.data.snapshot.refundAmount)}</Txt>}
@@ -297,7 +316,15 @@ export default function InspectionEditor() {
         </Card>
       )}
 
-      <Button title="Save" full size="lg" loading={save.isPending} disabled={uploading > 0 || !q.isSuccess} onPress={() => save.mutate(undefined)} style={{ marginTop: 16 }} />
+      <Button
+        title="Save"
+        full
+        size="lg"
+        loading={save.isPending}
+        disabled={uploading > 0 || !q.isSuccess}
+        onPress={() => save.mutate(undefined)}
+        style={{ marginTop: 16 }}
+      />
     </Screen>
   );
 }

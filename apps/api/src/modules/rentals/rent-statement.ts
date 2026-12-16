@@ -45,6 +45,12 @@ export function rentBills(lease: Lease, receipts: Receipt[], now = new Date()): 
     outstandingPaise += balance;
     if (period < month || (dueOn && dueOn < istDay(now))) arrearsPaise += balance;
   }
-  return { trackingMonth: lease.rentTrackingMonth, effectiveMonth: first, openingPaise: lease.rentOpeningPaise,
-    outstandingPaise, arrearsPaise, periods: periods.reverse() };
+  return {
+    trackingMonth: lease.rentTrackingMonth,
+    effectiveMonth: first,
+    openingPaise: lease.rentOpeningPaise,
+    outstandingPaise,
+    arrearsPaise,
+    periods: periods.reverse(),
+  };
 }
