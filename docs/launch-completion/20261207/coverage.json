@@ -578,7 +578,7 @@
       "routes": ["/services"],
       "api": ["/services"],
       "jobs": [],
-      "implementation": "MOVE_IN_REQUEST_QUOTE_AND_SLOT_REGRESSION_PASSED_PRIVATE_VENDOR_POLICY_PENDING",
+      "implementation": "STAFF_ONLY_PRIVATE_VENDOR_QUOTE_LOCAL_VERIFIED",
       "webRender": "PENDING_COMBINED_CANDIDATE",
       "mobileRender": "PENDING_COMBINED_CANDIDATE",
       "actionEvidence": ["modules/move-in-services.md"],

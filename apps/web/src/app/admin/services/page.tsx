@@ -167,7 +167,7 @@ function ManageRequest({ request, close }: { request: ServiceRequestDetails; clo
   const [note, setNote] = useState('');
   const vendors = useQuery({
     queryKey: ['move-in-staff-vendors'],
-    queryFn: () => api<{ id: string; name: string; category: keyof typeof MOVE_IN_SERVICES }[]>('/admin/service-requests/vendors'),
+    queryFn: () => api<{ id: string; name: string; category: keyof typeof MOVE_IN_SERVICES; visibility: 'PUBLIC' | 'PRIVATE' }[]>('/admin/service-requests/vendors'),
     enabled: action === 'quote',
   });
   const save = useApiMutation((input: ServiceStaffAction) => post('/admin/service-requests/' + request.id + '/actions', input), {
@@ -243,7 +243,7 @@ function ManageRequest({ request, close }: { request: ServiceRequestDetails; clo
                 )}
                 {vendors.data?.map((vendor) => (
                   <option key={vendor.id} value={vendor.id}>
-                    {vendor.name} · {MOVE_IN_SERVICES[vendor.category]}
+                    {vendor.name} · {MOVE_IN_SERVICES[vendor.category]}{vendor.visibility === 'PRIVATE' ? ' · Private' : ''}
                   </option>
                 ))}
               </Select>

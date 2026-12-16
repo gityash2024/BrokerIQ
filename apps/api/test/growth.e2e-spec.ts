@@ -1114,7 +1114,14 @@ describe('Growth features (e2e)', () => {
     const customer = auth(tenant.token);
     const staff = auth(admin);
     const stranger = auth(broker.token);
+    const privatePartner = await http.post('/api/admin/services').set(staff)
+      .send({ category: 'PACKERS', name: `Managed Movers ${uniq}`, visibility: 'PRIVATE' }).expect(201);
+    expect((await http.get('/api/public/services?category=PACKERS').expect(200)).body.map((vendor: { id: string }) => vendor.id)).not.toContain(privatePartner.body.id);
+    await http.get('/api/admin/service-requests/vendors').set(stranger).expect(403);
+    expect((await http.get('/api/admin/service-requests/vendors').set(staff).expect(200)).body)
+      .toContainEqual(expect.objectContaining({ id: privatePartner.body.id, visibility: 'PRIVATE' }));
     const requestInput = { partnerId: p.body.id, name: 'Tenant', phone: '9811100077', clientKey: require('node:crypto').randomUUID() };
+    await http.post('/api/services/requests').set(customer).send({ ...requestInput, partnerId: privatePartner.body.id }).expect(404);
     const [created, repeated] = await Promise.all([
       http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
       http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
@@ -1136,8 +1143,9 @@ describe('Growth features (e2e)', () => {
     await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(201);
     const scheduled = await http.post(staffAction).set(staff).send({ action: 'schedule', slot }).expect(201);
     expect(scheduled.body).toMatchObject({ status: 'SCHEDULED', slot });
-    const changed = await http.post(staffAction).set(staff).send({ action: 'quote', amountPaise: 143050, details: 'Packing, travel and stairs' }).expect(201);
-    expect(changed.body).toMatchObject({ status: 'QUOTED', slot: null, quote: { version: 2, acceptedAt: null, amountPaise: 143050 } });
+    const changed = await http.post(staffAction).set(staff)
+      .send({ action: 'quote', partnerId: privatePartner.body.id, amountPaise: 143050, details: 'Packing, travel and stairs' }).expect(201);
+    expect(changed.body).toMatchObject({ status: 'QUOTED', slot: null, quote: { version: 2, acceptedAt: null, amountPaise: 143050, partnerId: privatePartner.body.id } });
     await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(409);
     await http.patch(`/api/admin/service-requests/${id}`).set(staff).send({ status: 'DONE' }).expect(409);
     await http.delete(`/api/admin/service-requests/${id}`).set(staff).expect(409);
@@ -1152,6 +1160,7 @@ describe('Growth features (e2e)', () => {
     const own = await http.get('/api/services/requests').set(customer).expect(200);
     const record = own.body.find((row: any) => row.id === id);
     expect(record.status).toBe('DONE');
+    expect(record.quote.partnerName).toBe(privatePartner.body.name);
     expect(record.timeline.filter((event: any) => event.action === 'message').map((event: any) => event.author)).toEqual(['STAFF', 'CUSTOMER']);
     expect(record.timeline.every((event: any) => !('actorId' in event))).toBe(true);
     expect((await http.get('/api/services/requests').set(stranger).expect(200)).body.map((row: any) => row.id)).not.toContain(id);
