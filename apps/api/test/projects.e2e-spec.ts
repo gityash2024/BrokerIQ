@@ -53,18 +53,20 @@ describe('Firm sale projects (e2e)', () => {
     const settings = app.get(SettingsService);
     const flags = app.get(FeaturesService);
     const modules = app.get(ModulesService);
-    const policy = (await modules.all()).sale_listings;
+    const policies = await modules.all();
     const saved = await db.featureFlag.findUnique({ where: { key: 'sale_listings' } });
     const admin = await db.user.findFirstOrThrow({ where: { role: 'SUPER_ADMIN', email: `admin.${process.env.E2E_UNIQ}@e2e.test` } });
     const actor = { id: admin.id, email: admin.email, orgId: null, role: admin.role };
     cleanup = async () => {
-      await modules.save('sale_listings', policy, actor);
+      await modules.save('sale_listings', policies.sale_listings, actor);
+      await modules.save('deals', policies.deals, actor);
       if (saved) await db.featureFlag.update({ where: { key: 'sale_listings' }, data: { enabled: saved.enabled } });
       else await db.featureFlag.deleteMany({ where: { key: 'sale_listings' } });
       flags.invalidate();
     };
     await settings.updateAppConfig({ auth: { allowBrokerSignup: true } } as never);
     await modules.save('sale_listings', { state: 'ACTIVE', roles: ['SUPER_ADMIN', 'BROKER_ADMIN', 'USER'] }, actor);
+    await modules.save('deals', { state: 'ACTIVE', roles: ['SUPER_ADMIN', 'BROKER_ADMIN'] }, actor);
     await db.featureFlag.upsert({ where: { key: 'sale_listings' }, create: { key: 'sale_listings', enabled: true }, update: { enabled: true } });
     flags.invalidate();
     adminSession = (await http.post('/api/auth/login').send({ email: admin.email, password: 'Admin@12345' }).expect(200)).body;

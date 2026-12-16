@@ -35,10 +35,15 @@ describe('Owners & leases — preserved scope and lifecycle', () => {
     await app.listen(0, '127.0.0.1');
     db = app.get(PrismaService);
     previousPolicies = (await db.systemSetting.findUnique({ where: { key: 'platform.modules' } }))?.value;
+    const fixturePolicies = {
+      ...defaultModulePolicies(),
+      owners: { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'BROKER_AGENT'] },
+      rent_tracker: { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'USER'] },
+    };
     await db.systemSetting.upsert({
       where: { key: 'platform.modules' },
-      create: { key: 'platform.modules', value: { ...defaultModulePolicies(), owners: { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'BROKER_AGENT'] } } },
-      update: { value: { ...defaultModulePolicies(), owners: { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'BROKER_AGENT'] } } },
+      create: { key: 'platform.modules', value: fixturePolicies },
+      update: { value: fixturePolicies },
     });
     orgId = (await db.organization.create({ data: { name: 'Lease regression firm', slug: 'owners-' + stamp } })).id;
     otherOrgId = (await db.organization.create({ data: { name: 'Separate firm', slug: 'other-' + stamp } })).id;

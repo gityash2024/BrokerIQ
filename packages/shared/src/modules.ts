@@ -72,7 +72,7 @@ const featurePaths: Record<string, [string[], string[]]> = {
     ['/broker/reports', '/public/reports'],
   ],
   owner_reports: [[], ['/public/owner-report']],
-  rent_tracker: [['/my-rent'], ['/me/rent']],
+  rent_tracker: [['/my-rent'], ['/me/rent', '/public/rent-receipts']],
   inspections: [['/inspection'], ['/public/inspections']],
   fair_rent: [['/fair-rent', '/tools/fair-rent'], ['/public/fair-rent']],
   video_visits: [[], ['/video-visits', '/public/video-visits']],
