@@ -176,13 +176,21 @@ export class LeadsService {
    * Every channel — website enquiries, portal emails, webhooks, Facebook, WhatsApp, CSV — goes through here.
    */
   async ingest(input: IngestInput) {
+    const result = await this.recordEnquiry(input);
+    await this.onEnquiryRecorded(result.lead.id, input.orgId, result.isNew);
+    return result;
+  }
+
+  /** Persists an enquiry inside the caller's transaction when supplied. */
+  async recordEnquiry(input: IngestInput, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
     const phone = normalizeIndianPhone(input.phone) ?? (input.phone?.replace(/[^\d+]/g, '') || null);
     if (!phone || phone.replace(/\D/g, '').length < 10) throw new BadRequestException('Valid phone number ज़रूरी है');
     const enquiryText = [input.sourceDetail, input.message, input.requirement?.notes].filter(Boolean).join('\n');
     const hints = parseRentalQuery(enquiryText);
     const locality =
       !input.requirement?.localityIds?.length && hints.localityText
-        ? await this.prisma.locality.findFirst({ where: { name: { equals: hints.localityText, mode: 'insensitive' } }, select: { id: true } })
+        ? await db.locality.findFirst({ where: { name: { equals: hints.localityText, mode: 'insensitive' } }, select: { id: true } })
         : null;
     const requirement = {
       ...input.requirement,
@@ -191,17 +199,17 @@ export class LeadsService {
       localityIds: input.requirement?.localityIds?.length ? input.requirement.localityIds : locality ? [locality.id] : [],
     };
     const hasRequirement = !!input.requirement || !!requirement.bedrooms.length || !!requirement.furnishing || !!requirement.localityIds.length;
-    const org = await this.prisma.organization.findUnique({ where: { id: input.orgId } });
+    const org = await db.organization.findUnique({ where: { id: input.orgId } });
     if (!org) throw new NotFoundException('Organization not found');
     const name = (input.name || '').trim() || 'Unknown';
-    const existing = await this.prisma.lead.findUnique({
+    const existing = await db.lead.findUnique({
       where: { organizationId_phone: { organizationId: input.orgId, phone } },
       include: { requirement: true },
     });
 
     if (existing) {
       const reopened = existing.stage === 'LOST' || existing.deletedAt;
-      const lead = await this.prisma.lead.update({
+      const lead = await db.lead.update({
         where: { id: existing.id },
         data: {
           repeatCount: { increment: 1 },
@@ -214,7 +222,7 @@ export class LeadsService {
           lastActivityAt: new Date(),
         },
       });
-      await this.prisma.activity.create({
+      await db.activity.create({
         data: {
           organizationId: input.orgId,
           leadId: lead.id,
@@ -227,7 +235,7 @@ export class LeadsService {
       if (hasRequirement) {
         // Each predicate is checked by PostgreSQL at write time so a concurrent
         // manual requirement edit is never replaced by an older enquiry snapshot.
-        await this.prisma.$transaction(async (tx) => {
+        const addRequirement = async (tx: Prisma.TransactionClient) => {
           await tx.leadRequirement.upsert({
             where: { leadId: lead.id },
             create: { leadId: lead.id, ...this.requirementData(requirement) },
@@ -239,15 +247,15 @@ export class LeadsService {
             await tx.leadRequirement.updateMany({ where: { leadId: lead.id, furnishing: null }, data: { furnishing: requirement.furnishing } });
           if (requirement.localityIds.length)
             await tx.leadRequirement.updateMany({ where: { leadId: lead.id, localityIds: { isEmpty: true } }, data: { localityIds: requirement.localityIds } });
-        });
+        };
+        if (tx) await addRequirement(tx);
+        else await this.prisma.$transaction(addRequirement);
       }
-      await this.notifyNew(lead.id, input.orgId, true);
-      this.events.emit('lead.created', { leadId: lead.id, orgId: input.orgId, isNew: false });
       return { lead, isNew: false };
     }
 
     const quotaFreeMode = input.enforcePlanLimit ? await this.usage.freeMode() : true;
-    const lead = await this.prisma.$transaction(async (tx) => {
+    const create = async (tx: Prisma.TransactionClient) => {
       if (input.enforcePlanLimit) {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing:${input.orgId}`}))`;
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`leads-quota:${input.orgId}`}))`;
@@ -282,11 +290,15 @@ export class LeadsService {
           },
         },
       });
-    });
-    await this.usage.increment(input.orgId, 'leads');
-    await this.notifyNew(lead.id, input.orgId, false);
-    this.events.emit('lead.created', { leadId: lead.id, orgId: input.orgId, isNew: true });
+    };
+    const lead = tx ? await create(tx) : await this.prisma.$transaction(create);
     return { lead, isNew: true };
+  }
+
+  async onEnquiryRecorded(leadId: string, orgId: string, isNew: boolean) {
+    if (isNew) await this.usage.increment(orgId, 'leads');
+    await this.notifyNew(leadId, orgId, !isNew);
+    this.events.emit('lead.created', { leadId, orgId, isNew });
   }
 
   private requirementData(r: Partial<LeadRequirementInput>) {

@@ -49,21 +49,27 @@ export function SlotBooking({
   const [busy, setBusy] = useState(false);
   const days: { date: string; slots: { at: string; available: number }[] }[] = q.data?.days ?? [];
   const activeDay = day ?? days.find((d) => d.slots.some((s) => s.available > 0))?.date ?? null;
+  const selectedSlot = days.flatMap((d) => d.slots).find((slot) => slot.at === at && slot.available > 0);
   const book = async () => {
-    if (!at) return;
+    if (!selectedSlot || busy) return;
     setBusy(true);
     try {
-      const r = await api<any>(`/listings/${listingId}/book-visit`, { method: 'POST', body: { at, note: note || undefined, mode } });
+      const r = await api<any>(`/listings/${listingId}/book-visit`, { method: 'POST', body: { at: selectedSlot.at, note: note || undefined, mode } });
       toast.success(
         mode === 'VIDEO'
           ? `Video visit book हो गई: ${r.when} 🎉 — call link “Visits” में और reminder में मिलेगा`
           : `Visit book हो गई: ${r.when} 🎉 — एक दिन पहले और 1 घंटा पहले reminder मिलेगा`,
       );
       onBooked(r.when);
+      setAt(null);
+      void q.refetch();
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));
-      q.refetch();
+      const fresh = await q.refetch();
+      if (fresh.data && !fresh.data.days.some((d: (typeof days)[number]) => d.slots.some((s) => s.at === selectedSlot.at && s.available > 0))) {
+        setAt(null);
+      }
     } finally {
       setBusy(false);
     }
@@ -75,13 +81,22 @@ export function SlotBooking({
       title="Site visit book करें"
       description="Broker के खाली समय में से चुनें — booking तुरंत confirm होती है।"
       footer={
-        <Button onClick={book} loading={busy} disabled={!at}>
+        <Button onClick={book} loading={busy} disabled={!selectedSlot || q.isFetching}>
           Visit book करें
         </Button>
       }
     >
       {q.isLoading ? (
         <LoadingArtwork className="h-40" />
+      ) : q.isError ? (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-muted">
+            {errorMessage(q.error)}
+          </p>
+          <Button variant="secondary" onClick={() => void q.refetch()}>
+            Retry
+          </Button>
+        </div>
       ) : !days.length ? (
         <p className="text-sm text-muted">अगले 7 दिन में कोई slot खाली नहीं — enquiry भेजें, broker समय तय करेंगे।</p>
       ) : (

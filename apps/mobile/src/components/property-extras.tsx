@@ -52,16 +52,22 @@ export function SlotSheet({ listingId, open, onClose }: { listingId: string; ope
   const [busy, setBusy] = useState(false);
   const days: { date: string; slots: { at: string; available: number }[] }[] = q.data?.days ?? [];
   const active = day ?? days.find((d) => d.slots.some((s) => s.available > 0))?.date ?? null;
+  const selectedSlot = days.flatMap((d) => d.slots).find((slot) => slot.at === at && slot.available > 0);
   const book = async () => {
-    if (!at) return;
+    if (!selectedSlot || busy) return;
     setBusy(true);
     try {
-      const r = await post<any>(`/listings/${listingId}/book-visit`, { at, mode });
+      const r = await post<any>(`/listings/${listingId}/book-visit`, { at: selectedSlot.at, mode });
       toast.success(mode === 'VIDEO' ? `Video visit book हो गई: ${r.when} — link "Visits" में` : `Visit book हो गई: ${r.when}`);
+      setAt(null);
+      void q.refetch();
       onClose();
     } catch (e) {
       showError(e);
-      q.refetch();
+      const fresh = await q.refetch();
+      if (fresh.data && !fresh.data.days.some((d: (typeof days)[number]) => d.slots.some((s) => s.at === selectedSlot.at && s.available > 0))) {
+        setAt(null);
+      }
     } finally {
       setBusy(false);
     }
@@ -70,6 +76,8 @@ export function SlotSheet({ listingId, open, onClose }: { listingId: string; ope
     <Sheet open={open} onClose={onClose} title="Site visit book करें">
       {q.isLoading ? (
         <Loader />
+      ) : q.isError ? (
+        <ErrorView error={q.error} onRetry={() => q.refetch()} />
       ) : !days.length ? (
         <Txt v="small" color="muted">
           अगले 7 दिन में कोई slot खाली नहीं — enquiry भेजें।
@@ -103,7 +111,7 @@ export function SlotSheet({ listingId, open, onClose }: { listingId: string; ope
                 />
               ))}
           </Row>
-          <Button title="Visit book करें" size="lg" loading={busy} disabled={!at} onPress={book} />
+          <Button title="Visit book करें" size="lg" loading={busy} disabled={!selectedSlot || q.isFetching} onPress={book} />
         </View>
       )}
     </Sheet>

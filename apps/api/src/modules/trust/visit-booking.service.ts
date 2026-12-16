@@ -2,6 +2,8 @@ import { coBrokeAgentLock, hasCoBrokeConflict } from '../cobroking/cobroking-dis
 import { ModulesService } from '../../core/features/modules.service';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import type { Prisma, VisitStatus } from '@prisma/client';
+import { SHAREABLE_LISTING } from '../listings/public-listing-scope';
 import { normalizeIndianPhone, videoRoomUrl } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventsService } from '../../core/events/events.service';
@@ -27,6 +29,7 @@ export interface VisitSlotConfig {
 export const DEFAULT_SLOTS: VisitSlotConfig = { days: [0, 1, 2, 3, 4, 5, 6], start: '10:00', end: '19:00', slotMinutes: 60, maxPerSlot: 2 };
 const IST_MS = 330 * 60_000;
 const MIN_LEAD_MINUTES = 120;
+const OCCUPIED_SLOT_STATUSES: VisitStatus[] = ['SCHEDULED', 'CONFIRMED'];
 
 const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -92,9 +95,9 @@ export class VisitBookingService {
     return cfg;
   }
 
-  private async bookableListing(listingId: string) {
-    const l = await this.prisma.listing.findFirst({
-      where: { id: listingId, status: 'ACTIVE', deletedAt: null },
+  private async bookableListing(listingId: string, db: Prisma.TransactionClient = this.prisma) {
+    const l = await db.listing.findFirst({
+      where: { id: listingId, ...SHAREABLE_LISTING },
       include: { organization: { select: { id: true, name: true, visitSlots: true } }, locality: { select: { name: true } } },
     });
     if (!l) throw new NotFoundException('Listing नहीं मिली');
@@ -110,7 +113,7 @@ export class VisitBookingService {
     if (!times.length) return { bookable: true, days: [] };
     const booked = await this.prisma.siteVisit.groupBy({
       by: ['scheduledAt'],
-      where: { organizationId: l.organization.id, status: { in: ['SCHEDULED', 'CONFIRMED'] }, scheduledAt: { in: times } },
+      where: { organizationId: l.organization.id, status: { in: OCCUPIED_SLOT_STATUSES }, scheduledAt: { in: times } },
       _count: { _all: true },
     });
     const byDay = new Map<string, { at: string; available: number }[]>();
@@ -129,44 +132,59 @@ export class VisitBookingService {
   ) {
     const video = body.mode === 'VIDEO';
     if (video) await this.features.assertEnabled('video_visits');
-    const l = await this.bookableListing(listingId);
-    if (!l.organization) throw new BadRequestException('इस listing पर slot booking नहीं है — enquiry भेजें');
+    const listing = await this.bookableListing(listingId);
+    const orgId = listing.organization?.id;
+    if (!orgId) throw new BadRequestException('इस listing पर slot booking नहीं है — enquiry भेजें');
     const at = new Date(body.at);
-    const avail = await this.slots(listingId, 14);
-    const slot = avail.days.flatMap((d) => d.slots).find((s) => new Date(s.at).getTime() === at.getTime());
-    if (!slot) throw new BadRequestException('यह slot उपलब्ध नहीं है');
-    if (slot.available <= 0) throw new BadRequestException('यह slot भर चुका है — दूसरा समय चुनें');
+    if (!Number.isFinite(at.getTime())) throw new BadRequestException('यह slot उपलब्ध नहीं है');
     const me = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, phone: true, email: true, tenantVerifiedAt: true } });
     const phone = normalizeIndianPhone(body.phone ?? me.phone ?? '') ?? body.phone ?? me.phone;
     if (!phone) throw new BadRequestException('Mobile number डालें');
     const name = body.name || me.name;
     const when = at.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    const { lead } = await this.leads.ingest({
-      orgId: l.organization.id,
-      name,
-      phone,
-      email: me.email,
-      source: 'WEBSITE',
-      sourceRef: `visit:${l.id}:${at.toISOString()}`,
-      sourceDetail: `Visit booked: ${l.title}`,
-      listingId: l.id,
-      message: `${video ? 'Video visit' : 'Site visit'} ${when}${body.note ? ` — ${body.note}` : ''}`,
-    });
-    if (me.tenantVerifiedAt && !lead.tags.includes('verified-tenant'))
-      await this.prisma.lead.update({ where: { id: lead.id }, data: { tags: { push: 'verified-tenant' } } });
-    const visit = await this.prisma.$transaction(async (tx) => {
+    const { lead, isNew, visit } = await this.prisma.$transaction(async (tx) => {
+      // Capacity is shared by every public listing in this firm.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`public-visit-slots:${orgId}`}, 0))`;
+      const current = await this.bookableListing(listingId, tx);
+      if (current.organization?.id !== orgId) throw new BadRequestException('यह slot उपलब्ध नहीं है');
+      const cfg = this.config(current.organization.visitSlots);
+      if (!slotTimes(cfg, new Date(), 14).some((time) => time.getTime() === at.getTime())) {
+        throw new BadRequestException('यह slot उपलब्ध नहीं है');
+      }
+      const used = await tx.siteVisit.count({
+        where: { organizationId: orgId, scheduledAt: at, status: { in: OCCUPIED_SLOT_STATUSES } },
+      });
+      if (used >= cfg.maxPerSlot) throw new BadRequestException('यह slot भर चुका है — दूसरा समय चुनें');
+
+      const { lead, isNew } = await this.leads.recordEnquiry(
+        {
+          orgId,
+          name,
+          phone,
+          email: me.email,
+          source: 'WEBSITE',
+          sourceRef: `visit:${current.id}:${at.toISOString()}`,
+          sourceDetail: `Visit booked: ${current.title}`,
+          listingId: current.id,
+          message: `${video ? 'Video visit' : 'Site visit'} ${when}${body.note ? ` — ${body.note}` : ''}`,
+        },
+        tx,
+      );
       if (lead.assignedToId) {
         await coBrokeAgentLock(tx, lead.assignedToId);
         if (await hasCoBrokeConflict(tx, lead.assignedToId, at, 60)) throw new BadRequestException('This slot is unavailable. Choose another time.');
       }
-      return tx.siteVisit.create({
+      if (me.tenantVerifiedAt && !lead.tags.includes('verified-tenant')) {
+        await tx.lead.update({ where: { id: lead.id }, data: { tags: { push: 'verified-tenant' } } });
+      }
+      const visit = await tx.siteVisit.create({
         data: {
-          organizationId: l.organization!.id,
+          organizationId: orgId,
           leadId: lead.id,
-          listingId: l.id,
+          listingId: current.id,
           assignedToId: lead.assignedToId,
           scheduledAt: at,
-          address: [l.societyName, l.address, l.locality.name].filter(Boolean).join(', '),
+          address: [current.societyName, current.address, current.locality.name].filter(Boolean).join(', '),
           note: body.note ?? null,
           tenantUserId: user.id,
           bookedByTenant: true,
@@ -174,41 +192,46 @@ export class VisitBookingService {
           meetingUrl: video ? videoRoomUrl(randomToken(12)) : null,
         },
       });
+      await tx.enquiry.create({
+        data: {
+          listingId: current.id,
+          organizationId: orgId,
+          userId: user.id,
+          name,
+          phone,
+          email: me.email,
+          message: `Visit booked: ${when}`,
+          wantsVisit: true,
+          visitDate: at,
+          source: 'VISIT_BOOKING',
+          leadId: lead.id,
+        },
+      });
+      await tx.listing.update({ where: { id: current.id }, data: { enquiryCount: { increment: 1 } } });
+      await tx.activity.create({
+        data: {
+          organizationId: orgId,
+          leadId: lead.id,
+          type: 'SITE_VISIT',
+          content: `${video ? '🎥 Tenant ने video visit book की' : '📅 Tenant ने visit book की'}: ${when}`,
+          meta: { visitId: visit.id },
+        },
+      });
+      return { lead, isNew, visit };
     });
-    await this.prisma.enquiry.create({
-      data: {
-        listingId: l.id,
-        organizationId: l.organization.id,
-        userId: user.id,
-        name,
-        phone,
-        email: me.email,
-        message: `Visit booked: ${when}`,
-        wantsVisit: true,
-        visitDate: at,
-        source: 'VISIT_BOOKING',
-        leadId: lead.id,
-      },
+
+    await this.leads.onEnquiryRecorded(lead.id, orgId, isNew).catch((error: Error) => {
+      this.logger.warn(`Visit ${visit.id} lead notification failed: ${error.message}`);
     });
-    await this.prisma.listing.update({ where: { id: l.id }, data: { enquiryCount: { increment: 1 } } });
-    await this.prisma.activity.create({
-      data: {
-        organizationId: l.organization.id,
-        leadId: lead.id,
-        type: 'SITE_VISIT',
-        content: `${video ? '🎥 Tenant ने video visit book की' : '📅 Tenant ने visit book की'}: ${when}`,
-        meta: { visitId: visit.id },
-      },
-    });
-    this.events.emit('visit.scheduled', { visitId: visit.id, orgId: l.organization.id, leadId: lead.id });
+    this.events.emit('visit.scheduled', { visitId: visit.id, orgId, leadId: lead.id });
     const note = {
       kind: 'VISIT_BOOKED',
       title: `${video ? '🎥 नई video visit' : '📅 नई visit booking'}: ${name}`,
-      body: `${l.title} · ${when}`,
+      body: `${listing.title} · ${when}`,
       link: `/broker/visits`,
     };
-    if (lead.assignedToId) await this.notifications.notify(lead.assignedToId, note);
-    else await this.notifications.notifyOrg(l.organization.id, note, { adminsOnly: true });
+    const delivery = lead.assignedToId ? this.notifications.notify(lead.assignedToId, note) : this.notifications.notifyOrg(orgId, note, { adminsOnly: true });
+    await delivery.catch((error: Error) => this.logger.warn(`Visit ${visit.id} booking notification failed: ${error.message}`));
     return { visit, when };
   }
 
