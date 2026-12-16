@@ -2,15 +2,27 @@
 import { useRouteState } from '@/lib/navigation';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BadgeCheck, MessageCircle, Phone, Users } from 'lucide-react';
-import { OFFICE_HUBS, formatINR, whatsappLink, type LocalityListItem } from '@brokeriq/shared';
+import { BadgeCheck, Flag, MessageCircle, Phone, ShieldOff, Users } from 'lucide-react';
+import {
+  FLATMATE_MATCH_REASON_LABELS,
+  OFFICE_HUBS,
+  formatINR,
+  whatsappLink,
+  type FlatmateBlockedPerson,
+  type FlatmateConnection,
+  type FlatmateMatch,
+  type FlatmateReportInput,
+  type LocalityListItem,
+} from '@brokeriq/shared';
 import { api, errorMessage } from '@/lib/api';
-import { patch, useApiMutation } from '@/lib/hooks';
+import { del, patch, post, useApiMutation } from '@/lib/hooks';
 import { PageHeader } from '@/components/panel/shell';
 import { Segmented } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { ApiErrorState } from '@/components/ui/api-error';
+import { Dialog } from '@/components/ui/dialog';
 import { Chip, Field, Input, Select, Textarea } from '@/components/ui/field';
 import { Avatar, Badge, Empty, Switch } from '@/components/ui/misc';
 
@@ -18,7 +30,7 @@ const FOOD: Record<string, string> = { VEG: 'Veg', NONVEG: 'Non-veg', ANY: 'क�
 
 export default function FlatmatesPage() {
   const profile = useQuery({ queryKey: ['flatmate-me'], queryFn: () => api<any>('/flatmates/me') });
-  const [tab, setTab] = useRouteState<'matches' | 'connections' | 'profile'>('flatmates.tab', 'matches');
+  const [tab, setTab] = useRouteState<'matches' | 'connections' | 'profile' | 'blocked'>('flatmates.tab', 'matches');
   useEffect(() => {
     if (profile.isSuccess && !profile.data) setTab('profile');
   }, [profile.isSuccess, profile.data]);
@@ -32,15 +44,22 @@ export default function FlatmatesPage() {
           { value: 'matches', label: 'Matches' },
           { value: 'connections', label: 'Requests' },
           { value: 'profile', label: 'मेरी profile' },
+          { value: 'blocked', label: 'Blocked' },
         ]}
       />
       <div className="mt-5">
-        {tab === 'profile' ? (
+        {profile.isError ? (
+          <ApiErrorState error={profile.error} onRetry={() => profile.refetch()} />
+        ) : profile.isPending ? (
+          <LoadingArtwork className="h-32" />
+        ) : tab === 'profile' ? (
           <ProfileForm initial={profile.data} onSaved={() => (profile.refetch(), setTab('matches'))} />
         ) : tab === 'matches' ? (
-          <Matches hasProfile={!!profile.data} />
-        ) : (
+          <Matches hasProfile={!!profile.data} paused={!!profile.data && (!profile.data.isActive || !!profile.data.moderatedAt)} />
+        ) : tab === 'connections' ? (
           <Connections />
+        ) : (
+          <Blocked />
         )}
       </div>
     </>
@@ -53,7 +72,9 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
     lookingFor: 'FLATMATE',
     gender: 'MALE',
     prefGender: 'ANY',
+    budgetMin: '',
     budgetMax: '',
+    moveInBy: '',
     localityIds: [],
     officeHub: '',
     food: 'ANY',
@@ -70,7 +91,9 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
     if (initial)
       setF({
         ...initial,
+        budgetMin: initial.budgetMin ?? '',
         budgetMax: initial.budgetMax ?? '',
+        moveInBy: initial.moveInBy?.slice(0, 10) ?? '',
         officeHub: initial.officeHub ?? '',
         occupation: initial.occupation ?? '',
         about: initial.about ?? '',
@@ -85,7 +108,10 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
           lookingFor: f.lookingFor,
           gender: f.gender,
           prefGender: f.prefGender,
-          budgetMax: f.budgetMax ? Number(f.budgetMax) : null,
+          budgetMin: f.budgetMin === '' ? null : Number(f.budgetMin),
+          budgetMax: f.budgetMax === '' ? null : Number(f.budgetMax),
+          moveInBy: f.moveInBy || null,
+          age: initial?.age ?? null,
           localityIds: f.localityIds,
           officeHub: f.officeHub || null,
           food: f.food,
@@ -106,7 +132,7 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
     }
   };
   const toggle = (id: string) =>
-    setF({ ...f, localityIds: f.localityIds.includes(id) ? f.localityIds.filter((x: string) => x !== id) : [...f.localityIds, id] });
+    setF({ ...f, localityIds: f.localityIds.includes(id) ? f.localityIds.filter((x: string) => x !== id) : [...f.localityIds, id].slice(0, 10) });
   return (
     <div className="card max-w-3xl space-y-4 p-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -130,8 +156,14 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
             <option value="FEMALE">Female</option>
           </Select>
         </Field>
-        <Field label="अपना हिस्सा (₹/month)">
+        <Field label="Minimum budget (₹/month)">
+          <Input budget inputMode="numeric" value={f.budgetMin} onChange={(e) => setF({ ...f, budgetMin: e.target.value.replace(/\D/g, '') })} />
+        </Field>
+        <Field label="Maximum budget (₹/month)">
           <Input budget inputMode="numeric" value={f.budgetMax} onChange={(e) => setF({ ...f, budgetMax: e.target.value.replace(/\D/g, '') })} />
+        </Field>
+        <Field label="Move-in date">
+          <Input type="date" value={f.moveInBy} onChange={(e) => setF({ ...f, moveInBy: e.target.value })} />
         </Field>
         <Field label="Office">
           <Select value={f.officeHub} onChange={(e) => setF({ ...f, officeHub: e.target.value })}>
@@ -174,6 +206,11 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
           <Switch checked={f.isActive} onCheckedChange={(x) => setF({ ...f, isActive: x })} /> Profile दिखाएँ
         </label>
       </div>
+      {initial?.moderatedAt && (
+        <p role="status" className="text-sm text-muted">
+          Your profile is hidden by moderation.
+        </p>
+      )}
       <Field label="Occupation">
         <Input value={f.occupation} onChange={(e) => setF({ ...f, occupation: e.target.value })} />
       </Field>
@@ -192,19 +229,22 @@ function ProfileForm({ initial, onSaved }: { initial: any; onSaved: () => void }
   );
 }
 
-function Matches({ hasProfile }: { hasProfile: boolean }) {
-  const q = useQuery({ queryKey: ['flatmate-matches'], queryFn: () => api<any[]>('/flatmates/matches'), enabled: hasProfile });
+function Matches({ hasProfile, paused }: { hasProfile: boolean; paused: boolean }) {
+  const cache = useQueryClient();
+  const q = useQuery({ queryKey: ['flatmate-matches'], queryFn: () => api<FlatmateMatch[]>('/flatmates/matches'), enabled: hasProfile && !paused });
   const connect = async (userId: string) => {
     try {
       await api(`/flatmates/connect/${userId}`, { method: 'POST', body: {} });
       toast.success('Request भेजी — accept होने पर number दिखेगा');
-      q.refetch();
+      await invalidateFlatmates(cache);
     } catch (e) {
       toast.error(errorMessage(e));
     }
   };
   if (!hasProfile) return <Empty icon={<Users className="size-6" />} title="पहले अपनी profile बनाएँ" />;
+  if (paused) return <Empty icon={<Users className="size-6" />} title="Profile hidden" text="Check your profile visibility to resume finding matches." />;
   if (q.isLoading) return <LoadingArtwork className="h-48" />;
+  if (q.isError) return <ApiErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data?.length) return <Empty icon={<Users className="size-6" />} title="अभी कोई match नहीं" text="इलाके या budget थोड़ा बढ़ाकर देखें।" />;
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -228,18 +268,29 @@ function Matches({ hasProfile }: { hasProfile: boolean }) {
             {m.budgetMax ? `${formatINR(m.budgetMax)} तक · ` : ''}Food: {FOOD[m.food]}
             {m.officeHub ? ` · ${OFFICE_HUBS.find((h) => h.key === m.officeHub)?.name ?? ''}` : ''}
           </p>
+          {!!m.reasons.length && (
+            <div className="flex flex-wrap gap-1.5">
+              {m.reasons.map((reason) => (
+                <Badge key={reason}>{FLATMATE_MATCH_REASON_LABELS[reason]}</Badge>
+              ))}
+            </div>
+          )}
+          {m.moveInBy && <p className="text-xs text-muted">Move in by {m.moveInBy.slice(0, 10)}</p>}
           {m.about && (
             <p className="line-clamp-3" data-no-i18n>
               {m.about}
             </p>
           )}
-          {m.connection ? (
-            <Badge>{m.connection.status === 'ACCEPTED' ? 'Connected ✓' : m.connection.mine ? 'Request भेजी' : 'आपके लिए request'}</Badge>
-          ) : (
-            <Button size="sm" onClick={() => connect(m.userId)}>
-              Connect
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {m.connection ? (
+              <Badge>{connectionLabel(m.connection.status, !m.connection.mine)}</Badge>
+            ) : (
+              <Button size="sm" onClick={() => connect(m.userId)}>
+                Connect
+              </Button>
+            )}
+            <SafetyActions memberId={m.userId} name={m.name} />
+          </div>
         </div>
       ))}
     </div>
@@ -247,12 +298,13 @@ function Matches({ hasProfile }: { hasProfile: boolean }) {
 }
 
 function Connections() {
-  const q = useQuery({ queryKey: ['flatmate-connections'], queryFn: () => api<any[]>('/flatmates/connections') });
+  const q = useQuery({ queryKey: ['flatmate-connections'], queryFn: () => api<FlatmateConnection[]>('/flatmates/connections') });
   const respond = useApiMutation((b: { id: string; status: string }) => patch(`/flatmates/connections/${b.id}`, { status: b.status }), {
     success: 'Updated',
     invalidate: [['flatmate-connections'], ['flatmate-matches']],
   });
   if (q.isLoading) return <LoadingArtwork className="h-32" />;
+  if (q.isError) return <ApiErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data?.length) return <Empty icon={<Users className="size-6" />} title="कोई request नहीं" />;
   return (
     <div className="space-y-3">
@@ -264,11 +316,11 @@ function Connections() {
               {c.other.name}
             </p>
             <p className="text-xs text-muted">
-              {c.status === 'ACCEPTED' ? 'Connected' : c.incoming ? 'आपके लिए request' : 'Request भेजी'}
+              {connectionLabel(c.status, c.incoming)}
               {c.message ? ` · “${c.message}”` : ''}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {c.other.phone && (
               <>
                 <Button size="sm" variant="secondary" href={`tel:${c.other.phone}`}>
@@ -281,17 +333,112 @@ function Connections() {
             )}
             {c.incoming && c.status === 'PENDING' && (
               <>
-                <Button size="sm" onClick={() => respond.mutate({ id: c.id, status: 'ACCEPTED' })}>
+                <Button size="sm" disabled={respond.isPending} onClick={() => respond.mutate({ id: c.id, status: 'ACCEPTED' })}>
                   Accept
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => respond.mutate({ id: c.id, status: 'DECLINED' })}>
+                <Button size="sm" variant="ghost" disabled={respond.isPending} onClick={() => respond.mutate({ id: c.id, status: 'DECLINED' })}>
                   Decline
                 </Button>
               </>
             )}
+            <SafetyActions memberId={c.other.id} name={c.other.name} />
           </div>
         </div>
       ))}
     </div>
+  );
+}
+
+const connectionLabel = (status: string, incoming: boolean) =>
+  status === 'ACCEPTED' ? 'Connected' : status === 'DECLINED' ? 'Declined' : incoming ? 'Incoming request' : 'Request sent';
+
+const invalidateFlatmates = (cache: ReturnType<typeof useQueryClient>) =>
+  Promise.all(['flatmate-matches', 'flatmate-connections', 'flatmate-blocked'].map((key) => cache.invalidateQueries({ queryKey: [key] })));
+
+function Blocked() {
+  const cache = useQueryClient();
+  const blocked = useQuery({ queryKey: ['flatmate-blocked'], queryFn: () => api<FlatmateBlockedPerson[]>('/flatmates/blocked') });
+  const unblock = useApiMutation((id: string) => del('/flatmates/blocked/' + id), {
+    success: 'Member unblocked',
+    onSuccess: () => void invalidateFlatmates(cache),
+  });
+  if (blocked.isError) return <ApiErrorState error={blocked.error} onRetry={() => blocked.refetch()} />;
+  if (blocked.isPending) return <LoadingArtwork className="h-32" />;
+  if (!blocked.data.length) return <Empty title="No blocked members" />;
+  return (
+    <div className="space-y-3">
+      {blocked.data.map((member) => (
+        <div className="card flex flex-wrap items-center justify-between gap-3 p-4" key={member.id}>
+          <span className="break-all" data-no-i18n>
+            {member.name}
+          </span>
+          <Button variant="secondary" size="sm" disabled={unblock.isPending} onClick={() => unblock.mutate(member.id)}>
+            Unblock
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SafetyActions({ memberId, name }: { memberId: string; name: string }) {
+  const [dialog, setDialog] = useState<'block' | 'report' | null>(null);
+  const [reason, setReason] = useState<FlatmateReportInput['reason']>('SPAM');
+  const [details, setDetails] = useState('');
+  const cache = useQueryClient();
+  const action = useApiMutation(
+    (kind: 'block' | 'report') =>
+      kind === 'block' ? post('/flatmates/blocked/' + memberId, {}) : post('/flatmates/profiles/' + memberId + '/report', { reason, details }),
+    {
+      onSuccess: (_, kind) => {
+        toast.success(kind === 'block' ? 'Member blocked' : 'Report sent');
+        setDialog(null);
+        setDetails('');
+        void invalidateFlatmates(cache);
+      },
+    },
+  );
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setDialog('report')}>
+        <Flag className="size-4" /> Report
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setDialog('block')}>
+        <ShieldOff className="size-4" /> Block
+      </Button>
+      <Dialog
+        open={!!dialog}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={dialog === 'block' ? 'Block member' : 'Report profile'}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDialog(null)}>
+              Cancel
+            </Button>
+            <Button loading={action.isPending} onClick={() => dialog && action.mutate(dialog)}>
+              {dialog === 'block' ? 'Block' : 'Send report'}
+            </Button>
+          </>
+        }
+      >
+        {dialog === 'block' ? (
+          <p className="text-sm">Blocking {name} hides the profile from your matches and removes contact access on both sides.</p>
+        ) : (
+          <div className="space-y-3">
+            <Field label="Reason">
+              <Select value={reason} onChange={(event) => setReason(event.target.value as FlatmateReportInput['reason'])}>
+                <option value="SPAM">Spam</option>
+                <option value="ABUSE">Abuse</option>
+                <option value="FRAUD">Fraud</option>
+                <option value="OTHER">Other</option>
+              </Select>
+            </Field>
+            <Field label="Details (optional)">
+              <Textarea maxLength={300} rows={3} value={details} onChange={(event) => setDetails(event.target.value)} />
+            </Field>
+          </div>
+        )}
+      </Dialog>
+    </>
   );
 }

@@ -13,6 +13,7 @@ export * from './i18n/languages';
 export * from './i18n/translate';
 export * from './matching';
 export * from './commute';
+export * from './flatmates';
 export * from './seo-slugs';
 export * from './query-parser';
 export * from './features';

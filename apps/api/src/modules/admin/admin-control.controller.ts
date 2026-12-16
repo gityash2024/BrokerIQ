@@ -231,6 +231,22 @@ export class AdminControlController {
   }
 
   @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Get('flatmates/reports')
+  flatmateReports() {
+    return this.svc.listFlatmateReports();
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Patch('flatmates/reports/:id')
+  resolveFlatmateReport(
+    @CurrentUser() u: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ action: z.enum(['HIDE', 'DISMISS']) }))) body: { action: 'HIDE' | 'DISMISS' },
+  ) {
+    return this.svc.resolveFlatmateReport(u, id, body.action);
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
   @Patch('flatmates/:id')
   flatmate(@CurrentUser() u: RequestUser, @Param('id') id: string, @Body(new ZodPipe(z.object({ isActive: z.boolean() }))) b: { isActive: boolean }) {
     return this.svc.setFlatmateActive(u, id, b.isActive);

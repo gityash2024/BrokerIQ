@@ -5,30 +5,19 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { phoneSchema } from '@brokeriq/shared';
+import {
+  flatmateProfileSchema,
+  flatmateReportSchema,
+  phoneSchema,
+  type FlatmateProfileInput,
+  type FlatmateReportInput,
+  type FlatmateResponse,
+} from '@brokeriq/shared';
+import { FlatmatesService } from './flatmates.service';
 import { CommunityService } from './community.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Public, Roles, type RequestUser, Feature } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
-
-const flatmateSchema = z.object({
-  lookingFor: z.enum(['FLATMATE', 'ROOM']),
-  gender: z.enum(['MALE', 'FEMALE', 'OTHER']),
-  prefGender: z.enum(['MALE', 'FEMALE', 'ANY']).default('ANY'),
-  age: z.number().int().min(16).max(90).optional().nullable(),
-  budgetMin: z.number().min(0).optional().nullable(),
-  budgetMax: z.number().min(0).optional().nullable(),
-  localityIds: z.array(z.string()).max(10).default([]),
-  officeHub: z.string().max(40).optional().nullable(),
-  food: z.enum(['VEG', 'NONVEG', 'ANY']).default('ANY'),
-  smoking: z.boolean().default(false),
-  drinking: z.boolean().default(false),
-  pets: z.boolean().default(false),
-  moveInBy: z.coerce.date().optional().nullable(),
-  occupation: z.string().max(60).optional().nullable(),
-  about: z.string().max(600).optional().nullable(),
-  isActive: z.boolean().default(true),
-});
 
 const agreementSchema = z.object({
   listingId: z.string().optional().nullable(),
@@ -70,6 +59,7 @@ const partnerSchema = z.object({
 export class CommunityController {
   constructor(
     private readonly svc: CommunityService,
+    private readonly flatmates: FlatmatesService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -77,19 +67,19 @@ export class CommunityController {
   @Feature('flatmates')
   @Get('flatmates/me')
   me(@CurrentUser() user: RequestUser) {
-    return this.svc.myProfile(user.id);
+    return this.flatmates.myProfile(user.id);
   }
 
   @Feature('flatmates')
   @Post('flatmates/me')
-  upsert(@CurrentUser() user: RequestUser, @Body(new ZodPipe(flatmateSchema)) body: z.infer<typeof flatmateSchema>) {
-    return this.svc.upsertProfile(user.id, body);
+  upsert(@CurrentUser() user: RequestUser, @Body(new ZodPipe(flatmateProfileSchema)) body: FlatmateProfileInput) {
+    return this.flatmates.upsertProfile(user.id, body);
   }
 
   @Feature('flatmates')
   @Get('flatmates/matches')
   matches(@CurrentUser() user: RequestUser) {
-    return this.svc.matches(user.id);
+    return this.flatmates.matches(user.id);
   }
 
   @Throttle({ default: { limit: 20, ttl: 60 * 60_000 } })
@@ -98,21 +88,50 @@ export class CommunityController {
   connect(
     @CurrentUser() user: RequestUser,
     @Param('userId') toUserId: string,
-    @Body(new ZodPipe(z.object({ message: z.string().max(300).optional().nullable() }))) body: any,
+    @Body(new ZodPipe(z.object({ message: z.string().max(300).optional().nullable() }))) body: { message?: string | null },
   ) {
-    return this.svc.connect(user.id, toUserId, body.message);
+    return this.flatmates.connect(user.id, toUserId, body.message);
   }
 
   @Feature('flatmates')
   @Patch('flatmates/connections/:id')
-  respond(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(z.object({ status: z.enum(['ACCEPTED', 'DECLINED']) }))) body: any) {
-    return this.svc.respond(user.id, id, body.status);
+  respond(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ status: z.enum(['ACCEPTED', 'DECLINED']) }))) body: { status: FlatmateResponse },
+  ) {
+    return this.flatmates.respond(user.id, id, body.status);
   }
 
   @Feature('flatmates')
   @Get('flatmates/connections')
   connections(@CurrentUser() user: RequestUser) {
-    return this.svc.connections(user.id);
+    return this.flatmates.connections(user.id);
+  }
+
+  @Feature('flatmates')
+  @Get('flatmates/blocked')
+  blocked(@CurrentUser() user: RequestUser) {
+    return this.flatmates.blocked(user.id);
+  }
+
+  @Feature('flatmates')
+  @Post('flatmates/blocked/:userId')
+  block(@CurrentUser() user: RequestUser, @Param('userId') targetId: string) {
+    return this.flatmates.block(user.id, targetId);
+  }
+
+  @Feature('flatmates')
+  @Delete('flatmates/blocked/:userId')
+  unblock(@CurrentUser() user: RequestUser, @Param('userId') targetId: string) {
+    return this.flatmates.unblock(user.id, targetId);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
+  @Feature('flatmates')
+  @Post('flatmates/profiles/:userId/report')
+  report(@CurrentUser() user: RequestUser, @Param('userId') targetId: string, @Body(new ZodPipe(flatmateReportSchema)) body: FlatmateReportInput) {
+    return this.flatmates.report(user.id, targetId, body);
   }
 
   // ------------------------------------------------------------------ rent agreement

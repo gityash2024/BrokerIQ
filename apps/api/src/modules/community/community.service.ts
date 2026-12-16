@@ -1,34 +1,12 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
-import type { FlatmateProfile, Prisma, RentAgreement } from '@prisma/client';
+import type { Prisma, RentAgreement } from '@prisma/client';
 import { formatINR, normalizeIndianPhone } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { MailService } from '../../core/mail/mail.service';
 import type { RequestUser } from '../../common/decorators';
 import { registerPdfFonts } from '../../common/pdf';
-
-export type FlatmateInput = Omit<Prisma.FlatmateProfileUncheckedCreateInput, 'id' | 'userId' | 'createdAt' | 'updatedAt'>;
-
-/** 0–100 compatibility between two flatmate seekers. */
-export function flatmateScore(a: FlatmateProfile, b: FlatmateProfile) {
-  if (a.prefGender !== 'ANY' && a.prefGender !== b.gender) return 0;
-  if (b.prefGender !== 'ANY' && b.prefGender !== a.gender) return 0;
-  let s = 40;
-  const overlap = a.localityIds.filter((x) => b.localityIds.includes(x)).length;
-  if (overlap) s += 20;
-  else if (!a.localityIds.length || !b.localityIds.length) s += 8;
-  if (a.officeHub && a.officeHub === b.officeHub) s += 12;
-  if (a.budgetMax && b.budgetMax) {
-    const ratio = Math.min(a.budgetMax, b.budgetMax) / Math.max(a.budgetMax, b.budgetMax);
-    s += Math.round(ratio * 12);
-  }
-  if (a.food === 'ANY' || b.food === 'ANY' || a.food === b.food) s += 6;
-  if (a.smoking === b.smoking) s += 4;
-  if (a.drinking === b.drinking) s += 3;
-  if (a.pets === b.pets) s += 3;
-  return Math.min(100, s);
-}
 
 const ordinalMonths = (n: number) =>
   `${n} (${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? n}) month${n === 1 ? '' : 's'}`;
@@ -44,101 +22,6 @@ export class CommunityService {
     private readonly notifications: NotificationsService,
     private readonly mail: MailService,
   ) {}
-
-  // ------------------------------------------------------------------ flatmates
-  myProfile(userId: string) {
-    return this.prisma.flatmateProfile.findUnique({ where: { userId } });
-  }
-
-  upsertProfile(userId: string, input: FlatmateInput) {
-    return this.prisma.flatmateProfile.upsert({ where: { userId }, create: { ...input, userId }, update: input });
-  }
-
-  /** Other active seekers ranked by compatibility; no phone numbers here. */
-  async matches(userId: string) {
-    const me = await this.prisma.flatmateProfile.findUnique({ where: { userId } });
-    if (!me) throw new BadRequestException('पहले अपनी flatmate profile बनाएँ');
-    const others = await this.prisma.flatmateProfile.findMany({
-      where: { isActive: true, userId: { not: userId } },
-      take: 500,
-      orderBy: { updatedAt: 'desc' },
-    });
-    const users = await this.prisma.user.findMany({
-      where: { id: { in: others.map((o) => o.userId) } },
-      select: { id: true, name: true, avatarUrl: true, tenantVerifiedAt: true },
-    });
-    const conns = await this.prisma.flatmateConnect.findMany({ where: { OR: [{ fromUserId: userId }, { toUserId: userId }] } });
-    return others
-      .map((o) => {
-        const u = users.find((x) => x.id === o.userId);
-        const c = conns.find((x) => (x.fromUserId === userId && x.toUserId === o.userId) || (x.toUserId === userId && x.fromUserId === o.userId));
-        return {
-          ...o,
-          score: flatmateScore(me, o),
-          name: (u?.name ?? 'User').split(' ')[0],
-          avatarUrl: u?.avatarUrl ?? null,
-          verified: !!u?.tenantVerifiedAt,
-          connection: c ? { id: c.id, status: c.status, mine: c.fromUserId === userId } : null,
-        };
-      })
-      .filter((o) => o.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 60);
-  }
-
-  async connect(userId: string, toUserId: string, message?: string | null) {
-    if (toUserId === userId) throw new BadRequestException();
-    const [me, other] = await Promise.all([
-      this.prisma.flatmateProfile.findUnique({ where: { userId } }),
-      this.prisma.flatmateProfile.findUnique({ where: { userId: toUserId } }),
-    ]);
-    if (!me || !other?.isActive) throw new BadRequestException('Profile उपलब्ध नहीं');
-    const reverse = await this.prisma.flatmateConnect.findUnique({ where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: userId } } });
-    if (reverse) return this.respond(userId, reverse.id, 'ACCEPTED');
-    const c = await this.prisma.flatmateConnect.upsert({
-      where: { fromUserId_toUserId: { fromUserId: userId, toUserId } },
-      create: { fromUserId: userId, toUserId, message: message ?? null },
-      update: { message: message ?? undefined },
-    });
-    await this.notifications.notify(toUserId, {
-      kind: 'FLATMATE_REQUEST',
-      title: '🤝 किसी ने आपको flatmate के लिए request भेजी',
-      body: message ?? undefined,
-      link: '/account/flatmates',
-    });
-    return c;
-  }
-
-  async respond(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
-    const c = await this.prisma.flatmateConnect.findUnique({ where: { id } });
-    if (!c || c.toUserId !== userId) throw new ForbiddenException();
-    const updated = await this.prisma.flatmateConnect.update({ where: { id }, data: { status } });
-    if (status === 'ACCEPTED')
-      await this.notifications.notify(c.fromUserId, {
-        kind: 'FLATMATE_ACCEPTED',
-        title: '✅ Flatmate request accept हुई — अब number देख सकते हैं',
-        link: '/account/flatmates',
-      });
-    return updated;
-  }
-
-  /** Accepted connections with the other person's contact. */
-  async connections(userId: string) {
-    const rows = await this.prisma.flatmateConnect.findMany({ where: { OR: [{ fromUserId: userId }, { toUserId: userId }] }, orderBy: { updatedAt: 'desc' } });
-    const ids = rows.map((r) => (r.fromUserId === userId ? r.toUserId : r.fromUserId));
-    const users = await this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, avatarUrl: true, phone: true } });
-    return rows.map((r) => {
-      const otherId = r.fromUserId === userId ? r.toUserId : r.fromUserId;
-      const u = users.find((x) => x.id === otherId);
-      return {
-        id: r.id,
-        status: r.status,
-        incoming: r.toUserId === userId,
-        message: r.message,
-        other: { id: otherId, name: u?.name ?? 'User', avatarUrl: u?.avatarUrl ?? null, phone: r.status === 'ACCEPTED' ? (u?.phone ?? null) : null },
-      };
-    });
-  }
 
   // ------------------------------------------------------------------ rent agreement
   listAgreements(userId: string) {

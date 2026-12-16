@@ -65,6 +65,7 @@ export function ProductCatalog({ embedded = false }: { embedded?: boolean } = {}
     tenant_requirements: '/user/account/requirements',
     slot_booking: '/user/account/visits',
     commute: '/user/search',
+    flatmates: '/user/account/flatmates',
   };
   const hrefFor = (item: (typeof catalogue)[number]) => {
     if (role === 'SUPER_ADMIN') return admin[item.key];

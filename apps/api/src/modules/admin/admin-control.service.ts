@@ -435,7 +435,7 @@ export class AdminControlService {
 
   async listFlatmates(active?: boolean) {
     const rows = await this.prisma.flatmateProfile.findMany({
-      where: active === undefined ? {} : { isActive: active },
+      where: active === undefined ? {} : active ? { isActive: true, moderatedAt: null } : { OR: [{ isActive: false }, { moderatedAt: { not: null } }] },
       orderBy: { updatedAt: 'desc' },
       take: 200,
     });
@@ -448,9 +448,43 @@ export class AdminControlService {
   }
 
   async setFlatmateActive(actor: RequestUser, id: string, isActive: boolean) {
-    const f = await this.prisma.flatmateProfile.update({ where: { id }, data: { isActive } });
+    const f = await this.prisma.flatmateProfile.update({ where: { id }, data: { moderatedAt: isActive ? null : new Date() } });
     await this.audit.log(actor, isActive ? 'flatmate.show' : 'flatmate.hide', 'FlatmateProfile', id);
     return f;
+  }
+
+  async listFlatmateReports() {
+    const reports = await this.prisma.contentReport.findMany({
+      where: { type: 'FLATMATE', status: 'OPEN' },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+      select: { id: true, targetId: true, reason: true, details: true, createdAt: true },
+    });
+    const profiles = await this.prisma.flatmateProfile.findMany({
+      where: { id: { in: reports.map((report) => report.targetId) } },
+      select: { id: true, occupation: true, about: true, moderatedAt: true },
+    });
+    const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+    return reports.map((report) => ({ ...report, profile: byId.get(report.targetId) ?? null }));
+  }
+
+  async resolveFlatmateReport(actor: RequestUser, id: string, action: 'HIDE' | 'DISMISS') {
+    await this.prisma.$transaction(async (tx) => {
+      const report = await tx.contentReport.findFirst({ where: { id, type: 'FLATMATE' } });
+      if (!report) throw new NotFoundException();
+      const resolvedAt = new Date();
+      const result = await tx.contentReport.updateMany({
+        where: { id, status: 'OPEN' },
+        data: { status: action === 'HIDE' ? 'RESOLVED' : 'DISMISSED', resolution: action, resolvedAt, resolvedById: actor.id },
+      });
+      if (!result.count) throw new ConflictException('This report has already been reviewed');
+      if (action === 'HIDE') {
+        const hidden = await tx.flatmateProfile.updateMany({ where: { id: report.targetId }, data: { moderatedAt: resolvedAt } });
+        if (!hidden.count) throw new NotFoundException('Profile unavailable');
+      }
+    });
+    await this.audit.log(actor, 'flatmate.report.' + action.toLowerCase(), 'ContentReport', id);
+    return { ok: true };
   }
 
   /** Staff-queue counts for the admin dashboard. */

@@ -758,6 +758,7 @@ export class AuthService implements OnApplicationBootstrap {
         tx.notification.deleteMany({ where: { userId: id } }),
         tx.tenantRequirement.deleteMany({ where: { userId: id } }),
         tx.flatmateConnect.deleteMany({ where: { OR: [{ fromUserId: id }, { toUserId: id }] } }),
+        tx.flatmateBlock.deleteMany({ where: { OR: [{ blockerId: id }, { blockedId: id }] } }),
         tx.flatmateProfile.deleteMany({ where: { userId: id } }),
         tx.kycDocument.deleteMany({ where: { userId: id } }),
         tx.listing.updateMany({ where: { postedById: id, organizationId: null, deletedAt: null }, data: { status: 'ARCHIVED' } }),

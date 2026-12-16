@@ -959,23 +959,85 @@ describe('Growth features (e2e)', () => {
       officeHub: 'cyber-city',
       food: 'VEG',
     };
-    await http.post('/api/flatmates/me').set(auth(tenant.token)).send(base).expect(201);
+    await http
+      .post('/api/flatmates/me')
+      .set(auth(tenant.token))
+      .send({ ...base, budgetMin: 30000 })
+      .expect(400);
+    await http
+      .post('/api/flatmates/me')
+      .set(auth(tenant.token))
+      .send({ ...base, moveInBy: '2027-01-15' })
+      .expect(201);
     await http
       .post('/api/flatmates/me')
       .set(auth(other.accessToken))
-      .send({ ...base, lookingFor: 'ROOM', budgetMax: 18000 })
+      .send({ ...base, lookingFor: 'ROOM', budgetMax: 18000, moveInBy: '2027-01-22', about: 'Room available. Call +91 98111 00088 or mail me@example.test.' })
       .expect(201);
     const m = await http.get('/api/flatmates/matches').set(auth(tenant.token)).expect(200);
     const hit = m.body.find((x: any) => x.userId === other.user.id);
     expect(hit.score).toBeGreaterThan(80);
+    expect(hit.reasons).toEqual(expect.arrayContaining(['room', 'locality', 'office', 'budget', 'moveIn']));
     expect(hit.phone).toBeUndefined();
-    await http.post(`/api/flatmates/connect/${other.user.id}`).set(auth(tenant.token)).send({ message: 'Hi!' }).expect(201);
-    let mine = await http.get('/api/flatmates/connections').set(auth(tenant.token)).expect(200);
-    expect(mine.body[0].other.phone).toBeNull();
-    const theirs = await http.get('/api/flatmates/connections').set(auth(other.accessToken)).expect(200);
-    await http.patch(`/api/flatmates/connections/${theirs.body[0].id}`).set(auth(other.accessToken)).send({ status: 'ACCEPTED' }).expect(200);
-    mine = await http.get('/api/flatmates/connections').set(auth(tenant.token)).expect(200);
+    expect(hit.about).not.toContain('98111');
+    expect(hit.about).not.toContain('me@example.test');
+
+    const from = auth(tenant.token);
+    const to = auth(other.accessToken);
+    const request = await http.post(`/api/flatmates/connect/${other.user.id}`).set(from).send({ message: 'Hi! See https://example.test/contact' }).expect(201);
+    const repeated = await http.post(`/api/flatmates/connect/${other.user.id}`).set(from).send({ message: 'Retry' }).expect(201);
+    expect(repeated.body.id).toBe(request.body.id);
+    expect(await prisma.notification.count({ where: { userId: other.user.id, kind: 'FLATMATE_REQUEST' } })).toBe(1);
+    const sent = await http.get('/api/flatmates/connections').set(from).expect(200);
+    expect(sent.body[0].other.phone).toBeNull();
+    expect(sent.body[0].message).not.toContain('https://');
+    await http.patch(`/api/flatmates/connections/${request.body.id}`).set(from).send({ status: 'ACCEPTED' }).expect(403);
+    await http.patch(`/api/flatmates/connections/${request.body.id}`).set(to).send({ status: 'DECLINED' }).expect(200);
+    await http.patch(`/api/flatmates/connections/${request.body.id}`).set(to).send({ status: 'ACCEPTED' }).expect(409);
+    await http.post(`/api/flatmates/connect/${tenant.id}`).set(to).send({}).expect(409);
+    expect((await http.get('/api/flatmates/connections').set(from).expect(200)).body[0]).toMatchObject({ status: 'DECLINED', other: { phone: null } });
+
+    await http.post(`/api/flatmates/blocked/${other.user.id}`).set(from).send({}).expect(201);
+    expect((await http.get('/api/flatmates/blocked').set(from).expect(200)).body).toEqual([{ id: other.user.id, name: 'Flat' }]);
+    expect((await http.get('/api/flatmates/blocked').set(to).expect(200)).body).toEqual([]);
+    expect((await http.get('/api/flatmates/connections').set(from).expect(200)).body).toEqual([]);
+    expect((await http.get('/api/flatmates/matches').set(to).expect(200)).body.map((row: any) => row.userId)).not.toContain(tenant.id);
+    await http.post(`/api/flatmates/connect/${tenant.id}`).set(to).send({}).expect(400);
+    await http.delete(`/api/flatmates/blocked/${other.user.id}`).set(from).expect(200);
+    expect((await http.get('/api/flatmates/connections').set(from).expect(200)).body).toEqual([]);
+
+    const [left, right] = await Promise.all([
+      http.post(`/api/flatmates/connect/${other.user.id}`).set(from).send({}).expect(201),
+      http.post(`/api/flatmates/connect/${tenant.id}`).set(to).send({}).expect(201),
+    ]);
+    expect(left.body.id).toBe(right.body.id);
+    expect(left.body.id).not.toBe(request.body.id);
+    const mine = await http.get('/api/flatmates/connections').set(from).expect(200);
+    expect(mine.body).toHaveLength(1);
     expect(mine.body[0].other.phone).toContain('9811100088');
+
+    const reportPath = `/api/flatmates/profiles/${other.user.id}/report`;
+    const reports = await Promise.all([
+      http.post(reportPath).set(from).send({ reason: 'SPAM' }).expect(201),
+      http.post(reportPath).set(from).send({ reason: 'SPAM' }).expect(201),
+    ]);
+    expect(reports[0].body.id).toBe(reports[1].body.id);
+    const reportId = reports[0].body.id;
+    await http.get('/api/admin/flatmates/reports').set(from).expect(403);
+    const queue = await http.get('/api/admin/flatmates/reports').set(auth(admin)).expect(200);
+    expect(queue.body.find((row: any) => row.id === reportId)).not.toHaveProperty('reporterId');
+    await http.patch(`/api/admin/flatmates/reports/${reportId}`).set(auth(admin)).send({ action: 'HIDE' }).expect(200);
+    await http.patch(`/api/admin/flatmates/reports/${reportId}`).set(auth(admin)).send({ action: 'DISMISS' }).expect(409);
+    await http.post('/api/flatmates/me').set(to).send(base).expect(201);
+    expect((await http.get('/api/flatmates/connections').set(from).expect(200)).body).toEqual([]);
+    expect((await http.get('/api/flatmates/matches').set(from).expect(200)).body.map((row: any) => row.userId)).not.toContain(other.user.id);
+    await http
+      .post('/api/flatmates/me')
+      .set(from)
+      .send({ ...base, isActive: false })
+      .expect(201);
+    expect((await http.get('/api/flatmates/matches').set(from).expect(200)).body).toEqual([]);
+    await http.post('/api/flatmates/me').set(from).send(base).expect(201);
   });
 
   it('rent agreement draft PDF', async () => {

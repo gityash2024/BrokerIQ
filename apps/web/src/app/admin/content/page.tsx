@@ -107,6 +107,23 @@ function Reviews() {
 }
 
 function Flatmates() {
+  const [view, setView] = useState<'profiles' | 'reports'>('profiles');
+  return (
+    <div className="space-y-4">
+      <Segmented
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'profiles', label: 'Profiles' },
+          { value: 'reports', label: 'Reported profiles' },
+        ]}
+      />
+      {view === 'profiles' ? <FlatmateProfiles /> : <FlatmateReports />}
+    </div>
+  );
+}
+
+function FlatmateProfiles() {
   const q = useQuery({ queryKey: ['admin-flatmates'], queryFn: () => api<any[]>('/admin/flatmates') });
   const set = useApiMutation((b: { id: string; isActive: boolean }) => patch(`/admin/flatmates/${b.id}`, { isActive: b.isActive }), {
     success: 'Updated',
@@ -136,19 +153,80 @@ function Flatmates() {
               </p>
             )}
           </div>
-          <Badge tone={p.isActive ? 'success' : 'neutral'}>{p.isActive ? 'Visible' : 'Hidden'}</Badge>
-          <Button size="sm" variant="secondary" onClick={() => set.mutate({ id: p.id, isActive: !p.isActive })}>
-            {p.isActive ? (
+          <Badge tone={p.isActive && !p.moderatedAt ? 'success' : 'neutral'}>
+            {p.moderatedAt ? 'Hidden by staff' : p.isActive ? 'Visible' : 'Paused by member'}
+          </Badge>
+          <Button size="sm" variant="secondary" disabled={set.isPending} onClick={() => set.mutate({ id: p.id, isActive: !!p.moderatedAt })}>
+            {!p.moderatedAt ? (
               <>
                 <EyeOff className="size-4" /> Hide
               </>
             ) : (
               <>
-                <Eye className="size-4" /> Show
+                <Eye className="size-4" /> Remove moderation hold
               </>
             )}
           </Button>
         </div>
+      ))}
+    </div>
+  );
+}
+
+type FlatmateReport = {
+  id: string;
+  reason: string;
+  details: string | null;
+  createdAt: string;
+  profile: { id: string; occupation: string | null; about: string | null; moderatedAt: string | null } | null;
+};
+
+function FlatmateReports() {
+  const q = useQuery({ queryKey: ['admin-flatmate-reports'], queryFn: () => api<FlatmateReport[]>('/admin/flatmates/reports') });
+  const resolve = useApiMutation(
+    (input: { id: string; action: 'HIDE' | 'DISMISS' }) => patch('/admin/flatmates/reports/' + input.id, { action: input.action }),
+    {
+      success: 'Report reviewed',
+      invalidate: [['admin-flatmate-reports'], ['admin-flatmates']],
+    },
+  );
+  if (q.isError) return <ApiErrorState error={q.error} onRetry={() => q.refetch()} />;
+  if (q.isPending) return <LoadingArtwork className="h-40" />;
+  if (!q.data.length) return <Empty icon={<Users className="size-6" />} title="No open flatmate reports" />;
+  return (
+    <div className="space-y-3">
+      {q.data.map((report) => (
+        <article key={report.id} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1 space-y-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="warning">{report.reason}</Badge>
+              <span className="text-xs text-muted">{formatDate(report.createdAt)}</span>
+            </div>
+            {report.profile ? (
+              <div className="space-y-1 break-words" data-no-i18n>
+                <p className="font-semibold">{report.profile.occupation ?? 'Flatmate profile'}</p>
+                {report.profile.about && <p className="whitespace-pre-wrap">{report.profile.about}</p>}
+              </div>
+            ) : (
+              <p className="text-muted">Profile unavailable</p>
+            )}
+            {report.details && (
+              <p className="break-words whitespace-pre-wrap text-muted" data-no-i18n>
+                {report.details}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {report.profile && (
+              <Button size="sm" variant="secondary" disabled={resolve.isPending} onClick={() => resolve.mutate({ id: report.id, action: 'HIDE' })}>
+                Hide profile
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" disabled={resolve.isPending} onClick={() => resolve.mutate({ id: report.id, action: 'DISMISS' })}>
+              Dismiss
+            </Button>
+          </div>
+        </article>
       ))}
     </div>
   );
