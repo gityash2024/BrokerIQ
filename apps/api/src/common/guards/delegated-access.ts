@@ -39,6 +39,7 @@ export function delegatedEndpoint(
   if (/^\/cobroking\/shortlists(?:\/|$)/.test(path))
     return { module: 'cobroking', actions: ['view', ['GET', 'HEAD'].includes(method) ? 'view' : path.endsWith('/revoke') ? 'edit' : 'create'] };
   if (path === '/broker/referrals') return { module: 'broker_referrals', actions: ['view'] };
+  if (/^\/broker\/tokens(?:\/|$)/.test(path)) return { module: 'visit_tokens', actions: method === 'PATCH' ? ['view', 'verify_token_payment'] : ['view'] };
   if (
     /^\/broker\/team\/(members\/)?[^/]+$/.test(path) &&
     !['GET', 'HEAD'].includes(method) &&

@@ -198,6 +198,7 @@ export type ProductCatalogFilter = (typeof PRODUCT_CATALOG_FILTERS)[number]['val
 
 const brokerCatalogLinks: readonly WorkspaceLink[] = [
   { label: 'Owners & leases', href: '/broker/owners', nativeHref: '/owners', module: 'owners' },
+  { label: 'Token records', href: '/broker/tokens', nativeHref: '/tokens', module: 'visit_tokens' },
   { label: 'Analytics & reports', href: '/broker/analytics', nativeHref: '/analytics', module: 'reports', adminOnly: true },
   { label: 'Invite other broker firms', href: '/broker/invite-brokers', nativeHref: '/invite-brokers', module: 'broker_referrals', adminOnly: true },
   { label: 'Co-broking network', href: '/broker/network', nativeHref: '/network', module: 'cobroking' },
@@ -210,5 +211,10 @@ const brokerCatalogLinks: readonly WorkspaceLink[] = [
 /** Supplement the product catalogue with existing destinations that have no generic module href. */
 export function brokerCatalogDestinations(user: Parameters<typeof workspaceLinkAccess>[0], policies: ModulePolicies | undefined) {
   if (!user || !['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user.role)) return [];
-  return brokerCatalogLinks.filter((link) => (!link.adminOnly || user.role === 'BROKER_ADMIN') && !workspaceLinkAccess(user, policies, link));
+  return brokerCatalogLinks.filter(
+    (link) =>
+      (!link.adminOnly || user.role === 'BROKER_ADMIN') &&
+      (link.module !== 'visit_tokens' || user.role !== 'BROKER_AGENT' || user.rolePermissions?.includes('visit_tokens:view')) &&
+      !workspaceLinkAccess(user, policies, link),
+  );
 }

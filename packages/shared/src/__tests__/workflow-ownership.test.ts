@@ -15,13 +15,14 @@ test('legacy actions have owners while their existing access policy still applie
     '/calls/call/recording': 'leads',
     '/me/data': 'account',
     '/me/work-email/verify': 'consumer',
-    '/me/tokens': 'visit_tokens',
     '/me/notification-images/opaque.jpg': 'notifications',
   };
   for (const [route, owner] of Object.entries(cases)) {
     assert.equal(workflowOwnerForPath(route, 'api'), owner, route);
     assert.equal(moduleForPath(route, 'api'), 'legacy', route);
   }
+  assert.equal(workflowOwnerForPath('/me/tokens', 'api'), 'visit_tokens');
+  assert.equal(moduleForPath('/me/tokens', 'api'), 'consumer');
   assert.equal(workflowOwnerForPath('/unknown', 'api'), null);
   assert.equal(workflowOwnerForPath('/feedback/mine', 'api'), 'feedback');
   assert.equal(moduleForPath('/feedback/mine', 'api'), null);

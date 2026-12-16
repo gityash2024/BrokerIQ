@@ -59,6 +59,8 @@ export class ModuleGuard implements CanActivate {
       const permission = delegatedEndpoint(route, req.method, req.body);
       if (permission?.actions.includes('export') && !user.rolePermissions?.includes(delegatedGrant(permission.module, 'export')))
         throw new ForbiddenException('Export requires an explicit grant from your Broker Admin');
+      if (permission?.module === 'visit_tokens' && permission.actions.some((action) => !user.rolePermissions?.includes(delegatedGrant('visit_tokens', action))))
+        throw new ForbiddenException('Token access requires an explicit grant from your Broker Admin');
     }
     if (requestPath.startsWith('/broker/billing') && requestPath !== '/broker/billing/access' && user?.rolePermissions) {
       const action = req.method === 'POST' ? (requestPath.endsWith('/cancel') ? 'edit' : 'create') : 'view';

@@ -3,8 +3,10 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck, MessageCircle, Phone, Wallet } from 'lucide-react';
-import { formatINR, whatsappLink } from '@brokeriq/shared';
+import { formatINR, whatsappLink, type VisitTokenRecord } from '@brokeriq/shared';
 import { api } from '@/lib/api';
+import { useFlag } from '@/lib/config';
+import { TokenProofAction } from '@/components/site/token-proof-action';
 import { patch, useApiMutation } from '@/lib/hooks';
 import { formatDate, formatDateTime } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
@@ -17,7 +19,8 @@ const TOKEN_LABEL: Record<string, string> = { CLAIMED: 'Broker की पुष�
 
 export default function MyVisitsPage() {
   const visits = useQuery({ queryKey: ['my-visits'], queryFn: () => api<any[]>('/me/visits') });
-  const tokens = useQuery({ queryKey: ['my-tokens'], queryFn: () => api<any[]>('/me/tokens') });
+  const tokensEnabled = useFlag('visit_tokens');
+  const tokens = useQuery({ queryKey: ['my-tokens'], queryFn: () => api<VisitTokenRecord[]>('/me/tokens'), enabled: tokensEnabled });
   const cancel = useApiMutation((id: string) => patch(`/me/visits/${id}/cancel`), { success: 'Visit cancel हुई', invalidate: [['my-visits']] });
   return (
     <>
@@ -76,33 +79,52 @@ export default function MyVisitsPage() {
           })}
         </div>
       )}
-      <h2 className="mt-8 mb-3 font-display text-lg font-semibold">Token records</h2>
-      {tokens.isLoading ? (
-        <LoadingArtwork className="h-24" />
-      ) : !tokens.data?.length ? (
-        <Empty
-          icon={<Wallet className="size-6" />}
-          title="कोई token record नहीं"
-          text="Broker को token/advance देने पर property page से record रखें — broker पुष्टि करेंगे।"
-        />
-      ) : (
-        <div className="space-y-3">
-          {tokens.data.map((t) => (
-            <div key={t.id} className="card flex items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {formatINR(t.amount)} · {t.mode}
-                  {t.ref ? ` · ${t.ref}` : ''}
-                </p>
-                <Link href={`/property/${t.listing.slug}`} className="block truncate text-sm text-brand-600" data-no-i18n>
-                  {t.listing.title}
-                </Link>
-                <p className="text-xs text-muted">{formatDate(t.createdAt)}</p>
-              </div>
-              <Badge tone={TOKEN_TONE[t.status]}>{TOKEN_LABEL[t.status]}</Badge>
+      {tokensEnabled && (
+        <>
+          <h2 className="mt-8 mb-3 font-display text-lg font-semibold">Token records</h2>
+          {tokens.isLoading ? (
+            <LoadingArtwork className="h-24" />
+          ) : tokens.isError ? (
+            <p role="alert">
+              Unable to load token records.{' '}
+              <button type="button" className="underline" onClick={() => void tokens.refetch()}>
+                Retry
+              </button>
+            </p>
+          ) : !tokens.data?.length ? (
+            <Empty
+              icon={<Wallet className="size-6" />}
+              title="कोई token record नहीं"
+              text="Broker को token/advance देने पर property page से record रखें — broker पुष्टि करेंगे।"
+            />
+          ) : (
+            <div className="space-y-3">
+              {tokens.data.map((t) => (
+                <div key={t.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {formatINR(t.amount)} · {t.mode}
+                      {t.ref ? ` · ${t.ref}` : ''}
+                    </p>
+                    <Link href={`/property/${t.listing.slug}`} className="block truncate text-sm text-brand-600" data-no-i18n>
+                      {t.listing.title}
+                    </Link>
+                    <p className="text-xs text-muted">{formatDate(t.createdAt)}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Badge tone={TOKEN_TONE[t.status]}>{TOKEN_LABEL[t.status]}</Badge>
+                    <TokenProofAction
+                      path={`/me/tokens/${t.id}/proof`}
+                      hasProof={t.hasProof}
+                      canAttach={t.status === 'CLAIMED'}
+                      onAttached={() => void tokens.refetch()}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
     </>
   );

@@ -2295,6 +2295,11 @@ model TokenPayment {
   ref            String?
   status         TokenStatus @default(CLAIMED)
   markedById     String?
+  payerName      String?
+  proofMediaId   String?
+  proofSha256    String?
+  verifiedById   String?
+  verifiedAt     DateTime?
   notes          String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt

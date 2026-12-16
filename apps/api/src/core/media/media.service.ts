@@ -20,6 +20,7 @@ export type UploadKind =
   | 'propertyvideo'
   | 'whatsappattachment'
   | 'paymentproof'
+  | 'tokenproof'
   | 'dealdocument';
 
 const NOT_CONFIGURED = 'File upload configured नहीं है। Super Admin → Settings → Integrations में Cloudinary (या S3/R2) जोड़ें।';

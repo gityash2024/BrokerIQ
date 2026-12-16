@@ -53,9 +53,11 @@ export function DelegatedPermissions({ value, onChange, role = 'SUB_BROKER_ADMIN
                       label={
                         action === 'confirm_availability'
                           ? 'Confirm availability / edit assigned properties'
-                          : action === 'approve_details'
-                            ? 'Approve property details access'
-                            : (action[0].toUpperCase() + action.slice(1)).replaceAll('_', ' ')
+                          : action === 'verify_token_payment'
+                            ? 'Verify token payments'
+                            : action === 'approve_details'
+                              ? 'Approve property details access'
+                              : (action[0].toUpperCase() + action.slice(1)).replaceAll('_', ' ')
                       }
                       active={value.includes(grant)}
                       onPress={() => onChange(value.includes(grant) ? value.filter((item) => item !== grant) : [...value, grant])}

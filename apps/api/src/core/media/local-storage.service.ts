@@ -26,6 +26,7 @@ export const PRIVATE_KINDS: readonly UploadKind[] = [
   'propertyvideo',
   'whatsappattachment',
   'paymentproof',
+  'tokenproof',
   'dealdocument',
 ];
 /** Widths the API resizes to on `?w=` — a fixed set keeps the CDN cache small. */
@@ -67,7 +68,7 @@ export class LocalStorageService {
     const claims: UploadClaims = {
       key,
       ct: contentType,
-      max: ['paymentproof', 'dealdocument'].includes(kind)
+      max: ['paymentproof', 'tokenproof', 'dealdocument'].includes(kind)
         ? 10 * MB
         : kind === 'whatsappattachment'
           ? (contentType.startsWith('image/') ? 5 : 16) * MB
@@ -142,6 +143,7 @@ export class LocalStorageService {
       key.startsWith('propertyvideo/') ||
       key.startsWith('whatsappattachment/') ||
       key.startsWith('paymentproof/') ||
+      key.startsWith('tokenproof/') ||
       key.startsWith('dealdocument/')
     ) {
       // A still-valid signed PUT must not replace a document already under review.

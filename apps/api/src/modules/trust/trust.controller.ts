@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import { phoneSchema } from '@brokeriq/shared';
@@ -8,6 +9,7 @@ import { VisitBookingService } from './visit-booking.service';
 import { CurrentUser, Public, Roles, type RequestUser, Feature } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { AccessService } from '../../core/access/access.service';
+import { renderKyc } from '../../core/media/kyc-render';
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
 const slotsSchema = z.object({
@@ -194,14 +196,76 @@ export class TrustController {
     return this.trust.myTokens(user.id);
   }
 
-  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Feature('visit_tokens')
+  @Throttle({ default: { limit: 8, ttl: 60_000 } })
+  @Post('me/tokens/:id/proof/upload')
+  tokenProofUpload(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']) }))) body: { contentType: string },
+  ) {
+    return this.trust.tokenProofUpload(user.id, id, body.contentType);
+  }
+
+  @Feature('visit_tokens')
+  @Patch('me/tokens/:id/proof')
+  attachTokenProof(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ proofMediaId: z.string().max(140) }))) body: { proofMediaId: string },
+  ) {
+    return this.trust.attachTokenProof(user, id, body.proofMediaId);
+  }
+
+  @Feature('visit_tokens')
+  @Get('me/tokens/:id/proof')
+  async payerTokenProof(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Query('render') render: string | undefined,
+    @Query('page') page: string | undefined,
+    @Res() res: Response,
+  ) {
+    const proof = await this.trust.tokenProof(user, id);
+    res.set('Cache-Control', 'private, no-store');
+    if (render === 'page') return res.json(await renderKyc(proof, page));
+    return this.sendTokenProof(res, proof);
+  }
+
+  @Roles('BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT')
+  @Feature('visit_tokens')
+  @Get('broker/tokens/:id/proof')
+  async brokerTokenProof(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Query('render') render: string | undefined,
+    @Query('page') page: string | undefined,
+    @Res() res: Response,
+  ) {
+    const proof = await this.trust.tokenProof(user, id, true);
+    res.set('Cache-Control', 'private, no-store');
+    if (render === 'page') return res.json(await renderKyc(proof, page));
+    return this.sendTokenProof(res, proof);
+  }
+
+  private sendTokenProof(res: Response, file: { body: Buffer; contentType: string }) {
+    return res
+      .set('Cache-Control', 'private, no-store')
+      .set('Content-Security-Policy', "default-src 'none'; sandbox")
+      .set('X-Content-Type-Options', 'nosniff')
+      .set('Content-Disposition', 'attachment')
+      .type(file.contentType)
+      .send(file.body);
+  }
+
+  @Roles('BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT')
   @Feature('visit_tokens')
   @Get('broker/tokens')
   brokerTokens(@CurrentUser() user: RequestUser) {
     return this.trust.brokerTokens(user);
   }
 
-  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Roles('BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT')
   @Feature('visit_tokens')
   @Patch('broker/tokens/:id')
   markToken(

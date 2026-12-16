@@ -15,11 +15,18 @@ export const delegatedActions = [
   'sync',
   'approve_details',
   'confirm_availability',
+  'verify_token_payment',
 ] as const;
 export type DelegatedAction = (typeof delegatedActions)[number];
 
 export const delegatedGrantSchema = z
-  .array(z.string().regex(/^[a-z_]+:(view|create|edit|delete|export|approve|assign|publish|send|connection_status|sync|approve_details|confirm_availability)$/))
+  .array(
+    z
+      .string()
+      .regex(
+        /^[a-z_]+:(view|create|edit|delete|export|approve|assign|publish|send|connection_status|sync|approve_details|confirm_availability|verify_token_payment)$/,
+      ),
+  )
   .max(350);
 export const delegatedGrant = (module: string, action: DelegatedAction) => `${module}:${action}`;
 
@@ -32,6 +39,7 @@ const actionsByModule: Record<string, readonly DelegatedAction[]> = {
   inbox: ['view', 'create', 'edit', 'delete', 'approve', 'send'],
   automation: ['view', 'create', 'edit', 'delete', 'connection_status', 'sync'],
   owners: ['view', 'create', 'edit', 'delete', 'send'],
+  visit_tokens: ['view', 'verify_token_payment'],
   deals: ['view', 'create', 'edit', 'delete', 'send'],
   reports: ['view', 'export'],
   campaigns: ['view', 'create', 'edit', 'delete'],
@@ -74,7 +82,7 @@ export function roleModulePermissions(policies: ModulePolicies | undefined, role
 export function defaultRoleModuleGrants(policies: ModulePolicies | undefined, role: string) {
   return roleModulePermissions(policies, role).flatMap(({ key, actions }) =>
     actions
-      .filter((action) => action !== 'confirm_availability' && (role !== 'BROKER_AGENT' || action !== 'export'))
+      .filter((action) => action !== 'confirm_availability' && (role !== 'BROKER_AGENT' || !['export', 'verify_token_payment'].includes(action)))
       .map((action) => delegatedGrant(key, action)),
   );
 }
@@ -127,4 +135,12 @@ export function reapplySelectionChanges(baseline: string[], draft: string[], cur
     ...current.filter((item) => !baseline.includes(item) || draft.includes(item)),
     ...draft.filter((item) => !baseline.includes(item) && !current.includes(item)),
   ];
+}
+
+export function canVerifyTokenPayment(user: FirmPermissionsActor | null | undefined) {
+  if (user?.role === 'SUB_BROKER_ADMIN') return hasDelegatedAccess(user, 'visit_tokens', 'view', 'verify_token_payment');
+  if (user?.role === 'BROKER_AGENT') {
+    return !!user.rolePermissions?.includes('visit_tokens:view') && user.rolePermissions.includes('visit_tokens:verify_token_payment');
+  }
+  return user?.role === 'BROKER_ADMIN' && hasDelegatedAccess(user, 'visit_tokens', 'view', 'verify_token_payment');
 }

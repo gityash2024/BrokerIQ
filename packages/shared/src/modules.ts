@@ -278,7 +278,19 @@ export const defaultModulePolicies = (): ModulePolicies =>
         roles: [
           'SUPER_ADMIN',
           'BROKER_ADMIN',
-          ...(['assistant', 'consumer', 'today', 'leads', 'inbox', 'inventory', 'kyc', 'tenant_requirements', 'slot_booking', 'time_logging'].includes(m.key)
+          ...([
+            'assistant',
+            'consumer',
+            'today',
+            'leads',
+            'inbox',
+            'inventory',
+            'kyc',
+            'tenant_requirements',
+            'slot_booking',
+            'time_logging',
+            'visit_tokens',
+          ].includes(m.key)
             ? ['BROKER_AGENT' as const]
             : []),
           ...(['assistant', 'consumer', 'tenant_requirements', 'slot_booking'].includes(m.key) ? ['USER' as const] : []),
@@ -350,7 +362,7 @@ export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'we
     return null;
   if (surface === 'api' && (clean === '/me/visits' || clean.startsWith('/me/visits/') || /^\/listings\/[^/]+\/(slots|book-visit)$/.test(clean)))
     return 'slot_booking';
-  if (surface === 'api' && (clean === '/chat' || clean.startsWith('/chat/'))) return 'consumer';
+  if (surface === 'api' && (prefixMatches(clean, '/chat') || prefixMatches(clean, '/me/tokens'))) return 'consumer';
   // Core customer requirements must precede the legacy marketplace catch-all.
   if (surface === 'api' && (clean === '/requirements' || clean.startsWith('/requirements/'))) return 'tenant_requirements';
   if (surface === 'api' && prefixMatches(clean, '/listings/ai')) return 'legacy_ai';

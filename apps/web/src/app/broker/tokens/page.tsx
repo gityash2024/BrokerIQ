@@ -3,20 +3,25 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Wallet } from 'lucide-react';
-import { formatINR } from '@brokeriq/shared';
+import { canVerifyTokenPayment, formatINR, type VisitTokenRecord, type VisitTokenStatus } from '@brokeriq/shared';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { ApiErrorState } from '@/components/ui/api-error';
+import { TokenProofAction } from '@/components/site/token-proof-action';
 import { patch, useApiMutation } from '@/lib/hooks';
 import { formatDateTime } from '@/lib/utils';
 import { PageHeader } from '@/components/panel/shell';
 import { Button } from '@/components/ui/button';
 import { Badge, Empty } from '@/components/ui/misc';
 
-const TONE: Record<string, any> = { CLAIMED: 'warning', RECEIVED: 'success', REFUNDED: 'info', CANCELLED: 'neutral' };
+const TONE = { CLAIMED: 'warning', RECEIVED: 'success', REFUNDED: 'info', CANCELLED: 'neutral' } as const;
 
 /** Tokens tenants say they paid — confirm what you actually received (money never passes through BrokerIQ). */
 export default function BrokerTokensPage() {
-  const q = useQuery({ queryKey: ['broker-tokens'], queryFn: () => api<any[]>('/broker/tokens') });
-  const mark = useApiMutation((b: { id: string; status: string }) => patch(`/broker/tokens/${b.id}`, { status: b.status }), {
+  const { user } = useAuth();
+  const canVerify = canVerifyTokenPayment(user);
+  const q = useQuery({ queryKey: ['broker-tokens'], queryFn: () => api<VisitTokenRecord[]>('/broker/tokens') });
+  const mark = useApiMutation((b: { id: string; status: Exclude<VisitTokenStatus, 'CLAIMED'> }) => patch(`/broker/tokens/${b.id}`, { status: b.status }), {
     success: 'Updated',
     invalidate: [['broker-tokens']],
   });
@@ -28,6 +33,8 @@ export default function BrokerTokensPage() {
       />
       {q.isLoading ? (
         <LoadingArtwork className="h-40" />
+      ) : q.isError ? (
+        <ApiErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : !q.data?.length ? (
         <Empty icon={<Wallet className="size-6" />} title="अभी कोई token record नहीं" />
       ) : (
@@ -47,6 +54,7 @@ export default function BrokerTokensPage() {
                   {t.listing.title}
                 </Link>
                 <p className="text-xs text-muted">
+                  {t.payerName ? `${t.payerName} · ` : ''}
                   {formatDateTime(t.createdAt)}
                   {t.leadId ? (
                     <>
@@ -60,18 +68,19 @@ export default function BrokerTokensPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {t.status === 'CLAIMED' && (
-                  <Button size="sm" onClick={() => mark.mutate({ id: t.id, status: 'RECEIVED' })}>
+                <TokenProofAction path={`/broker/tokens/${t.id}/proof`} hasProof={t.hasProof} />
+                {canVerify && t.status === 'CLAIMED' && (
+                  <Button size="sm" disabled={mark.isPending} onClick={() => mark.mutate({ id: t.id, status: 'RECEIVED' })}>
                     Received
                   </Button>
                 )}
-                {t.status === 'RECEIVED' && (
-                  <Button size="sm" variant="secondary" onClick={() => mark.mutate({ id: t.id, status: 'REFUNDED' })}>
+                {canVerify && t.status === 'RECEIVED' && (
+                  <Button size="sm" variant="secondary" disabled={mark.isPending} onClick={() => mark.mutate({ id: t.id, status: 'REFUNDED' })}>
                     Refunded
                   </Button>
                 )}
-                {['CLAIMED', 'RECEIVED'].includes(t.status) && (
-                  <Button size="sm" variant="ghost" onClick={() => mark.mutate({ id: t.id, status: 'CANCELLED' })}>
+                {canVerify && ['CLAIMED', 'RECEIVED'].includes(t.status) && (
+                  <Button size="sm" variant="ghost" disabled={mark.isPending} onClick={() => mark.mutate({ id: t.id, status: 'CANCELLED' })}>
                     Cancel
                   </Button>
                 )}

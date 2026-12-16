@@ -3,10 +3,12 @@ import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck, MessageCircle, Video, Wallet, XCircle } from 'lucide-react-native';
-import { formatINR, whatsappLink } from '@brokeriq/shared';
+import { formatINR, whatsappLink, type VisitTokenRecord } from '@brokeriq/shared';
 import { api, patch } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
+import { useFlag } from '@/lib/config';
+import { TokenProofAction } from '@/components/token-proof-action';
 import { Badge, Button, Card, Empty, ErrorView, Header, Loader, Row, Screen, SectionTitle, Txt } from '@/ui';
 
 const TOKEN: Record<string, [string, string]> = {
@@ -21,7 +23,8 @@ const when = (d: string) => formatUiDateTime(new Date(d), { weekday: 'short', da
 export default function MyVisits() {
   const { c } = useTheme();
   const visits = useQuery({ queryKey: ['my-visits'], queryFn: () => api<any[]>('/me/visits') });
-  const tokens = useQuery({ queryKey: ['my-tokens'], queryFn: () => api<any[]>('/me/tokens'), enabled: false });
+  const tokensEnabled = useFlag('visit_tokens');
+  const tokens = useQuery({ queryKey: ['my-tokens'], queryFn: () => api<VisitTokenRecord[]>('/me/tokens'), enabled: tokensEnabled });
   return (
     <Screen edges={['top', 'bottom']}>
       <Header title="My site visits" />
@@ -80,6 +83,39 @@ export default function MyVisits() {
             </Card>
           );
         })
+      )}
+      {tokensEnabled && (
+        <View style={{ gap: 10, marginTop: 16 }}>
+          <SectionTitle title="Token records" />
+          {tokens.isLoading ? (
+            <Loader />
+          ) : tokens.isError ? (
+            <ErrorView error={tokens.error} onRetry={() => tokens.refetch()} />
+          ) : tokens.data?.length ? (
+            tokens.data.map((t) => (
+              <Card key={t.id} style={{ padding: 14, gap: 7 }}>
+                <Row wrap justify="space-between">
+                  <Txt v="bodyStrong">{formatINR(t.amount)}</Txt>
+                  <Badge label={TOKEN[t.status][0]} color={TOKEN[t.status][1]} />
+                </Row>
+                <Txt>{t.listing.title}</Txt>
+                <Txt v="caption" color="muted">
+                  {[t.mode, t.ref].filter(Boolean).join(' · ')}
+                </Txt>
+                <Row wrap>
+                  <TokenProofAction
+                    path={`/me/tokens/${t.id}/proof`}
+                    hasProof={t.hasProof}
+                    canAttach={t.status === 'CLAIMED'}
+                    onAttached={() => void tokens.refetch()}
+                  />
+                </Row>
+              </Card>
+            ))
+          ) : (
+            <Empty icon={<Wallet size={26} color={c.brand} />} title="No token records" />
+          )}
+        </View>
       )}
     </Screen>
   );

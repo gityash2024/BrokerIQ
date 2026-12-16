@@ -307,6 +307,7 @@ export default function ProductTools() {
 
 function menuIcon(path: string) {
   if (path === '/owners') return Building2;
+  if (path === '/tokens') return Receipt;
   if (path === '/analytics') return ChartNoAxesColumnIncreasing;
   if (path === '/invite-brokers') return Users;
   if (path === '/network') return Handshake;

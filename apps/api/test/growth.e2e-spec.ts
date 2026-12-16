@@ -1,8 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { GROWTH_FEATURES, featureDefault } from '@brokeriq/shared';
+import { GROWTH_FEATURES, featureDefault, ROLE_PERMISSIONS_MARKER } from '@brokeriq/shared';
 import { FeaturesService } from '../src/core/features/features.service';
+import { ModulesService } from '../src/core/features/modules.service';
+import sharp from 'sharp';
 import { json, urlencoded } from 'express';
 import { AppModule } from '../src/app.module';
 import { AuthService } from '../src/modules/auth/auth.service';
@@ -707,6 +709,101 @@ describe('Growth features (e2e)', () => {
     expect(lead.stage).toBe('NEGOTIATION');
     await http.patch(`/api/broker/tokens/${t.body.id}`).set(auth(broker.token)).send({ status: 'REFUNDED' }).expect(200);
     expect((await prisma.listing.findUniqueOrThrow({ where: { id: coListing.id } })).tokenReceivedAt).toBeNull();
+  });
+
+  it('token record: concurrent confirmation is idempotent and the hold lasts until the last verified claim closes', async () => {
+    const claim = async (ref: string) => {
+      const response = await http.post(`/api/listings/${coListing.id}/token`).set(auth(tenant.token)).send({ amount: 5000, mode: 'UPI', ref }).expect(201);
+      return response.body.id as string;
+    };
+    const first = await claim('TOKEN-FIRST');
+    const second = await claim('TOKEN-SECOND');
+    const pending = await claim('TOKEN-PENDING');
+    const update = (id: string, status: string) => http.patch(`/api/broker/tokens/${id}`).set(auth(broker.token)).send({ status });
+    const hold = async () => (await prisma.listing.findUniqueOrThrow({ where: { id: coListing.id } })).tokenReceivedAt;
+    expect(await hold()).toBeNull();
+    await update(pending, 'REFUNDED').expect(400);
+    await Promise.all([update(first, 'RECEIVED').expect(200), update(first, 'RECEIVED').expect(200), update(second, 'RECEIVED').expect(200)]);
+    expect(await prisma.auditLog.count({ where: { entity: 'TokenPayment', entityId: first, action: 'token.received' } })).toBe(1);
+    const originalHold = await hold();
+    expect(originalHold).toBeTruthy();
+    await update(first, 'REFUNDED').expect(200);
+    await update(pending, 'CANCELLED').expect(200);
+    expect(await hold()).toEqual(originalHold);
+    await update(second, 'REFUNDED').expect(200);
+    expect(await hold()).toBeNull();
+    await update(second, 'RECEIVED').expect(403);
+  });
+
+  it('keeps payer evidence private and requires explicit token verification permission for Agents and Sub-Broker Admins', async () => {
+    const policy = await app.get(ModulesService).all();
+    const operatorEmail = `admin.${process.env.E2E_UNIQ}@e2e.test`;
+    const operator = await prisma.user.findFirstOrThrow({ where: { email: operatorEmail, role: 'SUPER_ADMIN' } });
+    const actor = { id: operator.id, role: operator.role, orgId: null, email: operatorEmail };
+    await app.get(ModulesService).save('visit_tokens', { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'BROKER_AGENT'] }, actor);
+    try {
+      const claim = await http
+        .post(`/api/listings/${coListing.id}/token`)
+        .set(auth(tenant.token))
+        .send({ amount: 4000, mode: 'UPI', ref: 'PRIVATE-TOKEN' })
+        .expect(201);
+      const id = claim.body.id as string;
+      const mine = `/api/me/tokens/${id}/proof`;
+      const brokerProof = `/api/broker/tokens/${id}/proof`;
+      const proof = await http
+        .post(mine + '/upload')
+        .set(auth(tenant.token))
+        .send({ contentType: 'image/png' })
+        .expect(201);
+      expect(proof.body.publicUrl).toBeUndefined();
+      const uploadPath = new URL(proof.body.uploadUrl).pathname;
+      const bytes = await sharp({ create: { width: 20, height: 18, channels: 3, background: '#3264a8' } })
+        .png()
+        .toBuffer();
+      await http.put(uploadPath).set('Content-Type', 'image/png').send(bytes).expect(200);
+      await http.patch(mine).set(auth(referred.token)).send({ proofMediaId: proof.body.proofMediaId }).expect(404);
+      const attached = await http.patch(mine).set(auth(tenant.token)).send({ proofMediaId: proof.body.proofMediaId }).expect(200);
+      expect(attached.body).toMatchObject({ hasProof: true, status: 'CLAIMED' });
+      expect(attached.body.proofMediaId).toBeUndefined();
+      expect((await prisma.listing.findUniqueOrThrow({ where: { id: coListing.id } })).tokenReceivedAt).toBeNull();
+      await http.get('/api/media/f/' + proof.body.proofMediaId).expect(404);
+      await http.get(brokerProof).set(auth(referred.token)).expect(404);
+      await http.get(brokerProof).set(auth(broker.token)).expect('Cache-Control', 'private, no-store').expect(200);
+      await http
+        .get(mine + '?render=page')
+        .set(auth(tenant.token))
+        .expect(200);
+
+      const staff = async (name: string, role: 'BROKER_AGENT' | 'SUB_BROKER_ADMIN', grants: string[]) => {
+        const user = await prisma.user.create({
+          data: { name, email: email(name), organizationId: broker.orgId, role, delegatedPermissions: grants },
+          include: { organization: true },
+        });
+        return (await app.get(AuthService).issue(user)).accessToken;
+      };
+      const agent = await staff('token-viewer', 'BROKER_AGENT', [ROLE_PERMISSIONS_MARKER, 'visit_tokens:view']);
+      const granted = await staff('token-verifier', 'BROKER_AGENT', [ROLE_PERMISSIONS_MARKER, 'visit_tokens:view', 'visit_tokens:verify_token_payment']);
+      const ungranted = await staff('token-ungranted', 'BROKER_AGENT', []);
+      const delegated = await staff('token-manager', 'SUB_BROKER_ADMIN', ['visit_tokens:view', 'visit_tokens:verify_token_payment']);
+      const ungrantedManager = await staff('token-manager-viewer', 'SUB_BROKER_ADMIN', ['visit_tokens:view']);
+      await http.get(brokerProof).set(auth(agent)).expect(200);
+      await http.get(brokerProof).set(auth(ungranted)).expect(403);
+      for (const token of [agent, ungranted, ungrantedManager]) {
+        await http.patch(`/api/broker/tokens/${id}`).set(auth(token)).send({ status: 'RECEIVED' }).expect(403);
+      }
+      await http.patch(`/api/broker/tokens/${id}`).set(auth(granted)).send({ status: 'RECEIVED' }).expect(200);
+      await http.patch(mine).set(auth(tenant.token)).send({ proofMediaId: proof.body.proofMediaId }).expect(200);
+      await http
+        .post(mine + '/upload')
+        .set(auth(tenant.token))
+        .send({ contentType: 'image/png' })
+        .expect(409);
+      const refund = await http.patch(`/api/broker/tokens/${id}`).set(auth(delegated)).send({ status: 'REFUNDED' }).expect(200);
+      expect(refund.body.verifiedAt).toBeTruthy();
+      expect((await prisma.listing.findUniqueOrThrow({ where: { id: coListing.id } })).tokenReceivedAt).toBeNull();
+    } finally {
+      await app.get(ModulesService).save('visit_tokens', policy.visit_tokens, actor);
+    }
   });
 
   it('contact reveal shows the tracked ExoPhone for firms using Exotel', async () => {
