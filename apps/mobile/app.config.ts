@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-const androidVersionCode = 147;
+const androidVersionCode = 148;
 
 /**
  * Only build-time identifiers live here. Everything the user sees (site name,
@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   name: process.env.APP_NAME ?? 'BrokerIQ',
   slug: 'brokeriq',
   scheme: 'brokeriq',
-  version: '2.3.106',
+  version: '2.3.107',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
