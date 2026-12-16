@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { inspectionSchema, otpSchema, ownerPaymentSchema, rentPaymentSchema, signStartSchema, tenancyRentSchema, type InspectionInput } from '@brokeriq/shared';
+import { FURNISHINGS, inspectionSchema, otpSchema, ownerPaymentSchema, rentPaymentSchema, signStartSchema, tenancyRentSchema, type InspectionInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
@@ -231,7 +231,9 @@ export class RentalsController {
   ) {
     const b = Number(bedrooms);
     if (!localityId || !Number.isInteger(b) || b < 1 || b > 10) throw new NotFoundException('Locality और BHK चुनें');
-    return this.fair.estimate({ localityId, bedrooms: b, furnishing: furnishing || null, price: Number(price) || null });
+    const condition = z.enum(FURNISHINGS).safeParse(furnishing);
+    const quoted = Number(price);
+    return this.fair.estimate({ localityId, bedrooms: b, furnishing: condition.success ? condition.data : null, price: Number.isFinite(quoted) && quoted > 0 ? quoted : null });
   }
 
   // ------------------------------------------------------------------ compare & shared shortlist

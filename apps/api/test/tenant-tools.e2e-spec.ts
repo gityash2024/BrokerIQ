@@ -555,8 +555,17 @@ describe('Tenant & owner tools (e2e)', () => {
     // 7 BHK keeps this test's listings apart from everything else; earlier runs' copies are removed so reruns stay exact.
     await prisma.listing.deleteMany({ where: { localityId, bedrooms: { in: [7, 9] } } });
     for (const price of [30000, 40000, 50000]) await newListing({ bedrooms: 7, price, securityDeposit: price * 2 });
+    const unpublished = await newListing({ bedrooms: 7, price: 90000 });
+    await prisma.listing.update({ where: { id: unpublished.id }, data: { status: 'ARCHIVED', publishedAt: null } });
+    const historic = await newListing({ bedrooms: 7, price: 99000 });
+    await prisma.listing.update({ where: { id: historic.id }, data: { status: 'EXPIRED', publishedAt: new Date(Date.now() - 370 * 86400000) } });
     const r = await http.get(`/api/public/fair-rent?localityId=${localityId}&bedrooms=7&price=60000`).expect(200);
     expect(r.body).toMatchObject({ enough: true, samples: 3, median: 40000, p25: 35000, p75: 45000, verdict: 'HIGH', scope: 'LOCALITY' });
+    const filtered = `/api/public/fair-rent?localityId=${localityId}&bedrooms=7&furnishing=SEMI_FURNISHED`;
+    expect((await http.get(filtered).expect(200)).body).toMatchObject({ furnishingApplied: false, requestedFurnishing: 'SEMI_FURNISHED', samples: 3 });
+    for (const price of [40000, 60000]) await newListing({ bedrooms: 7, price, securityDeposit: price * 2 });
+    await newListing({ bedrooms: 7, price: 200000, furnishing: 'FULLY_FURNISHED' });
+    expect((await http.get(filtered).expect(200)).body).toMatchObject({ furnishingApplied: true, samples: 5, median: 40000, p25: 40000, p75: 50000 });
     const thin = await http.get(`/api/public/fair-rent?localityId=${localityId}&bedrooms=9`).expect(200);
     expect(thin.body.enough).toBe(false);
     await http.get('/api/public/fair-rent?localityId=&bedrooms=2').expect(404);

@@ -287,6 +287,9 @@ export default function Profile() {
             {moduleAllowed(config.modules, 'move_in_services', user?.role ?? 'USER') && (
               <Item icon={<Truck size={20} color={c.success} />} tint={c.success} label="Move-in services" onPress={() => router.push('/services')} />
             )}
+            {moduleAllowed(config.modules, 'fair_rent', user?.role ?? 'USER') && (
+              <Item icon={<Calculator size={20} color={c.brand} />} label="Fair rent checker" onPress={() => router.push('/fair-rent')} />
+            )}
             {isStaff(user?.role) && (
               <Item
                 icon={<ShieldCheck size={20} color={c.danger} />}

@@ -4,6 +4,22 @@
  */
 
 /** GET /public/localities — active localities with live listing counts. */
+export interface FairRentEstimate {
+  locality: string;
+  zone: string | null;
+  bedrooms: number;
+  scope: 'LOCALITY' | 'ZONE';
+  furnishingApplied: boolean;
+  requestedFurnishing: string | null;
+  samples: number;
+  enough: boolean;
+  lookbackDays: number;
+  median: number;
+  p25: number;
+  p75: number;
+  verdict: 'LOW' | 'FAIR' | 'HIGH' | null;
+}
+
 export interface LocalityListItem {
   id: string;
   name: string;

@@ -1,37 +1,24 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ScrollView } from '@/components/keyboard-scroll-view';
 import { useQuery } from '@tanstack/react-query';
 import { Scale } from 'lucide-react-native';
-import { formatINR, type LocalityListItem } from '@brokeriq/shared';
+import { FURNISHING_LABELS, formatINR, type FairRentEstimate as Estimate, type Furnishing, type LocalityListItem } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useFlag } from '@/lib/config';
 import { useTheme } from '@/lib/theme';
-import { Card, Chip, Loader, Row, Txt } from '@/ui';
+import { Button, Card, Chip, Input, Loader, Row, Txt } from '@/ui';
 
-type Estimate = {
-  locality: string;
-  zone: string | null;
-  bedrooms: number;
-  scope: 'LOCALITY' | 'ZONE';
-  samples: number;
-  enough: boolean;
-  median: number;
-  p25: number;
-  p75: number;
-  verdict: 'LOW' | 'FAIR' | 'HIGH' | null;
-};
 const VERDICT = { LOW: ['आस-पास से सस्ता', '#059669'], FAIR: ['Fair rent', '#4F46E5'], HIGH: ['आस-पास से महँगा', '#D97706'] } as const;
 const fetchEstimate = (localityId: string, bedrooms: number, furnishing?: string | null, price?: number | null) =>
   api<Estimate>(
-    `/public/fair-rent?localityId=${localityId}&bedrooms=${bedrooms}${furnishing ? `&furnishing=${furnishing}` : ''}${price ? `&price=${price}` : ''}`,
+    `/public/fair-rent?localityId=${encodeURIComponent(localityId)}&bedrooms=${bedrooms}${furnishing ? `&furnishing=${furnishing}` : ''}${price ? `&price=${price}` : ''}`,
     { auth: false },
   );
 
 function Summary({ e }: { e: Estimate }) {
   return (
     <Txt v="small" color="muted">
-      {`${e.scope === 'LOCALITY' ? e.locality : `${e.zone} zone`} · ${e.bedrooms} BHK: आम किराया ${formatINR(e.p25)} – ${formatINR(e.p75)} (median ${formatINR(e.median)}) · ${e.samples} listings, पिछले 12 महीने`}
+      {`${e.scope === 'LOCALITY' ? e.locality : `${e.zone} zone`} · ${e.bedrooms} BHK: आम किराया ${formatINR(e.p25)} – ${formatINR(e.p75)} (median ${formatINR(e.median)}) · ${e.samples} published asking rents, पिछले 12 महीने`}
     </Txt>
   );
 }
@@ -71,48 +58,66 @@ export function FairRentCard({
   );
 }
 
-/** Tools → Fair rent: locality + BHK → real rent range. */
+const OPTIONS = Object.entries(FURNISHING_LABELS) as [Furnishing, string][];
+
 export function FairRentTool() {
-  const locs = useQuery({ queryKey: ['localities-all'], queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }), staleTime: 600_000 });
-  const [loc, setLoc] = useState<string | null>(null);
+  const enabled = useFlag('fair_rent');
+  const locs = useQuery({ queryKey: ['localities-all'], queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }), enabled, staleTime: 600_000 });
+  const [search, setSearch] = useState('');
+  const [locality, setLocality] = useState<LocalityListItem | null>(null);
   const [bhk, setBhk] = useState(2);
-  const q = useQuery({ queryKey: ['fair-rent-tool', loc, bhk], queryFn: () => fetchEstimate(loc!, bhk), enabled: !!loc });
+  const [furnishing, setFurnishing] = useState<Furnishing | null>(null);
+  const [price, setPrice] = useState('');
+  const [asked, setAsked] = useState<{ id: string; bedrooms: number; furnishing: Furnishing | null; price: number | null } | null>(null);
+  const q = useQuery({
+    queryKey: ['fair-rent-tool', asked],
+    queryFn: () => fetchEstimate(asked!.id, asked!.bedrooms, asked!.furnishing, asked!.price),
+    enabled: enabled && !!asked,
+  });
+  const results = (locs.data ?? []).filter((entry) => entry.name.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
+  const e = q.data;
+  const verdict = e?.verdict ? VERDICT[e.verdict] : null;
+  if (!enabled) return <Txt color="muted">Fair rent checker is currently unavailable.</Txt>;
   return (
     <View style={{ gap: 12 }}>
       <Card style={{ padding: 16, gap: 10 }}>
-        <Txt v="caption" color="muted">
-          Sector / locality
-        </Txt>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {(locs.data ?? []).slice(0, 80).map((x) => (
-            <Chip key={x.id} label={x.name} active={loc === x.id} onPress={() => setLoc(x.id)} />
-          ))}
-        </ScrollView>
+        <Input label="Sector / locality" placeholder="Search by name" value={search} onChangeText={(text) => { setSearch(text); setLocality(null); }} />
+        {locs.isLoading && <Loader />}
+        {locs.isError && <Button title="Retry localities" size="sm" onPress={() => void locs.refetch()} />}
+        {!locality && results.length > 0 && (
+          <Row wrap>
+            {results.map((entry) => <Chip key={entry.id} label={entry.name} onPress={() => { setLocality(entry); setSearch(entry.name); }} />)}
+          </Row>
+        )}
+        {!locality && search.length > 0 && locs.isSuccess && !results.length && <Txt color="muted">No matching locality</Txt>}
+        <Txt v="caption" color="muted">Bedrooms</Txt>
         <Row wrap>
-          {[1, 2, 3, 4, 5].map((b) => (
-            <Chip key={b} label={`${b} BHK`} active={bhk === b} onPress={() => setBhk(b)} />
+          {Array.from({ length: 10 }, (_, index) => index + 1).map((bedrooms) => (
+            <Chip key={bedrooms} label={`${bedrooms} BHK`} active={bhk === bedrooms} onPress={() => setBhk(bedrooms)} />
           ))}
         </Row>
+        <Txt v="caption" color="muted">Furnishing</Txt>
+        <Row wrap>
+          <Chip label="Any" active={furnishing === null} onPress={() => setFurnishing(null)} />
+          {OPTIONS.map(([value, label]) => <Chip key={value} label={label} active={value === furnishing} onPress={() => setFurnishing(value)} />)}
+        </Row>
+        <Input label="Asking rent (optional)" placeholder="₹ per month" keyboardType="number-pad" maxLength={9} value={price}
+          onChangeText={(value) => setPrice(value.replace(/\D/g, ''))} />
+        <Button title="Check rent" disabled={!locality} onPress={() => locality && setAsked({ id: locality.id, bedrooms: bhk, furnishing, price: Number(price) || null })} />
       </Card>
-      {!loc ? (
-        <Txt v="small" color="muted">
-          Locality चुनें — BrokerIQ की असली listings से आम किराया दिखेगा।
-        </Txt>
-      ) : q.isLoading ? (
-        <Loader />
-      ) : !q.data?.enough ? (
-        <Card style={{ padding: 16 }}>
-          <Txt v="small">{`इस locality + BHK के लिए अभी data कम है (${q.data?.samples ?? 0} listings)।`}</Txt>
-        </Card>
-      ) : (
+      {q.isLoading && <Loader />}
+      {q.isError && <Button title="Retry estimate" variant="secondary" size="sm" onPress={() => void q.refetch()} />}
+      {e && (
         <Card style={{ padding: 16, gap: 6 }}>
-          <Txt v="caption" color="muted">
-            Median rent
-          </Txt>
-          <Txt v="h1" color="brand">
-            {formatINR(q.data.median)}
-          </Txt>
-          <Summary e={q.data} />
+          {e.enough ? (
+            <>
+              <Txt v="caption" color="muted">Median asking rent</Txt>
+              <Txt v="h1" color="brand">{formatINR(e.median)}</Txt>
+              <Summary e={e} />
+              {e.requestedFurnishing && <Txt v="small" color="muted">{e.furnishingApplied ? 'Same furnishing' : 'All furnishing types · Too few listings with the selected furnishing'}</Txt>}
+              {verdict && <Txt v="bodyStrong" color={verdict[1]}>{verdict[0]}</Txt>}
+            </>
+          ) : <Txt>Too few comparable listings ({e.samples}) for this estimate.</Txt>}
         </Card>
       )}
     </View>
