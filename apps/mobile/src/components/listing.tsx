@@ -5,7 +5,16 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import { BadgeCheck, BedDouble, Heart, Images, MapPin, Maximize2, Sparkles } from 'lucide-react-native';
-import { FURNISHING_LABELS, PROPERTY_TYPE_LABELS, firstMonthCost, formatPriceShort, responseBadge, type Furnishing, type PropertyType } from '@brokeriq/shared';
+import {
+  FURNISHING_LABELS,
+  PROPERTY_TYPE_LABELS,
+  firstMonthCost,
+  formatPriceShort,
+  responseBadge,
+  type Furnishing,
+  type ListingCommute,
+  type PropertyType,
+} from '@brokeriq/shared';
 import { api, img } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
@@ -14,6 +23,7 @@ import { PressableScale, Row, Txt } from '@/ui';
 
 export interface ListingCardData {
   propertyCode?: string;
+  commute?: ListingCommute;
   id: string;
   slug: string;
   title: string;
@@ -199,7 +209,12 @@ export function ListingCard({ l, width }: { l: ListingCardData; width?: number }
         {l.purpose === 'RENT' && (!!l.securityDeposit || (!!l.brokerageType && l.brokerageType !== 'NONE')) && (
           <Txt v="caption" color="muted" numberOfLines={1}>{`पहले महीने का कुल ~${formatPriceShort(firstMonthCost(l))}`}</Txt>
         )}
-        {!!(l as any).commute && <Txt v="caption" color="brand" numberOfLines={1}>{`💼 ${(l as any).commute.hub} से ~${(l as any).commute.minutes} मिनट`}</Txt>}
+        {l.commute && (
+          <Txt v="caption" color="brand">
+            ~{l.commute.minutes} min to {l.commute.hub} · {l.commute.mode === 'metro' ? 'Metro' : 'Car'} ·{' '}
+            {l.commute.basis === 'property' ? 'Property pin' : 'Locality centre'}
+          </Txt>
+        )}
         {!!(l as any).visitVerifiedAt && (
           <Txt v="caption" color={c.success} numberOfLines={1}>
             ✔ Visit verified

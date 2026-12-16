@@ -6,6 +6,7 @@ import { Building2, Car, Flag, Orbit, PlayCircle, Star, TrainFront } from 'lucid
 import {
   OFFICE_HUBS,
   estimateCommute,
+  commuteOrigin,
   formatINR,
   moveInCost,
   LOCALITY_REVIEW_DIMENSIONS as DIMS,
@@ -152,15 +153,16 @@ export function CommuteCard(props: { l: any }) {
 // ------------------------------------------------------------------ commute to an office hub
 function CommuteCardInner({ l }: { l: any }) {
   const [hub, setHub] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('biq.officeHub')) || 'cyber-city');
-  const from =
-    l.latitude != null && l.longitude != null
-      ? { lat: l.latitude, lng: l.longitude }
-      : l.locality?.latitude != null
-        ? { lat: l.locality.latitude, lng: l.locality.longitude }
-        : null;
-  if (!from) return null;
+  const from = commuteOrigin(l);
+  if (!from)
+    return (
+      <section className="card p-5">
+        <h2 className="font-display text-lg font-semibold">Office commute</h2>
+        <p className="mt-2 text-sm text-muted">Commute estimate needs a property pin or locality location.</p>
+      </section>
+    );
   const h = OFFICE_HUBS.find((x) => x.key === hub) ?? OFFICE_HUBS[0];
-  const e = estimateCommute(from, h);
+  const e = estimateCommute(from.point, h);
   return (
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -187,7 +189,9 @@ function CommuteCardInner({ l }: { l: any }) {
           <p className="mt-1 font-display text-xl font-semibold">{e.metroMin != null ? `~${e.metroMin} मिनट` : '—'}</p>
         </div>
       </div>
-      <p className="mt-2 text-xs text-subtle">अनुमानित, peak hours में · {e.km} km सीधी दूरी</p>
+      <p className="mt-2 text-xs text-subtle">
+        {from.basis === 'property' ? 'From the property pin' : 'From the locality centre'} · {e.km} km straight-line distance. Peak-hour travel estimates.
+      </p>
     </section>
   );
 }

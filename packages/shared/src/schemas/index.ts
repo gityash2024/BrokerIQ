@@ -211,6 +211,7 @@ export const listingSearchSchema = z.object({
   // "Office के पास": hub key from OFFICE_HUBS + max estimated commute in minutes.
   officeHub: z.string().max(40).optional(),
   maxCommute: z.coerce.number().int().min(10).max(120).optional(),
+  commuteMode: z.enum(['best', 'car', 'metro']).optional(),
   preferredTenant: z.string().max(40).optional(),
   pgGender: z.enum(['MALE', 'FEMALE', 'ANY']).optional(),
   pgFood: z.enum(['VEG', 'NONVEG', 'BOTH']).optional(),

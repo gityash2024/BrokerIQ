@@ -1,4 +1,4 @@
-import type { LeadSource, LeadStage, ListingPurpose, PropertyType } from '@brokeriq/shared';
+import type { ListingCommute, LeadSource, LeadStage, ListingPurpose, PropertyType } from '@brokeriq/shared';
 
 export interface LocalityLite {
   id: string;
@@ -9,6 +9,7 @@ export interface LocalityLite {
 
 export interface ListingCard {
   propertyCode?: string;
+  commute?: ListingCommute;
   id: string;
   refNo: number;
   slug: string;

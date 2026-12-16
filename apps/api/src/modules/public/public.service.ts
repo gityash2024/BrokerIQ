@@ -33,7 +33,6 @@ export class PublicService {
         reviews: 'locality_reviews',
         projects: 'sale_listings',
         boosts: 'billing',
-        commute: 'legacy',
       };
       for (const [flag, module] of Object.entries(aliases)) flags[flag] = (flags[flag] ?? true) && modules[module]?.state === 'ACTIVE';
     }

@@ -8,6 +8,42 @@ export interface GeoPoint {
   lng: number;
 }
 
+export type CommuteMode = 'best' | 'car' | 'metro';
+
+export interface ListingCommute {
+  hub: string;
+  minutes: number;
+  mode: Exclude<CommuteMode, 'best'>;
+  basis: 'property' | 'locality';
+  carMin: number;
+  metroMin: number | null;
+}
+
+export function commuteOrigin(listing: {
+  latitude?: number | null;
+  longitude?: number | null;
+  locality?: { latitude?: number | null; longitude?: number | null } | null;
+}): { point: GeoPoint; basis: 'property' | 'locality' } | null {
+  const coordinates = (value?: { latitude?: number | null; longitude?: number | null } | null) => {
+    const lat = value?.latitude;
+    const lng = value?.longitude;
+    return typeof lat === 'number' &&
+      typeof lng === 'number' &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      Math.abs(lat) <= 90 &&
+      Math.abs(lng) <= 180 &&
+      (lat !== 0 || lng !== 0)
+      ? { lat, lng }
+      : null;
+  };
+  const property = coordinates(listing);
+  const locality = coordinates(listing.locality);
+  // Older listings store the locality centroid in the pin fields when no pin was supplied.
+  if (property && (property.lat !== locality?.lat || property.lng !== locality.lng)) return { point: property, basis: 'property' };
+  return locality ? { point: locality, basis: 'locality' } : null;
+}
+
 export type MetroLine = 'YELLOW' | 'RAPID' | 'AIRPORT';
 
 export interface MetroStation extends GeoPoint {
@@ -107,7 +143,9 @@ export function estimateCommute(from: GeoPoint, to: GeoPoint): CommuteEstimate {
   let metroMin: number | null = null;
   const a = nearestStation(from);
   const b = nearestStation(to);
-  if (a.km <= MAX_ACCESS_KM && b.km <= MAX_ACCESS_KM && a.s.name !== b.s.name) {
+  // The model only represents a direct line or the Yellow–Rapid interchange.
+  const connected = a.s.line === b.s.line || (a.s.line !== 'AIRPORT' && b.s.line !== 'AIRPORT');
+  if (connected && a.km <= MAX_ACCESS_KM && b.km <= MAX_ACCESS_KM && a.s.name !== b.s.name) {
     const ride = ((haversineKm(a.s, b.s) * 1.2) / METRO_KMPH) * 60 + 2;
     const change = a.s.line !== b.s.line ? INTERCHANGE_MIN : 0;
     metroMin = Math.round(accessMin(a.km) + METRO_WAIT_MIN + ride + change + accessMin(b.km));
@@ -117,6 +155,7 @@ export function estimateCommute(from: GeoPoint, to: GeoPoint): CommuteEstimate {
 }
 
 /** Straight-line radius (km) worth checking for a max commute (used to pre-filter by bounding box). */
-export function commuteRadiusKm(maxMin: number) {
+export function commuteRadiusKm(maxMin: number, mode: CommuteMode = 'car') {
+  if (mode !== 'car') return (maxMin / 60) * METRO_KMPH + 2;
   return Math.max(3, ((maxMin - CAR_OVERHEAD_MIN) / 60) * CAR_KMPH) / ROAD_FACTOR + 2;
 }

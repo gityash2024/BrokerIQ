@@ -594,12 +594,41 @@ describe('Growth features (e2e)', () => {
 
   // ------------------------------------------------------------------ Phase C
   it('commute search: listings near an office hub with estimated minutes', async () => {
-    const r = await http.get('/api/listings?officeHub=golf-course-extension&maxCommute=60&sort=commute').expect(200);
-    const mine = r.body.items.find((i: any) => i.id === coListing.id);
-    expect(mine?.commute?.hub).toBe('Golf Course Extension');
-    expect(mine.commute.minutes).toBeLessThanOrEqual(60);
-    const far = await http.get('/api/listings?officeHub=manesar&maxCommute=15').expect(200);
-    expect(far.body.items.map((i: any) => i.id)).not.toContain(coListing.id);
+    const query = { officeHub: 'golf-course-extension', maxCommute: 60, sort: 'commute', commuteMode: 'car' };
+    const local = await http.get('/api/listings').query(query).expect(200);
+    const fallback = local.body.items.find((i: any) => i.id === coListing.id);
+    expect(fallback?.commute).toMatchObject({ hub: 'Golf Course Extension', mode: 'car', basis: 'locality' });
+    const centroidMap = await http.get('/api/listings/map').query(query).expect(200);
+    expect(centroidMap.body.find((i: any) => i.id === coListing.id)?.commute.basis).toBe('locality');
+    const locality = await prisma.locality.findUniqueOrThrow({ where: { id: localityId } });
+    await prisma.listing.update({ where: { id: coListing.id }, data: { latitude: locality.latitude + 0.001, longitude: locality.longitude } });
+    try {
+      const results = await http.get('/api/listings').query(query).expect(200);
+      const map = await http.get('/api/listings/map').query(query).expect(200);
+      const commute = results.body.items.find((i: any) => i.id === coListing.id)?.commute;
+      expect(commute).toMatchObject({ mode: 'car', basis: 'property' });
+      expect(commute.minutes).toBeLessThanOrEqual(60);
+      expect(map.body.find((i: any) => i.id === coListing.id)?.commute).toEqual(commute);
+
+      const excluded = [
+        { ...query, officeHub: 'manesar', maxCommute: 15 },
+        { ...query, officeHub: 'aerocity', commuteMode: 'metro' },
+        { ...query, maxPrice: 10000 },
+        { ...query, bbox: '77.12,28.49,77.17,28.52' },
+      ];
+      for (const filters of excluded) {
+        const list = await http.get('/api/listings').query(filters).expect(200);
+        const points = await http.get('/api/listings/map').query(filters).expect(200);
+        expect(list.body.items.map((i: any) => i.id)).not.toContain(coListing.id);
+        expect(points.body.map((i: any) => i.id)).not.toContain(coListing.id);
+      }
+      await http
+        .get('/api/listings')
+        .query({ ...query, commuteMode: 'invalid' })
+        .expect(400);
+    } finally {
+      await prisma.listing.update({ where: { id: coListing.id }, data: { latitude: null, longitude: null } });
+    }
   });
 
   it('SEO landing pages resolve to filters and appear in combos', async () => {

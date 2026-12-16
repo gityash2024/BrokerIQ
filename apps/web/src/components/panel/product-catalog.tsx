@@ -60,7 +60,12 @@ export function ProductCatalog({ embedded = false }: { embedded?: boolean } = {}
     tenant_requirements: '/admin/enquiries',
     slot_booking: '/admin/visit-verification',
   };
-  const user: Record<string, string> = { consumer: '/user', tenant_requirements: '/user/account/requirements', slot_booking: '/user/account/visits' };
+  const user: Record<string, string> = {
+    consumer: '/user',
+    tenant_requirements: '/user/account/requirements',
+    slot_booking: '/user/account/visits',
+    commute: '/user/search',
+  };
   const hrefFor = (item: (typeof catalogue)[number]) => {
     if (role === 'SUPER_ADMIN') return admin[item.key];
     if (role === 'USER') return user[item.key];

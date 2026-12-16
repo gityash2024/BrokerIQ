@@ -11,6 +11,8 @@ import { BedDouble, BellPlus, Building2, List, Map as MapIcon, Search, SlidersHo
 import {
   FURNISHING_LABELS,
   OFFICE_HUBS,
+  officeHub,
+  type CommuteMode,
   PROPERTY_TYPE_LABELS,
   RENTABLE_TYPES,
   PROPERTY_TYPES,
@@ -44,6 +46,7 @@ type F = {
   visitVerified?: string;
   officeHub?: string;
   maxCommute?: string;
+  commuteMode?: CommuteMode;
   pgGender?: string;
   pgFood?: string;
 };
@@ -68,13 +71,26 @@ export default function SearchScreen() {
     furnishing: params.furnishing,
     types: params.types,
     maxPrice: params.maxPrice,
-    sort: 'relevance',
+    officeHub: params.officeHub,
+    maxCommute: params.maxCommute,
+    commuteMode: params.commuteMode,
+    sort: params.officeHub ? 'commute' : 'relevance',
   });
   const [f, setF] = useState<F>(initialF);
   useEffect(() => {
-    if (params.purpose || params.category || params.localities || params.furnishing || params.types || params.maxPrice) setF(initialF());
+    if (params.purpose || params.category || params.localities || params.furnishing || params.types || params.maxPrice || params.officeHub) setF(initialF());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.purpose, params.category, params.localities, params.furnishing, params.types, params.maxPrice]);
+  }, [
+    params.purpose,
+    params.category,
+    params.localities,
+    params.furnishing,
+    params.types,
+    params.maxPrice,
+    params.officeHub,
+    params.maxCommute,
+    params.commuteMode,
+  ]);
   const [text, setText] = useState('');
   const q = useDebounced(text);
   const [filters, setFilters] = useState(false);
@@ -96,6 +112,7 @@ export default function SearchScreen() {
     const cur = (f[k] ?? '').split(',').filter(Boolean);
     set({ [k]: cur.includes(v) ? cur.filter((x) => x !== v).join(',') : [...cur, v].join(',') } as any);
   };
+  const selectedOffice = commuteOn ? officeHub(f.officeHub) : null;
   const budgets: number[] = tax.data?.budgets?.RENT ?? [];
   const activeCount = ['types', 'bedrooms', 'minPrice', 'maxPrice', 'furnishing', 'postedBy', 'verified', 'visitVerified', 'officeHub'].filter(
     (k) => (f as any)[k],
@@ -229,6 +246,7 @@ export default function SearchScreen() {
           {header}
           <MapView
             height="100%"
+            center={selectedOffice ?? undefined}
             points={toPoints(map.data ?? [])}
             onPick={(id) => {
               const l = map.data?.find((x) => x.id === id);
@@ -278,6 +296,7 @@ export default function SearchScreen() {
           {SORTS.map(([k, l]) => (
             <Chip key={k} label={l} active={f.sort === k} onPress={() => set({ sort: k })} />
           ))}
+          {selectedOffice && <Chip label="Shortest commute" active={f.sort === 'commute'} onPress={() => set({ sort: 'commute' })} />}
         </Row>
         <Txt v="label" color="subtle">
           BHK
@@ -367,7 +386,7 @@ export default function SearchScreen() {
                   onPress={() =>
                     set(
                       f.officeHub === h.key
-                        ? { officeHub: undefined, maxCommute: undefined, sort: 'relevance' }
+                        ? { officeHub: undefined, maxCommute: undefined, commuteMode: undefined, sort: 'relevance' }
                         : { officeHub: h.key, maxCommute: f.maxCommute ?? '45', sort: 'commute' },
                     )
                   }
@@ -375,11 +394,27 @@ export default function SearchScreen() {
               ))}
             </Row>
             {!!f.officeHub && (
-              <Row wrap>
-                {['20', '30', '45', '60'].map((m) => (
-                  <Chip key={m} label={`${m} मिनट तक`} active={(f.maxCommute ?? '45') === m} onPress={() => set({ maxCommute: m })} />
-                ))}
-              </Row>
+              <>
+                <Row wrap>
+                  {(
+                    [
+                      { value: 'best', label: 'Fastest estimate' },
+                      { value: 'car', label: 'Car' },
+                      { value: 'metro', label: 'Metro' },
+                    ] as const
+                  ).map(({ value, label }) => (
+                    <Chip key={value} label={label} active={(f.commuteMode ?? 'best') === value} onPress={() => set({ commuteMode: value })} />
+                  ))}
+                </Row>
+                <Row wrap>
+                  {['20', '30', '45', '60'].map((m) => (
+                    <Chip key={m} label={`${m} मिनट तक`} active={(f.maxCommute ?? '45') === m} onPress={() => set({ maxCommute: m })} />
+                  ))}
+                </Row>
+                <Txt v="caption" color="muted">
+                  Peak-hour estimate from the property pin or locality centre. The map shows matching property pins.
+                </Txt>
+              </>
             )}
           </>
         )}

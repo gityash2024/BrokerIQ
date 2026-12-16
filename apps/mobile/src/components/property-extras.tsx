@@ -8,6 +8,7 @@ import { Car, ShieldAlert, Star, TrainFront } from 'lucide-react-native';
 import {
   OFFICE_HUBS,
   estimateCommute,
+  commuteOrigin,
   formatINR,
   LOCALITY_REVIEW_DIMENSIONS,
   LOCALITY_REVIEW_REPORT_REASONS,
@@ -161,11 +162,15 @@ export function CommuteCard(props: { l: any }) {
 function CommuteCardInner({ l }: { l: any }) {
   const { c } = useTheme();
   const [hub, setHub] = useState('cyber-city');
-  const from =
-    l.latitude != null ? { lat: l.latitude, lng: l.longitude } : l.locality?.latitude != null ? { lat: l.locality.latitude, lng: l.locality.longitude } : null;
-  if (!from) return null;
+  const from = commuteOrigin(l);
+  if (!from)
+    return (
+      <Card style={{ padding: 12 }}>
+        <Txt color="muted">Commute estimate needs a property pin or locality location.</Txt>
+      </Card>
+    );
   const h = OFFICE_HUBS.find((x) => x.key === hub) ?? OFFICE_HUBS[0];
-  const e = estimateCommute(from, h);
+  const e = estimateCommute(from.point, h);
   return (
     <>
       <SectionTitle title="Office से दूरी" subtitle="अनुमानित, peak hours" />
@@ -194,6 +199,9 @@ function CommuteCardInner({ l }: { l: any }) {
           <Txt v="h3">{e.metroMin != null ? `~${e.metroMin} मिनट` : '—'}</Txt>
         </Card>
       </Row>
+      <Txt v="caption" color="muted">
+        {from.basis === 'property' ? 'From the property pin.' : 'From the locality centre.'} Peak-hour distance and station-access estimates.
+      </Txt>
     </>
   );
 }

@@ -50,8 +50,7 @@ export class MaintenanceService {
     const searches = await this.prisma.savedSearch.findMany({ where: { alertsEnabled: true }, include: { user: true }, take: 2000 });
     for (const s of searches) {
       const since = s.lastNotifiedAt ?? s.createdAt;
-      const where = { AND: [this.listings.buildWhere(s.filters as any), { publishedAt: { gt: since } }] };
-      const count = await this.prisma.listing.count({ where });
+      const count = await this.listings.countSavedSearchMatches(s.filters as any, since);
       if (!count) continue;
       const qs = new URLSearchParams(
         Object.entries(s.filters as Record<string, any>)

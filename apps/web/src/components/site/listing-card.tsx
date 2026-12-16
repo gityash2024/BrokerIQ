@@ -99,10 +99,13 @@ export function ListingCard({
             <span className="text-subtle">(rent + deposit + brokerage)</span>
           </p>
         ) : null}
-        {(l as any).commute && (
+        {l.commute && (
           <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600">
-            <Briefcase className="size-3" /> {(l as any).commute.hub} से ~{(l as any).commute.minutes} मिनट (
-            {(l as any).commute.mode === 'metro' ? 'metro' : 'car'})
+            <Briefcase aria-hidden className="size-3 shrink-0" />{' '}
+            <span>
+              ~{l.commute.minutes} min to {l.commute.hub} · {l.commute.mode === 'metro' ? 'Metro' : 'Car'} ·{' '}
+              {l.commute.basis === 'property' ? 'Property pin' : 'Locality centre'}
+            </span>
           </p>
         )}
         {(l as any).visitVerifiedAt && (

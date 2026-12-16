@@ -244,7 +244,7 @@ export default function ProductTools() {
             tenant_requirements: '/requirements',
             slot_booking: '/visits',
           }
-        : { consumer: '/home', tenant_requirements: '/customer-requirements', slot_booking: '/my-visits' };
+        : { consumer: '/home', tenant_requirements: '/customer-requirements', slot_booking: '/my-visits', commute: '/search' };
   const visibleItems = items.filter((item) => item.state === 'COMING_SOON' || routes[item.key]);
   return (
     <BrokerScreen title="Product features" subtitle="Available tools and the complete upcoming roadmap." back>

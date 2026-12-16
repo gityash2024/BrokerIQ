@@ -13,6 +13,8 @@ import {
   slugify,
   type ListingInput,
   type ListingSearchInput,
+  type ListingCommute,
+  commuteOrigin,
   commuteRadiusKm,
   estimateCommute,
   officeHub,
@@ -27,6 +29,7 @@ import { AuditService } from '../../core/audit/audit.service';
 import { paged, shortCode } from '../../common/utils';
 import type { RequestUser } from '../../common/decorators';
 import { FeaturesService } from '../../core/features/features.service';
+import { ModulesService } from '../../core/features/modules.service';
 import { PropertyPhotoService } from '../../core/media/property-photo.service';
 import { AccessService } from '../../core/access/access.service';
 
@@ -90,6 +93,7 @@ export class ListingsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly features: FeaturesService,
+    private readonly modules: ModulesService,
   ) {}
 
   /** Tell every Super Admin that a listing is waiting for approval. */
@@ -216,7 +220,16 @@ export class ListingsService {
   async search(f: ListingSearchInput) {
     await this.expireFeatured();
     const hub = officeHub(f.officeHub);
-    if (hub && (await this.features.isEnabled('commute'))) return this.searchByCommute(f, hub);
+    if (hub && (await this.commuteEnabled())) {
+      const scored = await this.commuteMatches(f, hub);
+      const items = scored.slice((f.page - 1) * f.pageSize, f.page * f.pageSize);
+      return paged(
+        items.map((item) => this.propertyPhotos.listing(item)),
+        scored.length,
+        f.page,
+        f.pageSize,
+      );
+    }
     const where = this.buildWhere(f, { publicOnly: true, rentalOnly: await this.features.rentalOnly() });
     const [items, total] = await Promise.all([
       this.prisma.listing.findMany({
@@ -236,46 +249,82 @@ export class ListingsService {
     );
   }
 
-  /**
-   * "Office के पास": pre-filter by a radius around the hub, estimate each listing's commute (listing pin,
-   * else locality centre), keep those within maxCommute, sort by time (or the chosen sort) and paginate.
-   */
-  private async searchByCommute(f: ListingSearchInput, hub: OfficeHub) {
-    const max = f.maxCommute ?? 45;
-    const r = commuteRadiusKm(max);
-    const dLat = r / 111;
-    const dLng = r / (111 * Math.cos((hub.lat * Math.PI) / 180));
-    const near: Prisma.ListingWhereInput = {
-      OR: [
-        { latitude: { gte: hub.lat - dLat, lte: hub.lat + dLat }, longitude: { gte: hub.lng - dLng, lte: hub.lng + dLng } },
-        { latitude: null, locality: { latitude: { gte: hub.lat - dLat, lte: hub.lat + dLat }, longitude: { gte: hub.lng - dLng, lte: hub.lng + dLng } } },
-      ],
-    };
+  private async commuteEnabled() {
+    return (await this.features.isEnabled('commute')) && (await this.modules.enabled('commute'));
+  }
+
+  async countSavedSearchMatches(f: ListingSearchInput, since: Date) {
+    const recent = { publishedAt: { gt: since } };
+    const hub = officeHub(f.officeHub);
+    if (hub) return (await this.commuteEnabled()) ? (await this.commuteMatches(f, hub, recent)).length : 0;
+    return this.prisma.listing.count({ where: { AND: [this.buildWhere(f), recent] } });
+  }
+
+  private async commuteMatches(f: ListingSearchInput, hub: OfficeHub, extra?: Prisma.ListingWhereInput) {
+    const maximum = f.maxCommute ?? 45;
+    const mode = f.commuteMode ?? 'best';
+    const radius = commuteRadiusKm(maximum, mode);
+    const dLat = radius / 111;
+    const dLng = radius / (111 * Math.cos((hub.lat * Math.PI) / 180));
+    const near = { latitude: { gte: hub.lat - dLat, lte: hub.lat + dLat }, longitude: { gte: hub.lng - dLng, lte: hub.lng + dLng } };
     const rows = await this.prisma.listing.findMany({
-      where: { AND: [this.buildWhere({ ...f, bbox: undefined }, { publicOnly: true, rentalOnly: await this.features.rentalOnly() }), near] },
+      where: {
+        AND: [
+          this.buildWhere(f, { publicOnly: true, rentalOnly: await this.features.rentalOnly() }),
+          { OR: [near, { OR: [{ latitude: null }, { longitude: null }, { latitude: 0, longitude: 0 }], locality: near }] },
+          ...(extra ? [extra] : []),
+        ],
+      },
       orderBy: this.orderBy(f.sort === 'commute' ? 'relevance' : f.sort, await this.freeMode()),
       take: 1500,
       select: { ...LISTING_CARD_SELECT, locality: { select: { id: true, name: true, slug: true, zone: true, latitude: true, longitude: true } } },
     });
-    const scored = rows
-      .map((l) => {
-        const from =
-          l.latitude != null && l.longitude != null ? { lat: l.latitude, lng: l.longitude } : { lat: l.locality.latitude, lng: l.locality.longitude };
-        const c = estimateCommute(from, hub);
-        return { ...l, commute: { hub: hub.name, minutes: c.bestMin, mode: c.mode, carMin: c.carMin, metroMin: c.metroMin } };
-      })
-      .filter((l) => l.commute.minutes <= max);
+    const scored = rows.flatMap((listing) => {
+      const from = commuteOrigin(listing);
+      if (!from) return [];
+      const estimate = estimateCommute(from.point, hub);
+      const minutes = mode === 'car' ? estimate.carMin : mode === 'metro' ? estimate.metroMin : estimate.bestMin;
+      if (minutes == null || minutes > maximum) return [];
+      return [
+        {
+          ...listing,
+          commute: {
+            hub: hub.name,
+            minutes,
+            mode: mode === 'best' ? estimate.mode : mode,
+            basis: from.basis,
+            carMin: estimate.carMin,
+            metroMin: estimate.metroMin,
+          } satisfies ListingCommute,
+        },
+      ];
+    });
     if (f.sort === 'commute') scored.sort((a, b) => a.commute.minutes - b.commute.minutes);
-    const items = scored.slice((f.page - 1) * f.pageSize, f.page * f.pageSize);
-    return paged(
-      items.map((item) => this.propertyPhotos.listing(item)),
-      scored.length,
-      f.page,
-      f.pageSize,
-    );
+    return scored;
   }
 
   async mapPoints(f: ListingSearchInput) {
+    const hub = officeHub(f.officeHub);
+    if (hub && (await this.commuteEnabled())) {
+      const matches = await this.commuteMatches(f, hub);
+      return matches
+        .filter(({ latitude, longitude }) => commuteOrigin({ latitude, longitude }))
+        .slice(0, 600)
+        .map(({ id, slug, title, price, purpose, propertyType, bedrooms, latitude, longitude, propertyCode, coverUrl, organization, commute }) => ({
+          id,
+          slug,
+          title,
+          price,
+          purpose,
+          propertyType,
+          bedrooms,
+          latitude,
+          longitude,
+          propertyCode,
+          commute,
+          coverUrl: this.propertyPhotos.url(coverUrl, propertyCode, organization?.name),
+        }));
+    }
     const where = {
       AND: [
         this.buildWhere({ ...f, bbox: f.bbox }, { publicOnly: true, rentalOnly: await this.features.rentalOnly() }),

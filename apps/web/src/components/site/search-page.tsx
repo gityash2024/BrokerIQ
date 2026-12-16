@@ -260,6 +260,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
                         setF({
                           officeHub: e.target.value || null,
                           maxCommute: e.target.value ? (f.maxCommute ?? '45') : null,
+                          commuteMode: e.target.value ? f.commuteMode : null,
                           sort: e.target.value ? 'commute' : null,
                         })
                       }
@@ -272,15 +273,22 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
                       ))}
                     </Select>
                     {f.officeHub && (
-                      <div className="flex flex-wrap gap-2">
-                        {['20', '30', '45', '60'].map((m) => (
-                          <Chip key={m} active={(f.maxCommute ?? '45') === m} onClick={() => setF({ maxCommute: m })}>
-                            {m} मिनट तक
-                          </Chip>
-                        ))}
+                      <div className="space-y-3">
+                        <Select aria-label="Travel mode" value={f.commuteMode ?? 'best'} onChange={(e) => setF({ commuteMode: e.target.value })}>
+                          <option value="best">Fastest estimate</option>
+                          <option value="car">Car</option>
+                          <option value="metro">Metro</option>
+                        </Select>
+                        <div className="flex flex-wrap gap-2">
+                          {['20', '30', '45', '60'].map((m) => (
+                            <Chip key={m} active={(f.maxCommute ?? '45') === m} onClick={() => setF({ maxCommute: m })}>
+                              {m} मिनट तक
+                            </Chip>
+                          ))}
+                        </div>
                       </div>
                     )}
-                    <p className="text-[11px] text-subtle">Car और metro का अनुमानित peak-hour समय</p>
+                    <p className="text-[11px] text-subtle">Peak-hour estimate from the property pin or locality centre. Live traffic is unavailable.</p>
                   </Pop.Content>
                 </Pop.Portal>
               </Pop.Root>
@@ -298,7 +306,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
         </div>
       </div>
 
-      <div className={cn(view === 'map' ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : '')}>
+      <div className={cn(view === 'map' ? 'flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : '')}>
         <div className={cn(view === 'map' ? 'px-4 sm:px-6' : 'container-x', 'py-6')}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -315,6 +323,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
               </Button>
               <Select aria-label="Sort properties" value={f.sort ?? 'relevance'} onChange={(e) => setF({ sort: e.target.value })} className="h-9 w-44 text-sm">
                 <option value="relevance">Relevance</option>
+                {commuteOn && f.officeHub && <option value="commute">Shortest estimated commute</option>}
                 <option value="newest">Newest first</option>
                 <option value="price_asc">Price: low to high</option>
                 <option value="price_desc">Price: high to low</option>
@@ -383,13 +392,18 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
           )}
         </div>
         {view === 'map' && (
-          <div className="sticky top-[136px] hidden h-[calc(100dvh-136px)] lg:block">
+          <div className="relative order-first h-[52dvh] lg:sticky lg:top-[136px] lg:order-last lg:h-[calc(100dvh-136px)]">
             <Map
               points={(mapQ.data ?? []).map((p) => ({ id: p.id, lat: p.latitude, lng: p.longitude, price: p.price, href: `/user/property/${p.slug}` }))}
               activeId={hovered}
               onBounds={(b) => setPendingBbox(b)}
               fit={!f.bbox}
             />
+            {commuteOn && f.officeHub && (
+              <p className="absolute bottom-3 left-3 z-[500] max-w-[85%] rounded-lg bg-surface px-3 py-2 text-xs shadow">
+                Map shows matching listings with property pins.
+              </p>
+            )}
             <div className="absolute top-4 left-1/2 z-[500] -translate-x-1/2 rounded-full bg-surface px-4 py-2 text-sm font-semibold shadow-lg">
               <label className="flex items-center gap-2">
                 <Switch
