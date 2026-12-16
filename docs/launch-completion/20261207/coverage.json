@@ -1478,7 +1478,7 @@
     ],
     "independentUnfinishedModulesBlockRelease": true,
     "claimAvailabilityOnlyForVerifiedReleasedPlatforms": true
-  }
+  },
   "moduleReleases": [
     {
       "module": "Inventory Sharing",
@@ -1665,7 +1665,7 @@
     "moduleHistoryEntries": 14,
     "finalLandingAndHistoryRender": "PUBLIC_1440_390_WEB_API_ANDROID_HISTORY_AND_CHECKSUM_VERIFIED",
     "moduleReleaseCycleComplete": true
-  }
+  },
   "nextWork": {
     "key": "visit_tokens",
     "state": "COMBINED_REMAINING_MASTER_PLAN_IN_PROGRESS",
