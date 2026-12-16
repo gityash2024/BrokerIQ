@@ -269,3 +269,57 @@ export function renderBusinessReportPdf(
     { lang: `${language}-IN` },
   );
 }
+
+export function renderOperationalReportPdf(
+  report: {
+    firm: { name: string };
+    title: string;
+    basis: string;
+    headers: string[];
+    rows: (string | number)[][];
+    footer: (string | number)[];
+    moneyColumns: number[];
+  },
+  range: { from: string; to: string },
+  language: LanguageCode,
+) {
+  return renderPdf((doc) => {
+    registerInvoiceFonts(doc);
+    const copy = invoicePdfCopy(language);
+    const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    const rtl = language === 'ur';
+    const number = new Intl.NumberFormat(language + '-IN');
+    const money = new Intl.NumberFormat(language + '-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const dates = new Intl.DateTimeFormat(language + '-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+    const title = copy(report.title);
+    invoiceText(doc, report.firm.name, { width, y: 42, bold: true, size: 18, color: '#4f2998' });
+    invoiceText(doc, title, { width, bold: true, size: 13 });
+    invoiceText(doc, dates.format(new Date(range.from + 'T12:00:00Z')) + ' – ' + dates.format(new Date(range.to + 'T12:00:00Z')) + ' · IST', { width, size: 9 });
+    invoiceText(doc, copy(report.basis), { width, size: 8, color: '#475569' });
+    doc.y += 9;
+    const column = width / report.headers.length;
+    const draw = (raw: string[], bold: boolean) => {
+      const cells = (rtl ? [...raw].reverse() : raw).map((value) => wrappedLines(doc, value, column - 12, bold, 8));
+      const y = doc.y;
+      const height = Math.max(1, ...cells.map((cell) => cell.length)) * 13 + 12;
+      if (bold) doc.rect(doc.page.margins.left, y, width, height).fill('#ede9fe');
+      cells.forEach((cell, index) => invoiceText(doc, cell.join('\n'), {
+        x: doc.page.margins.left + index * column + 6, y: y + 6, width: column - 12, size: 8, bold, align: rtl ? 'right' : 'left',
+      }));
+      doc.y = y + height;
+    };
+    const headers = report.headers.map(copy);
+    draw(headers, true);
+    const display = (value: string | number, index: number) => typeof value === 'number'
+      ? (report.moneyColumns.includes(index) ? money : number).format(value)
+      : copy(value.replace(/_/g, ' '));
+    for (const row of [...report.rows, report.footer]) {
+      if (doc.y + 52 > doc.page.height - doc.page.margins.bottom) {
+        doc.addPage();
+        invoiceText(doc, title, { width, bold: true, size: 11 });
+        draw(headers, true);
+      }
+      draw(row.map(display), row === report.footer);
+    }
+  }, { lang: language + '-IN' });
+}

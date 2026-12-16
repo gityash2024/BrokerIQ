@@ -3,7 +3,7 @@ import { Linking, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, CalendarDays, FileDown, FileSpreadsheet, IndianRupee, Receipt, SlidersHorizontal, Users } from 'lucide-react-native';
-import { displayCalendarDate, formatMoneyINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
+import { displayCalendarDate, formatMoneyINR, formatUiDate, hasDelegatedAccess, REPORT_OPERATIONAL_EXPORTS, type OperationalReportKind } from '@brokeriq/shared';
 import { API_URL, AccountScopeChangedError, accountScope, api, assertAccountContext, captureAccountContext, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
@@ -22,6 +22,12 @@ const EXPORTS = [
   { key: 'invoices', format: 'csv', type: 'invoices', label: 'Invoices CSV' },
   { key: 'gst', format: 'csv', type: 'gst', label: 'GST CSV' },
   { key: 'agents', format: 'csv', type: 'agents', label: 'Agents CSV' },
+  ...(Object.keys(REPORT_OPERATIONAL_EXPORTS) as OperationalReportKind[]).flatMap((type) =>
+    (['csv', 'pdf'] as const).map((format) => ({
+      key: type + '-' + format, format, type, label: REPORT_OPERATIONAL_EXPORTS[type].label + ' ' + format.toUpperCase(),
+      permission: REPORT_OPERATIONAL_EXPORTS[type].permission,
+    })),
+  ),
 ] as const;
 type Month = {
   month: string;
@@ -72,7 +78,7 @@ export default function Reports() {
   const canView = !!user && (user.role === 'BROKER_ADMIN' || user.role === 'SUB_BROKER_ADMIN') && hasDelegatedAccess(user, 'reports', 'view');
   const canExport = canView && hasDelegatedAccess(user, 'reports', 'view', 'export');
   const canExportDetails = ['deals', 'leads', 'inventory'].every((module) => hasDelegatedAccess(user, module, 'view'));
-  const exports = canExport ? EXPORTS.filter((item) => canExportDetails || item.key === 'gst' || item.key === 'agents') : [];
+  const exports = canExport ? EXPORTS.filter((item) => 'permission' in item ? hasDelegatedAccess(user, item.permission, 'view') : canExportDetails || item.key === 'gst' || item.key === 'agents') : [];
   const q = useQuery({
     queryKey: ['broker-reports', scope, range],
     queryFn: () => api<ReportsSummary>(`/broker/reports${qs(range)}`, { ownerContext: owner }),

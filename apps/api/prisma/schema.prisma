@@ -2138,6 +2138,8 @@ model Owner {
   tags           String[]
   /// Secret for the owner's read-only report page (/o/<token>); null = no link shared yet
   reportToken    String?  @unique
+  reportExpiresAt DateTime?
+  reportWeeklySentAt DateTime?
   /// Email the owner a weekly report (needs email + SMTP)
   weeklyReport   Boolean  @default(false)
   /// Rent goes straight to the owner's UPI (rent reminders show a UPI link)

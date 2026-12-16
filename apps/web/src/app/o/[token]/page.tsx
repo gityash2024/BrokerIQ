@@ -8,7 +8,7 @@ import { img, formatDate } from '@/lib/utils';
 import { Avatar, Badge, Logo } from '@/components/ui/misc';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Property report', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Property report', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 /** Read-only report a broker shares with a property owner: views, enquiries (names masked), visits, lease. */
 export default async function OwnerReportPage({ params }: { params: Promise<{ token: string }> }) {
@@ -67,15 +67,16 @@ export default async function OwnerReportPage({ params }: { params: Promise<{ to
             </div>
             <div className="flex-1 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/property/${l.slug}`} className="font-semibold hover:text-brand-600" data-no-i18n>
-                  {l.title}
-                </Link>
+                {l.slug ? (
+                  <Link href={`/property/${l.slug}`} className="font-semibold hover:text-brand-600" data-no-i18n>{l.title}</Link>
+                ) : <span className="font-semibold" data-no-i18n>{l.title}</span>}
                 <Badge tone={l.status === 'ACTIVE' ? 'success' : 'neutral'}>
                   {LISTING_STATUS_LABELS[l.status as keyof typeof LISTING_STATUS_LABELS] ?? l.status}
                 </Badge>
+                {l.availability && <Badge>{String(l.availability).replaceAll('_', ' ')}</Badge>}
               </div>
               <p className="text-sm text-muted">
-                {formatINR(l.price)}/month · {l.locality}
+                {l.price != null && <>{formatINR(l.price)}{l.purpose === 'RENT' ? '/month' : ''} · </>}{l.locality}
                 {l.publishedAt ? ` · ${timeAgo(l.publishedAt)} से live` : ''}
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">

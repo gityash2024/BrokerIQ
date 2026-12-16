@@ -74,13 +74,13 @@ export async function ownersAccess(db: OwnersDb, orgId: string, actor?: RequestU
 }
 
 /** Secrets and broad financial fields never piggyback on an Agent directory response. */
-export function presentOwner<T extends { id: string; notes: string | null; pan?: string | null; upiId?: string | null; reportToken?: string | null }>(
+export function presentOwner<T extends { id: string; notes: string | null; pan?: string | null; upiId?: string | null; reportToken?: string | null; reportExpiresAt?: Date | null; reportWeeklySentAt?: Date | null }>(
   owner: T,
   actor?: RequestUser,
   ownStandalone = false,
 ) {
   if (!actor || (!['BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(actor.role) && !actor.delegatedActor))
     return { ...owner, privacyRestricted: false, canManagePaymentDetails: true, canManageReportLink: true };
-  const { reportToken: _reportToken, pan: _pan, upiId: _upiId, ...safe } = owner;
+  const { reportToken: _reportToken, reportExpiresAt: _expiry, reportWeeklySentAt: _sentAt, pan: _pan, upiId: _upiId, ...safe } = owner;
   return { ...safe, notes: ownStandalone ? owner.notes : null, privacyRestricted: !ownStandalone, canManagePaymentDetails: false, canManageReportLink: false };
 }

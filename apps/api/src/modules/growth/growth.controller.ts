@@ -5,6 +5,8 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import {
   comparisonSchema,
+  isOperationalReport,
+  REPORT_OPERATIONAL_EXPORTS,
   hasDelegatedAccess,
   LANGUAGE_CODES,
   PHOTO_EDIT_MAX_BYTES,
@@ -46,7 +48,7 @@ const photoBatchSchema = z.object({
 });
 const weeklySchema = z.object({ on: z.boolean() });
 
-const REPORT_KINDS = ['deals', 'invoices', 'gst', 'agents'] as const satisfies readonly ReportKind[];
+const REPORT_KINDS = ['deals', 'invoices', 'gst', 'agents', 'leads', 'inventory', 'rentals'] as const satisfies readonly ReportKind[];
 const reportLinkSchema = z.object({
   format: z.enum(['csv', 'pdf']),
   type: z.enum(REPORT_KINDS).optional(),
@@ -206,9 +208,11 @@ export class GrowthController {
     @Query('to') to: string | undefined,
     @Res() res: Response,
     @Query('lang') lang?: string,
+    @Query('type') type?: string,
   ) {
-    this.requireReportAccess(user, 'pdf');
-    return this.sendReport(res, user, { o: requireOrg(user), f: 'pdf', from, to, lang: invoicePdfLanguage(lang) });
+    const kind = isOperationalReport(type) ? type : undefined;
+    this.requireReportAccess(user, 'pdf', kind);
+    return this.sendReport(res, user, { o: requireOrg(user), f: 'pdf', k: kind, from, to, lang: invoicePdfLanguage(lang) });
   }
 
   /** Short-lived signed link (10 min) so the mobile app can open a download in the browser without its auth header. */
@@ -285,6 +289,11 @@ export class GrowthController {
       !hasDelegatedAccess(actor, 'reports', 'view', ...(format ? ['export' as const] : []))
     )
       throw new ForbiddenException('Reports permission is required');
+    if (isOperationalReport(kind)) {
+      const permission = REPORT_OPERATIONAL_EXPORTS[kind].permission;
+      if (!hasDelegatedAccess(actor, permission, 'view')) throw new ForbiddenException('Module view permission is required for this export');
+      return;
+    }
     if (format && (format === 'pdf' || !kind || kind === 'deals' || kind === 'invoices')) {
       if (!['deals', 'leads', 'inventory'].every((module) => hasDelegatedAccess(actor, module, 'view')))
         throw new ForbiddenException('Detailed reports require deals, leads and inventory view permissions');
@@ -295,14 +304,15 @@ export class GrowthController {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     if (p.f === 'pdf') {
-      const pdf = await this.reports.pdf(p.o, p.from, p.to, p.lang);
-      await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'pdf', from: p.from, to: p.to, lang: p.lang ?? 'en' });
+      const kind = isOperationalReport(p.k) ? p.k : undefined;
+      const pdf = kind ? await this.reports.pdf(p.o, p.from, p.to, p.lang, kind, user) : await this.reports.pdf(p.o, p.from, p.to, p.lang);
+      await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'pdf', ...(kind ? { kind } : {}), from: p.from, to: p.to, lang: p.lang ?? 'en' });
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="business-report.pdf"');
+      res.setHeader('Content-Disposition', `attachment; filename="${kind ?? 'business-report'}.pdf"`);
       return res.send(pdf);
     }
     const kind = REPORT_KINDS.find((k) => k === p.k) ?? 'deals';
-    const out = await this.reports.csv(p.o, kind, p.from, p.to, p.lang);
+    const out = isOperationalReport(kind) ? await this.reports.csv(p.o, kind, p.from, p.to, p.lang, user) : await this.reports.csv(p.o, kind, p.from, p.to, p.lang);
     await this.audit.log(user, 'report.export', 'Organization', p.o, { format: 'csv', kind, from: p.from, to: p.to, lang: p.lang ?? 'en' });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${out.name}"`);
@@ -312,34 +322,61 @@ export class GrowthController {
   // ------------------------------------------------------------------ owner report links
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/owners/:id/report-link')
+  @Header('Cache-Control', 'private, no-store')
+  async ownerReportStatus(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    const orgId = await this.ownerReportAccess(user, id);
+    return this.owners.status(orgId, id);
+  }
+
+  @Feature('owner_reports')
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('broker/owners/:id/report-link')
-  async ownerLink(@CurrentUser() user: RequestUser, @Param('id') id: string) {
-    const owner = await this.ownerScope.get(requireOrg(user), id, user);
-    if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
-    return this.owners.createLink(requireOrg(user), id);
+  @Header('Cache-Control', 'private, no-store')
+  async ownerLink(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ expiresInDays: z.number().int().min(1).max(30).default(7) }).optional())) body?: { expiresInDays: number },
+  ) {
+    const orgId = await this.ownerReportAccess(user, id);
+    const result = await this.owners.createLink(orgId, id, body?.expiresInDays);
+    await this.audit.log(user, 'owner.report-link.create', 'Owner', id, { expiresAt: result.expiresAt?.toISOString() ?? null });
+    return result;
   }
 
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Delete('broker/owners/:id/report-link')
   async ownerRevoke(@CurrentUser() user: RequestUser, @Param('id') id: string) {
-    const owner = await this.ownerScope.get(requireOrg(user), id, user);
-    if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
-    return this.owners.revoke(requireOrg(user), id);
+    const orgId = await this.ownerReportAccess(user, id);
+    const result = await this.owners.revoke(orgId, id);
+    await this.audit.log(user, 'owner.report-link.revoke', 'Owner', id);
+    return result;
   }
 
   @Feature('owner_reports')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Put('broker/owners/:id/weekly-report')
   async ownerWeekly(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(weeklySchema)) body: z.infer<typeof weeklySchema>) {
-    const owner = await this.ownerScope.get(requireOrg(user), id, user);
+    const orgId = await this.ownerReportAccess(user, id);
+    const result = await this.owners.setWeekly(orgId, id, body.on);
+    await this.audit.log(user, 'owner.report-weekly.update', 'Owner', id, { weeklyReport: body.on });
+    return result;
+  }
+
+  private async ownerReportAccess(user: RequestUser, id: string) {
+    const orgId = requireOrg(user);
+    const owner = await this.ownerScope.get(orgId, id, user);
     if (!owner.canManageReportLink) throw new ForbiddenException('Owner report links require Broker Admin access');
-    return this.owners.setWeekly(requireOrg(user), id, body.on);
+    return orgId;
   }
 
   @Public()
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Get('public/owner-report/:token')
+  @Feature('owner_reports')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Referrer-Policy', 'no-referrer')
   ownerView(@Param('token') token: string) {
     return this.owners.view(token);
   }

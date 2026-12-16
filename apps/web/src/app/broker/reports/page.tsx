@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, Download, FileSpreadsheet, IndianRupee, Receipt, RefreshCw, Users } from 'lucide-react';
-import { formatMoneyINR, formatUiDate, hasDelegatedAccess } from '@brokeriq/shared';
+import { formatMoneyINR, formatUiDate, hasDelegatedAccess, REPORT_OPERATIONAL_EXPORTS, type OperationalReportKind } from '@brokeriq/shared';
 import { api, apiBlob, assertAccountContext, captureAccountContext, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
@@ -41,11 +41,17 @@ const fyStart = () => {
   return `${m >= 4 ? y : y - 1}-04-01`;
 };
 const exports = [
-  { key: 'pdf', label: 'Business PDF' },
-  { key: 'deals', label: 'Deals CSV' },
-  { key: 'invoices', label: 'Invoices CSV' },
-  { key: 'gst', label: 'GST CSV' },
-  { key: 'agents', label: 'Agents CSV' },
+  { key: 'pdf', label: 'Business PDF', format: 'pdf' },
+  { key: 'deals', label: 'Deals CSV', format: 'csv', type: 'deals' },
+  { key: 'invoices', label: 'Invoices CSV', format: 'csv', type: 'invoices' },
+  { key: 'gst', label: 'GST CSV', format: 'csv', type: 'gst' },
+  { key: 'agents', label: 'Agents CSV', format: 'csv', type: 'agents' },
+  ...(Object.keys(REPORT_OPERATIONAL_EXPORTS) as OperationalReportKind[]).flatMap((type) =>
+    (['csv', 'pdf'] as const).map((format) => ({
+      key: type + '-' + format, format, type, label: REPORT_OPERATIONAL_EXPORTS[type].label + ' ' + format.toUpperCase(),
+      permission: REPORT_OPERATIONAL_EXPORTS[type].permission,
+    })),
+  ),
 ] as const;
 const columns = [
   { key: 'month', label: 'Month' },
@@ -89,7 +95,7 @@ export default function ReportsPage() {
   });
   const canExport = !!user && hasDelegatedAccess(user, 'reports', 'view', 'export');
   const canDetails = !!user && ['deals', 'leads', 'inventory'].every((module) => hasDelegatedAccess(user, module, 'view'));
-  const availableExports = exports.filter((x) => canDetails || ['gst', 'agents'].includes(x.key));
+  const availableExports = exports.filter((item) => 'permission' in item ? hasDelegatedAccess(user, item.permission, 'view') : canDetails || ['gst', 'agents'].includes(item.key));
   const selectedExport = availableExports.some((x) => x.key === exportKind) ? exportKind : (availableExports[0]?.key ?? 'gst');
   const { sortColumn, sortDirection, handleSort } = useSortableTable<keyof Monthly>();
   const sortedMonths = useMemo(() => {
@@ -102,19 +108,18 @@ export default function ReportsPage() {
   }, [q.data?.months, sortColumn, sortDirection]);
   const download = async () => {
     const owner = captureAccountContext();
-    const selected = selectedExport;
+    const selected = availableExports.find((item) => item.key === selectedExport);
+    if (!selected) return;
     setBusy(true);
     try {
-      const path =
-        selected === 'pdf'
-          ? `/broker/reports/export.pdf${qs({ from, to, lang: lang ?? 'en' })}`
-          : `/broker/reports/export.csv${qs({ from, to, type: selected, lang: lang ?? 'en' })}`;
+      const type = 'type' in selected ? selected.type : undefined;
+      const path = `/broker/reports/export.${selected.format}${qs({ from, to, type, lang: lang ?? 'en' })}`;
       const blob = await apiBlob(path);
       assertAccountContext(owner);
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement('a'), {
         href: url,
-        download: `${selected === 'pdf' ? 'business-report' : selected}_${from}_to_${to}.${selected === 'pdf' ? 'pdf' : 'csv'}`,
+        download: `${type ?? 'business-report'}_${from}_to_${to}.${selected.format}`,
       });
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);

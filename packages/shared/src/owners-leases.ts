@@ -100,6 +100,8 @@ export interface OwnerRecord {
   upiId?: string | null;
   pan?: string | null;
   weeklyReport?: boolean;
+  reportToken?: string | null;
+  reportExpiresAt?: string | null;
   _count: { listings: number; inventoryItems?: number };
   tenancies: OwnerLeaseSummary[];
 }

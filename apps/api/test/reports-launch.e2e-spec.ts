@@ -10,6 +10,12 @@ import { ModulesService } from '../src/core/features/modules.service';
 import { invoicePdfCopy } from '../src/modules/invoices/invoice-pdf';
 import { verifySignedId } from '../src/common/utils';
 
+const binary = (res: any, done: (error: Error | null, data: Buffer) => void) => {
+  const chunks: Buffer[] = [];
+  res.on('data', (chunk: Buffer) => chunks.push(chunk));
+  res.on('end', () => done(null, Buffer.concat(chunks)));
+};
+
 /** Run explicitly with BROKER_FIRST=true against an isolated test database. */
 (process.env.BROKER_FIRST === 'true' ? describe : describe.skip)('Signed reports in the launch authorization stack', () => {
   let app: INestApplication, db: PrismaService, http: ReturnType<typeof request>, policy: ModulesService;
@@ -105,11 +111,6 @@ import { verifySignedId } from '../src/common/utils';
     await http.post('/api/broker/reports/download-link').set(headers()).send({ format: 'pdf', lang: 'ja' }).expect(400);
   });
   it('serves the localized PDF through both authenticated and signed browser routes', async () => {
-    const binary = (res: any, done: (error: Error | null, data: Buffer) => void) => {
-      const chunks: Buffer[] = [];
-      res.on('data', (chunk: Buffer) => chunks.push(chunk));
-      res.on('end', () => done(null, Buffer.concat(chunks)));
-    };
     const direct = await http.get('/api/broker/reports/export.pdf?from=2026-12-01&to=2026-12-01&lang=hi').set(headers()).buffer(true).parse(binary).expect(200);
     expect((direct.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
     const issued = await http
@@ -125,4 +126,32 @@ import { verifySignedId } from '../src/common/utils';
     expect((signed.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
     expect(signed.headers['content-disposition']).toBe('attachment; filename="business-report.pdf"');
   });
+
+  it('exports CRM, inventory and recorded rent as CSV and PDF through the same signed scope', async () => {
+    const from = '2026-12-01';
+    const to = '2026-12-31';
+    const at = new Date('2026-12-13T08:00:00Z');
+    const tenancy = await db.tenancy.create({
+      data: { organizationId: orgId, tenantName: 'Scoped rental customer', rent: 18000, startDate: at,
+        endDate: new Date('2027-11-30T00:00:00Z'), remindersSent: [], rentReminders: [] },
+    });
+    await db.rentPayment.create({
+      data: { tenancyId: tenancy.id, organizationId: orgId, month: '2026-12', amount: 16789.35, paidOn: at,
+        receiptNo: 'RENT-100', token: orgId + '-export-test' },
+    });
+    await db.lead.create({ data: { organizationId: orgId, name: 'Scoped pipeline lead', phone: '9812344321', source: 'MANUAL', stage: 'INTERESTED', createdAt: at } });
+    await db.inventoryItem.create({ data: { organizationId: orgId, purpose: 'RENT', availability: 'AVAILABLE', verificationStatus: 'NEEDS_REVIEW', createdAt: at } });
+    const types = ['leads', 'inventory', 'rentals'] as const;
+    for (const type of types) {
+      const csv = await http.get('/api/broker/reports/export.csv').query({ type, from, to, lang: 'hi' }).set(headers()).expect(200);
+      expect(csv.headers['content-disposition']).toContain(type + '_2026-12-01_to_2026-12-31.csv');
+      expect(csv.headers['cache-control']).toContain('no-store');
+      expect(csv.text).toContain(type === 'rentals' ? '16789.35' : type === 'inventory' ? 'AVAILABLE' : 'INTERESTED');
+      const link = await http.post('/api/broker/reports/download-link').set(headers()).send({ format: 'pdf', type, from, to, lang: 'hi' }).expect(201);
+      const pdf = await http.get(new URL(link.body.url).pathname).buffer(true).parse(binary).expect(200);
+      expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+      expect(pdf.headers['content-disposition']).toContain(type + '.pdf');
+    }
+  });
+
 });

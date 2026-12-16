@@ -724,6 +724,48 @@ describe('Growth features (e2e)', () => {
     expect(pub.body.items[0].userId).toBeUndefined();
   });
 
+  it('keeps owner reports scoped to the owner and ends access on expiry, rotation, or revocation', async () => {
+    const owner = await prisma.owner.create({ data: { organizationId: broker.orgId, name: 'Report owner', phone: '9811100084', email: email('report-owner') } });
+    const anotherOwner = await prisma.owner.create({ data: { organizationId: broker.orgId, name: 'Another owner', phone: '9811100085' } });
+    const listing = await createAndApprove(broker.token, { price: 27500 });
+    await prisma.listing.update({ where: { id: listing.id }, data: { ownerId: owner.id } });
+    const inventory = await prisma.inventoryItem.create({ data: { organizationId: broker.orgId, ownerRecordId: owner.id, purpose: 'RENT', availability: 'AVAILABLE', rent: 35000 } });
+    const unrelated = await prisma.inventoryItem.create({ data: { organizationId: broker.orgId, ownerRecordId: anotherOwner.id, purpose: 'RENT' } });
+    await prisma.enquiry.create({ data: { listingId: listing.id, organizationId: broker.orgId, name: 'Test Renter', phone: '9811100086', email: email('private-enquiry') } });
+    await prisma.enquiry.create({ data: { listingId: listing.id, organizationId: referred.orgId, name: 'Other Firm', phone: '9811100087' } });
+    await prisma.tenancy.create({ data: { organizationId: broker.orgId, inventoryId: inventory.id, ownerId: owner.id,
+      tenantName: 'Private Renter', tenantPhone: '9811100088', rent: 35000, startDate: suiteStart, endDate: new Date(suiteStart.getTime() + 86_400_000) } });
+
+    const route = `/api/broker/owners/${owner.id}/report-link`;
+    const reportPath = (url: string) => `/api/public/owner-report/${new URL(url).pathname.split('/').at(-1)}`;
+    await http.get(route).set(auth(referred.token)).expect(404);
+    const weekly = `/api/broker/owners/${owner.id}/weekly-report`;
+    const enabled = await http.put(weekly).set(auth(broker.token)).send({ on: true }).expect(200);
+    expect(enabled.body.weeklyReport).toBe(true);
+    const first = reportPath(enabled.body.url);
+    const report = await http.get(first).expect(200);
+    expect(report.headers['cache-control']).toBe('private, no-store');
+    expect(report.headers['referrer-policy']).toBe('no-referrer');
+    expect(report.body.listings.map((item: { id: string }) => item.id)).toEqual([listing.id, inventory.id]);
+    expect(report.body.listings[0]).toMatchObject({ price: 27500, enquiries30d: 1 });
+    expect(report.body.listings[1]).toMatchObject({ price: 35000, slug: null, tenancy: { rent: 35000 } });
+    expect(report.body.recentEnquiries).toEqual([expect.objectContaining({ name: 'Test R.', listingId: listing.id })]);
+    [unrelated.id, 'Private Renter', '9811100086', '9811100088', 'private-enquiry'].forEach((value) => expect(report.text).not.toContain(value));
+
+    const next = await http.post(route).set(auth(broker.token)).send({ expiresInDays: 4 }).expect(201);
+    const replaced = reportPath(next.body.url);
+    await http.get(first).expect(404);
+    await http.get(replaced).expect(200);
+    await prisma.owner.update({ where: { id: owner.id }, data: { reportExpiresAt: new Date(Date.now() - 1000) } });
+    await http.get(replaced).expect(404);
+    expect((await http.get(route).set(auth(broker.token)).expect(200)).body.url).toBeNull();
+
+    const ready = await http.post(route).set(auth(broker.token)).send({}).expect(201);
+    await http.delete(route).set(auth(broker.token)).expect(200);
+    await http.get(reportPath(ready.body.url)).expect(404);
+    expect((await http.get(route).set(auth(broker.token)).expect(200)).body).toEqual({ url: null, expiresAt: null, weeklyReport: false });
+  });
+
   it('locality reviews keep edits private, protect moderation revisions, and accept one report per reviewer', async () => {
     const slug = 'sector-65-gurgaon';
     const societyName = `Edited Towers ${uniq}`;

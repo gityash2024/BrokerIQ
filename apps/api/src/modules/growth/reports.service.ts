@@ -1,11 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { invoiceMoney, invoiceOutstanding } from '@brokeriq/shared';
+import { invoiceMoney, invoiceOutstanding, isOperationalReport, REPORT_OPERATIONAL_EXPORTS, type OperationalReportKind } from '@brokeriq/shared';
+import type { RequestUser } from '../../common/decorators';
+import { ownersAccess } from '../owners/owners-access';
 import { PrismaService } from '../../prisma/prisma.service';
 import { invoicePdfCopy, invoicePdfLanguage } from '../invoices/invoice-pdf';
-import { renderBusinessReportPdf } from './reports-pdf';
+import { renderBusinessReportPdf, renderOperationalReportPdf } from './reports-pdf';
 
-export type ReportKind = 'deals' | 'invoices' | 'gst' | 'agents';
+export type ReportKind = 'deals' | 'invoices' | 'gst' | 'agents' | OperationalReportKind;
 
 const IST = 5.5 * 3600_000;
 const monthOf = (d: Date) => new Date(d.getTime() + IST).toISOString().slice(0, 7);
@@ -163,11 +165,63 @@ export class ReportsService {
     };
   }
 
-  async csv(orgId: string, kind: ReportKind, from?: string, to?: string, lang?: string): Promise<{ name: string; body: string }> {
+  private async operational(orgId: string, kind: OperationalReportKind, range: ReturnType<ReportsService['range']>, actor?: RequestUser) {
+    const period = { gte: range.start, lte: range.end };
+    return await this.prisma.$transaction(async (tx) => {
+      const firm = await tx.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } });
+      const title = REPORT_OPERATIONAL_EXPORTS[kind].label;
+      if (kind === 'leads') {
+        const leads = await tx.lead.groupBy({
+          by: ['source', 'stage'], where: { organizationId: orgId, deletedAt: null, createdAt: period },
+          _count: { _all: true }, orderBy: [{ source: 'asc' }, { stage: 'asc' }],
+        });
+        return {
+          firm, title, basis: 'Leads created in the selected period, grouped by their current stage and source.',
+          headers: ['Source', 'Stage', 'Leads'],
+          rows: leads.map((lead) => [lead.source, lead.stage, lead._count._all]),
+          footer: ['Total', '', leads.reduce((total, lead) => total + lead._count._all, 0)],
+          moneyColumns: [],
+        };
+      }
+      const scope = await ownersAccess(tx, orgId, actor);
+      if (kind === 'inventory') {
+        const inventory = await tx.inventoryItem.groupBy({
+          by: ['purpose', 'availability', 'verificationStatus'],
+          where: { AND: [scope.inventory, { createdAt: period }] },
+          _count: { _all: true }, orderBy: [{ purpose: 'asc' }, { availability: 'asc' }, { verificationStatus: 'asc' }],
+        });
+        return {
+          firm, title, basis: 'Inventory added in the selected period, grouped by its current availability and verification status.',
+          headers: ['Purpose', 'Availability', 'Verification status', 'Properties'],
+          rows: inventory.map((item) => [item.purpose ?? 'Unspecified', item.availability, item.verificationStatus, item._count._all]),
+          footer: ['Total', '', '', inventory.reduce((total, item) => total + item._count._all, 0)],
+          moneyColumns: [],
+        };
+      }
+      const receipts = await tx.rentPayment.groupBy({
+        by: ['month'],
+        where: { organizationId: orgId, paidOn: period, tenancy: { is: scope.tenancy } },
+        _count: { _all: true }, _sum: { amount: true }, orderBy: { month: 'asc' },
+      });
+      return {
+        firm, title, basis: 'Recorded receipts by payment date, grouped by the rent month they cover.',
+        headers: ['Rent month', 'Receipts', 'Received (INR)'],
+        rows: receipts.map((payment) => [payment.month, payment._count._all, invoiceMoney(payment._sum.amount ?? 0)]),
+        footer: ['Total', receipts.reduce((total, payment) => total + payment._count._all, 0), invoiceMoney(receipts.reduce((total, payment) => total + (payment._sum.amount ?? 0), 0))],
+        moneyColumns: [2],
+      };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+  }
+
+  async csv(orgId: string, kind: ReportKind, from?: string, to?: string, lang?: string, actor?: RequestUser): Promise<{ name: string; body: string }> {
     const t = invoicePdfCopy(invoicePdfLanguage(lang));
     const csv = (headers: string[], rows: (string | number | null | undefined)[][]) => toCsv(headers.map(t), rows);
     const r = this.range(from, to);
     const suffix = `${r.from}_to_${r.to}`;
+    if (isOperationalReport(kind)) {
+      const data = await this.operational(orgId, kind, r, actor);
+      return { name: `${kind}_${suffix}.csv`, body: csv(data.headers, [...data.rows, data.footer]) };
+    }
     if (kind === 'agents' || kind === 'gst') {
       const s = await this.summary(orgId, r.from, r.to);
       if (kind === 'agents')
@@ -257,9 +311,10 @@ export class ReportsService {
     throw new BadRequestException('Report type गलत है');
   }
 
-  async pdf(orgId: string, from?: string, to?: string, lang?: string) {
+  async pdf(orgId: string, from?: string, to?: string, lang?: string, kind?: ReportKind, actor?: RequestUser) {
     const language = invoicePdfLanguage(lang);
     const r = this.range(from, to);
+    if (isOperationalReport(kind)) return renderOperationalReportPdf(await this.operational(orgId, kind, r, actor), r, language);
     const data = await this.load(orgId, r.start, r.end);
     return renderBusinessReportPdf(this.summarize(data, r), data.org, data.deals, language);
   }
