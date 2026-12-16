@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, Blocks, Clock3, Search } from 'lucide-react';
-import { catalogModules } from '@brokeriq/shared';
+import { brokerCatalogDestinations, catalogModules, workspaceLinkAccess, PRODUCT_CATALOG_FILTERS, type ProductCatalogFilter } from '@brokeriq/shared';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api, captureAccountContext, assertAccountContext, AccountScopeChangedError, errorMessage } from '@/lib/api';
@@ -11,17 +11,18 @@ import { useConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth';
 import { Dialog } from '@/components/ui/dialog';
 
-export function ProductCatalog() {
+export function ProductCatalog({ embedded = false }: { embedded?: boolean } = {}) {
   const [open, setOpen] = useState(false),
-    [search, setSearch] = useState('');
-  const { modules } = useConfig(),
-    role = useAuth().user?.role ?? 'PUBLIC';
+    [search, setSearch] = useState(''),
+    [filter, setFilter] = useState<ProductCatalogFilter>(embedded ? 'roadmap' : 'all');
+  const { modules } = useConfig();
   const { user: actor } = useAuth();
+  const role = actor?.role ?? 'PUBLIC';
   const { t } = useI18n();
   const access = useQuery({
     queryKey: ['plan-access', actor?.id, actor?.organizationId, role],
     queryFn: () => api<{ lockedModules: { key: string; minimumPlan: string }[] }>('/broker/billing/access'),
-    enabled: open && ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(role) && modules?.billing?.state === 'ACTIVE',
+    enabled: (embedded || open) && ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(role) && modules?.billing?.state === 'ACTIVE',
   });
   const [requesting, setRequesting] = useState<string | null>(null);
   const request = async (key: string) => {
@@ -42,7 +43,12 @@ export function ProductCatalog() {
       }
     }
   };
-  const items = catalogModules(modules, role).filter((m) => `${m.name} ${m.description}`.toLowerCase().includes(search.toLowerCase()));
+  const destinations = brokerCatalogDestinations(actor, modules);
+  const query = search.trim().toLowerCase();
+  const states = (['ACTIVE', 'COMING_SOON'] as const).filter(
+    (state) => filter === 'all' || (filter === 'available' ? state === 'ACTIVE' : state === 'COMING_SOON'),
+  );
+  const catalogue = catalogModules(modules, role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : role);
   const admin: Record<string, string> = {
     consumer: '/admin/listings',
     today: '/admin',
@@ -55,6 +61,18 @@ export function ProductCatalog() {
     slot_booking: '/admin/visit-verification',
   };
   const user: Record<string, string> = { consumer: '/user', tenant_requirements: '/user/account/requirements', slot_booking: '/user/account/visits' };
+  const hrefFor = (item: (typeof catalogue)[number]) => {
+    if (role === 'SUPER_ADMIN') return admin[item.key];
+    if (role === 'USER') return user[item.key];
+    const destination = destinations.find((link) => link.module === item.key)?.href;
+    if (destination || !item.href || !embedded) return destination ?? item.href;
+    return workspaceLinkAccess(actor, modules, { href: item.href, label: item.name, module: item.key }) ? undefined : item.href;
+  };
+  const items = catalogue
+    .map((item) => ({ ...item, href: hrefFor(item) }))
+    .filter(
+      (item) => states.includes(item.state) && (item.state === 'COMING_SOON' || item.href) && `${item.name} ${item.description}`.toLowerCase().includes(query),
+    );
   const tools =
     role === 'BROKER_ADMIN'
       ? [
@@ -77,46 +95,51 @@ export function ProductCatalog() {
             href: '/broker/leads/requirements',
             key: 'leads',
           },
-        ].filter((tool) => items.some((item) => item.key === tool.key && item.state === 'ACTIVE'))
+        ].filter((tool) => catalogue.some((item) => item.key === tool.key && item.state === 'ACTIVE'))
       : [];
-  return (
+  const matchingTools = filter === 'roadmap' ? [] : tools.filter((tool) => `${tool.name} ${tool.description}`.toLowerCase().includes(query));
+  const content = (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Product features & upcoming"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-semibold hover:border-brand-400"
-      >
-        <Blocks className="size-4 text-brand-600" />
-        <span className="hidden md:inline">Product features</span>
-      </button>
-      <Dialog open={open} onOpenChange={setOpen} title="Your product workspace" size="xl">
-        <p className="text-sm leading-6 text-muted">
-          Explore available tools and the complete upcoming roadmap. Upcoming features remain disabled and do not request protected data.
-        </p>
-        <div className="my-5 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4">
-          <Search className="size-4 text-muted" />
-          <input
-            aria-label="Search product features"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search features, scanner, workflows…"
-            className="min-h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
-          />
+      <p className="text-sm leading-6 text-muted">Find a tool in your workspace or browse upcoming features.</p>
+      <div className="my-5 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4">
+        <Search className="size-4 text-muted" />
+        <input
+          aria-label="Search product features"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search features, scanner, workflows…"
+          className="min-h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
+        />
+      </div>
+      <div role="group" aria-label={t('Filter product features')} className="mb-5 inline-flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
+        {PRODUCT_CATALOG_FILTERS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+            className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${filter === value ? 'bg-surface text-brand-700 shadow-sm' : 'text-muted hover:text-fg'}`}
+          >
+            {t(label)}
+          </button>
+        ))}
+      </div>
+      {!!matchingTools.length && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          {matchingTools.map((tool) => (
+            <Link key={tool.href} href={tool.href} onClick={() => setOpen(false)} className="rounded-2xl border border-brand-500/20 bg-brand-500/5 p-4">
+              <p className="flex items-center justify-between gap-3 text-sm font-semibold">
+                {tool.name}
+                <ArrowUpRight className="size-4 shrink-0 text-brand-600" />
+              </p>
+              <p className="mt-2 text-xs leading-5 text-muted">{tool.description}</p>
+            </Link>
+          ))}
         </div>
-        {!!tools.length && (
-          <div className="mb-6 grid gap-3 sm:grid-cols-2">
-            {tools.map((tool) => (
-              <Link key={tool.href} href={tool.href} onClick={() => setOpen(false)} className="rounded-2xl border border-brand-500/20 bg-brand-500/5 p-4">
-                <p className="flex items-center justify-between gap-3 text-sm font-semibold">
-                  {tool.name}
-                  <ArrowUpRight className="size-4 shrink-0 text-brand-600" />
-                </p>
-                <p className="mt-2 text-xs leading-5 text-muted">{tool.description}</p>
-              </Link>
-            ))}
-          </div>
-        )}
-        {(['ACTIVE', 'COMING_SOON'] as const).map((state) => (
+      )}
+      {states
+        .filter((state) => items.some((item) => item.state === state))
+        .map((state) => (
           <section key={state} className="mb-6">
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
               {state === 'ACTIVE' ? 'Available in your workspace' : 'Coming soon · Product roadmap'}
@@ -125,7 +148,7 @@ export function ProductCatalog() {
               {items
                 .filter((item) => item.state === state)
                 .map((item) => {
-                  const href = role === 'SUPER_ADMIN' ? admin[item.key] : role === 'USER' ? user[item.key] : item.href;
+                  const { href } = item;
                   const locked = access.data?.lockedModules.find((x) => x.key === item.key);
                   const content = (
                     <>
@@ -136,9 +159,9 @@ export function ProductCatalog() {
                             <Clock3 className="size-3" />
                             Coming soon
                           </span>
-                        ) : (
+                        ) : href ? (
                           <ArrowUpRight className="size-4 shrink-0 text-brand-600" />
-                        )}
+                        ) : null}
                       </div>
                       <p className="mt-2 text-xs leading-5 text-muted">{item.description}</p>
                     </>
@@ -184,7 +207,22 @@ export function ProductCatalog() {
             </div>
           </section>
         ))}
-        {items.length === 0 && <p className="p-6 text-center text-sm text-muted">No matching features.</p>}
+      {items.length === 0 && matchingTools.length === 0 && <p className="p-6 text-center text-sm text-muted">No matching features.</p>}
+    </>
+  );
+  if (embedded) return content;
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        aria-label="Product features & upcoming"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-semibold hover:border-brand-400"
+      >
+        <Blocks className="size-4 text-brand-600" />
+        <span className="hidden md:inline">Product features</span>
+      </button>
+      <Dialog open={open} onOpenChange={setOpen} title="Your product workspace" size="xl">
+        {content}
       </Dialog>
     </>
   );

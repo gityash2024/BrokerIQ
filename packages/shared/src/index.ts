@@ -17,6 +17,7 @@ export * from './seo-slugs';
 export * from './query-parser';
 export * from './features';
 export * from './modules';
+export * from './workflow-ownership';
 export * from './delegated-access';
 export * from './inventory';
 export * from './capture';

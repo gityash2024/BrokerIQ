@@ -188,3 +188,27 @@ export function workspaceLinkAccess(
     return 'Inventory create and capture access are required for this workflow.';
   return undefined;
 }
+
+export const PRODUCT_CATALOG_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'available', label: 'Available' },
+  { value: 'roadmap', label: 'Coming soon' },
+] as const;
+export type ProductCatalogFilter = (typeof PRODUCT_CATALOG_FILTERS)[number]['value'];
+
+const brokerCatalogLinks: readonly WorkspaceLink[] = [
+  { label: 'Owners & leases', href: '/broker/owners', nativeHref: '/owners', module: 'owners' },
+  { label: 'Analytics & reports', href: '/broker/analytics', nativeHref: '/analytics', module: 'reports', adminOnly: true },
+  { label: 'Invite other broker firms', href: '/broker/invite-brokers', nativeHref: '/invite-brokers', module: 'broker_referrals', adminOnly: true },
+  { label: 'Co-broking network', href: '/broker/network', nativeHref: '/network', module: 'cobroking' },
+  { label: 'Campaigns', href: '/broker/campaigns', nativeHref: '/campaigns', module: 'campaigns' },
+  { label: 'Social publishing', href: '/broker/social', nativeHref: '/social', module: 'social_autopost' },
+  { label: 'Deals', href: '/broker/deals', nativeHref: '/deals', module: 'deals', adminOnly: true },
+  { label: 'Plan & billing', href: '/broker/billing', nativeHref: '/billing', module: 'billing', adminOnly: true },
+];
+
+/** Supplement the product catalogue with existing destinations that have no generic module href. */
+export function brokerCatalogDestinations(user: Parameters<typeof workspaceLinkAccess>[0], policies: ModulePolicies | undefined) {
+  if (!user || !['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user.role)) return [];
+  return brokerCatalogLinks.filter((link) => (!link.adminOnly || user.role === 'BROKER_ADMIN') && !workspaceLinkAccess(user, policies, link));
+}

@@ -36,6 +36,8 @@ jobs:
         run: pnpm --filter @brokeriq/shared build
       - name: Shared unit tests
         run: pnpm --filter @brokeriq/shared test
+      - name: Registered workflow ownership
+        run: node --test ops/tests/workflow-ownership.test.cjs
       - name: Lint (ESLint) and formatting (Prettier)
         run: |
           pnpm --filter @brokeriq/api exec prisma generate

@@ -4,7 +4,7 @@ import { api, captureAccountContext, assertAccountContext, AccountScopeChangedEr
 import { showError } from '@/lib/hooks';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/keyboard-scroll-view';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import {
   ArrowUpRight,
   Blocks,
@@ -33,25 +33,39 @@ import {
   Plug,
   Handshake,
   Receipt,
+  Share2,
+  ChartNoAxesColumnIncreasing,
   Wrench,
 } from 'lucide-react-native';
-import { moduleForPath, canUseBrokerChat, brokerWorkspaceGroups, brokerUpcomingModules, catalogModules, workspaceLinkAccess } from '@brokeriq/shared';
+import {
+  moduleForPath,
+  canUseBrokerChat,
+  brokerWorkspaceGroups,
+  brokerUpcomingModules,
+  catalogModules,
+  workspaceLinkAccess,
+  brokerCatalogDestinations,
+  PRODUCT_CATALOG_FILTERS,
+  type ProductCatalogFilter,
+} from '@brokeriq/shared';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
 import { useConfig } from '@/lib/config';
 import { useTheme } from '@/lib/theme';
 import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { WorkspaceHero, WorkspaceTag } from '@/launch/workspace';
-import { Input, Txt, Button, Row } from '@/ui';
+import { Input, Txt, Button, Row, Segmented } from '@/ui';
 export default function ProductTools() {
   const { user } = useAuth(),
     { modules } = useConfig(),
     { c } = useTheme();
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<ProductCatalogFilter>('all');
+  const query = search.trim().toLowerCase();
   const { width, fontScale } = useWindowDimensions();
   const expanded = width / Math.max(1, fontScale) >= 800;
   const role = user?.role ?? 'PUBLIC';
-  const items = catalogModules(modules, role).filter((m) => `${m.name} ${m.description}`.toLowerCase().includes(search.toLowerCase()));
+  const items = catalogModules(modules, role).filter((m) => `${m.name} ${m.description}`.toLowerCase().includes(query));
   const broker = ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(role);
   const access = useQuery({
     queryKey: ['plan-access', user?.id, user?.organizationId, role],
@@ -77,14 +91,19 @@ export default function ProductTools() {
       }
     }
   };
-  const groups = brokerWorkspaceGroups(modules, role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : role, true, true)
+  const discovered = brokerWorkspaceGroups(modules, role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : role, true, true)
     .filter((group) => canUseBrokerChat(user) || group.key !== 'inbox')
     .map((group) => ({
       ...group,
-      links: group.links.filter((link) => link.nativeHref && (!search || `${group.label} ${link.label}`.toLowerCase().includes(search.toLowerCase()))),
+      links: group.links.filter((link) => link.nativeHref && (!search || `${group.label} ${link.label}`.toLowerCase().includes(query))),
     }))
     .filter((group) => group.links.length);
-  const upcoming = brokerUpcomingModules(modules, role).filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(search.toLowerCase()));
+  const represented = new Set(discovered.flatMap((group) => group.links.map((link) => link.href)));
+  const additional = brokerCatalogDestinations(user, modules).filter((link) => !represented.has(link.href) && link.label.toLowerCase().includes(query));
+  const groups =
+    filter === 'roadmap' ? [] : [...discovered, ...(additional.length ? [{ key: 'additional-tools', label: 'More workspace tools', links: additional }] : [])];
+  const upcoming =
+    filter === 'available' ? [] : brokerUpcomingModules(modules, role).filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(query));
   if (broker)
     return (
       <BrokerScreen title="Product features" subtitle="Workspace modules and tools" back>
@@ -96,6 +115,7 @@ export default function ProductTools() {
             onChangeText={setSearch}
             icon={<Search size={18} color={c.muted} />}
           />
+          <Segmented value={filter} onChange={setFilter} options={[...PRODUCT_CATALOG_FILTERS]} />
           <View style={{ flexDirection: expanded ? 'row' : 'column', flexWrap: expanded ? 'wrap' : 'nowrap', alignItems: 'flex-start', gap: 12 }}>
             {groups.map((group) => (
               <View key={group.key} style={{ width: expanded ? '48%' : '100%', flexGrow: expanded ? 1 : undefined, gap: 6 }}>
@@ -117,7 +137,7 @@ export default function ProductTools() {
                           onPress={() => {
                             const reason = workspaceLinkAccess(user, modules, link);
                             if (reason) toast.info(reason);
-                            else router.push(link.nativeHref as any);
+                            else router.push(link.nativeHref as Href);
                           }}
                           style={({ pressed }) => ({
                             minHeight: 48,
@@ -225,6 +245,7 @@ export default function ProductTools() {
             slot_booking: '/visits',
           }
         : { consumer: '/home', tenant_requirements: '/customer-requirements', slot_booking: '/my-visits' };
+  const visibleItems = items.filter((item) => item.state === 'COMING_SOON' || routes[item.key]);
   return (
     <BrokerScreen title="Product features" subtitle="Available tools and the complete upcoming roadmap." back>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: 40 }}>
@@ -251,38 +272,45 @@ export default function ProductTools() {
             )}
           </NativeCard>
         )}
-        {(['ACTIVE', 'COMING_SOON'] as const).map((state) => (
-          <View key={state} style={{ gap: 12 }}>
-            <Txt v="h3">{state === 'ACTIVE' ? 'Available features' : 'Coming soon'}</Txt>
-            {items
-              .filter((item) => item.state === state)
-              .map((item) => (
-                <NativeCard key={item.key} onPress={state === 'ACTIVE' && routes[item.key] ? () => router.push(routes[item.key] as any) : undefined}>
-                  <Row style={{ alignItems: 'flex-start' }}>
-                    <View style={{ flex: 1, gap: 7 }}>
-                      <Txt v="title">{item.name}</Txt>
-                      <Txt v="caption" color="muted">
-                        {item.description}
-                      </Txt>
-                    </View>
-                    {state === 'ACTIVE' ? <ArrowUpRight size={18} color={c.brand} /> : <Clock3 size={18} color={c.muted} />}
-                  </Row>
-                  {state === 'COMING_SOON' && (
-                    <View accessibilityState={{ disabled: true }}>
-                      <WorkspaceTag tone="muted" label="Coming soon · Disabled" />
-                    </View>
-                  )}
-                </NativeCard>
-              ))}
-          </View>
-        ))}
-        {items.length === 0 && <Txt color="muted">No matching features.</Txt>}
+        {(['ACTIVE', 'COMING_SOON'] as const)
+          .filter((state) => visibleItems.some((item) => item.state === state))
+          .map((state) => (
+            <View key={state} style={{ gap: 12 }}>
+              <Txt v="h3">{state === 'ACTIVE' ? 'Available features' : 'Coming soon'}</Txt>
+              {visibleItems
+                .filter((item) => item.state === state)
+                .map((item) => (
+                  <NativeCard key={item.key} onPress={state === 'ACTIVE' && routes[item.key] ? () => router.push(routes[item.key] as Href) : undefined}>
+                    <Row style={{ alignItems: 'flex-start' }}>
+                      <View style={{ flex: 1, gap: 7 }}>
+                        <Txt v="title">{item.name}</Txt>
+                        <Txt v="caption" color="muted">
+                          {item.description}
+                        </Txt>
+                      </View>
+                      {state === 'COMING_SOON' ? <Clock3 size={18} color={c.muted} /> : routes[item.key] ? <ArrowUpRight size={18} color={c.brand} /> : null}
+                    </Row>
+                    {state === 'COMING_SOON' && (
+                      <View accessibilityState={{ disabled: true }}>
+                        <WorkspaceTag tone="muted" label="Coming soon · Disabled" />
+                      </View>
+                    )}
+                  </NativeCard>
+                ))}
+            </View>
+          ))}
+        {visibleItems.length === 0 && <Txt color="muted">No matching features.</Txt>}
       </ScrollView>
     </BrokerScreen>
   );
 }
 
 function menuIcon(path: string) {
+  if (path === '/owners') return Building2;
+  if (path === '/analytics') return ChartNoAxesColumnIncreasing;
+  if (path === '/invite-brokers') return Users;
+  if (path === '/network') return Handshake;
+  if (path === '/social') return Share2;
   if (path.includes('dashboard')) return CalendarCheck2;
   if (path.includes('survey')) return ClipboardCheck;
   if (path.includes('pdf-inventory')) return Files;

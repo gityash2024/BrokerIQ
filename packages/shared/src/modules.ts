@@ -28,10 +28,22 @@ const core = (key: string, name: string, description: string, href: string, rout
   jobs,
   defaultState: 'ACTIVE',
 });
+const workflowDescriptions: Readonly<Record<string, string>> = {
+  deals: 'Manage deals, commission, invoices and payment records',
+  broker_referrals: 'Invite broker firms and track their invitations',
+  billing: 'View your plan, usage and payment history',
+  reports: 'Review pipeline, inventory and team performance',
+  legacy_ai: 'Review and preserve drafts from earlier AI tools',
+  marketplace: 'Find, compare and share property listings',
+  campaigns: 'Prepare, approve and schedule campaigns',
+  cobroking: 'Manage network collaborations, visits and payouts',
+  social_autopost: 'Prepare, approve and schedule property posts',
+  legacy: 'Compatibility policy for supported shared workflows',
+};
 const future = (key: string, name: string, routes: string[], api: string[], jobs: string[] = []): PlatformModule => ({
   key,
   name,
-  description: 'Upcoming feature • आने वाली सुविधा',
+  description: workflowDescriptions[key] ?? 'Upcoming feature • आने वाली सुविधा',
   routes,
   api,
   jobs,

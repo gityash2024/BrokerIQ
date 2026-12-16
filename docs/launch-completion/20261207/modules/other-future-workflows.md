@@ -1,20 +1,25 @@
 # Other Future Workflows / Legacy
 
-The baseline is the deployed Social Publishing Build 146. This module inventories supported routes, jobs and actions that rely on the shared Legacy policy and assigns ownership without changing access.
+Baseline: Social Publishing Build 146. The master plan calls for assigning workflow ownership, preserving supported actions and removing empty or inactive catalogue links.
 
-## First pass
+## Ownership audit
 
-The first pass inspected 768 literal NestJS HTTP route declarations in tracked `*.controller.ts` files and resolved them with the current shared module matcher. Twenty-four declarations resolve to the `legacy` fallback before guard exceptions are considered.
+The audit inspected 814 registered NestJS HTTP declarations and 47 queued job registrations. All 24 declarations using the shared Legacy policy now resolve to an owning workflow. Both previously unclassified jobs have owners: Owners & Leases for renewal notification and Co-broking for collaboration notices. The CI audit fails on an unmapped Legacy route, an unmapped job or an unresolved declaration.
 
-| Area | Declarations | Ownership to check |
+| Area | Legacy declarations | Owning workflow |
 | --- | ---: | --- |
-| Owner properties | 5 | Owners & Leases, including owner-facing property access |
-| Account profile, privacy and preferences | 8 | Tenant profile, work email, contacts, data export, location and tokens |
-| Reviews, inventory and sharing | 5 | Broker reviews, inventory overview, listing action and share kit |
-| Calling and Exotel callbacks | 3 | Lead calling and provider callback lifecycle |
-| Previous social posts and callback | 2 | Existing social delivery and history |
-| Notification images | 1 | Private notification media delivery |
+| Owner properties | 5 | Owners & Leases |
+| Account profile, preferences and tokens | 8 | Tenant marketplace, account and visit tokens |
+| Reviews, inventory and sharing | 5 | Marketplace and Inventory |
+| Calling and Exotel callbacks | 3 | Leads |
+| Social posts and Buffer callback | 2 | Social Publishing |
+| Notification images | 1 | Notifications |
 
-The Web feedback widget and the lead click-to-call and call-history controls explicitly read the Legacy policy. Feedback routes themselves are exempt from the shared path policy and have separate controls. The module guard also has route-specific exemptions for inventory sector aggregates and private notification images. A static fallback match does not establish effective access or prove that an endpoint is unused.
+The ownership lookup is metadata. Route guards, job dispatch and firm grants continue to use their existing policies. The lookup also covers feedback, public share and signing links, and legacy client and lead actions. Empty catalogue groups are suppressed, roadmap entries stay disabled, and available entries open existing screens under their current access rules.
 
-Before moving ownership, inspect registered routes, method-specific and public guards, firm and role grants, worker dispatch and current Web/Android callers. Verify equivalent access and stable links for each moved action. The audit leaves the current policy and application behavior in place.
+## Pre-deployment review
+
+- Shared unit suite: 270 passing tests, including policy and catalogue regressions. Mobile unit suite: 458 passing tests. API: 74 passing cases across real PostgreSQL regression suites for Social Publishing, Buffer OAuth, Co-broking, production permissions, route roles and inventory client links. Web private storage: 26 passing tests. Workspace typechecks passed.
+- Actual Web renders were exercised at 1440 and 390 pixels. The desktop test covers entry from the broker sidebar. Tests cover Admin and Agent visibility, search, links and disabled roadmap items.
+- Actual Android review covered filters, search and navigation to Owners & Leases at 360 dp. A separate 320 dp render with enlarged text verified the roadmap and filter layout.
+- Screenshots are in the local `output/legacy-workflows/` review folder. The Android screenshots use the development client and isolated QA data. Signed upgrade verification and deployment follow UI approval.

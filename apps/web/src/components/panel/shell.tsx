@@ -583,6 +583,16 @@ export function PanelShell({
           <span>{user?.role === 'BROKER_AGENT' ? 'My account' : 'Settings'}</span>
         </Link>
         {user?.role === 'USER' && <ProductCatalog />}
+        {user && ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(user.role) && (
+          <Link
+            href="/broker/upcoming"
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <Clock3 className="size-[18px]" />
+            <span>Product features</span>
+          </Link>
+        )}
       </div>
       <div className="panel-account p-3">
         <div className="panel-connect-profile">

@@ -10,9 +10,9 @@ Released14December2026 after revised Web/Android UI approval, exact-pin CI, sign
 
 Approved UI and confirmed offer eligibility are deployed: only current eligible partners of the client/property firms receive or accept offers, with payout between those firms. Final source CI49260842242 passes, as do95 adjacent cases,179 server cases,39 compiled HTTP checks and actual signed144→145 upgrade. All138 original tables are preserved through4 additive migrations. Public API, exact APK, Web/mobile landing and12-entry release history pass; neighboring services and existing role/account grants remain intact. [Verification](evidence/cobroking/verification145.json) · [UI approval](evidence/cobroking/ui-approval.json).
 
-## Next module — Other Future Workflows / Legacy
+## In UI review — Other Future Workflows / Legacy
 
-Audit the module catalogue and route ownership while preserving the supported flows that the current legacy policy gates. Keep UI review separate from release activation.
+The ownership audit covers 814 route declarations and 47 job registrations. Product features search and filters are verified on Web and Android. [Module evidence](modules/other-future-workflows.md). UI approval and signed release verification are pending.
 
 ## Previous release — Marketplace Extensions Build143
 
@@ -119,7 +119,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Social Publishing Build 146 is deployed. Other Future Workflows / Legacy is the next module.
+Social Publishing Build 146 is deployed. Other Future Workflows / Legacy is in UI review.
 
 ## Server space maintenance
 
