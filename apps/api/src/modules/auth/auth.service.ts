@@ -711,6 +711,7 @@ export class AuthService implements OnApplicationBootstrap {
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId + ':sessions'}))`;
       await tx.refreshToken.updateMany({ where: { id: sessionId, userId, revokedAt: null }, data: { revokedAt: new Date(), rotationResponse: null } });
+      await tx.pushToken.deleteMany({ where: { userId, webSessionId: sessionId, platform: 'web' } });
     });
     // A foreign session ID must not let an authenticated user disconnect somebody else.
     const own = await this.prisma.refreshToken.findFirst({ where: { id: sessionId, userId } });

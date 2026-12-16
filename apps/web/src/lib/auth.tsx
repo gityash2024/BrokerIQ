@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useRouter } from 'next/navigation';
 import type { AuthResponse, AuthUser } from '@brokeriq/shared';
 import { api, authStore, captureAccountContext, assertAccountContext } from './api';
+import { browserPushOwner } from './browser-push';
 
 interface AuthCtx {
   user: AuthUser | null;
@@ -46,6 +47,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSession = useCallback((r: AuthResponse) => {
+    const old = authStore.get();
+    if (old && old.user.id !== r.user.id) {
+      void browserPushOwner().catch(() => undefined);
+      void api('/auth/logout', { method: 'POST', body: { refreshToken: old.refreshToken }, auth: false }).catch(() => undefined);
+    }
     authStore.set({ accessToken: r.accessToken, refreshToken: r.refreshToken, user: r.user });
   }, []);
 
@@ -60,6 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const cur = authStore.get();
+    await browserPushOwner().catch(() => undefined);
     authStore.set(null);
     await api('/auth/logout', { method: 'POST', body: { refreshToken: cur?.refreshToken }, auth: false }).catch(() => undefined);
     router.push('/login');

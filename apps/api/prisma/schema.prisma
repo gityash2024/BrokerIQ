@@ -575,6 +575,7 @@ model RefreshToken {
   createdAt          DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  webPush PushToken[]
 
   @@index([userId])
 }
@@ -634,10 +635,14 @@ model PushToken {
   platform  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  webEndpointHash String? @unique
+  webSessionId String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  webSession RefreshToken? @relation(fields: [webSessionId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([webSessionId])
 }
 
 model Organization {

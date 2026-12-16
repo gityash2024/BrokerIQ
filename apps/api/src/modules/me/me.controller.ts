@@ -11,6 +11,7 @@ import { CurrentUser, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { MediaService, type UploadKind } from '../../core/media/media.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
+import { WebPushService } from '../../core/notifications/web-push.service';
 import type { z } from 'zod';
 
 @ApiTags('me')
@@ -21,6 +22,7 @@ export class MeController {
     private readonly auth: AuthService,
     private readonly media: MediaService,
     private readonly notices: NotificationsService,
+    private readonly webPush: WebPushService,
   ) {}
 
   @Patch()
@@ -36,30 +38,26 @@ export class MeController {
     @Body(new ZodPipe(pushTokenSchema)) body: z.infer<typeof pushTokenSchema>,
     @Req() req: { sessionId?: string } = {},
   ) {
-    if (body.platform === 'web') {
-      // A browser PushSubscription (JSON); only accept real https push endpoints.
-      let sub: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null = null;
-      try {
-        sub = JSON.parse(body.token);
-      } catch {
-        sub = null;
-      }
-      if (
-        typeof sub?.endpoint !== 'string' ||
-        !sub.endpoint.startsWith('https://') ||
-        typeof sub.keys?.p256dh !== 'string' ||
-        typeof sub.keys?.auth !== 'string'
-      )
-        throw new BadRequestException('Invalid push subscription');
-    }
+    if (body.platform === 'web') return this.webPush.enroll(user.id, req.sessionId, body.token);
     const platform = pushDevicePlatform(body.platform, body.capabilities, req.sessionId);
     await this.prisma.pushToken.upsert({
       where: { token: body.token },
       create: { token: body.token, platform, userId: user.id },
       update: { userId: user.id, platform },
     });
-    if (body.platform !== 'web' && /^(Exponent|Expo)PushToken\[[^\]]+\]$/.test(body.token)) await this.notices.resumeAssignmentPush(user.id);
+    if (/^(Exponent|Expo)PushToken\[[^\]]+\]$/.test(body.token)) await this.notices.resumeAssignmentPush(user.id);
     return { ok: true };
+  }
+
+  @Get('push-tokens/web-state')
+  @Header('Cache-Control', 'private, no-store')
+  webPushState(@CurrentUser() user: RequestUser, @Req() req: { sessionId?: string }) {
+    return this.webPush.state(user.id, req.sessionId);
+  }
+
+  @Delete('push-tokens/web-state')
+  disableWebPush(@CurrentUser() user: RequestUser, @Req() req: { sessionId?: string }) {
+    return this.webPush.disable(user.id, req.sessionId);
   }
 
   @Delete('push-tokens/:token')

@@ -11,13 +11,18 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'BrokerIQ';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || '',
-      icon: '/icon.svg',
-      badge: '/icon.svg',
-      tag: data.notificationId || undefined,
-      data: { notificationId: data.notificationId },
-    }),
+    (async () => {
+      const cache = await caches.open('brokeriq-browser-push');
+      const owner = await cache.match(new URL('/_browser-push-owner', self.location.origin).href);
+      if (!owner || typeof data.recipientUserId !== 'string' || await owner.text() !== data.recipientUserId) return;
+      return self.registration.showNotification(title, {
+        body: data.body || '',
+        icon: '/icon.svg',
+        badge: '/icon.svg',
+        tag: data.notificationId || undefined,
+        data: { notificationId: data.notificationId, recipientUserId: data.recipientUserId },
+      });
+    })(),
   );
 });
 
@@ -30,13 +35,17 @@ self.addEventListener('notificationclick', (event) => {
     self.location.origin,
   ).href;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+    (async () => {
+      const cache = await caches.open('brokeriq-browser-push');
+      const owner = await cache.match(new URL('/_browser-push-owner', self.location.origin).href);
+      if (!owner || await owner.text() !== event.notification.data?.recipientUserId) return;
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const w of wins) {
         if (new URL(w.url).origin === self.location.origin && 'focus' in w) {
           return w.navigate(url).then(() => w.focus());
         }
       }
       return self.clients.openWindow(url);
-    }),
+    })(),
   );
 });

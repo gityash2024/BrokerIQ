@@ -11,6 +11,7 @@ import { timeAgo, type NotificationsResponse } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { PageHeader } from './shell';
+import { BrowserPushSettings } from '@/components/site/web-push';
 import { Button } from '../ui/button';
 import { Empty } from '../ui/misc';
 
@@ -50,6 +51,7 @@ export function NotificationsPage() {
           ) : null
         }
       />
+      <BrowserPushSettings />
       {q.isError ? (
         <p role="alert" className="p-4">
           {q.error.message} <button onClick={() => q.refetch()}>Retry</button>

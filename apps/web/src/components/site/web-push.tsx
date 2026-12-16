@@ -1,90 +1,89 @@
 'use client';
+
 import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellRing, X } from 'lucide-react';
-import { api } from '@/lib/api';
+import { api, captureAccountContext } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useFlag } from '@/lib/config';
+import { useConfig, useFlag } from '@/lib/config';
+import { moduleAllowed } from '@brokeriq/shared';
+import { browserPushOwner, browserPushSupported, disableBrowserPush, enableBrowserPush } from '@/lib/browser-push';
 import { Button } from '../ui/button';
 
-const DISMISS_KEY = 'biq_push_dismissed';
-const supported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const b64ToBytes = (b64: string) => {
-  const s = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(s, (ch) => ch.charCodeAt(0));
-};
-
-async function subscribe() {
-  const reg = await navigator.serviceWorker.register('/sw.js');
-  const { publicKey } = await api<{ publicKey: string }>('/public/webpush-key', { auth: false });
-  const sub =
-    (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) }));
-  await api('/me/push-tokens', { method: 'POST', body: { platform: 'web', token: JSON.stringify(sub.toJSON()) } });
+function useBrowserPush() {
+  const { user, ready } = useAuth();
+  const cfg = useConfig();
+  const flag = useFlag('web_push');
+  const role = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : user?.role ?? '';
+  const enabled = ready && !!user && flag && moduleAllowed(cfg.modules, 'web_push', role);
+  const context = captureAccountContext();
+  const key = ['browser-push-state', context.scope, context.revision];
+  const state = useQuery({ queryKey: key, queryFn: () => api<{ enabled: boolean }>('/me/push-tokens/web-state', { ownerContext: context }),
+    enabled: enabled && browserPushSupported(), refetchOnWindowFocus: true });
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const client = useQueryClient();
+  async function change(allow: boolean) {
+    setBusy(true);
+    setStatus('');
+    try {
+      await (allow ? enableBrowserPush() : disableBrowserPush());
+      await client.invalidateQueries({ queryKey: key });
+      setStatus(allow ? 'Browser notifications enabled.' : 'Browser notifications disabled.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Browser notifications could not be updated.');
+    } finally { setBusy(false); }
+  }
+  return { userId: user?.id, ready, enabled, active: !!state.data?.enabled, loaded: state.isSuccess, busy, status, change };
 }
 
-/**
- * Asks for browser notifications only after the user has done something worth being notified about
- * (signed in and spent a little time), never on first visit; "बाद में" is remembered for 14 days.
- * Already-granted browsers re-register silently so the subscription stays fresh.
- */
+export function BrowserPushSettings() {
+  const push = useBrowserPush();
+  if (!push.enabled) return null;
+  if (!browserPushSupported()) return <p className="text-sm text-muted">This browser does not support website notifications.</p>;
+  const denied = Notification.permission === 'denied';
+  return (
+    <section className="card mb-4 space-y-2 p-4">
+      <h2 className="flex items-center gap-2 font-semibold"><BellRing className="size-4 text-brand-600" /> Browser notifications</h2>
+      <p className="text-sm text-muted">{denied ? 'Allow notifications for this site in your browser settings.' : push.active ? 'Enabled for this account on this browser.' : 'Get your BrokerIQ notifications on this browser.'}</p>
+      <Button size="sm" variant="secondary" disabled={(!push.active && denied) || !push.loaded} loading={push.busy} onClick={() => void push.change(!push.active)}>
+        {push.active ? 'Turn off' : 'Enable on this browser'}
+      </Button>
+      {push.status && <p role="status" className="text-sm">{push.status}</p>}
+    </section>
+  );
+}
+
 export function WebPushPrompt() {
-  const { user } = useAuth();
-  const on = useFlag('web_push');
+  const push = useBrowserPush();
+  const { ready, enabled, loaded, active, userId } = push;
   const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const dismissKey = userId ? 'biq_push_dismissed:' + userId : '';
   useEffect(() => {
-    if (!on || !user || !supported()) return;
-    if (Notification.permission === 'granted') {
-      subscribe().catch(() => undefined);
-      return;
-    }
-    if (Notification.permission === 'denied') return;
-    let dismissed = 0;
-    try {
-      dismissed = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
-    } catch {
-      /* ignore */
-    }
-    if (Date.now() - dismissed < 14 * 86_400_000) return;
-    const t = setTimeout(() => setShow(true), 20_000);
-    return () => clearTimeout(t);
-  }, [on, user]);
-  if (!show) return null;
-  const later = () => {
-    try {
-      localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {
-      /* ignore */
-    }
+    if (!ready) return;
+    // Keep this worker gate current even when the feature is disabled or the viewer logs out.
+    if (!enabled || (loaded && !active)) void browserPushOwner().catch(() => undefined);
+    else if (loaded && active && browserPushSupported() && Notification.permission === 'granted') void browserPushOwner(userId).catch(() => undefined);
+  }, [ready, enabled, loaded, active, userId]);
+  useEffect(() => {
+    if (!enabled || !loaded || active || !browserPushSupported() || Notification.permission !== 'default') return;
+    try { if (Date.now() - Number(localStorage.getItem(dismissKey)) < 14 * 86400_000) return; } catch { /* Storage can be disabled. */ }
+    const timer = setTimeout(() => setShow(true), 20000);
+    return () => clearTimeout(timer);
+  }, [enabled, loaded, active, dismissKey]);
+  if (!enabled || !show || active) return null;
+  const dismiss = () => {
+    try { localStorage.setItem(dismissKey, String(Date.now())); } catch { /* Storage can be disabled. */ }
     setShow(false);
-  };
-  const allow = async () => {
-    setBusy(true);
-    try {
-      if ((await Notification.requestPermission()) === 'granted') await subscribe();
-    } catch {
-      /* the browser refused; nothing else to do */
-    } finally {
-      setBusy(false);
-      setShow(false);
-    }
   };
   return (
     <div className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-auto">
-      <button onClick={later} className="absolute top-3 right-3 text-muted" aria-label="Close">
-        <X className="size-4" />
-      </button>
-      <p className="flex items-center gap-2 font-semibold">
-        <BellRing className="size-5 text-brand-600" /> Notifications चालू करें?
-      </p>
-      <p className="mt-1 text-sm text-muted">नई matching properties, broker के जवाब और visit reminders तुरंत — browser बंद हो तब भी।</p>
-      <div className="mt-3 flex gap-2">
-        <Button size="sm" loading={busy} onClick={allow}>
-          चालू करें
-        </Button>
-        <Button size="sm" variant="ghost" onClick={later}>
-          बाद में
-        </Button>
-      </div>
+      <button onClick={dismiss} className="absolute top-3 right-3 text-muted" aria-label="Close"><X className="size-4" /></button>
+      <p className="flex items-center gap-2 font-semibold"><BellRing className="size-5 text-brand-600" /> Turn on browser notifications?</p>
+      <p className="mt-1 text-sm text-muted">Get matching properties, messages and visit reminders for this account.</p>
+      <div className="mt-3 flex gap-2"><Button size="sm" loading={push.busy} onClick={() => void push.change(true)}>Enable</Button>
+        <Button size="sm" variant="ghost" onClick={dismiss}>Later</Button></div>
+      {push.status && <p role="status" className="mt-2 text-sm">{push.status}</p>}
     </div>
   );
 }

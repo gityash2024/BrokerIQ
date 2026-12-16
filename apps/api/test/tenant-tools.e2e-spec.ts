@@ -14,6 +14,8 @@ import { EsignService } from '../src/modules/rentals/esign.service';
 import { WhatsAppWindowClosedException } from '../src/common/exceptions';
 import { MailService } from '../src/core/mail/mail.service';
 import { RentService } from '../src/modules/rentals/rent.service';
+import { WebPushService } from '../src/core/notifications/web-push.service';
+import webpush from 'web-push';
 
 /** Tenant & owner tools: rent reminders/receipts, move-in/out checklist, agreement OTP-sign, fair rent, video visits, compare & shortlist. */
 jest.setTimeout(90000);
@@ -660,5 +662,44 @@ describe('Tenant & owner tools (e2e)', () => {
     await http.delete('/api/me/shortlist/share').set(auth(tenant.token)).expect(200);
     await http.get(`/api/public/shortlist/${token}`).expect(404);
     expect((await http.get('/api/me/shortlist/share').set(auth(tenant.token)).expect(200)).body.url).toBeNull();
+  });
+
+  it('keeps browser subscriptions bound to the active sign-in and cleans up stale or replaced subscriptions', async () => {
+    const alice = await http.post('/api/auth/register').send({ name: 'Browser user A', email: email('browser-a'), password: 'Passw0rd!' }).expect(201);
+    const bob = await http.post('/api/auth/register').send({ name: 'Browser user B', email: email('browser-b'), password: 'Passw0rd!' }).expect(201);
+    const route = '/api/me/push-tokens';
+    const endpoint = `https://fcm.googleapis.com/fcm/send/brokeriq-${alice.body.user.id}`;
+    const keys = { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 6).toString('base64url') };
+    const body = (url: string, authKey = keys.auth) => ({ platform: 'web', token: JSON.stringify({ endpoint: url, keys: { ...keys, auth: authKey } }) });
+    await http.post(route).set(auth(alice.body.accessToken)).send(body('https://127.0.0.1/internal')).expect(400);
+    const [firstKey, secondKey] = await Promise.all([1, 2].map(() => http.get('/api/public/webpush-key').expect(200)));
+    expect(firstKey.body.publicKey).toBe(secondKey.body.publicKey);
+    expect(await prisma.systemSetting.count({ where: { key: 'webpush.vapid' } })).toBe(1);
+    await http.post(route).set(auth(alice.body.accessToken)).send(body(endpoint)).expect(201);
+    expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(true);
+    expect((await http.get(route + '/web-state').set(auth(bob.body.accessToken)).expect(200)).body.enabled).toBe(false);
+    await http.post(route).set(auth(bob.body.accessToken)).send(body(endpoint, Buffer.alloc(16, 9).toString('base64url'))).expect(403);
+
+    const transport = jest.spyOn(webpush, 'sendNotification').mockResolvedValue({ statusCode: 201 } as never);
+    const service = app.get(WebPushService);
+    try {
+      await http.post(route).set(auth(bob.body.accessToken)).send(body(endpoint)).expect(201);
+      expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(false);
+      expect(await service.send([alice.body.user.id], 'A', 'A')).toBe(0);
+      expect(await service.send([bob.body.user.id], 'B', 'B', {}, {
+        [bob.body.user.id]: { notificationId: 'owned-id', recipientUserId: bob.body.user.id },
+      })).toBe(1);
+      expect(JSON.parse(transport.mock.calls[0][1] as string)).toMatchObject({ notificationId: 'owned-id', recipientUserId: bob.body.user.id });
+      await http.post('/api/auth/logout').send({ refreshToken: bob.body.refreshToken }).expect(200);
+      expect(await service.send([bob.body.user.id], 'B', 'B')).toBe(0);
+      expect(await prisma.pushToken.count({ where: { platform: 'web', userId: bob.body.user.id } })).toBe(0);
+
+      await http.post(route).set(auth(alice.body.accessToken)).send(body(endpoint)).expect(201);
+      transport.mockRejectedValueOnce({ statusCode: 410 });
+      expect(await service.send([alice.body.user.id], 'A', 'A')).toBe(0);
+      expect((await http.get(route + '/web-state').set(auth(alice.body.accessToken)).expect(200)).body.enabled).toBe(false);
+    } finally {
+      transport.mockRestore();
+    }
   });
 });
