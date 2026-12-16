@@ -77,7 +77,7 @@ const featurePaths: Record<string, [string[], string[]]> = {
   compare_shortlist: [['/compare', '/shortlist'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
   web_push: [[], ['/public/webpush-key']],
   referrals: [['/invite', '/account/invite'], ['/me/referral']],
-  sale_listings: [['/projects', '/broker/projects'], ['/public/projects', '/broker/projects', '/me/project-reservations']],
+  sale_listings: [['/projects', '/broker/projects'], ['/public/projects', '/broker/projects', '/me/project-reservations', '/webhooks/project-booking-stripe']],
 };
 
 /** One registry drives web/native navigation, HTTP authorization and worker execution. */
