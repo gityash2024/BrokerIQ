@@ -1,18 +1,18 @@
 # BrokerIQ completion progress
 
-Updated14December2026 — **v2.3.104 / Build145 Co-broking is deployed** on exact application pin `a5b1f6272f1f69b3b874942b0decb99715be0fb2`, following explicit UI approval, confirmed two-firm offer/payout scope, full CI, signed upgrade and preserved additive migrations. Live Web/mobile landing and all12 history entries pass verification. Post-release observation passes20 samples across15minutes, with stable processes and API/DB. Physical-device/provider and whole-product acceptance remain separate.
+Updated 16 December 2026. **Social Publishing v2.3.105 / Build 146 is live on Web/API and the signed Android download.** CI passed on source `e5e72e17800dcccebb6189b7bd4e8062de053993`. Signed 145 → 146 upgrade, restored backup, additive migration rehearsal, public APK checksum and desktop/mobile landing checks passed. The release history retains the previous 12 entries and adds Social Publishing. Buffer platform OAuth is configured. The user deferred connecting Facebook Page, Instagram Professional and LinkedIn, so live channel discovery and publishing remain pending. [Release verification](evidence/social-publishing/verification146.json)
 
-## Current release — Campaigns Build144
+## Previous release — Campaigns Build144
 
 Released14December2026 after revised Web/Android UI approval, exact-pin CI, signed143→144 upgrade, encrypted backup restore, four additive migration preservation checks and public Web/API/APK verification. Source `6e2603c2699d82c50d86ebe5fb5599896c645b03`, **v2.3.103 / Build144**. Landing and mobile download point to144; all previous module history/downloads remain available. Only Campaigns policy changed; other policies, minimum version and OTP requirements were preserved. No real client campaign or provider charge was used for testing. Post-release15-minute/20sample public health and process observation passed with no restarts. [Release evidence](evidence/campaigns-release/verification.json).
 
-## Current release — Co-broking Build145
+## Previous release — Co-broking Build145
 
 Approved UI and confirmed offer eligibility are deployed: only current eligible partners of the client/property firms receive or accept offers, with payout between those firms. Final source CI49260842242 passes, as do95 adjacent cases,179 server cases,39 compiled HTTP checks and actual signed144→145 upgrade. All138 original tables are preserved through4 additive migrations. Public API, exact APK, Web/mobile landing and12-entry release history pass; neighboring services and existing role/account grants remain intact. [Verification](evidence/cobroking/verification145.json) · [UI approval](evidence/cobroking/ui-approval.json).
 
-## Next module — Social Publishing / Metricool
+## Next module — Other Future Workflows / Legacy
 
-Implementation has started in its own worktree. Firm-only encrypted Settings resolution, a registry/setup guide and read-only fixed-origin brand discovery are implemented with262 shared and21 adapter/settings tests, API types and scoped lint passing. Current Meta listing autopost/photo branding remain separate. Drafts, media previews, verified brand/delegated scope, approvals/calendar/jobs and actual Web/native UI screenshots are still to complete. No Social publication, provider write or module deployment has run. [Module checkpoint](modules/social-publishing-audit.json).
+Audit the module catalogue and route ownership while preserving the supported flows that the current legacy policy gates. Keep UI review separate from release activation.
 
 ## Previous release — Marketplace Extensions Build143
 
@@ -119,7 +119,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Co-broking Build145 is deployed and its public release checks pass. Continue Social Publishing / Metricool in its isolated worktree; complete implementation and actual Web/native UI review before its separate approved deployment.
+Social Publishing Build 146 is deployed. Other Future Workflows / Legacy is the next module.
 
 ## Server space maintenance
 

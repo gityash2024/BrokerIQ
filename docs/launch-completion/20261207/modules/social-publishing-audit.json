@@ -1,6 +1,6 @@
 {
-  "status": "BUFFER_FREE_IMPLEMENTED_REVIEW_PENDING_NOT_DEPLOYED",
-  "nextModule": "Social Publishing — Buffer Free",
+  "status": "DEPLOYED_AND_VERIFIED_BUILD146",
+  "nextModule": "Other Future Workflows / Legacy",
   "after": "Verified and activated approved Co-broking release",
   "existingFlowsToPreserve": [
     "Firm photo branding",
@@ -38,30 +38,29 @@
     "responsiveWidths": [1440, 390, 320],
     "horizontalOverflow": false,
     "browserComposerAndApproval": true,
-    "fullPinnedCI": "6be2009c failed Prettier only; formatting corrected, new run required",
+    "fullPinnedCI": "49312467755 passed on e5e72e17800dcccebb6189b7bd4e8062de053993",
     "apiTests": 55,
     "nativeResponsiveDp": [360, 320],
     "nativeSystemFontScale": 1.3,
     "nativeFilterTabsAndPreview": true
   },
   "remaining": [
-    "Real account consent and selected-channel connection verification",
+    "User-deferred Buffer consent, selected-channel discovery and native provider return",
     "Controlled real provider media/publish/status/cancel acceptance",
-    "Final localization/accessibility audit",
-    "User UI review of actual Web/native screenshots",
-    "Pinned CI, signed release/upgrade and deployment/landing after all gates pass"
+    "Final product-wide localization/accessibility audit"
   ],
   "providerChoice": "Buffer Free; optional Metricool retained",
   "selectedChannels": ["Facebook Page", "Instagram Professional", "LinkedIn"],
   "realProviderAcceptance": false,
-  "uiApproval": false,
-  "signedApkVerification": false,
-  "productionChanged": false,
+  "uiApproval": true,
+  "signedApkVerification": true,
+  "productionChanged": true,
   "directPublishingApiCalls": false,
   "providerAccountUiConfigured": true,
   "baselineFound": {
     "provider": "Existing Meta Graph adapter only; no Metricool integration registry entry or scoped brand adapter found",
     "surface": "Growth/Photo branding toggles and listing actions; no dedicated Social composer/calendar found",
     "authorization": "Existing Broker Admin social listing action; draft/delegated brand/channel scope must be added explicitly"
-  }
+  },
+  "releaseEvidence": "evidence/social-publishing/verification146.json"
 }

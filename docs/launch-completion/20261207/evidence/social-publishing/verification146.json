@@ -1,0 +1,95 @@
+{
+  "result": "DEPLOYED_AND_VERIFIED_BUILD146",
+  "release": {
+    "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+    "commit": "e5e72e17800dcccebb6189b7bd4e8062de053993",
+    "versionCode": 146,
+    "sha256": "703bf9fa8c99080b3b7af191f9e73b06c111dabdffe47b71c50af9d6dc2afe6d",
+    "bytes": 192231856,
+    "publishedAt": "2026-12-16T02:35:51.598Z",
+    "pm2CandidateVerified": true,
+    "installedDeviceAcceptance": false,
+    "fullProductSignoff": false
+  },
+  "ci": {
+    "conclusion": "success",
+    "headSha": "e5e72e17800dcccebb6189b7bd4e8062de053993",
+    "status": "completed",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49312467755"
+  },
+  "signedUpgrade": {
+    "result": "SIGNED145_TO146_UPGRADE_VERIFIED",
+    "commit": "e5e72e17800dcccebb6189b7bd4e8062de053993",
+    "fromBuild": 145,
+    "toBuild": 146,
+    "sha256": "703bf9fa8c99080b3b7af191f9e73b06c111dabdffe47b71c50af9d6dc2afe6d",
+    "bytes": 192231856,
+    "uidFirstInstallDataDirPreserved": true,
+    "appOwnedFileAndPreferencesPreserved": true,
+    "markerSha256": "c35bd470a65a9beda88be605e8a211fb769d897b5a6a760ae20dd2a8a3285a12",
+    "testMethod": "Separate same-certificate instrumentation APK; target release APK never replaced with debug/helper variant",
+    "probeRemoved": true,
+    "noUninstallOrDataClearOfTarget": true,
+    "coldLaunchPassed": true,
+    "crashBufferEmpty": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+    "at": "2026-12-14T15:08:25.585447+00:00"
+  },
+  "publicLanding": [
+    {
+      "route": "/",
+      "width": 1440,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/updates",
+      "width": 1440,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/updates",
+      "width": 390,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    }
+  ],
+  "liveSchema": {
+    "mode": "after",
+    "history": 104,
+    "tables": 154,
+    "socialTables": 5,
+    "existingMigrationsPreserved": true
+  },
+  "backup": {
+    "tablesRestored": 149,
+    "mediaFilesVerified": 5428,
+    "existingTableDigestsIdenticalAfterRehearsal": 148
+  },
+  "existingDownloadsPreserved": 12,
+  "releaseHistoryEntries": 13,
+  "neighboringProcessesPreserved": true,
+  "buffer": {
+    "platformClientConfigured": true,
+    "oauthConsentScreenVerified": true,
+    "firmChannelConnectionAndLivePublishing": "DEFERRED_BY_USER",
+    "channelsConnectedAtRelease": 0
+  },
+  "nextModule": "Other Future Workflows / Legacy"
+}
