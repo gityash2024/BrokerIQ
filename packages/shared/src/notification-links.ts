@@ -181,6 +181,7 @@ export function notificationDestination(
     '/account/visits': '/my-visits',
     '/user/account/visits': '/my-visits',
     '/account/rent': '/my-rent',
+    '/user/account/rent': '/my-rent',
     '/account/flatmates': '/flatmates',
     '/user/account/flatmates': '/flatmates',
     '/account/services': '/services',

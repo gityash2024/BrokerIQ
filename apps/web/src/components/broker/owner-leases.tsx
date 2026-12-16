@@ -7,8 +7,11 @@ import { api, captureAccountContext } from '@/lib/api';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { Button } from '@/components/ui/button';
 import { LeaseOperationsPanel } from './lease-operations';
+import { RentProofPanel } from './rent-proofs';
+import { useFlag } from '@/lib/config';
 
 export function OwnerLeases() {
+  const rentEnabled = useFlag('rent_tracker');
   const context = useRef(captureAccountContext()).current;
   const read = useQuery({
     queryKey: ['owner-leases', context.scope],
@@ -72,6 +75,7 @@ export function OwnerLeases() {
               {selected === lease.id ? 'Close activity' : 'Bills, requests & move-out'}
             </Button>
             {selected === lease.id && <LeaseOperationsPanel lease={lease} workspace="owner" />}
+            {selected === lease.id && rentEnabled && <RentProofPanel leaseId={lease.id} workspace="owner" />}
           </article>
         ))
       )}

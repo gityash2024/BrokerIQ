@@ -2205,6 +2205,8 @@ model Tenancy {
   tenantUserId        String?
   /// Rent reminders already sent, e.g. "2026-10:pre", "2026-10:due"
   rentReminders       String[]
+  rentTrackingMonth   String?
+  rentOpeningPaise    Int           @default(0)
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
@@ -2214,6 +2216,7 @@ model Tenancy {
   owner        Owner?              @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   deal         Deal?               @relation(fields: [dealId], references: [id], onDelete: SetNull)
   rentPayments RentPayment[]
+  rentClaims   RentPaymentClaim[]
   inspections  TenancyInspection[]
 
   @@index([organizationId, status, endDate])
@@ -2767,11 +2770,46 @@ model RentPayment {
   token          String   @unique
   createdById    String?
   createdAt      DateTime @default(now())
+  claimId        String?  @unique
 
   tenancy Tenancy @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  claim   RentPaymentClaim? @relation(fields: [claimId], references: [id], onDelete: SetNull)
 
-  @@unique([tenancyId, month])
+  @@index([tenancyId, month])
   @@index([organizationId, paidOn])
+}
+
+enum RentClaimStatus {
+  DRAFT
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model RentPaymentClaim {
+  id             String          @id @default(cuid())
+  tenancyId      String
+  tenantUserId   String
+  clientKey      String
+  month          String
+  amountPaise    Int
+  paidOn         DateTime
+  mode           String
+  reference      String?
+  status         RentClaimStatus @default(DRAFT)
+  proofMediaId   String?
+  proofSha256    String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  reviewNote     String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  tenancy Tenancy      @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  payment RentPayment?
+
+  @@unique([tenancyId, tenantUserId, clientKey])
+  @@index([tenancyId, status, month])
 }
 
 enum InspectionKind {

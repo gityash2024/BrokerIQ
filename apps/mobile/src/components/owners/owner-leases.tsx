@@ -5,7 +5,10 @@ import { formatINR, formatUiDate, type OwnerLeasesResponse } from '@brokeriq/sha
 import { api, captureAccountContext } from '@/lib/api';
 import { Badge, Button, Card, ErrorView, Loader, Row, Txt } from '@/ui';
 import { LeaseOperationsPanel } from './lease-operations';
+import { RentProofPanel } from './rent-proofs';
+import { useFlag } from '@/lib/config';
 export function OwnerLeases() {
+  const rentEnabled = useFlag('rent_tracker');
   const context = useRef(captureAccountContext()).current,
     [selected, setSelected] = useState<string | null>(null);
   const read = useQuery({
@@ -68,6 +71,7 @@ export function OwnerLeases() {
               onPress={() => setSelected(selected === lease.id ? null : lease.id)}
             />
             {selected === lease.id && <LeaseOperationsPanel leaseId={lease.id} workspace="owner" />}
+            {selected === lease.id && rentEnabled && <RentProofPanel leaseId={lease.id} workspace="owner" />}
           </Card>
         ))
       )}

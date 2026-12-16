@@ -1,4 +1,5 @@
 import { LeaseOperationsPanel } from '@/components/owners/lease-operations';
+import { RentProofPanel } from '@/components/owners/rent-proofs';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Alert, Linking, ScrollView, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -806,6 +807,7 @@ function LeaseDetail({
   });
   const lease = q.isError ? undefined : q.data;
   const agreementOn = useFlag('rent_agreement');
+  const rentProofOn = useFlag('rent_tracker');
   return (
     <Sheet open={!!id} onClose={onClose} title="Lease details" full icon={<KeyRound size={20} color={c.brand} />}>
       {q.isError ? (
@@ -868,6 +870,7 @@ function LeaseDetail({
             />
           )}
           <LeaseOperationsPanel leaseId={lease.id} />
+          {rentProofOn && <RentProofPanel leaseId={lease.id} workspace="broker" />}
           {!!lease.terms && (
             <Section title="Agreed terms">
               {lease.terms.deposit != null && <Fact label="Deposit">{formatINR(lease.terms.deposit)}</Fact>}

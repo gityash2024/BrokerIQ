@@ -253,6 +253,7 @@ export default function ProductTools() {
             rent_agreement: '/agreements',
             move_in_services: '/services',
             fair_rent: '/fair-rent',
+            rent_tracker: '/my-rent',
           };
   const visibleItems = items.filter((item) => item.state === 'COMING_SOON' || routes[item.key]);
   return (

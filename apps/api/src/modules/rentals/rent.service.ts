@@ -11,6 +11,7 @@ import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { istDay, randomToken } from '../../common/utils';
 import { pdfMoney, pdfText, renderPdf } from '../../common/pdf';
 import { env } from '../../config/env';
+import { rentBills } from './rent-statement';
 
 const api = () => env().PUBLIC_API_URL.replace(/\/$/, '');
 const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
@@ -95,23 +96,22 @@ export class RentService {
     id: string,
     input: { month: string; amount: number; paidOn?: string; mode?: string; reference?: string | null },
   ) {
-    const t = await this.tenancy(orgId, id);
-    const exists = await this.prisma.rentPayment.findUnique({ where: { tenancyId_month: { tenancyId: id, month: input.month } } });
-    if (exists) throw new BadRequestException(`${monthName(input.month)} का किराया पहले से paid mark है`);
-    const count = await this.prisma.rentPayment.count({ where: { organizationId: orgId } });
-    const p = await this.prisma.rentPayment.create({
-      data: {
-        tenancyId: id,
-        organizationId: orgId,
-        month: input.month,
-        amount: input.amount,
-        paidOn: input.paidOn ? new Date(`${input.paidOn}T12:00:00+05:30`) : new Date(),
-        mode: input.mode ?? 'UPI',
-        reference: input.reference ?? null,
-        receiptNo: `RR-${input.month.replace('-', '')}-${String(count + 1).padStart(4, '0')}`,
-        token: randomToken(18),
-        createdById: userId,
-      },
+    const { t, p } = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Tenancy" WHERE id=${id} AND "organizationId"=${orgId} FOR UPDATE`;
+      const t = await tx.tenancy.findFirst({ where: { id, organizationId: orgId }, include: { rentPayments: { where: { month: input.month } } } });
+      if (!t) throw new NotFoundException('Lease नहीं मिला');
+      if (t.rentPayments.some((payment) => !payment.claimId)) throw new BadRequestException(`${monthName(input.month)} का किराया पहले से paid mark है`);
+      if (t.rentPayments.length) {
+        const bill = rentBills(t, t.rentPayments).periods.find((item) => item.month === input.month);
+        if (!bill || Math.round(input.amount * 100) > bill.outstandingPaise) throw new BadRequestException('Enter an amount within the outstanding bill balance');
+      }
+      const count = await tx.rentPayment.count({ where: { organizationId: orgId } });
+      const p = await tx.rentPayment.create({ data: {
+        tenancyId: id, organizationId: orgId, month: input.month, amount: input.amount,
+        paidOn: input.paidOn ? new Date(`${input.paidOn}T12:00:00+05:30`) : new Date(), mode: input.mode ?? 'UPI', reference: input.reference ?? null,
+        receiptNo: `RR-${input.month.replace('-', '')}-${String(count + 1).padStart(4, '0')}`, token: randomToken(18), createdById: userId,
+      } });
+      return { t, p };
     });
     const url = this.receiptUrl(p.token);
     const msg = `${monthName(p.month)} का किराया ${formatINR(p.amount)} मिल गया — धन्यवाद! Receipt: ${url}`;
@@ -129,6 +129,7 @@ export class RentService {
   async removePayment(orgId: string, paymentId: string) {
     const p = await this.prisma.rentPayment.findFirst({ where: { id: paymentId, organizationId: orgId } });
     if (!p) throw new NotFoundException();
+    if (p.claimId) throw new BadRequestException('Verified proof receipts are retained in payment history');
     await this.prisma.rentPayment.delete({ where: { id: p.id } });
     return { ok: true };
   }
@@ -181,14 +182,13 @@ export class RentService {
   // ------------------------------------------------------------------ tenant: "मेरा किराया"
   async mine(userId: string) {
     const me = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true, email: true, emailVerified: true } });
-    const phone = me.phone ? normalizeIndianPhone(me.phone) : null;
     const tenancies = await this.prisma.tenancy.findMany({
       where: {
         status: 'ACTIVE',
         OR: [{ tenantUserId: userId }, ...(me.emailVerified ? [{ tenantUserId: null, tenantEmail: me.email.toLowerCase() }] : [])],
       },
       include: {
-        rentPayments: { orderBy: { month: 'desc' }, take: 24 },
+        rentPayments: { orderBy: [{ month: 'desc' }, { paidOn: 'desc' }, { id: 'desc' }] },
         owner: { select: { name: true, upiId: true } },
         listing: { select: { title: true, slug: true, coverUrl: true } },
         inventory: { select: { propertyCode: true, sector: true, unitLabel: true } },
@@ -200,7 +200,10 @@ export class RentService {
     if (unlinked.length) await this.prisma.tenancy.updateMany({ where: { id: { in: unlinked }, tenantUserId: null }, data: { tenantUserId: userId } });
     const month = istDay().slice(0, 7);
     return tenancies.map((t) => {
-      const paid = t.rentPayments.some((p) => p.month === month);
+      const statement = rentBills(t, t.rentPayments);
+      const bill = statement.periods.find((item) => item.month === month);
+      const paid = bill ? bill.outstandingPaise === 0 : t.rentPayments.some((p) => p.month === month);
+      const amountDue = bill ? bill.outstandingPaise / 100 : t.rent;
       const upiId = t.owner?.upiId ?? null;
       return {
         id: t.id,
@@ -214,9 +217,9 @@ export class RentService {
         owner: t.owner ? { name: t.owner.name } : null,
         currentMonth: month,
         paidThisMonth: paid,
-        upiLink: !paid && upiId ? upiRentLink(upiId, t.owner?.name ?? 'Owner', t.rent, month) : null,
+        upiLink: !paid && upiId ? upiRentLink(upiId, t.owner?.name ?? 'Owner', amountDue, month) : null,
         upiId,
-        payments: t.rentPayments.map((p) => ({ id: p.id, month: p.month, amount: p.amount, paidOn: p.paidOn, receiptUrl: this.receiptUrl(p.token) })),
+        payments: t.rentPayments.slice(0, 24).map((p) => ({ id: p.id, month: p.month, amount: p.amount, paidOn: p.paidOn, receiptUrl: this.receiptUrl(p.token) })),
       };
     });
   }
@@ -236,7 +239,7 @@ export class RentService {
     const due = await this.prisma.tenancy.findMany({
       where: { status: 'ACTIVE', rentDueDay: { not: null }, startDate: { lte: now }, endDate: { gte: now } },
       include: {
-        rentPayments: { where: { month }, select: { id: true } },
+        rentPayments: { where: { month }, select: { month: true, amount: true } },
         owner: { select: { name: true, upiId: true } },
         organization: { select: { name: true } },
       },
@@ -244,15 +247,17 @@ export class RentService {
     });
     let sent = 0;
     for (const t of due) {
-      if (t.rentPayments.length) continue;
+      const bill = rentBills(t, t.rentPayments, now).periods.find((item) => item.month === month);
+      const amountDue = (bill?.outstandingPaise ?? 0) / 100;
+      if (!amountDue) continue;
       const days = t.rentDueDay! - d;
       const stage = days === PRE_DAYS ? 'pre' : days === 0 ? 'due' : null;
       if (!stage) continue;
       const key = `${month}:${stage}`;
       if (t.rentReminders.includes(key)) continue;
       const dueDate = new Date(Date.UTC(y, m - 1, t.rentDueDay!)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-      const upi = t.owner?.upiId ? upiRentLink(t.owner.upiId, t.owner.name, t.rent, month) : null;
-      const text = `${stage === 'pre' ? `${dueDate} को` : 'आज'} ${monthName(month)} का किराया ${formatINR(t.rent)} देना है।${t.owner?.upiId ? ` UPI: ${t.owner.upiId}` : ''}`;
+      const upi = t.owner?.upiId ? upiRentLink(t.owner.upiId, t.owner.name, amountDue, month) : null;
+      const text = `${stage === 'pre' ? `${dueDate} को` : 'आज'} ${monthName(month)} का बकाया ${formatINR(amountDue)} देना है।${t.owner?.upiId ? ` UPI: ${t.owner.upiId}` : ''}`;
       const channels: string[] = [];
       if (t.tenantUserId) {
         await this.notifications

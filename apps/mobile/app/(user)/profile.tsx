@@ -284,6 +284,9 @@ export default function Profile() {
                 onPress={() => router.push(user ? '/agreements' : '/login')}
               />
             )}
+            {moduleAllowed(config.modules, 'rent_tracker', user?.role ?? 'USER') && (
+              <Item icon={<Calculator size={20} color={c.brand} />} label="My rent" onPress={() => router.push(user ? '/my-rent' : '/login')} />
+            )}
             {moduleAllowed(config.modules, 'move_in_services', user?.role ?? 'USER') && (
               <Item icon={<Truck size={20} color={c.success} />} tint={c.success} label="Move-in services" onPress={() => router.push('/services')} />
             )}

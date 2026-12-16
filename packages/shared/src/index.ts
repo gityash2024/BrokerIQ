@@ -108,6 +108,7 @@ export * from './inventory-completeness';
 export * from './notification-push';
 
 export * from './owners-leases';
+export * from './rent-receipts';
 
 export * from './property-grades';
 

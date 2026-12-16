@@ -16,7 +16,7 @@ export class LeaseOperationsService {
     private readonly owners: OwnersService,
   ) {}
 
-  private async scope(tx: Client, user: RequestUser, id: string) {
+  async scope(tx: Client, user: RequestUser, id: string) {
     if (user.role === 'PROPERTY_OWNER') {
       const orgId = requireOrg(user);
       const lease = await tx.tenancy.findFirst({

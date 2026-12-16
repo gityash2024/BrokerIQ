@@ -17,6 +17,7 @@ import { Badge } from '../ui/misc';
 import { Segmented } from '../ui/tabs';
 import { CopyField } from '../panel/integration-card';
 import { PhotoUploader } from '../site/photo-uploader';
+import { RentProofPanel } from './rent-proofs';
 
 const put = <T = any,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', body });
 const istMonth = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7);
@@ -62,6 +63,7 @@ export function RentDialog({ tenancyId, onClose }: { tenancyId: string | null; o
         <LoadingArtwork className="h-48" />
       ) : (
         <div className="space-y-5">
+          {tenancyId && <RentProofPanel leaseId={tenancyId} workspace="broker" />}
           <div className="rounded-2xl border border-line p-4">
             <p className="font-semibold">Monthly reminder</p>
             <p className="mb-3 text-xs text-muted">
@@ -136,9 +138,11 @@ export function RentDialog({ tenancyId, onClose }: { tenancyId: string | null; o
                       <Button size="xs" variant="secondary" href={p.receiptUrl} external>
                         <Receipt className="size-3.5" /> Receipt
                       </Button>
-                      <Button size="xs" variant="ghost" aria-label="Delete" onClick={() => confirm('यह entry हटाएँ?') && remove.mutate(p.id)}>
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      {!p.claimId && (
+                        <Button size="xs" variant="ghost" aria-label="Delete" onClick={() => confirm('यह entry हटाएँ?') && remove.mutate(p.id)}>
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      )}
                     </span>
                   </li>
                 ))}

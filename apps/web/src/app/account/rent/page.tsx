@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/panel/shell';
 import { Button } from '@/components/ui/button';
 import { Badge, Empty } from '@/components/ui/misc';
 import { ApiErrorState } from '@/components/ui/api-error';
+import { RentProofPanel } from '@/components/broker/rent-proofs';
 
 const monthLabel = (m: string) => formatUiDate(new Date(`${m}-01T00:00:00Z`), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -90,6 +91,9 @@ export default function MyRentPage() {
                   )}
                 </div>
               )}
+              <div className="border-t border-line p-4">
+                <RentProofPanel leaseId={t.id} workspace="tenant" />
+              </div>
               <div className="border-t border-line px-5 py-3">
                 <p className="mb-2 text-sm font-semibold">Rent receipts</p>
                 {!t.payments.length ? (

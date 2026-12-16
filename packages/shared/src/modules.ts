@@ -309,6 +309,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'fair_rent',
             'video_visits',
             'rent_agreement',
+            'rent_tracker',
             'agreement_esign',
             'move_in_services',
             'visiting_card',

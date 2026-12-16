@@ -104,6 +104,8 @@ export class RentalsController {
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('public/rent-receipts/:token/pdf')
   async receipt(@Param('token') token: string, @Res() res: Response) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     pdfOut(res, 'rent-receipt.pdf', await this.rent.receiptPdf(token));
   }
 
