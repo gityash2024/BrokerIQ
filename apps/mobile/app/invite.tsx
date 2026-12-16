@@ -38,7 +38,7 @@ export default function Invite() {
           </Card>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Stat label="दोस्त जुड़े" value={r.signups} />
+              <Stat label="Verified दोस्त" value={r.verifiedSignups ?? r.signups} />
             </View>
             <View style={{ flex: 1 }}>
               <Stat label="Visit की" value={r.visited} />
@@ -47,6 +47,7 @@ export default function Invite() {
               <Stat label="Move-in" value={r.movedIn} />
             </View>
           </View>
+          {r.verifiedSignups < r.signups && <Txt v="caption" color="muted">{`${r.signups - r.verifiedSignups} signup verification बाकी`}</Txt>}
           {!!r.badge && (
             <Card style={{ padding: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <Award size={22} color="#F59E0B" />

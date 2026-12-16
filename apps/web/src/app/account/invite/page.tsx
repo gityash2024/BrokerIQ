@@ -40,7 +40,8 @@ export default function InvitePage() {
             </p>
           </div>
           <div className="space-y-3">
-            <Stat label="दोस्त जुड़े" value={r.signups} icon={<UserPlus className="size-5" />} />
+            <Stat label="Verified दोस्त जुड़े" value={r.verifiedSignups ?? r.signups} icon={<UserPlus className="size-5" />} />
+            {r.verifiedSignups < r.signups && <p className="text-xs text-muted">{r.signups - r.verifiedSignups} signup verification बाकी</p>}
             <Stat label="Visit की" value={r.visited} icon={<Home className="size-5" />} tone="info" />
             <Stat label="घर मिला (move-in)" value={r.movedIn} icon={<Home className="size-5" />} tone="success" />
             {r.badge && (

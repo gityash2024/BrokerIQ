@@ -1,4 +1,4 @@
-import { storedRolePermissions } from '@brokeriq/shared';
+import { normalizeIndianPhone, storedRolePermissions } from '@brokeriq/shared';
 import { ConflictException, ForbiddenException, HttpStatus, Injectable, Logger, OnApplicationBootstrap, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
@@ -409,18 +409,27 @@ export class AuthService implements OnApplicationBootstrap {
   /** New account came from a friend's invite link: remember who invited them and say thanks (no money involved). */
   private async linkReferral(userId: string, ref?: string | null) {
     const code = ref?.trim().toUpperCase();
-    if (!code) return;
-    const by = await this.prisma.user.findUnique({ where: { referralCode: code }, select: { id: true } });
-    if (!by || by.id === userId) return;
-    const u = await this.prisma.user.update({ where: { id: userId }, data: { referredById: by.id }, select: { name: true } });
-    await this.notifications
-      .notify(by.id, {
+    if (!code || !/^[A-Z0-9]{4,20}$/.test(code)) return;
+    try {
+      const identity = { id: true, email: true, phone: true };
+      const [inviter, invitee] = await Promise.all([
+        this.prisma.user.findFirst({ where: { referralCode: code, status: 'ACTIVE', deletedAt: null }, select: identity }),
+        this.prisma.user.findUnique({ where: { id: userId }, select: identity }),
+      ]);
+      if (!inviter || !invitee || inviter.id === invitee.id || inviter.email.toLowerCase() === invitee.email.toLowerCase()) return;
+      const inviteePhone = normalizeIndianPhone(invitee.phone);
+      if (inviteePhone && inviteePhone === normalizeIndianPhone(inviter.phone)) return;
+      const linked = await this.prisma.user.updateMany({ where: { id: userId, referredById: null }, data: { referredById: inviter.id } });
+      if (!linked.count) return;
+      await this.notifications.notify(inviter.id, {
         kind: 'REFERRAL',
         title: '🎉 आपके invite से कोई जुड़ा',
-        body: `${u.name.split(' ')[0]} ने BrokerIQ join किया — धन्यवाद!`,
-        link: '/account/invite',
-      })
-      .catch(() => undefined);
+        body: 'किसी ने आपका BrokerIQ invite इस्तेमाल किया। धन्यवाद!',
+        link: '/user/account/invite',
+      });
+    } catch {
+      this.logger.warn('Unable to record or notify a personal referral');
+    }
   }
 
   async login(email: string, password: string, meta: ClientMeta, requestedRole?: 'MOBILE') {

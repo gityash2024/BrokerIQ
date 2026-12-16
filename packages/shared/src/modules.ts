@@ -76,7 +76,7 @@ const featurePaths: Record<string, [string[], string[]]> = {
   agreement_esign: [[], ['/public/sign']],
   compare_shortlist: [['/compare', '/shortlist'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
   web_push: [[], ['/public/webpush-key']],
-  referrals: [['/invite'], ['/me/referral']],
+  referrals: [['/invite', '/account/invite'], ['/me/referral']],
 };
 
 /** One registry drives web/native navigation, HTTP authorization and worker execution. */
@@ -310,6 +310,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'fair_rent',
             'video_visits',
             'web_push',
+            'referrals',
             'rent_agreement',
             'rent_tracker',
             'agreement_esign',

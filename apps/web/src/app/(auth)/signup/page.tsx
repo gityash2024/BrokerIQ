@@ -9,6 +9,7 @@ import { homeFor, useAuth } from '@/lib/auth';
 import { AuthShell } from '@/components/site/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
+import { pendingReferral } from '@/lib/referral';
 import type { AuthResponse, LoginOtpChallenge } from '@brokeriq/shared';
 export default function Signup() {
   return (
@@ -67,7 +68,13 @@ function SignupForm() {
               const session = await api<AuthResponse>('/auth/register', {
                 method: 'POST',
                 auth: false,
-                body: { ...fields, phone: fields.phone || undefined, accountType: broker ? 'BROKER' : 'USER', inviteCode: code || undefined },
+                body: {
+                  ...fields,
+                  phone: fields.phone || undefined,
+                  accountType: broker ? 'BROKER' : 'USER',
+                  inviteCode: code || undefined,
+                  ref: broker ? undefined : pendingReferral(),
+                },
               });
               setSession(session);
               router.replace(returnTo ?? homeFor(session.user));
