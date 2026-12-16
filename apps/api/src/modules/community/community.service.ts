@@ -23,7 +23,7 @@ export class CommunityService {
       where: { createdById: userId },
       orderBy: [{ createdAt: 'desc' }, { version: 'desc' }],
       take: 50,
-      include: { signatures: { select: { party: true, name: true, email: true, signedAt: true } } },
+      include: { signatures: { select: { party: true, name: true, email: true, signedAt: true, inviteExpiresAt: true, invitationStatus: true } } },
     });
     const viewed = new Set<string>();
     return agreements.map((agreement) => {

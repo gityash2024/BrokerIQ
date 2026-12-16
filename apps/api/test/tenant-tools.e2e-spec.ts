@@ -408,6 +408,31 @@ describe('Tenant & owner tools (e2e)', () => {
     expect(old).toMatchObject({ rent: 32000, signStatus: 'SIGNED', documentHash: done.documentHash });
   });
 
+  it('records one failed agreement invitation without losing the party reached, and expires pending links', async () => {
+    const draft = await http.post('/api/agreements').set(auth(broker.token)).send({
+      landlordName: 'Delivery Owner', tenantName: 'Delivery Tenant', propertyAddress: 'Rental property in Sector 65',
+      rent: 34000, deposit: 68000, startDate: istToday(),
+    }).expect(201);
+    const input = { landlordEmail: email('delivery-owner'), tenantEmail: email('delivery-tenant') };
+    const route = `/api/agreements/${draft.body.id}/sign`;
+    await http.post(route).set(auth(broker.token)).send({ ...input, tenantEmail: input.landlordEmail }).expect(400);
+    const transport = jest.mocked(app.get(MailService).send);
+    transport.mockRejectedValueOnce(new Error('Transport refused'));
+    const started = await http.post(route).set(auth(broker.token)).send(input).expect(201);
+    expect(started.body.failed).toEqual(['LANDLORD']);
+    expect(started.body.signatures).toEqual(expect.arrayContaining([
+      expect.objectContaining({ party: 'LANDLORD', invitationStatus: 'FAILED' }),
+      expect.objectContaining({ party: 'TENANT', invitationStatus: 'SENT' }),
+    ]));
+    const signedRequest = await prisma.agreementSignature.findUniqueOrThrow({ where: { agreementId_party: { agreementId: draft.body.id, party: 'TENANT' } } });
+    await prisma.agreementSignature.update({ where: { id: signedRequest.id }, data: { inviteExpiresAt: new Date(Date.now() - 1000) } });
+    const stale = `/api/public/sign/${signedRequest.token}`;
+    await http.get(stale).expect(404);
+    await http.post(stale + '/otp').expect(404);
+    expect((await http.post(route).set(auth(broker.token)).send(input).expect(201)).body.failed).toEqual([]);
+    await http.get(stale).expect(404);
+  });
+
   it('saves a replacement version and closes only the previous pending invitations', async () => {
     const from = auth(broker.token);
     const body = {
@@ -623,11 +648,17 @@ describe('Tenant & owner tools (e2e)', () => {
     const token = share.body.url.split('/shortlist/')[1];
     const again = await http.post('/api/me/shortlist/share').set(auth(tenant.token)).expect(201);
     expect(again.body.token).toBe(token);
+    expect((await http.get('/api/me/shortlist/share').set(auth(tenant.token)).expect(200)).body.url).toBe(share.body.url);
     const view = await http.get(`/api/public/shortlist/${token}`).expect(200);
     expect(view.body.by).toBe('Tara');
     expect(view.body.listings.map((x: any) => x.id)).toContain(l1.id);
+    expect(view.body.listings[0].latitude).toBeUndefined();
+    expect(cmp.body[0].preferredTenants).toBeUndefined();
     expect(JSON.stringify(view.body)).not.toContain(tenant.email);
+    await prisma.listing.update({ where: { id: l2.id }, data: { status: 'ARCHIVED' } });
+    expect((await http.get(`/api/public/compare?ids=${l1.id},${l2.id}`).expect(200)).body).toHaveLength(1);
     await http.delete('/api/me/shortlist/share').set(auth(tenant.token)).expect(200);
     await http.get(`/api/public/shortlist/${token}`).expect(404);
+    expect((await http.get('/api/me/shortlist/share').set(auth(tenant.token)).expect(200)).body.url).toBeNull();
   });
 });

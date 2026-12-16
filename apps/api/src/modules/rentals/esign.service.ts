@@ -17,6 +17,7 @@ type Signer = { party: Party; name: string; email: string | null; phone: string 
 type AgreementForSigning = RentAgreement & { signatures: AgreementSignature[] };
 const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
 const api = () => env().PUBLIC_API_URL.replace(/\/$/, '');
+const INVITE_MS = 7 * 86400_000;
 const otpText = (otp: string) => `Rent agreement confirm करने का OTP: ${otp} (10 मिनट तक)। किसी को न बताएँ।`;
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -92,6 +93,10 @@ export class EsignService implements OnModuleInit {
         if (!party.phone) throw new BadRequestException(`${party.name} का email डालें (agreement में phone भी नहीं है)`);
         if (!agreement.organizationId) throw new BadRequestException(`${party.name} का email डालें — WhatsApp से भेजने के लिए firm account चाहिए`);
       }
+      if ((parties[0].email && parties[0].email === parties[1].email) ||
+          (!parties[0].email && !parties[1].email && samePhone(parties[0].phone, parties[1].phone))) {
+        throw new BadRequestException('Landlord और tenant के लिए अलग OTP contact चुनें');
+      }
       const artifact = await tx.rentAgreementPdf.findUnique({ where: { agreementId } });
       const documentHash = agreement.documentHash ?? (artifact ? sha256(artifact.draft) : agreementHash(agreement));
       await tx.rentAgreement.update({
@@ -107,6 +112,9 @@ export class EsignService implements OnModuleInit {
           email: party.email,
           phone: party.phone,
           token: randomToken(18),
+          invitedAt: null,
+          inviteExpiresAt: new Date(Date.now() + INVITE_MS),
+          invitationStatus: 'PENDING',
         };
         const signature = await tx.agreementSignature.upsert({
           where: { agreementId_party: { agreementId, party: party.party } },
@@ -118,7 +126,9 @@ export class EsignService implements OnModuleInit {
       return { agreement, invitations };
     });
     const manual: { party: Party; name: string; phone: string; url: string; waLink: string }[] = [];
+    const failed: Party[] = [];
     for (const { signer: p, token } of invitations) {
+      if (!(await this.prisma.agreementSignature.count({ where: { token, agreement: { signStatus: 'SIGNING' } } }))) continue;
       const link = `${web()}/sign/${token}`;
       const text =
         `नमस्ते ${p.name}, ${a.propertyAddress} का rent agreement (किराया ${formatINR(a.rent)}/month) आपकी confirmation के लिए तैयार है।\n` +
@@ -132,12 +142,19 @@ export class EsignService implements OnModuleInit {
             `<p style="color:#64748b;font-size:12px">यह electronic confirmation है — stamp duty / registration की जगह नहीं लेता।</p>`,
           text,
         });
+        await this.prisma.agreementSignature.updateMany({ where: { token }, data: { invitationStatus: 'SENT', invitedAt: new Date() } });
       } catch (e) {
-        if (!(e instanceof WhatsAppWindowClosedException) || !p.phone) throw e;
-        manual.push({ party: p.party, name: p.name, phone: p.phone, url: link, waLink: whatsappLink(p.phone, text) });
+        if (e instanceof WhatsAppWindowClosedException && p.phone) {
+          await this.prisma.agreementSignature.updateMany({ where: { token }, data: { invitationStatus: 'MANUAL' } });
+          manual.push({ party: p.party, name: p.name, phone: p.phone, url: link, waLink: whatsappLink(p.phone, text) });
+        } else {
+          await this.prisma.agreementSignature.updateMany({ where: { token }, data: { invitationStatus: 'FAILED' } });
+          failed.push(p.party);
+          this.logger.warn(`Agreement invitation failed for ${a.id} ${p.party}`);
+        }
       }
     }
-    return { ...(await this.status(a.id)), manual };
+    return { ...(await this.status(a.id)), manual, failed };
   }
 
   async status(agreementId: string) {
@@ -153,6 +170,8 @@ export class EsignService implements OnModuleInit {
         sentTo: s.email || s.phone ? maskContact((s.email ?? s.phone)!) : null,
         via: s.email ? 'EMAIL' : 'WHATSAPP',
         signedAt: s.signedAt,
+        invitationStatus: s.invitationStatus,
+        inviteExpiresAt: s.inviteExpiresAt,
       })),
       pdfUrl: a.signatures[0] ? `${api()}/api/public/sign/${a.signatures[0].token}/pdf` : null,
     };
@@ -160,7 +179,8 @@ export class EsignService implements OnModuleInit {
 
   private async byToken(token: string, db: Prisma.TransactionClient = this.prisma) {
     const s = await db.agreementSignature.findUnique({ where: { token }, include: { agreement: { include: { signatures: true } } } });
-    if (!s || s.agreement.signStatus === 'SUPERSEDED') throw new NotFoundException('Link गलत या पुराना है');
+    if (!s || s.agreement.signStatus === 'SUPERSEDED' || (!s.signedAt && s.inviteExpiresAt && s.inviteExpiresAt <= new Date()))
+      throw new NotFoundException('Link गलत या पुराना है');
     return s;
   }
 
@@ -172,6 +192,8 @@ export class EsignService implements OnModuleInit {
       name: s.name,
       signedAt: s.signedAt,
       signStatus: a.signStatus,
+      version: a.version,
+      inviteExpiresAt: s.inviteExpiresAt,
       documentHash: a.documentHash,
       termsChanged: !(await this.agreementHashMatches(this.prisma, a)),
       agreement: {
@@ -231,7 +253,8 @@ export class EsignService implements OnModuleInit {
       if (!base) return null;
       await this.community.lockAgreement(tx, base);
       const current = await tx.agreementSignature.findFirst({
-        where: { id: s.id, token: s.token, signedAt: null, agreement: { signStatus: 'SIGNING' } },
+        where: { id: s.id, token: s.token, signedAt: null, agreement: { signStatus: 'SIGNING' },
+          OR: [{ inviteExpiresAt: null }, { inviteExpiresAt: { gt: new Date() } }] },
       });
       if (!current) return null;
       const { otp, state } = issueOtp(`sign:${s.id}`);

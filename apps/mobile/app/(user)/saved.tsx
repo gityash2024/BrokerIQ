@@ -26,16 +26,19 @@ export default function Saved() {
   const toggle = useApiMutation((s: any) => patch(`/me/saved-searches/${s.id}`, { alertsEnabled: !s.alertsEnabled }), { invalidate: [['saved-searches']] });
   const remove = useApiMutation((id: string) => del(`/me/saved-searches/${id}`), { success: 'Search हटाई', invalidate: [['saved-searches']] });
   const shortlistOn = useFlag('compare_shortlist');
+  const shareStatus = useQuery({ queryKey: ['shortlist-link', user?.id], queryFn: () => api<{ url: string | null }>('/me/shortlist/share'), enabled: !!user && shortlistOn });
+  const revokeShare = useApiMutation(() => del('/me/shortlist/share'), { success: 'Shortlist link revoked', invalidate: [['shortlist-link', user?.id]] });
   const [picked, setPicked] = useState<string[] | null>(null);
   if (!user)
     return <LoginPrompt title="अपनी पसंदीदा properties save करें" text="Login करें — saved homes, searches और price alerts सब devices पर sync होंगे।" />;
   const listQ = tab === 'recent' ? recent : saved;
-  const homesTools = tab === 'homes' && shortlistOn && (saved.data?.length ?? 0) > 0;
+  const homesTools = tab === 'homes' && shortlistOn && ((saved.data?.length ?? 0) > 0 || !!shareStatus.data?.url);
   const togglePick = (id: string) =>
     setPicked((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length >= 4 ? (toast.error('ज़्यादा से ज़्यादा 4 घर'), p) : [...p, id]));
   const shareShortlist = async () => {
     try {
-      const r = await post<{ url: string }>('/me/shortlist/share');
+      const r = shareStatus.data?.url ? { url: shareStatus.data.url } : await post<{ url: string }>('/me/shortlist/share');
+      void shareStatus.refetch();
       await Share.share({ message: `मेरी shortlist के घर देखो: ${r.url}` });
     } catch (e) {
       showError(e);
@@ -73,6 +76,7 @@ export default function Saved() {
                   <Button title="Compare करें" size="sm" variant="secondary" icon={<Columns3 size={14} color={c.fg} />} onPress={() => setPicked([])} />
                 )}
                 <Button title="Family के साथ share" size="sm" variant="secondary" icon={<Share2 size={14} color={c.fg} />} onPress={shareShortlist} />
+                {shareStatus.data?.url && <Button title="Revoke link" variant="ghost" size="sm" loading={revokeShare.isPending} onPress={() => revokeShare.mutate(undefined)} />}
               </>
             )}
           </Row>

@@ -22,9 +22,11 @@ export default function SavedPage() {
   const q = useQuery({ queryKey: ['saved'], queryFn: () => api<any[]>('/listings/saved') });
   const tools = useFlag('compare_shortlist');
   const [picking, setPicking] = useState<string[] | null>(null);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const share = useApiMutation(() => post<{ url: string }>('/me/shortlist/share'), { onSuccess: (r) => setShareUrl(r.url) });
-  const unshare = useApiMutation(() => del('/me/shortlist/share'), { success: 'Share link बंद कर दिया', onSuccess: () => setShareUrl(null) });
+  const [showShare, setShowShare] = useState(false);
+  const status = useQuery({ queryKey: ['shortlist-link'], queryFn: () => api<{ url: string | null }>('/me/shortlist/share'), enabled: tools });
+  const shareUrl = status.data?.url;
+  const share = useApiMutation(() => post<{ url: string }>('/me/shortlist/share'), { invalidate: [['shortlist-link']], onSuccess: () => setShowShare(true) });
+  const unshare = useApiMutation(() => del('/me/shortlist/share'), { invalidate: [['shortlist-link']], success: 'Share link बंद कर दिया', onSuccess: () => setShowShare(false) });
   const toggle = (id: string) =>
     setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length >= 4 ? (toast.error('ज़्यादा से ज़्यादा 4 घर'), p) : [...p, id]));
   return (
@@ -33,7 +35,7 @@ export default function SavedPage() {
         title="Saved properties"
         subtitle="आपकी shortlist"
         actions={
-          tools && (q.data?.length ?? 0) > 0 ? (
+          tools && ((q.data?.length ?? 0) > 0 || shareUrl) ? (
             picking ? (
               <>
                 <Button disabled={picking.length < 2} onClick={() => router.push(`/compare?ids=${picking.join(',')}`)}>
@@ -50,8 +52,8 @@ export default function SavedPage() {
                     <Columns3 className="size-4" /> Compare करें
                   </Button>
                 )}
-                <Button variant="secondary" loading={share.isPending} onClick={() => share.mutate(undefined)}>
-                  <Share2 className="size-4" /> Family के साथ share
+                <Button variant="secondary" loading={share.isPending} onClick={() => shareUrl ? setShowShare(true) : share.mutate(undefined)}>
+                  <Share2 className="size-4" /> {shareUrl ? 'Manage share link' : 'Family के साथ share'}
                 </Button>
               </>
             )
@@ -92,8 +94,8 @@ export default function SavedPage() {
         </div>
       )}
       <Dialog
-        open={!!shareUrl}
-        onOpenChange={(v) => !v && setShareUrl(null)}
+        open={showShare && !!shareUrl}
+        onOpenChange={setShowShare}
         title="Shortlist share करें"
         description="इस link पर आपके saved घर दिखेंगे (सिर्फ़ properties — आपका phone/email नहीं)। नए घर save करेंगे तो वो भी दिखेंगे।"
         footer={

@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Download, ExternalLink, FileSignature, PenLine, Plus, MessageCircle } from 'lucide-react';
 import {
+  agreementPartyLabel,
   formatINR,
   rentAgreementForm,
   rentAgreementLeasePrefill,
@@ -109,9 +110,9 @@ export function Agreements() {
                 </p>
                 {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {(a.signatures ?? []).map((s: any) => (
+                    {(a.signatures ?? []).map((s) => (
                       <Badge key={s.party} tone={s.signedAt ? 'success' : 'warning'}>
-                        {s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} {s.signedAt ? '✓ signed' : 'pending'}
+                        {s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · {agreementPartyLabel(s)}
                       </Badge>
                     ))}
                   </div>
@@ -137,7 +138,7 @@ export function Agreements() {
         </div>
       )}
       <p className="mt-6 text-xs text-subtle">यह एक standard template है, legal सलाह नहीं। ज़रूरत हो तो किसी वकील से जाँच करवाएँ।</p>
-      <SignDialog agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
+      <SignDialog key={sign?.id ?? 'closed'} agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
     </>
   );
 }
@@ -262,7 +263,10 @@ function AgreementForm({ source, lease }: { source?: RentAgreementRecord; lease?
 
 /** Sends both parties a link to read the agreement and confirm it with an OTP (email, or the firm's own WhatsApp when there is no email). */
 function SignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRecord | null; onClose: () => void; onSent: () => void }) {
-  const [f, setF] = useState({ landlordEmail: '', tenantEmail: '' });
+  const [f, setF] = useState({
+    landlordEmail: agreement?.signatures?.find((party) => party.party === 'LANDLORD')?.email ?? '',
+    tenantEmail: agreement?.signatures?.find((party) => party.party === 'TENANT')?.email ?? '',
+  });
   const [busy, setBusy] = useState(false);
   const reachable = (email: string, phone?: string | null) => !!email.trim() || !!phone;
   // Parties the firm's WhatsApp couldn't reach (24h window): forwarded from the broker's own WhatsApp.
@@ -271,14 +275,18 @@ function SignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRe
     if (!agreement) return;
     setBusy(true);
     try {
-      const r = await api<{ manual?: { party: string; name: string; waLink: string }[] }>(`/agreements/${agreement.id}/sign`, { method: 'POST', body: f });
+      const r = await api<{ manual?: { party: string; name: string; waLink: string }[]; failed?: string[] }>(`/agreements/${agreement.id}/sign`, { method: 'POST', body: f });
       onSent();
+      setManual(r.manual ?? []);
+      if (r.failed?.length) {
+        toast.error(`Invitation delivery failed: ${r.failed.map((side) => side === 'LANDLORD' ? 'Landlord' : 'Tenant').join(', ')}`);
+        return;
+      }
       if (r.manual?.length) {
-        setManual(r.manual);
         toast.success('Link तैयार — नीचे के button से अपने WhatsApp से भेजें');
         return;
       }
-      toast.success('दोनों को sign link भेज दिया');
+      toast.success('Confirmation invitations sent');
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));

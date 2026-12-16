@@ -2883,6 +2883,9 @@ model AgreementSignature {
   ip           String?
   userAgent    String?
   createdAt    DateTime  @default(now())
+  invitedAt    DateTime?
+  inviteExpiresAt DateTime?
+  invitationStatus String?
 
   agreement RentAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
 

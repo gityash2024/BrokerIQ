@@ -193,6 +193,8 @@ export class RentalsController {
   @Public()
   @Feature('agreement_esign')
   @Get('public/sign/:token')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Referrer-Policy', 'no-referrer')
   signView(@Param('token') token: string) {
     return this.esign.view(token);
   }
@@ -217,6 +219,8 @@ export class RentalsController {
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('public/sign/:token/pdf')
   async signPdf(@Param('token') token: string, @Res() res: Response) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     pdfOut(res, 'rent-agreement.pdf', await this.esign.pdf(token));
   }
 
@@ -247,6 +251,13 @@ export class RentalsController {
   }
 
   @Feature('compare_shortlist')
+  @Get('me/shortlist/share')
+  @Header('Cache-Control', 'private, no-store')
+  shortlistLink(@CurrentUser() user: RequestUser) {
+    return this.shortlist.status(user.id);
+  }
+
+  @Feature('compare_shortlist')
   @Post('me/shortlist/share')
   shareShortlist(@CurrentUser() user: RequestUser) {
     return this.shortlist.share(user.id);
@@ -261,6 +272,8 @@ export class RentalsController {
   @Public()
   @Feature('compare_shortlist')
   @Get('public/shortlist/:token')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Referrer-Policy', 'no-referrer')
   sharedShortlist(@Param('token') token: string) {
     return this.shortlist.view(token);
   }

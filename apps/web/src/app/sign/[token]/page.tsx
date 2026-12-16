@@ -27,7 +27,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
         ) : (
           <>
             <div className="card space-y-3 p-5">
-              <p className="text-xs text-muted">Rent agreement — {v.party === 'LANDLORD' ? 'Landlord (Licensor)' : 'Tenant (Licensee)'}</p>
+              <p className="text-xs text-muted">Rent agreement · Version {v.version} · {v.party === 'LANDLORD' ? 'Landlord (Licensor)' : 'Tenant (Licensee)'}</p>
               <h1 className="font-display text-xl font-semibold">
                 नमस्ते <span data-no-i18n>{v.name}</span>
               </h1>
@@ -54,6 +54,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
               <Button variant="secondary" href={v.pdfUrl} external>
                 <FileDown className="size-4" /> पूरा agreement पढ़ें (PDF)
               </Button>
+              {!v.signedAt && v.inviteExpiresAt && <p className="text-xs text-muted">Invitation expires {formatDate(v.inviteExpiresAt)}</p>}
               <div className="flex flex-wrap gap-2">
                 {v.parties.map((p: any) => (
                   <Badge key={p.party} tone={p.signedAt ? 'success' : 'warning'}>

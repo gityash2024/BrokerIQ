@@ -6,7 +6,7 @@ import { ListingCard } from '@/components/site/listing-card';
 import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Shared shortlist', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Shared shortlist', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 /** Read-only view of someone's saved homes, shared with family. */
 export default async function SharedShortlistPage({ params }: { params: Promise<{ token: string }> }) {

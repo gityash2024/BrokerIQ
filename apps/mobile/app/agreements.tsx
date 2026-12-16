@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { FileSignature, Plus } from 'lucide-react-native';
-import { formatINR, type RentAgreementRecord } from '@brokeriq/shared';
+import { agreementPartyLabel, formatINR, type RentAgreementRecord } from '@brokeriq/shared';
 import { api, post } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
@@ -65,10 +65,10 @@ export default function AgreementsScreen() {
             </Row>
             {(a.signStatus === 'SIGNING' || a.signStatus === 'SIGNED') && (
               <Row wrap gap={6}>
-                {(a.signatures ?? []).map((s: any) => (
+                {(a.signatures ?? []).map((s) => (
                   <Badge
                     key={s.party}
-                    label={`${s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} ${s.signedAt ? '✓' : 'pending'}`}
+                    label={`${s.party === 'LANDLORD' ? 'Landlord' : 'Tenant'} · ${agreementPartyLabel(s)}`}
                     color={s.signedAt ? c.success : c.warning}
                   />
                 ))}
@@ -91,14 +91,17 @@ export default function AgreementsScreen() {
           </Card>
         ))
       )}
-      <SignSheet agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
+      <SignSheet key={sign?.id ?? 'closed'} agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
     </Screen>
   );
 }
 
 /** Both parties get a link (email, or the firm's own WhatsApp when there is no email) to read the agreement and confirm it with an OTP. */
 function SignSheet({ agreement, onClose, onSent }: { agreement: RentAgreementRecord | null; onClose: () => void; onSent: () => void }) {
-  const [f, setF] = useState({ landlordEmail: '', tenantEmail: '' });
+  const [f, setF] = useState({
+    landlordEmail: agreement?.signatures?.find((party) => party.party === 'LANDLORD')?.email ?? '',
+    tenantEmail: agreement?.signatures?.find((party) => party.party === 'TENANT')?.email ?? '',
+  });
   const [busy, setBusy] = useState(false);
   const reachable = (email: string, phone?: string | null) => !!email || !!phone;
   // Parties the firm's WhatsApp couldn't reach (24h window): forwarded from the broker's own WhatsApp.
@@ -108,14 +111,18 @@ function SignSheet({ agreement, onClose, onSent }: { agreement: RentAgreementRec
     if (!agreement) return;
     setBusy(true);
     try {
-      const r = await post<{ manual?: { party: string; name: string; waLink: string }[] }>(`/agreements/${agreement.id}/sign`, f);
+      const r = await post<{ manual?: { party: string; name: string; waLink: string }[]; failed?: string[] }>(`/agreements/${agreement.id}/sign`, f);
       onSent();
+      setManual(r.manual ?? []);
+      if (r.failed?.length) {
+        toast.error(`Invitation delivery failed: ${r.failed.map((side) => side === 'LANDLORD' ? 'Landlord' : 'Tenant').join(', ')}`);
+        return;
+      }
       if (r.manual?.length) {
-        setManual(r.manual);
         toast.success('Link तैयार — नीचे के button से अपने WhatsApp से भेजें');
         return;
       }
-      toast.success('दोनों को sign link भेज दिया');
+      toast.success('Confirmation invitations sent');
       close();
     } catch (e) {
       showError(e);

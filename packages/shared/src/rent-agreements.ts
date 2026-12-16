@@ -30,8 +30,28 @@ export type RentAgreementRecord = Omit<RentAgreementInput, 'startDate'> & {
   isLatest: boolean;
   startDate: string;
   signStatus: 'DRAFT' | 'SIGNING' | 'SIGNED' | 'SUPERSEDED';
-  signatures?: { party: 'LANDLORD' | 'TENANT'; name: string; email: string | null; signedAt: string | null }[];
+  signatures?: AgreementPartyStatus[];
 };
+
+type AgreementPartyStatus = {
+  party: 'LANDLORD' | 'TENANT';
+  name: string;
+  email: string | null;
+  signedAt: string | null;
+  invitationStatus?: 'PENDING' | 'SENT' | 'MANUAL' | 'FAILED' | null;
+  inviteExpiresAt?: string | null;
+};
+
+export function agreementPartyLabel(party: AgreementPartyStatus) {
+  if (party.signedAt) return 'confirmed';
+  if (party.inviteExpiresAt && Date.parse(party.inviteExpiresAt) <= Date.now()) return 'link expired';
+  switch (party.invitationStatus) {
+    case 'FAILED': return 'delivery failed';
+    case 'MANUAL': return 'send manually';
+    case 'SENT': return 'invited';
+    default: return 'pending';
+  }
+}
 
 export const RENT_AGREEMENT_TEXT_FIELDS = [
   'landlordName',

@@ -74,7 +74,7 @@ const featurePaths: Record<string, [string[], string[]]> = {
   fair_rent: [['/fair-rent', '/tools/fair-rent'], ['/public/fair-rent']],
   video_visits: [[], ['/video-visits', '/public/video-visits']],
   agreement_esign: [[], ['/public/sign']],
-  compare_shortlist: [['/compare'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
+  compare_shortlist: [['/compare', '/shortlist'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
   web_push: [[], ['/public/webpush-key']],
   referrals: [['/invite'], ['/me/referral']],
 };
@@ -306,6 +306,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'locality_reviews',
             'commute',
             'flatmates',
+            'compare_shortlist',
             'fair_rent',
             'video_visits',
             'rent_agreement',

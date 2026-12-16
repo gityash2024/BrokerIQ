@@ -12,7 +12,7 @@ import { ApiErrorState } from '../ui/api-error';
 
 type Row = [string, (l: any) => React.ReactNode];
 const ROWS: Row[] = [
-  ['किराया', (l) => <b>{formatINR(l.price)}/month</b>],
+  ['Price', (l) => <b>{formatINR(l.price)}{l.purpose === 'RENT' ? '/month' : ''}</b>],
   ['Deposit', (l) => (l.securityDeposit ? formatINR(l.securityDeposit) : '—')],
   ['Maintenance', (l) => (l.maintenance ? formatINR(l.maintenance) : 'Included / —')],
   ['BHK / bath', (l) => `${l.bedrooms ?? '—'} BHK · ${l.bathrooms ?? '—'} bath`],
@@ -21,25 +21,27 @@ const ROWS: Row[] = [
   ['Floor', (l) => (l.floor != null ? `${l.floor}${l.totalFloors ? ` / ${l.totalFloors}` : ''}` : '—')],
   ['Parking', (l) => l.parking ?? '—'],
   ['Available', (l) => (l.availableFrom ? formatDate(l.availableFrom) : 'तुरंत')],
-  ['Tenants', (l) => (l.preferredTenants?.length ? l.preferredTenants.join(', ') : 'कोई भी')],
   ['Amenities', (l) => (l.amenities?.length ? `${l.amenities.length} — ${l.amenities.slice(0, 5).join(', ')}` : '—')],
   ['Verified', (l) => (l.isVerified || l.visitVerifiedAt ? <BadgeCheck className="size-5 text-emerald-500" /> : '—')],
 ];
 
 /** /compare?ids=a,b,c — 2–4 live homes side by side. */
 export function CompareView() {
-  const ids = (useSearchParams().get('ids') ?? '').split(',').filter(Boolean);
+  const ids = [...new Set((useSearchParams().get('ids') ?? '').split(',').filter(Boolean))].slice(0, 4);
   const q = useQuery({
     queryKey: ['compare', ids.join(',')],
-    queryFn: () => api<any[]>(`/public/compare?ids=${ids.join(',')}`, { auth: false }),
+    queryFn: () => api<any[]>(`/public/compare?ids=${encodeURIComponent(ids.join(','))}`, { auth: false }),
     enabled: ids.length >= 2,
   });
   if (ids.length < 2) return <p className="text-muted">Saved properties में से 2–4 घर चुनकर compare करें.</p>;
   if (q.isError) return <ApiErrorState error={q.error} />;
   if (!q.data) return <LoadingArtwork className="h-96" />;
+  if (q.data.length < 2) return <p className="text-muted">Fewer than two of these properties are available to compare.</p>;
   const cheapest = Math.min(...q.data.map((l) => l.price));
+  const samePurpose = new Set(q.data.map((item) => item.purpose)).size === 1;
   return (
     <div className="overflow-x-auto">
+      {q.data.length < ids.length && <p className="mb-4 text-sm text-muted">Some selected properties are unavailable.</p>}
       <table className="w-full min-w-[640px] border-separate border-spacing-x-3 text-sm">
         <thead>
           <tr>
@@ -55,7 +57,7 @@ export function CompareView() {
                   </p>
                 </Link>
                 <p className="text-xs text-muted">{l.locality?.name}</p>
-                {l.price === cheapest && <p className="text-xs font-semibold text-emerald-600">सबसे कम किराया</p>}
+                {samePurpose && l.price === cheapest && <p className="text-xs font-semibold text-emerald-600">Lowest listed price</p>}
               </th>
             ))}
           </tr>
