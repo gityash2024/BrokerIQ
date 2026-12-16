@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Download, ExternalLink, FileSignature, PenLine, Plus, MessageCircle } from 'lucide-react';
 import {
   agreementPartyLabel,
+  agreementDigitalLabel,
   formatINR,
   rentAgreementForm,
   rentAgreementLeasePrefill,
@@ -41,7 +42,25 @@ export function Agreements() {
   const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<RentAgreementRecord[]>('/agreements') });
   const pathname = usePathname();
   const [sign, setSign] = useState<RentAgreementRecord | null>(null);
+  const [digital, setDigital] = useState<RentAgreementRecord | null>(null);
+  const [refreshing, setRefreshing] = useState<string | null>(null);
   const esignOn = useFlag('agreement_esign');
+  const provider = useQuery({
+    queryKey: ['agreement-digital-config'],
+    queryFn: () => api<{ available: boolean }>('/agreements/digital-signing/config'),
+    enabled: esignOn,
+  });
+  const refreshDigital = async (id: string) => {
+    setRefreshing(id);
+    try {
+      await api(`/agreements/${id}/digital-sign/refresh`, { method: 'POST' });
+      await q.refetch();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setRefreshing(null);
+    }
+  };
   const download = async (id: string) => {
     try {
       const { url } = await api<{ url: string }>(`/agreements/${id}/link`, { method: 'POST' });
@@ -85,7 +104,9 @@ export function Agreements() {
         />
       ) : (
         <div className="space-y-3">
-          {q.data.map((a) => (
+          {q.data.map((a) => {
+            const digitalPending = a.digitalSigning?.status === 'STARTING' || a.digitalSigning?.status === 'SENT';
+            return (
             <div key={a.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +115,7 @@ export function Agreements() {
                   </p>
                   <Badge>Version {a.version}</Badge>
                   <Badge tone={a.signStatus === 'SIGNED' ? 'success' : 'neutral'}>
-                    {a.signStatus === 'SIGNED'
+                    {agreementDigitalLabel(a) ?? (a.signStatus === 'SIGNED'
                       ? 'Confirmed'
                       : a.signStatus === 'SIGNING'
                         ? 'Awaiting confirmation'
@@ -102,7 +123,7 @@ export function Agreements() {
                           ? 'Invitations closed'
                           : a.isLatest
                             ? 'Draft'
-                            : 'Previous version'}
+                            : 'Previous version')}
                   </Badge>
                 </div>
                 <p className="truncate text-sm text-muted">
@@ -124,22 +145,66 @@ export function Agreements() {
                     <PenLine className="size-4" /> New version
                   </Button>
                 )}
-                {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && (
+                {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
                   <Button size="sm" onClick={() => setSign(a)}>
                     <PenLine className="size-4" /> {a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'}
                   </Button>
+                )}
+                {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
+                  <Button size="sm" variant="secondary" onClick={() => setDigital(a)}>
+                    <FileSignature className="size-4" /> Digital signature
+                  </Button>
+                )}
+                {esignOn && digitalPending && (
+                  <Button size="sm" loading={refreshing === a.id} onClick={() => refreshDigital(a.id)}>Refresh signing status</Button>
                 )}
                 <Button size="sm" variant="secondary" onClick={() => download(a.id)}>
                   <Download className="size-4" /> PDF
                 </Button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
       <p className="mt-6 text-xs text-subtle">यह एक standard template है, legal सलाह नहीं। ज़रूरत हो तो किसी वकील से जाँच करवाएँ।</p>
       <SignDialog key={sign?.id ?? 'closed'} agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
+      {digital && <DigitalSignDialog agreement={digital} onClose={() => setDigital(null)} onSent={() => q.refetch()} />}
     </>
+  );
+}
+
+function DigitalSignDialog({ agreement, onClose, onSent }: { agreement: RentAgreementRecord; onClose: () => void; onSent: () => void }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }} title="Digital signature">
+      <form className="space-y-4" onSubmit={async (event) => {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        setBusy(true);
+        try {
+          await api(`/agreements/${agreement.id}/digital-sign`, {
+            method: 'POST',
+            body: { landlordEmail: fields.get('landlord'), tenantEmail: fields.get('tenant'), consentToSendAgreement: fields.has('consent') },
+          });
+          toast.success('Digital signature request recorded');
+          onClose();
+        } catch (error) {
+          toast.error(errorMessage(error));
+        } finally {
+          onSent();
+          setBusy(false);
+        }
+      }}>
+        <Field label={`Landlord email · ${agreement.landlordName}`}><Input name="landlord" type="email" required /></Field>
+        <Field label={`Tenant email · ${agreement.tenantName}`}><Input name="tenant" type="email" required /></Field>
+        <label className="flex items-start gap-2 text-sm">
+          <input name="consent" type="checkbox" required className="mt-1" />
+          <span>I have permission to send this agreement and the signer emails to eMudhra for digital signing.</span>
+        </label>
+        <Button type="submit" loading={busy}>Send for digital signing</Button>
+      </form>
+    </Dialog>
   );
 }
 

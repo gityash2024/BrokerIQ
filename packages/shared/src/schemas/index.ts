@@ -830,4 +830,12 @@ export const signStartSchema = z.object({
   landlordEmail: optionalEmail('Landlord का email सही नहीं है'),
   tenantEmail: optionalEmail('Tenant का email सही नहीं है'),
 });
+export const digitalSignStartSchema = z.object({
+  landlordEmail: emailSchema.max(254),
+  tenantEmail: emailSchema.max(254),
+  consentToSendAgreement: z.literal(true),
+}).strict().refine((data) => data.landlordEmail !== data.tenantEmail, {
+  path: ['tenantEmail'],
+  message: 'Use a different email for each signer.',
+});
 export const otpSchema = z.object({ otp: z.string().regex(/^\d{6}$/, '6 अंकों का OTP डालें') });

@@ -30,7 +30,7 @@ export function planActivityModule(method: string, path: string, body?: { kind?:
   if (/^\/(?:broker\/)?comparisons$/.test(clean)) return 'comparison_pdf';
   if (/^\/broker\/reports\/download-link$/.test(clean)) return 'broker_reports';
   if (/^\/broker\/owners\/[^/]+\/report-link$/.test(clean)) return 'owner_reports';
-  if (/^\/agreements\/[^/]+\/sign$/.test(clean)) return 'agreement_esign';
+  if (/^\/agreements\/[^/]+\/(?:sign|digital-sign)$/.test(clean)) return 'agreement_esign';
   if (/^\/(?:agreements|rent-agreements)$/.test(clean)) return 'rent_agreement';
   if (/^\/(?:broker\/)?(?:owners|tenancies|leases)$/.test(clean) || /^\/broker\/owners\/[^/]+\/listings\/[^/]+$/.test(clean)) return 'owners';
   if (/^\/(?:broker\/)?(?:projects|project-units)$/.test(clean)) return 'sale_listings';

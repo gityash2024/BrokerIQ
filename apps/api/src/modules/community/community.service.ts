@@ -5,6 +5,7 @@ import { formatINR, type RentAgreementInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { RequestUser } from '../../common/decorators';
 import { registerPdfFonts } from '../../common/pdf';
+import { AgreementDigitalService } from '../rentals/agreement-digital.service';
 
 const ordinalMonths = (n: number) =>
   `${n} (${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? n}) month${n === 1 ? '' : 's'}`;
@@ -15,7 +16,7 @@ const ordinalMonths = (n: number) =>
  */
 @Injectable()
 export class CommunityService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly digital: AgreementDigitalService) {}
 
   // ------------------------------------------------------------------ rent agreement
   async listAgreements(userId: string) {
@@ -23,7 +24,10 @@ export class CommunityService {
       where: { createdById: userId },
       orderBy: [{ createdAt: 'desc' }, { version: 'desc' }],
       take: 50,
-      include: { signatures: { select: { party: true, name: true, email: true, signedAt: true, inviteExpiresAt: true, invitationStatus: true } } },
+      include: {
+        signatures: { select: { party: true, name: true, email: true, signedAt: true, inviteExpiresAt: true, invitationStatus: true } },
+        digitalSigning: { select: { status: true, mode: true, completedAt: true } },
+      },
     });
     const viewed = new Set<string>();
     return agreements.map((agreement) => {
@@ -52,6 +56,7 @@ export class CommunityService {
       await this.lockAgreement(tx, base);
       const latest = await this.latestAgreement(tx, base);
       if (latest.id !== id) throw new ConflictException('Open the latest version before revising this agreement');
+      await this.digital.recallForRevision(tx, id);
       if (latest.signStatus === 'SIGNING') {
         await tx.rentAgreement.update({ where: { id }, data: { signStatus: 'SUPERSEDED' } });
         await tx.agreementSignature.updateMany({
@@ -71,7 +76,7 @@ export class CommunityService {
       });
       await this.saveDraftPdf(tx, draft);
       return { ...draft, isLatest: true };
-    });
+    }, { timeout: 45000 });
   }
 
   async lockAgreement(tx: Prisma.TransactionClient, agreement: Pick<RentAgreement, 'revisionRootId' | 'id'>) {
@@ -107,7 +112,7 @@ export class CommunityService {
   }
 
   /** `appendix` adds pages at the end (e.g. the e-sign certificate). */
-  renderAgreement(a: RentAgreement, appendix?: (doc: PDFKit.PDFDocument) => void): Promise<Buffer> {
+  renderAgreement(a: RentAgreement, appendix?: (doc: PDFKit.PDFDocument) => void, signing?: 'digital'): Promise<Buffer> {
     const start = a.startDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const end = new Date(a.startDate);
     end.setMonth(end.getMonth() + a.months);
@@ -129,7 +134,7 @@ export class CommunityService {
       ...a.extraClauses.filter(Boolean),
     ].filter(Boolean) as string[];
     return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ size: 'A4', margin: 56 });
+      const doc = new PDFDocument({ size: 'A4', margin: 56, bufferPages: !!appendix });
       const chunks: Buffer[] = [];
       doc.on('data', (c) => chunks.push(c));
       doc.on('end', () => resolve(Buffer.concat(chunks)));
@@ -141,7 +146,9 @@ export class CommunityService {
         .font('R')
         .fontSize(9)
         .fillColor('#64748b')
-        .text('DRAFT — to be printed on e-stamp paper of the applicable value and signed by both parties with two witnesses.', { align: 'center' });
+        .text(signing === 'digital'
+          ? 'Prepared for digital signing. Complete applicable stamping, registration and witness requirements separately.'
+          : 'DRAFT — to be printed on e-stamp paper of the applicable value and signed by both parties with two witnesses.', { align: 'center' });
       if (a.revisionRootId) doc.moveDown(0.3).text('Version ' + a.version, { align: 'center' });
       doc.moveDown().fillColor('#0f172a').fontSize(10.5);
       doc.text(

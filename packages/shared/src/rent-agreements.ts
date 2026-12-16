@@ -31,7 +31,19 @@ export type RentAgreementRecord = Omit<RentAgreementInput, 'startDate'> & {
   startDate: string;
   signStatus: 'DRAFT' | 'SIGNING' | 'SIGNED' | 'SUPERSEDED';
   signatures?: AgreementPartyStatus[];
+  digitalSigning?: { status: 'STARTING' | 'SENT' | 'COMPLETED' | 'RECALLED' | 'DECLINED'; mode: 'sandbox' | 'live'; completedAt?: string | null } | null;
 };
+
+export function agreementDigitalLabel(record: RentAgreementRecord) {
+  switch (record.digitalSigning?.status) {
+    case 'STARTING': return 'Checking digital request';
+    case 'SENT': return 'Awaiting digital signatures';
+    case 'COMPLETED': return record.digitalSigning.mode === 'sandbox' ? 'Sandbox signatures verified' : 'Digital signatures verified';
+    case 'RECALLED': return 'Digital invitations closed';
+    case 'DECLINED': return 'Digital signing declined';
+    default: return null;
+  }
+}
 
 type AgreementPartyStatus = {
   party: 'LANDLORD' | 'TENANT';

@@ -14,6 +14,9 @@ import { InspectionService } from './inspection.service';
 import { EsignService } from './esign.service';
 import { FairRentService } from './fair-rent.service';
 import { ShortlistService } from './shortlist.service';
+import { AgreementDigitalService } from './agreement-digital.service';
+import { CommunityService } from '../community/community.service';
+import { digitalSignStartSchema } from '@brokeriq/shared';
 
 const partySchema = z.object({ party: z.enum(['LANDLORD', 'TENANT']), version: z.number().int().positive().optional() });
 const confirmSchema = otpSchema.merge(partySchema);
@@ -40,6 +43,8 @@ export class RentalsController {
     private readonly fair: FairRentService,
     private readonly shortlist: ShortlistService,
     private readonly owners: OwnersService,
+    private readonly digital: AgreementDigitalService,
+    private readonly community: CommunityService,
   ) {}
 
   // ------------------------------------------------------------------ owner payment details
@@ -188,6 +193,25 @@ export class RentalsController {
   @Post('agreements/:id/sign')
   signStart(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(signStartSchema)) body: z.infer<typeof signStartSchema>) {
     return this.esign.start(user.id, id, body);
+  }
+
+  @Feature('agreement_esign')
+  @Get('agreements/digital-signing/config')
+  digitalSignConfig(@CurrentUser() user: RequestUser) { return this.digital.available(user.id); }
+
+  @Feature('agreement_esign')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('agreements/:id/digital-sign')
+  digitalSignStart(@CurrentUser() user: RequestUser, @Param('id') id: string,
+    @Body(new ZodPipe(digitalSignStartSchema)) body: z.infer<typeof digitalSignStartSchema>) {
+    return this.digital.start(this.community, user.id, id, body);
+  }
+
+  @Feature('agreement_esign')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('agreements/:id/digital-sign/refresh')
+  digitalSignRefresh(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.digital.refresh(this.community, user.id, id);
   }
 
   @Public()

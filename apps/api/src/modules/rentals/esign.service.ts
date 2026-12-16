@@ -81,6 +81,9 @@ export class EsignService implements OnModuleInit {
       await this.community.lockAgreement(tx, base);
       const agreement = await tx.rentAgreement.findUniqueOrThrow({ where: { id: base.id }, include: { signatures: true } });
       if (agreement.signStatus === 'SIGNED') throw new BadRequestException('यह agreement पहले ही sign हो चुका है');
+      const digital = await tx.agreementDigitalSigning.findUnique({ where: { agreementId }, select: { status: true } });
+      if (digital && ['STARTING', 'SENT'].includes(digital.status))
+        throw new ConflictException('This version already has a digital-signature request.');
       if ((await this.community.latestAgreement(tx, agreement)).id !== agreementId) {
         throw new ConflictException('Send the latest version for confirmation');
       }

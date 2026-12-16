@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Linking, View } from 'react-native';
+import { Linking, Switch, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { FileSignature, Plus } from 'lucide-react-native';
-import { agreementPartyLabel, formatINR, type RentAgreementRecord } from '@brokeriq/shared';
+import { agreementDigitalLabel, agreementPartyLabel, formatINR, type RentAgreementRecord } from '@brokeriq/shared';
 import { api, post } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
@@ -16,7 +16,25 @@ export default function AgreementsScreen() {
   const { c } = useTheme();
   const q = useQuery({ queryKey: ['agreements'], queryFn: () => api<RentAgreementRecord[]>('/agreements') });
   const [sign, setSign] = useState<RentAgreementRecord | null>(null);
+  const [digital, setDigital] = useState<RentAgreementRecord | null>(null);
+  const [refreshing, setRefreshing] = useState<string | null>(null);
   const esignOn = useFlag('agreement_esign');
+  const provider = useQuery({
+    queryKey: ['agreement-digital-config'],
+    queryFn: () => api<{ available: boolean }>('/agreements/digital-signing/config'),
+    enabled: esignOn,
+  });
+  const refreshDigital = async (id: string) => {
+    setRefreshing(id);
+    try {
+      await post(`/agreements/${id}/digital-sign/refresh`);
+      await q.refetch();
+    } catch (error) {
+      showError(error);
+    } finally {
+      setRefreshing(null);
+    }
+  };
   const pdf = (id: string) =>
     post<{ url: string }>(`/agreements/${id}/link`)
       .then((r) => Linking.openURL(r.url))
@@ -42,7 +60,9 @@ export default function AgreementsScreen() {
           action={<Button title="Agreement बनाएँ" onPress={() => router.push('/agreements/new')} />}
         />
       ) : (
-        q.data.map((a) => (
+        q.data.map((a) => {
+          const digitalPending = a.digitalSigning?.status === 'STARTING' || a.digitalSigning?.status === 'SENT';
+          return (
           <Card key={a.id} style={{ padding: 14, gap: 4, marginTop: 10 }}>
             <Txt v="bodyStrong">{`${a.landlordName} → ${a.tenantName}`}</Txt>
             <Txt v="caption" color="muted" numberOfLines={1}>{`${a.propertyAddress} · ${formatINR(a.rent)}/month`}</Txt>
@@ -50,7 +70,7 @@ export default function AgreementsScreen() {
               <Badge label={'Version ' + a.version} color={c.brand} />
               <Badge
                 label={
-                  a.signStatus === 'SIGNED'
+                  agreementDigitalLabel(a) ?? (a.signStatus === 'SIGNED'
                     ? 'Confirmed'
                     : a.signStatus === 'SIGNING'
                       ? 'Awaiting confirmation'
@@ -58,7 +78,7 @@ export default function AgreementsScreen() {
                         ? 'Invitations closed'
                         : a.isLatest
                           ? 'Draft'
-                          : 'Previous version'
+                          : 'Previous version')
                 }
                 color={a.signStatus === 'SIGNED' ? c.success : c.muted}
               />
@@ -84,15 +104,56 @@ export default function AgreementsScreen() {
                   onPress={() => router.push({ pathname: '/agreements/new', params: { revise: a.id } })}
                 />
               )}
-              {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && (
+              {esignOn && a.isLatest && a.signStatus !== 'SIGNED' && !digitalPending && (
                 <Button title={a.signStatus === 'SIGNING' ? 'दोबारा भेजें' : 'OTP से sign करवाएँ'} size="sm" onPress={() => setSign(a)} />
+              )}
+              {esignOn && a.isLatest && a.signStatus === 'DRAFT' && !a.digitalSigning && provider.data?.available && (
+                <Button title="Digital signature" size="sm" variant="secondary" onPress={() => setDigital(a)} />
+              )}
+              {esignOn && digitalPending && (
+                <Button title="Refresh signing status" size="sm" loading={refreshing === a.id} onPress={() => void refreshDigital(a.id)} />
               )}
             </Row>
           </Card>
-        ))
+          );
+        })
       )}
       <SignSheet key={sign?.id ?? 'closed'} agreement={sign} onClose={() => setSign(null)} onSent={() => q.refetch()} />
+      {digital && <DigitalSignSheet agreement={digital} onClose={() => setDigital(null)} onSent={() => q.refetch()} />}
     </Screen>
+  );
+}
+
+function DigitalSignSheet({ agreement, onClose, onSent }: { agreement: RentAgreementRecord; onClose: () => void; onSent: () => void }) {
+  const [landlordEmail, setLandlord] = useState('');
+  const [tenantEmail, setTenant] = useState('');
+  const [consentToSendAgreement, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try {
+      await post(`/agreements/${agreement.id}/digital-sign`, { landlordEmail: landlordEmail.trim(), tenantEmail: tenantEmail.trim(), consentToSendAgreement });
+      toast.success('Digital signature request recorded');
+      onClose();
+    } catch (error) {
+      showError(error);
+    } finally {
+      onSent();
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet open onClose={onClose} title="Digital signature">
+      <View style={{ gap: 12 }}>
+        <Input label={`Landlord email · ${agreement.landlordName}`} autoCapitalize="none" keyboardType="email-address" value={landlordEmail} onChangeText={setLandlord} />
+        <Input label={`Tenant email · ${agreement.tenantName}`} autoCapitalize="none" keyboardType="email-address" value={tenantEmail} onChangeText={setTenant} />
+        <Row gap={12}>
+          <Switch value={consentToSendAgreement} onValueChange={setConsent} accessibilityLabel="Allow agreement and signer emails to be sent to eMudhra" />
+          <View style={{ flex: 1 }}><Txt v="small">I have permission to send this agreement and the signer emails to eMudhra for digital signing.</Txt></View>
+        </Row>
+        <Button title="Send for digital signing" loading={busy} disabled={!landlordEmail.trim() || !tenantEmail.trim() || !consentToSendAgreement} onPress={() => void send()} />
+      </View>
+    </Sheet>
   );
 }
 

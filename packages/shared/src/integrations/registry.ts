@@ -48,6 +48,31 @@ export interface IntegrationDef {
 const API = '{API_URL}';
 
 export const INTEGRATIONS: IntegrationDef[] = [
+  {
+    key: 'emsigner',
+    name: 'eMudhra emSigner',
+    category: 'auth',
+    scope: 'platform',
+    description: 'Landlord and tenant digital signatures through eMudhra emSigner.',
+    freeTier: 'Developer sandbox requires provisioning by emSigner.',
+    docsUrl: 'https://developers.emsigner.com/esignature-api/getting-started/going-live.html',
+    steps: [
+      'emSigner Developer Contact पर API-enabled sandbox माँगें।',
+      'emSigner Settings → Apps में app बनाएँ और Settings → Manage Auth Token से उसी app का token बनाएँ।',
+      'Sandbox चुनें और credentials यहाँ save करें। Test connection provider login की जाँच करता है।',
+      'Production mode के लिए provider की live subscription और अलग credentials जोड़ें।',
+    ],
+    fields: [
+      { key: 'mode', label: 'Provider mode', type: 'select', required: true, default: 'sandbox', options: [{ label: 'Sandbox', value: 'sandbox' }, { label: 'Live', value: 'live' }] },
+      { key: 'userName', label: 'emSigner account email', type: 'email', required: true },
+      { key: 'sandboxActorEmail', label: 'BrokerIQ sandbox tester email', type: 'email', help: 'Defaults to the emSigner account email.' },
+      { key: 'appName', label: 'App name', type: 'text', required: true },
+      { key: 'appSecret', label: 'App secret', type: 'password', required: true, secret: true },
+      { key: 'userToken', label: 'User auth token', type: 'password', required: true, secret: true },
+    ],
+    usedFor: ['Provider digital signatures for rent agreements'],
+    testable: true,
+  },
   // ---------------------------------------------------------------- Email
   {
     key: 'smtp',

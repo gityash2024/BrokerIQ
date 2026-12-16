@@ -2554,9 +2554,27 @@ model RentAgreement {
 
   signatures  AgreementSignature[]
   pdfArtifact RentAgreementPdf?
+  digitalSigning AgreementDigitalSigning?
 
   @@unique([revisionRootId, version])
   @@index([createdById])
+}
+
+model AgreementDigitalSigning {
+  agreementId String @id
+  reference String @unique
+  workflowId Int?
+  mode String
+  connectionHash String
+  status String @default("STARTING")
+  landlordEmail String
+  tenantEmail String
+  submittedPdf Bytes
+  signedPdfHash String?
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  agreement RentAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
 }
 
 model RentAgreementPdf {

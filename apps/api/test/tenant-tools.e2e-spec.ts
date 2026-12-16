@@ -664,6 +664,77 @@ describe('Tenant & owner tools (e2e)', () => {
     expect((await http.get('/api/me/shortlist/share').set(auth(tenant.token)).expect(200)).body.url).toBeNull();
   });
 
+  it('submits one sandbox digital-signing workflow, fences OTP, and recalls the previous version', async () => {
+    const body = { landlordName: 'Licensed landlord', tenantName: 'Licensed tenant',
+      propertyAddress: 'Sector 65, Gurugram', rent: 28000, deposit: 56000, startDate: istToday() };
+    const draft = await http.post('/api/agreements').set(auth(broker.token)).send(body).expect(201);
+    const route = `/api/agreements/${draft.body.id}/digital-sign`;
+    const signers = { landlordEmail: email('licensed-landlord'), tenantEmail: email('licensed-tenant'), consentToSendAgreement: true };
+    const actor = await prisma.user.findFirstOrThrow({ where: { organizationId: broker.orgId, role: 'BROKER_ADMIN' } });
+    await prisma.user.update({ where: { id: actor.id }, data: { emailVerified: true } });
+    const settings = app.get(SettingsService);
+    const resolver = settings.resolve.bind(settings);
+    const credentials = jest.spyOn(settings, 'resolve').mockImplementation((key, orgId) =>
+      key === 'emsigner' ? Promise.resolve({
+        mode: 'sandbox', appName: 'BrokerIQ contract test', appSecret: 'contract-secret', userToken: 'contract-token',
+        userName: actor.email, sandboxActorEmail: actor.email,
+      }) : resolver(key, orgId));
+    let reference = '';
+    let remoteStatus = 'In Progress';
+    let sends = 0;
+    let recalls = 0;
+    const provider = jest.spyOn(global, 'fetch').mockImplementation(async (target, init) => {
+      const address = new URL(String(target));
+      expect(address.origin).toBe('https://demoapi.emsigner.com');
+      const input = JSON.parse(String(init?.body));
+      const respond = (value: unknown) => Response.json({ IsSuccess: true, Response: value });
+      switch (address.pathname) {
+        case '/api/ValidateLogin':
+          expect(new Headers(init?.headers).get('Authtoken')).toBe('contract-token');
+          return respond({ AuthToken: 'fixture-session' });
+        case '/api/InitiateAndSign':
+          expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fixture-session');
+          expect(input[0].Signatories.map((signer: { EmailId: string; ModeOfSignature: string }) => [signer.EmailId, signer.ModeOfSignature]))
+            .toEqual([[signers.landlordEmail, '3'], [signers.tenantEmail, '3']]);
+          expect(Buffer.from(input[0].FileData, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+          sends++;
+          reference = input[0].ReferenceNo;
+          return respond({ WorkflowId: 123, ReferenceNo: reference, Status: true });
+        case '/api/GetWorkflowInfo':
+          expect(input.ReferenceNo).toBe(reference);
+          return respond({ WorkflowId: 123, ReferenceNo: reference, WorkflowStatus: remoteStatus, NoOfDocuments: 1, DocumentInfo: [{ DocumentId: 1234 }] });
+        case '/api/DownloadWorkflowDocuments':
+          return respond({ WorkflowId: 123, ReferenceNo: reference, FileList: [Buffer.from('%PDF-unsigned').toString('base64')] });
+        case '/api/RecallWorkflow':
+          expect(input.ReferenceNo).toBe(reference);
+          recalls++;
+          return respond(true);
+        default: throw new Error('Unexpected emSigner request');
+      }
+    });
+    try {
+      await http.post(route).set(auth(tenant.token)).send(signers).expect(404);
+      await http.post(route).set(auth(broker.token)).send({ ...signers, consentToSendAgreement: false }).expect(400);
+      await http.post(route).set(auth(broker.token)).send({ ...signers, tenantEmail: signers.landlordEmail }).expect(400);
+      expect((await http.post(route).set(auth(broker.token)).send(signers).expect(201)).body).toMatchObject({ provider: 'emsigner', mode: 'sandbox', status: 'SENT' });
+      await http.post(route).set(auth(broker.token)).send(signers).expect(201);
+      expect(sends).toBe(1);
+      await http.post(`/api/agreements/${draft.body.id}/sign`).set(auth(broker.token)).send(signers).expect(409);
+      remoteStatus = 'Completed';
+      await http.post(route + '/refresh').set(auth(broker.token)).expect(502);
+      expect((await prisma.rentAgreement.findUniqueOrThrow({ where: { id: draft.body.id } })).signStatus).toBe('DRAFT');
+      await http.post(`/api/agreements/${draft.body.id}/revisions`).set(auth(broker.token)).send(body).expect(409);
+      remoteStatus = 'In Progress';
+      const newer = await http.post(`/api/agreements/${draft.body.id}/revisions`).set(auth(broker.token)).send({ ...body, rent: 30000 }).expect(201);
+      expect(newer.body.version).toBe(2);
+      expect(recalls).toBe(1);
+      expect((await prisma.agreementDigitalSigning.findUniqueOrThrow({ where: { agreementId: draft.body.id } })).status).toBe('RECALLED');
+    } finally {
+      provider.mockRestore();
+      credentials.mockRestore();
+    }
+  });
+
   it('keeps browser subscriptions bound to the active sign-in and cleans up stale or replaced subscriptions', async () => {
     const alice = await http.post('/api/auth/register').send({ name: 'Browser user A', email: email('browser-a'), password: 'Passw0rd!' }).expect(201);
     const bob = await http.post('/api/auth/register').send({ name: 'Browser user B', email: email('browser-b'), password: 'Passw0rd!' }).expect(201);

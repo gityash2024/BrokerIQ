@@ -9,6 +9,7 @@ import { MediaService } from '../../core/media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { fetchHousingLeads } from '../connectors/portals/housing.client';
 import { exotelAuth, exotelBase } from '../calls/calls.service';
+import { EmSignerClient } from '../rentals/emsigner.client';
 
 export const GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -54,6 +55,11 @@ export class IntegrationTesterService {
 
   private async run(key: string, v: Record<string, any>, actorEmail: string): Promise<string> {
     switch (key) {
+      case 'emsigner': {
+        const emsigner = new EmSignerClient(v);
+        await emsigner.connect();
+        return `emSigner ${emsigner.mode} login verified. No agreement was submitted.`;
+      }
       case 'textbee': {
         const { device, selected } = await inspectTextbeeDevice(v);
         return `Textbee device enabled: ${String(device.name || device.model || 'Android').slice(0, 60)}; SIM ${selected.subscriptionId}. Last heartbeat: ${typeof device.lastHeartbeat === 'string' ? device.lastHeartbeat : 'unknown'}. No SMS sent.`;
