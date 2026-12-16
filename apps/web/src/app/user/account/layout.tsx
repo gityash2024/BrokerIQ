@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { RequireAuth } from '@/components/site/require-auth';
 import { PanelShell } from '@/components/panel/shell';
+import { useConfig } from '@/lib/config';
+import { moduleAllowed } from '@brokeriq/shared';
 const groups = [
   {
     items: [
@@ -39,9 +41,14 @@ const groups = [
   },
 ];
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
+  const config = useConfig();
+  const projectItems = config.flags.sale_listings && moduleAllowed(config.modules, 'sale_listings', 'USER')
+    ? [{ href: '/user/account/project-reservations', label: 'Project reservations', icon: Building }]
+    : [];
+  const navigation = [{ ...groups[0]!, items: [...groups[0]!.items, ...projectItems] }, ...groups.slice(1)];
   return (
     <RequireAuth roles={['USER']}>
-      <PanelShell groups={groups} title="My account" notificationsHref="/user/account/notifications">
+      <PanelShell groups={navigation} title="My account" notificationsHref="/user/account/notifications">
         {children}
       </PanelShell>
     </RequireAuth>

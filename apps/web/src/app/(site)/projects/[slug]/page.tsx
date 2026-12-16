@@ -8,6 +8,7 @@ import { PageShell, SectionTitle } from '@/components/site/page-shell';
 import { Gallery } from '@/components/site/gallery';
 import { ListingCard } from '@/components/site/listing-card';
 import { ProjectEnquiry } from '@/components/site/project-enquiry';
+import { ProjectUnits } from '@/components/site/project-reservations';
 import { Map } from '@/components/site/map';
 import { Badge, Stat } from '@/components/ui/misc';
 
@@ -120,6 +121,7 @@ export default async function ProjectPage({ params }: Props) {
                 </div>
               </section>
             )}
+            {!!p.organizationId && <ProjectUnits slug={slug} />}
             {p.listings?.length > 0 && (
               <section>
                 <SectionTitle title={`Units available in ${p.name}`} />

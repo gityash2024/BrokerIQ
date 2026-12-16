@@ -424,6 +424,7 @@ enum TicketStatus {
 // ============================================================ Identity
 
 model User {
+  projectReservations ProjectReservation[]
   blockedReason                   String?
   /**
    * Per-user limits set by BrokerIQ: post, chat, enquire, review, ai.
@@ -646,6 +647,8 @@ model PushToken {
 }
 
 model Organization {
+  saleProjects               Project[]
+  projectReservations        ProjectReservation[]
   coBrokeNetworks            CoBrokeNetwork[]
   coBrokeMemberships         CoBrokeMember[]
   coBrokeSubmissions         CoBrokeSubmission[]
@@ -900,6 +903,7 @@ model Builder {
 
 model Project {
   id             String            @id @default(cuid())
+  organizationId String?
   name           String
   slug           String            @unique
   builderId      String
@@ -928,9 +932,105 @@ model Project {
   locality  Locality  @relation(fields: [localityId], references: [id])
   listings  Listing[]
   enquiries Enquiry[]
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  towers ProjectTower[]
+  sellerAccount ProjectSellerAccount?
 
+  @@index([organizationId, isActive])
   @@index([localityId])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model ProjectTower {
+  id String @id @default(cuid())
+  projectId String
+  name String
+  nameKey String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  units ProjectUnit[]
+
+  @@unique([projectId, nameKey])
+}
+
+model ProjectUnit {
+  id String @id @default(cuid())
+  towerId String
+  label String
+  labelKey String
+  configuration String
+  floor String?
+  areaSqFt Float?
+  pricePaise BigInt
+  bookingPaise BigInt
+  isListed Boolean @default(false)
+  tower ProjectTower @relation(fields: [towerId], references: [id], onDelete: Restrict)
+  reservations ProjectReservation[]
+
+  @@unique([towerId, labelKey])
+}
+
+enum ProjectReservationStatus {
+  REQUESTED
+  HELD
+  BOOKED
+  EXPIRED
+  DECLINED
+  CANCELLED
+  SOLD
+}
+
+model ProjectReservation {
+  id String @id @default(cuid())
+  organizationId String
+  unitId String
+  customerId String
+  leadId String
+  dealId String? @unique
+  requestKey String
+  status ProjectReservationStatus @default(REQUESTED)
+  pricePaise BigInt
+  bookingPaise BigInt
+  holdUntil DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  unit ProjectUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  customer User @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  deal Deal? @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  bookingPayments ProjectBookingPayment[]
+
+  @@unique([customerId, requestKey])
+  @@index([organizationId, status, createdAt])
+  @@index([unitId, status])
+}
+
+model ProjectSellerAccount {
+  projectId String @id
+  accountId String
+  sellerName String
+  liveMode Boolean
+  verifiedById String
+  verifiedAt DateTime @default(now())
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+}
+
+model ProjectBookingPayment {
+  id String @id @default(cuid())
+  reservationId String
+  accountId String
+  liveMode Boolean
+  amountPaise BigInt
+  status String @default("CREATING")
+  checkoutId String? @unique
+  intentId String? @unique
+  expiresAt DateTime
+  paidAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reservation ProjectReservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+
+  @@index([reservationId, createdAt])
 }
 
 model Amenity {
@@ -1181,6 +1281,7 @@ model ListingReport {
 // ============================================================ CRM
 
 model Lead {
+  projectReservations ProjectReservation[]
   id                   String           @id @default(cuid())
   reference            String           @unique @default(dbgenerated("('LEAD-'::text || (nextval('lead_reference_seq'::regclass))::text)"))
   organizationId       String
@@ -1348,6 +1449,7 @@ model SiteVisit {
 }
 
 model Deal {
+  projectReservation ProjectReservation?
   privacyInventoryIds String[]       @default([])
   inventoryId         String?
   inventory           InventoryItem? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)

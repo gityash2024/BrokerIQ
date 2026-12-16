@@ -7,6 +7,7 @@ import { LISTING_CARD_SELECT } from '../listings/listings.service';
 import { FeaturesService } from '../../core/features/features.service';
 import { SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 import { ModulesService } from '../../core/features/modules.service';
+import { publishedProjectScope } from '../projects/public-project-scope';
 
 @Injectable()
 export class PublicService {
@@ -50,7 +51,7 @@ export class PublicService {
       this.prisma.listing.count({ where: { status: 'ACTIVE', deletedAt: null, purpose: 'RENT' } }),
       this.prisma.organization.count({ where: { status: 'ACTIVE', onboarded: true } }),
       this.prisma.locality.count({ where: { isActive: true } }),
-      this.prisma.project.count({ where: { isActive: true } }),
+      this.prisma.project.count({ where: publishedProjectScope }),
     ]);
     return { listings, sale: rentalOnly ? 0 : sale, rent, brokers, localities, projects: projectsOn ? projects : 0 };
   }
@@ -129,7 +130,7 @@ export class PublicService {
           data = !projectsOn
             ? []
             : await this.prisma.project.findMany({
-                where: { isActive: true },
+                where: publishedProjectScope,
                 orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
                 take: cfg.limit ?? 6,
                 include: { builder: { select: { name: true, slug: true } }, locality: { select: { name: true, slug: true } } },
@@ -192,7 +193,7 @@ export class PublicService {
     const [projects, brokers, rentAgg, bhkMix] = await Promise.all([
       !projectsOn
         ? Promise.resolve([])
-        : this.prisma.project.findMany({ where: { localityId: loc.id, isActive: true }, take: 12, include: { builder: { select: { name: true } } } }),
+        : this.prisma.project.findMany({ where: { localityId: loc.id, ...publishedProjectScope }, take: 12, include: { builder: { select: { name: true } } } }),
       this.prisma.organization.findMany({
         where: {
           status: 'ACTIVE',
@@ -254,7 +255,7 @@ export class PublicService {
       !projectsOn
         ? Promise.resolve([])
         : this.prisma.project.findMany({
-            where: { isActive: true, OR: [{ name: { contains: s, mode: 'insensitive' } }, { builder: { name: { contains: s, mode: 'insensitive' } } }] },
+            where: { ...publishedProjectScope, OR: [{ name: { contains: s, mode: 'insensitive' } }, { builder: { name: { contains: s, mode: 'insensitive' } } }] },
             take: 6,
             select: { id: true, name: true, slug: true, builder: { select: { name: true } }, locality: { select: { name: true } } },
           }),

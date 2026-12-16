@@ -1,16 +1,23 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { POSSESSION_LABELS, formatPriceShort, type LocalityListItem } from '@brokeriq/shared';
-import { api } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 import { AdminCrud } from '@/components/admin/crud';
 import { Badge } from '@/components/ui/misc';
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
+import { Field, Input } from '@/components/ui/field';
 
 export default function Page() {
+  const [seller, setSeller] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const locs = useQuery({ queryKey: ['localities-all'], queryFn: () => api<LocalityListItem[]>('/public/localities', { auth: false }), staleTime: 600_000 });
   const tax = useQuery({ queryKey: ['taxonomies'], queryFn: () => api<any>('/public/taxonomies', { auth: false }), staleTime: 600_000 });
   return (
-    <AdminCrud
+    <><AdminCrud
       title="Projects"
       subtitle="New launches & RERA projects — builders से sponsored placement (Featured) बेचें"
       endpoint="/admin/projects"
@@ -50,6 +57,9 @@ export default function Page() {
             </>
           ),
         },
+        { key: 'seller', label: 'Booking checkout', render: (row) => row.organizationId && (
+          <Button size="sm" variant="secondary" onClick={() => setSeller({ id: row.id, name: row.name })}>Verify seller</Button>
+        ) },
       ]}
       fields={[
         { key: 'name', label: 'Project name', required: true },
@@ -102,5 +112,27 @@ export default function Page() {
         isActive: !!f.isActive,
       })}
     />
+    {seller && <Dialog open title="Verify project seller" onOpenChange={(open) => { if (!open) setSeller(null); }}>
+      <form className="space-y-3" onSubmit={async (event) => {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        setBusy(true);
+        try {
+          await api(`/admin/projects/${seller.id}/seller`, { method: 'POST', body: { accountId: fields.get('account'), sellerName: fields.get('sellerName'), verifiedSellerAuthority: fields.has('sellerAuthority') } });
+          toast.success('Seller account verified');
+          setSeller(null);
+        } catch (error) {
+          toast.error(errorMessage(error));
+        } finally {
+          setBusy(false);
+        }
+      }}>
+        <p className="text-sm text-muted">{seller.name}. Confirm the account belongs to the authorized seller or promoter for this project.</p>
+        <Field label="Seller or promoter name"><Input name="sellerName" required /></Field>
+        <Field label="Stripe connected account ID"><Input name="account" placeholder="acct_…" required /></Field>
+        <label className="flex items-start gap-2 text-sm"><input name="sellerAuthority" className="mt-1" type="checkbox" required /> I verified this seller’s authority for this project.</label>
+        <Button type="submit" loading={busy}>Verify and save</Button>
+      </form>
+    </Dialog>}</>
   );
 }

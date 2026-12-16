@@ -44,6 +44,7 @@ import { WaBotModule } from './modules/wabot/wabot.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { GrowthModule } from './modules/growth/growth.module';
 import { RentalsModule } from './modules/rentals/rentals.module';
+import { ProjectsModule } from './modules/projects/projects.module';
 import { ReferralsModule } from './modules/referrals/referrals.module';
 import { DirectoryModule } from './modules/directory/directory.module';
 import { ImportsModule } from './modules/imports/imports.module';
@@ -94,6 +95,7 @@ import { isInternalCall } from './common/internal';
     CampaignsModule,
     GrowthModule,
     RentalsModule,
+    ProjectsModule,
     ReferralsModule,
     InventoryModule,
     ImportsModule,

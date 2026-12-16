@@ -116,6 +116,7 @@ export function brokerWorkspaceGroups(policies: ModulePolicies | undefined, role
       label: 'Deals & invoices',
       links: [
         { label: 'Deals', href: '/broker/deals', nativeHref: '/deals', module: 'deals', adminOnly: true },
+        { label: 'New Projects', href: '/broker/projects', nativeHref: '/broker-projects', module: 'sale_listings', adminOnly: true },
         { label: 'Invoices', href: '/broker/invoices', nativeHref: '/invoices', module: 'deals', adminOnly: true },
       ],
     },
@@ -206,6 +207,7 @@ const brokerCatalogLinks: readonly WorkspaceLink[] = [
   { label: 'Social publishing', href: '/broker/social', nativeHref: '/social', module: 'social_autopost' },
   { label: 'WhatsApp search listings', href: '/broker/whatsapp-search', nativeHref: '/whatsapp-search', module: 'whatsapp_bot', adminOnly: true },
   { label: 'Deals', href: '/broker/deals', nativeHref: '/deals', module: 'deals', adminOnly: true },
+  { label: 'New Projects', href: '/broker/projects', nativeHref: '/broker-projects', module: 'sale_listings', adminOnly: true },
   { label: 'Plan & billing', href: '/broker/billing', nativeHref: '/billing', module: 'billing', adminOnly: true },
 ];
 

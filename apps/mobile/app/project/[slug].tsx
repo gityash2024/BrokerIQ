@@ -1,13 +1,14 @@
 import { goBack } from '@/lib/navigation';
-import { useState } from 'react';
-import { Dimensions, FlatList, Linking, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Dimensions, FlatList, Linking, Switch, View } from 'react-native';
+import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BadgeCheck, Building2, ChevronLeft, FileDown, MapPin, Sparkles } from 'lucide-react-native';
-import { POSSESSION_LABELS, formatPriceShort } from '@brokeriq/shared';
+import { POSSESSION_LABELS, formatINR, formatPriceShort, projectReservationLabels, type SaleProjectUnit } from '@brokeriq/shared';
 import { api, img, post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
@@ -37,9 +38,17 @@ function Project() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const q = useQuery({ queryKey: ['project', slug], queryFn: () => api<any>(`/public/projects/${slug}`, { auth: false }) });
+  const units = useQuery({
+    queryKey: ['public-sale-units', slug], enabled: !!q.data?.organizationId,
+    queryFn: () => api<SaleProjectUnit[]>(`/public/projects/${slug}/units`, { auth: false }),
+  });
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: user?.name ?? '', phone: user?.phone ?? '' });
   const [busy, setBusy] = useState(false);
+  const [wantsVisit, setWantsVisit] = useState(false);
+  const [reserve, setReserve] = useState<SaleProjectUnit | null>(null);
+  const [phone, setPhone] = useState('');
+  const keys = useRef<Record<string, string>>({});
   if (q.isLoading) return <Loader />;
   if (q.isError)
     return (
@@ -52,7 +61,7 @@ function Project() {
   const enquire = async () => {
     setBusy(true);
     try {
-      await post('/enquiries', { projectId: p.id, name: f.name, phone: f.phone, message: `${p.name} — price list / brochure चाहिए`, source: 'APP' });
+      await post('/enquiries', { projectId: p.id, name: f.name, phone: f.phone, message: `${p.name} — price list / brochure चाहिए`, wantsVisit, source: 'APP' });
       toast.success('धन्यवाद! जल्द ही call आएगा');
       setOpen(false);
       if (p.brochureUrl) Linking.openURL(p.brochureUrl);
@@ -61,6 +70,18 @@ function Project() {
     } finally {
       setBusy(false);
     }
+  };
+  const request = async () => {
+    if (!reserve) return;
+    setBusy(true);
+    try {
+      const requestKey = keys.current[reserve.id] ?? (keys.current[reserve.id] = randomUUID());
+      await post('/me/project-reservations', { unitId: reserve.id, phone, requestKey });
+      setReserve(null);
+      toast.success('Reservation requested');
+      router.push('/project-reservations');
+    } catch (error) { showError(error); }
+    finally { setBusy(false); }
   };
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -136,6 +157,20 @@ function Project() {
                   {p.description}
                 </Txt>
               )}
+              {units.isError && <ErrorView error={units.error} onRetry={() => units.refetch()} />}
+              {!!units.data?.length && <SectionTitle title="Project units" />}
+              {units.data?.map((item) => <Card key={item.id} style={{ padding: 12, gap: 6 }}>
+                <Row wrap><Txt v="bodyStrong" style={{ flex: 1 }}>{item.tower} · {item.label}</Txt>
+                  <Badge color={c.brand} label={item.availability === 'AVAILABLE' ? 'Available' : projectReservationLabels[item.availability as 'HELD' | 'BOOKED' | 'SOLD']} /></Row>
+                <Txt v="caption" color="muted">{[item.configuration, item.floor && `Floor ${item.floor}`, item.areaSqFt && `${item.areaSqFt} sq ft`].filter(Boolean).join(' · ')}</Txt>
+                <Txt v="bodyStrong">{formatINR(item.pricePaise / 100)}</Txt>
+                <Txt v="small" color="muted">Booking amount {formatINR(item.bookingPaise / 100)}</Txt>
+                {item.availability === 'AVAILABLE' && (!user || user.role === 'USER') && <Button size="sm"
+                  title={user ? 'Request reservation' : 'Sign in to request'} onPress={() => {
+                    if (!user) return router.push('/login');
+                    setPhone(user.phone ?? ''); setReserve(item);
+                  }} />}
+              </Card>)}
               {!!p.listings?.length && <SectionTitle title="Available units (resale / rent)" />}
             </View>
           </>
@@ -169,8 +204,16 @@ function Project() {
       <Sheet open={open} onClose={() => setOpen(false)} title={p.name}>
         <Input label="नाम" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
         <Input label="Mobile" value={f.phone} onChangeText={(v) => setF({ ...f, phone: v })} keyboardType="phone-pad" />
+        <Row gap={8}><Switch value={wantsVisit} onValueChange={setWantsVisit} accessibilityLabel="Request a site visit" /><Txt>Request a site visit</Txt></Row>
         <Button title="भेजें" loading={busy} disabled={f.name.length < 2 || f.phone.length < 10} onPress={enquire} />
       </Sheet>
+      {reserve && <Sheet open onClose={() => setReserve(null)} title="Request reservation">
+        <View style={{ gap: 10 }}>
+          <Txt v="small" color="muted">{reserve.tower} · {reserve.label}. The broker reviews requests before a unit is held.</Txt>
+          <Input label="Contact number" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
+          <Button title="Send request" loading={busy} disabled={phone.replace(/\D/g, '').length < 10} onPress={() => void request()} />
+        </View>
+      </Sheet>}
     </View>
   );
 }

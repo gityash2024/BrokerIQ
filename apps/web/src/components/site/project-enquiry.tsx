@@ -14,12 +14,13 @@ export function ProjectEnquiry({ projectId, name, brochureUrl }: { projectId: st
     if (user) setF((x) => ({ ...x, name: x.name || user.name || '', phone: x.phone || user.phone || '' }));
   }, [user]);
   const [done, setDone] = useState(false);
+  const [wantsVisit, setWantsVisit] = useState(false);
   const [loading, setLoading] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await api('/enquiries', { method: 'POST', body: { projectId, ...f, source: 'WEBSITE' } });
+      await api('/enquiries', { method: 'POST', body: { projectId, ...f, wantsVisit, source: 'WEBSITE' } });
       setDone(true);
       if (brochureUrl) window.open(brochureUrl, '_blank');
     } catch (err) {
@@ -46,6 +47,7 @@ export function ProjectEnquiry({ projectId, name, brochureUrl }: { projectId: st
           <Input required placeholder="आपका नाम" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <Input required inputMode="tel" placeholder="Mobile number" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
           <Textarea rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={wantsVisit} onChange={(e) => setWantsVisit(e.target.checked)} /> Request a site visit</label>
           <Button type="submit" variant="accent" className="w-full" loading={loading}>
             {brochureUrl ? 'Download brochure' : 'Request callback'}
           </Button>

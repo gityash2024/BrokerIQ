@@ -459,6 +459,24 @@ export class TasksController {
         throw new ConflictException('Deal changed; refresh before saving so newer collections are preserved');
       if (closeReference && current.leadId !== closeReference.leadId) throw new ConflictException('Deal changed; refresh before closing');
       const closing = body.status === 'CLOSED' && current.status !== 'CLOSED';
+      const projectBooking = await tx.projectReservation.findUnique({
+        where: { dealId: id }, select: { id: true, unitId: true },
+      });
+      if (projectBooking) {
+        if (user.role !== 'BROKER_ADMIN' || user.delegatedActor || user.rolePermissions)
+          throw new ForbiddenException('Full Broker Admin access is required for a project sale.');
+        if (body.listingId || body.inventoryId || (body.status === 'OPEN' && current.status === 'CLOSED'))
+          throw new ConflictException('Keep the sale deal linked to its original project unit.');
+        if (closing) {
+          const scope = 'project-unit:' + projectBooking.unitId;
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${scope}, 0))`;
+          const updated = await tx.projectReservation.updateMany({
+            where: { id: projectBooking.id, status: 'BOOKED', bookingPayments: { some: { status: 'PAID' } } },
+            data: { status: 'SOLD' },
+          });
+          if (!updated.count) throw new ConflictException('Resolve the booking payment before confirming this sale.');
+        }
+      }
       if (body.listingId != null) {
         const [listing] = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM "Listing" WHERE id=${body.listingId} AND "organizationId"=${organizationId} AND "deletedAt" IS NULL ${closing ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`}`;
@@ -601,6 +619,8 @@ export class TasksController {
       const { _count, ...current } = deal;
       if (deal.status === 'CANCELLED') return current;
       if (expectedUpdatedAt && deal.updatedAt.toISOString() !== expectedUpdatedAt) throw new ConflictException('Deal changed; refresh before cancelling');
+      if (await tx.projectReservation.count({ where: { dealId: id } }))
+        throw new ConflictException('Resolve the project booking and its payment before cancelling this deal.');
       const closedHistory =
         !!deal.closedAt ||
         (await tx.auditLog.count({

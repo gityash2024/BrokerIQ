@@ -7,6 +7,7 @@ import { MailService } from '../../core/mail/mail.service';
 import type { RequestUser } from '../../common/decorators';
 import { env } from '../../config/env';
 import { AccessService } from '../../core/access/access.service';
+import { publishedProjectScope } from '../projects/public-project-scope';
 
 @Injectable()
 export class EnquiriesService {
@@ -22,7 +23,7 @@ export class EnquiriesService {
    * Website/app enquiry. Routing:
    *  - broker listing / broker microsite → Lead in that broker's CRM (automation runs)
    *  - owner listing → owner's enquiry inbox + notification
-   *  - project → super admins
+   *  - firm project → that firm's CRM, platform project → super admins
    */
   async create(input: EnquiryInput, user?: RequestUser) {
     const fromMicrositeQr = input.source === 'MICROSITE_QR';
@@ -35,6 +36,7 @@ export class EnquiriesService {
     if (!phone) throw new BadRequestException('Valid mobile number डालें');
     let orgId = input.organizationId ?? null;
     let ownerUserId: string | null = null;
+    let project: { name: string; organizationId: string | null } | null = null;
     let listing = null as null | { id: string; title: string; slug: string; organizationId: string | null; postedById: string; postedByType: string };
     if (input.listingId) {
       listing = await this.prisma.listing.findFirst({
@@ -44,10 +46,17 @@ export class EnquiriesService {
       if (!listing) throw new NotFoundException('Property अब उपलब्ध नहीं है');
       orgId = listing.organizationId;
       if (!orgId) ownerUserId = listing.postedById;
+    } else if (input.projectId) {
+      project = await this.prisma.project.findFirst({
+        where: { id: input.projectId, ...publishedProjectScope },
+        select: { name: true, organizationId: true },
+      });
+      if (!project) throw new NotFoundException('Project अब उपलब्ध नहीं है');
+      orgId = project.organizationId;
     } else if (orgId) {
       const org = await this.prisma.organization.findFirst({ where: { id: orgId, status: 'ACTIVE' } });
       if (!org) throw new NotFoundException('Broker नहीं मिला');
-    } else if (!input.projectId) {
+    } else {
       throw new BadRequestException('listingId, organizationId या projectId ज़रूरी है');
     }
     if (user && ownerUserId === user.id) throw new ForbiddenException('अपनी ही property पर enquiry नहीं कर सकते');
@@ -55,7 +64,7 @@ export class EnquiriesService {
     const enquiry = await this.prisma.enquiry.create({
       data: {
         listingId: listing?.id,
-        projectId: input.projectId,
+        projectId: project ? input.projectId : undefined,
         organizationId: orgId,
         ownerUserId,
         userId: user?.id,
@@ -84,7 +93,7 @@ export class EnquiriesService {
             ? 'Microsite QR contact form'
             : input.source === 'MICROSITE'
               ? 'Microsite contact form'
-              : 'Website enquiry',
+                : (project?.name ?? 'Website enquiry'),
         listingId: listing?.id,
         message:
           [

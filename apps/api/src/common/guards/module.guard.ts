@@ -257,6 +257,7 @@ export class ModuleGuard implements CanActivate {
         (key === 'fair_rent' && req.method === 'GET' && path === '/public/fair-rent') ||
         (key === 'compare_shortlist' && req.method === 'GET' && (path === '/public/compare' || /^\/public\/shortlist\/[\w-]+$/.test(path))) ||
         (key === 'web_push' && req.method === 'GET' && path === '/public/webpush-key') ||
+        (key === 'sale_listings' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/projects(?:\/[^/]+(?:\/units)?)?$/.test(path)) ||
         (key === 'video_visits' && req.method === 'GET' && /^\/public\/video-visits\/[\w~.-]+$/.test(path)) ||
         (key === 'visiting_card' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/card\/[^/]+(?:\/(?:vcf|qr))?$/.test(path)) ||
         (key === 'rent_agreement' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/agreements\/[^/]+\/pdf$/.test(path)) ||

@@ -250,6 +250,10 @@ export default function Profile() {
                 onPress={() => router.push(user ? '/my-visits' : '/login')}
               />
             )}
+            {config.flags.sale_listings && moduleAllowed(config.modules, 'sale_listings', 'USER') && <>
+              <Item icon={<Building2 size={20} color={c.brand} />} label="New Projects" onPress={() => router.push('/sale-projects')} />
+              {!!user && <Item icon={<CalendarCheck size={20} color={c.info} />} label="Project reservations" onPress={() => router.push('/project-reservations')} />}
+            </>}
             {moduleAllowed(config.modules, 'rent_tracker', user?.role ?? 'USER') && (
               <Item
                 icon={<IndianRupee size={20} color={c.success} />}

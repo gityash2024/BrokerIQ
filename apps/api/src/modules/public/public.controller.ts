@@ -23,6 +23,7 @@ import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { env } from '../../config/env';
 import { SHAREABLE_LISTING } from '../listings/public-listing-scope';
+import { publishedProjectScope } from '../projects/public-project-scope';
 
 const contactSchema = z.object({
   name: z.string().min(2).max(80),
@@ -108,7 +109,7 @@ export class PublicController {
   projects(@Query() q: { locality?: string; q?: string; featured?: string; possession?: string }) {
     return this.prisma.project.findMany({
       where: {
-        isActive: true,
+        ...publishedProjectScope,
         ...(q.locality ? { locality: { slug: q.locality } } : {}),
         ...(q.featured === 'true' ? { isFeatured: true } : {}),
         ...(q.possession ? { possession: q.possession as any } : {}),
@@ -128,7 +129,7 @@ export class PublicController {
   @Get('projects/:slug')
   async project(@Param('slug') slug: string) {
     const p = await this.prisma.project.findFirst({
-      where: { slug, isActive: true },
+      where: { slug, ...publishedProjectScope },
       include: {
         builder: true,
         locality: true,
@@ -297,7 +298,7 @@ export class PublicController {
         orderBy: { updatedAt: 'desc' },
       }),
       this.prisma.locality.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
-      this.prisma.project.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+      this.prisma.project.findMany({ where: publishedProjectScope, select: { slug: true, updatedAt: true } }),
       this.prisma.organization.findMany({ where: { status: 'ACTIVE', onboarded: true }, select: { slug: true, updatedAt: true } }),
       this.prisma.blogPost.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     ]);

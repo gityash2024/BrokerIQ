@@ -542,6 +542,35 @@ export const projectSchema = z.object({
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),
 });
+export const saleProjectSchema = projectSchema.omit({
+  isActive: true, isFeatured: true, configurations: true, totalUnits: true, landArea: true, latitude: true, longitude: true,
+}).extend({
+  name: z.string().trim().min(2).max(140),
+  builderName: z.string().trim().min(2).max(120),
+  localityId: z.string().min(1).max(100),
+  reraNumber: z.string().trim().min(3).max(60).optional().nullable(),
+  possessionDate: z.string().date().optional().nullable(),
+  photos: z.array(z.string().url().startsWith('https://')).max(30).default([]),
+  brochureUrl: z.string().url().startsWith('https://').optional().nullable().or(z.literal('')),
+  minPrice: z.number().positive().optional().nullable(),
+  maxPrice: z.number().positive().optional().nullable(),
+});
+export const saleProjectTowerSchema = z.object({ name: z.string().trim().min(1).max(60) }).strict();
+export const saleProjectUnitSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  configuration: z.string().trim().min(1).max(80),
+  floor: z.string().trim().max(30).optional().nullable(),
+  areaSqFt: z.number().positive().max(1_000_000).optional().nullable(),
+  pricePaise: z.number().int().positive().max(1_000_000_000_000),
+  bookingPaise: z.number().int().positive().max(100_000_000),
+  isListed: z.boolean().default(false),
+}).strict().refine((unit) => unit.bookingPaise * 10 <= unit.pricePaise, { path: ['bookingPaise'], message: 'Booking can be up to 10% of the unit price.' });
+export const projectReservationRequestSchema = z.object({
+  unitId: z.string().min(1).max(100),
+  requestKey: z.string().uuid(),
+  phone: phoneSchema.optional(),
+}).strict();
+export const projectReservationHoldSchema = z.object({ hours: z.number().int().min(1).max(168).default(48) }).strict();
 export const planSchema = z.object({
   code: z.string().regex(/^[A-Z0-9_]+$/),
   name: z.string().min(2).max(60),

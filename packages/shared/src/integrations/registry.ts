@@ -403,6 +403,28 @@ export const INTEGRATIONS: IntegrationDef[] = [
   },
   // ---------------------------------------------------------------- Payments
   {
+    key: 'stripe_project_bookings',
+    name: 'Stripe Connect · project bookings',
+    category: 'payments',
+    scope: 'platform',
+    description: 'Booking payments go directly to the project seller’s verified Stripe Connected Account.',
+    freeTier: 'Stripe offers test mode. Live availability depends on account approval and processing fees.',
+    docsUrl: 'https://docs.stripe.com/connect/direct-charges',
+    steps: [
+      'Stripe Connect में approved seller account जोड़ें। Sandbox में test account इस्तेमाल करें।',
+      'Connected-account webhook events checkout.session.completed और checkout.session.expired को API के /webhooks/project-booking-stripe path पर भेजें।',
+      'Mode, secret और webhook signing secret save करें। Super Admin project के लिए verified seller account चुने।',
+    ],
+    fields: [
+      { key: 'mode', label: 'Stripe mode', type: 'select', required: true, default: 'sandbox', options: [{ label: 'Sandbox', value: 'sandbox' }, { label: 'Live', value: 'live' }] },
+      { key: 'secretKey', label: 'Connect platform secret', type: 'password', required: true, secret: true },
+      { key: 'webhookSecret', label: 'Connect webhook signing secret', type: 'password', required: true, secret: true },
+      { key: 'sandboxBuyerEmail', label: 'BrokerIQ sandbox buyer email', type: 'email' },
+    ],
+    usedFor: ['New project booking checkout and seller reconciliation'],
+    testable: false,
+  },
+  {
     key: 'stripe_test',
     name: 'Stripe (test mode)',
     category: 'payments',

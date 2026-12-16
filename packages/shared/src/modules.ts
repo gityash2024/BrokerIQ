@@ -77,6 +77,7 @@ const featurePaths: Record<string, [string[], string[]]> = {
   compare_shortlist: [['/compare', '/shortlist'], ['/public/compare', '/public/shortlist', '/me/shortlist']],
   web_push: [[], ['/public/webpush-key']],
   referrals: [['/invite', '/account/invite'], ['/me/referral']],
+  sale_listings: [['/projects', '/broker/projects'], ['/public/projects', '/broker/projects', '/me/project-reservations']],
 };
 
 /** One registry drives web/native navigation, HTTP authorization and worker execution. */
@@ -311,6 +312,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'video_visits',
             'web_push',
             'referrals',
+            'sale_listings',
             'rent_agreement',
             'rent_tracker',
             'agreement_esign',
@@ -334,6 +336,7 @@ export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'we
         string
       >
     )[clean.split('/')[3]];
+  if (surface === 'web' && clean === '/user/account/project-reservations') return 'sale_listings';
   if (surface === 'web' && clean === '/broker') return 'today';
   if (surface === 'web' && (clean === '/broker/kyc' || prefixMatches(clean, '/broker/kyc') || clean === '/agent-kyc' || clean === '/kyc')) return 'kyc';
   if (surface === 'api' && (clean === '/broker/firm-kyc' || prefixMatches(clean, '/broker/firm-kyc'))) return 'kyc';
