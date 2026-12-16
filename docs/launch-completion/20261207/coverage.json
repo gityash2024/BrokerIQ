@@ -634,11 +634,11 @@
       "routes": ["/comparisons"],
       "api": ["/broker/comparisons", "/public/comparisons"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
-      "webRender": "PENDING",
-      "mobileRender": "PENDING",
-      "actionEvidence": [],
-      "regressionEvidence": [],
+      "implementation": "SCOPED_COMPARISON_HISTORY_EXPIRY_AND_REVOCATION_IMPLEMENTED_API_REGRESSION_PASSED",
+      "webRender": "PENDING_COMBINED_CANDIDATE",
+      "mobileRender": "PENDING_COMBINED_CANDIDATE",
+      "actionEvidence": ["modules/comparison-pdf.md"],
+      "regressionEvidence": ["modules/comparison-pdf.md"],
       "releaseReady": false
     },
     {

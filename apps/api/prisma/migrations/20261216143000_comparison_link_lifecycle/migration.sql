@@ -1,0 +1,2 @@
+ALTER TABLE "Comparison" ADD COLUMN "expiresAt" TIMESTAMP(3),
+ADD COLUMN "revokedAt" TIMESTAMP(3);

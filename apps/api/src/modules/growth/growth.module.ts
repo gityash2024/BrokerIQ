@@ -6,6 +6,7 @@ import { SocialPublishingService } from './social-publishing.service';
 import { SocialActorService } from './social-actor.service';
 import { SocialSourceService } from './social-source.service';
 import { MetricoolProviderService } from './metricool-provider.service';
+import { LeadsModule } from '../leads/leads.module';
 import { OwnersModule } from '../owners/owners.module';
 import { Module } from '@nestjs/common';
 import { ListingsModule } from '../listings/listings.module';
@@ -19,7 +20,7 @@ import { OwnerReportService } from './owner-report.service';
 
 /** Broker growth tools (v4): visiting card, photo branding settings, social auto-post, comparison PDF, reports, owner reports. */
 @Module({
-  imports: [ListingsModule, MediaModule, OwnersModule],
+  imports: [ListingsModule, MediaModule, OwnersModule, LeadsModule],
   controllers: [SocialConnectionController, SocialPublishingController, GrowthController, CardController, BrokerCardController],
   providers: [
     SocialProviderService,

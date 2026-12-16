@@ -1,5 +1,5 @@
 import { NativeBackdrop } from '@/components/native-backdrop';
-import { formatUiDateTime } from '@brokeriq/shared';
+import { formatUiDateTime, type ComparisonRecord } from '@brokeriq/shared';
 import { leadDialUrl } from '@brokeriq/shared';
 import { NativeConnectLeadActivity } from '@/launch/connect-profile';
 import { useFlag, useConfig } from '@/lib/config';
@@ -994,18 +994,29 @@ function Matches({ lead, onShared }: { lead: any; onShared: () => void }) {
       .catch(showError);
   const compareOn = useFlag('comparison_pdf');
   const [picked, setPicked] = useState<string[] | null>(null);
+  const [expiresInDays, setExpiresInDays] = useState(7);
+  const [showComparisons, setShowComparisons] = useState(false);
+  const historyKey = ['lead-comparisons', lead.id];
+  const history = useQuery({
+    queryKey: historyKey,
+    queryFn: () => api<ComparisonRecord[]>('/broker/comparisons?leadId=' + encodeURIComponent(lead.id)),
+    enabled: compareOn && showComparisons,
+  });
+  const revoke = useApiMutation((id: string) => del('/broker/comparisons/' + id), { success: 'Link revoked', invalidate: [historyKey] });
   const pick = (id: string) =>
     setPicked((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length >= 5 ? (toast.error('ज़्यादा से ज़्यादा 5 properties'), p) : [...p, id]));
-  const compare = useApiMutation(() => post<any>('/broker/comparisons', { listingIds: picked, leadId: lead.id }), {
+  const compare = useApiMutation(() => post<ComparisonRecord>('/broker/comparisons', { listingIds: picked, leadId: lead.id, expiresInDays }), {
+    invalidate: [historyKey],
     onSuccess: (r) => {
       setPicked(null);
-      Share.share({ message: `${String(lead.name).split(' ')[0]} जी, आपके लिए properties की तुलना: ${r.pdfUrl}` });
+      setShowComparisons(true);
+      if (r.pdfUrl) void Share.share({ message: `${String(lead.name).split(' ')[0]} जी, आपके लिए properties की तुलना: ${r.pdfUrl}` }).catch(showError);
     },
   });
   return (
     <>
       {compareOn && (
-        <Row>
+        <Row wrap>
           {picked ? (
             <>
               <Button
@@ -1020,13 +1031,50 @@ function Matches({ lead, onShared }: { lead: any; onShared: () => void }) {
           ) : (
             <Button title="Comparison PDF" size="sm" variant="secondary" onPress={() => setPicked([])} />
           )}
+          <Button title="Comparison links" size="sm" variant="ghost" onPress={() => setShowComparisons(true)} />
         </Row>
       )}
       {picked && (
-        <Txt v="caption" color="muted">
-          2–5 properties पर tap करके चुनें
-        </Txt>
+        <>
+          <Txt v="caption" color="muted">
+            Choose 2–5 properties in the order to show them. Select how long the link is valid.
+          </Txt>
+          <Row wrap>
+            {[1, 7, 14, 30].map((days) => (
+              <Chip key={days} label={days + (days === 1 ? ' day' : ' days')} active={expiresInDays === days} onPress={() => setExpiresInDays(days)} />
+            ))}
+          </Row>
+        </>
       )}
+      <Sheet open={showComparisons} onClose={() => setShowComparisons(false)} title="Comparison links">
+        {history.isError ? (
+          <ErrorView error={history.error} onRetry={() => history.refetch()} />
+        ) : history.isPending ? (
+          <Loader />
+        ) : !history.data?.length ? (
+          <Txt color="muted">No comparison links yet.</Txt>
+        ) : (
+          <View style={{ gap: 8 }}>
+            {history.data.map((record) => (
+              <Card key={record.id} style={{ padding: 12, gap: 8 }}>
+                <Txt v="bodyStrong">
+                  {record.listingIds.length} properties · {formatUiDateTime(record.createdAt)}
+                </Txt>
+                {record.pdfUrl ? (
+                  <Row wrap gap={6}>
+                    <Button title="Open PDF" size="sm" variant="secondary" onPress={() => void Linking.openURL(record.pdfUrl!).catch(showError)} />
+                    <Button title="Revoke link" size="sm" variant="ghost" disabled={revoke.isPending} onPress={() => revoke.mutate(record.id)} />
+                  </Row>
+                ) : (
+                  <Txt v="caption" color="muted">
+                    {record.revokedAt ? 'Revoked' : 'Expired'}
+                  </Txt>
+                )}
+              </Card>
+            ))}
+          </View>
+        )}
+      </Sheet>
       <Segmented
         value={scope}
         onChange={setScope}
@@ -1059,6 +1107,7 @@ function Matches({ lead, onShared }: { lead: any; onShared: () => void }) {
               selected={!!picked?.includes(item.id)}
               right={
                 <View style={{ alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                  {picked?.includes(item.id) && <Badge label={'Order ' + (picked.indexOf(item.id) + 1)} color="#4F46E5" />}
                   <Badge label={`${item.matchScore}%`} color="#10B981" />
                   <IconBtn onPress={() => share(item.id)}>
                     <Share2 size={18} color="#16A34A" />

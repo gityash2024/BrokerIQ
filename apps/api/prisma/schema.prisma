@@ -2711,14 +2711,16 @@ model SocialPost {
 
 /// Side-by-side comparison of listings a broker sends to a client (public PDF via token).
 model Comparison {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   organizationId String
   leadId         String?
   createdById    String?
   listingIds     String[]
-  token          String   @unique
-  opens          Int      @default(0)
-  createdAt      DateTime @default(now())
+  token          String    @unique
+  opens          Int       @default(0)
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)

@@ -1226,6 +1226,51 @@ describe('Growth features (e2e)', () => {
     await http.get(publicPath).expect(200);
   });
 
+  it('limits comparison history to scoped leads and closes revoked, expired and withdrawn PDFs', async () => {
+    const second = await createAndApprove(broker.token, { price: 35500 });
+    const from = auth(broker.token);
+    const lead = await prisma.lead.findFirstOrThrow({ where: { organizationId: broker.orgId, deletedAt: null, assignedToId: null } });
+    const agent = await prisma.user.create({
+      data: { name: 'Comparison Agent', email: email('comparison-agent'), role: 'BROKER_AGENT', organizationId: broker.orgId },
+      include: { organization: true },
+    });
+    const agentAuth = auth((await app.get(AuthService).issue(agent)).accessToken);
+    const options = { leadId: lead.id, listingIds: [second.id, coListing.id], expiresInDays: 7 };
+    await http.post('/api/broker/comparisons').set(agentAuth).send(options).expect(404);
+    const link = await http.post('/api/broker/comparisons').set(from).send(options).expect(201);
+    const key = link.body.id;
+    expect(new Date(link.body.expiresAt).getTime()).toBeGreaterThan(Date.now() + 6 * 86_400_000);
+    const detail = await prisma.comparison.findUniqueOrThrow({ where: { id: key } });
+    expect(detail.listingIds).toEqual([second.id, coListing.id]);
+    expect((await http.get('/api/broker/comparisons').set(agentAuth).query({ leadId: lead.id }).expect(200)).body).toEqual([]);
+    const pdf = `/api/public/comparisons/${link.body.token}/pdf`;
+    expect((await http.get(pdf).expect(200)).headers['cache-control']).toContain('no-store');
+    await http
+      .delete('/api/broker/comparisons/' + key)
+      .set(agentAuth)
+      .expect(404);
+    await http
+      .delete('/api/broker/comparisons/' + key)
+      .set(auth(referred.token))
+      .expect(404);
+    await http
+      .delete('/api/broker/comparisons/' + key)
+      .set(from)
+      .expect(200);
+    await http.get(pdf).expect(404);
+
+    const expiring = await http.post('/api/broker/comparisons').set(from).send(options).expect(201);
+    await prisma.comparison.update({ where: { id: expiring.body.id }, data: { expiresAt: new Date(Date.now() - 1) } });
+    await http.get(`/api/public/comparisons/${expiring.body.token}/pdf`).expect(404);
+
+    const withdrawn = await http.post('/api/broker/comparisons').set(from).send(options).expect(201);
+    await prisma.listing.update({ where: { id: second.id }, data: { status: 'ARCHIVED' } });
+    await http.post('/api/broker/comparisons').set(from).send(options).expect(400);
+    await http.get(`/api/public/comparisons/${withdrawn.body.token}/pdf`).expect(404);
+    const timeline = await prisma.activity.findMany({ where: { leadId: lead.id, type: 'PROPERTY_SHARED', content: { contains: 'comparison PDF' } } });
+    expect(timeline.length).toBeGreaterThanOrEqual(3);
+  });
+
   it('WhatsApp bot: rental search, successive pages, shortlist, visit, handoff and stop', async () => {
     const bot = app.get(require('../src/modules/wabot/wabot.service').WaBotService);
     const phone = `+9198${String(Date.now()).slice(-8)}`;

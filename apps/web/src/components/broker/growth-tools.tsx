@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Copy, ExternalLink, FileBarChart, Facebook, Link2, MessageCircle, Share2, Sparkles, Stamp, Trash2 } from 'lucide-react';
-import { WATERMARK_POSITIONS, formatINR, type PhotoBranding } from '@brokeriq/shared';
+import { WATERMARK_POSITIONS, formatINR, type ComparisonRecord, type PhotoBranding } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useFlag } from '@/lib/config';
 import { del, post, useApiMutation } from '@/lib/hooks';
@@ -256,9 +256,21 @@ export function ComparisonDialog({
   const matches = useQuery({ queryKey: ['lead-matches', lead.id], queryFn: () => api<any[]>(`/leads/${lead.id}/matches`), enabled: open });
   const [picked, setPicked] = useState<string[]>([]);
   const [pdf, setPdf] = useState<string | null>(null);
-  const create = useApiMutation(() => post<any>('/broker/comparisons', { listingIds: picked, leadId: lead.id }), {
+  const [days, setDays] = useState('7');
+  const historyKey = ['lead-comparisons', lead.id];
+  const history = useQuery({
+    queryKey: historyKey,
+    queryFn: () => api<ComparisonRecord[]>('/broker/comparisons?leadId=' + encodeURIComponent(lead.id)),
+    enabled: open,
+  });
+  const revoke = useApiMutation((id: string) => del('/broker/comparisons/' + id), {
+    success: 'Link revoked',
+    invalidate: [historyKey],
+    onSuccess: () => setPdf(null),
+  });
+  const create = useApiMutation(() => post<ComparisonRecord>('/broker/comparisons', { listingIds: picked, leadId: lead.id, expiresInDays: Number(days) }), {
     success: 'Comparison PDF तैयार',
-    invalidate: [['lead', lead.id]],
+    invalidate: [['lead', lead.id], historyKey],
     onSuccess: (r) => setPdf(r.pdfUrl),
   });
   const toggle = (id: string) =>
@@ -267,7 +279,7 @@ export function ComparisonDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(v) => (onOpenChange(v), !v && (setPdf(null), setPicked([])))}
+      onOpenChange={(v) => (onOpenChange(v), !v && (setPdf(null), setPicked([]), setDays('7')))}
       size="lg"
       title="Comparison PDF"
       description="2–5 properties चुनें — rent, deposit, area, furnishing, floor, amenities सब एक page पर, आपकी firm के नाम के साथ।"
@@ -289,12 +301,21 @@ export function ComparisonDialog({
             </Button>
           </div>
         ) : (
-          <Button disabled={picked.length < 2} loading={create.isPending} onClick={() => create.mutate(undefined)}>
+          <Button
+            disabled={picked.length < 2 || !/^\d+$/.test(days) || Number(days) < 1 || Number(days) > 30}
+            loading={create.isPending}
+            onClick={() => create.mutate(undefined)}
+          >
             PDF बनाएँ ({picked.length})
           </Button>
         )
       }
     >
+      <div className="mb-4 max-w-xs">
+        <Field label="Link valid for (days)">
+          <Input type="number" min={1} max={30} value={days} onChange={(event) => setDays(event.target.value)} />
+        </Field>
+      </div>
       {matches.isLoading ? (
         <LoadingArtwork className="h-48" />
       ) : !items.length ? (
@@ -319,7 +340,7 @@ export function ComparisonDialog({
                   picked.includes(l.id) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line',
                 )}
               >
-                {picked.includes(l.id) ? '✓' : ''}
+                {picked.includes(l.id) ? picked.indexOf(l.id) + 1 : ''}
               </span>
               <div className="min-w-0 text-sm">
                 <p className="line-clamp-2 font-semibold" data-no-i18n>
@@ -330,6 +351,29 @@ export function ComparisonDialog({
                 </p>
               </div>
             </button>
+          ))}
+        </div>
+      )}
+      {!!history.data?.length && (
+        <div className="mt-4 space-y-2 border-t border-line pt-4">
+          <h3 className="font-semibold">Previous comparison links</h3>
+          {history.data.map((record) => (
+            <div key={record.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-2 text-sm">
+              <span className="min-w-0 flex-1">
+                {record.listingIds.length} properties · {formatUiDateTime(record.createdAt)}
+                {record.revokedAt ? ' · Revoked' : !record.pdfUrl ? ' · Expired' : ''}
+              </span>
+              {record.pdfUrl && (
+                <>
+                  <Button size="sm" variant="secondary" href={record.pdfUrl} external>
+                    Open PDF
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={revoke.isPending} onClick={() => revoke.mutate(record.id)}>
+                    Revoke link
+                  </Button>
+                </>
+              )}
+            </div>
           ))}
         </div>
       )}

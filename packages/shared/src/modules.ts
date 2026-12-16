@@ -294,6 +294,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'time_logging',
             'visit_tokens',
             'visiting_card',
+            'comparison_pdf',
           ].includes(m.key)
             ? ['BROKER_AGENT' as const]
             : []),

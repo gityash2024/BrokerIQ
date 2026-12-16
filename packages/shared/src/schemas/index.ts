@@ -691,7 +691,18 @@ export type PhotoEditOptions = z.output<typeof photoEditOptionsSchema>;
 export const comparisonSchema = z.object({
   listingIds: z.array(z.string().min(1).max(40)).min(2, 'कम से कम 2 properties चुनें').max(5, 'ज़्यादा से ज़्यादा 5 properties'),
   leadId: z.string().max(40).optional().nullable(),
+  expiresInDays: z.number().int().min(1).max(30).default(7),
 });
+
+export interface ComparisonRecord {
+  id: string;
+  listingIds: string[];
+  pdfUrl: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  opens: number;
+}
 
 // ------------------------------------------------------------------ Tenant & owner tools
 export const tenancyRentSchema = z.object({

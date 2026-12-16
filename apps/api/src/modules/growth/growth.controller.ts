@@ -142,21 +142,30 @@ export class GrowthController {
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Post('broker/comparisons')
   compare(@CurrentUser() user: RequestUser, @Body(new ZodPipe(comparisonSchema)) body: z.infer<typeof comparisonSchema>) {
-    return this.comparisons.create(user, requireOrg(user), body.listingIds, body.leadId);
+    return this.comparisons.create(user, requireOrg(user), body.listingIds, body.leadId, body.expiresInDays);
   }
 
   @Feature('comparison_pdf')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Get('broker/comparisons')
   comparisonsList(@CurrentUser() user: RequestUser, @Query('leadId') leadId?: string) {
-    return this.comparisons.list(requireOrg(user), leadId);
+    return this.comparisons.list(user, requireOrg(user), leadId);
   }
 
+  @Feature('comparison_pdf')
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Delete('broker/comparisons/:id')
+  revokeComparison(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.comparisons.revoke(user, requireOrg(user), id);
+  }
+
+  @Feature('comparison_pdf')
   @Public()
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('public/comparisons/:token/pdf')
   async comparisonPdf(@Param('token') token: string, @Res() res: Response) {
     const pdf = await this.comparisons.pdf(token);
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'inline; filename="property-comparison.pdf"');
     res.send(pdf);
