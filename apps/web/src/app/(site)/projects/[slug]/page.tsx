@@ -12,12 +12,11 @@ import { ProjectUnits } from '@/components/site/project-reservations';
 import { Map } from '@/components/site/map';
 import { Badge, Stat } from '@/components/ui/misc';
 
-export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = await sget<any>(`/public/projects/${slug}`, 300);
+  const p = await sget<any>(`/public/projects/${slug}`, 0);
   if (!p) return { title: 'Project not found' };
   return { title: `${p.name} by ${p.builder.name}, ${p.locality.name} — price, floor plans, RERA`, description: (p.description ?? '').slice(0, 160) };
 }
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   await requireSaleListings();
   const { slug } = await params;
-  const p = await sget<any>(`/public/projects/${slug}`, 300);
+  const p = await sget<any>(`/public/projects/${slug}`, 0);
   if (!p) notFound();
   const configs = (p.configurations ?? []) as { label: string; area?: number; price?: number }[];
   return (

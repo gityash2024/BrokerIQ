@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+import { API, browserAdminSession, createBrokerFixture } from './fixtures';
+
+test('Broker Admin editors publish a project and a priced unit on the actual customer site', async ({ page, request }, info) => {
+  const admin = { Authorization: 'Bearer ' + browserAdminSession().accessToken };
+  const modulePath = API + '/admin/modules/sale_listings';
+  const flagPath = API + '/admin/flags/sale_listings';
+  const previous = await (await request.get(API + '/public/config')).json();
+  const previousPolicy = previous.modules.sale_listings;
+  const previousFlag = previous.flags.sale_listings;
+  expect((await request.patch(modulePath, { headers: admin, data: { state: 'ACTIVE', roles: ['USER', 'BROKER_ADMIN', 'SUPER_ADMIN'] } })).ok()).toBe(true);
+  expect((await request.patch(flagPath, { headers: admin, data: { enabled: true } })).ok()).toBe(true);
+  try {
+    const { session } = await createBrokerFixture(request);
+    await page.addInitScript((value) => localStorage.setItem('biq.auth', JSON.stringify(value)), session);
+    await page.setViewportSize({ width: 1366, height: 960 });
+    await page.goto('/broker/projects');
+    await expect(page.getByRole('heading', { name: 'New Projects', exact: true })).toBeVisible({ timeout: 25000 });
+    const dismiss = page.getByRole('button', { name: 'Not now', exact: true });
+    if (await dismiss.isVisible()) await dismiss.click();
+    await page.getByRole('button', { name: 'New project', exact: true }).click();
+    const draft = page.getByRole('dialog', { name: 'New project', exact: true });
+    await draft.getByLabel('Project name').fill('Parkside Project Review');
+    await draft.getByLabel('Builder').fill('Browser QA Builder');
+    await draft.getByLabel('Locality').selectOption({ label: 'Sector 57' });
+    await draft.getByLabel('RERA number').fill('BROWSER-QA-REVIEW');
+    await draft.getByLabel('Choose Possession date', { exact: true }).fill('2028-06-30');
+    await draft.getByRole('button', { name: 'Create draft', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Parkside Project Review', exact: true })).toBeVisible();
+    await page.getByLabel('Tower name').fill('Tower A');
+    await page.getByRole('button', { name: 'Add tower', exact: true }).click();
+    await page.getByRole('button', { name: 'Add unit', exact: true }).click();
+    const unit = page.getByRole('dialog', { name: 'Add unit', exact: true });
+    await unit.getByLabel('Unit number').fill('A-501');
+    await unit.getByLabel('Configuration').fill('3 BHK');
+    await unit.getByLabel('Unit price in ₹').fill('18000000');
+    await unit.getByLabel('Booking amount in ₹').fill('60000');
+    await unit.getByLabel('Show on public project').check();
+    await unit.getByRole('button', { name: 'Save unit', exact: true }).click();
+    await expect(page.getByText('A-501 · 3 BHK', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Publish', exact: true }).click();
+    const link = page.getByRole('link', { name: 'View project', exact: true });
+    await expect(link).toBeVisible();
+    const href = await link.getAttribute('href');
+    if (!href) throw new Error('Published project link missing');
+    await page.screenshot({ path: info.outputPath('broker-projects-web.png'), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(href);
+    await expect(page.getByRole('heading', { name: 'Project units', exact: true })).toBeVisible();
+    await expect(page.getByText('Tower A · A-501', { exact: true })).toBeVisible();
+    await expect(page.getByText('Booking amount ₹60,000', { exact: true })).toBeVisible();
+    await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true);
+    await page.screenshot({ path: info.outputPath('public-projects-mobile-web.png'), fullPage: true });
+    await page.goto('/projects?q=Parkside');
+    await expect(page.getByRole('link', { name: /Parkside Project Review/ }).first()).toBeVisible();
+  } finally {
+    await request.patch(flagPath, { headers: admin, data: { enabled: previousFlag } });
+    await request.patch(modulePath, { headers: admin, data: previousPolicy });
+  }
+});

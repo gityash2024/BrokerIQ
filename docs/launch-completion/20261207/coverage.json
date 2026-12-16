@@ -793,7 +793,7 @@
       "api": ["/public/projects", "/broker/projects", "/me/project-reservations", "/admin/projects/:id/seller", "/webhooks/project-booking-stripe"],
       "jobs": [],
       "implementation": "FIRM_PROJECTS_ATOMIC_HOLDS_AND_CONNECT_BOOKING_LOCAL_VERIFIED",
-      "webRender": "UI_IMPLEMENTED_FINAL_CAPTURE_PENDING",
+      "webRender": "DESKTOP_AND_MOBILE_WIDTH_BROWSER_VERIFIED_APPROVAL_PENDING",
       "mobileRender": "UI_IMPLEMENTED_FINAL_CAPTURE_PENDING",
       "actionEvidence": ["modules/new-projects.md"],
       "regressionEvidence": ["modules/new-projects.md"],

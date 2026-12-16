@@ -20,7 +20,7 @@ export async function getConfig() {
 
 /** Sale / new-project pages exist only while Super Admin has "sale_listings" on (off by default). */
 export async function requireSaleListings() {
-  const cfg = await getConfig();
+  const cfg = await sget('/public/config', 0);
   if (cfg?.flags?.sale_listings !== true) redirect('/rent');
 }
 

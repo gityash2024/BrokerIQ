@@ -12,6 +12,10 @@ import {
   LayoutDashboard,
   Bell,
   Truck,
+  FileSignature,
+  Gift,
+  IndianRupee,
+  Users,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/site/require-auth';
 import { PanelShell } from '@/components/panel/shell';
@@ -42,10 +46,14 @@ const groups = [
 ];
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   const config = useConfig();
-  const projectItems = config.flags.sale_listings && moduleAllowed(config.modules, 'sale_listings', 'USER')
-    ? [{ href: '/user/account/project-reservations', label: 'Project reservations', icon: Building }]
-    : [];
-  const navigation = [{ ...groups[0]!, items: [...groups[0]!.items, ...projectItems] }, ...groups.slice(1)];
+  const tools = [
+    { module: 'sale_listings', href: '/user/account/project-reservations', label: 'Project reservations', icon: Building },
+    { module: 'rent_tracker', href: '/user/account/rent', label: 'My rent', icon: IndianRupee },
+    { module: 'rent_agreement', href: '/user/account/agreements', label: 'Rent agreements', icon: FileSignature },
+    { module: 'flatmates', href: '/user/account/flatmates', label: 'Flatmates', icon: Users },
+    { module: 'referrals', href: '/user/account/invite', label: 'Invite friends', icon: Gift },
+  ].filter(({ module }) => config.flags[module] && moduleAllowed(config.modules, module, 'USER'));
+  const navigation = [{ ...groups[0]!, items: [...groups[0]!.items, ...tools] }, ...groups.slice(1)];
   return (
     <RequireAuth roles={['USER']}>
       <PanelShell groups={navigation} title="My account" notificationsHref="/user/account/notifications">
