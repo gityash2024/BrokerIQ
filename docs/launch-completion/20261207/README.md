@@ -8,7 +8,7 @@ The 16 December user instruction supersedes the earlier module-by-module release
 
 ## Release status
 
-**Build141/v2.3.100 is deployed to the existing connected Web/API and signed Android download.** Exact source `28de0c531575298ded06dd7d4a473e62153088c3`. Legacy AI Tools and the first two13December sharing fixes are released; public desktop/mobile landing and `/updates` retain all eight module entries. See [STATUS.md](STATUS.md) and [release verification](evidence/legacy-ai-tools/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md) with [late13December client additions](CLIENT-ADDONS-20261213-NEXT.md). Whole-product, physical-device/provider and final cutover gates remain separate.
+**Build 147 / v2.3.106 is the active Web/API and signed Android release.** Its pinned revision is `f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a`. The remaining work is on the combined release branch and requires one Web and Android review set. See [current release status](STATUS.md), [Build 147 verification](evidence/other-future-workflows/verification147.json), and the [combined release review](MASTER-PLAN-FINAL-REVIEW.md).
 
 On8December the user explicitly authorized releasing all completed work now and testing it while remaining performance/device checks continue. The failed latency/soak checks remain pending; this exception does not create future module approval or whole-product acceptance. The specific unapproved Property/Sharing layouts stay in the launch checkout.
 

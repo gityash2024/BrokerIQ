@@ -122,3 +122,11 @@ On13December, the active release, Team state, retained Owners139 release summary
 14December release reconciliation: Build142 is live with nine module-history entries and134–142downloads. Full exact-pin CI, signed upgrade/certificate/sound, backup restore, public checks and21samples over the first15minutes pass. Marketplace55existing baselines and three new defect reproductions are independent next-module evidence, not a142deployment claim.
 
 14December: Marketplace143 deployed after explicit UI approval and full release gates. Overnight instruction authorizes implementation/testing/screenshots across next modules; unapproved new UI remains staged. Campaigns → Co-broking → Social publishing next.
+
+## Combined release confirmations — 16 December 2026
+
+- Token Record verification is available to Broker Admins and explicitly authorized Sub-Broker Admins and Agents.
+- A new rent agreement revision closes pending invitations. Completed versions and their evidence remain downloadable. The combined release includes licensed provider signing and requires an actual provider test. [Agreement signing](modules/agreement-otp-sign.md).
+- Private Move-in Services vendors are selected by BrokerIQ staff for a customer-specific quote. The firm WhatsApp Search Bot uses published listings individually enabled by Broker Admin. Rent receipt proof can be verified by Broker Admins and verified landlords for their own leases.
+- Broker Admins can create and publish their firm's new projects. Approved reservation holds default to 48 hours and can be adjusted. The checkout covers the booking amount and uses the verified seller account directly. Live charging remains subject to the master-plan restriction. [New Projects](modules/new-projects.md).
+- Present the full Web and Android review set after completion. The combined release needs explicit UI approval and final checks before activation. Keep the live Coming soon entry while these checks remain open. [Combined review order](MASTER-PLAN-FINAL-REVIEW.md).
