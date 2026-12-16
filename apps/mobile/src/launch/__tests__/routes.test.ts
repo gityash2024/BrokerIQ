@@ -68,3 +68,16 @@ test('native projects use the sale workflow policy and reserve sign-in for priva
   }
   expect(nativeModuleKey('/project-something-else')).toBe('legacy');
 });
+
+test.each([
+  ['/agreements/new', 'rent_agreement', false],
+  ['/my-rent', 'rent_tracker', false],
+  ['/flatmates', 'flatmates', false],
+  ['/invite', 'referrals', false],
+  ['/services', 'move_in_services', true],
+  ['/fair-rent', 'fair_rent', true],
+  ['/compare', 'compare_shortlist', true],
+])('routes customer tool %s through its own policy', (path, key, isPublic) => {
+  expect(nativeModuleKey(path)).toBe(key);
+  expect(nativeGuestPath.test(path)).toBe(isPublic);
+});

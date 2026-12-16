@@ -11,17 +11,31 @@ export function nativeHomeForRole(role?: string) {
   return ['BROKER_ADMIN', 'SUB_BROKER_ADMIN', 'BROKER_AGENT'].includes(role) ? ('/(broker)/dashboard' as const) : ('/login' as const);
 }
 
-export const nativePublicProjectPath = /^\/(sale-projects|project)(\/|$)/;
 export const nativeConsumerPath =
-  /^\/(home|search|saved|messages|profile|property|locality|broker|post-property|my-listings|my-visits|enquiries|customer-requirements|customer-overview|sale-projects|project|project-reservations|chat)(\/|$)/;
-export const nativeGuestPath = /^\/(home|search|profile|property|locality|broker|sale-projects|project)(\/|$)/;
+  /^\/(home|search|saved|messages|profile|property|locality|broker|post-property|my-listings|my-visits|enquiries|customer-requirements|customer-overview|sale-projects|project|project-reservations|agreements|my-rent|flatmates|services|fair-rent|compare|invite|chat)(\/|$)/;
+export const nativeGuestPath = /^\/(home|search|profile|property|locality|broker|sale-projects|project|services|fair-rent|compare)(\/|$)/;
+const consumerTools: Partial<Record<string, string>> = {
+  '/sale-projects': 'sale_listings',
+  '/project': 'sale_listings',
+  '/project-reservations': 'sale_listings',
+  '/agreements': 'rent_agreement',
+  '/my-rent': 'rent_tracker',
+  '/flatmates': 'flatmates',
+  '/services': 'move_in_services',
+  '/fair-rent': 'fair_rent',
+  '/compare': 'compare_shortlist',
+  '/invite': 'referrals',
+};
+
 export function nativeModuleKey(path: string) {
   if (path === '/team' || path === '/team-invite' || path.startsWith('/team-member/') || path === '/leaderboard' || path.startsWith('/agent-assignments/'))
     return 'team';
   if (path === '/performance') return 'today';
   if (path === '/time-logging') return 'time_logging';
   if (path === '/agent-kyc' || path === '/kyc') return 'kyc';
-  if (nativePublicProjectPath.test(path) || path === '/project-reservations' || path === '/broker-projects') return 'sale_listings';
+  if (path === '/broker-projects') return 'sale_listings';
+  const tool = consumerTools['/' + path.split('/')[1]];
+  if (tool) return tool;
   if (nativeConsumerPath.test(path))
     return path.startsWith('/my-visits') ? 'slot_booking' : path.startsWith('/customer-requirements') ? 'tenant_requirements' : 'consumer';
   if (path === '/area-directory') return 'inventory';
