@@ -2,9 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Building2, Car, Orbit, PlayCircle, Star, TrainFront } from 'lucide-react';
-import { OFFICE_HUBS, estimateCommute, formatINR, moveInCost } from '@brokeriq/shared';
-import { api, errorMessage } from '@/lib/api';
+import { Building2, Car, Flag, Orbit, PlayCircle, Star, TrainFront } from 'lucide-react';
+import {
+  OFFICE_HUBS,
+  estimateCommute,
+  formatINR,
+  moveInCost,
+  LOCALITY_REVIEW_DIMENSIONS as DIMS,
+  LOCALITY_REVIEW_REPORT_REASONS,
+  localityReviewForm,
+  type LocalityReviewRecord,
+  type PublicLocalityReviews,
+} from '@brokeriq/shared';
+import { api, captureAccountContext, assertAccountContext, AccountScopeChangedError, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { Dialog } from '../ui/dialog';
@@ -183,20 +193,19 @@ function CommuteCardInner({ l }: { l: any }) {
 }
 
 // ------------------------------------------------------------------ resident reviews (locality / society)
-const DIMS: [string, string][] = [
-  ['water', 'पानी'],
-  ['power', 'Power backup'],
-  ['safety', 'सुरक्षा'],
-  ['parking', 'Parking'],
-  ['connectivity', 'Connectivity'],
-  ['maintenance', 'Maintenance'],
-];
-
 function Stars({ value, onChange }: { value: number; onChange?: (v: number) => void }) {
   return (
     <span className="inline-flex gap-0.5">
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" disabled={!onChange} onClick={() => onChange?.(n)} aria-label={`${n}`}>
+        <button
+          key={n}
+          type="button"
+          disabled={!onChange}
+          onClick={() => onChange?.(n)}
+          aria-label={`Rate ${n} out of 5`}
+          aria-pressed={n === value}
+          className="inline-flex min-h-10 min-w-8 items-center justify-center"
+        >
           <Star className={cn('size-4', n <= value ? 'fill-amber-400 text-amber-400' : 'text-subtle')} />
         </button>
       ))}
@@ -212,22 +221,35 @@ export function ResidentReviews(props: { localitySlug: string; society?: string 
 function ResidentReviewsInner({ localitySlug, society, title }: { localitySlug: string; society?: string | null; title?: string }) {
   const q = useQuery({
     queryKey: ['loc-reviews', localitySlug, society ?? ''],
-    queryFn: () => api<any>(`/public/localities/${localitySlug}/reviews${society ? `?society=${encodeURIComponent(society)}` : ''}`, { auth: false }),
+    queryFn: () =>
+      api<PublicLocalityReviews>(`/public/localities/${localitySlug}/reviews${society ? `?society=${encodeURIComponent(society)}` : ''}`, { auth: false }),
   });
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [report, setReport] = useState<string | null>(null);
+  const own = useQuery({
+    queryKey: ['own-loc-review', user?.id, localitySlug, society],
+    queryFn: () => api<LocalityReviewRecord | null>(`/localities/${localitySlug}/reviews/mine${society ? `?society=${encodeURIComponent(society)}` : ''}`),
+    enabled: !!user,
+  });
   const d = q.data;
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">{title ?? (society ? `${society} — रहने वालों की राय` : 'रहने वालों की राय')}</h2>
         {user && (
-          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
-            Review लिखें
+          <Button size="sm" variant="secondary" disabled={own.isLoading} onClick={() => setOpen(true)}>
+            {own.data ? 'Edit my review' : 'Write a review'}
           </Button>
         )}
       </div>
-      {!d?.count ? (
+      {own.data?.status === 'PENDING' && <p className="mt-2 text-sm text-muted">Your review is awaiting moderation.</p>}
+      {own.data?.status === 'REJECTED' && <p className="mt-2 text-sm text-muted">Edit your review to submit it again.</p>}
+      {q.isError ? (
+        <button type="button" className="mt-3 font-semibold text-brand-600" onClick={() => void q.refetch()}>
+          Retry loading reviews
+        </button>
+      ) : !d?.count ? (
         <p className="mt-3 text-sm text-muted">अभी कोई review नहीं। यहाँ रहते हैं? पानी, power backup, सुरक्षा के बारे में बताइए।</p>
       ) : (
         <>
@@ -242,7 +264,7 @@ function ResidentReviewsInner({ localitySlug, society, title }: { localitySlug: 
             ))}
           </div>
           <div className="mt-3 space-y-3">
-            {d.items.slice(0, 6).map((r: any) => (
+            {d.items.slice(0, 6).map((r) => (
               <div key={r.id} className="card p-4 text-sm">
                 <p className="flex items-center gap-2 font-semibold">
                   <Building2 className="size-4 text-muted" /> <span data-no-i18n>{r.societyName || 'Locality'}</span> · <span data-no-i18n>{r.author}</span>
@@ -260,51 +282,71 @@ function ResidentReviewsInner({ localitySlug, society, title }: { localitySlug: 
                     <span data-no-i18n>{r.cons}</span>
                   </p>
                 )}
+                {user && own.data?.id !== r.id && (
+                  <Button size="sm" variant="ghost" onClick={() => setReport(r.id)}>
+                    <Flag className="size-4" /> Report review
+                  </Button>
+                )}
               </div>
             ))}
           </div>
         </>
       )}
-      <ReviewDialog open={open} onClose={() => setOpen(false)} localitySlug={localitySlug} society={society} />
+      {open && user && (
+        <ReviewDialog
+          key={user.id}
+          onClose={() => setOpen(false)}
+          onSaved={() => {
+            void own.refetch();
+            void q.refetch();
+          }}
+          localitySlug={localitySlug}
+          society={society}
+          review={own.data}
+        />
+      )}
+      {report && user && <ReviewReportDialog key={`${user.id}:${report}`} localitySlug={localitySlug} reviewId={report} close={() => setReport(null)} />}
     </section>
   );
 }
 
-function ReviewDialog({ open, onClose, localitySlug, society }: { open: boolean; onClose: () => void; localitySlug: string; society?: string | null }) {
-  const [f, setF] = useState<Record<string, any>>({
-    societyName: society ?? '',
-    water: 0,
-    power: 0,
-    safety: 0,
-    parking: 0,
-    connectivity: 0,
-    maintenance: 0,
-    pros: '',
-    cons: '',
-    isResident: true,
-  });
+function ReviewDialog({
+  onClose,
+  onSaved,
+  localitySlug,
+  society,
+  review,
+}: {
+  onClose: () => void;
+  onSaved: () => void;
+  localitySlug: string;
+  society?: string | null;
+  review?: LocalityReviewRecord | null;
+}) {
+  const [f, setF] = useState(() => localityReviewForm(society, review));
   const [busy, setBusy] = useState(false);
   const ready = DIMS.every(([k]) => f[k] > 0);
   const save = async () => {
+    if (!ready || busy) return;
     setBusy(true);
+    const owner = captureAccountContext();
     try {
-      await api(`/localities/${localitySlug}/reviews`, {
-        method: 'POST',
-        body: { ...f, societyName: f.societyName || undefined, pros: f.pros || undefined, cons: f.cons || undefined },
-      });
-      toast.success('धन्यवाद! Review जाँच के बाद दिखेगा।');
+      await api(`/localities/${localitySlug}/reviews`, { method: 'POST', body: f, ownerContext: owner });
+      assertAccountContext(owner);
+      toast.success('Review submitted for moderation.');
+      onSaved();
       onClose();
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (!(e instanceof AccountScopeChangedError)) toast.error(errorMessage(e));
     } finally {
       setBusy(false);
     }
   };
   return (
     <Dialog
-      open={open}
-      onOpenChange={(v) => !v && onClose()}
-      title="Review लिखें"
+      open
+      onOpenChange={(v) => !v && !busy && onClose()}
+      title={review ? 'Edit review' : 'Write a review'}
       description="सच्ची राय दूसरे tenants की मदद करती है"
       footer={
         <Button onClick={save} loading={busy} disabled={!ready}>
@@ -314,7 +356,7 @@ function ReviewDialog({ open, onClose, localitySlug, society }: { open: boolean;
     >
       <div className="space-y-3">
         <Field label="Society / building (optional)">
-          <Input value={f.societyName} onChange={(e) => setF({ ...f, societyName: e.target.value })} />
+          <Input value={f.societyName} disabled={!!review} maxLength={80} onChange={(e) => setF({ ...f, societyName: e.target.value })} />
         </Field>
         {DIMS.map(([k, label]) => (
           <div key={k} className="flex items-center justify-between gap-3 text-sm">
@@ -323,15 +365,68 @@ function ReviewDialog({ open, onClose, localitySlug, society }: { open: boolean;
           </div>
         ))}
         <Field label="अच्छी बातें">
-          <Textarea rows={2} value={f.pros} onChange={(e) => setF({ ...f, pros: e.target.value })} />
+          <Textarea rows={2} maxLength={800} value={f.pros} onChange={(e) => setF({ ...f, pros: e.target.value })} />
         </Field>
         <Field label="कमियाँ">
-          <Textarea rows={2} value={f.cons} onChange={(e) => setF({ ...f, cons: e.target.value })} />
+          <Textarea rows={2} maxLength={800} value={f.cons} onChange={(e) => setF({ ...f, cons: e.target.value })} />
         </Field>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="accent-brand-600" checked={f.isResident} onChange={(e) => setF({ ...f, isResident: e.target.checked })} /> मैं यहाँ
           रहता / रहती हूँ या रह चुका / चुकी हूँ
         </label>
+      </div>
+    </Dialog>
+  );
+}
+
+function ReviewReportDialog({ localitySlug, reviewId, close }: { localitySlug: string; reviewId: string; close: () => void }) {
+  const [reason, setReason] = useState('');
+  const [details, setDetails] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit() {
+    if (!reason || busy) return;
+    setBusy(true);
+    const owner = captureAccountContext();
+    try {
+      await api(`/localities/${localitySlug}/reviews/${reviewId}/report`, {
+        method: 'POST',
+        body: { reason, details: details.trim() || undefined },
+        ownerContext: owner,
+      });
+      assertAccountContext(owner);
+      toast.success('Review reported to moderation.');
+      close();
+    } catch (error) {
+      if (!(error instanceof AccountScopeChangedError)) toast.error(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog
+      open
+      title="Report review"
+      onOpenChange={(open) => !open && !busy && close()}
+      footer={
+        <Button loading={busy} disabled={!reason} onClick={() => void submit()}>
+          Send report
+        </Button>
+      }
+    >
+      <div className="space-y-3">
+        <Field label="Reason">
+          <Select value={reason} onChange={(event) => setReason(event.target.value)}>
+            <option value="">Select a reason</option>
+            {LOCALITY_REVIEW_REPORT_REASONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Details (optional)">
+          <Textarea rows={3} value={details} maxLength={500} onChange={(event) => setDetails(event.target.value)} />
+        </Field>
       </div>
     </Dialog>
   );

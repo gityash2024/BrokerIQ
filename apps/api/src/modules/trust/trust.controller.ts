@@ -157,6 +157,25 @@ export class TrustController {
     return this.trust.submitReview(user, slug, body);
   }
 
+  @Feature('locality_reviews')
+  @Get('localities/:slug/reviews/mine')
+  ownReview(@CurrentUser() user: RequestUser, @Param('slug') slug: string, @Query('society') society?: string) {
+    return this.trust.ownReview(user.id, slug, society);
+  }
+
+  @Throttle({ default: { limit: 8, ttl: 60 * 60_000 } })
+  @Feature('locality_reviews')
+  @Post('localities/:slug/reviews/:id/report')
+  reportReview(
+    @CurrentUser() user: RequestUser,
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ reason: z.enum(['SPAM', 'ABUSE', 'FRAUD', 'OTHER']), details: z.string().trim().max(500).optional() })))
+    body: { reason: string; details?: string },
+  ) {
+    return this.trust.reportLocalityReview(user, slug, id, body);
+  }
+
   @Public()
   @Feature('locality_reviews')
   @Get('public/localities/:slug/reviews')
@@ -166,14 +185,41 @@ export class TrustController {
 
   @Roles('SUPER_ADMIN', 'MODERATOR')
   @Get('admin/locality-reviews')
-  adminReviews(@Query('status') status?: string) {
-    return this.trust.adminReviews(status);
+  adminReviews(
+    @Query(new ZodPipe(z.object({ status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(), reported: z.enum(['true', 'false']).optional() })))
+    query: {
+      status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      reported?: 'true' | 'false';
+    },
+  ) {
+    return this.trust.adminReviews(query.status, query.reported === 'true');
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Get('admin/locality-reviews/:id/reports')
+  localityReviewReports(@Param('id') id: string) {
+    return this.trust.localityReviewReports(id);
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Post('admin/locality-reviews/:id/reports/dismiss')
+  dismissLocalityReviewReports(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ revision: z.number().int().positive() }))) body: { revision: number },
+  ) {
+    return this.trust.dismissLocalityReviewReports(user, id, body.revision);
   }
 
   @Roles('SUPER_ADMIN', 'MODERATOR')
   @Patch('admin/locality-reviews/:id')
-  moderate(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(z.object({ status: z.enum(['APPROVED', 'REJECTED']) }))) body: any) {
-    return this.trust.moderateReview(user, id, body.status);
+  moderate(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ status: z.enum(['APPROVED', 'REJECTED']), revision: z.number().int().positive().optional() })))
+    body: { status: 'APPROVED' | 'REJECTED'; revision?: number },
+  ) {
+    return this.trust.moderateReview(user, id, body.status, body.revision);
   }
 
   // ------------------------------------------------------------------ token record

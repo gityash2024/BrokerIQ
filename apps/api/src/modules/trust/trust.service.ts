@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma, TokenPayment, TokenStatus } from '@prisma/client';
+import { Prisma, type LocalityReviewStatus, type TokenPayment, type TokenStatus } from '@prisma/client';
 import { canVerifyTokenPayment, formatINR, haversineKm, normalizeIndianPhone } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
@@ -198,10 +198,17 @@ export class TrustService {
     if (!loc) throw new NotFoundException('Locality नहीं मिली');
     const societyName = body.societyName?.trim() || '';
     const data = { ...body, societyName, status: 'PENDING' as const };
-    const review = await this.prisma.localityReview.upsert({
-      where: { localityId_userId_societyName: { localityId: loc.id, userId: user.id, societyName } },
-      create: { ...data, localityId: loc.id, userId: user.id },
-      update: data,
+    const review = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.localityReview.upsert({
+        where: { localityId_userId_societyName: { localityId: loc.id, userId: user.id, societyName } },
+        create: { ...data, localityId: loc.id, userId: user.id },
+        update: { ...data, revision: { increment: 1 } },
+      });
+      await tx.contentReport.updateMany({
+        where: { type: 'LOCALITY_REVIEW', targetId: saved.id, status: 'OPEN' },
+        data: { status: 'DISMISSED', resolution: 'Review resubmitted', resolvedAt: new Date() },
+      });
+      return saved;
     });
     const admins = await this.prisma.user.findMany({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }, select: { id: true } });
     await this.notifications.notify(
@@ -209,6 +216,32 @@ export class TrustService {
       { kind: 'REVIEW_PENDING', title: `नया locality review: ${loc.name}`, body: societyName || undefined, link: '/admin/locality-reviews', push: false },
     );
     return review;
+  }
+
+  async ownReview(userId: string, localitySlug: string, society?: string) {
+    const review = await this.prisma.localityReview.findFirst({
+      where: { userId, locality: { slug: localitySlug }, ...(society != null ? { societyName: society.trim() } : {}) },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+    });
+    if (!review) return null;
+    const { userId: _userId, ...item } = review;
+    return item;
+  }
+
+  async reportLocalityReview(user: RequestUser, localitySlug: string, reviewId: string, input: { reason: string; details?: string }) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "LocalityReview" WHERE id = ${reviewId} FOR UPDATE`;
+      const review = await tx.localityReview.findFirst({
+        where: { id: reviewId, locality: { slug: localitySlug }, status: 'APPROVED' },
+        select: { userId: true },
+      });
+      if (!review) throw new NotFoundException();
+      if (review.userId === user.id) throw new BadRequestException('You can edit your own review.');
+      const where = { type: 'LOCALITY_REVIEW', targetId: reviewId, reporterId: user.id, status: 'OPEN' as const };
+      if (await tx.contentReport.findFirst({ where, select: { id: true } })) return;
+      await tx.contentReport.create({ data: { ...where, reason: input.reason, details: input.details } });
+    });
+    return { reported: true };
   }
 
   async publicReviews(localitySlug: string, society?: string) {
@@ -219,14 +252,17 @@ export class TrustService {
       status: 'APPROVED',
       ...(society ? { societyName: { equals: society, mode: 'insensitive' } } : {}),
     };
-    const [items, agg] = await Promise.all([
-      this.prisma.localityReview.findMany({ where, orderBy: { createdAt: 'desc' }, take: 30 }),
-      this.prisma.localityReview.aggregate({
-        where,
-        _avg: { water: true, power: true, safety: true, parking: true, connectivity: true, maintenance: true },
-        _count: { _all: true },
-      }),
-    ]);
+    const [items, agg] = await this.prisma.$transaction(
+      [
+        this.prisma.localityReview.findMany({ where, orderBy: { createdAt: 'desc' }, take: 30 }),
+        this.prisma.localityReview.aggregate({
+          where,
+          _avg: { water: true, power: true, safety: true, parking: true, connectivity: true, maintenance: true },
+          _count: { _all: true },
+        }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
     const users = await this.prisma.user.findMany({ where: { id: { in: items.map((i) => i.userId) } }, select: { id: true, name: true } });
     const avg = Object.fromEntries(DIMENSIONS.map((d) => [d, agg._avg[d] ? Math.round(agg._avg[d]! * 10) / 10 : null]));
     const vals = Object.values(avg).filter((v): v is number => v != null);
@@ -238,19 +274,63 @@ export class TrustService {
     };
   }
 
-  adminReviews(status = 'PENDING') {
-    return this.prisma.localityReview.findMany({
-      where: { status: status as any },
-      orderBy: { createdAt: 'desc' },
+  async adminReviews(status: LocalityReviewStatus = 'PENDING', reportedOnly = false) {
+    const reports = await this.prisma.contentReport.groupBy({
+      by: ['targetId'],
+      where: { type: 'LOCALITY_REVIEW', status: 'OPEN' },
+      _count: { _all: true },
+    });
+    const reportCounts = new Map(reports.map((report) => [report.targetId, report._count._all]));
+    const reviews = await this.prisma.localityReview.findMany({
+      where: { status, ...(reportedOnly ? { id: { in: [...reportCounts.keys()] } } : {}) },
+      orderBy: { updatedAt: 'desc' },
       take: 200,
       include: { locality: { select: { name: true, slug: true } } },
     });
+    return reviews.map((review) => ({ ...review, openReportCount: reportCounts.get(review.id) ?? 0 }));
   }
 
-  async moderateReview(admin: RequestUser, id: string, status: 'APPROVED' | 'REJECTED') {
-    const r = await this.prisma.localityReview.update({ where: { id }, data: { status } });
+  async localityReviewReports(id: string) {
+    return this.prisma.contentReport.findMany({
+      where: { type: 'LOCALITY_REVIEW', targetId: id, status: 'OPEN' },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, reason: true, details: true, createdAt: true },
+      take: 100,
+    });
+  }
+
+  async moderateReview(admin: RequestUser, id: string, status: 'APPROVED' | 'REJECTED', revision?: number) {
+    const r = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "LocalityReview" WHERE id = ${id} FOR UPDATE`;
+      const current = await tx.localityReview.findUnique({ where: { id } });
+      if (!current) throw new NotFoundException();
+      if (revision != null && revision !== current.revision) throw new ConflictException('This review changed. Reopen it before moderating.');
+      const changed = await tx.localityReview.update({ where: { id }, data: { status, revision: { increment: 1 } } });
+      if (status === 'REJECTED') {
+        await tx.contentReport.updateMany({
+          where: { type: 'LOCALITY_REVIEW', targetId: id, status: 'OPEN' },
+          data: { status: 'RESOLVED', resolution: 'Review hidden', resolvedById: admin.id, resolvedAt: new Date() },
+        });
+      }
+      return changed;
+    });
     await this.audit.log(admin, `locality_review.${status.toLowerCase()}`, 'LocalityReview', id);
     return r;
+  }
+
+  async dismissLocalityReviewReports(admin: RequestUser, id: string, revision: number) {
+    const dismissed = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "LocalityReview" WHERE id = ${id} FOR UPDATE`;
+      const review = await tx.localityReview.findUnique({ where: { id }, select: { revision: true } });
+      if (!review) throw new NotFoundException();
+      if (review.revision !== revision) throw new ConflictException('This review changed. Reopen it before moderating.');
+      return tx.contentReport.updateMany({
+        where: { type: 'LOCALITY_REVIEW', targetId: id, status: 'OPEN' },
+        data: { status: 'DISMISSED', resolution: 'Review retained', resolvedById: admin.id, resolvedAt: new Date() },
+      });
+    });
+    await this.audit.log(admin, 'locality_review.reports.dismiss', 'LocalityReview', id, dismissed);
+    return { dismissed: dismissed.count };
   }
 
   // ------------------------------------------------------------------ token money (manual record, no gateway)

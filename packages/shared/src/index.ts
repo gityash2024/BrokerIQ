@@ -115,3 +115,4 @@ export * from './cobroking';
 export * from './social-publishing';
 
 export * from './visit-tokens';
+export * from './locality-reviews';

@@ -2274,6 +2274,7 @@ model LocalityReview {
   isResident   Boolean              @default(true)
   livedYears   Int?
   status       LocalityReviewStatus @default(PENDING)
+  revision     Int                  @default(1)
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @updatedAt
 
@@ -2427,10 +2428,10 @@ model ServicePartner {
   @@index([category, isActive])
 }
 
-/// User-reported content other than listings (today: in-app chats). Reviewed by SUPER_ADMIN / MODERATOR.
+/// User-reported chats and locality reviews. Reviewed by SUPER_ADMIN / MODERATOR.
 model ContentReport {
   id           String       @id @default(cuid())
-  /// CHAT
+  /// CHAT | LOCALITY_REVIEW
   type         String
   targetId     String
   reporterId   String?

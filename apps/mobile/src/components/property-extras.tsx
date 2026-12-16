@@ -5,12 +5,22 @@ import { ScrollView } from '@/components/keyboard-scroll-view';
 import { WebView } from 'react-native-webview';
 import { useQuery } from '@tanstack/react-query';
 import { Car, ShieldAlert, Star, TrainFront } from 'lucide-react-native';
-import { OFFICE_HUBS, estimateCommute, formatINR } from '@brokeriq/shared';
-import { api, post } from '@/lib/api';
+import {
+  OFFICE_HUBS,
+  estimateCommute,
+  formatINR,
+  LOCALITY_REVIEW_DIMENSIONS,
+  LOCALITY_REVIEW_REPORT_REASONS,
+  localityReviewForm,
+  type LocalityReviewRecord,
+  type PublicLocalityReviews,
+} from '@brokeriq/shared';
+import { api, post, captureAccountContext, assertAccountContext, AccountScopeChangedError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/lib/theme';
-import { Button, Card, Chip, Input, Loader, Row, SectionTitle, Segmented, Sheet, Txt } from '@/ui';
+import { Button, Card, Chip, ErrorView, Input, Loader, Row, SectionTitle, Segmented, Sheet, Txt } from '@/ui';
 import { useFlag } from '@/lib/config';
 
 /** Anti-scam reminder next to contact options. */
@@ -195,42 +205,191 @@ export function ReviewsSummary(props: { localitySlug: string; society?: string |
 
 /** Approved resident ratings for the society (or locality). */
 function ReviewsSummaryInner({ localitySlug, society }: { localitySlug: string; society?: string | null }) {
-  const q = useQuery({
+  const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [report, setReport] = useState<string | null>(null);
+  const querySuffix = society ? `?society=${encodeURIComponent(society)}` : '';
+  const reviews = useQuery({
     queryKey: ['loc-reviews', localitySlug, society ?? ''],
-    queryFn: () => api<any>(`/public/localities/${localitySlug}/reviews${society ? `?society=${encodeURIComponent(society)}` : ''}`, { auth: false }),
+    queryFn: () => api<PublicLocalityReviews>(`/public/localities/${localitySlug}/reviews${querySuffix}`, { auth: false }),
   });
-  if (!q.data?.count) return null;
-  const labels: [string, string][] = [
-    ['water', 'पानी'],
-    ['power', 'Power'],
-    ['safety', 'सुरक्षा'],
-    ['parking', 'Parking'],
-    ['connectivity', 'Connectivity'],
-    ['maintenance', 'Maintenance'],
-  ];
+  const own = useQuery({
+    queryKey: ['own-loc-review', user?.id, localitySlug, society],
+    queryFn: () => api<LocalityReviewRecord | null>(`/localities/${localitySlug}/reviews/mine${querySuffix}`),
+    enabled: !!user,
+  });
+  const data = reviews.data;
+  if (!user && !data?.count && !reviews.isError) return null;
   return (
     <>
-      <SectionTitle title="रहने वालों की राय" subtitle={`${q.data.count} reviews`} />
-      <Row wrap>
-        {labels.map(([k, label]) => (
-          <Card key={k} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
-            <Row gap={4}>
-              <Txt v="caption" color="muted">
-                {label}
-              </Txt>
-              <Star size={11} color="#F59E0B" fill="#F59E0B" />
-              <Txt v="caption">{String(q.data.avg[k] ?? '—')}</Txt>
-            </Row>
-          </Card>
-        ))}
-      </Row>
-      {q.data.items.slice(0, 2).map((r: any) => (
-        <Card key={r.id} style={{ padding: 12, marginTop: 8, gap: 2 }}>
-          {!!r.pros && <Txt v="small">{`👍 ${r.pros}`}</Txt>}
-          {!!r.cons && <Txt v="small">{`👎 ${r.cons}`}</Txt>}
-        </Card>
-      ))}
+      <SectionTitle title="Resident reviews" subtitle={data?.count ? `${data.count} reviews` : undefined} />
+      {user && (
+        <Row wrap>
+          <Button
+            title={own.data ? 'Edit my review' : 'Write a review'}
+            variant="secondary"
+            size="sm"
+            disabled={own.isLoading}
+            onPress={() => setEditing(true)}
+          />
+          {own.data?.status === 'PENDING' && <Txt v="caption">Awaiting moderation</Txt>}
+          {own.data?.status === 'REJECTED' && <Txt v="caption">Edit and submit again</Txt>}
+        </Row>
+      )}
+      {reviews.isLoading ? (
+        <Loader />
+      ) : reviews.isError ? (
+        <ErrorView error={reviews.error} onRetry={() => reviews.refetch()} />
+      ) : !data?.count ? (
+        <Txt color="muted">No approved reviews yet.</Txt>
+      ) : (
+        <>
+          <Row wrap>
+            {LOCALITY_REVIEW_DIMENSIONS.map(([key, label]) => (
+              <Card key={key} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
+                <Row gap={4}>
+                  <Txt v="caption" color="muted">
+                    {label}
+                  </Txt>
+                  <Star size={11} color="#F59E0B" fill="#F59E0B" />
+                  <Txt v="caption">{String(data.avg[key] ?? '—')}</Txt>
+                </Row>
+              </Card>
+            ))}
+          </Row>
+          {data.items.slice(0, 2).map((r) => (
+            <Card key={r.id} style={{ padding: 12, marginTop: 8, gap: 3 }}>
+              <Txt v="bodyStrong">{r.author}</Txt>
+              {!!r.pros && <Txt v="small">{`👍 ${r.pros}`}</Txt>}
+              {!!r.cons && <Txt v="small">{`👎 ${r.cons}`}</Txt>}
+              {user && r.id !== own.data?.id && (
+                <Button title="Report review" variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onPress={() => setReport(r.id)} />
+              )}
+            </Card>
+          ))}
+        </>
+      )}
+      {editing && user && (
+        <LocalityReviewSheet
+          key={user.id}
+          localitySlug={localitySlug}
+          society={society}
+          review={own.data}
+          close={() => setEditing(false)}
+          saved={() => {
+            void own.refetch();
+            void reviews.refetch();
+          }}
+        />
+      )}
+      {report && user && <LocalityReportSheet key={`${user.id}:${report}`} localitySlug={localitySlug} reviewId={report} close={() => setReport(null)} />}
     </>
+  );
+}
+
+function LocalityReviewSheet({
+  localitySlug,
+  society,
+  review,
+  close,
+  saved,
+}: {
+  localitySlug: string;
+  society?: string | null;
+  review?: LocalityReviewRecord | null;
+  close: () => void;
+  saved: () => void;
+}) {
+  const [form, setForm] = useState(() => localityReviewForm(society, review));
+  const [busy, setBusy] = useState(false);
+  const ready = LOCALITY_REVIEW_DIMENSIONS.every(([key]) => form[key] > 0);
+  async function save() {
+    if (!ready || busy) return;
+    setBusy(true);
+    const owner = captureAccountContext();
+    try {
+      await api(`/localities/${localitySlug}/reviews`, { method: 'POST', body: form, ownerContext: owner });
+      assertAccountContext(owner);
+      toast.success('Review submitted for moderation.');
+      saved();
+      close();
+    } catch (error) {
+      if (!(error instanceof AccountScopeChangedError)) showError(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Sheet open title={review ? 'Edit review' : 'Write a review'} onClose={() => !busy && close()}>
+      <View style={{ gap: 12 }}>
+        {review ? (
+          <Txt>{form.societyName || 'Locality'}</Txt>
+        ) : (
+          <Input
+            label="Society or building (optional)"
+            maxLength={80}
+            value={form.societyName}
+            onChangeText={(societyName) => setForm((current) => ({ ...current, societyName }))}
+          />
+        )}
+        {LOCALITY_REVIEW_DIMENSIONS.map(([key, label]) => (
+          <View key={key} style={{ gap: 6 }}>
+            <Txt v="bodyStrong">{label}</Txt>
+            <Row wrap gap={6}>
+              {[1, 2, 3, 4, 5].map((score) => (
+                <Chip key={score} label={String(score)} active={form[key] === score} onPress={() => setForm((current) => ({ ...current, [key]: score }))} />
+              ))}
+            </Row>
+          </View>
+        ))}
+        <Input label="What works well" multiline maxLength={800} value={form.pros} onChangeText={(pros) => setForm((current) => ({ ...current, pros }))} />
+        <Input label="What could improve" multiline maxLength={800} value={form.cons} onChangeText={(cons) => setForm((current) => ({ ...current, cons }))} />
+        <Chip
+          label="I live or have lived here"
+          active={form.isResident}
+          onPress={() => setForm((current) => ({ ...current, isResident: !current.isResident }))}
+        />
+        <Button title="Submit for moderation" disabled={!ready} loading={busy} onPress={() => void save()} />
+      </View>
+    </Sheet>
+  );
+}
+
+function LocalityReportSheet({ localitySlug, reviewId, close }: { localitySlug: string; reviewId: string; close: () => void }) {
+  const [reason, setReason] = useState('');
+  const [details, setDetails] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit() {
+    if (!reason || busy) return;
+    setBusy(true);
+    const owner = captureAccountContext();
+    try {
+      await api(`/localities/${localitySlug}/reviews/${reviewId}/report`, {
+        method: 'POST',
+        body: { reason, details: details.trim() || undefined },
+        ownerContext: owner,
+      });
+      assertAccountContext(owner);
+      toast.success('Review reported to moderation.');
+      close();
+    } catch (error) {
+      if (!(error instanceof AccountScopeChangedError)) showError(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Sheet open title="Report review" onClose={() => !busy && close()}>
+      <View style={{ gap: 12 }}>
+        <Row wrap gap={8}>
+          {LOCALITY_REVIEW_REPORT_REASONS.map((option) => (
+            <Chip key={option.value} label={option.label} active={reason === option.value} onPress={() => setReason(option.value)} />
+          ))}
+        </Row>
+        <Input label="Details (optional)" value={details} onChangeText={setDetails} maxLength={500} multiline />
+        <Button title="Send report" onPress={() => void submit()} loading={busy} disabled={!reason} />
+      </View>
+    </Sheet>
   );
 }
 

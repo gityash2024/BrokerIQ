@@ -14,6 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { BrokerCard, ProjectCard } from '@/components/cards';
 import { ListingCard } from '@/components/listing';
 import { MapView } from '@/components/map';
+import { ReviewsSummary } from '@/components/property-extras';
 import { Button, Card, Chip, ErrorView, IconBtn, Loader, Row, SectionTitle, Stat, Txt } from '@/ui';
 
 export default function Locality() {
@@ -133,6 +134,7 @@ export default function Locality() {
               ))}
             </Row>
           )}
+          <ReviewsSummary localitySlug={l.slug} />
           <MapView
             points={[
               { id: l.id, lat: l.latitude, lng: l.longitude },

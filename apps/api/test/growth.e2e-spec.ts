@@ -695,6 +695,83 @@ describe('Growth features (e2e)', () => {
     expect(pub.body.items[0].userId).toBeUndefined();
   });
 
+  it('locality reviews keep edits private, protect moderation revisions, and accept one report per reviewer', async () => {
+    const slug = 'sector-65-gurgaon';
+    const societyName = `Edited Towers ${uniq}`;
+    const url = `/api/localities/${slug}/reviews`;
+    const publicUrl = `/api/public/localities/${slug}/reviews?society=${encodeURIComponent(societyName)}`;
+    const ratings = { water: 4, power: 4, safety: 4, parking: 4, connectivity: 4, maintenance: 4 };
+    const initial = await http
+      .post(url)
+      .set(auth(tenant.token))
+      .send({ societyName, ...ratings, pros: 'Quiet' })
+      .expect(201);
+    const id = initial.body.id as string;
+    const adminUrl = `/api/admin/locality-reviews/${id}`;
+    const approved = await http.patch(adminUrl).set(auth(admin)).send({ status: 'APPROVED', revision: initial.body.revision }).expect(200);
+    await http
+      .post(url + '/' + id + '/report')
+      .set(auth(tenant.token))
+      .send({ reason: 'SPAM' })
+      .expect(400);
+    const reporter = await prisma.user.create({
+      data: { name: 'Review reporter', email: email('locality-reporter'), role: 'USER' },
+      include: { organization: true },
+    });
+    const other = (await app.get(AuthService).issue(reporter)).accessToken;
+    const report = () =>
+      http
+        .post(url + '/' + id + '/report')
+        .set(auth(other))
+        .send({ reason: 'ABUSE', details: 'Report for staff' })
+        .expect(201);
+    await Promise.all([report(), report()]);
+    await http
+      .get(adminUrl + '/reports')
+      .set(auth(other))
+      .expect(403);
+    const reports = await http
+      .get(adminUrl + '/reports')
+      .set(auth(admin))
+      .expect(200);
+    expect(reports.body).toHaveLength(1);
+    expect(reports.body[0].reporterId).toBeUndefined();
+    const own = await http
+      .get(url + '/mine')
+      .query({ society: societyName })
+      .set(auth(tenant.token))
+      .expect(200);
+    expect(own.body).toMatchObject({ id, status: 'APPROVED', pros: 'Quiet' });
+    expect(
+      (
+        await http
+          .get(url + '/mine')
+          .query({ society: societyName })
+          .set(auth(other))
+          .expect(200)
+      ).text,
+    ).toBe('');
+    const edited = await http
+      .post(url)
+      .set(auth(tenant.token))
+      .send({ societyName, ...ratings, power: 2, pros: 'Edited' })
+      .expect(201);
+    expect(edited.body).toMatchObject({ id, status: 'PENDING', pros: 'Edited' });
+    expect((await http.get(publicUrl).expect(200)).body.count).toBe(0);
+    await http.patch(adminUrl).set(auth(admin)).send({ status: 'APPROVED', revision: approved.body.revision }).expect(409);
+    const approvedEdit = await http.patch(adminUrl).set(auth(admin)).send({ status: 'APPROVED', revision: edited.body.revision }).expect(200);
+    await report();
+    await http
+      .post(adminUrl + '/reports/dismiss')
+      .set(auth(admin))
+      .send({ revision: approvedEdit.body.revision })
+      .expect(201);
+    const published = await http.get(publicUrl).expect(200);
+    expect(published.body.count).toBe(1);
+    expect(published.body.avg.power).toBe(2);
+    expect(published.body.items[0]).toMatchObject({ pros: 'Edited' });
+  });
+
   it('token record: tenant claims, broker confirms → listing on hold + lead in negotiation', async () => {
     const info = await http.get(`/api/listings/${coListing.id}/token-info`).set(auth(tenant.token)).expect(200);
     expect(info.body.org.upiId).toBe('arjun@okicici');

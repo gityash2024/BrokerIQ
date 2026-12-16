@@ -293,7 +293,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
           ].includes(m.key)
             ? ['BROKER_AGENT' as const]
             : []),
-          ...(['assistant', 'consumer', 'tenant_requirements', 'slot_booking'].includes(m.key) ? ['USER' as const] : []),
+          ...(['assistant', 'consumer', 'tenant_requirements', 'slot_booking', 'locality_reviews'].includes(m.key) ? ['USER' as const] : []),
           ...(m.key === 'assistant' ? ['MODERATOR' as const, 'SUPPORT' as const] : []),
         ] as ModulePolicy['roles'],
       },
