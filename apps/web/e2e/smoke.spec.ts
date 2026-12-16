@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { API, browserAdminSession } from './fixtures';
 
 /** Errors in the browser console (ignoring noisy third-party/network ones). */
 function watchConsole(page: Page) {
@@ -31,12 +32,23 @@ test('the old for-brokers route opens workspace sign-in', async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('ordinary Sale is discoverable while New Projects stays parked', async ({ page }) => {
-  await page.goto('/buy');
-  await expect(page).toHaveURL(/\/buy$/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.goto('/projects');
-  await expect(page).toHaveURL(/\/login$/);
+test('ordinary Sale remains available when New Projects is disabled', async ({ page, request }) => {
+  const headers = { Authorization: 'Bearer ' + browserAdminSession().accessToken };
+  const flagPath = API + '/admin/flags/sale_listings';
+  const config = await request.get(API + '/public/config');
+  expect(config.ok()).toBe(true);
+  const previous = (await config.json()).flags.sale_listings;
+  expect((await request.patch(flagPath, { headers, data: { enabled: false } })).ok()).toBe(true);
+  try {
+    await page.goto('/buy');
+    await expect(page).toHaveURL(/\/buy$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.goto('/projects');
+    await expect(page).toHaveURL(/\/user\/search$/);
+    await expect(page.getByRole('heading', { name: 'New projects in Gurgaon' })).toHaveCount(0);
+  } finally {
+    expect((await request.patch(flagPath, { headers, data: { enabled: previous } })).ok()).toBe(true);
+  }
 });
 
 test('account deletion page is public', async ({ page }) => {
