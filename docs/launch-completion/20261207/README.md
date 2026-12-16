@@ -2,6 +2,10 @@
 
 The user-approved plan in this chat on 7 December 2026 is authoritative. This directory records implementation and evidence; it does not replace or narrow that scope. Baseline: verified Build 132, commit `f2dc373f05a451474b6b899281f6b1daf280d6e4`. Worktree: `/Users/yashjangid/.codex/worktrees/launch-completion/BrokerIQ`, branch `codex/launch-completion-20261207`.
 
+## Combined review and release for the remaining work
+
+The 16 December user instruction supersedes the earlier module-by-module release sequence below for work after Build 147. Complete and verify the remaining master plan together. Present the Web and Android screenshots as one review set and deploy the combined release after explicit UI approval. [Working scope and review order](MASTER-PLAN-FINAL-REVIEW.md).
+
 ## Release status
 
 **Build141/v2.3.100 is deployed to the existing connected Web/API and signed Android download.** Exact source `28de0c531575298ded06dd7d4a473e62153088c3`. Legacy AI Tools and the first two13December sharing fixes are released; public desktop/mobile landing and `/updates` retain all eight module entries. See [STATUS.md](STATUS.md) and [release verification](evidence/legacy-ai-tools/verification.json). Next: [Marketplace extensions](modules/marketplace-extensions.md) with [late13December client additions](CLIENT-ADDONS-20261213-NEXT.md). Whole-product, physical-device/provider and final cutover gates remain separate.

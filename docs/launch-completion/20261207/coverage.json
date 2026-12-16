@@ -462,14 +462,16 @@
       "routes": ["/broker/upcoming", "/product-tools"],
       "api": [],
       "jobs": [],
-      "implementation": "WORKFLOW_OWNERSHIP_AUDITED_AND_CATALOGUE_VERIFIED",
-      "webRender": "CAPTURED_FOR_APPROVAL",
-      "mobileRender": "CAPTURED_FOR_APPROVAL",
-      "actionEvidence": ["modules/other-future-workflows.md"],
-      "regressionEvidence": ["modules/other-future-workflows.md"],
-      "releaseReady": false,
-      "uiApproved": false,
-      "releaseStatus": "AWAITING_UI_APPROVAL"
+      "implementation": "DEPLOYED_AND_VERIFIED_BUILD147",
+      "webRender": "APPROVED_QA_AND_LIVE_LANDING_VERIFIED",
+      "mobileRender": "APPROVED_QA_AND_SIGNED_UPGRADE_VERIFIED",
+      "actionEvidence": ["modules/other-future-workflows.md", "evidence/other-future-workflows/verification147.json"],
+      "regressionEvidence": ["evidence/other-future-workflows/verification147.json"],
+      "releaseReady": true,
+      "uiApproved": true,
+      "releaseStatus": "DEPLOYED_AND_VERIFIED_BUILD147",
+      "deployedCommit": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+      "verification": "evidence/other-future-workflows/verification147.json"
     },
     {
       "key": "tenant_requirements",
@@ -1466,18 +1468,17 @@
     }
   ],
   "deliveryPolicy": {
-    "updatedAt": "2026-12-07",
+    "updatedAt": "2026-12-16",
     "cycle": [
-      "complete_module",
-      "test_and_verify_applicable_module_gates",
-      "commit_push_pinned_deployment",
-      "live_smoke_verify",
-      "update_landing_web_mobile_release_information",
-      "record_evidence_then_next_module"
+      "complete_and_verify_all_remaining_master_plan_scope",
+      "review_actual_web_and_android_screenshots_together",
+      "obtain_explicit_combined_ui_approval",
+      "verify_pinned_signed_release_and_deploy_once",
+      "verify_live_apis_web_android_and_landing"
     ],
-    "independentUnfinishedModulesBlockRelease": false,
+    "independentUnfinishedModulesBlockRelease": true,
     "claimAvailabilityOnlyForVerifiedReleasedPlatforms": true
-  },
+  }
   "moduleReleases": [
     {
       "module": "Inventory Sharing",
@@ -1655,22 +1656,21 @@
     }
   },
   "activeRelease": {
-    "commit": "28de0c531575298ded06dd7d4a473e62153088c3",
-    "androidBuild": 141,
-    "version": "2.3.100",
-    "publishedAt": "2026-12-13T17:27:07.289Z",
+    "commit": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+    "androidBuild": 147,
+    "version": "2.3.106",
+    "publishedAt": "2026-12-16T04:34:25.004Z",
     "environment": "EXISTING_STAGING_DOMAINS",
     "fullProductAccepted": false,
-    "moduleHistoryRetained": ["deals", "broker_referrals", "billing", "reports", "inventory_client_addons", "owners", "team", "legacy_ai"],
+    "moduleHistoryEntries": 14,
     "finalLandingAndHistoryRender": "PUBLIC_1440_390_WEB_API_ANDROID_HISTORY_AND_CHECKSUM_VERIFIED",
     "moduleReleaseCycleComplete": true
-  },
+  }
   "nextWork": {
-    "key": "marketplace",
-    "state": "SOURCE_AUDIT_AND_CONFIRMED_CLIENT_ADDITIONS_IN_PROGRESS_NOT_DEPLOYED",
-    "reference": "modules/marketplace-extensions.md",
-    "clientReference": "CLIENT-ADDONS-20261213-NEXT.md",
-    "previousModule": "legacy_ai",
-    "previousModuleDeployedBuild": 141
+    "key": "visit_tokens",
+    "state": "COMBINED_REMAINING_MASTER_PLAN_IN_PROGRESS",
+    "reference": "MASTER-PLAN-FINAL-REVIEW.md",
+    "previousModule": "legacy",
+    "previousModuleDeployedBuild": 147
   }
 }

@@ -1,5 +1,9 @@
 # BrokerIQ completion progress
 
+**Other Future Workflows / Legacy v2.3.106 / Build 147 is live.** The release includes the searchable Product features catalogue and Legacy workflow ownership audit. The signed 146 → 147 upgrade, pinned CI, encrypted backup restore, public APK checksum and 1440/390 px landing checks passed. [Verification](evidence/other-future-workflows/verification147.json).
+
+[Remaining master-plan release scope](MASTER-PLAN-FINAL-REVIEW.md)
+
 Updated 16 December 2026. **Social Publishing v2.3.105 / Build 146 is live on Web/API and the signed Android download.** CI passed on source `e5e72e17800dcccebb6189b7bd4e8062de053993`. Signed 145 → 146 upgrade, restored backup, additive migration rehearsal, public APK checksum and desktop/mobile landing checks passed. The release history retains the previous 12 entries and adds Social Publishing. Buffer platform OAuth is configured. The user deferred connecting Facebook Page, Instagram Professional and LinkedIn, so live channel discovery and publishing remain pending. [Release verification](evidence/social-publishing/verification146.json)
 
 ## Previous release — Campaigns Build144
@@ -9,10 +13,6 @@ Released14December2026 after revised Web/Android UI approval, exact-pin CI, sign
 ## Previous release — Co-broking Build145
 
 Approved UI and confirmed offer eligibility are deployed: only current eligible partners of the client/property firms receive or accept offers, with payout between those firms. Final source CI49260842242 passes, as do95 adjacent cases,179 server cases,39 compiled HTTP checks and actual signed144→145 upgrade. All138 original tables are preserved through4 additive migrations. Public API, exact APK, Web/mobile landing and12-entry release history pass; neighboring services and existing role/account grants remain intact. [Verification](evidence/cobroking/verification145.json) · [UI approval](evidence/cobroking/ui-approval.json).
-
-## In UI review — Other Future Workflows / Legacy
-
-The ownership audit covers 814 route declarations and 47 job registrations. Product features search and filters are verified on Web and Android. [Module evidence](modules/other-future-workflows.md). UI approval and signed release verification are pending.
 
 ## Previous release — Marketplace Extensions Build143
 
@@ -119,7 +119,7 @@ Sanitized details: [invitation module](modules/broker-invitations.md), [verifica
 
 ## Current module
 
-Social Publishing Build 146 is deployed. Other Future Workflows / Legacy is in UI review.
+Other Future Workflows / Legacy Build 147 is deployed. The remaining master-plan scope is being prepared for one combined UI review and release.
 
 ## Server space maintenance
 

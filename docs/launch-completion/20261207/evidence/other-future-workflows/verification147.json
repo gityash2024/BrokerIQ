@@ -1,0 +1,116 @@
+{
+  "result": "DEPLOYED_AND_VERIFIED_BUILD147",
+  "release": {
+    "result": "EXPECTED_STAGING_RELEASE_AND_PUBLIC_APK_VERIFIED",
+    "commit": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+    "versionCode": 147,
+    "sha256": "46ede76f01c716d7c50eb8acc00b1750749d010b4a2ca485a57a1ab5c3b25a8d",
+    "bytes": 192108108,
+    "publishedAt": "2026-12-16T04:34:25.004Z",
+    "pm2CandidateVerified": true,
+    "installedDeviceAcceptance": false,
+    "fullProductSignoff": false
+  },
+  "approval": {
+    "testedCommit": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+    "userApprovedAt": "2026-12-16T03:50:52Z",
+    "platforms": ["web", "android"]
+  },
+  "ci": {
+    "conclusion": "success",
+    "headSha": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+    "status": "completed",
+    "url": "https://github.com/gityash2024/BrokerIQ/actions/runs/49712673466"
+  },
+  "signedUpgrade": {
+    "result": "SIGNED146_TO147_UPGRADE_VERIFIED",
+    "commit": "f787d9fed5c5ce0bad74b8d86fdc69df7dc8508a",
+    "fromBuild": 146,
+    "toBuild": 147,
+    "sha256": "46ede76f01c716d7c50eb8acc00b1750749d010b4a2ca485a57a1ab5c3b25a8d",
+    "bytes": 192108108,
+    "uidFirstInstallDataDirPreserved": true,
+    "appOwnedFileAndPreferencesPreserved": true,
+    "markerSha256": "bc6dae020a3803c64cfde7e6eefa01d65cdc2bb0bd345763522fdfa7b24fe7dd",
+    "testMethod": "Separate same-certificate instrumentation APK; target release APK never replaced with debug/helper variant",
+    "probeRemoved": true,
+    "noUninstallOrDataClearOfTarget": true,
+    "coldLaunchPassed": true,
+    "crashBufferEmpty": true,
+    "physicalDeviceAcceptance": false,
+    "authenticatedAccountsOrBusinessDraftsClaimedVerified": false,
+    "at": "2026-12-16T04:30:50.516124+00:00"
+  },
+  "privateCandidate": {
+    "workersDisabled": true,
+    "retainedHistory": 13,
+    "testedWithRestoredDatabase": true
+  },
+  "publicLanding": [
+    {
+      "route": "/",
+      "width": 1440,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/updates",
+      "width": 1440,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    },
+    {
+      "route": "/updates",
+      "width": 390,
+      "noOverflow": true,
+      "downloadLink": true,
+      "versionVisible": true,
+      "errors": []
+    }
+  ],
+  "schema": {
+    "result": "LEGACY147_MIGRATION_SET_MATCHES_RESTORED_BACKUP",
+    "history": 104,
+    "liveMigrationsChanged": false
+  },
+  "backup": {
+    "result": "VERIFIED_SCRATCH_RESTORE_NO_APPLICATION_STARTED",
+    "tablesVerified": 154,
+    "mediaFilesVerified": 5428,
+    "privateKycDocuments": 50,
+    "dumpSha256": "6f20312fb6871b5cd0b894eadfdb0d5ae5f55a4fc4be36ff50d1452660fb9ed4"
+  },
+  "serverCleanup": {
+    "removedPaths": 12,
+    "freedBytes": 717840384,
+    "beforeFreeBytes": 23651602432,
+    "afterFreeBytes": 24369442816,
+    "processesUnchanged": true
+  },
+  "publicObservation": {
+    "healthySamples": 8,
+    "stableProcessIdentities": true
+  },
+  "neighboringProcessesPreserved": true,
+  "existingDownloadsPreserved": 13,
+  "releaseHistoryEntries": 14,
+  "runtimePolicyPreserved": {
+    "modulesChecked": 45,
+    "flagsChecked": 38,
+    "minimumAndroidVersion": "2.3.0",
+    "emailOtpRequired": true
+  },
+  "nextReleaseApproval": "SINGLE_COMBINED_SCREENSHOT_REVIEW_FOR_REMAINING_MASTER_PLAN"
+}
