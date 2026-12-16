@@ -242,9 +242,9 @@ describe('Broker growth tools (e2e)', () => {
     expect(vcf.text).toContain('FN:Tools Broker');
     const qr = await http.get(`/api/public/card/${broker.slug}/qr`).buffer(true).parse(binary).expect(200);
     expect((qr.body as Buffer).subarray(1, 4).toString()).toBe('PNG');
-    // An id from another firm is not shown as this firm's agent.
-    const stranger = await http.get(`/api/public/card/${broker.slug}?a=${other.orgId}`).expect(200);
-    expect(stranger.body.agent).toBeNull();
+    const stranger = await prisma.user.findFirstOrThrow({ where: { organizationId: other.orgId, role: 'BROKER_ADMIN' }, select: { id: true } });
+    await http.get(`/api/public/card/${broker.slug}`).query({ a: stranger.id }).expect(404);
+    await http.get(`/api/public/card/${broker.slug}`).expect(200);
     await prisma.featureFlag.upsert({ where: { key: 'visiting_card' }, create: { key: 'visiting_card', enabled: false }, update: { enabled: false } });
     app.get(FeaturesService).invalidate();
     await http.get(`/api/public/card/${broker.slug}`).expect(403);
