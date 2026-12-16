@@ -211,10 +211,16 @@ const brokerCatalogLinks: readonly WorkspaceLink[] = [
   { label: 'Plan & billing', href: '/broker/billing', nativeHref: '/billing', module: 'billing', adminOnly: true },
 ];
 
+const nativeBrokerCatalogLinks: readonly WorkspaceLink[] = [
+  { label: 'Visiting card', href: '/visiting-card', nativeHref: '/visiting-card', module: 'visiting_card' },
+  { label: 'Photo watermark & enhance', href: '/photo-branding', nativeHref: '/photo-branding', module: 'photo_branding', adminOnly: true },
+];
+
 /** Supplement the product catalogue with existing destinations that have no generic module href. */
-export function brokerCatalogDestinations(user: Parameters<typeof workspaceLinkAccess>[0], policies: ModulePolicies | undefined) {
+export function brokerCatalogDestinations(user: Parameters<typeof workspaceLinkAccess>[0], policies: ModulePolicies | undefined, native = false) {
   if (!user || !['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'].includes(user.role)) return [];
-  return brokerCatalogLinks.filter(
+  const links = native ? [...brokerCatalogLinks, ...nativeBrokerCatalogLinks] : brokerCatalogLinks;
+  return links.filter(
     (link) =>
       (!link.adminOnly || user.role === 'BROKER_ADMIN') &&
       (link.module !== 'visit_tokens' || user.role !== 'BROKER_AGENT' || user.rolePermissions?.includes('visit_tokens:view')) &&

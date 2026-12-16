@@ -54,3 +54,18 @@ test('catalogue destinations respect module state, role and explicit firm grants
   assert.ok(!destinations({ role: 'BROKER_ADMIN' }).some((link) => ['social_autopost', 'broker_referrals'].includes(link.module)));
   assert.deepEqual(destinations({ role: 'USER' }), []);
 });
+
+test('native photo and visiting card tools appear only for an enabled role', () => {
+  const policies = defaultModulePolicies();
+  const admin = { role: 'BROKER_ADMIN' };
+  const agent = { role: 'BROKER_AGENT', rolePermissions: ['visiting_card:view', 'photo_branding:view'] };
+  const paths = (user: typeof agent | typeof admin) => brokerCatalogDestinations(user, policies, true).map((link) => link.nativeHref);
+  assert.ok(!paths(admin).includes('/photo-branding'));
+  policies.photo_branding.state = 'ACTIVE';
+  policies.visiting_card.state = 'ACTIVE';
+  assert.ok(paths(admin).includes('/photo-branding'));
+  assert.ok(paths(admin).includes('/visiting-card'));
+  assert.ok(paths(agent).includes('/visiting-card'));
+  assert.ok(!paths(agent).includes('/photo-branding'));
+  assert.ok(!brokerCatalogDestinations(admin, policies).some((link) => link.nativeHref === '/photo-branding'));
+});

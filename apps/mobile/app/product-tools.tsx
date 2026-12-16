@@ -99,7 +99,7 @@ export default function ProductTools() {
     }))
     .filter((group) => group.links.length);
   const represented = new Set(discovered.flatMap((group) => group.links.map((link) => link.href)));
-  const additional = brokerCatalogDestinations(user, modules).filter((link) => !represented.has(link.href) && link.label.toLowerCase().includes(query));
+  const additional = brokerCatalogDestinations(user, modules, true).filter((link) => !represented.has(link.href) && link.label.toLowerCase().includes(query));
   const groups =
     filter === 'roadmap' ? [] : [...discovered, ...(additional.length ? [{ key: 'additional-tools', label: 'More workspace tools', links: additional }] : [])];
   const upcoming =

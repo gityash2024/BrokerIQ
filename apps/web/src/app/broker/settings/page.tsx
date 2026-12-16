@@ -30,13 +30,15 @@ import { Chip, Field, Input, Textarea } from '@/components/ui/field';
 import { Avatar, Badge, PageLoader, Switch } from '@/components/ui/misc';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { BrandingSettings, VisitingCardPanel } from '@/components/broker/growth-tools';
-import { useFlag, useFreeMode } from '@/lib/config';
-import type { LocalityListItem, MicrositeShare } from '@brokeriq/shared';
+import { useConfig, useFlag, useFreeMode } from '@/lib/config';
+import { hasDelegatedAccess, moduleAllowed, type LocalityListItem, type MicrositeShare } from '@brokeriq/shared';
 
 const DAYS = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { modules } = useConfig();
+  const cardOn = useFlag('visiting_card');
   if (user?.role === 'BROKER_AGENT' || user?.role === 'SUB_BROKER_ADMIN')
     return (
       <>
@@ -52,6 +54,16 @@ export default function SettingsPage() {
           }
         />
         <ProfileForm />
+        {user.role === 'BROKER_AGENT' &&
+          user.organization?.slug &&
+          cardOn &&
+          moduleAllowed(modules, 'visiting_card', user.role) &&
+          hasDelegatedAccess(user, 'visiting_card', 'view') && (
+            <section aria-label="Visiting card" className="mt-6 space-y-3">
+              <h2 className="font-display text-xl font-semibold">Visiting card</h2>
+              <VisitingCardPanel slug={user.organization.slug} />
+            </section>
+          )}
       </>
     );
   return <FirmSettingsPage />;
