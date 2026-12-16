@@ -3,13 +3,25 @@ function setup() {
   const prisma = {
     whatsAppSubscriber: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn(), update: jest.fn() },
     savedSearch: { updateMany: jest.fn() },
-    conversation: { findUnique: jest.fn() },
+    conversation: { findFirst: jest.fn() },
+    $executeRaw: jest.fn(),
+    $transaction(fn: (tx: any) => Promise<unknown>) {
+      return fn(this);
+    },
     message: { count: jest.fn().mockResolvedValue(0) },
     locality: { findFirst: jest.fn().mockResolvedValue({ slug: 'sector-54', name: 'Sector 54' }) },
   };
   const listings = { search: jest.fn().mockResolvedValue({ total: 0, items: [] }) };
   const wa = { send: jest.fn().mockResolvedValue({}) };
-  const service = new WaBotService({} as any, prisma as any, {} as any, {} as any, listings as any, wa as any, { isEnabled: async () => true } as any);
+  const service = new WaBotService(
+    { enabled: async () => true } as any,
+    prisma as any,
+    {} as any,
+    {} as any,
+    listings as any,
+    wa as any,
+    { isEnabled: async () => true } as any,
+  );
   return { service, prisma, wa, listings };
 }
 it('help and unrecognised messages work without any AI model or paid provider', async () => {
@@ -26,7 +38,7 @@ it('STOP retains opt-out instead of continuing automatic outreach', async () => 
 });
 it('stays silent in an active broker conversation', async () => {
   const { service, prisma, wa } = setup();
-  prisma.conversation.findUnique.mockResolvedValue({ id: 'conversation', contactPhone: '+919999000001', messages: [{ body: 'help' }] });
+  prisma.conversation.findFirst.mockResolvedValue({ id: 'conversation', contactPhone: '+919999000001', messages: [{ body: 'help' }] });
   prisma.message.count.mockResolvedValue(1);
   expect(await service.onPlatformMessage('conversation')).toBeNull();
   expect(wa.send).not.toHaveBeenCalled();

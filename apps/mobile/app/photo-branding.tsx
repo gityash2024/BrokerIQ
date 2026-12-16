@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { useFlag } from '@/lib/config';
 import { useApiMutation } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
+import { ListingPhotoVariants } from '@/components/listing-photo-variants';
 import { Button, Card, Chip, ErrorView, Header, Input, Loader, Row, Screen, Txt } from '@/ui';
 
 const POSITION: Record<(typeof WATERMARK_POSITIONS)[number], string> = { br: 'नीचे दाएँ', bl: 'नीचे बाएँ', tr: 'ऊपर दाएँ', tl: 'ऊपर बाएँ', center: 'बीच में' };
@@ -87,6 +88,7 @@ export default function PhotoBrandingScreen() {
               </Txt>
             </Card>
           )}
+          {branding && isBrokerAdmin && <ListingPhotoVariants branding={b} />}
           <Button access={isBrokerAdmin} title="Save" full loading={save.isPending} onPress={() => save.mutate(undefined)} />
         </View>
       )}

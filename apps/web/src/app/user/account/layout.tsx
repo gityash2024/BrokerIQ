@@ -1,5 +1,18 @@
 'use client';
-import { Building, Heart, Search, Send, MessagesSquare, UserCircle, ShieldCheck, ClipboardList, CalendarCheck, LayoutDashboard, Bell } from 'lucide-react';
+import {
+  Building,
+  Heart,
+  Search,
+  Send,
+  MessagesSquare,
+  UserCircle,
+  ShieldCheck,
+  ClipboardList,
+  CalendarCheck,
+  LayoutDashboard,
+  Bell,
+  Truck,
+} from 'lucide-react';
 import { RequireAuth } from '@/components/site/require-auth';
 import { PanelShell } from '@/components/panel/shell';
 const groups = [
@@ -12,6 +25,7 @@ const groups = [
       { href: '/user/account/enquiries', label: 'Enquiries', icon: Send },
       { href: '/user/account/messages', label: 'Messages', icon: MessagesSquare },
       { href: '/user/account/visits', label: 'Site visits', icon: CalendarCheck },
+      { href: '/user/account/services', label: 'Move-in services', icon: Truck },
     ],
   },
   { title: 'Owner', items: [{ href: '/user/account/listings', label: 'My listings', icon: Building }] },

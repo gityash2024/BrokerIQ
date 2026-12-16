@@ -10,10 +10,11 @@ import { AdminControlService } from './admin-control.service';
 import { AdminModerationController } from './admin-moderation.controller';
 import { AuthModule } from '../auth/auth.module';
 import { PublicModule } from '../public/public.module';
+import { CommunityModule } from '../community/community.module';
 import { ListingsModule } from '../listings/listings.module';
 
 @Module({
-  imports: [AuthModule, PublicModule, ListingsModule],
+  imports: [AuthModule, PublicModule, ListingsModule, CommunityModule],
   controllers: [
     AdminBusinessController,
     AdminCoreController,

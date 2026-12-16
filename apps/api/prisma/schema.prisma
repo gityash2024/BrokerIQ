@@ -438,6 +438,7 @@ model User {
   agentChatEnabled                Boolean    @default(true)
   googleId                        String?    @unique
   avatarUrl                       String?
+  visitingCard                    Json?
   role                            Role       @default(USER)
   delegatedPermissions            String[]   @default([])
   status                          UserStatus @default(ACTIVE)
@@ -686,6 +687,7 @@ model Organization {
   visitSlots                 Json?
   /// Listing photo branding: { watermark: bool, text?: string, position: 'br'|'bl'|'tr'|'tl'|'center', opacity: 0.1–0.9, enhance: bool }
   photoBranding              Json?
+  visitingCard               Json?
   /// Post new listings to the firm's own Facebook Page / Instagram (needs the meta_pages integration)
   socialAutoPost             Boolean                     @default(false)
   createdAt                  DateTime                    @default(now())
@@ -2446,6 +2448,7 @@ model ServicePartner {
   website     String?
   localityIds String[]
   isActive    Boolean  @default(true)
+  visibility  String   @default("PUBLIC")
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -2485,11 +2488,51 @@ model ServiceRequest {
   preferredDate DateTime?
   notes         String?
   status        String    @default("NEW")
+  clientKey     String?
+  slot          DateTime?
+  archivedAt    DateTime?
+  updatedAt     DateTime  @default(now()) @updatedAt
   createdAt     DateTime  @default(now())
 
   partner ServicePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
+  quotes   ServiceRequestQuote[]
+  timeline ServiceRequestEvent[]
+
+  @@unique([userId, clientKey])
   @@index([partnerId, status])
+  @@index([userId, createdAt])
+}
+
+model ServiceRequestQuote {
+  id          String    @id @default(cuid())
+  requestId   String
+  version     Int
+  amountPaise Int
+  details     String
+  partnerId   String
+  partnerName String
+  createdById String
+  createdAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+
+  request ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, version])
+}
+
+model ServiceRequestEvent {
+  id        String   @id @default(cuid())
+  requestId String
+  action    String
+  author    String
+  actorId   String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  request ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
 }
 
 /// WhatsApp-bot users (no BrokerIQ account needed) who asked for listing alerts.
@@ -2498,6 +2541,10 @@ model WhatsAppSubscriber {
   phone          String    @unique
   userId         String?
   filters        Json
+  page           Int       @default(1)
+  shownIds       String[]  @default([])
+  shortlistedIds String[]  @default([])
+  handoffAt      DateTime?
   label          String?
   active         Boolean   @default(true)
   lastNotifiedAt DateTime?

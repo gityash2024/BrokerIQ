@@ -244,10 +244,21 @@ export class ModuleGuard implements CanActivate {
       billingPublic &&
       ((['GET', 'HEAD'].includes(req.method) && /^\/public\/cobroking-options\/[A-Za-z0-9_-]{1,100}$/.test(path)) ||
         (req.method === 'POST' && /^\/public\/cobroking-options\/[A-Za-z0-9_-]{1,100}\/choices$/.test(path)));
+    const publicCustomerTool =
+      !user &&
+      billingPublic &&
+      ((key === 'move_in_services' && req.method === 'GET' && path === '/public/services') ||
+        (key === 'visiting_card' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/card\/[^/]+(?:\/(?:vcf|qr))?$/.test(path)) ||
+        (key === 'rent_agreement' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/agreements\/[^/]+\/pdf$/.test(path)) ||
+        (key === 'agreement_esign' && /^\/public\/sign\/[^/]+(?:\/(?:pdf|otp|confirm))?$/.test(path)));
     if (publicReportDownload) await this.modules.assertPath('/broker/reports', 'BROKER_ADMIN');
     await this.modules.assertPath(
       path,
-      agentConnect || publicInvoice || publicReportDownload || publicCoOptions ? 'BROKER_ADMIN' : publicSlots ? 'USER' : (user?.role ?? 'PUBLIC'),
+      agentConnect || publicInvoice || publicReportDownload || publicCoOptions
+        ? 'BROKER_ADMIN'
+        : publicSlots || publicCustomerTool
+          ? 'USER'
+          : (user?.role ?? 'PUBLIC'),
     );
     return true;
   }

@@ -3,7 +3,16 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { comparisonSchema, hasDelegatedAccess, LANGUAGE_CODES, photoBrandingSchema, storedRolePermissions } from '@brokeriq/shared';
+import {
+  comparisonSchema,
+  hasDelegatedAccess,
+  LANGUAGE_CODES,
+  PHOTO_EDIT_MAX_BYTES,
+  PHOTO_EDIT_MAX_FILES,
+  photoBrandingSchema,
+  photoEditOptionsSchema,
+  storedRolePermissions,
+} from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
@@ -19,6 +28,22 @@ import { OwnerReportService } from './owner-report.service';
 import { invoicePdfLanguage } from '../invoices/invoice-pdf';
 
 const brandingSchema = z.object({ photoBranding: photoBrandingSchema.optional(), socialAutoPost: z.boolean().optional() });
+const photoBatchSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(180),
+        base64: z
+          .base64()
+          .min(4)
+          .max(Math.ceil((PHOTO_EDIT_MAX_BYTES * 4) / 3) + 4),
+      }),
+    )
+    .min(1)
+    .max(PHOTO_EDIT_MAX_FILES),
+  branding: photoBrandingSchema,
+  options: photoEditOptionsSchema,
+});
 const weeklySchema = z.object({ on: z.boolean() });
 
 const REPORT_KINDS = ['deals', 'invoices', 'gst', 'agents'] as const satisfies readonly ReportKind[];
@@ -87,6 +112,14 @@ export class GrowthController {
     this.branding.invalidate(orgId);
     await this.audit.log(user, 'broker.branding.update', 'Organization', orgId, body);
     return this.getBranding(user);
+  }
+
+  @Feature('photo_branding')
+  @Roles('BROKER_ADMIN')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('broker/branding/variants')
+  photoVariants(@CurrentUser() user: RequestUser, @Body(new ZodPipe(photoBatchSchema)) body: z.output<typeof photoBatchSchema>) {
+    return this.branding.editBatch(requireOrg(user), body.files, body.branding, body.options);
   }
 
   @Feature('social_autopost')

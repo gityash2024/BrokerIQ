@@ -1,24 +1,48 @@
-import { Controller, Get, NotFoundException, Param, Query, Res } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Header, NotFoundException, Param, Put, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import QRCode from 'qrcode';
+import { normalizeIndianPhone, visitingCardSettingsSchema, type VisitingCardSettings } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { Feature, Public } from '../../common/decorators';
-import { LISTING_CARD_SELECT } from '../listings/listings.service';
+import { CurrentUser, Feature, Public, Roles, type RequestUser } from '../../common/decorators';
+import { ZodPipe } from '../../common/pipes/zod.pipe';
+import { requireOrg } from '../../common/utils';
+import { AuditService } from '../../core/audit/audit.service';
+import { FeaturesService } from '../../core/features/features.service';
+import { PropertyPhotoService } from '../../core/media/property-photo.service';
+import { ListingsService, LISTING_CARD_SELECT } from '../listings/listings.service';
 import { env } from '../../config/env';
 
-const vcfEscape = (s: string) =>
-  s
+const vcfEscape = (value: string) =>
+  value
     .replace(/\\/g, '\\\\')
-    .replace(/\n/g, '\\n')
+    .replace(/\r\n|\r|\n/g, '\\n')
     .replace(/([,;])/g, '\\$1');
 
-/** Digital visiting card of a firm, or of one agent of the firm (?a=<userId>). */
+const getSettings = (value: unknown) => {
+  const result = visitingCardSettingsSchema.safeParse(value ?? {});
+  return result.success ? result.data : visitingCardSettingsSchema.parse({});
+};
+const cardPath = (slug: string, agentId?: string | null) => '/card/' + encodeURIComponent(slug) + (agentId ? '?a=' + encodeURIComponent(agentId) : '');
+const titleFor = (role: string) => (role === 'BROKER_ADMIN' ? 'Firm administrator' : 'Property consultant');
+const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
+
+const businessContacts = (org: { phone: string | null; whatsapp: string | null; email: string | null }, settings: VisitingCardSettings) => ({
+  phone: normalizeIndianPhone(settings.contactPhone || org.phone),
+  whatsapp: normalizeIndianPhone(settings.contactWhatsApp || org.whatsapp),
+  email: settings.contactEmail || org.email,
+});
+
 @ApiTags('card')
 @Feature('visiting_card')
 @Controller('public/card')
 export class CardController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly listings: ListingsService,
+    private readonly features: FeaturesService,
+    private readonly propertyPhotos: PropertyPhotoService,
+  ) {}
 
   private async load(slug: string, agentId?: string) {
     const org = await this.prisma.organization.findUnique({
@@ -41,73 +65,112 @@ export class CardController {
         verification: true,
         rating: true,
         reviewCount: true,
-        localities: { select: { name: true, slug: true }, take: 8 },
+        visitingCard: true,
+        localities: { select: { id: true, name: true, slug: true }, orderBy: { name: 'asc' }, take: 8 },
       },
     });
     if (!org || org.status !== 'ACTIVE') throw new NotFoundException('Card नहीं मिला');
-    const agent = agentId
+    const firm = getSettings(org.visitingCard);
+    const member = agentId
       ? await this.prisma.user.findFirst({
-          where: { id: agentId, organizationId: org.id, status: 'ACTIVE', role: { in: ['BROKER_ADMIN', 'BROKER_AGENT'] } },
-          select: { id: true, name: true, avatarUrl: true, phone: true, email: true, role: true },
+          where: { id: agentId, organizationId: org.id, deletedAt: null, status: 'ACTIVE', role: { in: ['BROKER_ADMIN', 'BROKER_AGENT', 'SUB_BROKER_ADMIN'] } },
+          select: { id: true, name: true, avatarUrl: true, role: true, visitingCard: true },
         })
       : null;
-    return { org, agent };
-  }
-
-  private url(slug: string, agentId?: string | null) {
-    return `${env().PUBLIC_WEB_URL.replace(/\/$/, '')}/card/${slug}${agentId ? `?a=${encodeURIComponent(agentId)}` : ''}`;
+    if (agentId && !member) throw new NotFoundException('Card नहीं मिला');
+    const profile = member ? getSettings(member.visitingCard) : firm;
+    if (!profile.enabled) throw new NotFoundException('Card is inactive');
+    const contacts = businessContacts(org, firm);
+    let locality = org.localities;
+    if (profile.localityIds.length) {
+      locality = await this.prisma.locality.findMany({
+        where: { id: { in: profile.localityIds } },
+        select: { id: true, slug: true, name: true },
+        orderBy: { name: 'asc' },
+      });
+    }
+    let website: string | null = null;
+    if (org.website) {
+      try {
+        const value = new URL(org.website);
+        if (['https:', 'http:'].includes(value.protocol) && !value.username && !value.password) website = value.href;
+      } catch {
+        website = null;
+      }
+    }
+    const publicOrg = {
+      name: firm.displayName || org.name,
+      slug: org.slug,
+      logoUrl: org.logoUrl,
+      coverUrl: org.coverUrl,
+      about: firm.about || org.about,
+      ...contacts,
+      address: org.address,
+      website,
+      reraNumber: org.reraNumber,
+      experienceYears: org.experienceYears,
+      verification: org.verification,
+      rating: org.rating,
+      reviewCount: org.reviewCount,
+      localities: locality.map(({ id: _id, ...item }) => item),
+    };
+    const agent = member
+      ? {
+          id: member.id,
+          name: profile.displayName || member.name,
+          avatarUrl: member.avatarUrl,
+          title: profile.title || titleFor(member.role),
+          phone: normalizeIndianPhone(profile.contactPhone),
+          whatsapp: normalizeIndianPhone(profile.contactWhatsApp),
+          email: profile.contactEmail || null,
+        }
+      : null;
+    return { orgId: org.id, org: publicOrg, agent, profile, url: web() + cardPath(org.slug, agent?.id) };
   }
 
   @Public()
+  @Header('Cache-Control', 'no-store')
   @Get(':slug')
   async card(@Param('slug') slug: string, @Query('a') a?: string) {
-    const { org, agent } = await this.load(slug, a);
-    const [listings, liveCount] = await Promise.all([
-      this.prisma.listing.findMany({
-        where: { organizationId: org.id, status: 'ACTIVE', deletedAt: null, ...(agent ? { postedById: agent.id } : {}) },
-        orderBy: { publishedAt: 'desc' },
-        take: 6,
-        select: LISTING_CARD_SELECT,
-      }),
-      this.prisma.listing.count({ where: { organizationId: org.id, status: 'ACTIVE', deletedAt: null } }),
+    const { orgId, org, agent, profile, url } = await this.load(slug, a);
+    const scope = this.listings.buildWhere({ orgId }, { publicOnly: true, rentalOnly: await this.features.rentalOnly() });
+    const where = { AND: [scope, ...(agent ? [{ postedById: agent.id }] : [])] };
+    const [items, liveCount] = await Promise.all([
+      this.prisma.listing.findMany({ where, orderBy: { publishedAt: 'desc' }, take: 6, select: LISTING_CARD_SELECT }),
+      this.prisma.listing.count({ where }),
     ]);
-    const { status: _status, id: _id, ...publicOrg } = org;
     return {
-      org: publicOrg,
-      agent: agent
-        ? {
-            id: agent.id,
-            name: agent.name,
-            avatarUrl: agent.avatarUrl,
-            phone: agent.phone,
-            email: agent.email,
-            title: agent.role === 'BROKER_ADMIN' ? 'Owner' : 'Property consultant',
-          }
-        : null,
-      listings,
+      org,
+      agent,
+      title: profile.title ?? null,
+      about: profile.about ?? (agent ? null : org.about),
+      specialties: profile.specialties,
+      listings: items.map((item) => this.propertyPhotos.listing(item)),
       liveCount,
-      url: this.url(org.slug, agent?.id),
+      url,
     };
   }
 
-  /** Saves the contact to the phone's address book. */
   @Public()
+  @Header('Cache-Control', 'no-store')
   @Get(':slug/vcf')
   async vcf(@Param('slug') slug: string, @Query('a') a: string | undefined, @Res() res: Response) {
-    const { org, agent } = await this.load(slug, a);
+    const { org, agent, profile, url } = await this.load(slug, a);
     const phone = agent?.phone ?? org.phone ?? org.whatsapp;
+    const whatsapp = agent?.whatsapp ?? org.whatsapp;
     const email = agent?.email ?? org.email;
+    const title = agent?.title ?? profile.title;
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
       `FN:${vcfEscape(agent?.name ?? org.name)}`,
       `ORG:${vcfEscape(org.name)}`,
-      agent ? `TITLE:${agent.role === 'BROKER_ADMIN' ? 'Owner' : 'Property consultant'}` : null,
+      title ? `TITLE:${vcfEscape(title)}` : null,
       phone ? `TEL;TYPE=CELL:${phone}` : null,
-      org.whatsapp && org.whatsapp !== phone ? `TEL;TYPE=WORK:${org.whatsapp}` : null,
-      email ? `EMAIL:${email}` : null,
+      whatsapp && whatsapp !== phone ? `TEL;TYPE=WORK:${whatsapp}` : null,
+      email ? `EMAIL:${vcfEscape(email)}` : null,
       org.address ? `ADR;TYPE=WORK:;;${vcfEscape(org.address)};Gurugram;Haryana;;India` : null,
-      `URL:${this.url(org.slug, agent?.id)}`,
+      `URL:${vcfEscape(url)}`,
       org.reraNumber ? `NOTE:RERA ${vcfEscape(org.reraNumber)}` : null,
       'END:VCARD',
     ].filter(Boolean);
@@ -118,12 +181,76 @@ export class CardController {
   }
 
   @Public()
+  @Header('Cache-Control', 'no-store')
   @Get(':slug/qr')
   async qr(@Param('slug') slug: string, @Query('a') a: string | undefined, @Res() res: Response) {
-    const { org, agent } = await this.load(slug, a);
-    const png = await QRCode.toBuffer(this.url(org.slug, agent?.id), { width: 600, margin: 1, color: { dark: '#1e1b4b' } });
-    res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.send(png);
+    const { url } = await this.load(slug, a);
+    const png = await QRCode.toBuffer(url, { width: 600, margin: 2, color: { dark: '#1e1b4b' } });
+    res.type('image/png').send(png);
+  }
+}
+
+@ApiTags('card')
+@Feature('visiting_card')
+@Roles('BROKER_ADMIN', 'BROKER_AGENT')
+@Controller('broker/visiting-card')
+export class BrokerCardController {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  @Get(':scope')
+  async settings(@CurrentUser() user: RequestUser, @Param('scope') scope: 'me' | 'firm') {
+    if (scope !== 'me' && scope !== 'firm') throw new NotFoundException();
+    const orgId = requireOrg(user);
+    const [org, member] = await Promise.all([
+      this.prisma.organization.findFirstOrThrow({
+        where: { id: orgId, status: 'ACTIVE' },
+        select: { name: true, slug: true, phone: true, whatsapp: true, email: true, visitingCard: true },
+      }),
+      this.prisma.user.findFirstOrThrow({
+        where: { id: user.id, organizationId: orgId, deletedAt: null, status: 'ACTIVE' },
+        select: { name: true, role: true, visitingCard: true },
+      }),
+    ]);
+    const suffix = scope === 'me' ? '?a=' + encodeURIComponent(user.id) : '';
+    const api = env().PUBLIC_API_URL.replace(/\/$/, '') + '/api/public/card/' + encodeURIComponent(org.slug);
+    return {
+      scope,
+      editable: scope === 'me' || (user.role === 'BROKER_ADMIN' && !user.delegatedActor && !user.rolePermissions),
+      url: web() + cardPath(org.slug, scope === 'me' ? user.id : undefined),
+      qrUrl: api + '/qr' + suffix,
+      contactUrl: api + '/vcf' + suffix,
+      profileName: scope === 'me' ? member.name : org.name,
+      profileTitle: scope === 'me' ? titleFor(member.role) : '',
+      publicFirmContacts: businessContacts(org, getSettings(org.visitingCard)),
+      localities: await this.prisma.locality.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } }),
+      settings: getSettings(scope === 'me' ? member.visitingCard : org.visitingCard),
+    };
+  }
+
+  @Put(':scope')
+  async save(
+    @CurrentUser() user: RequestUser,
+    @Param('scope') scope: 'me' | 'firm',
+    @Body(new ZodPipe(visitingCardSettingsSchema)) input: VisitingCardSettings,
+  ) {
+    const current = await this.settings(user, scope);
+    if (!current.editable) throw new ForbiddenException('Full Broker Admin access is required to publish firm contact details');
+    const localityIds = [...new Set(input.localityIds)];
+    if (localityIds.some((id) => !current.localities.some((locality) => locality.id === id))) throw new NotFoundException('Locality not found');
+    const settings = {
+      ...input,
+      localityIds,
+      contactPhone: normalizeIndianPhone(input.contactPhone),
+      contactWhatsApp: normalizeIndianPhone(input.contactWhatsApp),
+      contactEmail: input.contactEmail?.trim().toLowerCase() || null,
+    };
+    const id = scope === 'me' ? user.id : requireOrg(user);
+    if (scope === 'me') await this.prisma.user.update({ where: { id }, data: { visitingCard: settings } });
+    else await this.prisma.organization.update({ where: { id }, data: { visitingCard: settings } });
+    await this.audit.log(user, 'visiting_card.update', scope === 'me' ? 'User' : 'Organization', id, { enabled: settings.enabled });
+    return { ...current, settings };
   }
 }

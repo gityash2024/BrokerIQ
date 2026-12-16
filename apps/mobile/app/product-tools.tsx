@@ -251,6 +251,7 @@ export default function ProductTools() {
             commute: '/search',
             flatmates: '/flatmates',
             rent_agreement: '/agreements',
+            move_in_services: '/services',
           };
   const visibleItems = items.filter((item) => item.state === 'COMING_SOON' || routes[item.key]);
   return (

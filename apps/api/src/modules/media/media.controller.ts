@@ -68,7 +68,9 @@ export class MediaController {
   async upload(@Param('token') token: string, @Req() req: Request) {
     if (!this.store.enabled) throw new NotFoundException();
     const claims = this.store.verifyToken(token);
-    const data = await this.branding.apply(claims.key, claims.ct, await readBody(req, claims.max));
+    const original = await readBody(req, claims.max);
+    const data = await this.branding.apply(claims.key, claims.ct, original);
+    if (data !== original) await this.store.preserveListingPhotoOriginal(claims.key, claims.ct, original);
     // Financial evidence keeps the exact original; all established listing/media transforms stay unchanged.
     const preserveEvidence = /^(?:paymentproof|tokenproof|dealdocument)\//.test(claims.key);
     const contentType = await this.store.store(claims.key, claims.ct, data, preserveEvidence);
@@ -103,7 +105,10 @@ export class MediaController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    if (!this.store.enabled || ['importattachment', 'rendition', 'propertyvideo', 'halfpreview', 'paymentproof', 'tokenproof', 'dealdocument'].includes(p.kind))
+    if (
+      !this.store.enabled ||
+      ['importattachment', 'rendition', 'rawphoto', 'propertyvideo', 'halfpreview', 'paymentproof', 'tokenproof', 'dealdocument'].includes(p.kind)
+    )
       throw new NotFoundException();
     const key = `${p.kind}/${p.owner}/${p.month}/${p.id}`;
     const width = p.kind === 'kyc' ? undefined : RESIZE_WIDTHS.find((x) => String(x) === w);

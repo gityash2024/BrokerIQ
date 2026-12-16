@@ -28,7 +28,7 @@ export function parseRentalQuery(input: string): ParsedQuery {
   const t = ` ${input.toLowerCase().replace(/\s+/g, ' ').trim()} `;
   const command: ParsedQuery['command'] = /^\s*(hi|hello|hey|help|menu|namaste|नमस्ते|हेलो|start)\s*$/.test(t)
     ? 'help'
-    : /^\s*(stop|unsubscribe|बंद|रोको)\s*$/.test(t)
+    : /^\s*(stop|stop all|unsubscribe|band|बंद|बंद करो|रोको)\s*$/.test(t)
       ? 'stop'
       : /^\s*(alert|alerts|alert on|notify|अलर्ट)\s*$/.test(t)
         ? 'alert'

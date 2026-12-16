@@ -677,6 +677,17 @@ export const photoBrandingSchema = z.object({
 });
 export type PhotoBranding = z.infer<typeof photoBrandingSchema>;
 
+export const PHOTO_EDIT_MAX_FILES = 5;
+export const PHOTO_EDIT_MAX_BYTES = 12 * 1024 * 1024;
+export const photoEditOptionsSchema = z.object({
+  rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
+  crop: z.enum(['original', 'square', 'landscape', 'portrait']).default('original'),
+  brightness: z.number().min(0.75).max(1.25).default(1),
+  quality: z.number().int().min(55).max(95).default(88),
+  includeContact: z.boolean().default(false),
+});
+export type PhotoEditOptions = z.output<typeof photoEditOptionsSchema>;
+
 export const comparisonSchema = z.object({
   listingIds: z.array(z.string().min(1).max(40)).min(2, 'कम से कम 2 properties चुनें').max(5, 'ज़्यादा से ज़्यादा 5 properties'),
   leadId: z.string().max(40).optional().nullable(),

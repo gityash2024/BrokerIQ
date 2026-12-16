@@ -27,4 +27,26 @@ describe('photo branding', () => {
     expect(await svc.apply('avatar/u1/202609/abc', 'image/jpeg', src)).toBe(src);
     expect(await svc.apply('listing/o1/202609/abc', 'application/pdf', src)).toBe(src);
   });
+
+  it('renders square and rotated copies inside source bounds without changing the source', async () => {
+    const src = await photo();
+    const sourceBefore = Buffer.from(src);
+    const settings = { watermark: false, position: 'br' as const, opacity: 0.5, enhance: false, firm: 'Firm' };
+    const square = await svc.render(src, settings, { rotation: 0, crop: 'square', brightness: 1.15, quality: 75, includeContact: false });
+    const squareSize = await sharp(square).metadata();
+    expect(squareSize.width).toBe(squareSize.height);
+    expect(squareSize.width).toBeLessThanOrEqual(800);
+    const rotated = await svc.render(src, settings, { rotation: 90, crop: 'original', brightness: 1, quality: 88, includeContact: true }, '+919876543210');
+    const size = await sharp(rotated).metadata();
+    expect([size.width, size.height]).toEqual([800, 1200]);
+    expect(src).toEqual(sourceBefore);
+  });
+
+  it('allows small images without trying to position a watermark outside their bounds', async () => {
+    const src = await sharp({ create: { width: 8, height: 10, channels: 3, background: '#22aabb' } })
+      .jpeg()
+      .toBuffer();
+    const out = await svc.render(src, { watermark: true, firm: 'Small', position: 'tl', opacity: 0.9, enhance: false });
+    expect((await sharp(out).metadata()).width).toBe(8);
+  });
 });

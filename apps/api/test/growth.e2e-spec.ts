@@ -1069,25 +1069,192 @@ describe('Growth features (e2e)', () => {
     const list = await http.get('/api/public/services?category=PACKERS').expect(200);
     expect(list.body.map((x: any) => x.id)).toContain(p.body.id);
     expect(list.body[0].phone).toBeUndefined();
-    await http.post('/api/services/requests').set(auth(tenant.token)).send({ partnerId: p.body.id, name: 'Tenant', phone: '9811100077' }).expect(201);
-    const reqs = await http.get('/api/admin/service-requests').set(auth(admin)).expect(200);
-    expect(reqs.body.some((r: any) => r.partnerId === p.body.id)).toBe(true);
-    await http.get('/api/admin/services').set(auth(tenant.token)).expect(403);
+    const customer = auth(tenant.token);
+    const staff = auth(admin);
+    const stranger = auth(broker.token);
+    const requestInput = { partnerId: p.body.id, name: 'Tenant', phone: '9811100077', clientKey: require('node:crypto').randomUUID() };
+    const [created, repeated] = await Promise.all([
+      http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
+      http.post('/api/services/requests').set(customer).send(requestInput).expect(201),
+    ]);
+    const id = created.body.id;
+    expect(repeated.body.id).toBe(id);
+    const customerAction = `/api/services/requests/${id}/actions`;
+    const staffAction = `/api/admin/service-requests/${id}/actions`;
+    const adminRows = await http.get('/api/admin/service-requests').set(staff).expect(200);
+    expect(adminRows.body.some((row: any) => row.id === id)).toBe(true);
+    await http.get('/api/admin/services').set(customer).expect(403);
+    await http.post(staffAction).set(customer).send({ action: 'quote', amountPaise: 120000, details: 'Packing and travel' }).expect(403);
+    await http.post(customerAction).set(stranger).send({ action: 'accept', version: 1 }).expect(404);
+
+    const slot = new Date(Date.now() + 86_400_000).toISOString();
+    await http.post(staffAction).set(staff).send({ action: 'schedule', slot }).expect(409);
+    const first = await http.post(staffAction).set(staff).send({ action: 'quote', amountPaise: 120000, details: 'Packing and travel' }).expect(201);
+    expect(first.body).toMatchObject({ status: 'QUOTED', quote: { version: 1, amountPaise: 120000, acceptedAt: null } });
+    await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(201);
+    const scheduled = await http.post(staffAction).set(staff).send({ action: 'schedule', slot }).expect(201);
+    expect(scheduled.body).toMatchObject({ status: 'SCHEDULED', slot });
+    const changed = await http.post(staffAction).set(staff).send({ action: 'quote', amountPaise: 143050, details: 'Packing, travel and stairs' }).expect(201);
+    expect(changed.body).toMatchObject({ status: 'QUOTED', slot: null, quote: { version: 2, acceptedAt: null, amountPaise: 143050 } });
+    await http.post(customerAction).set(customer).send({ action: 'accept', version: 1 }).expect(409);
+    await http.patch(`/api/admin/service-requests/${id}`).set(staff).send({ status: 'DONE' }).expect(409);
+    await http.delete(`/api/admin/service-requests/${id}`).set(staff).expect(409);
+
+    await http.post(customerAction).set(customer).send({ action: 'message', note: 'Please confirm the stairs service.' }).expect(201);
+    await http.post(staffAction).set(staff).send({ action: 'message', note: 'Stairs service is included.' }).expect(201);
+    await http.post(customerAction).set(customer).send({ action: 'accept', version: 2 }).expect(201);
+    await http.post(staffAction).set(staff).send({ action: 'schedule', slot }).expect(201);
+    await http.post(staffAction).set(staff).send({ action: 'begin' }).expect(201);
+    await http.post(customerAction).set(customer).send({ action: 'cancel' }).expect(409);
+    await http.post(staffAction).set(staff).send({ action: 'complete' }).expect(201);
+    const own = await http.get('/api/services/requests').set(customer).expect(200);
+    const record = own.body.find((row: any) => row.id === id);
+    expect(record.status).toBe('DONE');
+    expect(record.timeline.filter((event: any) => event.action === 'message').map((event: any) => event.author)).toEqual(['STAFF', 'CUSTOMER']);
+    expect(record.timeline.every((event: any) => !('actorId' in event))).toBe(true);
+    expect((await http.get('/api/services/requests').set(stranger).expect(200)).body.map((row: any) => row.id)).not.toContain(id);
+    expect(await prisma.serviceRequestQuote.count({ where: { requestId: id, acceptedAt: { not: null } } })).toBe(2);
   });
 
-  it('WhatsApp bot: search replies, alert and stop', async () => {
+  it('makes a firm-owned batch of image copies without publishing selected photos', async () => {
+    const image = await sharp({ create: { width: 640, height: 480, channels: 3, background: '#659da3' } })
+      .jpeg()
+      .toBuffer();
+    const files = [{ name: 'room.jpg', base64: image.toString('base64') }];
+    const input = { files, branding: { watermark: true, position: 'tr' }, options: { rotation: 0, crop: 'square', quality: 80 } };
+    const result = await http.post('/api/broker/branding/variants').set(auth(broker.token)).send(input).expect(201);
+    expect(result.body.files).toHaveLength(1);
+    expect(result.body.files[0]).toMatchObject({ name: 'room-edited.jpg' });
+    const output = Buffer.from(result.body.files[0].base64, 'base64');
+    expect(output.length).toBe(result.body.files[0].bytes);
+    const dimensions = await sharp(output).metadata();
+    expect(dimensions.width).toBe(dimensions.height);
+    expect(dimensions.exif).toBeUndefined();
+    await http.post('/api/broker/branding/variants').set(auth(tenant.token)).send(input).expect(403);
+    await http
+      .post('/api/broker/branding/variants')
+      .set(auth(broker.token))
+      .send({ ...input, files: [{ name: 'text.jpg', base64: 'aGVsbG8h' }] })
+      .expect(400);
+  });
+
+  it('keeps exact source bytes private when an uploaded listing photo is enhanced', async () => {
+    const source = await sharp({ create: { width: 560, height: 320, channels: 3, background: '#506b7b' } })
+      .jpeg()
+      .toBuffer();
+    const store = app.get(require('../src/core/media/local-storage.service').LocalStorageService);
+    await http
+      .put('/api/broker/branding')
+      .set(auth(broker.token))
+      .send({ photoBranding: { enhance: true } })
+      .expect(200);
+    try {
+      const sign = store.presign('listing', 'image/jpeg', broker.orgId);
+      const token = sign.uploadUrl.split('/').at(-1);
+      await http
+        .put('/api/media/upload/' + token)
+        .set('Content-Type', 'image/jpeg')
+        .send(source)
+        .expect(200);
+      const sourceId = require('node:crypto').createHash('sha256').update(sign.key).update(source).digest('hex').slice(0, 20);
+      const originalKey = sign.key.replace(/^listing\//, 'rawphoto/').replace(/[^/]+$/, sourceId);
+      expect((await store.read(originalKey)).body).toEqual(source);
+      expect((await store.read(sign.key)).body).not.toEqual(source);
+      await http
+        .get('/api/media/f/' + originalKey)
+        .set(auth(broker.token))
+        .expect(404);
+      await http.get('/api/media/f/' + originalKey).expect(404);
+    } finally {
+      await http
+        .put('/api/broker/branding')
+        .set(auth(broker.token))
+        .send({ photoBranding: { enhance: false } })
+        .expect(200);
+    }
+  });
+
+  it('publishes approved visiting card contacts and disables QR, JSON and VCF together', async () => {
+    const org = await prisma.organization.findUniqueOrThrow({ where: { id: broker.orgId } });
+    const adminUser = await prisma.user.findFirstOrThrow({ where: { organizationId: org.id, role: 'BROKER_ADMIN' } });
+    const from = auth(broker.token);
+    const settingsPath = '/api/broker/visiting-card/me';
+    const publicPath = '/api/public/card/' + org.slug;
+    const query = { a: adminUser.id };
+    const initial = await http.get(publicPath).query(query).expect(200);
+    expect(initial.body.agent.email).toBeNull();
+    expect(initial.body.agent.phone).toBeNull();
+    await http.get(publicPath).query({ a: tenant.id }).expect(404);
+    await http.put(settingsPath).set(auth(tenant.token)).send({ enabled: false }).expect(403);
+    const settings = {
+      enabled: true,
+      displayName: 'Published consultant',
+      title: 'Rentals consultant',
+      about: 'Works in Gurugram',
+      specialties: ['Rental homes'],
+      localityIds: [localityId],
+      contactPhone: '9811112345',
+      contactEmail: 'public-card@example.test',
+    };
+    await http.put(settingsPath).set(from).send(settings).expect(200);
+    const live = await http.get(publicPath).query(query).expect(200);
+    expect(live.headers['cache-control']).toContain('no-store');
+    expect(live.body.agent).toMatchObject({
+      name: 'Published consultant',
+      title: 'Rentals consultant',
+      phone: '+919811112345',
+      email: 'public-card@example.test',
+    });
+    expect(live.body).toMatchObject({ specialties: ['Rental homes'], org: { localities: [{ name: 'Sector 65' }] } });
+    expect(live.body.listings.every((listing: any) => !('contactPhone' in listing))).toBe(true);
+    const vcf = await http
+      .get(publicPath + '/vcf')
+      .query(query)
+      .expect(200);
+    expect(vcf.text).toContain('EMAIL:public-card@example.test');
+    expect(vcf.text).not.toContain(adminUser.email);
+    await http
+      .get(publicPath + '/qr')
+      .query(query)
+      .expect(200);
+    await http
+      .put(settingsPath)
+      .set(from)
+      .send({ ...settings, enabled: false })
+      .expect(200);
+    for (const path of [publicPath, publicPath + '/qr', publicPath + '/vcf']) await http.get(path).query(query).expect(404);
+    await http.get(publicPath).expect(200);
+  });
+
+  it('WhatsApp bot: rental search, successive pages, shortlist, visit, handoff and stop', async () => {
     const bot = app.get(require('../src/modules/wabot/wabot.service').WaBotService);
     const phone = `+9198${String(Date.now()).slice(-8)}`;
     expect(await bot.handle(phone, 'kuch bhi random', null)).toBeNull();
     expect(await bot.handle(phone, 'hi', 'Ravi')).toContain('नमस्ते Ravi');
     expect(await bot.handle(phone, 'alert', null)).toContain('पहले बताइए');
+    for (let index = 0; index < 12; index++) await createAndApprove(broker.token, { price: 36000 + index });
     const r = await bot.handle(phone, '3 BHK furnished sector 65 under 70k', null);
     expect(r).toContain('Sector 65');
     expect(r).toContain('/property/');
+    const first = await prisma.whatsAppSubscriber.findUniqueOrThrow({ where: { phone } });
+    expect(first.shownIds).toHaveLength(5);
+    const second = await bot.handle(phone, 'more', null);
+    const third = await bot.handle(phone, 'more', null);
+    expect(second).not.toBe(r);
+    expect(third).not.toBe(second);
+    expect((await prisma.whatsAppSubscriber.findUniqueOrThrow({ where: { phone } })).page).toBe(3);
+    expect(await bot.handle(phone, 'save 1', null)).toContain('shortlist');
+    expect(await bot.handle(phone, 'shortlist', null)).toContain('/property/');
+    expect(await bot.handle(phone, 'visit 1', null)).toContain('/property/');
     expect(await bot.handle(phone, 'alert', null)).toContain('Alert चालू');
     expect((await prisma.whatsAppSubscriber.findUniqueOrThrow({ where: { phone } })).active).toBe(true);
-    await bot.handle(phone, 'stop', null);
+    await bot.handle(phone, 'stop all!', null);
     expect((await prisma.whatsAppSubscriber.findUniqueOrThrow({ where: { phone } })).active).toBe(false);
+    await Promise.all([bot.handle(phone, 'support', null), bot.handle(phone, 'support', null)]);
+    expect(await prisma.contactMessage.count({ where: { phone, subject: 'WhatsApp property search' } })).toBe(1);
+    expect(await bot.handle(phone, 'more', null)).toBeNull();
+    expect(await bot.handle(phone, 'resume', null)).toContain('BrokerIQ');
+    expect(await bot.handle(phone, '3 BHK sector 199 under 40k', null)).toContain('नहीं मिला');
   });
 
   it('PG listings carry sharing/food/gender and filter by them', async () => {

@@ -1,0 +1,1 @@
+ALTER TABLE "ServicePartner" ADD COLUMN "visibility" TEXT NOT NULL DEFAULT 'PUBLIC';

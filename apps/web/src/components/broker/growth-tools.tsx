@@ -1,14 +1,15 @@
 'use client';
 import { formatUiDateTime } from '@brokeriq/shared';
+import { VisitingCardSettings } from './visiting-card-settings';
+import { ListingPhotoVariants } from './listing-photo-variants';
 import { LoadingArtwork } from '@/components/ui/request-loader';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Copy, Download, ExternalLink, FileBarChart, Facebook, Link2, MessageCircle, QrCode, Share2, Sparkles, Stamp, Trash2 } from 'lucide-react';
+import { Copy, ExternalLink, FileBarChart, Facebook, Link2, MessageCircle, Share2, Sparkles, Stamp, Trash2 } from 'lucide-react';
 import { WATERMARK_POSITIONS, formatINR, type PhotoBranding } from '@brokeriq/shared';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
 import { useFlag } from '@/lib/config';
 import { del, post, useApiMutation } from '@/lib/hooks';
 import { API_URL, cn } from '@/lib/utils';
@@ -139,14 +140,14 @@ export function BrandingSettings({ isAdmin }: { isAdmin: boolean }) {
           )}
         </div>
       )}
-      {branding ||
-        (social && (
-          <div className="lg:col-span-2">
-            <Button access={isAdmin} onClick={() => save.mutate(undefined)} loading={save.isPending}>
-              Save
-            </Button>
-          </div>
-        ))}
+      {(branding || social) && (
+        <div className="lg:col-span-2">
+          <Button access={isAdmin} onClick={() => save.mutate(undefined)} loading={save.isPending}>
+            Save
+          </Button>
+        </div>
+      )}
+      {branding && isAdmin && <ListingPhotoVariants branding={b} />}
     </div>
   );
 }
@@ -172,51 +173,7 @@ function WatermarkPreview({ text, position, opacity }: { text: string; position:
   );
 }
 
-/** The signed-in broker's digital visiting card: link, QR, contact file, WhatsApp share. */
-export function VisitingCardPanel({ slug }: { slug: string }) {
-  const { user } = useAuth();
-  const enabled = useFlag('visiting_card');
-  const [who, setWho] = useState<'me' | 'firm'>('me');
-  if (!enabled || !user) return null;
-  const qs = who === 'me' ? `?a=${user.id}` : '';
-  const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/card/${slug}${qs}`;
-  const apiBase = `${API_URL}/api/public/card/${slug}`;
-  return (
-    <div className="grid max-w-4xl gap-5 md:grid-cols-[1fr_240px]">
-      <div className="card space-y-4 p-4">
-        <div>
-          <p className="font-display font-semibold">Digital visiting card</p>
-          <p className="text-sm text-muted">
-            Link या QR भेजें — client एक tap में call, WhatsApp, आपकी listings और &ldquo;Contact save करें&rdquo; कर सकता है। छपे card की ज़रूरत नहीं।
-          </p>
-        </div>
-        <Select value={who} onChange={(e) => setWho(e.target.value as 'me' | 'firm')} className="max-w-xs">
-          <option value="me">मेरा card ({user.name})</option>
-          <option value="firm">Firm का card</option>
-        </Select>
-        <CopyField label="Card link" value={url} />
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="whatsapp" external href={`https://wa.me/?text=${encodeURIComponent(`मेरा digital visiting card: ${url}`)}`}>
-            <MessageCircle className="size-4" /> WhatsApp पर भेजें
-          </Button>
-          <Button size="sm" variant="secondary" href={url} external>
-            <ExternalLink className="size-4" /> देखें
-          </Button>
-          <Button size="sm" variant="secondary" href={`${apiBase}/vcf${qs}`} external>
-            <Download className="size-4" /> Contact (.vcf)
-          </Button>
-        </div>
-      </div>
-      <div className="card grid place-items-center p-5 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${apiBase}/qr${qs}`} alt="Visiting card QR" className="size-44 rounded-xl bg-white p-2" />
-        <Button size="sm" variant="link" href={`${apiBase}/qr${qs}`} external className="mt-2">
-          <QrCode className="size-4" /> QR download
-        </Button>
-      </div>
-    </div>
-  );
-}
+export { VisitingCardSettings as VisitingCardPanel };
 
 /** Owner report: a read-only link the broker shares with the landlord. */
 export function OwnerReportCard({

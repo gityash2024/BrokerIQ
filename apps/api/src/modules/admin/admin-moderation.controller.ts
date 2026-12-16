@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
+import { MoveInServicesService } from '../community/move-in-services.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit/audit.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
@@ -26,6 +27,7 @@ export class AdminModerationController {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly services: MoveInServicesService,
   ) {}
 
   // ------------------------------------------------------------------ reported chats
@@ -115,14 +117,14 @@ export class AdminModerationController {
   // ------------------------------------------------------------------ move-in service requests
   @Patch('service-requests/:id')
   async serviceStatus(@CurrentUser() u: RequestUser, @Param('id') id: string, @Body(new ZodPipe(serviceStatusSchema)) b: z.infer<typeof serviceStatusSchema>) {
-    const r = await this.prisma.serviceRequest.update({ where: { id }, data: { status: b.status } });
+    const request = await this.services.legacyAction(u, id, b.status);
     await this.audit.log(u, 'service_request.status', 'ServiceRequest', id, b);
-    return r;
+    return request;
   }
 
   @Delete('service-requests/:id')
   async deleteService(@CurrentUser() u: RequestUser, @Param('id') id: string) {
-    await this.prisma.serviceRequest.delete({ where: { id } });
+    await this.services.legacyAction(u, id);
     await this.audit.log(u, 'service_request.delete', 'ServiceRequest', id);
     return { ok: true };
   }

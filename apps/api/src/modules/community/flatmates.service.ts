@@ -291,7 +291,7 @@ export class FlatmatesService {
     return this.notifications.notify(userId, {
       kind: accepted ? 'FLATMATE_ACCEPTED' : 'FLATMATE_REQUEST',
       title: accepted ? 'Flatmate request accepted' : 'New flatmate request',
-      link: '/account/flatmates',
+      link: '/user/account/flatmates',
     });
   }
 }

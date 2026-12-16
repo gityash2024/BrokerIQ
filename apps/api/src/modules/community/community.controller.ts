@@ -10,12 +10,17 @@ import {
   flatmateReportSchema,
   phoneSchema,
   rentAgreementSchema,
+  serviceCustomerActionSchema,
+  serviceStaffActionSchema,
+  type ServiceCustomerAction,
+  type ServiceStaffAction,
   type RentAgreementInput,
   type FlatmateProfileInput,
   type FlatmateReportInput,
   type FlatmateResponse,
 } from '@brokeriq/shared';
 import { FlatmatesService } from './flatmates.service';
+import { MoveInServicesService } from './move-in-services.service';
 import { CommunityService } from './community.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CurrentUser, Public, Roles, type RequestUser, Feature } from '../../common/decorators';
@@ -32,6 +37,7 @@ const partnerSchema = z.object({
   website: z.string().url().optional().nullable().or(z.literal('')),
   localityIds: z.array(z.string()).default([]),
   isActive: z.boolean().default(true),
+  visibility: z.enum(['PUBLIC', 'PRIVATE']).default('PUBLIC'),
   sortOrder: z.number().int().default(0),
 });
 
@@ -41,6 +47,7 @@ export class CommunityController {
   constructor(
     private readonly svc: CommunityService,
     private readonly flatmates: FlatmatesService,
+    private readonly services: MoveInServicesService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -187,7 +194,7 @@ export class CommunityController {
   @Feature('move_in_services')
   @Get('public/services')
   partners(@Query('category') category?: string, @Query('localityId') localityId?: string) {
-    return this.svc.partners(category, localityId);
+    return this.services.partners(category, localityId);
   }
 
   @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
@@ -204,12 +211,13 @@ export class CommunityController {
           phone: phoneSchema,
           preferredDate: z.coerce.date().optional().nullable(),
           notes: z.string().max(400).optional().nullable(),
+          clientKey: z.string().uuid().optional(),
         }),
       ),
     )
     body: any,
   ) {
-    return this.svc.requestService(user, body);
+    return this.services.request(user, body);
   }
 
   @Roles('SUPER_ADMIN')
@@ -247,6 +255,35 @@ export class CommunityController {
   @Roles('SUPER_ADMIN', 'MODERATOR')
   @Get('admin/service-requests')
   serviceRequests() {
-    return this.prisma.serviceRequest.findMany({ orderBy: { createdAt: 'desc' }, take: 300, include: { partner: { select: { name: true, category: true } } } });
+    return this.services.requests();
+  }
+
+  @Feature('move_in_services')
+  @Get('services/requests')
+  myRequests(@CurrentUser() user: RequestUser) {
+    return this.services.requests(user.id);
+  }
+
+  @Feature('move_in_services')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Post('services/requests/:id/actions')
+  customerServiceAction(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(serviceCustomerActionSchema)) body: ServiceCustomerAction,
+  ) {
+    return this.services.customerAction(user, id, body);
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Get('admin/service-requests/vendors')
+  staffServiceVendors() {
+    return this.prisma.servicePartner.findMany({ where: { isActive: true }, orderBy: { name: 'asc' }, select: { id: true, name: true, category: true } });
+  }
+
+  @Roles('SUPER_ADMIN', 'MODERATOR')
+  @Post('admin/service-requests/:id/actions')
+  staffServiceAction(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(serviceStaffActionSchema)) body: ServiceStaffAction) {
+    return this.services.staffAction(user, id, body);
   }
 }

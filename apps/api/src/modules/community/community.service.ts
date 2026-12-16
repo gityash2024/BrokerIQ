@@ -1,10 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import type { Prisma, RentAgreement } from '@prisma/client';
-import { formatINR, normalizeIndianPhone, type RentAgreementInput } from '@brokeriq/shared';
+import { formatINR, type RentAgreementInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { NotificationsService } from '../../core/notifications/notifications.service';
-import { MailService } from '../../core/mail/mail.service';
 import type { RequestUser } from '../../common/decorators';
 import { registerPdfFonts } from '../../common/pdf';
 
@@ -17,11 +15,7 @@ const ordinalMonths = (n: number) =>
  */
 @Injectable()
 export class CommunityService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly notifications: NotificationsService,
-    private readonly mail: MailService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // ------------------------------------------------------------------ rent agreement
   async listAgreements(userId: string) {
@@ -191,53 +185,5 @@ export class CommunityService {
       appendix?.(doc);
       doc.end();
     });
-  }
-
-  // ------------------------------------------------------------------ move-in services
-  partners(category?: string, localityId?: string) {
-    return this.prisma.servicePartner.findMany({
-      where: {
-        isActive: true,
-        ...(category ? { category } : {}),
-        ...(localityId ? { OR: [{ localityIds: { isEmpty: true } }, { localityIds: { has: localityId } }] } : {}),
-      },
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, category: true, name: true, logoUrl: true, description: true, offer: true, website: true },
-    });
-  }
-
-  async requestService(
-    user: RequestUser,
-    body: { partnerId: string; listingId?: string | null; name: string; phone: string; preferredDate?: Date | null; notes?: string | null },
-  ) {
-    const p = await this.prisma.servicePartner.findFirst({ where: { id: body.partnerId, isActive: true } });
-    if (!p) throw new NotFoundException('Partner नहीं मिला');
-    const phone = normalizeIndianPhone(body.phone) ?? body.phone;
-    const r = await this.prisma.serviceRequest.create({
-      data: {
-        partnerId: p.id,
-        userId: user.id,
-        listingId: body.listingId ?? null,
-        name: body.name,
-        phone,
-        preferredDate: body.preferredDate ?? null,
-        notes: body.notes ?? null,
-      },
-    });
-    if (p.email) {
-      await this.mail
-        .send({
-          to: p.email,
-          subject: `BrokerIQ: नया customer — ${body.name}`,
-          html: `<p>BrokerIQ से नई request (${p.category}):</p><p><b>${body.name}</b><br/>📞 ${phone}${body.preferredDate ? `<br/>Date: ${body.preferredDate.toLocaleDateString('en-IN')}` : ''}${body.notes ? `<br/>${body.notes.replace(/</g, '&lt;')}` : ''}</p>`,
-        })
-        .catch(() => undefined);
-    }
-    const admins = await this.prisma.user.findMany({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }, select: { id: true } });
-    await this.notifications.notify(
-      admins.map((a) => a.id),
-      { kind: 'SERVICE_REQUEST', title: `Move-in service request: ${p.name}`, body: `${body.name} · ${phone}`, link: '/admin/services', push: false },
-    );
-    return r;
   }
 }

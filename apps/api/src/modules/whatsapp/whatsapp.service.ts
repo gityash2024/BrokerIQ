@@ -680,7 +680,7 @@ export class WhatsAppService {
       }
     }
     this.emit(orgId, 'wa:message', { conversationId: conv.id, message: saved });
-    this.events.emit('message.inbound', { conversationId: conv.id, orgId, leadId });
+    this.events.emit('message.inbound', { conversationId: conv.id, messageId: saved.id, orgId, leadId });
     if (orgId && otpAsk) this.events.emit('whatsapp.otp_request', { orgId, phone, code: otpAsk[1].toUpperCase() });
     if (orgId && isWhatsAppOptOut(text)) {
       await this.prisma.whatsAppBroadcastContact.updateMany({

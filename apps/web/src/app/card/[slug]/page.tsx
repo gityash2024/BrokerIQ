@@ -8,10 +8,10 @@ import { API_URL } from '@/lib/utils';
 import { ListingCard } from '@/components/site/listing-card';
 import { Avatar, Badge, Logo } from '@/components/ui/misc';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ a?: string }> };
 
-const load = async (slug: string, a?: string) => sget<any>(`/public/card/${encodeURIComponent(slug)}${a ? `?a=${encodeURIComponent(a)}` : ''}`, 300);
+const load = async (slug: string, a?: string) => sget<any>(`/public/card/${encodeURIComponent(slug)}${a ? `?a=${encodeURIComponent(a)}` : ''}`, 0);
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, { a }] = await Promise.all([params, searchParams]);
@@ -32,7 +32,7 @@ export default async function CardPage({ params, searchParams }: Props) {
   if (!c) notFound();
   const { org, agent } = c;
   const phone: string | null = agent?.phone ?? org.whatsapp ?? org.phone;
-  const wa: string | null = org.whatsapp ?? agent?.phone ?? org.phone;
+  const wa: string | null = agent?.whatsapp ?? org.whatsapp ?? agent?.phone ?? org.phone;
   const qs = agent ? `?a=${encodeURIComponent(agent.id)}` : '';
   return (
     <main className="min-h-screen bg-surface-2 px-4 py-8">
@@ -45,10 +45,28 @@ export default async function CardPage({ params, searchParams }: Props) {
               {agent?.name ?? org.name}
               {org.verification === 'VERIFIED' && <BadgeCheck className="size-6 text-emerald-500" />}
             </h1>
-            {agent && (
+            {(agent || c.title) && (
               <p className="text-sm text-muted">
-                {agent.title} · <span data-no-i18n>{org.name}</span>
+                {agent?.title ?? c.title}
+                {agent && (
+                  <>
+                    {' '}
+                    · <span data-no-i18n>{org.name}</span>
+                  </>
+                )}
               </p>
+            )}
+            {c.about && (
+              <p className="mt-3 break-words text-sm text-muted" data-no-i18n>
+                {c.about}
+              </p>
+            )}
+            {!!c.specialties?.length && (
+              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                {c.specialties.map((specialty: string) => (
+                  <Badge key={specialty}>{specialty}</Badge>
+                ))}
+              </div>
             )}
             <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
               {org.reviewCount > 0 && (

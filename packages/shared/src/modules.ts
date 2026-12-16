@@ -55,11 +55,14 @@ const featurePaths: Record<string, [string[], string[]]> = {
   visit_tokens: [['/broker/tokens', '/tokens'], ['/broker/tokens']],
   locality_reviews: [['/locality-reviews'], ['/localities']],
   flatmates: [['/flatmates'], ['/flatmates']],
-  rent_agreement: [['/broker/agreements', '/agreements'], ['/agreements']],
-  move_in_services: [['/services'], ['/services']],
+  rent_agreement: [
+    ['/broker/agreements', '/agreements'],
+    ['/agreements', '/public/agreements'],
+  ],
+  move_in_services: [['/services'], ['/services', '/public/services']],
   whatsapp_bot: [[], ['/wabot']],
   photo_branding: [['/photo-branding'], ['/broker/branding']],
-  visiting_card: [['/visiting-card'], ['/public/card']],
+  visiting_card: [['/visiting-card'], ['/public/card', '/broker/visiting-card']],
   comparison_pdf: [['/comparisons'], ['/broker/comparisons', '/public/comparisons']],
   broker_reports: [
     ['/broker/reports', '/reports'],
@@ -290,6 +293,7 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'slot_booking',
             'time_logging',
             'visit_tokens',
+            'visiting_card',
           ].includes(m.key)
             ? ['BROKER_AGENT' as const]
             : []),
@@ -303,6 +307,8 @@ export const defaultModulePolicies = (): ModulePolicies =>
             'flatmates',
             'rent_agreement',
             'agreement_esign',
+            'move_in_services',
+            'visiting_card',
           ].includes(m.key)
             ? ['USER' as const]
             : []),
@@ -314,8 +320,13 @@ export const defaultModulePolicies = (): ModulePolicies =>
 const prefixMatches = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + '/') || (prefix.endsWith('.') && path.startsWith(prefix));
 export function moduleForPath(path: string, surface: 'web' | 'api' | 'job' = 'web'): string | null {
   const clean = path.split('?')[0].replace(/\/$/, '') || '/';
-  if (surface === 'web' && /^\/user\/account\/(flatmates|rent|agreements|invite)(\/|$)/.test(clean))
-    return ({ flatmates: 'flatmates', rent: 'rent_tracker', agreements: 'rent_agreement', invite: 'referrals' } as Record<string, string>)[clean.split('/')[3]];
+  if (surface === 'web' && /^\/user\/account\/(flatmates|rent|agreements|services|invite)(\/|$)/.test(clean))
+    return (
+      { flatmates: 'flatmates', rent: 'rent_tracker', agreements: 'rent_agreement', services: 'move_in_services', invite: 'referrals' } as Record<
+        string,
+        string
+      >
+    )[clean.split('/')[3]];
   if (surface === 'web' && clean === '/broker') return 'today';
   if (surface === 'web' && (clean === '/broker/kyc' || prefixMatches(clean, '/broker/kyc') || clean === '/agent-kyc' || clean === '/kyc')) return 'kyc';
   if (surface === 'api' && (clean === '/broker/firm-kyc' || prefixMatches(clean, '/broker/firm-kyc'))) return 'kyc';

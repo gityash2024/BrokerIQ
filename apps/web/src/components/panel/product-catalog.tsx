@@ -60,6 +60,7 @@ export function ProductCatalog({ embedded = false }: { embedded?: boolean } = {}
     tenant_requirements: '/admin/enquiries',
     slot_booking: '/admin/visit-verification',
     flatmates: '/admin/content',
+    move_in_services: '/admin/services',
   };
   const user: Record<string, string> = {
     consumer: '/user',
@@ -68,6 +69,7 @@ export function ProductCatalog({ embedded = false }: { embedded?: boolean } = {}
     commute: '/user/search',
     flatmates: '/user/account/flatmates',
     rent_agreement: '/user/account/agreements',
+    move_in_services: '/user/account/services',
   };
   const hrefFor = (item: (typeof catalogue)[number]) => {
     if (role === 'SUPER_ADMIN') return admin[item.key];

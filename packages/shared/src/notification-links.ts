@@ -102,6 +102,7 @@ export function normalizeNativeIntent(value: string): string {
       'billing',
       'social',
       'flatmates',
+      'services',
       'my-rent',
     ]);
     return screens.has(path.slice(1).split('?')[0]) ? path : '/';
@@ -138,7 +139,7 @@ export function notificationDestination(
   const suffix = query ? '?' + query : '';
   const match = (pattern: string) => base.match(new RegExp(pattern))?.[1];
   const known =
-    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|social|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
+    /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|social|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|services|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
       base,
     );
   if (!known) return null;
@@ -181,6 +182,9 @@ export function notificationDestination(
     '/user/account/visits': '/my-visits',
     '/account/rent': '/my-rent',
     '/account/flatmates': '/flatmates',
+    '/user/account/flatmates': '/flatmates',
+    '/account/services': '/services',
+    '/user/account/services': '/services',
     '/account/invite': '/invite',
     '/broker/network': '/network',
     '/broker/owners': '/owners',

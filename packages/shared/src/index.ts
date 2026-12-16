@@ -15,6 +15,8 @@ export * from './matching';
 export * from './commute';
 export * from './flatmates';
 export * from './rent-agreements';
+export * from './move-in-services';
+export * from './visiting-card';
 export * from './seo-slugs';
 export * from './query-parser';
 export * from './features';

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'crypto';
 import { promises as fs } from 'fs';
 import { dirname, join } from 'path';
 import { promisify } from 'util';
@@ -144,7 +144,8 @@ export class LocalStorageService {
       key.startsWith('whatsappattachment/') ||
       key.startsWith('paymentproof/') ||
       key.startsWith('tokenproof/') ||
-      key.startsWith('dealdocument/')
+      key.startsWith('dealdocument/') ||
+      key.startsWith('rawphoto/')
     ) {
       // A still-valid signed PUT must not replace a document already under review.
       try {
@@ -160,6 +161,13 @@ export class LocalStorageService {
       }
     } else await fs.rename(tmp, path);
     return ct;
+  }
+
+  async preserveListingPhotoOriginal(key: string, contentType: string, body: Buffer) {
+    if (!KEY_RE.test(key) || !key.startsWith('listing/')) throw new BadRequestException('Invalid listing upload');
+    const id = createHash('sha256').update(key).update(body).digest('hex').slice(0, 20);
+    const privateKey = key.replace(/^listing\//, 'rawphoto/').replace(/[^/]+$/, id);
+    await this.store(privateKey, contentType, body, true);
   }
 
   /** Decrypt + decompress; optionally downscale a stored image to one of RESIZE_WIDTHS. */
@@ -246,7 +254,7 @@ export class LocalStorageService {
 
   isPrivate(key: string) {
     const kind = key.split('/')[0];
-    return kind === 'importattachment' || PRIVATE_KINDS.includes(kind as UploadKind);
+    return kind === 'importattachment' || kind === 'rawphoto' || PRIVATE_KINDS.includes(kind as UploadKind);
   }
 
   private newKey(kind: UploadKind, ownerId: string) {
