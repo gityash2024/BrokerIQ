@@ -571,7 +571,7 @@ describe('Tenant & owner tools (e2e)', () => {
     await http.get('/api/public/fair-rent?localityId=&bedrooms=2').expect(404);
   });
 
-  it('video visits get a Jitsi room; the switch turns them off', async () => {
+  it('authorizes video invitations, rotates them on reschedule, and closes them after cancellation', async () => {
     const lead = await http.post('/api/leads').set(auth(broker.token)).send({ name: 'Video Lead', phone: '9811200077', source: 'MANUAL' }).expect(201);
     const v = await http
       .post('/api/visits')
@@ -580,6 +580,26 @@ describe('Tenant & owner tools (e2e)', () => {
       .expect(201);
     expect(v.body.mode).toBe('VIDEO');
     expect(v.body.meetingUrl).toMatch(/^https:\/\/meet\.jit\.si\/BrokerIQ-[A-Za-z0-9]+$/);
+    const scope = `/api/visits/${v.body.id}`;
+    const invitePath = (url: string) => `/api/public/video-visits/${new URL(url).pathname.split('/').at(-1)}`;
+    const first = await http.get(scope + '/video').set(auth(broker.token)).expect(200);
+    const old = invitePath(first.body.inviteUrl);
+    await http.get(scope + '/video').set(auth(tenant.token)).expect(403);
+    await http.get(`/api/me/visits/${v.body.id}/video`).set(auth(tenant.token)).expect(404);
+    const pending = await http.get(old).expect(200);
+    expect(pending.headers['cache-control']).toBe('private, no-store');
+    expect(pending.body).toMatchObject({ joinUrl: null, inviteUrl: null });
+    expect(pending.text).not.toContain('Video Lead');
+    await http.get(old + 'x').expect(404);
+    const changed = await http.patch(scope).set(auth(broker.token))
+      .send({ scheduledAt: new Date(Date.now() + 600_000).toISOString() }).expect(200);
+    expect(changed.body.meetingUrl).not.toBe(v.body.meetingUrl);
+    await http.get(old).expect(404);
+    const next = await http.get(scope + '/video').set(auth(broker.token)).expect(200);
+    const active = invitePath(next.body.inviteUrl);
+    expect((await http.get(active).expect(200)).body.joinUrl).toBe(changed.body.meetingUrl);
+    await http.delete(scope).set(auth(broker.token)).expect(200);
+    await http.get(active).expect(404);
     await prisma.featureFlag.upsert({ where: { key: 'video_visits' }, create: { key: 'video_visits', enabled: false }, update: { enabled: false } });
     app.get(FeaturesService).invalidate();
     await http

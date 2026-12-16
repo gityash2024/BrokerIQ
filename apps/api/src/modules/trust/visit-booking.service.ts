@@ -9,6 +9,7 @@ import { NotificationsService } from '../../core/notifications/notifications.ser
 import { MailService } from '../../core/mail/mail.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { LeadsService } from '../leads/leads.service';
+import { videoVisitAccess, videoVisitIdentity } from '../leads/video-visit-links';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import type { RequestUser } from '../../common/decorators';
 import { randomToken, requireOrg } from '../../common/utils';
@@ -195,7 +196,7 @@ export class VisitBookingService {
         organizationId: l.organization.id,
         leadId: lead.id,
         type: 'SITE_VISIT',
-        content: `${video ? '🎥 Tenant ने video visit book की' : '📅 Tenant ने visit book की'}: ${when}${visit.meetingUrl ? ` · ${visit.meetingUrl}` : ''}`,
+        content: `${video ? '🎥 Tenant ने video visit book की' : '📅 Tenant ने visit book की'}: ${when}`,
         meta: { visitId: visit.id },
       },
     });
@@ -203,7 +204,7 @@ export class VisitBookingService {
     const note = {
       kind: 'VISIT_BOOKED',
       title: `${video ? '🎥 नई video visit' : '📅 नई visit booking'}: ${name}`,
-      body: `${l.title} · ${when}${visit.meetingUrl ? ` · ${visit.meetingUrl}` : ''}`,
+      body: `${l.title} · ${when}`,
       link: `/broker/visits`,
     };
     if (lead.assignedToId) await this.notifications.notify(lead.assignedToId, note);
@@ -223,9 +224,25 @@ export class VisitBookingService {
     });
   }
 
+  async videoAccess(userId: string, id: string) {
+    const visit = await this.prisma.siteVisit.findFirst({
+      where: { id, tenantUserId: userId, organization: { status: 'ACTIVE' }, lead: { deletedAt: null } },
+    });
+    return videoVisitAccess(visit);
+  }
+
+  async videoInvitation(token: string) {
+    const { id, version } = videoVisitIdentity(token);
+    const visit = await this.prisma.siteVisit.findFirst({
+      where: { id, organization: { status: 'ACTIVE' }, lead: { deletedAt: null } },
+    });
+    return videoVisitAccess(visit, false, version);
+  }
+
   async cancelMine(userId: string, visitId: string) {
     const v = await this.prisma.siteVisit.findFirst({ where: { id: visitId, tenantUserId: userId } });
     if (!v) throw new NotFoundException();
+    if (v.mode === 'VIDEO' && !['SCHEDULED', 'CONFIRMED'].includes(v.status)) return v;
     const updated = await this.prisma.siteVisit.update({ where: { id: v.id }, data: { status: 'CANCELLED' } });
     await this.notifications.notifyOrg(
       v.organizationId,
@@ -261,6 +278,7 @@ export class VisitBookingService {
       take: 500,
     });
     const app = await this.settings.getAppConfig();
+    const videoEnabled = await this.features.isEnabled('video_visits');
     let sent = 0;
     for (const v of soon) {
       const minsLeft = (v.scheduledAt.getTime() - now.getTime()) / 60_000;
@@ -268,6 +286,16 @@ export class VisitBookingService {
       const hour = minsLeft <= 75 && !v.tenantHourReminderAt;
       const day = !hour && tomorrow && istHour >= 20 && !v.tenantDayReminderAt;
       if (!hour && !day) continue;
+      const video = v.mode === 'VIDEO';
+      const reminder = hour ? 'tenantHourReminderAt' : 'tenantDayReminderAt';
+      if (video) {
+        if (!videoEnabled) continue;
+        const claimed = await this.prisma.siteVisit.updateMany({
+          where: { id: v.id, scheduledAt: v.scheduledAt, status: { in: ['SCHEDULED', 'CONFIRMED'] }, [reminder]: null },
+          data: { [reminder]: now },
+        });
+        if (!claimed.count) continue;
+      }
       const when = v.scheduledAt.toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata',
         weekday: 'short',
@@ -281,8 +309,12 @@ export class VisitBookingService {
       await this.notifications.notify(v.tenantUserId!, {
         kind: 'VISIT_REMINDER',
         title,
-        body: v.meetingUrl ? `Video call link: ${v.meetingUrl} · ${v.organization.name}` : `${v.address ?? ''} · ${v.organization.name}`,
-        link: v.meetingUrl ?? (v.listing ? `/property/${v.listing.slug}` : '/account/visits'),
+        body: video ? `${when} · ${v.organization.name}` : `${v.address ?? ''} · ${v.organization.name}`,
+        link: video ? '/user/account/visits' : v.listing ? `/property/${v.listing.slug}` : '/account/visits',
+        ...(video ? { data: { visitId: v.id } } : {}),
+      }).catch(async (error) => {
+        if (video) await this.prisma.siteVisit.updateMany({ where: { id: v.id, scheduledAt: v.scheduledAt, [reminder]: now }, data: { [reminder]: null } });
+        throw error;
       });
       const tpl = app.whatsappTemplates?.visitReminder;
       if (tpl && v.lead?.phone) {
@@ -294,13 +326,13 @@ export class VisitBookingService {
               type: 'template',
               name: tpl,
               language: app.whatsappTemplates.language || 'hi',
-              params: [v.lead.name, v.listing?.title ?? '', when, v.address ?? ''],
+              params: [v.lead.name, v.listing?.title ?? '', when, video ? env().PUBLIC_WEB_URL.replace(/\/$/, '') + '/user/account/visits' : (v.address ?? '')],
             },
             { contactName: v.lead.name },
           )
           .catch((e) => this.logger.warn(`visit WA ${v.id}: ${(e as Error).message}`));
       }
-      await this.prisma.siteVisit.update({ where: { id: v.id }, data: hour ? { tenantHourReminderAt: now } : { tenantDayReminderAt: now } });
+      if (!video) await this.prisma.siteVisit.update({ where: { id: v.id }, data: { [reminder]: now } });
       sent++;
     }
     return sent;

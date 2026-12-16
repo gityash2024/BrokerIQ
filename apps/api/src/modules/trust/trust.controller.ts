@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
@@ -95,6 +95,23 @@ export class TrustController {
   @Get('me/visits')
   myVisits(@CurrentUser() user: RequestUser) {
     return this.booking.myVisits(user.id);
+  }
+
+  @Feature('video_visits')
+  @Get('me/visits/:id/video')
+  @Header('Cache-Control', 'private, no-store')
+  tenantVideoVisit(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.booking.videoAccess(user.id, id);
+  }
+
+  @Public()
+  @Feature('video_visits')
+  @Get('public/video-visits/:token')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  videoInvitation(@Param('token') token: string) {
+    return this.booking.videoInvitation(token);
   }
 
   @Feature('slot_booking')

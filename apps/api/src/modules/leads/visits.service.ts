@@ -21,6 +21,7 @@ import { EventsService } from '../../core/events/events.service';
 import { FeaturesService } from '../../core/features/features.service';
 import { RequestUser } from '../../common/decorators';
 import { randomToken, requireOrg } from '../../common/utils';
+import { videoVisitAccess } from './video-visit-links';
 
 const include = {
   lead: { select: { id: true, name: true, phone: true, email: true, stage: true } },
@@ -54,6 +55,10 @@ export class VisitsService {
       lead: { deletedAt: null, ...(user.role === 'BROKER_AGENT' ? { assignedToId: user.id } : {}) },
       ...(user.role === 'BROKER_AGENT' ? { assignedToId: user.id } : {}),
     };
+  }
+  async videoAccess(user: RequestUser, id: string) {
+    const visit = await this.db.siteVisit.findFirst({ where: { id, ...this.scope(user), organization: { status: 'ACTIVE' } } });
+    return videoVisitAccess(visit, true);
   }
   async list(user: RequestUser, raw: unknown) {
     const parsed = querySchema.safeParse(raw);
@@ -369,7 +374,10 @@ export class VisitsService {
           feedback: body.feedback,
           rating: body.rating,
           ...(body.checkInLat != null && !visit.checkInAt ? { checkInAt: new Date(), checkInLat: body.checkInLat, checkInLng: body.checkInLng } : {}),
-          ...(changedDate ? { reminderSentAt: null, tenantDayReminderAt: null, tenantHourReminderAt: null } : {}),
+          ...(changedDate ? {
+            reminderSentAt: null, tenantDayReminderAt: null, tenantHourReminderAt: null,
+            ...(visit.mode === 'VIDEO' ? { meetingUrl: videoRoomUrl(randomToken(12)) } : {}),
+          } : {}),
         },
         include,
       });

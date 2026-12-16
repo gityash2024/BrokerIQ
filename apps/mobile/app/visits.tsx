@@ -5,6 +5,7 @@ import { inventoryNavigation, googleDirections } from '@brokeriq/shared';
 import { LoadingArtwork } from '@/components/request-loader';
 import { VisitItinerary } from '@/components/visit-properties';
 import { DateTimeField } from '@/components/date-time-field';
+import { VideoVisitActions } from '@/components/video-visit-actions';
 import { LeadContactActions } from '@/components/lead-contact-actions';
 import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
@@ -141,6 +142,7 @@ export default function Visits() {
                     </Txt>
                   )}
                   <Row wrap gap={6}>
+                    <VideoVisitActions visit={v} />
                     <LeadContactActions lead={v.lead} />
                     <IconBtn onPress={() => Linking.openURL(`tel:${v.lead.phone}`)} style={{ backgroundColor: c.surface2 }}>
                       <Phone size={17} color={c.brand} />

@@ -20,6 +20,14 @@ export interface FairRentEstimate {
   verdict: 'LOW' | 'FAIR' | 'HIGH' | null;
 }
 
+export interface VideoVisitAccess {
+  scheduledAt: string;
+  opensAt: string;
+  closesAt: string;
+  inviteUrl: string | null;
+  joinUrl: string | null;
+}
+
 export interface LocalityListItem {
   id: string;
   name: string;

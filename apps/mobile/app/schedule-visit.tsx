@@ -12,7 +12,7 @@ import { BrokerScreen, NativeCard } from '@/launch/screen';
 import { submitTask } from '@/launch/drafts';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useConfig } from '@/lib/config';
+import { useConfig, useFlag } from '@/lib/config';
 import { useApiMutation } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { timePresets } from '@/lib/time';
@@ -24,6 +24,7 @@ export default function ScheduleVisit() {
   const client = useQueryClient();
   const { user } = useAuth();
   const config = useConfig();
+  const videoOn = useFlag('video_visits');
   const policyRole = user?.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : (user?.role ?? '');
   const canViewInventory = moduleAllowed(config.modules, 'inventory', policyRole) && hasDelegatedAccess(user, 'inventory', 'view');
   const allowed = !!id && hasDelegatedAccess(user, 'leads', 'create');
@@ -37,6 +38,7 @@ export default function ScheduleVisit() {
   const [isCustomDate, setIsCustomDate] = useState(!!at);
   const [properties, setProperties] = useState<LedgerItem[]>([]);
   const [address, setAddress] = useState('');
+  const [mode, setMode] = useState<'IN_PERSON' | 'VIDEO'>('IN_PERSON');
 
   const save = useApiMutation(
     () => {
@@ -46,6 +48,7 @@ export default function ScheduleVisit() {
         inventoryIds: properties.length ? properties.map((item) => item.id) : undefined,
         scheduledAt: at.toISOString(),
         address: address || null,
+        mode: videoOn ? mode : 'IN_PERSON',
       };
       return submitTask('SITE_VISIT_CREATE', payload);
     },
@@ -76,6 +79,12 @@ export default function ScheduleVisit() {
           ) : (
             <>
               <Txt v="h3">{lead.data.name}</Txt>
+              {videoOn && (
+                <Row wrap>
+                  <Chip label="At the property" active={mode === 'IN_PERSON'} onPress={() => setMode('IN_PERSON')} />
+                  <Chip label="Video call" active={mode === 'VIDEO'} onPress={() => setMode('VIDEO')} />
+                </Row>
+              )}
               <Txt v="label" color="subtle">
                 कब (Date & Time)
               </Txt>

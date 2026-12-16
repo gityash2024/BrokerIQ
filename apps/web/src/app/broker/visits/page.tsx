@@ -209,7 +209,7 @@ export default function VisitsPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 border-t border-line bg-surface-2/50 px-4 py-2.5">
-                  {!past && <VideoJoin visit={v} size="xs" />}
+                  <VideoJoin visit={v} size="xs" />
                   <Button size="icon-sm" variant="ghost" href={`tel:${v.lead.phone}`} aria-label="Call">
                     <Phone className="size-4" />
                   </Button>

@@ -2,13 +2,14 @@ import { formatUiDateTime } from '@brokeriq/shared';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarCheck, MessageCircle, Video, Wallet, XCircle } from 'lucide-react-native';
+import { CalendarCheck, MessageCircle, Wallet, XCircle } from 'lucide-react-native';
 import { formatINR, whatsappLink, type VisitTokenRecord } from '@brokeriq/shared';
 import { api, patch } from '@/lib/api';
 import { showError } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { useFlag } from '@/lib/config';
 import { TokenProofAction } from '@/components/token-proof-action';
+import { VideoVisitActions } from '@/components/video-visit-actions';
 import { Badge, Button, Card, Empty, ErrorView, Header, Loader, Row, Screen, SectionTitle, Txt } from '@/ui';
 
 const TOKEN: Record<string, [string, string]> = {
@@ -54,9 +55,7 @@ export default function MyVisits() {
               )}
               <Txt v="caption" color="muted" numberOfLines={2}>{`${v.address ?? ''} · ${v.organization?.name ?? ''}`}</Txt>
               <Row wrap>
-                {upcoming && v.mode === 'VIDEO' && !!v.meetingUrl && (
-                  <Button title="Video call join करें" icon={<Video size={17} color={c.onPrimary} />} size="sm" onPress={() => Linking.openURL(v.meetingUrl)} />
-                )}
+                <VideoVisitActions visit={v} tenant />
                 {!!phone && (
                   <Button
                     title="WhatsApp"

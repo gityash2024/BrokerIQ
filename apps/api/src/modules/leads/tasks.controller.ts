@@ -6,6 +6,7 @@ import {
   ConflictException,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Patch,
@@ -31,7 +32,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { LeadsService } from './leads.service';
 import { EventsService } from '../../core/events/events.service';
-import { CurrentUser, Roles, type RequestUser } from '../../common/decorators';
+import { CurrentUser, Feature, Roles, type RequestUser } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { requireOrg } from '../../common/utils';
 import { VisitsService } from './visits.service';
@@ -306,6 +307,12 @@ export class TasksController {
   @Get('visits')
   visits(@CurrentUser() user: RequestUser, @Query() q: Record<string, string>) {
     return this.visitService.list(user, q);
+  }
+  @Feature('video_visits')
+  @Get('visits/:id/video')
+  @Header('Cache-Control', 'private, no-store')
+  videoVisit(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.visitService.videoAccess(user, id);
   }
   @Post('visits')
   createVisit(@CurrentUser() user: RequestUser, @Body(new ZodPipe(visitInputSchema)) body: z.infer<typeof visitInputSchema>) {

@@ -57,7 +57,7 @@ export default function MyVisitsPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {upcoming && <VideoJoin visit={v} />}
+                  <VideoJoin visit={v} tenant />
                   {phone && (
                     <Button size="sm" variant="secondary" href={`tel:${phone}`}>
                       <Phone className="size-4" /> Call

@@ -104,7 +104,7 @@ function VisitScheduleForm() {
               <LeadPicker value={lead} onChange={setLead} />
             </Field>
           )}
-          {videoOn && !!leadId && (
+          {videoOn && (
             <Field label="Visit type">
               <Select value={mode} onChange={(event) => setMode(event.target.value === 'VIDEO' ? 'VIDEO' : 'IN_PERSON')}>
                 <option value="IN_PERSON">At the property</option>

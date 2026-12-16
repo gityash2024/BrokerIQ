@@ -253,6 +253,7 @@ export class ModuleGuard implements CanActivate {
       billingPublic &&
       ((key === 'move_in_services' && req.method === 'GET' && path === '/public/services') ||
         (key === 'fair_rent' && req.method === 'GET' && path === '/public/fair-rent') ||
+        (key === 'video_visits' && req.method === 'GET' && /^\/public\/video-visits\/[\w~.-]+$/.test(path)) ||
         (key === 'visiting_card' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/card\/[^/]+(?:\/(?:vcf|qr))?$/.test(path)) ||
         (key === 'rent_agreement' && ['GET', 'HEAD'].includes(req.method) && /^\/public\/agreements\/[^/]+\/pdf$/.test(path)) ||
         (key === 'agreement_esign' && /^\/public\/sign\/[^/]+(?:\/(?:pdf|otp|confirm))?$/.test(path)));
