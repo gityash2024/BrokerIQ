@@ -5,7 +5,7 @@ import { LoadingArtwork } from '@/components/ui/request-loader';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ClipboardCheck, ExternalLink, IndianRupee, MessageCircle, Plus, Receipt, Trash2, X } from 'lucide-react';
-import { INSPECTION_CONDITIONS, INSPECTION_TEMPLATE, formatINR, whatsappLink, type InspectionItem, type InspectionRoom } from '@brokeriq/shared';
+import { INSPECTION_CONDITIONS, INSPECTION_TEMPLATE, formatINR, whatsappLink, type InspectionItem, type InspectionRevisionView, type InspectionRoom } from '@brokeriq/shared';
 import { api } from '@/lib/api';
 import { useFlag } from '@/lib/config';
 import { del, patch, post, useApiMutation } from '@/lib/hooks';
@@ -166,12 +166,19 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
   const [kind, setKind] = useState<'MOVE_IN' | 'MOVE_OUT'>('MOVE_IN');
   const q = useQuery({ queryKey: ['inspections', tenancy?.id], queryFn: () => api<any[]>(`/broker/tenancies/${tenancy.id}/inspections`), enabled: !!tenancy });
   const current = q.data?.find((i) => i.kind === kind);
+  const [selectedRevision, setSelectedRevision] = useState<number | null>(null);
+  const revision = useQuery({
+    queryKey: ['inspection-revision', tenancy?.id, current?.id, selectedRevision],
+    queryFn: () => api<InspectionRevisionView>(`/broker/tenancies/${tenancy.id}/inspections/${current.id}/revisions/${selectedRevision}`),
+    enabled: !!tenancy && !!current?.id && selectedRevision !== null,
+  });
   const moveIn = q.data?.find((i) => i.kind === 'MOVE_IN');
   const [rooms, setRooms] = useState<Room[]>(TEMPLATE);
   const [f, setF] = useState({ electricity: '', water: '', gas: '', keys: '', notes: '', deposit: '' });
   const [deductions, setDeductions] = useState<{ reason: string; amount: string }[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   useEffect(() => {
+    setSelectedRevision(null);
     const src = current ?? (kind === 'MOVE_OUT' ? moveIn : null);
     setRooms((src?.rooms as Room[]) ?? TEMPLATE);
     const m = (src?.meters ?? {}) as Record<string, string>;
@@ -190,6 +197,7 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
     () =>
       put(`/broker/tenancies/${tenancy.id}/inspections`, {
         kind,
+        version: current?.version ?? 0,
         rooms: rooms.map((r) => ({ ...r, items: r.items.filter((i) => i.name.trim()) })).filter((r) => r.name.trim()),
         meters: { ...(f.electricity && { electricity: f.electricity }), ...(f.water && { water: f.water }), ...(f.gas && { gas: f.gas }) },
         keys: f.keys ? Number(f.keys) : null,
@@ -209,9 +217,9 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
       onOpenChange={(v) => !v && onClose()}
       size="xl"
       title="Move-in / move-out checklist"
-      description="Room-wise हालत, meter readings, चाबियाँ — landlord और tenant दोनों OTP से confirm करते हैं। Deposit के झगड़े ख़त्म।"
+      description="Rooms, meter readings, keys and deposit settlement. Landlord and tenant confirm the current version with an OTP."
       footer={
-        <Button loading={save.isPending} onClick={() => save.mutate(undefined)}>
+        <Button loading={save.isPending} disabled={!q.isSuccess} onClick={() => save.mutate(undefined)}>
           Save
         </Button>
       }
@@ -228,9 +236,40 @@ export function InspectionDialog({ tenancy, onClose }: { tenancy: any | null; on
         {current && (
           <div className="space-y-2 rounded-2xl bg-surface-2 p-4 text-sm">
             <div className="flex flex-wrap gap-2">
-              <Badge tone={current.landlordConfirmedAt ? 'success' : 'warning'}>Landlord {current.landlordConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
-              <Badge tone={current.tenantConfirmedAt ? 'success' : 'warning'}>Tenant {current.tenantConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
+              <Badge tone="brand">Version {current.version}</Badge>
+              <Badge tone={current.landlordConfirmedAt ? 'success' : 'warning'}>Landlord {current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
+              <Badge tone={current.tenantConfirmedAt ? 'success' : 'warning'}>Tenant {current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓ confirmed' : 'pending'}</Badge>
             </div>
+            {current.disputes?.LANDLORD && <p className="break-words">Landlord · {current.disputes.LANDLORD.reason}</p>}
+            {current.disputes?.TENANT && <p className="break-words">Tenant · {current.disputes.TENANT.reason}</p>}
+            {!!current.revisions?.length && (
+              <details>
+                <summary className="cursor-pointer">Version history ({current.revisions.length})</summary>
+                <ul className="mt-2 space-y-1">
+                  {current.revisions.map((revision: { version: number; archivedAt: string }) => (
+                    <li key={revision.version}>
+                      <Button size="xs" variant="secondary" onClick={() => setSelectedRevision((value) => value === revision.version ? null : revision.version)}>
+                        Version {revision.version} · {formatDate(revision.archivedAt)}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {revision.isLoading && <p>Loading version…</p>}
+            {revision.isError && <p role="alert">Could not load this version.</p>}
+            {revision.data && (
+              <div className="space-y-1 rounded-xl border border-line p-3">
+                <p className="font-semibold">Version {revision.data.version}</p>
+                <p>Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}</p>
+                {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => <p key={side} className="break-words">{side} · {dispute.reason}</p>)}
+                {revision.data.snapshot.rooms.map((room, index) => (
+                  <p key={index} className="break-words">{room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}</p>
+                ))}
+                {revision.data.snapshot.keys != null && <p>Keys · {revision.data.snapshot.keys}</p>}
+                {revision.data.snapshot.refundAmount != null && <p>Refund · {formatINR(revision.data.snapshot.refundAmount)}</p>}
+              </div>
+            )}
             <CopyField label="दोनों को यह link भेजें (OTP से confirm)" value={current.url} />
             <div className="flex flex-wrap gap-2">
               {tenancy.tenantPhone && (

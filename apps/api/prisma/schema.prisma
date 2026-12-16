@@ -2787,10 +2787,25 @@ model TenancyInspection {
   createdById         String?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
+  version             Int            @default(1)
+  disputes            Json?
+  moveInSnapshot      Json?
 
-  tenancy Tenancy @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  tenancy   Tenancy                     @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  revisions TenancyInspectionRevision[]
 
   @@unique([tenancyId, kind])
+}
+
+model TenancyInspectionRevision {
+  inspectionId String
+  version      Int
+  snapshot     Json
+  archivedAt   DateTime @default(now())
+
+  inspection TenancyInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  @@id([inspectionId, version])
 }
 
 /// One party's electronic confirmation of a rent agreement (OTP to their email/phone).

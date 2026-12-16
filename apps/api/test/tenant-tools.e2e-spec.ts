@@ -277,7 +277,14 @@ describe('Tenant & owner tools (e2e)', () => {
     // Any edit needs fresh confirmations.
     await http.put(`/api/broker/tenancies/${tenancyId}/inspections`).set(auth(broker.token)).send({ kind: 'MOVE_IN', rooms, keys: 2 }).expect(200);
     const again = await http.get(`/api/public/inspections/${token}`).expect(200);
-    expect(again.body.tenantConfirmedAt).toBeNull();
+    expect(again.body).toMatchObject({ version: 2, tenantConfirmedAt: null, landlordConfirmedAt: null });
+    const history = await http
+      .get(`/api/broker/tenancies/${tenancyId}/inspections/${mi.body.id}/revisions/1`)
+      .set(auth(broker.token)).expect(200);
+    expect(history.body.snapshot).toMatchObject({ keys: 3, tenantConfirmedAt: expect.any(String), landlordConfirmedAt: expect.any(String) });
+    expect(history.body.snapshot.token).toBeUndefined();
+    expect(history.body.snapshot.otp).toBeUndefined();
+    expect(history.body.snapshot.confirmMeta).toBeUndefined();
 
     const mo = await http
       .put(`/api/broker/tenancies/${tenancyId}/inspections`)
@@ -311,6 +318,30 @@ describe('Tenant & owner tools (e2e)', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
     expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+
+    const checkin = `/api/broker/tenancies/${tenancyId}/inspections`;
+    const publicCheckin = `/api/public/inspections/${token}`;
+    await http.post(publicCheckin + '/otp').send({ party: 'TENANT', version: 2 }).expect(201);
+    const staleOtp = lastOtp();
+    const edits = await Promise.all([4, 5].map((keys) =>
+      http.put(checkin).set(auth(broker.token)).send({ kind: 'MOVE_IN', version: 2, rooms, keys }),
+    ));
+    expect(edits.map((edit) => edit.status).sort()).toEqual([200, 409]);
+    await http.post(publicCheckin + '/confirm').send({ party: 'TENANT', version: 2, otp: staleOtp }).expect(409);
+    await http.post(publicCheckin + '/confirm').send({ party: 'TENANT', otp: staleOtp }).expect(400);
+    const publicCheckout = `/api/public/inspections/${mo.body.url.split('/i/')[1]}`;
+    expect((await http.get(publicCheckout).expect(200)).body.moveIn).toMatchObject({ keys: 2, version: 2 });
+
+    await http.post(publicCheckin + '/otp').send({ party: 'TENANT', version: 3 }).expect(201);
+    const reason = 'The spare key was not handed over.';
+    await http.post(publicCheckin + '/dispute').send({ party: 'TENANT', version: 3, otp: lastOtp(), reason }).expect(201);
+    const disputed = await http.get(publicCheckin).expect(200);
+    expect(disputed.body.disputes.TENANT.reason).toBe(reason);
+    expect(disputed.body.tenantConfirmedAt).toBeNull();
+    await http.post(publicCheckin + '/otp').send({ party: 'LANDLORD', version: 3 }).expect(201);
+    await http.post(publicCheckin + '/confirm').send({ party: 'LANDLORD', version: 3, otp: lastOtp() }).expect(409);
+    await http.put(checkin).set(auth(broker.token)).send({ kind: 'MOVE_IN', version: 3, rooms, keys: 1 }).expect(200);
+    expect((await http.get(publicCheckin).expect(200)).body).toMatchObject({ version: 4, disputes: {}, tenantConfirmedAt: null });
   });
 
   it('rent agreement OTP-sign by both parties with a certificate', async () => {

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, ForbiddenException, NotFoundException, Param, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, ForbiddenException, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -15,8 +15,9 @@ import { EsignService } from './esign.service';
 import { FairRentService } from './fair-rent.service';
 import { ShortlistService } from './shortlist.service';
 
-const partySchema = z.object({ party: z.enum(['LANDLORD', 'TENANT']) });
-const confirmSchema = otpSchema.extend({ party: z.enum(['LANDLORD', 'TENANT']) });
+const partySchema = z.object({ party: z.enum(['LANDLORD', 'TENANT']), version: z.number().int().positive().optional() });
+const confirmSchema = otpSchema.merge(partySchema);
+const disputeSchema = confirmSchema.extend({ reason: z.string().trim().min(3).max(1000) });
 const meta = (req: Request) => ({
   ip: (String(req.headers['x-forwarded-for'] ?? '').split(',')[0] || req.ip)?.trim(),
   ua: String(req.headers['user-agent'] ?? ''),
@@ -123,6 +124,15 @@ export class RentalsController {
 
   @Feature('inspections')
   @Roles('BROKER_ADMIN', 'BROKER_AGENT')
+  @Get('broker/tenancies/:id/inspections/:inspectionId/revisions/:version')
+  @Header('Cache-Control', 'private, no-store')
+  async inspectionRevision(@CurrentUser() user: RequestUser, @Param('id') id: string, @Param('inspectionId') inspectionId: string, @Param('version', ParseIntPipe) version: number) {
+    await this.owners.authorizeTenancy(requireOrg(user), id, user);
+    return this.inspections.revision(requireOrg(user), id, inspectionId, version);
+  }
+
+  @Feature('inspections')
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Put('broker/tenancies/:id/inspections')
   async inspectionSave(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(inspectionSchema)) body: InspectionInput) {
     await this.owners.authorizeTenancy(requireOrg(user), id, user);
@@ -132,6 +142,8 @@ export class RentalsController {
   @Public()
   @Feature('inspections')
   @Get('public/inspections/:token')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Referrer-Policy', 'no-referrer')
   inspectionView(@Param('token') token: string) {
     return this.inspections.view(token);
   }
@@ -141,7 +153,7 @@ export class RentalsController {
   @Throttle({ default: { limit: 5, ttl: 10 * 60_000 } })
   @Post('public/inspections/:token/otp')
   inspectionOtp(@Param('token') token: string, @Body(new ZodPipe(partySchema)) body: z.infer<typeof partySchema>) {
-    return this.inspections.requestOtp(token, body.party);
+    return this.inspections.requestOtp(token, body.party, body.version);
   }
 
   @Public()
@@ -149,13 +161,23 @@ export class RentalsController {
   @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
   @Post('public/inspections/:token/confirm')
   inspectionConfirm(@Param('token') token: string, @Body(new ZodPipe(confirmSchema)) body: z.infer<typeof confirmSchema>, @Req() req: Request) {
-    return this.inspections.confirm(token, body.party, body.otp, meta(req));
+    return this.inspections.respond(token, body.party, body.otp, meta(req), body.version);
+  }
+
+  @Public()
+  @Feature('inspections')
+  @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
+  @Post('public/inspections/:token/dispute')
+  inspectionDispute(@Param('token') token: string, @Body(new ZodPipe(disputeSchema)) body: z.infer<typeof disputeSchema>, @Req() req: Request) {
+    return this.inspections.respond(token, body.party, body.otp, meta(req), body.version, body.reason);
   }
 
   @Public()
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('public/inspections/:token/pdf')
   async inspectionPdf(@Param('token') token: string, @Res() res: Response) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     pdfOut(res, 'inspection.pdf', await this.inspections.pdf(token));
   }
 

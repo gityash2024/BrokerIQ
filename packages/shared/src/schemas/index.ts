@@ -749,6 +749,7 @@ export const INSPECTION_TEMPLATE: InspectionRoom[] = [
 ];
 export const inspectionSchema = z.object({
   kind: z.enum(['MOVE_IN', 'MOVE_OUT']),
+  version: z.number().int().min(0).optional(),
   rooms: z
     .array(
       z.object({
@@ -776,6 +777,16 @@ export const inspectionSchema = z.object({
     .nullable(),
 });
 export type InspectionInput = z.infer<typeof inspectionSchema>;
+export type InspectionRevisionView = {
+  version: number;
+  archivedAt: string;
+  snapshot: Pick<InspectionInput, 'rooms' | 'meters' | 'keys' | 'notes' | 'depositAmount' | 'deductions' | 'photos'> & {
+    landlordConfirmedAt: string | null;
+    tenantConfirmedAt: string | null;
+    disputes?: Partial<Record<'LANDLORD' | 'TENANT', { reason: string; at: string }>> | null;
+    refundAmount: number | null;
+  };
+};
 
 /** Email is optional per party: without one, the link and OTP go on WhatsApp from the firm's own number. */
 const optionalEmail = (msg: string) =>

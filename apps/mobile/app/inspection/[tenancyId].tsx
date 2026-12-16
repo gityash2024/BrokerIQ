@@ -6,7 +6,7 @@ import * as ImagePicker from '@/lib/image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { useQuery } from '@tanstack/react-query';
 import { Camera, ImagePlus, Plus, Trash2, X } from 'lucide-react-native';
-import { INSPECTION_CONDITIONS, INSPECTION_TEMPLATE, formatINR, type InspectionItem, type InspectionRoom } from '@brokeriq/shared';
+import { INSPECTION_CONDITIONS, INSPECTION_TEMPLATE, formatINR, type InspectionItem, type InspectionRevisionView, type InspectionRoom } from '@brokeriq/shared';
 import { api, img, put, uploadUri } from '@/lib/api';
 import { showError, useApiMutation } from '@/lib/hooks';
 import { toast } from '@/lib/toast';
@@ -22,6 +22,12 @@ export default function InspectionEditor() {
   const [kind, setKind] = useState<Kind>(kindParam === 'MOVE_OUT' ? 'MOVE_OUT' : 'MOVE_IN');
   const q = useQuery({ queryKey: ['inspections', tenancyId], queryFn: () => api<any[]>(`/broker/tenancies/${tenancyId}/inspections`) });
   const current = q.data?.find((i) => i.kind === kind);
+  const [selectedRevision, setSelectedRevision] = useState<number | null>(null);
+  const revision = useQuery({
+    queryKey: ['inspection-revision', tenancyId, current?.id, selectedRevision],
+    queryFn: () => api<InspectionRevisionView>(`/broker/tenancies/${tenancyId}/inspections/${current.id}/revisions/${selectedRevision}`),
+    enabled: !!current?.id && selectedRevision !== null,
+  });
   const moveIn = q.data?.find((i) => i.kind === 'MOVE_IN');
   const [rooms, setRooms] = useState<InspectionRoom[]>(INSPECTION_TEMPLATE);
   const [f, setF] = useState({ electricity: '', water: '', gas: '', keys: '', notes: '', deposit: '' });
@@ -30,6 +36,7 @@ export default function InspectionEditor() {
   const [uploading, setUploading] = useState(0);
 
   useEffect(() => {
+    setSelectedRevision(null);
     // Move-out starts from the move-in list so each item can be compared.
     const src = current ?? (kind === 'MOVE_OUT' ? moveIn : null);
     setRooms((src?.rooms as InspectionRoom[]) ?? INSPECTION_TEMPLATE);
@@ -50,6 +57,7 @@ export default function InspectionEditor() {
     () =>
       put(`/broker/tenancies/${tenancyId}/inspections`, {
         kind,
+        version: current?.version ?? 0,
         rooms: rooms.map((r) => ({ ...r, items: r.items.filter((i) => i.name.trim()) })).filter((r) => r.name.trim()),
         meters: { ...(f.electricity && { electricity: f.electricity }), ...(f.water && { water: f.water }), ...(f.gas && { gas: f.gas }) },
         keys: f.keys ? Number(f.keys) : null,
@@ -106,9 +114,35 @@ export default function InspectionEditor() {
       {current && (
         <Card style={{ padding: 14, gap: 8, marginTop: 12 }}>
           <Row wrap>
-            <Badge label={`Landlord ${current.landlordConfirmedAt ? '✓' : 'pending'}`} color={current.landlordConfirmedAt ? c.success : c.warning} />
-            <Badge label={`Tenant ${current.tenantConfirmedAt ? '✓' : 'pending'}`} color={current.tenantConfirmedAt ? c.success : c.warning} />
+            <Badge label={`Version ${current.version}`} />
+            <Badge label={`Landlord ${current.disputes?.LANDLORD ? 'disputed' : current.landlordConfirmedAt ? '✓' : 'pending'}`} color={current.landlordConfirmedAt ? c.success : c.warning} />
+            <Badge label={`Tenant ${current.disputes?.TENANT ? 'disputed' : current.tenantConfirmedAt ? '✓' : 'pending'}`} color={current.tenantConfirmedAt ? c.success : c.warning} />
           </Row>
+          {current.disputes?.LANDLORD && <Txt>Landlord · {current.disputes.LANDLORD.reason}</Txt>}
+          {current.disputes?.TENANT && <Txt>Tenant · {current.disputes.TENANT.reason}</Txt>}
+          {!!current.revisions?.length && (
+            <Row wrap>
+              <Txt color="muted">Previous versions</Txt>
+              {current.revisions.map((entry: { version: number }) => (
+                <Chip key={entry.version} label={`Version ${entry.version}`} active={selectedRevision === entry.version}
+                  onPress={() => setSelectedRevision((value) => value === entry.version ? null : entry.version)} />
+              ))}
+            </Row>
+          )}
+          {revision.isLoading && <Loader />}
+          {revision.isError && <Txt color="danger">Could not load this version.</Txt>}
+          {revision.data && (
+            <View style={{ gap: 4 }}>
+              <Txt v="bodyStrong">Version {revision.data.version}</Txt>
+              <Txt>Landlord {revision.data.snapshot.landlordConfirmedAt ? 'confirmed' : 'pending'} · Tenant {revision.data.snapshot.tenantConfirmedAt ? 'confirmed' : 'pending'}</Txt>
+              {Object.entries(revision.data.snapshot.disputes ?? {}).map(([side, dispute]) => <Txt key={side}>{side} · {dispute.reason}</Txt>)}
+              {revision.data.snapshot.rooms.map((room, index) => (
+                <Txt key={index}>{room.name} · {room.items.map((item) => `${item.name} (${item.condition})`).join(', ')}</Txt>
+              ))}
+              {revision.data.snapshot.keys != null && <Txt>Keys · {revision.data.snapshot.keys}</Txt>}
+              {revision.data.snapshot.refundAmount != null && <Txt>Refund · {formatINR(revision.data.snapshot.refundAmount)}</Txt>}
+            </View>
+          )}
           <Row wrap>
             <Button
               title="Link भेजें"
@@ -263,7 +297,7 @@ export default function InspectionEditor() {
         </Card>
       )}
 
-      <Button title="Save" full size="lg" loading={save.isPending} disabled={uploading > 0} onPress={() => save.mutate(undefined)} style={{ marginTop: 16 }} />
+      <Button title="Save" full size="lg" loading={save.isPending} disabled={uploading > 0 || !q.isSuccess} onPress={() => save.mutate(undefined)} style={{ marginTop: 16 }} />
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleInit } from '@nestjs/common';
-import type { Prisma, TenancyInspection } from '@prisma/client';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, type OnModuleInit } from '@nestjs/common';
+import { Prisma, type TenancyInspection } from '@prisma/client';
 import type { InspectionInput } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../../core/mail/mail.service';
@@ -12,6 +12,11 @@ import { env } from '../../config/env';
 import { issueOtp, maskContact, otpRequestCode, samePhone, sendOtpOnWhatsApp, verifyOtp, type OtpState } from './otp';
 
 type Party = 'LANDLORD' | 'TENANT';
+type Disputes = Partial<Record<Party, { reason: string; at: string }>>;
+const disputeState = (i: TenancyInspection) => (i.disputes as Disputes | null) ?? {};
+const state = (i: TenancyInspection) => ({ ...i, otp: undefined, confirmMeta: undefined });
+const confirmed = (i: TenancyInspection, p: Party) => p === 'LANDLORD' ? i.landlordConfirmedAt : i.tenantConfirmedAt;
+const context = (i: TenancyInspection, p: Party) => `insp:${i.id}:${p}${i.version > 1 ? `:${i.version}` : ''}`;
 type Room = { name: string; items: { name: string; condition: string; note?: string | null }[] };
 const web = () => env().PUBLIC_WEB_URL.replace(/\/$/, '');
 const api = () => env().PUBLIC_API_URL.replace(/\/$/, '');
@@ -23,7 +28,6 @@ const INSPECTION_INCLUDE = {
       owner: { select: { name: true, email: true, phone: true } },
       listing: { select: { title: true, societyName: true, address: true, locality: { select: { name: true } } } },
       organization: { select: { name: true } },
-      inspections: { where: { kind: 'MOVE_IN' } },
     },
   },
 } satisfies Prisma.TenancyInspectionInclude;
@@ -53,46 +57,79 @@ export class InspectionService implements OnModuleInit {
   }
 
   async list(orgId: string, tenancyId: string) {
-    const t = await this.prisma.tenancy.findFirst({ where: { id: tenancyId, organizationId: orgId }, include: { inspections: true } });
+    const t = await this.prisma.tenancy.findFirst({ where: { id: tenancyId, organizationId: orgId }, include: {
+      inspections: { include: { revisions: { orderBy: { version: 'desc' }, select: { version: true, archivedAt: true } } } },
+    } });
     if (!t) throw new NotFoundException('Lease नहीं मिला');
-    return t.inspections.map((i) => ({ ...i, otp: undefined, ...this.links(i) }));
+    return t.inspections.map((i) => ({ ...state(i), ...this.links(i) }));
   }
 
-  /** Create or update; any edit clears earlier confirmations (both must confirm the final version). */
+  async revision(orgId: string, tenancyId: string, inspectionId: string, version: number) {
+    const record = await this.prisma.tenancyInspectionRevision.findFirst({
+      where: { inspectionId, version, inspection: { tenancyId, organizationId: orgId } },
+      select: { version: true, archivedAt: true, snapshot: true },
+    });
+    if (!record) throw new NotFoundException('Checklist version नहीं मिला');
+    const snapshot = record.snapshot as Record<string, Prisma.JsonValue>;
+    const { confirmMeta: _, ...details } = snapshot;
+    return { ...record, snapshot: details };
+  }
+
   async save(orgId: string, userId: string, tenancyId: string, input: InspectionInput) {
-    const t = await this.prisma.tenancy.findFirst({ where: { id: tenancyId, organizationId: orgId } });
-    if (!t) throw new NotFoundException('Lease नहीं मिला');
     const deductions = input.deductions ?? [];
-    const refundAmount =
-      input.kind === 'MOVE_OUT' && input.depositAmount != null ? Math.max(0, input.depositAmount - deductions.reduce((s, d) => s + d.amount, 0)) : null;
-    const data = {
-      rooms: input.rooms as Prisma.InputJsonValue,
-      meters: (input.meters ?? undefined) as Prisma.InputJsonValue | undefined,
-      keys: input.keys ?? null,
-      photos: input.photos,
-      notes: input.notes ?? null,
-      depositAmount: input.depositAmount ?? null,
-      deductions: deductions as Prisma.InputJsonValue,
-      refundAmount,
-      landlordConfirmedAt: null,
-      tenantConfirmedAt: null,
-      otp: undefined as Prisma.InputJsonValue | undefined,
-    };
-    const i = await this.prisma.tenancyInspection.upsert({
-      where: { tenancyId_kind: { tenancyId, kind: input.kind } },
-      create: { ...data, tenancyId, organizationId: orgId, kind: input.kind, token: randomToken(18), createdById: userId },
-      update: { ...data, otp: {} },
+    const deposit = input.depositAmount == null ? null : Math.round(input.depositAmount * 100);
+    const deducted = deductions.reduce((total, item) => total + Math.round(item.amount * 100), 0);
+    const refundAmount = input.kind === 'MOVE_OUT' && deposit != null ? Math.max(0, deposit - deducted) / 100 : null;
+    const entry = await this.prisma.$transaction(async (tx) => {
+      const lease = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Tenancy" WHERE id=${tenancyId} AND "organizationId"=${orgId} FOR UPDATE`;
+      if (!lease.length) throw new NotFoundException('Lease नहीं मिला');
+      await tx.$queryRaw`SELECT id FROM "TenancyInspection" WHERE "tenancyId"=${tenancyId} AND kind=${input.kind}::"InspectionKind" FOR UPDATE`;
+      const where = { tenancyId_kind: { tenancyId, kind: input.kind } };
+      const previous = await tx.tenancyInspection.findUnique({ where });
+      if (input.version !== undefined && input.version !== (previous?.version ?? 0)) {
+        throw new ConflictException('Checklist updated. Reload the current version before saving.');
+      }
+      const moveIn = input.kind === 'MOVE_OUT' ? await tx.tenancyInspection.findUnique({
+        where: { tenancyId_kind: { tenancyId, kind: 'MOVE_IN' } }, select: { rooms: true, meters: true, keys: true, createdAt: true, version: true },
+      }) : null;
+      const data = {
+        rooms: input.rooms as Prisma.InputJsonValue,
+        ...(input.meters === undefined ? {} : { meters: input.meters === null ? Prisma.DbNull : input.meters }),
+        keys: input.keys ?? null, photos: input.photos, notes: input.notes ?? null, depositAmount: deposit === null ? null : deposit / 100,
+        deductions: deductions as Prisma.InputJsonValue, refundAmount,
+        moveInSnapshot: moveIn ? JSON.parse(JSON.stringify(moveIn)) as Prisma.InputJsonValue : {},
+      };
+      if (!previous) return tx.tenancyInspection.create({
+        data: { ...data, tenancyId, organizationId: orgId, kind: input.kind, token: randomToken(18), createdById: userId },
+      });
+      const snapshot = { ...state(previous), token: undefined, confirmMeta: previous.confirmMeta };
+      await tx.tenancyInspectionRevision.create({
+        data: { inspectionId: previous.id, version: previous.version, snapshot: JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue },
+      });
+      return tx.tenancyInspection.update({ where, data: {
+        ...data, version: { increment: 1 }, createdById: userId,
+        landlordConfirmedAt: null, tenantConfirmedAt: null, otp: {}, disputes: Prisma.DbNull, confirmMeta: Prisma.DbNull,
+      } });
     });
-    return { ...i, otp: undefined, ...this.links(i) };
+    return { ...state(entry), ...this.links(entry) };
   }
 
-  private async load(token: string) {
-    const i = await this.prisma.tenancyInspection.findUnique({
-      where: { token },
-      include: INSPECTION_INCLUDE,
-    });
+  private async load(token: string, db: Prisma.TransactionClient = this.prisma) {
+    const i = await db.tenancyInspection.findUnique({ where: { token }, include: INSPECTION_INCLUDE });
     if (!i) throw new NotFoundException('Link गलत है');
     return i;
+  }
+
+  private async locked<T>(token: string, write: (tx: Prisma.TransactionClient, i: LoadedInspection) => Promise<T>) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "TenancyInspection" WHERE token=${token} FOR UPDATE`;
+      return write(tx, await this.load(token, tx));
+    });
+  }
+
+  private validateResponse(i: LoadedInspection, party: Party, version?: number) {
+    if (version !== undefined && version !== i.version) throw new ConflictException('Checklist updated. Review its current version first.');
+    if (confirmed(i, party) || disputeState(i)[party]) throw new BadRequestException('इस version का जवाब पहले दर्ज है');
   }
 
   private contact(i: LoadedInspection, party: Party) {
@@ -105,13 +142,16 @@ export class InspectionService implements OnModuleInit {
   async view(token: string) {
     const i = await this.load(token);
     const t = i.tenancy;
-    const moveIn = i.kind === 'MOVE_OUT' ? t.inspections[0] : null;
+    type Baseline = Pick<TenancyInspection, 'rooms' | 'meters' | 'keys' | 'createdAt' | 'version'>;
+    const moveIn = i.kind === 'MOVE_OUT' ? i.moveInSnapshot as Baseline | null : null;
     const mask = (p: Party) => {
       const c = this.contact(i, p);
       return { name: c.name, reachableAt: c.email ? maskContact(c.email) : c.phone ? maskContact(c.phone) : null };
     };
     return {
       kind: i.kind,
+      version: i.version,
+      disputes: disputeState(i),
       property: [t.listing?.societyName, t.listing?.address, t.listing?.locality.name].filter(Boolean).join(', ') || t.listing?.title || '',
       firm: t.organization.name,
       landlord: mask('LANDLORD'),
@@ -127,30 +167,30 @@ export class InspectionService implements OnModuleInit {
       landlordConfirmedAt: i.landlordConfirmedAt,
       tenantConfirmedAt: i.tenantConfirmedAt,
       updatedAt: i.updatedAt,
-      moveIn: moveIn ? { rooms: moveIn.rooms, meters: moveIn.meters, keys: moveIn.keys, createdAt: moveIn.createdAt } : null,
+      moveIn: moveIn?.rooms ? moveIn : null,
       pdfUrl: this.links(i).pdfUrl,
     };
   }
 
-  async requestOtp(token: string, party: Party) {
-    const i = await this.load(token);
-    if ((party === 'LANDLORD' ? i.landlordConfirmedAt : i.tenantConfirmedAt) != null) throw new BadRequestException('पहले ही confirm हो चुका है');
-    const c = this.contact(i, party);
-    if (!c.email && !c.phone) throw new BadRequestException('इस व्यक्ति का email/phone broker के पास नहीं है — broker से जोड़ने को कहें');
-    const { otp, text } = await this.issue(i, party);
+  async requestOtp(token: string, party: Party, version?: number) {
+    const { i, c, otp, text } = await this.issue(token, party, version);
     if (c.email) await this.mail.send({ to: c.email, subject: `OTP ${otp} — ${KIND_LABEL[i.kind]} checklist`, html: `<p>${text}</p>` });
     else await sendOtpOnWhatsApp(this.wa, i.organizationId, { name: c.name, phone: c.phone! }, { text, otp, code: otpRequestCode('insp', i.id, party) });
     return { sentTo: maskContact(c.email ?? c.phone!) };
   }
 
-  /** New OTP for one party (stored hashed); returns it with the message text. */
-  private async issue(i: LoadedInspection, party: Party) {
-    const { otp, state } = issueOtp(`insp:${i.id}:${party}`);
-    const fresh = await this.prisma.tenancyInspection.findUniqueOrThrow({ where: { id: i.id }, select: { otp: true } });
-    const otps = { ...((fresh.otp as unknown as Record<string, OtpState>) ?? {}), [party]: state };
-    await this.prisma.tenancyInspection.update({ where: { id: i.id }, data: { otp: otps as unknown as Prisma.InputJsonValue } });
-    const text = `${KIND_LABEL[i.kind]} checklist confirm करने का OTP: ${otp} (10 मिनट तक). किसी को न बताएँ। — ${i.tenancy.organization.name}`;
-    return { otp, text };
+  private async issue(token: string, party: Party, version?: number, incomingPhone?: string) {
+    return this.locked(token, async (tx, i) => {
+      this.validateResponse(i, party, version);
+      const c = this.contact(i, party);
+      if (!c.email && !c.phone) throw new BadRequestException('इस व्यक्ति का email/phone broker के पास नहीं है');
+      if (incomingPhone && (c.email || !samePhone(c.phone, incomingPhone))) throw new BadRequestException('Phone बदल गया है');
+      const { otp, state } = issueOtp(context(i, party));
+      const otps = { ...((i.otp as unknown as Record<string, OtpState>) ?? {}), [party]: state };
+      await tx.tenancyInspection.update({ where: { id: i.id }, data: { otp: otps as unknown as Prisma.InputJsonValue } });
+      const text = `${KIND_LABEL[i.kind]} checklist v${i.version} के जवाब के लिए OTP: ${otp} (10 मिनट). किसी को न बताएँ।`;
+      return { i, c, otp, text };
+    });
   }
 
   /** "BrokerIQ OTP <code>" from a party's own phone: reply with a fresh OTP inside the now-open 24h window. */
@@ -163,10 +203,12 @@ export class InspectionService implements OnModuleInit {
     });
     for (const i of pending)
       for (const party of ['LANDLORD', 'TENANT'] as const) {
-        if ((party === 'LANDLORD' ? i.landlordConfirmedAt : i.tenantConfirmedAt) != null) continue;
+        if (confirmed(i, party) || disputeState(i)[party]) continue;
         const c = this.contact(i, party);
         if (c.email || !samePhone(c.phone, p.phone) || otpRequestCode('insp', i.id, party) !== p.code) continue;
-        const { otp, text } = await this.issue(i, party);
+        const issued = await this.issue(i.token, party, i.version, p.phone).catch(() => null);
+        if (!issued) return;
+        const { otp, text } = issued;
         await sendOtpOnWhatsApp(this.wa, p.orgId, { name: c.name, phone: c.phone! }, { text, otp, code: p.code }).catch((e) =>
           this.logger.warn(`OTP relay ${i.id}: ${(e as Error).message}`),
         );
@@ -174,28 +216,31 @@ export class InspectionService implements OnModuleInit {
       }
   }
 
-  async confirm(token: string, party: Party, otp: string, meta: { ip?: string; ua?: string }) {
-    const i = await this.load(token);
-    const otps = (i.otp as unknown as Record<string, OtpState> | null) ?? {};
-    const ok = verifyOtp(otps[party], `insp:${i.id}:${party}`, otp);
-    if (!ok) {
-      otps[party] = { ...otps[party], tries: otps[party].tries + 1 };
-      await this.prisma.tenancyInspection.update({ where: { id: i.id }, data: { otp: otps as unknown as Prisma.InputJsonValue } });
-      throw new BadRequestException('OTP गलत है');
-    }
-    delete otps[party];
-    const confirmMeta = {
-      ...((i.confirmMeta as Record<string, unknown>) ?? {}),
-      [party]: { ip: meta.ip ?? null, ua: meta.ua?.slice(0, 200) ?? null, at: new Date() },
-    };
-    await this.prisma.tenancyInspection.update({
-      where: { id: i.id },
-      data: {
-        otp: otps as unknown as Prisma.InputJsonValue,
-        confirmMeta: confirmMeta as Prisma.InputJsonValue,
-        ...(party === 'LANDLORD' ? { landlordConfirmedAt: new Date() } : { tenantConfirmedAt: new Date() }),
-      },
+  async respond(token: string, party: Party, otp: string, meta: { ip?: string; ua?: string }, version?: number, reason?: string) {
+    const success = await this.locked(token, async (tx, i) => {
+      this.validateResponse(i, party, version);
+      const disputes = disputeState(i);
+      if (!reason && Object.keys(disputes).length) throw new ConflictException('Broker को issue resolve करके नया version save करना होगा');
+      const otps = (i.otp as unknown as Record<string, OtpState>) ?? {};
+      const ok = verifyOtp(otps[party], context(i, party), otp);
+      if (!ok) {
+        otps[party].tries++;
+        await tx.tenancyInspection.update({ where: { id: i.id }, data: { otp: otps as unknown as Prisma.InputJsonValue } });
+        return false;
+      }
+      delete otps[party];
+      const at = new Date();
+      const confirmMeta = { ...((i.confirmMeta as Record<string, unknown>) ?? {}),
+        [party]: { ip: meta.ip ?? null, ua: meta.ua?.slice(0, 200) ?? null, at: at.toISOString(), action: reason ? 'DISPUTED' : 'CONFIRMED' },
+      };
+      const response = reason ? { disputes: { ...disputes, [party]: { reason, at: at.toISOString() } } } :
+        party === 'LANDLORD' ? { landlordConfirmedAt: at } : { tenantConfirmedAt: at };
+      await tx.tenancyInspection.update({ where: { id: i.id }, data: {
+        ...response, otp: otps as unknown as Prisma.InputJsonValue, confirmMeta: confirmMeta as Prisma.InputJsonValue,
+      } });
+      return true;
     });
+    if (!success) throw new BadRequestException('OTP गलत है');
     return this.view(token);
   }
 
@@ -207,7 +252,7 @@ export class InspectionService implements OnModuleInit {
     // Photos are the evidence in deposit disputes: print up to 24 of them, 3 per row.
     const photos = (await Promise.all(v.photos.slice(0, 24).map((u) => pdfImage(this.store, u, 480, 360)))).filter((b): b is Buffer => !!b);
     return renderPdf((doc) => {
-      doc.font('B').fontSize(16).fillColor('#0f172a').text(`${KIND_LABEL[v.kind]} inspection`, { align: 'center' });
+      doc.font('B').fontSize(16).fillColor('#0f172a').text(`${KIND_LABEL[v.kind]} inspection · v${v.version}`, { align: 'center' });
       doc.moveDown(0.3).font('R').fontSize(9).fillColor('#64748b').text(pdfText(v.property), { align: 'center' });
       doc.moveDown(0.8).fillColor('#0f172a').fontSize(10);
       doc.text(`Landlord: ${pdfText(v.landlord.name)}    Tenant: ${pdfText(v.tenant.name)}    Recorded by: ${pdfText(v.firm)}`);
@@ -240,6 +285,9 @@ export class InspectionService implements OnModuleInit {
           .fontSize(10)
           .text(`Keys handed over: ${v.keys}${v.moveIn?.keys != null ? ` (at move-in: ${v.moveIn.keys})` : ''}`);
       if (v.notes) doc.moveDown(0.3).text(`Notes: ${pdfText(v.notes)}`);
+      for (const [party, dispute] of Object.entries(v.disputes)) {
+        doc.moveDown(0.3).text(`${party === 'LANDLORD' ? 'Landlord' : 'Tenant'} disputed: ${pdfText(dispute.reason)}`);
+      }
       if (v.kind === 'MOVE_OUT' && v.depositAmount != null) {
         doc.moveDown(0.6).font('B').fontSize(11).text('Deposit settlement');
         const ded = (v.deductions ?? []) as { reason: string; amount: number }[];

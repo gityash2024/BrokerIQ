@@ -9,6 +9,7 @@ import { cn, formatDate, img } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge, Logo } from '@/components/ui/misc';
 import { Segmented } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/field';
 import { ApiErrorState } from '@/components/ui/api-error';
 import { OtpConfirm } from '@/components/site/otp-confirm';
 
@@ -18,8 +19,15 @@ const TONE: Record<string, string> = { GOOD: 'text-emerald-600', OK: 'text-sky-6
 export default function InspectionPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
   const [party, setParty] = useState<'TENANT' | 'LANDLORD'>('TENANT');
+  const [disputing, setDisputing] = useState(false);
+  const [reason, setReason] = useState('');
   const q = useQuery({ queryKey: ['inspection', token], queryFn: () => api<any>(`/public/inspections/${token}`, { auth: false }) });
   const v = q.data;
+  const disputeList = Object.entries(v?.disputes ?? {}) as ['LANDLORD' | 'TENANT', { reason: string; at: string }][];
+  const hasDispute = disputeList.length > 0;
+  const ownDispute = v?.disputes?.[party];
+  const ownConfirmedAt = party === 'TENANT' ? v?.tenantConfirmedAt : v?.landlordConfirmedAt;
+  const showOtp = disputing ? reason.trim().length >= 3 : !hasDispute || Boolean(ownConfirmedAt);
   const prev = (room: string, item: string) => v?.moveIn?.rooms?.find((r: any) => r.name === room)?.items.find((x: any) => x.name === item)?.condition;
   return (
     <main className="min-h-screen bg-surface-2 px-4 py-8">
@@ -31,7 +39,7 @@ export default function InspectionPage({ params }: { params: Promise<{ token: st
         ) : (
           <>
             <div className="card p-5">
-              <p className="text-xs text-muted">{v.kind === 'MOVE_IN' ? 'Move-in' : 'Move-out'} checklist</p>
+              <p className="text-xs text-muted">{v.kind === 'MOVE_IN' ? 'Move-in' : 'Move-out'} checklist · Version {v.version}</p>
               <h1 className="font-display text-xl font-semibold" data-no-i18n>
                 {v.property}
               </h1>
@@ -39,8 +47,8 @@ export default function InspectionPage({ params }: { params: Promise<{ token: st
                 Landlord: <span data-no-i18n>{v.landlord.name}</span> · Tenant: <span data-no-i18n>{v.tenant.name}</span> · <span data-no-i18n>{v.firm}</span>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Badge tone={v.landlordConfirmedAt ? 'success' : 'warning'}>Landlord {v.landlordConfirmedAt ? '✓' : 'pending'}</Badge>
-                <Badge tone={v.tenantConfirmedAt ? 'success' : 'warning'}>Tenant {v.tenantConfirmedAt ? '✓' : 'pending'}</Badge>
+                <Badge tone={v.landlordConfirmedAt ? 'success' : 'warning'}>Landlord {v.disputes?.LANDLORD ? 'disputed' : v.landlordConfirmedAt ? '✓' : 'pending'}</Badge>
+                <Badge tone={v.tenantConfirmedAt ? 'success' : 'warning'}>Tenant {v.disputes?.TENANT ? 'disputed' : v.tenantConfirmedAt ? '✓' : 'pending'}</Badge>
                 <Button size="xs" variant="secondary" href={v.pdfUrl} external>
                   <FileDown className="size-3.5" /> PDF
                 </Button>
@@ -105,24 +113,41 @@ export default function InspectionPage({ params }: { params: Promise<{ token: st
               <p className="text-xs text-muted">आख़िरी बदलाव: {formatDate(v.updatedAt)}</p>
             </div>
             <div className="card space-y-3 p-4">
+              {disputeList.map(([side, dispute]) => (
+                <div key={side} className="rounded-xl bg-surface-2 p-3 text-sm">
+                  <p className="font-semibold">{side === 'LANDLORD' ? 'Landlord' : 'Tenant'} raised an issue</p>
+                  <p className="break-words" data-no-i18n>{dispute.reason}</p>
+                </div>
+              ))}
+              {hasDispute && <p className="text-sm text-muted">The broker can resolve the issue and save a new version for confirmation.</p>}
               <Segmented
                 value={party}
-                onChange={setParty}
+                onChange={(side) => { setParty(side); setDisputing(false); setReason(''); }}
                 options={[
                   { value: 'TENANT', label: 'मैं tenant हूँ' },
                   { value: 'LANDLORD', label: 'मैं landlord हूँ' },
                 ]}
               />
-              <OtpConfirm
-                key={party}
-                label={`${party === 'TENANT' ? v.tenant.name : v.landlord.name} — ऊपर की बातें सही हैं, confirm करें`}
-                done={party === 'TENANT' ? !!v.tenantConfirmedAt : !!v.landlordConfirmedAt}
-                doneText={`Confirmed — ${formatDate(party === 'TENANT' ? v.tenantConfirmedAt : v.landlordConfirmedAt)}`}
-                requestPath={`/public/inspections/${token}/otp`}
-                confirmPath={`/public/inspections/${token}/confirm`}
-                body={{ party }}
-                onDone={() => q.refetch()}
-              />
+              {!ownDispute && (
+                <>
+                  {!ownConfirmedAt && (
+                    <Button size="sm" variant="secondary" onClick={() => setDisputing(!disputing)}>{disputing ? 'Cancel issue' : 'Raise an issue'}</Button>
+                  )}
+                  {disputing && <Textarea aria-label="Describe the issue" placeholder="Describe the issue" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />}
+                  {showOtp && (
+                    <OtpConfirm
+                      key={`${party}-${v.version}-${disputing}`}
+                      label={disputing ? 'Verify your issue with an OTP' : `${party === 'TENANT' ? v.tenant.name : v.landlord.name} — ऊपर की बातें सही हैं, confirm करें`}
+                      done={!!ownConfirmedAt}
+                      doneText={`Confirmed — ${formatDate(ownConfirmedAt)}`}
+                      requestPath={`/public/inspections/${token}/otp`}
+                      confirmPath={`/public/inspections/${token}/${disputing ? 'dispute' : 'confirm'}`}
+                      body={{ party, version: v.version, ...(disputing ? { reason } : {}) }}
+                      onDone={() => { setDisputing(false); setReason(''); void q.refetch(); }}
+                    />
+                  )}
+                </>
+              )}
             </div>
             <p className="flex items-center justify-center gap-2 text-xs text-muted">
               Powered by <Logo className="h-4" />
