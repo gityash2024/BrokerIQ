@@ -392,11 +392,17 @@
       ],
       "api": ["/public", "/brokers", "/enquiries", "/requirements", "/services", "/community", "/trust", "/rentals", "/referrals", "/growth", "/kyc"],
       "jobs": [],
-      "implementation": "SCOPED_PRIVATE_CLIENT_LINKS_RELEASED143_REMAINING_MASTER_CONTRACT_OPEN",
+      "implementation": "SAVED_SEARCH_RESTORE_AND_ELIGIBILITY_VERIFIED_IN_COMBINED_CANDIDATE",
       "webRender": "SCOPED_UI_APPROVED143",
       "mobileRender": "SCOPED_UI_APPROVED143",
       "actionEvidence": ["modules/marketplace-extensions.md", "evidence/marketplace-extensions/verification.json"],
-      "regressionEvidence": ["evidence/marketplace-extensions/verification.json"],
+      "regressionEvidence": [
+        "evidence/marketplace-extensions/verification.json",
+        "../../../apps/api/test/marketplace-eligibility.e2e-spec.ts",
+        "../../../apps/api/test/publication-hierarchy.e2e-spec.ts",
+        "../../../apps/api/test/visits-production.e2e-spec.ts",
+        "../../../packages/shared/src/__tests__/saved-searches.test.ts"
+      ],
       "releaseReady": false
     },
     {
@@ -406,18 +412,23 @@
       "routes": ["/broker/campaigns", "/campaigns"],
       "api": ["/campaigns", "/broker/campaigns"],
       "jobs": ["campaign.batch"],
-      "implementation": "RELEASED_SCOPED144_MASTER_FOLLOWUP_OPEN",
+      "implementation": "PER_DRAFT_AGENT_SEND_PERMISSION_IMPLEMENTED_AND_API_VERIFIED",
       "webRender": "APPROVED_ACTUAL_320_390_1440_RELEASED",
       "mobileRender": "APPROVED_ACTUAL_360_320_FONT130_RELEASED",
       "actionEvidence": ["modules/campaigns.md", "evidence/campaigns/verification.json", "evidence/campaigns-release/verification.json"],
-      "regressionEvidence": ["evidence/campaigns/verification.json", "evidence/campaigns-release/verification.json"],
+      "regressionEvidence": [
+        "evidence/campaigns/verification.json",
+        "evidence/campaigns-release/verification.json",
+        "../../../apps/api/test/campaign-lifecycle.e2e-spec.ts",
+        "../../../apps/web/e2e/campaigns.spec.ts"
+      ],
       "releaseReady": false,
       "releaseEvidence": "evidence/campaigns-release/verification.json",
       "releaseBuild": 144,
       "releaseCommit": "6e2603c2699d82c50d86ebe5fb5599896c645b03",
       "uiApproved": true,
       "releaseStatus": "RELEASED_VERIFIED_SCOPED144",
-      "remainingMasterScope": ["Advanced autonomous Agent brand/channel/budget delegation remains open"]
+      "remainingAcceptance": ["Final combined CI, signed Android, provider verification and staging performance"]
     },
     {
       "key": "cobroking",
@@ -480,11 +491,11 @@
       "routes": ["/requirements"],
       "api": ["/requirements"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "MATCHING_OPT_IN_AND_OWNER_ISOLATION_API_REGRESSION_PASSED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
       "actionEvidence": [],
-      "regressionEvidence": [],
+      "regressionEvidence": ["../../../apps/api/test/growth.e2e-spec.ts", "../../../apps/api/test/marketplace-eligibility.e2e-spec.ts"],
       "releaseReady": false
     },
     {
@@ -494,11 +505,11 @@
       "routes": ["/visit-slots"],
       "api": ["/broker/visit-slots"],
       "jobs": [],
-      "implementation": "NOT_AUDITED",
+      "implementation": "CAPACITY_RETRY_AND_REMINDER_API_REGRESSION_PASSED",
       "webRender": "PENDING",
       "mobileRender": "PENDING",
       "actionEvidence": [],
-      "regressionEvidence": [],
+      "regressionEvidence": ["../../../apps/api/test/growth.e2e-spec.ts", "../../../apps/api/test/visits-production.e2e-spec.ts"],
       "releaseReady": false
     },
     {

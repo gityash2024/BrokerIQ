@@ -2796,6 +2796,10 @@ model Campaign {
   approvedById      String?
   approvedAt        DateTime?
   audienceOwnerId   String?
+  agentGrantById    String?
+  agentEmailSender  String?
+  agentWaSender     String?
+  agentDispatched   Boolean         @default(false)
   recipientLimit    Int             @default(5000)
   paidBudgetPaise   Int?
   paidUnitPaise     Int?

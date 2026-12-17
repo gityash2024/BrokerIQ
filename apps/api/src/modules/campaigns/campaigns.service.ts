@@ -30,6 +30,7 @@ const BATCH_GAP_MS = 6_000;
 const EMAIL_DAILY_CAP = 200;
 const MAX_RECIPIENTS = 5_000;
 const UNSUBSCRIBE = 'unsub';
+const clearedAgentGrant = { agentGrantById: null, agentEmailSender: null, agentWaSender: null };
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 const fill = (text: string, name: string) => text.replace(/\{name\}/gi, firstName(name));
@@ -184,6 +185,7 @@ export class CampaignsService implements OnModuleInit {
       return tx.campaign.update({
         where: { id },
         data: {
+          ...clearedAgentGrant,
           name: input.name,
           channel: input.channel,
           segment: input.segment as Prisma.InputJsonValue,
@@ -231,7 +233,7 @@ export class CampaignsService implements OnModuleInit {
     )
       throw new ForbiddenException('Campaign sender no longer has firm campaign access');
     if (draftAuthor) await this.modules.assertPath('/broker/campaigns', u.role === 'SUB_BROKER_ADMIN' ? 'BROKER_ADMIN' : u.role);
-    if (!dispatch) return;
+    if (!dispatch) return u;
     const user: RequestUser = { id: u.id, email: u.email ?? '', orgId: u.organizationId, role: u.role };
     await this.access.assertAllowed(user, 'campaigns');
     await this.modules.assertPath('campaign.batch', 'BROKER_ADMIN', 'job');
@@ -243,62 +245,164 @@ export class CampaignsService implements OnModuleInit {
       !planIncludesModule((await this.subscriptions.resolve(c.organizationId)).plan.code, 'campaigns')
     )
       throw new ForbiddenException('Campaign plan access is no longer available');
+    return u;
+  }
+
+  private checkRevision(c: Campaign, updatedAt: string | undefined, required = false) {
+    if (updatedAt ? new Date(updatedAt).toISOString() !== c.updatedAt.toISOString() : required)
+      throw new ConflictException('Campaign changed; review the latest draft before approval');
+  }
+
+  private async senderIdentities(c: Campaign) {
+    const [agentEmailSender, agentWaSender] = await Promise.all([
+      c.channel === 'WHATSAPP' ? null : this.mail.senderIdentity(),
+      c.channel === 'EMAIL' ? null : this.wa.organizationSenderIdentity(c.organizationId),
+    ]);
+    return { agentEmailSender, agentWaSender };
+  }
+
+  private async authorizeGrantAdmin(c: Campaign, actorId: string, dispatch = true) {
+    if ((await this.authorizeSender(c, actorId, dispatch)).role !== 'BROKER_ADMIN')
+      throw new ForbiddenException('The firm Broker Admin must approve agent campaign sending');
+  }
+
+  private async authorizeAgentGrant(c: Campaign, agentId: string | null) {
+    if (!c.agentGrantById || !agentId || agentId !== c.audienceOwnerId || agentId !== c.createdById)
+      throw new ForbiddenException('Broker Admin permission is required for this agent campaign');
+    await this.authorizeGrantAdmin(c, c.agentGrantById);
+    if ((await this.authorizeSender(c, agentId, false, true)).role !== 'BROKER_AGENT')
+      throw new ForbiddenException('Campaign author must remain an active Agent');
+    const sender = await this.senderIdentities(c);
+    if (sender.agentEmailSender !== c.agentEmailSender || sender.agentWaSender !== c.agentWaSender)
+      throw new ConflictException('Campaign sender changed; Broker Admin must review it again');
+  }
+
+  private async authorizeDispatch(c: Campaign) {
+    if (c.agentDispatched) {
+      await this.authorizeAgentGrant(c, c.createdById);
+      return;
+    }
+    await this.authorizeSender(c);
+    await this.authorizeSender(c, c.createdById, false, true);
+  }
+
+  async grantAgentSend(orgId: string, id: string, user: RequestUser, approval: CampaignApprovalInput) {
+    await this.locked(id, async (tx) => {
+      const c = await this.draft(orgId, id, tx);
+      await this.authorizeGrantAdmin(c, user.id);
+      this.checkRevision(c, approval.expectedUpdatedAt, true);
+      if (!c.audienceOwnerId || c.audienceOwnerId !== c.createdById || (await this.authorizeSender(c, c.createdById, false, true)).role !== 'BROKER_AGENT')
+        throw new BadRequestException('Only a draft from an active Agent can receive this permission');
+      const { language } = await this.reviewDraft(tx, c, approval);
+      const sender = await this.senderIdentities(c);
+      await tx.campaign.update({ where: { id }, data: { agentGrantById: user.id, templateLanguage: language, ...sender } });
+      await this.auditAgentGrant(tx, c, user.id, 'campaign.agent_grant');
+    });
+    return this.get(orgId, id);
+  }
+
+  async revokeAgentSend(orgId: string, id: string, user: RequestUser) {
+    return this.locked(id, async (tx) => {
+      const c = await tx.campaign.findFirst({ where: { id, organizationId: orgId } });
+      if (!c) throw new NotFoundException('Campaign नहीं मिला');
+      await this.authorizeGrantAdmin(c, user.id, false);
+      if (!c.agentGrantById || ['DONE', 'CANCELLED'].includes(c.status)) return c;
+      const stop = c.agentDispatched && ['RUNNING', 'SCHEDULED', 'PAUSED'].includes(c.status);
+      if (stop) await tx.job.deleteMany({ where: { type: 'campaign.batch', status: 'PENDING', payload: { path: ['campaignId'], equals: id } } });
+      await this.auditAgentGrant(tx, c, user.id, 'campaign.agent_revoke');
+      return tx.campaign.update({
+        where: { id },
+        data: {
+          ...clearedAgentGrant,
+          ...(stop
+            ? { status: 'PAUSED', pausedAt: new Date(), pauseReason: 'Agent permission revoked. Cancel remaining sends and review a fresh draft.' }
+            : {}),
+        },
+      });
+    });
+  }
+
+  private auditAgentGrant(tx: Prisma.TransactionClient, c: Campaign, actorId: string, action: string) {
+    return tx.auditLog.create({
+      data: {
+        actorId,
+        actorRole: 'BROKER_ADMIN',
+        organizationId: c.organizationId,
+        action,
+        entity: 'Campaign',
+        entityId: c.id,
+        meta: {
+          agentId: c.audienceOwnerId,
+          draftRevision: c.updatedAt.toISOString(),
+          channel: c.channel,
+          paidBudgetPaise: c.paidBudgetPaise,
+          paidUnitPaise: c.paidUnitPaise,
+        },
+      },
+    });
+  }
+
+  private async reviewDraft(tx: Prisma.TransactionClient, c: Campaign, approval: Partial<CampaignApprovalInput>) {
+    const orgId = c.organizationId;
+    if (c.clientLinkId) {
+      const link = await this.selection(c.clientLinkId, c.createdById!, c.organizationId);
+      if (c.scheduledAt && new Date(link.expiresAt) <= c.scheduledAt) throw new BadRequestException('Client link expires before the campaign schedule');
+      if (c.channel !== 'EMAIL' && !c.params.some((p) => p.includes('{properties}')))
+        throw new BadRequestException('Add {properties} to an approved template parameter to include the selected properties');
+    }
+    let language = c.templateLanguage;
+    if (c.channel !== 'EMAIL') {
+      if (!(await this.settings.resolve('whatsapp', orgId)))
+        throw new IntegrationNotConfiguredException('whatsapp', 'Campaign आपके अपने WhatsApp Business number से जाते हैं — Connectors में अपना number जोड़ें।');
+      const tpl = await tx.whatsAppTemplate.findFirst({
+        where: { organizationId: orgId, name: c.templateName ?? '', ...(language ? { language } : {}), status: 'APPROVED' },
+      });
+      if (!tpl) throw new BadRequestException('Approved WhatsApp template चुनें — Inbox → Templates में Sync करें');
+      language = tpl.language;
+      const slots = new Set(tpl.body?.match(/\{\{\d+\}\}/g) ?? []).size;
+      if (c.params.length !== slots || c.params.some((p) => !p.trim())) throw new BadRequestException(`Template के ${slots} parameters भरें`);
+    }
+    if (c.channel !== 'WHATSAPP') await this.mail.configuration();
+    if (c.channel !== 'WHATSAPP') await this.mail.configuration();
+    const leads = await tx.lead.findMany({
+      where: { ...this.audienceWhere(orgId, c.segment as CampaignSegment), ...(c.audienceOwnerId ? { assignedToId: c.audienceOwnerId } : {}) },
+      select: { id: true, name: true, phone: true, email: true },
+      orderBy: [{ score: 'desc' }, { id: 'asc' }],
+      take: Math.min(MAX_RECIPIENTS, c.recipientLimit),
+    });
+    if (!leads.length) throw new BadRequestException('इस segment में कोई lead नहीं है (STOP वाले leads हटते हैं)');
+    if (
+      c.channel !== 'EMAIL' &&
+      (!approval.paidBudgetConfirmed || !c.paidBudgetPaise || !c.paidUnitPaise || leads.length * c.paidUnitPaise > c.paidBudgetPaise)
+    )
+      throw new BadRequestException(
+        'Approve a WhatsApp budget and per-attempt allowance sufficient for the reviewed recipient count; provider prices remain separate',
+      );
+    return { language, leads };
   }
 
   // ------------------------------------------------------------------ sending
   async start(user: RequestUser, orgId: string, id: string, approval: Partial<CampaignApprovalInput> = {}) {
-    const started = await this.locked(id, async (tx) => {
+    await this.locked(id, async (tx) => {
       const c = await tx.campaign.findFirst({ where: { id, organizationId: orgId } });
       if (!c) throw new NotFoundException('Campaign नहीं मिला');
-      await this.authorizeSender(c, user.id);
+      const asAgent = user.role === 'BROKER_AGENT';
+      if (asAgent) await this.authorizeAgentGrant(c, user.id);
+      else await this.authorizeSender(c, user.id);
       if (c.status === 'RUNNING' || c.status === 'SCHEDULED') return false;
       if (c.status !== 'DRAFT') throw new BadRequestException('Only a draft can be started');
-      if (approval.expectedUpdatedAt && new Date(approval.expectedUpdatedAt).toISOString() !== c.updatedAt.toISOString())
-        throw new ConflictException('Campaign changed; review the latest draft before approval');
+      this.checkRevision(c, approval.expectedUpdatedAt, asAgent);
       await this.authorizeSender(c, c.createdById, false, true);
-      if (c.clientLinkId) {
-        const link = await this.selection(c.clientLinkId, c.createdById!, c.organizationId);
-        if (c.scheduledAt && new Date(link.expiresAt) <= c.scheduledAt) throw new BadRequestException('Client link expires before the campaign schedule');
-        if (c.channel !== 'EMAIL' && !c.params.some((p) => p.includes('{properties}')))
-          throw new BadRequestException('Add {properties} to an approved template parameter to include the selected properties');
-      }
-      let language = c.templateLanguage;
-      if (c.channel !== 'EMAIL') {
-        if (!(await this.settings.resolve('whatsapp', orgId)))
-          throw new IntegrationNotConfiguredException(
-            'whatsapp',
-            'Campaign आपके अपने WhatsApp Business number से जाते हैं — Connectors में अपना number जोड़ें।',
-          );
-        const tpl = await tx.whatsAppTemplate.findFirst({
-          where: { organizationId: orgId, name: c.templateName ?? '', ...(language ? { language } : {}), status: 'APPROVED' },
-        });
-        if (!tpl) throw new BadRequestException('Approved WhatsApp template चुनें — Inbox → Templates में Sync करें');
-        language = tpl.language;
-        const slots = new Set(tpl.body?.match(/\{\{\d+\}\}/g) ?? []).size;
-        if (c.params.length !== slots || c.params.some((p) => !p.trim())) throw new BadRequestException(`Template के ${slots} parameters भरें`);
-      }
-      if (c.channel !== 'WHATSAPP') await this.mail.configuration();
-      const leads = await tx.lead.findMany({
-        where: { ...this.audienceWhere(orgId, c.segment as CampaignSegment), ...(c.audienceOwnerId ? { assignedToId: c.audienceOwnerId } : {}) },
-        select: { id: true, name: true, phone: true, email: true },
-        orderBy: [{ score: 'desc' }, { id: 'asc' }],
-        take: Math.min(MAX_RECIPIENTS, c.recipientLimit),
-      });
-      if (!leads.length) throw new BadRequestException('इस segment में कोई lead नहीं है (STOP वाले leads हटते हैं)');
-      if (
-        c.channel !== 'EMAIL' &&
-        (!approval.paidBudgetConfirmed || !c.paidBudgetPaise || !c.paidUnitPaise || leads.length * c.paidUnitPaise > c.paidBudgetPaise)
-      )
-        throw new BadRequestException(
-          'Approve a WhatsApp budget and per-attempt allowance sufficient for the reviewed recipient count; provider prices remain separate',
-        );
+      const { language, leads } = await this.reviewDraft(tx, c, approval);
       const scheduled = !!c.scheduledAt && c.scheduledAt > new Date();
       await tx.campaignRecipient.createMany({ data: leads.map((l) => ({ campaignId: id, leadId: l.id, name: l.name, phone: l.phone, email: l.email })) });
       await tx.campaign.update({
         where: { id },
         data: {
           status: scheduled ? 'SCHEDULED' : 'RUNNING',
-          approvedById: user.id,
+          approvedById: asAgent ? c.agentGrantById : user.id,
+          agentDispatched: asAgent,
+          ...(asAgent ? {} : clearedAgentGrant),
           approvedAt: new Date(),
           startedAt: scheduled ? null : new Date(),
           templateLanguage: language,
@@ -318,6 +422,7 @@ export class CampaignsService implements OnModuleInit {
           entityId: id,
           meta: {
             total: leads.length,
+            ...(asAgent ? { agentGrantById: c.agentGrantById } : {}),
             channel: c.channel,
             scheduled,
             paidBudgetConfirmed: c.channel !== 'EMAIL',
@@ -328,8 +433,7 @@ export class CampaignsService implements OnModuleInit {
       });
       return true;
     });
-    void started;
-    return this.get(orgId, id);
+    return this.get(orgId, id, 1, user);
   }
 
   async cancel(orgId: string | null, id: string, user: RequestUser) {
@@ -384,7 +488,7 @@ export class CampaignsService implements OnModuleInit {
       await this.authorizeSender(c, user.id);
       if (['RUNNING', 'SCHEDULED'].includes(c.status)) return c;
       if (c.status !== 'PAUSED') throw new BadRequestException('Only paused campaigns can resume');
-      await this.authorizeSender(c);
+      await this.authorizeDispatch(c);
       if (c.clientLinkId) {
         const link = await this.selection(c.clientLinkId, c.createdById!, c.organizationId);
         if (c.scheduledAt && new Date(link.expiresAt) <= c.scheduledAt) throw new BadRequestException('Client link expires before the campaign schedule');
@@ -423,8 +527,7 @@ export class CampaignsService implements OnModuleInit {
     const c = await this.prisma.campaign.findUnique({ where: { id: campaignId }, include: { organization: { select: { name: true, status: true } } } });
     if (!c || c.status !== 'RUNNING') return;
     try {
-      await this.authorizeSender(c);
-      await this.authorizeSender(c, c.createdById, false, true);
+      await this.authorizeDispatch(c);
     } catch {
       await this.prisma.campaign.updateMany({
         where: { id: campaignId, status: 'RUNNING' },
@@ -503,12 +606,11 @@ export class CampaignsService implements OnModuleInit {
     r: { id: string; name: string; phone: string | null; email: string | null; leadId: string | null },
   ): Promise<{ status: 'SENT' | 'FAILED' | 'SKIPPED'; error?: string; channel: string | null }> {
     let propertyUrl = '';
-    const permitted = async () => {
+    const permitted = async (contact?: 'phone' | 'email') => {
       const current = await this.prisma.campaign.findUnique({ where: { id: c.id } });
       if (current?.status !== 'RUNNING') return false;
       try {
-        await this.authorizeSender(current);
-        await this.authorizeSender(current, current.createdById, false, true);
+        await this.authorizeDispatch(current);
       } catch {
         await this.prisma.campaign.updateMany({
           where: { id: c.id, status: 'RUNNING' },
@@ -539,6 +641,7 @@ export class CampaignsService implements OnModuleInit {
             organizationId: c.organizationId,
             deletedAt: null,
             optedOutAt: null,
+            ...(contact ? { [contact]: r[contact] } : {}),
             ...(c.audienceOwnerId ? { assignedToId: c.audienceOwnerId } : {}),
           },
         }))
@@ -547,7 +650,7 @@ export class CampaignsService implements OnModuleInit {
     if (!(await permitted())) return { status: 'SKIPPED', error: 'Campaign paused/cancelled, lead removed or STOP received', channel: null };
     const channels: string[] = [];
     const errors: string[] = [];
-    if (c.channel !== 'EMAIL' && r.phone && c.templateName) {
+    if (c.channel !== 'EMAIL' && r.phone && c.templateName && (await permitted('phone'))) {
       const reserved = await this.locked(c.id, async (tx) => {
         const live = await tx.campaign.findUnique({ where: { id: c.id } });
         if (!live || live.status !== 'RUNNING') return false;
@@ -571,23 +674,31 @@ export class CampaignsService implements OnModuleInit {
           }))
         )
           throw new Error('Template approval changed; sync and review the template');
-        await this.wa.send(
-          c.organizationId,
-          r.phone,
-          {
-            type: 'template',
-            name: c.templateName,
-            language: c.templateLanguage ?? 'en',
-            params: c.params.map((p) => fill(p, r.name).replace(/\{properties\}/gi, propertyUrl)),
-          },
-          { leadId: r.leadId!, contactName: r.name, meta: { campaignId: c.id }, ownNumberOnly: true },
-        );
-        channels.push('WHATSAPP');
+        if (await permitted('phone')) {
+          await this.wa.send(
+            c.organizationId,
+            r.phone,
+            {
+              type: 'template',
+              name: c.templateName,
+              language: c.templateLanguage ?? 'en',
+              params: c.params.map((p) => fill(p, r.name).replace(/\{properties\}/gi, propertyUrl)),
+            },
+            {
+              leadId: r.leadId!,
+              contactName: r.name,
+              meta: { campaignId: c.id },
+              ownNumberOnly: true,
+              expectedSender: c.agentDispatched ? c.agentWaSender! : undefined,
+            },
+          );
+          channels.push('WHATSAPP');
+        }
       } catch (e) {
         errors.push(`WhatsApp: ${(e as Error).message}`);
       }
     }
-    if (c.channel !== 'WHATSAPP' && r.email && c.emailSubject && c.emailBody && (await permitted())) {
+    if (c.channel !== 'WHATSAPP' && r.email && c.emailSubject && c.emailBody && (await permitted('email'))) {
       const day = istDay();
       const reserved = await this.prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-email:${c.organizationId}:${day}`}))`;
@@ -603,17 +714,20 @@ export class CampaignsService implements OnModuleInit {
       });
       if (!reserved) {
         errors.push(`Email: आज की email limit (${EMAIL_DAILY_CAP}) पूरी — बाकी कल भेजें`);
-      } else {
+      } else if (await permitted('email')) {
         try {
           const unsub = `${env().PUBLIC_API_URL}/api/public/unsubscribe/${signId(UNSUBSCRIBE, r.leadId!)}`;
           let text = fill(c.emailBody, r.name).replace(/\{properties\}/gi, propertyUrl);
           if (propertyUrl && !text.includes(propertyUrl)) text += '\n\nSelected properties: ' + propertyUrl;
           const body = escapeHtml(text).replace(/\n/g, '<br>');
-          await this.mail.send({
-            to: r.email,
-            subject: fill(c.emailSubject, r.name).replace(/\{properties\}/gi, propertyUrl),
-            html: `<p>${body}</p><p style="color:#64748b;font-size:12px;margin-top:24px">— ${escapeHtml(c.organization.name)}<br><a href="${unsub}">ऐसे emails बंद करें (unsubscribe)</a></p>`,
-          });
+          await this.mail.send(
+            {
+              to: r.email,
+              subject: fill(c.emailSubject, r.name).replace(/\{properties\}/gi, propertyUrl),
+              html: `<p>${body}</p><p style="color:#64748b;font-size:12px;margin-top:24px">— ${escapeHtml(c.organization.name)}<br><a href="${unsub}">ऐसे emails बंद करें (unsubscribe)</a></p>`,
+            },
+            c.agentDispatched ? c.agentEmailSender! : undefined,
+          );
           // The daily attempt was reserved before transport; ambiguous failures never refund or retry automatically.
           channels.push('EMAIL');
         } catch (e) {
@@ -623,7 +737,7 @@ export class CampaignsService implements OnModuleInit {
     }
     if (channels.length) return { status: 'SENT', channel: channels.join('+'), error: errors.join(' · ') || undefined };
     if (errors.length) return { status: 'FAILED', error: errors.join(' · '), channel: null };
-    return { status: 'SKIPPED', error: c.channel === 'EMAIL' ? 'Email नहीं है' : 'Phone नहीं है', channel: null };
+    return { status: 'SKIPPED', error: 'No approved contact remains eligible', channel: null };
   }
 
   /** Public unsubscribe link from campaign emails. */

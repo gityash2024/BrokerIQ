@@ -26,6 +26,8 @@ export interface WaCreds {
   values: IntegrationValues;
 }
 
+const senderFingerprint = (values: IntegrationValues) => sha256(JSON.stringify([values.businessAccountId, values.phoneNumberId]));
+
 const isWhatsAppOptOut = (message: string) =>
   ['stop', 'unsubscribe', 'stop all', 'band', 'बंद', 'बंद करो'].includes(
     message
@@ -270,6 +272,12 @@ export class WhatsAppService {
   }
 
   /** Core send used by inbox, automations and share buttons. Stores the message and emits realtime updates. */
+  async organizationSenderIdentity(orgId: string) {
+    const values = await this.settings.resolveOrganizationOnly('whatsapp', orgId);
+    if (!values) throw new IntegrationNotConfiguredException('whatsapp', NOT_CONNECTED);
+    return senderFingerprint(values);
+  }
+
   async send(
     orgId: string | null,
     to: string,
@@ -284,6 +292,7 @@ export class WhatsAppService {
       meta?: Record<string, unknown>;
       /** Never fall back to the platform number (broadcasts: the cost must be the firm's own) */
       ownNumberOnly?: boolean;
+      expectedSender?: string;
       /** What the firm's inbox shows instead of the real text (OTPs must not be readable by the broker) */
       storedBody?: string;
       broadcast?: { accountId: string; phoneNumberId: string; allowMetaCharges: boolean };
@@ -295,6 +304,8 @@ export class WhatsAppService {
       throw new IntegrationNotConfiguredException('whatsapp', NOT_CONNECTED);
     const creds = own ? { scope: 'organization' as const, values: own } : await this.requireCreds(orgId);
     if (opts.ownNumberOnly && creds.scope !== 'organization') throw new IntegrationNotConfiguredException('whatsapp', NOT_CONNECTED);
+    if (opts.expectedSender && (creds.scope !== 'organization' || opts.expectedSender !== senderFingerprint(creds.values)))
+      throw new ConflictException('Approved WhatsApp sender changed');
     const conv = await this.conversationFor(orgId, phone, { leadId: opts.leadId, name: opts.contactName });
     const freeOnly = opts.broadcast ? !opts.broadcast.allowMetaCharges : (await this.workflows.get(orgId)).freeOnly;
     if (

@@ -44,7 +44,7 @@ describe('Campaign lifecycle and interruption boundaries', () => {
       data: { role: 'BROKER_ADMIN', organizationId: org, name: 'Campaign reviewer', email: 'campaign-life-' + stamp + '@e2e.test' },
     });
     actor = { id: u.id, role: 'BROKER_ADMIN', orgId: org, email: u.email! };
-    jest.spyOn(app.get(MailService), 'configuration').mockResolvedValue({} as never);
+    jest.spyOn(app.get(MailService), 'configuration').mockResolvedValue({ key: 'smtp', values: { fromEmail: 'campaigns@e2e.test' } });
     jest.spyOn(app.get(MailService), 'send').mockImplementation(async (message) => {
       if (!String(message.html).includes('/public/unsubscribe/')) throw Error('Unexpected non-campaign transport');
       delivered.push(String(message.to));
@@ -124,6 +124,15 @@ describe('Campaign lifecycle and interruption boundaries', () => {
     };
     await svc.runBatch(campaign.id);
     expect(delivered).toEqual([leads[0].email]);
+  });
+
+  it('skips a changed recipient address and leaves the rest of the snapshot eligible', async () => {
+    const { campaign, leads } = await draft();
+    await svc.start(actor, org, campaign.id);
+    await db.lead.update({ where: { id: leads[0].id }, data: { email: 'replacement-' + stamp + '@e2e.test' } });
+    await svc.runBatch(campaign.id);
+    expect(delivered).toEqual([leads[1].email]);
+    expect(await db.campaignRecipient.findFirst({ where: { campaignId: campaign.id, leadId: leads[0].id } })).toMatchObject({ status: 'SKIPPED' });
   });
   it('schedules without sending early; repeated pause/resume retains one audience', async () => {
     const { campaign } = await draft();
@@ -490,6 +499,71 @@ describe('Campaign lifecycle and interruption boundaries', () => {
     expect(own.body.recipients.total).toBe(1);
     expect(JSON.stringify(own.body.recipients)).not.toContain(leads[0].email);
   });
+  it('grants a specific Agent draft, expires on an edit or sender change and allows a broker to revoke scheduled sending', async () => {
+    const agent = await db.user.create({
+      data: { name: 'Authorized campaign agent', role: 'BROKER_AGENT', organizationId: org, email: 'campaign-authorized-' + stamp + '@e2e.test' },
+      include: { organization: true },
+    });
+    const { campaign, leads } = await draft(2);
+    await db.lead.update({ where: { id: leads[0].id }, data: { assignedToId: agent.id } });
+    const input = {
+      name: 'Scoped Agent permission',
+      channel: 'EMAIL' as const,
+      segment: campaign.segment as Record<string, string[]>,
+      emailSubject: 'Approved subject',
+      emailBody: 'Approved content',
+      params: [],
+      scheduledAt: new Date(Date.now() + 3600_000).toISOString(),
+    };
+    const c = await svc.create(org, agent.id, input);
+    const another = await svc.create(org, agent.id, input);
+    const http = request(app.getHttpServer());
+    const auth = async (id: string) => {
+      const user = await db.user.findUniqueOrThrow({ where: { id }, include: { organization: true } });
+      return { Authorization: 'Bearer ' + (await app.get(AuthService).issue(user)).accessToken };
+    };
+    const agentHeaders = await auth(agent.id);
+    const adminHeaders = await auth(actor.id);
+    const url = '/api/broker/campaigns/' + c.id;
+    const grantPath = url + '/agent-grant';
+    await http.post(grantPath).set(agentHeaders).send({ expectedUpdatedAt: c.updatedAt }).expect(403);
+    await http.post(grantPath).set(adminHeaders).send({}).expect(409);
+    const approved = await http.post(grantPath).set(adminHeaders).send({ expectedUpdatedAt: c.updatedAt }).expect(201);
+    expect(approved.body).toMatchObject({ status: 'DRAFT', agentGrantById: actor.id, total: 0 });
+    await http
+      .post('/api/broker/campaigns/' + another.id + '/start')
+      .set(agentHeaders)
+      .send({ expectedUpdatedAt: another.updatedAt })
+      .expect(403);
+    const changed = await svc.update(org, c.id, { ...input, emailBody: 'Revised content' }, agent.id);
+    expect(changed.agentGrantById).toBeNull();
+    await http
+      .post(url + '/start')
+      .set(agentHeaders)
+      .send({ expectedUpdatedAt: changed.updatedAt })
+      .expect(403);
+    const second = await http.post(grantPath).set(adminHeaders).send({ expectedUpdatedAt: changed.updatedAt }).expect(201);
+    jest.mocked(app.get(MailService).configuration).mockResolvedValueOnce({ key: 'smtp', values: { fromEmail: 'rotated@e2e.test' } });
+    await http
+      .post(url + '/start')
+      .set(agentHeaders)
+      .send({ expectedUpdatedAt: second.body.updatedAt })
+      .expect(409);
+    const started = await http
+      .post(url + '/start')
+      .set(agentHeaders)
+      .send({ expectedUpdatedAt: second.body.updatedAt })
+      .expect(201);
+    expect(started.body).toMatchObject({ status: 'SCHEDULED', agentDispatched: true, approvedById: actor.id, total: 1 });
+    expect(started.body.recipients.items.map((row: { leadId: string }) => row.leadId)).toEqual([leads[0].id]);
+    expect(await db.auditLog.findFirst({ where: { entityId: c.id, action: 'campaign.start' } })).toMatchObject({ actorId: agent.id });
+    await http.delete(grantPath).set(adminHeaders).expect(200);
+    await svc.runBatch(c.id);
+    expect(delivered).toEqual([]);
+    expect((await db.campaign.findUniqueOrThrow({ where: { id: c.id } })).status).toBe('PAUSED');
+    await expect(svc.resume(org, c.id, actor)).rejects.toThrow('Broker Admin permission');
+  });
+
   it('requires explicit paid approval and atomically reserves only the approved WhatsApp attempt allowance', async () => {
     const { campaign } = await draft(2),
       settings = app.get(SettingsService),
@@ -522,6 +596,53 @@ describe('Campaign lifecycle and interruption boundaries', () => {
       });
     } finally {
       spy.mockRestore();
+      send.mockRestore();
+    }
+  });
+
+  it('constrains an approved Agent WhatsApp send to its assigned lead, phone snapshot and reviewed allowance', async () => {
+    const { campaign, leads } = await draft(3);
+    const author = await db.user.create({
+      data: { name: 'WhatsApp campaign agent', role: 'BROKER_AGENT', organizationId: org, email: 'campaign-paid-' + stamp + '@e2e.test' },
+    });
+    await db.lead.updateMany({ where: { id: { in: [leads[0].id, leads[1].id] } }, data: { assignedToId: author.id } });
+    const agent: RequestUser = { id: author.id, role: 'BROKER_AGENT', orgId: org, email: author.email! };
+    const tpl = await db.whatsAppTemplate.create({
+      data: { organizationId: org, name: 'agent_allowance_' + stamp, language: 'en', body: 'Hello', status: 'APPROVED' },
+    });
+    const c = await svc.create(org, agent.id, {
+      name: 'Paid scoped draft',
+      channel: 'WHATSAPP',
+      templateName: tpl.name,
+      segment: campaign.segment as Record<string, string[]>,
+      params: [],
+      paidBudgetPaise: 200,
+      paidUnitPaise: 100,
+    });
+    const wa = app.get(WhatsAppService);
+    const send = jest.spyOn(wa, 'send').mockResolvedValue({} as never);
+    const senderIdentity = jest.spyOn(wa, 'organizationSenderIdentity').mockResolvedValue('isolated-agent-wa-sender');
+    const settings = app.get(SettingsService);
+    const resolve = settings.resolve.bind(settings);
+    const connected = jest
+      .spyOn(settings, 'resolve')
+      .mockImplementation((key, orgId) =>
+        key === 'whatsapp' ? Promise.resolve({ phoneNumberId: 'isolated-agent-wa', accessToken: 'test-only' }) : resolve(key, orgId),
+      );
+    try {
+      await expect(svc.grantAgentSend(org, c.id, actor, { expectedUpdatedAt: c.updatedAt.toISOString(), paidBudgetConfirmed: false })).rejects.toThrow(
+        'Approve a WhatsApp budget',
+      );
+      const approved = await svc.grantAgentSend(org, c.id, actor, { expectedUpdatedAt: c.updatedAt.toISOString(), paidBudgetConfirmed: true });
+      await svc.start(agent, org, c.id, { expectedUpdatedAt: approved.updatedAt.toISOString(), paidBudgetConfirmed: true });
+      await db.lead.update({ where: { id: leads[1].id }, data: { phone: '+919950000042' } });
+      await Promise.all([svc.runBatch(c.id), svc.runBatch(c.id)]);
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledWith(org, leads[0].phone, expect.anything(), expect.objectContaining({ expectedSender: 'isolated-agent-wa-sender' }));
+      expect(await db.campaign.findUniqueOrThrow({ where: { id: c.id } })).toMatchObject({ total: 2, paidReservedPaise: 100, status: 'DONE' });
+    } finally {
+      connected.mockRestore();
+      senderIdentity.mockRestore();
       send.mockRestore();
     }
   });

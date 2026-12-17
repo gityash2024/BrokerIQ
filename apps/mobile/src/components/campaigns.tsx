@@ -860,6 +860,19 @@ function ScopedCampaignDetail() {
       invalidate: [['campaigns'], ['campaign', id]],
     },
   );
+  const agentGrant = useApiMutation(
+    () =>
+      api(`/broker/campaigns/${id}/agent-grant`, {
+        method: 'POST',
+        ownerContext: owner,
+        body: { expectedUpdatedAt: q.data?.updatedAt, paidBudgetConfirmed: q.data?.channel !== 'EMAIL' },
+      }),
+    { success: 'Agent can send this draft', invalidate: [['campaigns'], ['campaign', id]] },
+  );
+  const revokeGrant = useApiMutation(() => api(`/broker/campaigns/${id}/agent-grant`, { method: 'DELETE', ownerContext: owner }), {
+    success: 'Agent send permission revoked',
+    invalidate: [['campaigns'], ['campaign', id]],
+  });
   const cancel = useApiMutation(() => api(`/broker/campaigns/${id}/cancel`, { method: 'POST', ownerContext: owner }), {
     success: 'रोक दिया',
     invalidate: [['campaigns'], ['campaign', id]],
@@ -878,6 +891,10 @@ function ScopedCampaignDetail() {
     invalidate: [['campaigns'], ['campaign', id]],
   });
   const x = q.data;
+  const agentCanSend = user?.role === 'BROKER_AGENT' && x?.audienceOwnerId === user.id && !!x?.agentGrantById;
+  const canGrant = user?.role === 'BROKER_ADMIN' && !!x?.audienceOwnerId;
+  const canRevoke = canGrant && !!x?.agentGrantById && ['DRAFT', 'RUNNING', 'SCHEDULED', 'PAUSED'].includes(x.status);
+
   return (
     <BrokerScreen title="Campaign details" back compactHeader>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
@@ -913,8 +930,44 @@ function ScopedCampaignDetail() {
             {x.status === 'DRAFT' && <NativeCampaignPreview channel={x.channel} subject={x.emailSubject} body={x.emailBody} whatsapp={x.templateName} />}
             {user?.role === 'BROKER_AGENT' && x.status === 'DRAFT' && (
               <Txt v="small" color="muted">
-                Draft saved for Broker Admin approval. Only your currently assigned leads are eligible; no messages are sent by saving.
+                {agentCanSend
+                  ? 'Approved for this draft. Only your currently assigned leads are eligible. Editing the draft will require a new approval.'
+                  : 'Waiting for Broker Admin approval. Only your currently assigned leads are eligible.'}
               </Txt>
+            )}
+            {canGrant && x.status === 'DRAFT' && (
+              <Button
+                title={x.agentGrantById ? 'Review send permission' : 'Allow agent to send'}
+                variant="secondary"
+                loading={agentGrant.isPending}
+                onPress={() =>
+                  Alert.alert(
+                    tr('Allow agent to send?'),
+                    tr('This draft, the current sender and its channel are covered. Future draft edits require a new approval.') +
+                      (x.channel !== 'EMAIL'
+                        ? `
+WhatsApp budget ${campaignMoneyLabel(x.paidBudgetPaise)}.`
+                        : ''),
+                    [
+                      { text: tr('Cancel'), style: 'cancel' },
+                      { text: tr('Allow'), onPress: () => agentGrant.mutate(undefined) },
+                    ],
+                  )
+                }
+              />
+            )}
+            {canRevoke && (
+              <Button
+                title="Revoke agent send permission"
+                variant="ghost"
+                loading={revokeGrant.isPending}
+                onPress={() =>
+                  Alert.alert(tr('Revoke agent send permission?'), tr('Any remaining scheduled sends will pause.'), [
+                    { text: tr('Cancel'), style: 'cancel' },
+                    { text: tr('Revoke'), onPress: () => revokeGrant.mutate(undefined) },
+                  ])
+                }
+              />
             )}
             {x.status === 'DRAFT' ? (
               <>
@@ -924,7 +977,7 @@ function ScopedCampaignDetail() {
                   icon={<Pencil size={16} />}
                   onPress={() => router.push({ pathname: '/campaigns/[id]/edit', params: { id } })}
                 />
-                {canApprove && (
+                {(canApprove || agentCanSend) && (
                   <Button
                     title={x.scheduledAt && new Date(x.scheduledAt) > new Date() ? 'Approve schedule' : 'अभी भेजें'}
                     full
@@ -951,7 +1004,7 @@ function ScopedCampaignDetail() {
               <>
                 <Txt v="h3">{`${x.sent} / ${x.total} भेजे`}</Txt>
                 <Txt v="small" color="muted">{`${x.failed} failed · ${x.skipped} skipped`}</Txt>
-                {canApprove && x.status === 'PAUSED' && (
+                {canApprove && x.status === 'PAUSED' && (!x.agentDispatched || !!x.agentGrantById) && (
                   <Button
                     title="Resume"
                     icon={<Play size={16} />}

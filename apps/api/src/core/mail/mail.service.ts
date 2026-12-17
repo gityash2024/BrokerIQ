@@ -1,10 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { renderTemplate } from '@brokeriq/shared';
 import { SettingsService } from '../settings/settings.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ZohoMailService } from './zoho-mail.service';
 import { DEFAULT_TEMPLATES } from './default-templates';
+import { sha256 } from '../../common/utils';
 
 export interface MailInput {
   /** Hidden recipients (bulk sends must never expose addresses to each other) */
@@ -34,6 +35,12 @@ export class MailService {
     const key = await this.provider();
     return { key, values: await this.settings.require(key) };
   }
+  async senderIdentity() {
+    return this.senderFingerprint(await this.configuration());
+  }
+  private senderFingerprint({ key, values }: Awaited<ReturnType<MailService['configuration']>>) {
+    return sha256(JSON.stringify([key, values.fromEmail, values.fromName, values.host, values.user, values.accountId, values.clientId, values.region]));
+  }
   async isConfigured() {
     return this.settings.isConfigured(await this.provider());
   }
@@ -56,8 +63,9 @@ export class MailService {
     };
   }
 
-  async send(input: MailInput) {
+  async send(input: MailInput, expectedSender?: string) {
     const { key, values } = await this.configuration();
+    if (expectedSender && expectedSender !== this.senderFingerprint({ key, values })) throw new ConflictException('Approved email sender changed');
     const app = await this.settings.getAppConfig();
     const count = [input.to, input.bcc].flat().filter(Boolean).length;
     try {

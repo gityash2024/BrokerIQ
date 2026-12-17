@@ -959,6 +959,19 @@ function ScopedCampaignDetail() {
       invalidate: [['campaigns'], ['campaign', id]],
     },
   );
+  const agentGrant = useApiMutation(
+    () =>
+      api(`/broker/campaigns/${id}/agent-grant`, {
+        method: 'POST',
+        ownerContext: owner,
+        body: { expectedUpdatedAt: q.data?.updatedAt, paidBudgetConfirmed: q.data?.channel !== 'EMAIL' },
+      }),
+    { success: 'Agent can send this draft', invalidate: [['campaigns'], ['campaign', id]] },
+  );
+  const revokeGrant = useApiMutation(() => api(`/broker/campaigns/${id}/agent-grant`, { method: 'DELETE', ownerContext: owner }), {
+    success: 'Agent send permission revoked',
+    invalidate: [['campaigns'], ['campaign', id]],
+  });
   const cancel = useApiMutation(() => api(`/broker/campaigns/${id}/cancel`, { method: 'POST', ownerContext: owner }), {
     success: 'Campaign रोक दिया',
     invalidate: [['campaigns'], ['campaign', id]],
@@ -977,6 +990,10 @@ function ScopedCampaignDetail() {
     invalidate: [['campaigns'], ['campaign', id]],
   });
   const c = q.data;
+  const agentCanSend = user?.role === 'BROKER_AGENT' && c?.audienceOwnerId === user.id && !!c?.agentGrantById;
+  const canGrant = user?.role === 'BROKER_ADMIN' && !!c?.audienceOwnerId;
+  const canRevoke = canGrant && !!c?.agentGrantById && ['DRAFT', 'RUNNING', 'SCHEDULED', 'PAUSED'].includes(c.status);
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -1016,15 +1033,48 @@ function ScopedCampaignDetail() {
             {c.status === 'DRAFT' && <CampaignMessagePreview channel={c.channel} subject={c.emailSubject} body={c.emailBody} whatsapp={c.templateName} />}
             {user?.role === 'BROKER_AGENT' && c.status === 'DRAFT' && (
               <p className="text-sm text-muted">
-                Draft saved for Broker Admin approval. Only your currently assigned leads are eligible; saving sends no messages.
+                {agentCanSend
+                  ? 'Approved for this draft. Only your currently assigned leads are eligible. Editing the draft will require a new approval.'
+                  : 'Waiting for Broker Admin approval. Only your currently assigned leads are eligible.'}
               </p>
+            )}
+            {(canRevoke || (canGrant && c.status === 'DRAFT')) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {c.agentGrantById && <Badge tone="success">Agent send approved</Badge>}
+                {canGrant && c.status === 'DRAFT' && (
+                  <Button
+                    variant="secondary"
+                    loading={agentGrant.isPending}
+                    onClick={() =>
+                      confirm(
+                        'Allow this Agent to send this draft using the current sender and channel? Draft edits require a new approval.' +
+                          (c.channel !== 'EMAIL'
+                            ? `
+WhatsApp budget ${campaignMoneyLabel(c.paidBudgetPaise)}.`
+                            : ''),
+                      ) && agentGrant.mutate(undefined)
+                    }
+                  >
+                    {c.agentGrantById ? 'Review send permission' : 'Allow agent to send'}
+                  </Button>
+                )}
+                {canRevoke && (
+                  <Button
+                    variant="ghost"
+                    loading={revokeGrant.isPending}
+                    onClick={() => confirm('Revoke agent permission and pause any remaining scheduled sends?') && revokeGrant.mutate(undefined)}
+                  >
+                    Revoke permission
+                  </Button>
+                )}
+              </div>
             )}
             {c.status === 'DRAFT' ? (
               <div className="flex flex-wrap gap-2">
                 <Button variant="secondary" href={`/broker/campaigns/${id}/edit`}>
                   <Pencil className="size-4" /> Edit draft
                 </Button>
-                {canApprove && (
+                {(canApprove || agentCanSend) && (
                   <Button
                     loading={start.isPending}
                     onClick={() =>
@@ -1051,7 +1101,7 @@ function ScopedCampaignDetail() {
                   <Stat label="Failed" value={c.failed} />
                   <Stat label="Skipped" value={c.skipped} />
                 </div>
-                {canApprove && c.status === 'PAUSED' && (
+                {canApprove && c.status === 'PAUSED' && (!c.agentDispatched || !!c.agentGrantById) && (
                   <Button
                     loading={resume.isPending}
                     onClick={() => confirm('Resume pending recipients? Already sent messages will not be sent again.') && resume.mutate(undefined)}

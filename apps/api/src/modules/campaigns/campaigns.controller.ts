@@ -72,12 +72,26 @@ export class CampaignsController {
   }
 
   @Feature('campaigns')
-  @Roles('BROKER_ADMIN')
+  @Roles('BROKER_ADMIN', 'BROKER_AGENT')
   @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
   @Post('broker/campaigns/:id/start')
   async start(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(campaignApprovalSchema)) approval: CampaignApprovalInput) {
     await this.access.assertAllowed(user, 'campaigns');
     return this.svc.start(user, requireOrg(user), id, approval);
+  }
+
+  @Feature('campaigns')
+  @Roles('BROKER_ADMIN')
+  @Post('broker/campaigns/:id/agent-grant')
+  grantAgentSend(@CurrentUser() user: RequestUser, @Param('id') id: string, @Body(new ZodPipe(campaignApprovalSchema)) approval: CampaignApprovalInput) {
+    return this.svc.grantAgentSend(requireOrg(user), id, user, approval);
+  }
+
+  @Feature('campaigns')
+  @Roles('BROKER_ADMIN')
+  @Delete('broker/campaigns/:id/agent-grant')
+  revokeAgentSend(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.svc.revokeAgentSend(requireOrg(user), id, user);
   }
 
   @Feature('campaigns')
