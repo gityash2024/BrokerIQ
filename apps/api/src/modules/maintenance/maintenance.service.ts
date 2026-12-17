@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import { listingSearchSchema, savedSearchHref, savedSearchParams } from '@brokeriq/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { MailService } from '../../core/mail/mail.service';
@@ -47,17 +48,17 @@ export class MaintenanceService {
   @Cron('0 5 * * * *')
   async savedSearchAlerts() {
     if (!env().JOBS_ENABLED) return;
-    const searches = await this.prisma.savedSearch.findMany({ where: { alertsEnabled: true }, include: { user: true }, take: 2000 });
+    const searches = await this.prisma.savedSearch.findMany({
+      where: { alertsEnabled: true, user: { status: 'ACTIVE', deletedAt: null } },
+      include: { user: true },
+      take: 2000,
+    });
     for (const s of searches) {
       const since = s.lastNotifiedAt ?? s.createdAt;
-      const count = await this.listings.countSavedSearchMatches(s.filters as any, since);
+      const filters = listingSearchSchema.parse({ purpose: 'RENT', ...savedSearchParams(s.filters) });
+      const count = await this.listings.countSavedSearchMatches(filters, since);
       if (!count) continue;
-      const qs = new URLSearchParams(
-        Object.entries(s.filters as Record<string, any>)
-          .filter(([, v]) => v != null && v !== '')
-          .map(([k, v]): [string, string] => [k, String(v)]),
-      ).toString();
-      const link = `/rent?${qs}`;
+      const link = savedSearchHref(filters);
       await this.notifications.notify(s.userId, { kind: 'SAVED_SEARCH_MATCH', title: `"${s.name}" में ${count} नई properties`, link });
       await this.mail.trySendTemplate('search.alert', s.user.email, { search: s, count, link: `${env().PUBLIC_WEB_URL}${link}` });
       if (s.whatsappAlerts && s.user.phone) await this.whatsappAlert(s.user.phone, s.name, count, `${env().PUBLIC_WEB_URL}${link}`);

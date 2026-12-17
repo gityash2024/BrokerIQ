@@ -53,7 +53,7 @@ export function SearchPage({ mode, initial }: { mode: SearchMode; initial?: Page
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
-  const m = MODE[mode];
+  const m = mode === 'buy' && sp.get('category') === 'COMMERCIAL' ? { ...MODE.buy, category: 'COMMERCIAL' } : MODE[mode];
   const [view, setView] = useRouteState<'grid' | 'list' | 'map'>('search-page.view', 'grid');
   const [moreOpen, setMoreOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);

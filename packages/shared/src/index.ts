@@ -7,6 +7,7 @@ export * from './api-types';
 export * from './app-config';
 export * from './broker-invitations';
 export * from './schemas';
+export * from './saved-searches';
 export * from './integrations/registry';
 export * from './privacy';
 export * from './i18n/languages';

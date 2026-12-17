@@ -255,9 +255,11 @@ export class ListingsService {
 
   async countSavedSearchMatches(f: ListingSearchInput, since: Date) {
     const recent = { publishedAt: { gt: since } };
+    const rentalOnly = await this.features.rentalOnly();
+    if (rentalOnly && f.purpose === 'SALE') return 0;
     const hub = officeHub(f.officeHub);
     if (hub) return (await this.commuteEnabled()) ? (await this.commuteMatches(f, hub, recent)).length : 0;
-    return this.prisma.listing.count({ where: { AND: [this.buildWhere(f), recent] } });
+    return this.prisma.listing.count({ where: { AND: [this.buildWhere(f, { publicOnly: true, rentalOnly }), recent] } });
   }
 
   private async commuteMatches(f: ListingSearchInput, hub: OfficeHub, extra?: Prisma.ListingWhereInput) {

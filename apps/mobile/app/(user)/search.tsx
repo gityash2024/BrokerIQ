@@ -19,6 +19,7 @@ import {
   formatPriceShort,
   type PropertyType,
   plural,
+  savedSearchParams,
 } from '@brokeriq/shared';
 import { api, post, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -63,35 +64,17 @@ export default function SearchScreen() {
   const { c } = useTheme();
   const { user } = useAuth();
   const params = useLocalSearchParams<F>();
-  // Rental marketplace: search is always RENT; quick filters (furnished / PG / commercial) arrive as params.
-  const initialF = (): F => ({
-    purpose: params.purpose === 'SALE' ? 'SALE' : 'RENT',
-    category: params.category,
-    localities: params.localities,
-    furnishing: params.furnishing,
-    types: params.types,
-    maxPrice: params.maxPrice,
-    officeHub: params.officeHub,
-    maxCommute: params.maxCommute,
-    commuteMode: params.commuteMode,
-    sort: params.officeHub ? 'commute' : 'relevance',
-  });
-  const [f, setF] = useState<F>(initialF);
+  const routeFilters = JSON.stringify(savedSearchParams(params));
+  const initialFilters = useMemo<F>(() => {
+    const restored: F = JSON.parse(routeFilters);
+    return { ...restored, purpose: restored.purpose === 'SALE' ? 'SALE' : 'RENT', sort: restored.sort ?? (restored.officeHub ? 'commute' : 'relevance') };
+  }, [routeFilters]);
+  const [f, setF] = useState<F>(initialFilters);
+  const [text, setText] = useState(initialFilters.q ?? '');
   useEffect(() => {
-    if (params.purpose || params.category || params.localities || params.furnishing || params.types || params.maxPrice || params.officeHub) setF(initialF());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    params.purpose,
-    params.category,
-    params.localities,
-    params.furnishing,
-    params.types,
-    params.maxPrice,
-    params.officeHub,
-    params.maxCommute,
-    params.commuteMode,
-  ]);
-  const [text, setText] = useState('');
+    setF(initialFilters);
+    setText(initialFilters.q ?? '');
+  }, [initialFilters]);
   const q = useDebounced(text);
   const [filters, setFilters] = useState(false);
   const [mode, setMode] = useState<'list' | 'map'>('list');

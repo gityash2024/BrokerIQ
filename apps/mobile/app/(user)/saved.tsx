@@ -3,6 +3,7 @@ import { LoadingArtwork } from '@/components/request-loader';
 import { useState } from 'react';
 import { Share, View } from 'react-native';
 import { router } from 'expo-router';
+import { savedSearchParams } from '@brokeriq/shared';
 import { useQuery } from '@tanstack/react-query';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Bell, BellOff, Columns3, Heart, Search, Share2, Trash2 } from 'lucide-react-native';
@@ -107,7 +108,7 @@ export default function Saved() {
             )
           }
           renderItem={({ item }) => (
-            <Card style={{ padding: 14 }} onPress={() => router.push({ pathname: '/(user)/search', params: item.filters })}>
+            <Card style={{ padding: 14 }} onPress={() => router.push({ pathname: '/(user)/search', params: savedSearchParams(item.filters) })}>
               <Row>
                 <View style={{ flex: 1 }}>
                   <Txt v="bodyStrong">{item.name}</Txt>

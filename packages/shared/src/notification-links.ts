@@ -1,9 +1,28 @@
 import { isPropertyGalleryToken } from './property-gallery-token';
+import { savedSearchParams } from './saved-searches';
 import { type ModulePolicies } from './modules';
 import { brokerWorkspaceGroups, nativeDashboardPath, workspaceHrefAllowed } from './workspace-navigation';
 
 const publicOrigin = 'https://brokeriq.mymultimeds.com';
 const id = '[A-Za-z0-9_-]+';
+
+const savedSearchRoutes: Record<string, { purpose: string; category: string }> = {
+  '/rent': { purpose: 'RENT', category: 'RESIDENTIAL' },
+  '/user/commercial': { purpose: 'RENT', category: 'COMMERCIAL' },
+  '/buy': { purpose: 'SALE', category: 'RESIDENTIAL' },
+  '/plots': { purpose: 'SALE', category: 'PLOT' },
+};
+
+function nativeMarketplaceSearch(path: string) {
+  const [base, search] = path.split('?');
+  if (base === '/user/search') return path.replace('/user/search', '/(user)/search');
+  if (!Object.hasOwn(savedSearchRoutes, base)) return null;
+  const params = savedSearchParams(Object.fromEntries(new URLSearchParams(search)));
+  const route = savedSearchRoutes[base]!;
+  const category = base === '/buy' && params.category === 'COMMERCIAL' ? 'COMMERCIAL' : route.category;
+  const query = new URLSearchParams({ ...params, ...route, category });
+  return '/(user)/search?' + query.toString();
+}
 
 /** Reject protocol-relative URLs, encoded separators/control characters and unexpected schemes. */
 export function notificationPath(value: string | null | undefined, origin = publicOrigin): string | null {
@@ -36,7 +55,8 @@ export function normalizeNativeIntent(value: string): string {
     if (/^\/notification(?:\?|$)/.test(path)) return path.replace('/notification', '/notifications');
     if (/^\/user\/property\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path.replace('/user/property/', '/property/');
     if (path === '/user' || path === '/user/') return '/(user)/home';
-    if (/^\/user\/search(?:\?|$)/.test(path)) return path.replace('/user/search', '/(user)/search');
+    const search = nativeMarketplaceSearch(path);
+    if (search) return search;
     if (/^\/projects(?:\?|$)/.test(path)) return path.replace('/projects', '/sale-projects');
     if (/^\/projects\/[A-Za-z0-9_-]+(?:\?|$)/.test(path)) return path.replace('/projects/', '/project/');
     if (/^\/broker\/projects(?:\?|$)/.test(path)) return path.replace('/broker/projects', '/broker-projects');
@@ -146,6 +166,8 @@ export function notificationDestination(
   const [base, query] = path.split('?');
   const suffix = query ? '?' + query : '';
   const match = (pattern: string) => base.match(new RegExp(pattern))?.[1];
+  const search = nativeMarketplaceSearch(path);
+  if (search) return native ? search : path;
   const known =
     /^\/(?:broker(?:\/(?:inventory|imports|leads|pipeline|follow-ups|visits|inbox|kyc|settings|team|publications|listings|deals|invoices|tokens|network|owners|analytics|reports|billing|social|invite-brokers|activity|performance)(?:\/[A-Za-z0-9_-]+)*)?|admin\/(?:notifications|moderation|kyc|feedback|services|locality-reviews|enquiries|support)|(?:user\/)?account(?:\/(?:notifications|messages|profile|enquiries|listings|visits|rent|flatmates|services|invite|saved|searches|activity))?|(?:user\/)?property\/[A-Za-z0-9_-]+|feedback(?:\/[A-Za-z0-9_-]+)?)$/.test(
       base,

@@ -6,6 +6,8 @@ import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { FeaturesService } from '../src/core/features/features.service';
+import { ListingsService } from '../src/modules/listings/listings.service';
+import { listingSearchSchema } from '@brokeriq/shared';
 
 /** Existing customer flows must use the same live-public boundary and survive request retries. */
 describe('Marketplace eligibility and saved-home retry integrity (PostgreSQL)', () => {
@@ -179,5 +181,37 @@ describe('Marketplace eligibility and saved-home retry integrity (PostgreSQL)', 
     await req()
       .get('/api/public/shortlist/' + shared.token)
       .expect(404);
+  });
+
+  it('aligns sale saved-search counts with public list and map visibility', async () => {
+    const q = 'saved-sale-' + stamp;
+    const now = new Date();
+    const common = { latitude: 28.45, longitude: 77.05, publishedAt: now };
+    const rent = await listing(q + ' rent');
+    const live = await listing(q + ' sale');
+    const withdrawn = await listing(q + ' withdrawn sale');
+    await db.listing.update({ where: { id: rent.id }, data: common });
+    await db.listing.updateMany({ where: { id: { in: [live.id, withdrawn.id] } }, data: { ...common, purpose: 'SALE' } });
+    await db.inventoryItem.create({
+      data: { organizationId: org, createdById: brokerId, status: 'ACTIVE', availability: 'SOLD', sector: 'Sector 43', publishedListingId: withdrawn.id },
+    });
+    const features = app.get(FeaturesService);
+    const sale = jest.spyOn(features, 'rentalOnly').mockResolvedValue(false);
+    const filters = { q, purpose: 'SALE', minPrice: 30000, maxPrice: 40000, bedrooms: '2' };
+    try {
+      const search = await req().get('/api/listings').query(filters).expect(200);
+      const map = await req().get('/api/listings/map').query(filters).expect(200);
+      expect(search.body.items.map((x: { id: string }) => x.id)).toEqual([live.id]);
+      expect(map.body.map((x: { id: string }) => x.id)).toEqual([live.id]);
+      const saved = listingSearchSchema.parse(filters);
+      const since = new Date(now.getTime() - 1000);
+      const listings = app.get(ListingsService);
+      expect(await listings.countSavedSearchMatches(saved, since)).toBe(1);
+      sale.mockResolvedValue(true);
+      expect(await listings.countSavedSearchMatches(saved, since)).toBe(0);
+      expect(await listings.countSavedSearchMatches({ ...saved, purpose: 'RENT' }, since)).toBe(1);
+    } finally {
+      sale.mockRestore();
+    }
   });
 });
