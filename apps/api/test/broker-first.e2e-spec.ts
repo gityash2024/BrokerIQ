@@ -6,6 +6,7 @@ import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { JobsService } from '../src/core/jobs/jobs.service';
 import { SettingsService } from '../src/core/settings/settings.service';
+import { MailService } from '../src/core/mail/mail.service';
 import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shared';
 
 /** Run separately with BROKER_FIRST=true and an isolated, migrated test database. */
@@ -120,6 +121,164 @@ import { defaultModulePolicies, SCREEN_CAPTURE_PROTECTION } from '@brokeriq/shar
       .post('/api/auth/register')
       .send({ ...input, email: `expired.${uid}@e2e.test`, inviteCode: expired.code })
       .expect(400);
+  });
+  it('opens a move-out checklist and records both parties’ responses through the shared link in Broker-first mode', async () => {
+    const http = request(app.getHttpServer());
+    const owner = await prisma.owner.create({
+      data: { organizationId: orgId, name: 'Checklist owner', phone: '9000000001', email: `checklist-owner.${uid}@e2e.test` },
+    });
+    const tenancy = await prisma.tenancy.create({
+      data: {
+        organizationId: orgId,
+        ownerId: owner.id,
+        tenantName: 'Checklist tenant',
+        tenantEmail: 'checklist-tenant.' + uid + '@e2e.test',
+        rent: 25000,
+        startDate: new Date(),
+        endDate: new Date(Date.now() + 30 * 86_400_000),
+        remindersSent: [],
+        rentReminders: [],
+      },
+    });
+    const moveOut = await prisma.tenancyInspection.create({
+      data: {
+        tenancyId: tenancy.id,
+        organizationId: orgId,
+        kind: 'MOVE_OUT',
+        rooms: [{ name: 'Living room', items: [{ name: 'Door', condition: 'GOOD' }] }],
+        photos: [],
+        token: 'inspection-' + uid,
+      },
+    });
+    const path = '/api/public/inspections/' + moveOut.token;
+    const mail = jest.spyOn(app.get(MailService), 'send').mockResolvedValue(undefined);
+    const lastOtp = () => /\b\d{6}\b/.exec(mail.mock.lastCall?.[0].subject ?? '')?.[0];
+    const policy = (state: 'ACTIVE' | 'COMING_SOON') =>
+      http
+        .patch('/api/admin/modules/inspections')
+        .set(headers(admin))
+        .send({ state, roles: ['BROKER_ADMIN'] })
+        .expect(200);
+    try {
+      await http.get(path).expect(403);
+      await policy('ACTIVE');
+      await http.get('/api/public/inspections/unknown-' + uid).expect(404);
+      const opened = await http.get(path).expect(200);
+      expect(opened.body).toMatchObject({ version: 1, kind: 'MOVE_OUT' });
+      expect(opened.headers['cache-control']).toBe('private, no-store');
+      await http
+        .get(path + '/pdf')
+        .expect(200)
+        .expect('Content-Type', /application\/pdf/);
+      await http
+        .post(path + '/otp')
+        .send({ party: 'LANDLORD', version: 1 })
+        .expect(201);
+      await http
+        .post(path + '/confirm')
+        .send({ party: 'LANDLORD', version: 1, otp: lastOtp() })
+        .expect(201);
+      await http
+        .post(path + '/otp')
+        .send({ party: 'TENANT', version: 1 })
+        .expect(201);
+      const disputed = await http
+        .post(path + '/dispute')
+        .send({ party: 'TENANT', version: 1, otp: lastOtp(), reason: 'The key count needs review.' })
+        .expect(201);
+      expect(disputed.body.landlordConfirmedAt).toEqual(expect.any(String));
+      expect(disputed.body.disputes.TENANT.reason).toBe('The key count needs review.');
+      await policy('COMING_SOON');
+      await http.get(path + '/pdf').expect(403);
+      await http
+        .post(path + '/otp')
+        .send({ party: 'TENANT', version: 1 })
+        .expect(403);
+      expect(mail).toHaveBeenCalledTimes(2);
+    } finally {
+      mail.mockRestore();
+      await policy('COMING_SOON');
+    }
+  });
+  it('renders published listing share cards and resolves their tracked links in Broker-first mode', async () => {
+    const http = request(app.getHttpServer());
+    const locality = await prisma.locality.findFirstOrThrow({ where: { isActive: true } });
+    const brokerUser = await prisma.user.findFirstOrThrow({ where: { organizationId: orgId, role: 'BROKER_ADMIN' } });
+    const listing = await prisma.listing.create({
+      data: {
+        slug: `share-fixture-${uid}`,
+        title: 'Shareable apartment',
+        price: 25000,
+        purpose: 'RENT',
+        category: 'RESIDENTIAL',
+        propertyType: 'APARTMENT',
+        status: 'ACTIVE',
+        localityId: locality.id,
+        organizationId: orgId,
+        postedById: brokerUser.id,
+        postedByType: 'BROKER',
+      },
+    });
+    const create = () => http.post(`/api/broker/share-kit/${listing.id}`).set(headers(broker)).send({});
+    const share = (await create().expect(201)).body;
+    const image = `/api/public/share-kit/${share.code}`;
+    const link = `/api/public/share/${share.code}`;
+    await http
+      .get(image)
+      .expect(200)
+      .expect('Content-Type', /image\/png/)
+      .expect('Cache-Control', 'no-store');
+    await http.get(link).expect(200, { slug: listing.slug });
+    expect((await prisma.shareLink.findUniqueOrThrow({ where: { code: share.code } })).opens).toBe(1);
+
+    const policy = defaultModulePolicies().consumer;
+    try {
+      await http
+        .patch('/api/admin/modules/consumer')
+        .set(headers(admin))
+        .send({ ...policy, state: 'HIDDEN' })
+        .expect(200);
+      await http.get(image).expect(403);
+      await http.get(link).expect(403);
+    } finally {
+      await http.patch('/api/admin/modules/consumer').set(headers(admin)).send(policy).expect(200);
+    }
+
+    await prisma.listing.update({ where: { id: listing.id }, data: { status: 'ARCHIVED' } });
+    await create().expect(404);
+    await http.get(image).expect(404);
+    await http.get(link).expect(404);
+  });
+  it('lets a Broker Admin reply to client reviews when Marketplace is active', async () => {
+    const http = request(app.getHttpServer());
+    const email = `marketplace-reviewer.${uid}@e2e.test`;
+    await http.post('/api/auth/register').send({ email, name: 'Review fixture', password: 'Fixture@12345', accountType: 'USER' }).expect(201);
+    const reviewer = await prisma.user.findUniqueOrThrow({ where: { email_role: { email, role: 'USER' } } });
+    const review = await prisma.review.create({ data: { organizationId: orgId, userId: reviewer.id, rating: 5, comment: 'Clear listing details.' } });
+    const path = '/api/broker/reviews';
+    const policy = defaultModulePolicies().marketplace;
+    const setMarketplace = (state: 'ACTIVE' | 'COMING_SOON') =>
+      http
+        .patch('/api/admin/modules/marketplace')
+        .set(headers(admin))
+        .send({ ...policy, state })
+        .expect(200);
+    await http.get(path).set(headers(broker)).expect(403);
+    try {
+      await setMarketplace('ACTIVE');
+      const listed = await http.get(path).set(headers(broker)).expect(200);
+      expect(listed.body).toEqual([expect.objectContaining({ id: review.id, comment: review.comment })]);
+      await http.get(path).expect(401);
+      const reply = 'Thanks for your feedback.';
+      await http
+        .patch(`${path}/${review.id}`)
+        .set(headers(broker))
+        .send({ reply })
+        .expect(200)
+        .expect(({ body }) => expect(body.reply).toBe(reply));
+    } finally {
+      await setMarketplace('COMING_SOON');
+    }
   });
   it('uses current membership rather than stale JWT claims', async () => {
     await prisma.user.updateMany({ where: { organizationId: orgId }, data: { organizationId: null } });

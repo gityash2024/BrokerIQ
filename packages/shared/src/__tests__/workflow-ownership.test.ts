@@ -1,14 +1,12 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { defaultModulePolicies, moduleForPath } from '../modules';
-import { brokerCatalogDestinations } from '../workspace-navigation';
+import { brokerCatalogDestinations, brokerWorkspaceGroups } from '../workspace-navigation';
 import { workflowOwnerForPath } from '../workflow-ownership';
 
 test('legacy actions have owners while their existing access policy still applies', () => {
   const cases = {
     '/owner/properties/p/update': 'owners',
-    '/broker/reviews': 'marketplace',
-    '/broker/share-kit/listing': 'inventory',
     '/broker/social-posts': 'social_autopost',
     '/webhooks/social/buffer/callback': 'social_autopost',
     '/webhooks/exotel/firm/status': 'leads',
@@ -26,6 +24,35 @@ test('legacy actions have owners while their existing access policy still applie
   assert.equal(workflowOwnerForPath('/unknown', 'api'), null);
   assert.equal(workflowOwnerForPath('/feedback/mine', 'api'), 'feedback');
   assert.equal(moduleForPath('/feedback/mine', 'api'), null);
+});
+
+test('tracked listing shares use inventory to create and the public marketplace to open', () => {
+  assert.equal(moduleForPath('/broker/share-kit/listing', 'api'), 'inventory');
+  assert.equal(workflowOwnerForPath('/broker/share-kit/listing', 'api'), 'inventory');
+  assert.equal(moduleForPath('/public/share-kit/code', 'api'), 'consumer');
+  assert.equal(workflowOwnerForPath('/public/share-kit/code', 'api'), 'inventory');
+  assert.equal(moduleForPath('/public/share/code', 'api'), 'consumer');
+});
+
+test('Marketplace client reviews are available in the Broker Admin workspace when enabled', () => {
+  assert.equal(moduleForPath('/broker/reviews', 'web'), 'marketplace');
+  assert.equal(moduleForPath('/broker/reviews/review', 'api'), 'marketplace');
+  const policies = defaultModulePolicies();
+  const links = (role: 'BROKER_ADMIN' | 'BROKER_AGENT') => brokerWorkspaceGroups(policies, role).flatMap(({ links }) => links);
+  expectClientReviews(false);
+  policies.marketplace = { state: 'ACTIVE', roles: ['BROKER_ADMIN', 'BROKER_AGENT'] };
+  expectClientReviews(true);
+
+  function expectClientReviews(adminVisible: boolean) {
+    assert.equal(
+      links('BROKER_ADMIN').some(({ href }) => href === '/broker/reviews'),
+      adminVisible,
+    );
+    assert.equal(
+      links('BROKER_AGENT').some(({ href }) => href === '/broker/reviews'),
+      false,
+    );
+  }
 });
 
 test('existing jobs and public token routes have explicit ownership', () => {

@@ -248,6 +248,14 @@ export class ModuleGuard implements CanActivate {
       !user && key === 'comparison_pdf' && billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/public\/comparisons\/[A-Za-z0-9_-]+\/pdf$/.test(path);
     const publicOwnerReport =
       !user && key === 'owner_reports' && billingPublic && ['GET', 'HEAD'].includes(req.method) && /^\/public\/owner-report\/[A-Za-z0-9_-]+$/.test(path);
+    // The inspection link is shared with both parties. The service verifies the
+    // token for reads and the party's version-bound OTP for responses.
+    const publicInspection =
+      !user &&
+      key === 'inspections' &&
+      billingPublic &&
+      ((['GET', 'HEAD'].includes(req.method) && /^\/public\/inspections\/[A-Za-z0-9_-]+(?:\/pdf)?$/.test(path)) ||
+        (req.method === 'POST' && /^\/public\/inspections\/[A-Za-z0-9_-]+\/(?:otp|confirm|dispute)$/.test(path)));
     const publicFirmSearch = !user && key === 'whatsapp_bot' && billingPublic && req.method === 'GET' && /^\/public\/wabot\/properties\/[\w~.-]+$/.test(path);
     const publicCustomerTool =
       !user &&
@@ -265,7 +273,7 @@ export class ModuleGuard implements CanActivate {
     if (publicReportDownload) await this.modules.assertPath('/broker/reports', 'BROKER_ADMIN');
     await this.modules.assertPath(
       path,
-      agentConnect || publicInvoice || publicReportDownload || publicCoOptions || publicComparison || publicOwnerReport || publicFirmSearch
+      agentConnect || publicInvoice || publicReportDownload || publicCoOptions || publicComparison || publicOwnerReport || publicInspection || publicFirmSearch
         ? 'BROKER_ADMIN'
         : publicSlots || publicCustomerTool
           ? 'USER'

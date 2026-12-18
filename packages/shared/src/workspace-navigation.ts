@@ -67,6 +67,7 @@ export function brokerWorkspaceGroups(policies: ModulePolicies | undefined, role
         { label: 'PDF Inventory', href: '/broker/inventory/pdf', nativeHref: '/pdf-inventory', module: 'inventory', adminOnly: true },
         { label: 'Publication Review', href: '/broker/publications', nativeHref: '/publication-reviews', module: 'inventory', adminOnly: true },
         { label: 'Publish Listing', href: '/broker/listings', nativeHref: '/inventory-listings', module: 'consumer' },
+        { label: 'Client reviews', href: '/broker/reviews', module: 'marketplace', adminOnly: true },
       ],
     },
     {
