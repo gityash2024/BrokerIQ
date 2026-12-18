@@ -16,18 +16,7 @@ export function configureApp(app: INestApplication) {
   app.use(json({ limit: '20mb', verify: (req: any, _res, buf) => (req.rawBody = buf) }));
   app.use(urlencoded({ extended: true, limit: '2mb' }));
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  // Inventory list responses already contain projected, access-filtered records.
-  // Under a large authenticated CRM burst, compressing each response spends more
-  // CPU than it saves on the private network path and queues unrelated requests.
-  // Keep compression for every other endpoint and leave public responses unchanged.
-  app.use(
-    compression({
-      filter: (req, res) => {
-        if (req.path === '/api/inventory' || req.path.startsWith('/api/inventory/')) return false;
-        return compression.filter(req, res);
-      },
-    }),
-  );
+  app.use(compression());
   const origins = e.CORS_ORIGINS.split(',')
     .map((o) => o.trim())
     .filter(Boolean);
