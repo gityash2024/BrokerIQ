@@ -145,6 +145,7 @@ const listInclude = {
   publishedListing: {
     select: { id: true, slug: true, title: true, status: true, purpose: true, reviewRequiredRole: true, rejectionReason: true, updatedAt: true },
   },
+  sourceEntry: { select: { id: true } },
   assignedTo: { select: { id: true, name: true, phone: true, email: true, role: true, avatarUrl: true } },
   createdBy: { select: { id: true, name: true } },
 } as const;
