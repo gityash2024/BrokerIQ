@@ -137,6 +137,17 @@ const include = {
   assignedTo: { select: { id: true, name: true, phone: true, email: true, role: true, avatarUrl: true } },
   createdBy: { select: { id: true, name: true } },
 } as const;
+// The inventory workspace only needs compact card data. Full OCR source text and
+// source batch details are loaded by the detail screen after a property is opened.
+const listInclude = {
+  organization: { select: { id: true, name: true, slug: true } },
+  contacts: { select: { id: true, name: true, phone: true, role: true, note: true } },
+  publishedListing: {
+    select: { id: true, slug: true, title: true, status: true, purpose: true, reviewRequiredRole: true, rejectionReason: true, updatedAt: true },
+  },
+  assignedTo: { select: { id: true, name: true, phone: true, email: true, role: true, avatarUrl: true } },
+  createdBy: { select: { id: true, name: true } },
+} as const;
 export function ledgerJson<T extends Record<string, any>>(item: T) {
   const result: Record<string, any> = { ...item };
   if (result.agentCoverPhotoUrl && !result.photoUrls?.includes(result.agentCoverPhotoUrl)) result.agentCoverPhotoUrl = null;
@@ -743,7 +754,7 @@ export class InventoryService {
     const [items, total, photoCounts] = await Promise.all([
       this.prisma.inventoryItem.findMany({
         where,
-        include,
+        include: listInclude,
         orderBy: this.orderBy(q),
         take: q.pageSize,
         skip: (q.page - 1) * q.pageSize,
