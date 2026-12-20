@@ -8,7 +8,7 @@ import { openLeadInbox } from '@/lib/inbox-composer';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -181,6 +181,7 @@ function LeadItem({ l }: { l: any }) {
 
 export default function Leads() {
   const { c } = useTheme();
+  const queryClient = useQueryClient();
   const [text, setText] = useState('');
   const q = useDebounced(text);
   const [view, setView] = useState('');
@@ -260,7 +261,9 @@ export default function Leads() {
     initialPageParam: 1,
     getNextPageParam: (p) => (p.page < p.totalPages ? p.page + 1 : undefined),
   });
-  useRealtime('notification', () => list.refetch());
+  useRealtime('notification', () => {
+    void queryClient.invalidateQueries({ queryKey: ['leads'] });
+  });
 
   const { user } = useAuth();
   return (

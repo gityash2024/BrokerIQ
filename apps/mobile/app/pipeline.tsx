@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { BackHandler, Dimensions, Linking, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowRight } from 'lucide-react-native';
 import { LEAD_STAGES, LEAD_STAGE_COLORS, LEAD_STAGE_LABELS, hasDelegatedAccess, formatPriceShort, timeAgo, type LeadStage } from '@brokeriq/shared';
 import { api, patch } from '@/lib/api';
@@ -83,7 +83,7 @@ export default function Pipeline() {
                   renderItem={({ item: l, index }) => {
                     const dialUrl = leadDialUrl(l.phone);
                     return (
-                      <Animated.View entering={FadeInDown.delay(index * 30)} layout={LinearTransition.springify()}>
+                      <Animated.View entering={index < 12 ? FadeInDown.delay(index * 30) : undefined}>
                         <View style={{ padding: 12, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, gap: 6 }}>
                           <PressableScale
                             accessibilityRole="button"

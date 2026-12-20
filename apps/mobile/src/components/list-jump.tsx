@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AccessibilityInfo,
   FlatList,
+  Platform,
   Pressable,
   View,
   type FlatListProps,
@@ -197,7 +198,20 @@ export function QuickListScroll({
   );
 }
 
-export function JumpFlatList<Item>({ onScroll, onContentSizeChange, onLayout, scrollEventThrottle, horizontal, ...props }: FlatListProps<Item>) {
+export function JumpFlatList<Item>({
+  onScroll,
+  onContentSizeChange,
+  onLayout,
+  scrollEventThrottle,
+  horizontal,
+  nestedScrollEnabled,
+  removeClippedSubviews,
+  initialNumToRender,
+  maxToRenderPerBatch,
+  updateCellsBatchingPeriod,
+  windowSize,
+  ...props
+}: FlatListProps<Item>) {
   const list = useRef<FlatList<Item>>(null);
   const dimensions = useRef({ viewport: 0, height: 0 });
   const { visible, measure, hold, release } = useListJump();
@@ -207,6 +221,12 @@ export function JumpFlatList<Item>({ onScroll, onContentSizeChange, onLayout, sc
       <FlatList
         {...props}
         horizontal
+        nestedScrollEnabled={nestedScrollEnabled ?? true}
+        removeClippedSubviews={removeClippedSubviews ?? Platform.OS === 'android'}
+        initialNumToRender={initialNumToRender ?? 4}
+        maxToRenderPerBatch={maxToRenderPerBatch ?? 4}
+        updateCellsBatchingPeriod={updateCellsBatchingPeriod ?? 50}
+        windowSize={windowSize ?? 5}
         onScroll={onScroll}
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}
@@ -218,6 +238,12 @@ export function JumpFlatList<Item>({ onScroll, onContentSizeChange, onLayout, sc
       <FlatList
         {...props}
         ref={list}
+        nestedScrollEnabled={nestedScrollEnabled ?? true}
+        removeClippedSubviews={removeClippedSubviews ?? Platform.OS === 'android'}
+        initialNumToRender={initialNumToRender ?? 8}
+        maxToRenderPerBatch={maxToRenderPerBatch ?? 8}
+        updateCellsBatchingPeriod={updateCellsBatchingPeriod ?? 50}
+        windowSize={windowSize ?? 7}
         scrollEventThrottle={scrollEventThrottle ?? 64}
         onScroll={(event) => {
           measure(event);

@@ -46,10 +46,11 @@ export default function Inbox() {
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api<InboxPage<any>>(
-        `/whatsapp/conversations${qs({ channel, folder: folders.activeFolder || undefined, q: term, paginated: 'true', page: pageParam, pageSize: 50 })}`,
+        `/whatsapp/conversations${qs({ channel, folder: folders.activeFolder || undefined, q: term, paginated: 'true', page: pageParam, pageSize: 25 })}`,
       ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
 
   // Real-time wakeup

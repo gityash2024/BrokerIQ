@@ -141,6 +141,8 @@ type Opts = {
   ownerId?: string;
   ownerContext?: AccountContext;
   responseType?: 'bytes' | 'file';
+  /** Prevent a stalled connection from leaving a screen in a permanent loading state. */
+  timeoutMs?: number;
 };
 
 export function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
@@ -156,25 +158,39 @@ async function request<T>(path: string, opts: Opts): Promise<T> {
       if (opts.ownerId !== undefined && opts.ownerId !== context.userId) throw new AccountScopeChangedError('Account permissions changed. Reopen this screen.');
     }
   };
-  const send = () => {
+  const send = async () => {
     assertOwner();
     const token = auth ? authStore.get()?.accessToken : undefined;
-    return fetch(`${API_URL}${path}`, {
-      method,
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        'X-Client': 'app',
-        ...headers,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30_000);
+    try {
+      return await fetch(`${API_URL}${path}`, {
+        method,
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          'X-Client': 'app',
+          ...headers,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
   };
   let res: Response;
   try {
     res = await send();
   } catch (error) {
     if (error instanceof AccountScopeChangedError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new ApiError(408, {
+        statusCode: 408,
+        code: 'INTERNAL',
+        message: 'Request में समय लग रहा है — फिर से कोशिश करें',
+      } as ApiErrorBody);
+    }
     throw new ApiError(0, { statusCode: 0, code: 'INTERNAL', message: 'Server से connect नहीं हो पाया — internet check करें' } as ApiErrorBody);
   }
   assertOwner();

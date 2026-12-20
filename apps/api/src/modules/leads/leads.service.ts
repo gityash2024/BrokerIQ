@@ -458,7 +458,10 @@ export class LeadsService {
           this.prisma.lead.findMany({
             where,
             orderBy: [{ stageChangedAt: 'desc' }, { id: 'desc' }],
-            take: 50,
+            // Pipeline renders each stage in a nested mobile list. Keep the first page
+            // bounded so opening the screen remains responsive, while the existing
+            // "और देखें" action continues to expose the complete stage.
+            take: 25,
             include: { ...LEAD_LIST_INCLUDE, _count: { select: { visits: { where: { status: 'COMPLETED' } } } } },
           }),
           this.prisma.lead.count({ where }),
