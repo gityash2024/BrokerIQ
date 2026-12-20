@@ -1,10 +1,9 @@
 import { leadDialUrl } from '@brokeriq/shared';
 import { JumpFlatList } from '@/components/list-jump';
 import { useCallback, useState } from 'react';
-import { BackHandler, Dimensions, Linking, View } from 'react-native';
+import { BackHandler, Linking, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowRight } from 'lucide-react-native';
 import { LEAD_STAGES, LEAD_STAGE_COLORS, LEAD_STAGE_LABELS, hasDelegatedAccess, formatPriceShort, timeAgo, type LeadStage } from '@brokeriq/shared';
 import { api, patch } from '@/lib/api';
@@ -16,13 +15,12 @@ import { SourceBadge, TempBadge } from '@/components/crm';
 import { LeadContactActions } from '@/components/lead-contact-actions';
 import { Button, Chip, ErrorView, Header, Loader, PressableScale, Row, Screen, Sheet, Txt } from '@/ui';
 
-const W = Dimensions.get('window').width;
-
 export default function Pipeline() {
+  const { width } = useWindowDimensions();
   const { c } = useTheme();
   const qc = useQueryClient();
   const canEdit = hasDelegatedAccess(useAuth().user, 'leads', 'edit');
-  const q = useQuery({ queryKey: ['kanban'], queryFn: () => api<any[]>('/leads/kanban') });
+  const q = useQuery({ queryKey: ['kanban'], queryFn: () => api<any[]>('/leads/kanban?compact=true'), retry: false });
   const [move, setMove] = useState<any>(null);
   useFocusEffect(
     useCallback(() => {
@@ -47,17 +45,22 @@ export default function Pipeline() {
       showError(e);
     }
   };
-  if (q.isLoading) return <Loader />;
   return (
     <Screen scroll={false} padded={false} edges={['top', 'bottom']}>
       <Header title="Pipeline" subtitle="Card पर long-press करके stage बदलें" backFallback="/(broker)/leads" />
-      {q.isError ? (
-        <ErrorView error={q.error} />
+      {q.isPending ? (
+        <Loader />
+      ) : q.isError && !q.data ? (
+        <ErrorView error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <JumpFlatList
           horizontal
           pagingEnabled
-          snapToInterval={W * 0.82 + 12}
+          snapToInterval={width * 0.82 + 12}
+          nestedScrollEnabled
+          initialNumToRender={2}
+          maxToRenderPerBatch={2}
+          windowSize={3}
           decelerationRate="fast"
           data={q.data ?? []}
           keyExtractor={(x) => x.stage}
@@ -66,7 +69,7 @@ export default function Pipeline() {
           renderItem={({ item: col }) => {
             const color = LEAD_STAGE_COLORS[col.stage as LeadStage];
             return (
-              <View style={{ width: W * 0.82, backgroundColor: c.surface2, borderRadius: 22, padding: 10 }}>
+              <View style={{ width: width * 0.82, backgroundColor: c.surface2, borderRadius: 22, padding: 10 }}>
                 <Row style={{ padding: 6, justifyContent: 'space-between' }}>
                   <Row gap={6}>
                     <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
@@ -78,51 +81,53 @@ export default function Pipeline() {
                 </Row>
                 <JumpFlatList<(typeof col.items)[number]>
                   data={col.items}
+                  nestedScrollEnabled
+                  initialNumToRender={5}
+                  maxToRenderPerBatch={5}
+                  windowSize={5}
                   keyExtractor={(x) => x.id}
                   contentContainerStyle={{ gap: 8, paddingBottom: 12 }}
-                  renderItem={({ item: l, index }) => {
+                  renderItem={({ item: l }) => {
                     const dialUrl = leadDialUrl(l.phone);
                     return (
-                      <Animated.View entering={index < 12 ? FadeInDown.delay(index * 30) : undefined}>
-                        <View style={{ padding: 12, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, gap: 6 }}>
-                          <PressableScale
-                            accessibilityRole="button"
-                            accessibilityLabel={`Open lead ${l.name || l.reference || ''}`}
-                            onPress={() => router.push(`/lead/${l.id}`)}
-                            onLongPress={canEdit ? () => setMove(l) : undefined}
-                            delayLongPress={250}
-                            style={{ gap: 6 }}
-                          >
-                            <Row style={{ justifyContent: 'space-between' }}>
-                              <Txt v="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
-                                {l.name || l.phone}
-                              </Txt>
-                              <TempBadge t={l.temperature} />
-                            </Row>
-                            <Txt v="caption" color="muted" numberOfLines={1}>
-                              {[
-                                l.requirement?.bedrooms?.length ? `${l.requirement.bedrooms.join('/')} BHK` : null,
-                                l.requirement?.maxBudget ? `≤ ${formatPriceShort(l.requirement.maxBudget)}` : null,
-                                l.listing?.title,
-                                l.reference,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ') || l.phone}
+                      <View style={{ padding: 12, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, gap: 6 }}>
+                        <PressableScale
+                          accessibilityRole="button"
+                          accessibilityLabel={`Open lead ${l.name || l.reference || ''}`}
+                          onPress={() => router.push(`/lead/${l.id}`)}
+                          onLongPress={canEdit ? () => setMove(l) : undefined}
+                          delayLongPress={250}
+                          style={{ gap: 6 }}
+                        >
+                          <Row style={{ justifyContent: 'space-between' }}>
+                            <Txt v="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
+                              {l.name || l.phone}
                             </Txt>
-                            <Row style={{ justifyContent: 'space-between' }}>
-                              <SourceBadge source={l.source} />
-                              <Txt v="caption" color="subtle">
-                                {timeAgo(l.lastActivityAt ?? l.createdAt)}
-                              </Txt>
-                            </Row>
-                          </PressableScale>
-                          <Row wrap gap={6}>
-                            {!!dialUrl && <Chip label="Call" onPress={() => void Linking.openURL(dialUrl).catch(showError)} />}
-                            <LeadContactActions lead={l} />
-                            <Button title="Move stage" access={canEdit} size="sm" variant="secondary" onPress={() => setMove(l)} />
+                            <TempBadge t={l.temperature} />
                           </Row>
-                        </View>
-                      </Animated.View>
+                          <Txt v="caption" color="muted" numberOfLines={1}>
+                            {[
+                              l.requirement?.bedrooms?.length ? `${l.requirement.bedrooms.join('/')} BHK` : null,
+                              l.requirement?.maxBudget ? `≤ ${formatPriceShort(l.requirement.maxBudget)}` : null,
+                              l.listing?.title,
+                              l.reference,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ') || l.phone}
+                          </Txt>
+                          <Row style={{ justifyContent: 'space-between' }}>
+                            <SourceBadge source={l.source} />
+                            <Txt v="caption" color="subtle">
+                              {timeAgo(l.lastActivityAt ?? l.createdAt)}
+                            </Txt>
+                          </Row>
+                        </PressableScale>
+                        <Row wrap gap={6}>
+                          {!!dialUrl && <Chip label="Call" onPress={() => void Linking.openURL(dialUrl).catch(showError)} />}
+                          <LeadContactActions lead={l} />
+                          <Button title="Move stage" access={canEdit} size="sm" variant="secondary" onPress={() => setMove(l)} />
+                        </Row>
+                      </View>
                     );
                   }}
                   ListFooterComponent={

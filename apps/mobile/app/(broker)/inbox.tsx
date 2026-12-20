@@ -5,7 +5,7 @@ import { JumpFlatList } from '@/components/list-jump';
 import { InlineLoader, LoadingArtwork } from '@/components/request-loader';
 import { useEffect, useMemo, useState } from 'react';
 import { View, TouchableOpacity, TextInput, useWindowDimensions } from 'react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NativeInboxFolderBar } from '@/components/inbox-folders';
 import { useNativeInboxFolders } from '@/lib/inbox-folders';
@@ -23,6 +23,7 @@ type Channel = 'WHATSAPP' | 'CHAT' | 'SMS' | 'EMAIL';
 
 export default function Inbox() {
   const { user } = useAuth();
+  const isFocused = useIsFocused();
   const { width } = useWindowDimensions();
   const expanded = width >= 900;
   const [selectedThread, setSelectedThread] = useState<{ id: string; channel: string } | null>(null);
@@ -49,8 +50,7 @@ export default function Inbox() {
         `/whatsapp/conversations${qs({ channel, folder: folders.activeFolder || undefined, q: term, paginated: 'true', page: pageParam, pageSize: 25 })}`,
       ),
     getNextPageParam: (last, pages) => (pages.length < last.totalPages ? pages.length + 1 : undefined),
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
+    refetchInterval: isFocused ? 15_000 : false,
   });
 
   // Real-time wakeup

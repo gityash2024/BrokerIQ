@@ -100,6 +100,29 @@ export function assertAccountContext(context: AccountContext) {
     throw new AccountScopeChangedError('Account permissions changed. Reopen this screen.');
 }
 let refreshing: { epoch: number; task: Promise<boolean> } | null = null;
+
+async function withRequestDeadline<T>(timeoutMs: number, readOnly: boolean, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new ApiError(408, {
+          statusCode: 408,
+          code: 'INTERNAL',
+          message: readOnly ? 'Request में समय लग रहा है — फिर से कोशिश करें' : 'Request का परिणाम नहीं मिला। दोबारा भेजने से पहले status देखें।',
+        }),
+      );
+      controller.abort();
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([deadline, run(controller.signal)]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function refresh(): Promise<boolean> {
   const cur = authStore.get();
   const context = captureAccountContext();
@@ -107,20 +130,23 @@ async function refresh(): Promise<boolean> {
   if (refreshing?.epoch === context.epoch) return refreshing.task;
   const task = (async () => {
     try {
-      const res = await fetch(`${API_URL}/auth/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: cur.refreshToken }),
+      const { res, data } = await withRequestDeadline(15_000, true, async (signal) => {
+        const res = await fetch(`${API_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: cur.refreshToken }),
+          signal,
+        });
+        return { res, data: res.ok ? ((await res.json()) as AuthResponse) : null };
       });
       assertAccountContext(context);
       if (!res.ok) {
         if (res.status === 401 && authStore.get()?.refreshToken === cur.refreshToken) await authStore.set(null);
         return false;
       }
-      const d: AuthResponse = await res.json();
-      assertAccountContext(context);
+      if (!data) return false;
       if (authStore.get()?.refreshToken !== cur.refreshToken) return false;
-      await authStore.set({ accessToken: d.accessToken, refreshToken: d.refreshToken, user: d.user });
+      await authStore.set({ accessToken: data.accessToken, refreshToken: data.refreshToken, user: data.user });
       return true;
     } catch {
       return false;
@@ -151,6 +177,7 @@ export function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
 
 async function request<T>(path: string, opts: Opts): Promise<T> {
   const { body, auth = true, method = body === undefined ? 'GET' : 'POST', headers } = opts;
+  const readOnly = method === 'GET' || method === 'HEAD';
   const context = opts.ownerContext ?? captureAccountContext();
   const assertOwner = () => {
     if (auth) {
@@ -158,62 +185,53 @@ async function request<T>(path: string, opts: Opts): Promise<T> {
       if (opts.ownerId !== undefined && opts.ownerId !== context.userId) throw new AccountScopeChangedError('Account permissions changed. Reopen this screen.');
     }
   };
-  const send = async () => {
+  const send = (signal: AbortSignal) => {
+    if (signal.aborted) return Promise.reject(new Error('Request cancelled'));
     assertOwner();
     const token = auth ? authStore.get()?.accessToken : undefined;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30_000);
-    try {
-      return await fetch(`${API_URL}${path}`, {
-        method,
-        headers: {
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          'X-Client': 'app',
-          ...headers,
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
+    return fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'X-Client': 'app',
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
   };
-  let res: Response;
-  try {
-    res = await send();
-  } catch (error) {
-    if (error instanceof AccountScopeChangedError) throw error;
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new ApiError(408, {
-        statusCode: 408,
-        code: 'INTERNAL',
-        message: 'Request में समय लग रहा है — फिर से कोशिश करें',
-      } as ApiErrorBody);
-    }
-    throw new ApiError(0, { statusCode: 0, code: 'INTERNAL', message: 'Server से connect नहीं हो पाया — internet check करें' } as ApiErrorBody);
-  }
-  assertOwner();
-  if (res.status === 401 && auth && authStore.get()?.refreshToken && (await refresh())) res = await send();
-  assertOwner();
-  if (res.ok && (opts.responseType === 'bytes' || opts.responseType === 'file')) {
-    if (Number(res.headers.get('Content-Length')) > 20_000_000) throw new Error('Report is too large. Narrow the filters.');
-    const bytes = new Uint8Array(await res.arrayBuffer());
+  return withRequestDeadline(opts.timeoutMs ?? (readOnly ? (opts.responseType ? 60_000 : 20_000) : 120_000), readOnly, async (signal) => {
+    const fetchResponse = async () => {
+      try {
+        return await send(signal);
+      } catch (error) {
+        if (error instanceof AccountScopeChangedError) throw error;
+        throw new ApiError(0, { statusCode: 0, code: 'INTERNAL', message: 'Server से connect नहीं हो पाया — internet check करें' });
+      }
+    };
+    let res = await fetchResponse();
     assertOwner();
-    if (bytes.byteLength > 20_000_000) throw new Error('Report is too large. Narrow the filters.');
-    return (opts.responseType === 'file' ? { bytes, contentType: res.headers.get('content-type')?.split(';')[0] ?? '' } : bytes) as T;
-  }
-  const text = await res.text();
-  assertOwner();
-  let data: any = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
-  }
-  if (!res.ok)
-    throw new ApiError(res.status, isApiErrorBody(data) ? data : ({ statusCode: res.status, code: 'INTERNAL', message: 'Request failed' } as ApiErrorBody));
-  return data as T;
+    if (!signal.aborted && res.status === 401 && auth && authStore.get()?.refreshToken && (await refresh())) res = await fetchResponse();
+    assertOwner();
+    if (res.ok && (opts.responseType === 'bytes' || opts.responseType === 'file')) {
+      if (Number(res.headers.get('Content-Length')) > 20_000_000) throw new Error('Report is too large. Narrow the filters.');
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      assertOwner();
+      if (bytes.byteLength > 20_000_000) throw new Error('Report is too large. Narrow the filters.');
+      return (opts.responseType === 'file' ? { bytes, contentType: res.headers.get('content-type')?.split(';')[0] ?? '' } : bytes) as T;
+    }
+    const text = await res.text();
+    assertOwner();
+    let data: any = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = text;
+    }
+    if (!res.ok) throw new ApiError(res.status, isApiErrorBody(data) ? data : { statusCode: res.status, code: 'INTERNAL', message: 'Request failed' });
+    return data as T;
+  });
 }
 
 export const post = <T = any>(p: string, body: unknown = {}) => api<T>(p, { method: 'POST', body });

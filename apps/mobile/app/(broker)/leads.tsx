@@ -8,7 +8,7 @@ import { openLeadInbox } from '@/lib/inbox-composer';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -181,7 +181,6 @@ function LeadItem({ l }: { l: any }) {
 
 export default function Leads() {
   const { c } = useTheme();
-  const queryClient = useQueryClient();
   const [text, setText] = useState('');
   const q = useDebounced(text);
   const [view, setView] = useState('');
@@ -262,7 +261,7 @@ export default function Leads() {
     getNextPageParam: (p) => (p.page < p.totalPages ? p.page + 1 : undefined),
   });
   useRealtime('notification', () => {
-    void queryClient.invalidateQueries({ queryKey: ['leads'] });
+    void list.refetch({ cancelRefetch: false });
   });
 
   const { user } = useAuth();
@@ -315,7 +314,11 @@ export default function Leads() {
         onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && list.fetchNextPage()}
         renderItem={({ item }) => <LeadItem l={item} />}
         ListEmptyComponent={
-          list.error ? <ErrorView error={list.error} /> : <Empty title="No leads yet" text="Add a contact or capture a requirement from Inbox." />
+          list.error ? (
+            <ErrorView error={list.error} onRetry={() => void list.refetch()} />
+          ) : (
+            <Empty title="No leads yet" text="Add a contact or capture a requirement from Inbox." />
+          )
         }
       />
       <Sheet open={filters} onClose={() => setFilters(false)} title="Lead filters">

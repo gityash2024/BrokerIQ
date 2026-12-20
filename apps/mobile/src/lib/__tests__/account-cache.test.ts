@@ -1,5 +1,5 @@
 import * as storage from 'expo-secure-store';
-import { authStore, api, AccountScopeChangedError, captureAccountContext } from '../api';
+import { authStore, api, AccountScopeChangedError, captureAccountContext, requestActivity } from '../api';
 import { queryClient } from '../query';
 
 it('keeps same-account refresh data but clears private queries before switching accounts', async () => {
@@ -202,5 +202,27 @@ it('allows a new workspace refresh while an old refresh is still pending', async
     expect(authStore.get()?.accessToken).toBe('b-new');
   } finally {
     request.mockRestore();
+  }
+});
+
+it('clears loading when a response body stalls and allows the next request', async () => {
+  jest.useFakeTimers();
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    ok: true,
+    status: 200,
+    text: () => new Promise(() => undefined),
+  } as Response);
+  try {
+    const pending = api('/leads/kanban', { auth: false, timeoutMs: 200 });
+    const rejection = expect(pending).rejects.toMatchObject({ status: 408 });
+    await jest.advanceTimersByTimeAsync(200);
+    await rejection;
+    expect(fetch.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(requestActivity.getSnapshot()).toBe(0);
+    fetch.mockResolvedValueOnce({ ok: true, status: 200, text: async () => '[]' } as Response);
+    await expect(api('/leads/kanban', { auth: false })).resolves.toEqual([]);
+  } finally {
+    fetch.mockRestore();
+    jest.useRealTimers();
   }
 });

@@ -427,7 +427,7 @@ export class LeadsService {
     return paged(await this.withRequirementLocalities(items), total, page, pageSize);
   }
 
-  async kanban(user: RequestUser, input: { source?: string; assignedToId?: string; q?: string }) {
+  async kanban(user: RequestUser, input: { source?: string; assignedToId?: string; q?: string; compact?: string }) {
     const q = parseLeadQuery(input);
     const base: Prisma.LeadWhereInput = {
       AND: [this.scope(user), ...(q.assignedToId ? [{ assignedToId: q.assignedToId }] : [])],
@@ -458,10 +458,7 @@ export class LeadsService {
           this.prisma.lead.findMany({
             where,
             orderBy: [{ stageChangedAt: 'desc' }, { id: 'desc' }],
-            // Pipeline renders each stage in a nested mobile list. Keep the first page
-            // bounded so opening the screen remains responsive, while the existing
-            // "और देखें" action continues to expose the complete stage.
-            take: 25,
+            take: input.compact === 'true' ? 25 : 50,
             include: { ...LEAD_LIST_INCLUDE, _count: { select: { visits: { where: { status: 'COMPLETED' } } } } },
           }),
           this.prisma.lead.count({ where }),
